@@ -156,7 +156,7 @@ void main() {
 
   testWidgets('RUBAN : l\'administrateur retrouve le domaine Soins avec la banque de sang et les donneurs', (t) async {
     await monter(t, jeu());
-    for (final d in ['Accueil', 'Soins', 'Logistique', 'Financier', 'RH', 'Administration', 'Système', 'Pilotage']) {
+    for (final d in ['Accueil', 'Soins', 'Logistique', 'Finances', 'RH', 'Administration', 'Système', 'Pilotage']) {
       expect(find.byKey(Key('domaine-$d')), findsOneWidget, reason: d);
     }
     await t.tap(find.byKey(const Key('domaine-Soins')));

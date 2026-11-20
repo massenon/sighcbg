@@ -113,9 +113,8 @@ class EcranSpecialites extends StatelessWidget with EcranMaquette {
                           const SizedBox(width: 8),
                           Expanded(
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            // La description ne s'affiche plus dans le tableau (fiche et modification la portent) ; la recherche la lit encore.
                             Text('${r['libelle']}', style: const TextStyle(color: JetonsShell.slate800, fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w500)),
-                            Text('${r['description'] ?? ''}',
-                                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: JetonsShell.slate400, fontSize: 12, height: 16 / 12)),
                           ])),
                         ])),
                 const ColonneTableau(cle: 'code', libelle: 'Code'),

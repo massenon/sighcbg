@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -24,9 +26,12 @@ class CfbAudio {
   static Future<bool> Function({bool fort}) jouer = ({bool fort = false}) async {
     try {
       if (Platform.isWindows) {
-        // `Play()` est asynchrone : la pause garde le processus en vie le temps du son.
-        final son = fort ? 'Hand' : 'Asterisk';
-        await Process.start('powershell', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', '[System.Media.SystemSounds]::$son.Play(); Start-Sleep -Milliseconds 900'],
+        // Un son ENGENDRÉ par le poste (fichier WAV temporaire) et joué par le lecteur du système : il ne dépend pas du schéma de sons de Windows
+        // (« Aucun son » est un réglage courant, et les sons du système, eux, se taisent alors sans erreur).
+        final f = File('${Directory.systemTemp.path}${Platform.pathSeparator}sigh_alerte_${fort ? 'grave' : 'simple'}.wav');
+        if (!f.existsSync()) f.writeAsBytesSync(sonWav(fort: fort), flush: true);
+        final chemin = f.path.replaceAll("'", "''");
+        await Process.start('powershell', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', "(New-Object System.Media.SoundPlayer '$chemin').PlaySync()"],
             mode: ProcessStartMode.detached);
         return true;
       }
@@ -44,6 +49,46 @@ class CfbAudio {
       return false;
     }
   };
+
+  /// Le son de l'alerte, en WAV (PCM 16 bits, mono, 22 050 Hz) : deux notes montantes pour une alerte ordinaire ; trois notes graves et appuyées pour une alerte
+  /// grave. Un fondu de quelques millisecondes à chaque note évite le claquement.
+  static Uint8List sonWav({required bool fort}) {
+    const taux = 22050;
+    final notes = fort ? const [(660.0, 230), (660.0, 230), (520.0, 330)] : const [(880.0, 130), (1320.0, 190)];
+    final amplitude = fort ? 0.9 : 0.7;
+    final echantillons = <int>[];
+    for (final (frequence, ms) in notes) {
+      final n = taux * ms ~/ 1000;
+      for (var i = 0; i < n; i++) {
+        final fondu = math.min(1.0, math.min(i, n - i) / (taux * 0.008));
+        echantillons.add((math.sin(2 * math.pi * frequence * i / taux) * amplitude * fondu * 32767).round());
+      }
+      echantillons.addAll(List.filled(taux * 40 ~/ 1000, 0));
+    }
+    final octets = ByteData(44 + echantillons.length * 2);
+    void texte(int o, String t) {
+      for (var i = 0; i < t.length; i++) {
+        octets.setUint8(o + i, t.codeUnitAt(i));
+      }
+    }
+
+    texte(0, 'RIFF');
+    octets.setUint32(4, 36 + echantillons.length * 2, Endian.little);
+    texte(8, 'WAVEfmt ');
+    octets.setUint32(16, 16, Endian.little);
+    octets.setUint16(20, 1, Endian.little);
+    octets.setUint16(22, 1, Endian.little);
+    octets.setUint32(24, taux, Endian.little);
+    octets.setUint32(28, taux * 2, Endian.little);
+    octets.setUint16(32, 2, Endian.little);
+    octets.setUint16(34, 16, Endian.little);
+    texte(36, 'data');
+    octets.setUint32(40, echantillons.length * 2, Endian.little);
+    for (var i = 0; i < echantillons.length; i++) {
+      octets.setInt16(44 + i * 2, echantillons[i], Endian.little);
+    }
+    return octets.buffer.asUint8List();
+  }
 
   static Future<({bool joue, String? motif})> Function() tester = () async {
     if (!disponible()) return (joue: false, motif: 'Aucun périphérique audio détecté.');
