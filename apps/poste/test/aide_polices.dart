@@ -36,7 +36,9 @@ Future<void> chargerPolices() async {
   final m =
       RegExp(r'"name":\s*"lucide_icons_flutter",\s*"rootUri":\s*"([^"]+)"')
           .firstMatch(cfg)!;
-  final racine = m.group(1)!.replaceFirst('file://', '');
+  // toFilePath : sous Windows « file:///C:/... » donne « C:\... » (et non « /C:/... », qui n'existe pas).
+  final uri = Uri.parse(m.group(1)!);
+  final racine = uri.scheme == 'file' ? uri.toFilePath() : uri.toString();
   lucide.addFont(Future.value(ByteData.view(
       File('$racine/assets/lucide.ttf').readAsBytesSync().buffer)));
   await lucide.load();
