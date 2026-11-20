@@ -60,7 +60,7 @@ class CfbAudio {
     for (final (frequence, ms) in notes) {
       final n = taux * ms ~/ 1000;
       for (var i = 0; i < n; i++) {
-        final fondu = math.min(1.0, math.min(i, n - i) / (taux * 0.008));
+        final fondu = math.min(1.0, math.min(i, n - i) / (taux ~/ 125));
         echantillons.add((math.sin(2 * math.pi * frequence * i / taux) * amplitude * fondu * 32767).round());
       }
       echantillons.addAll(List.filled(taux * 40 ~/ 1000, 0));

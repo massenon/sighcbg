@@ -307,7 +307,7 @@ class _EtatBareme extends State<_OngletBareme> {
         NoteSigh(
             _fileul(c)
                 ? 'Réglé sur la mère : l’arrêt d’une version du barème se fait sur le poste principal.'
-                : 'Arrêter une version du barème est le geste réservé « Confirmer un taux fiscal et arrêter un barème de l’AIB » (origine proposée : le comptable et la DAF) : ce profil consulte.',
+                : 'Arrêter une version du barème est le geste réservé « Confirmer un taux fiscal et arrêter un barème de l’AIB » : ce profil consulte. Le droit se donne depuis la fiche de rôle (Administration, Rôles et permissions).',
             key: const Key('aib:arret:reserve'),
             ton: TonSigh.info,
             icone: LucideIcons.lock),

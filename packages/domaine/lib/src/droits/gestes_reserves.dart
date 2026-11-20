@@ -218,7 +218,7 @@ const String gesteAibTenir = 'aib_tenir';
 /// CONFIRMER un taux fiscal (taux de la CNSS, du VPS, barème de l'ITS, TVA…) ET ARRÊTER une version du barème de l'AIB : UN SEUL geste (Direction de Baguidi, 17/11/2026, point 6 : « plus de
 /// double porte »). Motif obligatoire, auteur et date tracés, la valeur reste versionnée par date (compléments du 16/11/2026). Arrêter une version du barème n'est plus le simple droit
 /// d'ÉCRIRE l'écran « Validations de l'AIB » ou « Acompte sur impôt (AIB) » : l'écran n'offre la commande qu'avec ce geste, et le moteur refuse en le nommant. Origine PROPOSÉE (à valider par la
-/// Direction) : le Comptable et la DAF, réglable par la fiche de rôle.
+/// Direction) : le Comptable, la DAF et l'administrateur (élargi le 20/11/2026 : l'administrateur ne pouvait pas confirmer), réglable par la fiche de rôle.
 const String gesteFiscalConfirmer = 'fiscal_confirmer';
 
 /// Voir TOUTES les familles au centre des validations (les autres profils voient leur ressort). Origine : la Direction, la DAF et l'administrateur (`valVueComplete`).
@@ -679,7 +679,7 @@ const List<GesteReserve> gestesReserves = [
       libelle: 'Confirmer un taux fiscal et arrêter un barème de l’AIB',
       module: '*',
       ecran: '',
-      rolesDefaut: ['comptable', 'da'],
+      rolesDefaut: ['comptable', 'da', 'admin'],
       aide: 'Le bouton « Confirmer » des taux fiscaux (CNSS, VPS, barème de l’ITS, TVA…) ET l’arrêt d’une version du barème de l’AIB (écrans « Validations de l’AIB » et « Acompte sur impôt (AIB) ») : un seul droit, plus de double porte. Motif obligatoire, auteur et date tracés ; rien n’est écrasé, la confirmation s’ajoute à une date d’effet. Origine PROPOSÉE, à valider par la Direction : le Comptable et la DAF.'),
   GesteReserve(
       id: gesteFactureTiersEmettre,

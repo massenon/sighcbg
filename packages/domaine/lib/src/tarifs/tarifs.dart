@@ -810,6 +810,7 @@ class DemandeProposition {
     this.motif,
     this.datePassee = false,
     this.valider = false,
+    this.confirmerProvisoire = false,
     this.creation,
     this.assurable,
   });
@@ -827,6 +828,10 @@ class DemandeProposition {
 
   /// « Valider » à la modale : la version naît `valide` en un geste, tracée avec le rôle de l'auteur (Q3, famille de décision seulement).
   final bool valider;
+
+  /// Confirmer EN L'ÉTAT un prix provisoire (valeur d'attente) : le prix identique n'est alors pas refusé (`PRIX_INCHANGE`). Seul le geste « Valider le prix provisoire » de l'écran le pose ; l'import
+  /// et les autres chemins gardent le refus d'un prix inchangé (Direction, 20/11/2026).
+  final bool confirmerProvisoire;
 
   /// Création d'une prestation : `{libelle, famille, secteur?, source?}`.
   final Map<String, Object?>? creation;
@@ -952,7 +957,9 @@ ResultatTarif<PropositionTarif> tarProposer(ContexteTarif cx, DemandeProposition
   final na = _nombre(o.prixNonAssure).toInt();
   if (p != null) {
     final s = h.instantane(p, dateEffet);
-    if (s != null && s.na == na && s.etatAssure == etatA && (etatA != 'montant' || s.pa == _nombre(o.prixAssure))) {
+    // Un prix PROVISOIRE (valeur d'attente) peut être confirmé EN L'ÉTAT par le geste explicite [DemandeProposition.confirmerProvisoire] : c'est la seule façon de le valider quand la grille
+    // reçue est celle qu'il porte déjà. Hors de ce cas, un prix identique n'est pas une proposition (Direction, 20/11/2026).
+    if (s != null && !(o.confirmerProvisoire && s.provisoire) && s.na == na && s.etatAssure == etatA && (etatA != 'montant' || s.pa == _nombre(o.prixAssure))) {
       return non(const RefusTarif('PRIX_INCHANGE', 'Ce prix est déjà celui en vigueur à cette date : rien à proposer.', 'Modifier au moins un des prix, ou ne rien changer.'));
     }
     final us = tarUsages(p, dateEffet, cx.pieces, aujourdhui: cx.aujourdhui);
