@@ -28,6 +28,11 @@ pre { margin: 0; overflow-x: auto; font-size: var(--t-petit); max-width: 100%; }
 .barre-devise { padding: var(--e-3) var(--e-4) 0; margin: 0; }
 .barre-fermer { display: inline-flex; align-items: center; justify-content: center; width: var(--cible); height: var(--cible); flex: none; background: transparent; border: 1px solid var(--c-barre-doux); border-radius: var(--rayon); color: var(--c-barre-titre); cursor: pointer; }
 .barre-nav { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: var(--e-2) var(--e-3) var(--e-4); }
+/* Barre de défilement de la navigation : fine, aux couleurs de la barre (la barre claire du système ressortait sur fond sombre), et seulement quand la liste dépasse. */
+.barre-nav { scrollbar-width: thin; scrollbar-color: var(--c-barre-doux) transparent; }
+.barre-nav::-webkit-scrollbar { width: 6px; }
+.barre-nav::-webkit-scrollbar-track { background: transparent; }
+.barre-nav::-webkit-scrollbar-thumb { background: var(--c-barre-doux); border-radius: var(--rayon); }
 .nav-groupe { margin: var(--e-4) 0 var(--e-1); padding: 0 var(--e-3); font: 600 var(--t-petit)/1.25 var(--police-texte); letter-spacing: .06em; text-transform: uppercase; color: var(--c-barre-doux); }
 .nav-liste { list-style: none; margin: 0; padding: 0; }
 .nav-lien { display: flex; align-items: center; gap: var(--e-3); min-height: var(--cible); padding: var(--e-2) var(--e-3); border-radius: var(--rayon); color: var(--c-barre-texte); text-decoration: none; font-size: var(--t-petit); line-height: 1.3; }
