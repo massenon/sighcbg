@@ -50,6 +50,8 @@ Détail de chaque sujet dans `docs/modifications/`.
 - **Lien Importation de données IMP** : corrigé à la fusion. Le lien pointait vers `hub-imp`, dont le droit est faux pour tous les rôles : il n'apparaissait jamais. Il ouvre maintenant `imp-accueil` avec le libellé « Importation de données IMP » ; la rangée de Système reste au manifeste (page d'accueil, plan du site) mais n'est plus dessinée au ruban (`RangeeRuban.auRuban`, `libellesRuban`).
 - **Écarts de parité voulus** : « Financier » devient « Finances » ; le libellé « importation du catalogue des actes » (méga-menu supprimé) ; écrans ajoutés (opérateurs GSM, tarifs de consultation) hors de la parité maquette ; l'administrateur détient « confirmer un taux fiscal » et « valider une fiche d'aide ».
 
+- **Vidage du jeu de démonstration** (`vidage-jeu-demonstration.md`) : les 12 prestataires externes fictifs sont archivés (archivage) ou effacés (suppression physique) via la donnée `cfbFichesDuJeuConservees` ; 11 collections d'activité créées à l'usage entrent dans l'archivage et le vidage (`cfbActiviteHorsJeu`) ; « Régénérer le jeu » REMET les données de test (le dit désormais) ; la suppression physique du poste exige le nom de la clinique, un second profil et le motif, après une sauvegarde ; celle de la mère garde la configuration, efface archives, journal technique et scans. *Testé ; non vérifié à l'écran ni sur une mère réelle.*
+
 ## En cours
 
 Prix provisoires du jeu et validation en lot (agent encore au travail), manuel administrateur avec captures, essai réel mère et fileul.

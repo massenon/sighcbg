@@ -10,7 +10,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:sigh_domaine/sigh_domaine.dart'
-    show DroitsOperation, IdentiteClinique, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, seuilEntierA;
+    show DroitsOperation, IdentiteClinique, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, seuilEntierA;
 
 import 'commun.dart';
 import 'depot.dart';
@@ -1222,6 +1222,23 @@ class Mere {
             archivees[c] = (archivees[c] ?? 0) + 1;
           }
         }
+        // Les fiches FICTIVES des collections conservées (vacataires « fictifs de démonstration » des prestataires externes, `cfbFichesDuJeuConservees`) sont du jeu : archivées aussi.
+        for (final c in cfbFichesDuJeuConservees.keys) {
+          for (final r in await base.select('SELECT id FROM fiches WHERE collection=? AND archive=0 ORDER BY id', [c])) {
+            final id = r['id'] as String;
+            final f = (await lire(c, id))!;
+            if (!cfbEstFicheDuJeuConservee(c, f.data)) continue;
+            final seq = await journaliser({'id': 'archi-m-${uuid7()}', 'collection': c, 'fiche': id, 'type': 'modifier', 'hlc': maintenantMs()}, marques, 'mere');
+            await journaliser({'id': 'archi-a-${uuid7()}', 'collection': c, 'fiche': id, 'type': 'archiver', 'hlc': maintenantMs()}, <String, Object?>{}, 'mere');
+            f.archive = true;
+            f.data.addAll(marques);
+            for (final k in marques.keys) {
+              f.fieldseq[k] = seq;
+            }
+            await ecrire(c, id, f);
+            archivees[c] = (archivees[c] ?? 0) + 1;
+          }
+        }
         await base.poserMeta('reinit_ouverte', 0);
         await base.poserMeta('reinit_ouverte_ms', 0);
       });
@@ -1231,13 +1248,33 @@ class Mere {
       return {'mode': 'archiver', 'sauvegarde': sauvegarde, 'epoch': await base.metaInt('epoch'), 'archivees': archivees, 'brouillons': brouillons, 'total': total, 'motif': cfbMotifArchivageJeuDemo};
     }
     await evenement('alerte', 'administration', 'Réinitialisation des données : SUPPRESSION PHYSIQUE (sauvegarde préalable : $sauvegarde)');
+    // CE QUE LA SUPPRESSION PHYSIQUE GARDE : exactement ce que l'archivage garde ([collectionsConserveesParArchivage] : essentielles du moteur, référentiels et configuration diffusée aux postes,
+    // comptes, battement des postes, compteurs). Avant le 21/11/2026 elle ne gardait que `essentielles` et effaçait aussi les référentiels et la configuration de la mère.
+    // Tout le reste est de l'ACTIVITÉ : fiches actives ET ARCHIVÉES (celles de l'utilisateur et celles de la mise en production), journal d'opérations, journal technique, scans.
+    final conservees = collectionsConserveesParArchivage;
+    final liste = conservees.map((c) => "'$c'").join(',');
+    final nFiches = ((await base.select('SELECT COUNT(*) AS n FROM fiches WHERE collection NOT IN ($liste)')).first['n'] as num).toInt();
+    final nArchivees = ((await base.select('SELECT COUNT(*) AS n FROM fiches WHERE archive=1 AND collection NOT IN ($liste)')).first['n'] as num).toInt();
+    var nFictives = 0;
     await base.tx(() async {
-      final liste = essentielles.map((c) => "'$c'").join(',');
       await base.exec('DELETE FROM operations WHERE collection NOT IN ($liste)');
       await base.exec('DELETE FROM fiches WHERE collection NOT IN ($liste)');
+      // Les fiches FICTIVES des collections conservées (prestataires externes du jeu) partent aussi, avec leurs opérations : ni archivées ni actives ne restent.
+      for (final c in cfbFichesDuJeuConservees.keys) {
+        for (final r in await base.select('SELECT id FROM fiches WHERE collection=?', [c])) {
+          final id = r['id'] as String;
+          final f = await lire(c, id);
+          if (f == null || !cfbEstFicheDuJeuConservee(c, f.data)) continue;
+          await base.exec('DELETE FROM operations WHERE collection=? AND fiche=?', [c, id]);
+          await base.exec('DELETE FROM fiches WHERE collection=? AND id=?', [c, id]);
+          nFictives++;
+        }
+      }
       for (final t in ['resultats', 'conflits', 'plages', 'baux', 'acks', 'portee']) {
         await base.exec('DELETE FROM $t');
       }
+      // Le JOURNAL TECHNIQUE du jeu de test part aussi : une seule ligne le remplace, ci-dessous (RG-12).
+      await base.exec('DELETE FROM evenements');
       await base.poserMeta('epoch', await base.metaInt('epoch') + 1);
       await base.poserMeta('reinit_ouverte', 0);
       await base.poserMeta('reinit_ouverte_ms', 0);
@@ -1245,7 +1282,11 @@ class Mere {
       await base.poserMeta(Mere.cleSeriePatients(DateTime.now().year), rangInitialSeriePatients);
       await base.poserMeta('marqueur_epoch', 1);
     });
-    return {'mode': 'supprimer', 'sauvegarde': sauvegarde, 'epoch': await base.metaInt('epoch')};
+    // Les DOCUMENTS NUMÉRISÉS (courriers, dossiers patient) sont de l'activité : leurs fiches viennent de partir, leurs fichiers aussi (jamais d'orphelin qui garderait une donnée de patient).
+    final scans = stockFichiers?.purger() ?? 0;
+    await evenement('alerte', 'administration',
+        'Réinitialisation des données : SUPPRESSION PHYSIQUE du jeu de test : ${nFiches + nFictives} fiche(s) supprimée(s) (dont $nArchivees archivée(s)), $scans fichier(s) numérisé(s) effacé(s), journal technique vidé ; second profil : ${b['second']} ; sauvegarde préalable : $sauvegarde');
+    return {'mode': 'supprimer', 'sauvegarde': sauvegarde, 'epoch': await base.metaInt('epoch'), 'fiches': nFiches + nFictives, 'archiveesSupprimees': nArchivees, 'fichiers': scans};
   }
 
 

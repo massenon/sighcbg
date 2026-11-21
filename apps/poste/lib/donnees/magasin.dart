@@ -226,10 +226,12 @@ class CollectionMagasin extends ChangeNotifier {
   /// une remise du jeu, non l'écriture d'une fiche par un agent (comme [remplacerContenu]). Aucun journal ici — l'appelant écrit une entrée par collection
   /// (RG-12) ; une seule notification pour toute la collection. Une fiche DÉJÀ archivée n'est pas touchée : sa date et son motif d'origine se conservent.
   /// Rend le nombre de fiches archivées et, parmi elles, celui des brouillons ([estBrouillon]).
-  ({int archivees, int brouillons}) archiverTout({required Map<String, Object?> marques, bool Function(Fiche)? estBrouillon}) {
+  /// [filtre] (facultatif) restreint l'archivage aux fiches qu'il accepte : les fiches FICTIVES d'une collection conservée (`cfbFichesDuJeuConservees`) ; absent, toutes.
+  ({int archivees, int brouillons}) archiverTout({required Map<String, Object?> marques, bool Function(Fiche)? estBrouillon, bool Function(Fiche)? filtre}) {
     var n = 0, b = 0;
     for (final f in _fiches) {
       if (estArchivee(f)) continue;
+      if (filtre != null && !filtre(f)) continue;
       if (estBrouillon != null && estBrouillon(f)) b++;
       f['statutAvantArchivage'] = f['statut'];
       f['statut'] = 'archive';

@@ -945,15 +945,20 @@ const routes = {
       });
       return { mode, sauvegarde, epoch: +meta('epoch'), archivees, brouillons, total: Object.values(archivees).reduce((a, n) => a + n, 0), motif: MOTIF_ARCHIVAGE };
     }
+    /* La suppression physique GARDE ce que l'archivage garde (essentielles du moteur, référentiels de la famille R, comptes, battement, compteurs) ; tout le reste est de l'ACTIVITÉ, archivée comprise.
+       Miroir de `Mere.reinitialiser` (mere.dart). Le journal technique part aussi : une seule ligne de trace le remplace (RG-12). */
+    const gardees = new Set([...ESSENTIELLES, ...Object.keys(FAMILLES).filter((c) => FAMILLES[c] === 'R'), 'identifiants', 'postesClinique', 'deltasCompteurs']);
+    const nFiches = db.prepare(`SELECT COUNT(*) AS n FROM fiches WHERE collection NOT IN (${Array.from(gardees).map(() => '?').join(',')})`).get(...gardees).n;
     tx(() => {
-      const liste = Array.from(ESSENTIELLES).map((c) => `'${c}'`).join(',');
+      const liste = Array.from(gardees).map((c) => `'${c}'`).join(',');
       db.exec(`DELETE FROM operations WHERE collection NOT IN (${liste});
                DELETE FROM fiches WHERE collection NOT IN (${liste});
-               DELETE FROM resultats; DELETE FROM conflits; DELETE FROM plages; DELETE FROM baux; DELETE FROM acks;`);
+               DELETE FROM resultats; DELETE FROM conflits; DELETE FROM plages; DELETE FROM baux; DELETE FROM acks; DELETE FROM evenements;`);
       db.exec('DELETE FROM portee;');
       setMeta('epoch', +meta('epoch') + 1); setMeta('reinit_ouverte', 0); db.prepare("DELETE FROM meta WHERE k LIKE 'next_patient%'").run(); setMeta(cleSerie(new Date().getFullYear()), 1000); setMeta('marqueur_epoch', 1);
     });
-    return { mode, sauvegarde, epoch: +meta('epoch') };
+    journalEvenement('alerte', 'administration', `Réinitialisation des données : SUPPRESSION PHYSIQUE du jeu de test : ${nFiches} fiche(s) supprimée(s) ; second profil : ${b.second} ; sauvegarde préalable : ${sauvegarde}`);
+    return { mode, sauvegarde, epoch: +meta('epoch'), fiches: nFiches };
   },
 };
 

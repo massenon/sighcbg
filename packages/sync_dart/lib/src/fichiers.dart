@@ -72,6 +72,25 @@ class StockFichiers implements DocStockage {
     return _index.length;
   }
 
+  /// Efface TOUS les fichiers rangés et l'index (suppression physique du jeu de test, hors RG-14 : le geste de la mère est gardé, sauvegardé et journalisé). Rend le nombre de fichiers effacés.
+  /// Les blocs en cours de réception (`.reception`) sont abandonnés aussi. Le dossier lui-même reste.
+  int purger() {
+    var n = 0;
+    for (final e in _index.values) {
+      for (final nom in (e['noms'] as List)) {
+        final f = File(_sep(dossier, '$nom'));
+        if (f.existsSync()) {
+          f.deleteSync();
+          n++;
+        }
+      }
+    }
+    _index.clear();
+    _ecrireIndex();
+    if (_reception.existsSync()) _reception.deleteSync(recursive: true);
+    return n;
+  }
+
   int get nombre => _index.values.fold(0, (n, e) => n + (e['noms'] as List).length);
   int get octetsTotal => _index.values.fold(0, (n, e) => n + (e['taille'] as int) * (e['noms'] as List).length);
   bool existe(String sha) => _index.containsKey(sha);
