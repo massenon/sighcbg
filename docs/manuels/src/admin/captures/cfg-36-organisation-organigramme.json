@@ -1,0 +1,506 @@
+{
+ "nom": "cfg-36-organisation-organigramme",
+ "ecran": "cfg-organisation",
+ "ecrans": [
+  "cfg-organisation"
+ ],
+ "role": "admin",
+ "taille": [
+  1440.0,
+  1500.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Personnel",
+   "rect": [
+    941.9,
+    141.0,
+    123.4,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Rôles & permissions",
+   "rect": [
+    1073.3,
+    141.0,
+    193.4,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Tarifs et prix",
+   "rect": [
+    1274.7,
+    141.0,
+    141.3,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Imprimer l’organigramme",
+   "rect": [
+    989.4,
+    493.0,
+    195.4,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la liste des postes",
+   "rect": [
+    1184.8,
+    493.0,
+    210.2,
+    30.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-cfg": [
+   0.0,
+   0.0,
+   1440.0,
+   1500.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1500.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   270.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   294.0,
+   10.0,
+   310.6,
+   36.0
+  ],
+  "barre-actions": [
+   917.2,
+   10.0,
+   99.4,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   1020.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-cloche": [
+   1170.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-profil": [
+   1216.0,
+   0.0,
+   212.0,
+   56.0
+  ],
+  "nom-courant": [
+   1262.0,
+   14.5,
+   144.0,
+   14.0
+  ],
+  "role-courant": [
+   1262.0,
+   28.5,
+   122.8,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   105.4,
+   36.0
+  ],
+  "domaine-Soins": [
+   113.4,
+   60.0,
+   92.2,
+   36.0
+  ],
+  "domaine-Logistique": [
+   205.7,
+   60.0,
+   126.2,
+   36.0
+  ],
+  "domaine-Finances": [
+   331.9,
+   60.0,
+   116.4,
+   36.0
+  ],
+  "domaine-RH": [
+   448.3,
+   60.0,
+   74.0,
+   36.0
+  ],
+  "domaine-Administration": [
+   522.3,
+   60.0,
+   154.7,
+   36.0
+  ],
+  "domaine-Système": [
+   676.9,
+   60.0,
+   114.8,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   791.7,
+   60.0,
+   110.2,
+   36.0
+  ],
+  "raccourci-Patients": [
+   918.9,
+   60.0,
+   99.1,
+   36.0
+  ],
+  "raccourci-Consultations": [
+   1019.9,
+   60.0,
+   137.3,
+   36.0
+  ],
+  "raccourci-Pharmacie": [
+   1159.2,
+   60.0,
+   115.9,
+   36.0
+  ],
+  "raccourci-Facturation": [
+   1277.1,
+   60.0,
+   120.7,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "cfg-organisation|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   1371.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   166.5,
+   116.0,
+   132.1,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   320.5,
+   28.0
+  ],
+  "kit:note": [
+   24.0,
+   231.0,
+   1392.0,
+   50.0
+  ],
+  "kit:kpi": [
+   24.0,
+   297.0,
+   339.0,
+   106.0
+  ],
+  "kit:kpi-libelle": [
+   41.0,
+   314.0,
+   135.6,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   41.0,
+   334.0,
+   14.9,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   310.0,
+   314.0,
+   36.0,
+   36.0
+  ],
+  "kit:onglets-barre": [
+   24.0,
+   419.0,
+   1392.0,
+   43.0
+  ],
+  "kit:onglet:secteurs": [
+   24.0,
+   419.0,
+   177.5,
+   42.0
+  ],
+  "kit:onglet:organigramme:actif": [
+   201.5,
+   419.0,
+   159.6,
+   42.0
+  ],
+  "kit:onglet:roles": [
+   361.2,
+   419.0,
+   177.6,
+   42.0
+  ],
+  "kit:carte-entete": [
+   25.0,
+   479.0,
+   1390.0,
+   59.0
+  ],
+  "kit:carte-titre": [
+   45.0,
+   498.0,
+   944.4,
+   20.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   538.0,
+   1390.0,
+   1090.0
+  ],
+  "organigramme:titulaire:PST001": [
+   376.7,
+   573.0,
+   92.6,
+   16.0
+  ],
+  "organigramme:vacant:PST002": [
+   328.7,
+   627.0,
+   77.4,
+   16.0
+  ],
+  "organigramme:vacant:PST003": [
+   333.6,
+   681.0,
+   77.4,
+   16.0
+  ],
+  "organigramme:vacant:PST004": [
+   311.6,
+   735.0,
+   77.4,
+   16.0
+  ],
+  "organigramme:vacant:PST005": [
+   549.3,
+   795.0,
+   77.4,
+   16.0
+  ],
+  "organigramme:vacant:PST016": [
+   357.3,
+   855.0,
+   77.4,
+   16.0
+  ],
+  "organigramme:vacant:PST017": [
+   448.5,
+   909.0,
+   77.4,
+   16.0
+  ],
+  "organigramme:vacant:PST018": [
+   584.0,
+   969.0,
+   77.4,
+   16.0
+  ],
+  "organigramme:vacant:PST019": [
+   413.7,
+   1029.0,
+   77.4,
+   16.0
+  ],
+  "organigramme:vacant:PST006": [
+   359.4,
+   1083.0,
+   77.4,
+   16.0
+  ],
+  "organigramme:vacant:PST007": [
+   371.2,
+   1137.0,
+   77.4,
+   16.0
+  ],
+  "organigramme:vacant:PST008": [
+   350.6,
+   1191.0,
+   77.4,
+   16.0
+  ],
+  "organigramme:vacant:PST009": [
+   356.7,
+   1245.0,
+   77.4,
+   16.0
+  ],
+  "organigramme:vacant:PST010": [
+   363.2,
+   1299.0,
+   77.4,
+   16.0
+  ],
+  "organigramme:vacant:PST014": [
+   418.6,
+   1353.0,
+   77.4,
+   16.0
+  ],
+  "organigramme:vacant:PST015": [
+   397.0,
+   1407.0,
+   77.4,
+   16.0
+  ],
+  "organigramme:vacant:PST011": [
+   320.1,
+   1461.0,
+   77.4,
+   16.0
+  ],
+  "pied-legal": [
+   0.0,
+   1471.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   1478.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    917.2,
+    10.0,
+    99.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    1020.6,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Notifications : aucune alerte en attente",
+   "rect": [
+    1170.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1216.0,
+    0.0,
+    212.0,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  }
+ ],
+ "onglets": []
+}

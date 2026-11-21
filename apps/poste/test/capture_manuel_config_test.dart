@@ -1,0 +1,614 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:sigh_poste/mere/client_mere.dart';
+import 'package:sigh_poste/core/config_poste.dart';
+import 'package:sigh_poste/core/controleur_poste.dart';
+import 'package:sigh_poste/modules/cfg/cfb_commun.dart' show cfbIdPlanDuSite, cfbPoserReglage;
+import 'package:sigh_poste/core/donnees_navigation.dart';
+import 'package:sigh_poste/core/parametres_poste.dart' show ParametresPoste, StockageMemoire;
+import 'package:sigh_poste/mere/activation.dart';
+import 'package:sigh_poste/modules/auth/acc_session.dart';
+import 'package:sigh_poste/donnees/base_portable_poste.dart';
+import 'package:sigh_poste/donnees/cle_clinique_poste.dart';
+import 'package:sigh_poste/donnees/maj_poste.dart';
+import 'package:sigh_domaine/sigh_domaine.dart' show DroitsGestes, epRoleFileul;
+import 'package:sigh_poste/donnees/magasin.dart';
+import 'package:sigh_poste/kit/kit.dart';
+import 'package:sigh_poste/main.dart';
+import 'package:sigh_poste/shell/coque.dart';
+
+import 'activation_test.dart' show FauxService;
+import 'aide_polices.dart';
+import 'aide_prix.dart' show semerPrix;
+import 'capture_manuel_test.dart'
+    show anonymiser, attendre, defilerVers, saisir, toucherBouton, toucherCle, toucherClePrefixe, toucherIcone, toucherIconeN;
+import 'controle_noms_manuel_test.dart' show nomsReels, trouves;
+import 'm14_aide.dart' as a show saisir, choisirM14, toucherM14, cocher;
+
+/// CAPTURES DU CHAPITRE « SYSTÈME ▸ CONFIGURATION CLINIQUE » du manuel administrateur (docs/manuels/src/admin/ch-configuration-clinique.html).
+/// Chaque capture est un vrai rendu Flutter (polices réelles, jeu de démonstration LIVRÉ, noms du personnel neutralisés), écrit en PNG + JSON de repères
+/// (rectangles des boutons, clés, onglets) dans docs/manuels/src/admin/captures/cfg-NN-sujet.{png,json}. Les données ajoutées (prix, services, fiches) sont
+/// FICTIVES. Le test de couverture (dernier du fichier) lit l'inventaire docs/modifications/manuel-m2-inventaire.md et échoue si un écran n'a aucune capture.
+/// Sur demande seulement : `SIGH_CAPTURES=1 flutter test test/capture_manuel_config_test.dart` (dossier par défaut : docs/manuels/src/admin/captures).
+final bool _actif = Platform.environment['SIGH_CAPTURES'] != null;
+final String _sortie = Platform.environment['SIGH_CAPTURES'] != null && Platform.environment['SIGH_CAPTURES']!.length > 1
+    ? Platform.environment['SIGH_CAPTURES']!
+    : '../../docs/manuels/src/admin/captures';
+final _donnees = DonneesNavigation.depuisDossier();
+final _le = DateTime(2026, 11, 16, 10);
+final _nomsReels = nomsReels();
+const _taille = Size(1440, 900);
+
+typedef Geste = Future<void> Function(WidgetTester t);
+
+class Cap {
+  const Cap(this.nom, this.ecran, {this.role = 'admin', this.gestes = const [], this.taille = _taille, this.preparer, this.aussi = const [], this.poste = false, this.connexion = false, this.mere = false});
+  final String nom;
+  final String ecran;
+  final String role;
+  final List<Geste> gestes;
+  final Size taille;
+  final FutureOr<void> Function(Magasin m)? preparer;
+
+  /// Autres écrans de l'inventaire que cette capture montre aussi (la modale d'un écran, par exemple).
+  final List<String> aussi;
+
+  /// Écran qui ne se monte qu'avec le contrôleur du poste (« Ce poste »).
+  final bool poste;
+
+  /// Écran d'accès : la session exige la connexion.
+  final bool connexion;
+
+  /// Écran servi par le poste MÈRE (les réglages datés ne s'écrivent que sur la mère).
+  final bool mere;
+
+  Cap avecNom(String n) => Cap(n, ecran, role: role, gestes: gestes, taille: taille, preparer: preparer, aussi: aussi, poste: poste, connexion: connexion, mere: mere);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Gestes
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+Geste champ(String nom, String texte) => (t) async {
+      final f = find.descendant(of: find.byKey(Key('kit:champ:$nom')), matching: find.byType(TextField));
+      if (f.evaluate().length != 1) {
+        debugPrint('champ introuvable : $nom');
+        return;
+      }
+      await a.saisir(t, nom, texte);
+    };
+/// Choisit une date (sélecteur du système : saisie au clavier « mm/jj/aaaa » puis OK).
+Geste dateChamp(String nom, String jour) => (t) async {
+      final f = find.descendant(of: find.byKey(Key('kit:champ:$nom')), matching: find.byType(InkWell));
+      if (f.evaluate().isEmpty) {
+        debugPrint('date introuvable : $nom');
+        return;
+      }
+      await a.toucherM14(t, f.first);
+      await t.pump(const Duration(milliseconds: 400));
+      await t.tap(find.byIcon(Icons.edit_outlined));
+      await t.pump(const Duration(milliseconds: 300));
+      await t.enterText(find.descendant(of: find.byType(Dialog), matching: find.byType(TextField)).first, jour);
+      await t.pump();
+      await t.tap(find.text('OK'));
+      await t.pump(const Duration(milliseconds: 1000));
+    };
+Geste liste(String nom, String cible) => (t) => a.choisirM14(t, nom, cible);
+Geste coche(String nom) => (t) => a.cocher(t, nom);
+Geste onglet(String id) => toucherCle('kit:onglet:$id');
+Geste clique(String cle) => toucherCle(cle);
+
+/// Une suite de gestes en un seul.
+Geste suite(List<Geste> g) => (t) async {
+      for (final x in g) {
+        await x(t);
+      }
+    };
+
+/// Fait défiler le panneau du ruban (méga-menu) vers le bas.
+Geste defilerPanneau([double dy = -300]) => (t) async {
+      final f = find.byKey(const Key('panneau-ruban'));
+      if (f.evaluate().isEmpty) return;
+      await t.drag(f, Offset(0, dy), warnIfMissed: false);
+      await _pomper(t, 4);
+    };
+
+/// Ouvre l'onglet de domaine « Système » du ruban (panneau déplié).
+Geste ouvrirRubanSysteme = toucherCle('domaine-Système');
+
+/// Défile la page jusqu'au texte (la carte d'un réglage loin dans la liste).
+Geste vers(String texte) => defilerVers(texte);
+
+Future<void> ouvrirCapture(WidgetTester t, Cap c) async {}
+
+Future<void> _pomper(WidgetTester t, [int n = 4]) async {
+  for (var i = 0; i < n; i++) {
+    await t.pump(const Duration(milliseconds: 120));
+  }
+}
+
+Size _tailleCourante = _taille;
+List<double> _rect(Rect r) => [r.left, r.top, r.width, r.height].map((v) => (v * 10).roundToDouble() / 10).toList();
+bool _visible(Rect r) => r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 && r.left < _tailleCourante.width && r.top < _tailleCourante.height;
+
+Rect? _boite(Element e) {
+  final ro = e.renderObject;
+  if (ro is! RenderBox || !ro.hasSize || !ro.attached) return null;
+  return ro.localToGlobal(Offset.zero) & ro.size;
+}
+
+Map<String, Object?> _reperes(WidgetTester t) {
+  final boutons = <Map<String, Object?>>[];
+  for (final e in find.byType(BoutonSigh).evaluate()) {
+    final r = _boite(e);
+    if (r != null && _visible(r)) boutons.add({'libelle': (e.widget as BoutonSigh).libelle, 'rect': _rect(r)});
+  }
+  for (final e in find.byType(BoutonIcone).evaluate()) {
+    final r = _boite(e);
+    if (r != null && _visible(r)) boutons.add({'libelle': (e.widget as BoutonIcone).libelle, 'icone': true, 'rect': _rect(r)});
+  }
+  for (final e in find.byWidgetPredicate((w) => w is Semantics && (w.properties.label ?? '').startsWith('Sélectionner')).evaluate()) {
+    final r = _boite(e);
+    if (r != null && _visible(r)) boutons.add({'libelle': (e.widget as Semantics).properties.label, 'case': true, 'rect': _rect(r)});
+  }
+  final cles = <String, Object?>{};
+  for (final e in find.byWidgetPredicate((w) => w.key is ValueKey<String>).evaluate()) {
+    final k = (e.widget.key as ValueKey<String>).value;
+    if (k.startsWith('[') || cles.containsKey(k)) continue;
+    final r = _boite(e);
+    if (r != null && _visible(r)) cles[k] = _rect(r);
+  }
+  final infos = <Map<String, Object?>>[];
+  for (final e in find.byType(Tooltip).evaluate()) {
+    final w = e.widget as Tooltip;
+    final r = _boite(e);
+    if (r != null && (w.message ?? '').isNotEmpty && _visible(r)) infos.add({'message': w.message, 'rect': _rect(r)});
+  }
+  final onglets = <Map<String, Object?>>[];
+  for (final e in find.byType(Tab).evaluate()) {
+    final r = _boite(e);
+    if (r != null && _visible(r)) onglets.add({'libelle': (e.widget as Tab).text ?? '', 'rect': _rect(r)});
+  }
+  return {'boutons': boutons, 'cles': cles, 'infobulles': infos, 'onglets': onglets};
+}
+
+/// La liste ordonnée des captures du chapitre : le numéro (cfg-NN) est le rang dans la liste.
+List<Cap> _liste() {
+  final brut = _brutes();
+  return [for (var i = 0; i < brut.length; i++) brut[i].avecNom('cfg-${_nn(i)}-${brut[i].nom}')];
+}
+
+List<Cap> _brutes() => [
+      // ---- Le ruban Système et le méga-menu « Configuration clinique ».
+      Cap('ruban-systeme', 'hub-cfg', gestes: [ouvrirRubanSysteme], aussi: ['hub-m14']),
+      Cap('hub-configuration', 'hub-cfg', taille: Size(1440, 1750)),
+      Cap('hub-securite', 'hub-m14', taille: Size(1440, 1000)),
+      Cap('hub-importation', 'hub-imp', taille: Size(1440, 1900)),
+      Cap('cartes-parametres', 'parametres-hub', taille: Size(1440, 2400)),
+      ..._tarifs(),
+      ..._ref(),
+      ..._fisc(),
+      ..._sys(),
+    ];
+
+// @@BLOCS
+/// Les services d'export, de mise à jour et de clé que le poste branche au démarrage : sur un dossier de données d'exemple.
+Future<void> _servicesBase(Magasin m) async {
+  final dossier = Directory('${Directory.systemTemp.path}/SIGHCBG/donnees')..createSync(recursive: true);
+  bool peut(String g) => DroitsGestes(fiches: m.collection('rbac').actives).peut('admin', g);
+  final base = ServiceBasePortable(magasin: m, dossierDonnees: dossier.path, role: () => epRoleFileul, cleClinique: () async => List<int>.generate(32, (i) => (i * 17 + 3) % 256), peut: peut)..installer();
+  ServiceMiseAJour(magasin: m, dossierDonnees: dossier.path, base: base, role: () => epRoleFileul, peut: peut, versionCourante: '0.1.0').installer();
+  ServiceCleClinique(magasin: m, dossierDonnees: dossier.path, peut: peut).installer();
+}
+
+final List<Cap> _captures = [
+  if (Platform.environment['SIGH_SURVEY'] != null)
+    for (final id in Platform.environment['SIGH_SURVEY']!.split(',')) Cap('survey-$id', id, taille: const Size(1440, 1300)),
+  ..._liste(),
+];
+
+String _nn(int i) => (i + 1).toString().padLeft(2, '0');
+
+
+void main() {
+  setUpAll(() async {
+    // Nettoyage demandé (SIGH_NETTOYER=1) : les anciennes captures cfg-*.png/json d'un numérotage précédent ne doivent pas rester à côté des nouvelles.
+    if (_actif && Platform.environment['SIGH_NETTOYER'] != null && Directory(_sortie).existsSync()) {
+      for (final f in Directory(_sortie).listSync().whereType<File>()) {
+        final n = f.uri.pathSegments.last;
+        if (n.startsWith('cfg-') && (n.endsWith('.png') || n.endsWith('.json'))) f.deleteSync();
+      }
+    }
+    await chargerPolices();
+    final monospace = FontLoader('monospace');
+    for (final f in ['Regular', 'Bold']) {
+      monospace.addFont(Future.value(ByteData.view(File('assets/polices/pdf/LiberationMono-$f.ttf').readAsBytesSync().buffer)));
+    }
+    await monospace.load();
+  });
+  setUp(() => CoquePoste.panneauOuvertAuDemarrage = false);
+  tearDown(ToastsSigh.viderPourTests);
+
+  // Lot (SIGH_LOT=de-a, rangs à partir de 1) : un processus de capture long se découpe ; la numérotation ne change pas.
+  final lot = Platform.environment['SIGH_LOT']?.split('-').map(int.parse).toList();
+  for (final c in _captures) {
+    final rang = int.tryParse(RegExp(r'^cfg-(\d+)-').firstMatch(c.nom)?.group(1) ?? '') ?? 0;
+    testWidgets('capture config : ${c.nom}', skip: !_actif || (lot != null && (rang < lot[0] || rang > lot[1])), (t) async {
+      _tailleCourante = c.taille;
+      t.view.physicalSize = c.taille;
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.resetPhysicalSize);
+      final m = anonymiser(Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu'), Magasin.collectionsDuJeu);
+      await t.runAsync(() async => c.preparer?.call(m));
+      await t.pumpWidget(RepaintBoundary(
+          key: const Key('cap-cfg'),
+          child: SighPoste(
+              key: UniqueKey(),
+              donnees: _donnees,
+              config: ConfigPoste(mode: c.mere ? ModePoste.mere : ModePoste.fileul, role: c.role),
+              client: c.mere ? ClientMere(base: Uri.parse('http://x'), secretAdmin: 's', client: MockClient((r) async => http.Response('[]', 200))) : null,
+              controleur: c.poste
+                  ? ControleurPoste(
+                      activation: ActivationMere(
+                          stockage: StockageMemoire(const ParametresPoste(uuidPoste: 'poste-demo')), service: FauxService(), relaisPour: (_, __) => throw StateError('hors ligne')),
+                      config: ConfigPoste(mode: ModePoste.fileul, role: c.role))
+                  : null,
+              ecranInitial: c.ecran,
+              magasin: m,
+              session: c.connexion ? SessionPoste(exigeConnexion: true, horloge: () => _le) : null,
+              horloge: () => _le)));
+      await _pomper(t, 6);
+      for (final g in c.gestes) {
+        await g(t);
+      }
+      await t.runAsync(() => Future.delayed(const Duration(milliseconds: 200)));
+      await _pomper(t, 2);
+      final textes = [
+        for (final e in find.byWidgetPredicate((w) => w is RichText).evaluate()) (e.widget as RichText).text.toPlainText(),
+        for (final e in find.byType(EditableText).evaluate()) (e.widget as EditableText).controller.text,
+      ].join('\n');
+      final reels = trouves(textes, _nomsReels);
+      expect(reels, isEmpty, reason: '${c.nom} : nom(s) d’agent réel à l’écran : ${reels.join(', ')}');
+      final reperes = _reperes(t);
+      await t.runAsync(() async {
+        final RenderRepaintBoundary b = t.renderObject(find.byKey(const Key('cap-cfg')));
+        final ui.Image img = await b.toImage(pixelRatio: 1.25);
+        final d = await img.toByteData(format: ui.ImageByteFormat.png);
+        Directory(_sortie).createSync(recursive: true);
+        File('$_sortie/${c.nom}.png').writeAsBytesSync(d!.buffer.asUint8List());
+        File('$_sortie/${c.nom}.json').writeAsStringSync(const JsonEncoder.withIndent(' ').convert({
+          'nom': c.nom,
+          'ecran': c.ecran,
+          'ecrans': [c.ecran, ...c.aussi],
+          'role': c.role,
+          'taille': [c.taille.width, c.taille.height],
+          'echelle': 1.25,
+          ...reperes,
+        }));
+      });
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 20));
+    });
+  }
+
+  // COUVERTURE : chaque écran de l'inventaire (docs/modifications/manuel-m2-inventaire.md) a au moins une capture (PNG + JSON) ; chaque écran du domaine « Système » du
+  // manifeste (adapté) figure à l'inventaire. Dernier test déclaré : il lit les fichiers que les captures précédentes viennent d'écrire.
+  test('couverture : aucun écran de l’inventaire sans capture', skip: Platform.environment['SIGH_LOT'] != null, () {
+    final inv = File('../../docs/modifications/manuel-m2-inventaire.md').readAsLinesSync();
+    final ids = <String>{
+      for (final l in inv)
+        if (RegExp(r'^\| `([A-Za-z0-9-]+)` \|').firstMatch(l) case final m?) m.group(1)!
+    };
+    expect(ids.length, greaterThan(70), reason: 'l’inventaire doit lister tous les écrans du domaine Système');
+    final manifeste = {
+      for (final e in _donnees.manifeste.tousLesEcrans)
+        if (e.domaine == 'Système') e.id,
+      'm2-tarifs-consultation',
+      'cfg-operateurs-gsm',
+    };
+    expect(manifeste.difference(ids), isEmpty, reason: 'écran du domaine Système absent de l’inventaire');
+    final couverts = <String>{};
+    for (final f in Directory(_sortie).listSync().whereType<File>().where((f) => f.path.endsWith('.json') && f.uri.pathSegments.last.startsWith('cfg-'))) {
+      final j = (jsonDecode(f.readAsStringSync()) as Map).cast<String, Object?>();
+      final png = File(f.path.replaceAll(RegExp(r'\.json$'), '.png'));
+      if (png.existsSync()) couverts.addAll([for (final e in (j['ecrans'] as List)) '$e']);
+    }
+    expect(ids.difference(couverts), isEmpty, reason: 'écran(s) de l’inventaire sans capture');
+  });
+}
+
+// @@BLOC _tarifs
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Tarifs et prix, catalogue tarifaire, tarifs de consultation
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+Geste rechercher(String texte) => (t) async {
+      final f = find.byKey(const Key('kit:tableau-recherche'));
+      if (f.evaluate().isEmpty) return;
+      await t.enterText(f.first, texte);
+      await _pomper(t, 5);
+    };
+
+const _gris = <String, num>{'MG01': 5000, 'MG02': 7000, 'CH01': 10000, 'ABCG': 4000, 'MA01': 6000};
+const _grisAssure = <String, num>{'MG01': 3000, 'MG02': 4200, 'CH01': 6000, 'ABCG': 2400, 'MA01': 3600};
+void _provisoires(Magasin m) => semerPrix(m, _gris, assure: _grisAssure);
+void _valides(Magasin m) => semerPrix(m, _gris, assure: _grisAssure, provisoire: false, origine: 'ecran');
+
+final _motifGrille = champ('motif', 'Grille tarifaire reçue de la Direction le 16/11/2026');
+final _proposerMg01 = <Geste>[rechercher('MG01'), clique('cft:tarifer:MG01'), champ('prixNonAssure', '5000'), champ('prixAssure', '3000'), _motifGrille];
+
+List<Cap> _tarifs() => [
+      Cap('tarifs-sans-prix', 'cfg-tarifs', taille: Size(1440, 1000)),
+      Cap('tarifs-onglet-sans-prix', 'cfg-tarifs', taille: Size(1440, 1000), gestes: [onglet('sansprix')]),
+      Cap('tarifs-tarifer-vide', 'cfg-tarifs', taille: Size(1440, 1200), gestes: [rechercher('MG01'), clique('cft:tarifer:MG01')]),
+      Cap('tarifs-tarifer-refus', 'cfg-tarifs', taille: Size(1440, 1200), gestes: [rechercher('MG01'), clique('cft:tarifer:MG01'), toucherBouton('Enregistrer')]),
+      Cap('tarifs-tarifer-rempli', 'cfg-tarifs', taille: Size(1440, 1200), gestes: _proposerMg01),
+      Cap('tarifs-proposition-en-attente', 'cfg-tarifs', taille: Size(1440, 1000), gestes: [..._proposerMg01, toucherBouton('Enregistrer'), attendre(4), onglet('alertes')]),
+      Cap('tarifs-oui-confirmation', 'cfg-tarifs', taille: Size(1440, 1000), gestes: [..._proposerMg01, toucherBouton('Enregistrer'), attendre(4), onglet('alertes'), toucherBouton('Oui')]),
+      Cap('tarifs-provisoires', 'cfg-tarifs', taille: Size(1440, 1000), preparer: _provisoires),
+      Cap('tarifs-provisoire-modale', 'cfg-tarifs', taille: Size(1440, 1200), preparer: _provisoires, gestes: [rechercher('MG01'), clique('cft:valider:MG01')]),
+      Cap('tarifs-provisoire-rempli', 'cfg-tarifs', taille: Size(1440, 1200), preparer: _provisoires, gestes: [rechercher('MG01'), clique('cft:valider:MG01'), _motifGrille]),
+      Cap('tarifs-provisoire-valide', 'cfg-tarifs', taille: Size(1440, 1000), preparer: _provisoires, gestes: [rechercher('MG01'), clique('cft:valider:MG01'), _motifGrille, clique('cft:valider-provisoire:MG01'), attendre(4)]),
+      Cap('tarifs-lot-modale', 'cfg-tarifs', taille: Size(1440, 1300), preparer: _provisoires, gestes: [clique('cft:valider-lot')]),
+      Cap('tarifs-lot-coche', 'cfg-tarifs', taille: Size(1440, 1300), preparer: _provisoires, gestes: [clique('cft:valider-lot'), clique('cft:lot:tout-cocher')]),
+      Cap('tarifs-lot-refus', 'cfg-tarifs', taille: Size(1440, 1300), preparer: _provisoires, gestes: [clique('cft:valider-lot'), clique('cft:lot:tout-cocher'), clique('cft:lot:valider')]),
+      Cap('tarifs-lot-secteur', 'cfg-tarifs', taille: Size(1440, 1300), preparer: _provisoires, gestes: [clique('cft:valider-lot'), clique('cft:lot:tout-cocher'), _motifGrille, clique('cft:lot:valider')]),
+      Cap('tarifs-lot-recapitulatif', 'cfg-tarifs', taille: Size(1440, 1300), preparer: _provisoires, gestes: [
+        clique('cft:valider-lot'), clique('cft:lot:tout-cocher'), _motifGrille, liste('secteur', 'Médecine générale'), clique('cft:lot:valider'), attendre(4)
+      ]),
+      Cap('tarifs-apres-lot', 'cfg-tarifs', taille: Size(1440, 1000), preparer: _valides),
+      Cap('tarifs-historique', 'cfg-tarifs', taille: Size(1440, 1000), preparer: _valides, gestes: [onglet('historique')]),
+      Cap('tarifs-analyses', 'cfg-tarifs', taille: Size(1440, 1000), gestes: [onglet('analyses')]),
+      Cap('tarifs-imagerie', 'cfg-tarifs', taille: Size(1440, 1000), gestes: [onglet('imagerie')]),
+      Cap('tarifs-certificats-a-confirmer', 'cfg-tarifs', taille: Size(1440, 1000), gestes: [onglet('certconfirm')]),
+      Cap('tarifs-produits', 'cfg-tarifs', taille: Size(1440, 1000), gestes: [onglet('produits')]),
+      Cap('tarifs-nouvelle-prestation', 'cfg-tarifs', taille: Size(1440, 1300), gestes: [toucherBouton('Nouvelle prestation')]),
+      Cap('tarifs-detail', 'cfg-tarifs', taille: Size(1440, 1200), preparer: _valides, gestes: [rechercher('MG01'), toucherIconeN('Consulter', 0)]),
+    ];
+// @@FIN _tarifs
+
+// @@BLOC _ref
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Organisation, identité, en-tête, catalogues, pièces, rappels, certificats, natures, versements, opérateurs, centres, consultation
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+Geste creer() => toucherBouton('Créer');
+final _petit = Size(1440, 1000);
+
+List<Cap> _ref() => [
+      // ---- Organisation et services.
+      Cap('organisation-secteurs', 'cfg-organisation', taille: _petit),
+      Cap('organisation-nouveau-vide', 'cfg-organisation', taille: _petit, gestes: [toucherBouton('Nouveau')]),
+      Cap('organisation-nouveau-refus', 'cfg-organisation', taille: _petit, gestes: [toucherBouton('Nouveau'), creer()]),
+      Cap('organisation-nouveau-rempli', 'cfg-organisation', taille: _petit, gestes: [
+        toucherBouton('Nouveau'), champ('libelle', 'Bloc opératoire'), liste('role', 'Infirmier / Sage-femme'), champ('responsable', 'AGENT07 Démo'), champ('qualification', 'Infirmier anesthésiste')
+      ]),
+      Cap('organisation-nouveau-cree', 'cfg-organisation', taille: _petit, gestes: [
+        toucherBouton('Nouveau'), champ('libelle', 'Bloc opératoire'), liste('role', 'Infirmier / Sage-femme'), champ('responsable', 'AGENT07 Démo'), creer(), attendre(4)
+      ]),
+      Cap('organisation-archiver', 'cfg-organisation', taille: _petit, gestes: [toucherIconeN('Archiver', 0)]),
+      Cap('organisation-organigramme', 'cfg-organisation', taille: Size(1440, 1500), gestes: [onglet('organigramme')]),
+      Cap('organisation-roles', 'cfg-organisation', taille: Size(1440, 1300), gestes: [onglet('roles')]),
+      Cap('services-liste-unique', 'm14-utilisateurs', taille: Size(1440, 1100), gestes: [toucherBouton('Nouveau'), liste('service', 'Bloc opératoire')], preparer: (m) {
+        m.collection('secteurs').inserer({'statut': 'actif', 'libelle': 'Bloc opératoire', 'code': 'BLO', 'role': 'infirmier', 'ordre': 7}, prefixe: 'SEC');
+      }),
+      // ---- Identité et papier à en-tête.
+      Cap('identite-formulaire', 'cfg-branding', taille: Size(1440, 1900)),
+      Cap('identite-ressources', 'cfg-branding', taille: Size(1440, 1900), gestes: [toucherBouton('Déposer une ressource')]),
+      Cap('identite-apercu', 'cfg-branding', taille: Size(1440, 1900), gestes: [toucherBouton('Prévisualiser un état')]),
+      Cap('entete-officiel', 'cfg-entetes', taille: Size(1440, 1300)),
+      // ---- Catalogues.
+      Cap('catalogue-actes', 'cfg-catalogue', taille: Size(1440, 1100)),
+      Cap('catalogue-sejours', 'cfg-catalogue', taille: Size(1440, 1000), gestes: [onglet('sejours')]),
+      Cap('catalogue-examens', 'cfg-catalogue', taille: Size(1440, 1000), gestes: [onglet('examens')]),
+      Cap('catalogue-pharmacie', 'cfg-catalogue', taille: Size(1440, 1000), gestes: [onglet('pharmacie')]),
+      Cap('catalogue-apres-prix', 'cfg-catalogue', taille: Size(1440, 1000), preparer: _valides, gestes: [rechercher('MG01')]),
+      Cap('catalogue-detail', 'cfg-catalogue', taille: Size(1440, 1200), preparer: _valides, gestes: [rechercher('MG01'), toucherIconeN('Consulter', 0)]),
+      Cap('imagerie-examens', 'cfg-imagerie-catalogue', taille: _petit),
+      Cap('imagerie-variables', 'cfg-imagerie-catalogue', taille: _petit, gestes: [onglet('variables')]),
+      Cap('imagerie-nouvel-examen', 'cfg-imagerie-catalogue', taille: Size(1440, 1200), gestes: [toucherBouton('Nouvel examen')]),
+      // ---- Types de pièces certifiantes.
+      Cap('pieces-liste', 'cfg-types-piece', taille: Size(1440, 1300)),
+      Cap('pieces-tarifer', 'cfg-types-piece', taille: Size(1440, 1300), gestes: [rechercher('prénuptial'), toucherIconeN('Tarifer', 0)]),
+      Cap('pieces-tarifer-rempli', 'cfg-types-piece', taille: Size(1440, 1300), gestes: [rechercher('prénuptial'), toucherIconeN('Tarifer', 0), champ('prixNonAssure', '7000'), champ('motif', 'Tarif du certificat prénuptial arrêté par la Direction')]),
+      Cap('pieces-tarife', 'cfg-types-piece', taille: Size(1440, 1300), gestes: [
+        rechercher('prénuptial'), toucherIconeN('Tarifer', 0), liste('secteur', 'Médecine générale'), champ('prixNonAssure', '7000'), champ('motif', 'Tarif du certificat prénuptial arrêté par la Direction'), toucherBouton('Valider'), attendre(5)
+      ]),
+      Cap('pieces-nouveau', 'cfg-types-piece', taille: Size(1440, 1000), gestes: [toucherBouton('Nouveau type de pièce')]),
+      Cap('pieces-collision', 'cfg-types-piece', taille: Size(1440, 1300), gestes: [rechercher('CMA')]),
+      // ---- Rappels et messages, certificats.
+      Cap('rappels-modeles', 'cfg-rappels', taille: Size(1440, 1700)),
+      Cap('rappels-nouveau', 'cfg-rappels', taille: Size(1440, 1500), gestes: [toucherBouton('Nouveau modèle')]),
+      Cap('rappels-prepares', 'cfg-rappels', taille: _petit, gestes: [onglet('rappels')]),
+      Cap('rappels-variables', 'cfg-rappels', taille: _petit, gestes: [onglet('variables')]),
+      Cap('certificats-types', 'cfg-certificats', taille: Size(1440, 1100)),
+      // ---- Natures de facture, types et modalités de versement, opérateurs GSM.
+      Cap('natures-liste', 'cfg-natures-facture', taille: Size(1440, 1500)),
+      Cap('natures-nouvelle', 'cfg-natures-facture', taille: Size(1440, 1200), gestes: [toucherBouton('Nouveau')]),
+      Cap('versement-types', 'cfg-natures-facture', taille: _petit, gestes: [onglet('types-versement')]),
+      Cap('versement-type-valider', 'cfg-natures-facture', taille: Size(1440, 1200), gestes: [onglet('types-versement'), toucherClePrefixe('versements:valider:')]),
+      Cap('versement-type-refus', 'cfg-natures-facture', taille: Size(1440, 1200), gestes: [onglet('types-versement'), toucherClePrefixe('versements:valider:'), clique('versements:valider:confirmer')]),
+      Cap('versement-type-rempli', 'cfg-natures-facture', taille: Size(1440, 1200), gestes: [onglet('types-versement'), toucherClePrefixe('versements:valider:'), champ('motif', 'Compte de trésorerie confirmé par la DAF (relevé de la banque)')]),
+      Cap('versement-type-confirme', 'cfg-natures-facture', taille: _petit, gestes: [
+        onglet('types-versement'), toucherClePrefixe('versements:valider:'), champ('motif', 'Compte de trésorerie confirmé par la DAF (relevé de la banque)'), clique('versements:valider:confirmer'), attendre(5)
+      ]),
+      Cap('versement-modalites', 'cfg-natures-facture', taille: _petit, gestes: [onglet('modalites-versement')]),
+      Cap('operateurs-liste', 'cfg-operateurs-gsm', taille: _petit),
+      Cap('operateurs-nouveau', 'cfg-operateurs-gsm', taille: _petit, gestes: [toucherBouton('Nouvel opérateur')]),
+      Cap('operateurs-valider', 'cfg-operateurs-gsm', taille: Size(1440, 1200), gestes: [toucherClePrefixe('versements:valider:')]),
+      // ---- Centres de coûts.
+      Cap('centres-liste', 'cfg-centres-couts', taille: _petit),
+      Cap('centres-nouveau', 'cfg-centres-couts', taille: Size(1440, 1100), gestes: [toucherBouton('Nouveau')]),
+      // ---- Tarifs de consultation.
+      Cap('consultation-tarifs', 'm2-tarifs-consultation', taille: Size(1440, 1100)),
+      Cap('consultation-tarifs-apres', 'm2-tarifs-consultation', taille: Size(1440, 1100), preparer: _valides),
+      Cap('consultation-proposer', 'm2-tarifs-consultation', taille: Size(1440, 1300), gestes: [toucherIconeN('Proposer / Modifier le prix', 0)]),
+    ];
+// @@FIN _ref
+
+// @@BLOC _fisc
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Fiscalité, AIB, comptabilité, règles
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+final _grand = Size(1440, 3600);
+
+/// Saisit un texte dans la boîte de dialogue « motif » ouverte par-dessus (le dernier champ de texte de la pile), puis confirme par le bouton nommé.
+Geste motifDialogue(String texte) => (t) async {
+      final f = find.byType(TextField);
+      if (f.evaluate().isEmpty) return;
+      await t.enterText(f.last, texte);
+      await _pomper(t, 2);
+    };
+
+Geste dernierBouton(String libelle) => (t) async {
+      final f = find.widgetWithText(BoutonSigh, libelle);
+      if (f.evaluate().isEmpty) return;
+      await t.tap(f.last, warnIfMissed: false);
+      await _pomper(t, 6);
+    };
+
+final _decisionAib = <Geste>[dateChamp('dateEffet', '11/16/2026'), champ('decideur', 'Direction'), dateChamp('dateDecision', '11/16/2026'), champ('motif', 'Texte reçu de la Direction des impôts, loi de finances 2026, article cité au dossier')];
+
+List<Cap> _fisc() => [
+      Cap('fiscalite-complete', 'cfg-fiscalite', taille: _grand),
+      Cap('fiscalite-identite-valider', 'cfg-fiscalite', taille: Size(1440, 1500), gestes: [clique('cfb:valider:identite')]),
+      Cap('fiscalite-identite-validee', 'cfg-fiscalite', taille: Size(1440, 1500), gestes: [clique('cfb:valider:identite'), dernierBouton('Valider'), attendre(4)]),
+      Cap('fiscalite-numerotation-modifier', 'cfg-fiscalite', taille: Size(1440, 1700), gestes: [toucherClePrefixe('cfb:numerotation:modifier:')]),
+      Cap('fiscalite-numerotation-refus', 'cfg-fiscalite', taille: Size(1440, 1700), gestes: [toucherClePrefixe('cfb:numerotation:modifier:'), clique('cfb:numerotation:enregistrer')]),
+      Cap('comptabilite-complete', 'cfg-comptabilite', taille: _grand),
+      Cap('comptabilite-taux-confirmer', 'cfg-comptabilite', taille: Size(1440, 2400), gestes: [clique('fco:cnss:confirmer')]),
+      Cap('comptabilite-taux-refus', 'cfg-comptabilite', taille: Size(1440, 2400), gestes: [clique('fco:cnss:confirmer'), clique('fco:confirmer:valider')]),
+      Cap('comptabilite-taux-version', 'cfg-comptabilite', taille: Size(1440, 2400), gestes: [clique('fco:vps:nouvelle')]),
+      // ---- Validation de l'AIB : synthèse et quatre étapes (comptes, base, branchement de l'IFU, barème) puis l'échéance.
+      Cap('aib-synthese', 'cfg-validations-aib', taille: Size(1440, 1700)),
+      Cap('aib-bareme-arreter', 'cfg-validations-aib', taille: Size(1440, 2300), gestes: [toucherClePrefixe('aib:arreter:')]),
+      Cap('aib-bareme-refus', 'cfg-validations-aib', taille: Size(1440, 2300), gestes: [toucherClePrefixe('aib:arreter:'), clique('aib:valider:bareme')]),
+      Cap('aib-bareme-arrete', 'cfg-validations-aib', taille: Size(1440, 2300), gestes: [toucherClePrefixe('aib:arreter:'), ..._decisionAib, clique('aib:valider:bareme'), attendre(5)]),
+      Cap('aib-base', 'cfg-validations-aib', taille: Size(1440, 2000), gestes: [onglet('base')]),
+      Cap('aib-base-valider', 'cfg-validations-aib', taille: Size(1440, 2000), gestes: [onglet('base'), ..._decisionAib, clique('aib:valider:base'), attendre(5)]),
+      Cap('aib-ifu', 'cfg-validations-aib', taille: Size(1440, 2200), gestes: [onglet('ifu')]),
+      Cap('aib-comptes', 'cfg-validations-aib', taille: Size(1440, 2200), gestes: [onglet('comptes')]),
+      Cap('aib-comptes-valider', 'cfg-validations-aib', taille: Size(1440, 2200), gestes: [onglet('comptes'), ..._decisionAib, clique('aib:valider:comptes'), attendre(5)]),
+      Cap('aib-echeance', 'cfg-validations-aib', taille: Size(1440, 1600), gestes: [onglet('echeance')]),
+      Cap('aib-echeance-modifier', 'cfg-validations-aib', taille: Size(1440, 1600), gestes: [onglet('echeance'), toucherClePrefixe('aib:echeance:modifier:')]),
+      Cap('aib-direction-lecture', 'cfg-validations-aib', role: 'direction', taille: Size(1440, 1700)),
+      Cap('regles-metier', 'cfg-regles', taille: Size(1440, 2200)),
+    ];
+// @@FIN _fisc
+
+// @@BLOC _sys
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Notifications, fiches d'aide, compte, modules, paramètres système, poste, pair, messagerie, export / import
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+Geste cocheCle(String cle) => toucherCle(cle);
+
+List<Cap> _sys() => [..._sys0(), ..._m14(), ..._imp(), ..._acces()];
+
+List<Cap> _sys0() => [
+      Cap('notifications-ecran', 'cfg-notifications', taille: Size(1440, 2200)),
+      Cap('notifications-son', 'cfg-notifications', taille: Size(1440, 1000), gestes: [toucherBouton('Tester la sonorisation')]),
+      Cap('fiches-aide-liste', 'cfg-fiches-aide', role: 'direction', taille: Size(1440, 1700)),
+      Cap('fiches-aide-redaction', 'cfg-fiches-aide', role: 'direction', taille: Size(1440, 2300), gestes: [toucherCle('aide:rediger:4')]),
+      Cap('compte-ecran', 'cfg-compte', taille: Size(1440, 1300)),
+      Cap('modules-liste', 'cfg-modules', taille: Size(1440, 1900)),
+      Cap('modules-fermer', 'cfg-modules', taille: Size(1440, 1900), gestes: [toucherIcone('Fermer le module M10')]),
+      Cap('modules-ferme', 'cfg-modules', taille: Size(1440, 1900), gestes: [toucherIcone('Fermer le module M10'), motifDialogue('Primes non pratiquées à la clinique'), dernierBouton('Fermer l’activité'), attendre(5)]),
+      Cap('systeme-installation', 'cfg-systeme', taille: Size(1440, 1300)),
+      Cap('systeme-corbeille', 'cfg-systeme', taille: Size(1440, 1100), gestes: [onglet('corbeille')], preparer: (m) {
+        m.collection('centresCouts').archiver(m.collection('centresCouts').actives.first['id']);
+        m.collection('secteurs').archiver(m.collection('secteurs').actives.last['id']);
+      }),
+      Cap('systeme-primes', 'cfg-systeme', taille: Size(1440, 1300), gestes: [onglet('activites')]),
+      Cap('systeme-bareme-ns131', 'cfg-systeme', taille: Size(1440, 1300), gestes: [onglet('bareme')]),
+      Cap('systeme-jeux-test', 'cfg-systeme', taille: Size(1440, 1900), gestes: [onglet('reinitialisation')]),
+      Cap('systeme-autoriser', 'cfg-systeme', taille: Size(1440, 1500), gestes: [onglet('reinitialisation'), clique('cfb:reinit:bascule')]),
+      Cap('systeme-autorise', 'cfg-systeme', taille: Size(1440, 2300), gestes: [onglet('reinitialisation'), clique('cfb:reinit:bascule'), dernierBouton('Autoriser'), attendre(4)]),
+      Cap('systeme-archiver', 'cfg-systeme', taille: Size(1440, 2300), gestes: [onglet('reinitialisation'), clique('cfb:reinit:bascule'), dernierBouton('Autoriser'), attendre(4), clique('cfb:reinit:archiver')]),
+      Cap('systeme-archiver-refus', 'cfg-systeme', taille: Size(1440, 2300), gestes: [
+        onglet('reinitialisation'), clique('cfb:reinit:bascule'), dernierBouton('Autoriser'), attendre(4), clique('cfb:reinit:archiver'), dernierBouton('Archiver le jeu de démonstration')
+      ]),
+      Cap('systeme-archive-fait', 'cfg-systeme', taille: Size(1440, 2300), gestes: [
+        onglet('reinitialisation'), clique('cfb:reinit:bascule'), dernierBouton('Autoriser'), attendre(4), clique('cfb:reinit:archiver'), motifDialogue('Mise en production de la clinique'), dernierBouton('Archiver le jeu de démonstration'), attendre(6)
+      ]),
+      Cap('systeme-supprimer', 'cfg-systeme', taille: Size(1440, 2300), preparer: _servicesBase, gestes: [
+        onglet('reinitialisation'), clique('cfb:reinit:bascule'), dernierBouton('Autoriser'), attendre(4), clique('cfb:reinit:supprimer')
+      ]),
+      Cap('systeme-supprimer-refus', 'cfg-systeme', taille: Size(1440, 2300), preparer: _servicesBase, gestes: [
+        onglet('reinitialisation'), clique('cfb:reinit:bascule'), dernierBouton('Autoriser'), attendre(4), clique('cfb:reinit:supprimer'), clique('cfb:supprimer:continuer')
+      ]),
+      Cap('systeme-supprimer-rempli', 'cfg-systeme', taille: Size(1440, 2300), preparer: _servicesBase, gestes: [
+        onglet('reinitialisation'), clique('cfb:reinit:bascule'), dernierBouton('Autoriser'), attendre(4), clique('cfb:reinit:supprimer'),
+        saisir('cfb:supprimer:clinique', 'CLINIQUE BAGUIDI « L’AS DU CŒUR »'), saisir('cfb:supprimer:second', 'Directrice Administrative et Financière'), saisir('cfb:supprimer:motif', 'Fin de la recette, avant la mise en production')
+      ]),
+      Cap('systeme-relais', 'cfg-systeme', taille: Size(1440, 1300), gestes: [onglet('relais')]),
+      Cap('systeme-scans', 'cfg-systeme', taille: Size(1440, 1300), gestes: [onglet('scans')]),
+      Cap('systeme-parametres', 'cfg-systeme', mere: true, taille: Size(1440, 3800), gestes: [onglet('parametres')]),
+      Cap('systeme-parametre-regler', 'cfg-systeme', mere: true, taille: Size(1440, 1500), gestes: [onglet('parametres'), toucherBouton('Régler à partir d’une date')]),
+      Cap('poste-ce-poste', 'cfg-poste', poste: true, taille: Size(1440, 1300)),
+      Cap('pair-echanges', 'cfg-pair', taille: Size(1440, 2200)),
+      Cap('messagerie-smtp', 'cfg-smtp', taille: Size(1440, 1700)),
+      Cap('base-export-import', 'cfg-base-portable', preparer: _servicesBase, taille: Size(1440, 2300)),
+      Cap('base-export-fait', 'cfg-base-portable', preparer: _servicesBase, taille: Size(1440, 2300), gestes: [toucherCle('base:exporter'), attendre(60)]),
+    ];
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Sécurité et utilisateurs (M14)
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+List<Cap> _m14() => [
+      Cap('utilisateurs-liste', 'm14-utilisateurs', taille: Size(1440, 1000)),
+      Cap('utilisateurs-nouveau', 'm14-utilisateurs', taille: Size(1440, 1300), gestes: [toucherBouton('Nouveau')]),
+      Cap('securite-politique', 'm14-securite-utilisateurs', taille: Size(1440, 1700)),
+      Cap('securite-comptes', 'm14-securite-utilisateurs', taille: Size(1440, 1300), gestes: [onglet('comptes')]),
+      Cap('securite-tentatives', 'm14-securite-utilisateurs', taille: Size(1440, 1100), gestes: [onglet('tentatives')]),
+      Cap('securite-sessions', 'm14-securite-utilisateurs', taille: Size(1440, 1100), gestes: [onglet('sessions')]),
+      Cap('roles-matrice', 'm14-roles', taille: Size(1440, 1500)),
+      Cap('prescripteurs-liste', 'm14-soignants', taille: Size(1440, 1100)),
+      Cap('sessions-actives', 'm14-sessions', taille: Size(1440, 1100)),
+      Cap('audit-journal', 'm14-audit', taille: Size(1440, 1300)),
+      Cap('sauvegardes-restauration', 'm14-sauvegardes', taille: Size(1440, 1500)),
+      Cap('taches-planifiees', 'm14-taches', taille: Size(1440, 1300)),
+    ];
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Importation de données (IMP) et écrans d'accès ou d'aide du domaine Système
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+const _idsImport = [
+  'imp-accueil', 'imp-patients', 'imp-personnel', 'imp-actes', 'imp-analyses', 'imp-fournisseurs', 'imp-assureurs', 'imp-souscripteurs', 'imp-plan-comptable',
+  'imp-soldes-ouverture', 'imp-produits', 'imp-stock-detail', 'imp-transferts', 'imp-inventaire', 'imp-emplacements', 'imp-courriers', 'imp-natures-facture',
+  'imp-centres-couts', 'imp-unites-labo', 'imp-catalogue-imagerie', 'imp-prestataires', 'imp-immobilisations', 'imp-budgets', 'imp-garanties',
+  'imp-couvertures-assurance', 'imp-tarifs-produits'
+];
+
+List<Cap> _imp() => [for (final id in _idsImport) Cap('import-${id.substring(4)}', id, taille: Size(1440, 1000))];
+
+List<Cap> _acces() => [
+      Cap('acces-connexion', 'index', connexion: true),
+      Cap('acces-mot-de-passe-oublie', 'auth-forgot', connexion: true),
+      Cap('acces-reinitialisation', 'auth-reset', connexion: true),
+      Cap('acces-deux-etapes', 'auth-2fa', connexion: true),
+      Cap('acces-verrou', 'auth-lock', connexion: true),
+      Cap('acces-erreur-404', 'error-404'),
+      Cap('acces-erreur-403', 'error-403'),
+      Cap('aide-plan-du-site', 'plan-du-site', preparer: (m) => cfbPoserReglage(m, cfbIdPlanDuSite, true)),
+      Cap('aide-a-propos', 'aide-apropos'),
+      Cap('aide-contact-editeur', 'contact-editeur'),
+      Cap('aide-assistant', 'sup-assistant'),
+    ];
+// @@FIN _sys

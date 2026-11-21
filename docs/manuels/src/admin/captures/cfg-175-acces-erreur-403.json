@@ -1,0 +1,58 @@
+{
+ "nom": "cfg-175-acces-erreur-403",
+ "ecran": "error-403",
+ "ecrans": [
+  "error-403"
+ ],
+ "role": "admin",
+ "taille": [
+  1440.0,
+  900.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Retour à l’accueil",
+   "rect": [
+    634.8,
+    477.5,
+    170.4,
+    36.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-cfg": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "autonome|error-403": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "pied-legal": [
+   0.0,
+   871.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   878.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}
