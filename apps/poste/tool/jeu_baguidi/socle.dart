@@ -33,11 +33,6 @@ const List<String> collectionsGeneriques = [
   'parametresAib',
 ];
 
-/// Les tarifs hérités du logiciel d'origine : aucun n'est une grille de Baguidi (J7). Le motif est écrit sur CHAQUE fiche.
-const String motifTarifHerite = 'Tarif hérité du logiciel d’origine : grille Baguidi à fournir. Valeur d’attente, à corriger par la Direction.';
-const String sourceTarifHerite = 'Hérité du logiciel d’origine, grille Baguidi à fournir';
-const String dateMarquage = '2026-11-08';
-
 /// Les sous-comptes à SIX chiffres que les moteurs de `packages/domaine` et les vecteurs emploient (571000 caisse, 706000 prestations, 411000 clients…)
 /// et que le plan SYSCOHADA révisé, qui s'arrête à quatre chiffres, ne porte pas. Relevé figé par lecture du code et des vecteurs (08/11/2026) : on
 /// n'ajoute pas un compte dont rien ne se sert, on ne modifie ni les moteurs ni les vecteurs. Chacun est rattaché au compte du plan dont il est le
@@ -169,35 +164,13 @@ void _planComptable(Contexte ctx) {
 
 // --- Actes et tarifs (J7) ----------------------------------------------------------------------------------------------------------------------
 
-/// Remet une fiche tarifaire au statut de valeur d'attente : provisoire, motif, source, plus aucune mention d'un arrêté de la Direction d'origine.
-Fiche _provisoire(Fiche f) {
-  final r = {...f};
-  r['tarifProvisoire'] = true;
-  r.remove('tarifArreteLe');
-  r.remove('aArbitrer');
-  r.remove('arbitrage');
-  if (r.containsKey('prixAValider')) r['prixAValider'] = true;
-  // Un motif propre à la fiche (acte décliné par la grille : « choisir une variante à la place de la clinique facturerait le mauvais tarif ») est gardé
-  // quand il ne parle ni d'un arrêté ni de la Direction d'origine (le jeu de référence ne porte plus le nom de la clinique d'origine : neutraliser-identite.mjs).
-  final ancien = '${f['motifPrix'] ?? ''}';
-  final propre = ancien.isNotEmpty && !RegExp('arrêté|Direction').hasMatch(ancien);
-  r['motifPrix'] = propre ? '$motifTarifHerite $ancien' : motifTarifHerite;
-  r['source'] = sourceTarifHerite;
-  r['marqueLe'] = dateMarquage;
-  // Les variantes d'une grille déclinée portent leur propre source (nom de la clinique d'origine) : même remise à l'état de valeur d'attente.
-  if (r['variantesGrille'] is List) {
-    r['variantesGrille'] = [
-      for (final v in (r['variantesGrille'] as List))
-        if (v is Map) ({...v.cast<String, Object?>()..remove('tarifArreteLe'), 'tarifProvisoire': true, 'source': sourceTarifHerite}) else v
-    ];
-  }
-  return r;
-}
-
+/// AUCUN PRIX NE SORT DU GÉNÉRATEUR (décision de la Direction, 21/11/2026) : le poste démarre sans prix, la clinique saisit sa grille. Les prix de la référence ne servent QU'À
+/// FABRIQUER les montants des pièces de démonstration (factures, prescriptions, consultations : une pièce émise garde son montant) ; la dernière étape (`sans_prix.dart`)
+/// les retire de toutes les fiches de référentiel (actes, analyses, catalogue tarifaire, types de chambre) et le jeu ne porte aucune version de prix.
 void _actesEtTarifs(Contexte ctx) {
-  final actes = [for (final a in ctx.reference('actes')) _provisoire(a)];
-  final tarifs = [for (final t in ctx.reference('catalogueTarifs')) _provisoire(t)];
-  // Actes de médecine du travail : tarifs d'ATTENTE proposés (10 000, 8 000, 8 000, 5 000, 5 000 non assuré), à corriger par la Direction. L'assuré paie 60 %
+  final actes = ctx.reference('actes');
+  final tarifs = ctx.reference('catalogueTarifs');
+  // Actes de médecine du travail : le référentiel porte les cinq prestations SANS prix ; ces montants (10 000, 8 000, 8 000, 5 000, 5 000 non assuré) ne servent qu'aux pièces de démonstration. L'assuré paie 60 %
   // (la règle de la grille, vérifiée sur la consultation : 5 000 non assuré, 3 000 assuré). Les deux pièces d'aptitude sont des certificats : comme tous les
   // certificats de la grille, elles ne sont couvertes que par SOS et leur tarif est le même assuré ou non.
   const mt = [
@@ -210,7 +183,6 @@ void _actesEtTarifs(Contexte ctx) {
   var n = tarifs.length;
   for (final (code, codeTarif, libelle, prix, famille, assurable) in mt) {
     final assure = assurable ? (prix * 6 ~/ 10) : prix;
-    const motif = 'Tarif d’attente proposé le 08/11/2026 pour la médecine du travail : à corriger par la Direction.';
     actes.add({
       'id': 'ACT-$code',
       'code': code,
@@ -222,10 +194,6 @@ void _actesEtTarifs(Contexte ctx) {
       'nonCouvert': false,
       'assurable': assurable ? true : 'sos',
       'codeTarif': codeTarif,
-      'tarifProvisoire': true,
-      'motifPrix': motif,
-      'source': 'Proposition du 08/11/2026 (aucune grille Baguidi remise)',
-      'marqueLe': dateMarquage,
       'rapprochement': 'acte propre à Baguidi',
       'statut': 'actif',
     });
@@ -238,11 +206,6 @@ void _actesEtTarifs(Contexte ctx) {
       'prixAssure': assure,
       'nonCouvert': false,
       'assurable': assurable ? true : 'sos',
-      'prixAValider': true,
-      'tarifProvisoire': true,
-      'motifPrix': motif,
-      'source': 'Proposition du 08/11/2026 (aucune grille Baguidi remise)',
-      'marqueLe': dateMarquage,
       'statut': 'actif',
     });
   }
@@ -250,19 +213,15 @@ void _actesEtTarifs(Contexte ctx) {
   ctx.remplacer('catalogueTarifs', tarifs);
 
   // Catalogue des analyses (collection ET référentiel statique : les deux listes doivent rester identiques) et tarifs journaliers des chambres.
-  final analyses = [for (final a in ctx.reference('analyses')) _provisoire(a)];
+  final analyses = ctx.reference('analyses');
   ctx.remplacer('analyses', analyses);
   ctx.referentiels['analyses'] = analyses;
-  ctx.referentiels['typesChambre'] = [
-    for (final t in (ctx.referentiels['typesChambre'] as List).cast<Map>())
-      {...t.cast<String, Object?>(), 'tarifProvisoire': true, 'motifPrix': motifTarifHerite}
-  ];
-  // LE RÉFÉRENTIEL DE PRIX UNIQUE (lot TAR) : la valeur facturée AUJOURD'HUI devient la version 1, sans changer un franc (décision T1/T2 de la Direction). Baguidi n'a remis
-  // aucune grille imprimée des analyses : aucune proposition n'est inventée (`proposerGrilleAnalyses: false`).
+  // LE RÉFÉRENTIEL DE PRIX UNIQUE (lot TAR) : les prestations (code, libellé, famille, secteur, grille, couverture) viennent de la migration ; ses versions, éphémères, ne servent qu'à fabriquer les pièces.
   final migration = d.tarMigrer(actes: actes, grille: tarifs, analyses: analyses, proposerGrilleAnalyses: false);
   ctx.remplacer('tarifs', migration.tarifs);
+  // Les versions servent aux pièces de démonstration (les moteurs de facturation lisent le prix en vigueur) ; la dernière étape (`sans_prix.dart`) les retire du jeu.
   ctx.remplacer('versionsTarif', migration.versions);
-  ctx.note('socle : ${actes.length} actes (dont 5 de médecine du travail), ${tarifs.length} tarifs de catalogue, ${analyses.length} analyses, tous marqués tarifProvisoire');
+  ctx.note('socle : ${actes.length} actes (dont 5 de médecine du travail), ${tarifs.length} lignes de catalogue, ${analyses.length} analyses (prix retirés à la dernière étape)');
 }
 
 // --- Assureurs et entreprises clientes (J6, J8) ------------------------------------------------------------------------------------------------
