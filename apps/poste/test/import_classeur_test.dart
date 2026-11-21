@@ -111,7 +111,8 @@ void main() {
             final i = lignes.first.indexOf('Groupe sanguin');
             lignes = [for (final l in lignes) [for (var k = 0; k < l.length; k++) if (k != i) l[k]]];
           }
-          lignes = [for (final l in lignes) sansQueue(l)];
+          // Écart voulu (21/11/2026) : la Direction retire toute référence au CDCT des textes affichés ; la maquette garde « (CDCT x.y) ».
+          lignes = [for (final l in lignes) sansQueue(l).map((x) => x.replaceAll(RegExp(r' ?\(CDCT [^)]*\)'), '')).toList()];
           while (lignes.isNotEmpty && lignes.last.isEmpty && j.id == 'patients') {
             lignes.removeLast();
           }

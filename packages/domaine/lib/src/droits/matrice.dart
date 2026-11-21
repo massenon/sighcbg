@@ -111,6 +111,25 @@ class MatriceDroits {
     return MatriceDroits._(parRole, _archives, _libelles, _accueils, rolesBruts, fermetures);
   }
 
+  /// Un écran DÉRIVÉ de PLUSIEURS écrans modèles (par ordre de priorité) : pour chaque rôle, les droits du PREMIER modèle qu'il voit ; un rôle qui n'en voit aucun n'a pas le dérivé. C'est l'union
+  /// des lectures (« Consultations » ou « Tarifs et prix ») : [avecDroitsDerives] appelé deux fois retirerait au second passage ce que le premier a accordé.
+  MatriceDroits avecDroitDeriveDeModeles(String derive, List<String> modeles) {
+    final parRole = <String, Map<String, Droit>>{};
+    _parRole.forEach((role, ecrans) {
+      final nouveau = {...ecrans};
+      nouveau.remove(derive);
+      for (final modele in modeles) {
+        final d = ecrans[modele];
+        if (d != null && d.voir) {
+          nouveau[derive] = d;
+          break;
+        }
+      }
+      parRole[role] = nouveau;
+    });
+    return MatriceDroits._(parRole, _archives, _libelles, _accueils, rolesBruts, fermetures);
+  }
+
   /// Un rôle archivé n'ouvre aucune session (RG-14) : il n'a jamais d'écran.
   bool estArchive(String role) => _archives.contains(role);
 

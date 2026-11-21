@@ -10,6 +10,7 @@ import 'package:sigh_poste/sync/moteur_fileul.dart';
 import 'package:sigh_poste/sync/pont_activite.dart';
 import 'package:sigh_poste/sync/reservation_stock.dart';
 import 'package:sigh_sync/sigh_sync.dart';
+import 'aide_nettoyage.dart';
 
 /// PANNE DE CONNEXION (exigence de la Direction, 06/11/2026) : « les activités fileul et mère doivent continuer ». Les VRAIES pièces, dans le processus de test :
 /// la mère (service sur fichier), un moteur fileul réel, le pont d'activité et la réservation de stock. La mère s'arrête ; le fileul saisit un dossier, sort du
@@ -36,7 +37,7 @@ void main() {
   test('COUPURE puis RETOUR : le fileul coupé de la mère saisit, sort du stock dans sa part, la pastille le dit ; la mère revient, tout remonte UNE fois', () async {
     const port = 19461;
     final d = Directory.systemTemp.createTempSync('panne');
-    addTearDown(() => d.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(d));
     ConfigMere config() => ConfigMere(port: port, dbChemin: '${d.path}/mere.db', admin: 'secret-test', dossierSauvegardes: '${d.path}/sauvegardes', cleStockage: cleSqlite);
     var mere = await Mere.creer(config());
     await mere.demarrer();

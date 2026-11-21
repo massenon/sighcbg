@@ -9,6 +9,7 @@ import 'package:sigh_poste/kit/kit.dart';
 
 import 'aide_polices.dart';
 import 'm14_aide.dart';
+import 'aide_nettoyage.dart';
 
 typedef M = Map<String, Object?>;
 M obj(Object? o) => (o as Map).cast<String, Object?>();
@@ -144,7 +145,7 @@ void main() {
   casM14('dépôt d’une ressource : le fichier est CONSERVÉ dans le poste, la ligne passe à « Déposé » ; remplacer archive l’ancien ; retirer archive (RG-14)', (t) async {
     final m = magasinM14();
     final dossier = Directory.systemTemp.createTempSync('cfa_res');
-    addTearDown(() => dossier.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(dossier));
     final png = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
     final f1 = File('${dossier.path}/logo.png')..writeAsBytesSync(png);
     await ouvrirM14(t, m, 'cfg-branding');

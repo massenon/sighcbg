@@ -23,7 +23,7 @@ Map<String, Object?> mesure() {
       // Les lignes de commentaire ne comptent pas : elles disent, elles ne lisent pas.
       final code = t.split('\n').where((l) => !l.trimLeft().startsWith('///') && !l.trimLeft().startsWith('//')).join('\n');
       final l = _lecture.allMatches(code).length, e = _ecriture.allMatches(code).length;
-      if (l + e > 0) out[f.path.replaceFirst('../../packages/domaine/', 'domaine/')] = {'lectures': l, 'ecritures': e};
+      if (l + e > 0) out[f.path.replaceAll('\\', '/').replaceFirst('../../packages/domaine/', 'domaine/')] = {'lectures': l, 'ecritures': e};
     }
   }
   return Map.fromEntries(out.entries.toList()..sort((a, b) => a.key.compareTo(b.key)));

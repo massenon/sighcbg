@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'aide_nettoyage.dart';
 
 /// GARDE : AUCUNE LECTURE DIRECTE D'UNE ANCIENNE LISTE DE PRIX (lot TFIN, T7 ; même règle que `garde-listes-prix.js` de la maquette de la clinique sœur).
 ///
@@ -57,9 +58,9 @@ List<String> analyser(String racine, List<String> dirs) {
   final fautes = <String>[];
   for (final dir in dirs) {
     for (final f in _sources('$racine/$dir')) {
-      final rel = f.path.substring(racine.length + 1);
+      final rel = f.path.replaceAll('\\', '/').substring(racine.length + 1);
       if (listeBlanche.containsKey(rel)) continue;
-      final brut = f.readAsStringSync();
+      final brut = f.readAsStringSync().replaceAll('\r\n', '\n');
       final lignesBrutes = brut.split('\n');
       final src = _sansCommentaires(brut);
       final lignes = src.split('\n');
@@ -98,14 +99,14 @@ List<String> analyser(String racine, List<String> dirs) {
 
 void main() {
   test('aucune lecture directe d\'une ancienne liste de prix hors des accesseurs datés (liste blanche explicite)', () {
-    final racine = Directory.current.path.replaceAll(RegExp(r'/apps/poste$'), '');
+    final racine = Directory.current.path.replaceAll('\\', '/').replaceAll(RegExp(r'/apps/poste$'), '');
     final fautes = analyser(racine, ['apps/poste/lib', 'packages/domaine/lib']);
     expect(fautes, isEmpty, reason: 'le prix se lit par TarifsPoste.prixActe / prixAnalyse / actes() / analyses() / typesChambre() / grille() :\n${fautes.join('\n')}');
   });
 
   test('la garde SAIT mordre : une lecture directe fabriquée est relevée', () {
     final tmp = Directory.systemTemp.createTempSync('garde');
-    addTearDown(() => tmp.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(tmp));
     Directory('${tmp.path}/d').createSync();
     File('${tmp.path}/d/a.dart').writeAsStringSync("""
 void f(m) {

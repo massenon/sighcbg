@@ -14,6 +14,7 @@ import 'package:sigh_poste/sync/service_demandes_import.dart';
 import 'package:sigh_sync/sigh_sync.dart';
 
 import 'aide_comptes.dart';
+import 'aide_nettoyage.dart';
 
 /// LA DEMANDE D'IMPORT ENTRE UN FILEUL ET LA MÈRE (lot IMP-C, « option c » de la Direction du 12/11/2026), à travers le VRAI poste : vraie mère (service de synchronisation), vrai moteur de
 /// fileul, vrais ponts d'activité, vraie configuration diffusée. RIEN n'est traité à la main : c'est `ServiceDemandesImport.demarrerMere` — le même appel que `main.dart` — qui écoute
@@ -46,7 +47,7 @@ void main() {
   test('BOUT EN BOUT : le fileul écrit chez lui et dépose ; la mère traite SEULE ; mêmes identifiants, une fiche par code ; refus nommé → restitution ; rôle sans droit refusé ; rien vers un mobile', () async {
     const port = 19473;
     final d = Directory.systemTemp.createTempSync('demandes-import');
-    addTearDown(() => d.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(d));
     final mere0 = await Mere.creer(ConfigMere(port: port, dbChemin: '${d.path}/mere.db', admin: 'secret-test', dossierSauvegardes: '${d.path}/sauv'));
     await mere0.demarrer();
     addTearDown(() async {

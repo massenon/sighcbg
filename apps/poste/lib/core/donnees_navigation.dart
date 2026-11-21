@@ -146,7 +146,8 @@ class DonneesNavigation {
         : avecMatrice(superposerDroits(matrice, manifeste,
             rbac: rbac, modulesActifs: modules, referenceRbac: referenceRbac ?? const [], referenceModules: referenceModules ?? const []));
     // LES ÉCRANS AJOUTÉS AU MANIFESTE (opérateurs GSM) suivent leur écran modèle sous la matrice EN FORCE : dérivés APRÈS la superposition, comme les spécialités.
-    final base = surposee.avecMatrice(adapterMatrice(surposee.matrice));
+    // Sans superposition, la matrice engendrée est déjà adaptée au chargement : on la rend telle quelle (pas de recalcul).
+    final base = identical(surposee, this) ? this : surposee.avecMatrice(adapterMatrice(surposee.matrice));
     // LES SPÉCIALITÉS s'ajoutent APRÈS la superposition : leurs écrans copient les droits que la matrice EN FORCE donne à leur écran modèle, donc une
     // décision saisie dans m14-roles ou cfg-modules les suit sans qu'on les nomme.
     final avecSpec = base.avecSpecialites(m.collection('specialites').actives);
@@ -163,8 +164,8 @@ class DonneesNavigation {
     final tarifs = manifeste.ecran(ecranPrixTarifsConsultation);
     // Les droits : d'abord ceux de « Tarifs et prix », puis ceux de « Consultations » (qui l'emportent pour les profils qui ouvrent les deux).
     var droits = matrice;
-    if (tarifs != null) droits = droits.avecDroitsDerives({idEcranTarifsConsultation: ecranPrixTarifsConsultation});
-    droits = droits.avecDroitsDerives({idEcranTarifsConsultation: ecranModeleTarifsConsultation});
+    // Union des deux lectures (le premier modèle vu l'emporte) : deux passages successifs de [MatriceDroits.avecDroitsDerives] retireraient au second ce que le premier a accordé.
+    droits = droits.avecDroitDeriveDeModeles(idEcranTarifsConsultation, [ecranModeleTarifsConsultation, if (tarifs != null) ecranPrixTarifsConsultation]);
     return DonneesNavigation(
         manifeste: manifeste,
         matrice: droits,
@@ -292,7 +293,6 @@ class DonneesNavigation {
     final consult = ecrans.where((e) => e['id'] == ecranModeleTarifsConsultation).firstOrNull;
     if (consult != null && !ecrans.any((e) => e['id'] == idEcranTarifsConsultation)) {
       final prix = ecrans.where((e) => e['id'] == ecranPrixTarifsConsultation).firstOrNull;
-      final rc = consult['roles'], rp = prix?['roles'];
       ecrans.add({
         ...consult,
         'id': idEcranTarifsConsultation,
@@ -300,7 +300,9 @@ class DonneesNavigation {
         'icone': 'tag',
         'hub': false,
         'standalone': false,
-        'roles': rc is List && (prix == null || rp is List) ? {...rc, if (rp is List) ...rp}.toList() : null,
+        // Aucun rôle n'« ouvre » l'écran au manifeste : sinon l'union des rôles de « Consultations » et de « Tarifs et prix » ouvrirait AUSSI le module M2 (et CFG) en entier à un profil qui n'a que l'un des deux
+        // (la DAF verrait « Registre des visites »). Sa visibilité vient seulement des droits dérivés de la matrice ([avecTarifsConsultation]).
+        'roles': <String>[],
       });
       for (final m in modules) {
         final porteConsult = ((m['ecrans'] as List?) ?? const []).contains(ecranModeleTarifsConsultation);

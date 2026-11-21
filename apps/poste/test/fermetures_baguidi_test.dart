@@ -91,7 +91,8 @@ void main() {
       expect(roles.length, greaterThanOrEqualTo(16));
       for (final role in roles) {
         expect(nav.matrice.estArchive(role), isFalse, reason: '$role n\'est plus archivé');
-        for (final e in manifeste.tousLesEcrans.where((e) => !e.hub)) {
+        // « Tarifs de consultation » (écran ajouté, 21/11/2026) : ses droits sont DÉRIVÉS de la matrice (lecture de « Consultations » et de « Tarifs et prix »), non calculés du manifeste.
+        for (final e in manifeste.tousLesEcrans.where((e) => !e.hub && e.id != DonneesNavigation.idEcranTarifsConsultation)) {
           expect(nav.matrice.droit(role, e.id), o.droit(role, e.id), reason: '$role / ${e.id} : inventaire différent de la matrice d\'origine');
           if (rolesRouverts.contains(role) || ecransRouverts.contains(e.id)) continue;
           expect(nav.matrice.droit(role, e.id), donnees.matrice.droit(role, e.id), reason: '$role / ${e.id} : l\'ouverture ne change aucune autre case');

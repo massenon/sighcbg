@@ -449,7 +449,7 @@ class _CarteRessources extends StatelessWidget {
                       'type': v['type'],
                       'usage': v['usage'],
                       'donnees': 'data:${_extensions[ext]};base64,${base64Encode(octets)}',
-                      'fichier': chemin.split(Platform.pathSeparator).last,
+                      'fichier': chemin.split(RegExp(r'[\\/]')).last,
                       'taille': octets.length,
                     };
                     if (remplace != null) col.archiver(remplace['id']);

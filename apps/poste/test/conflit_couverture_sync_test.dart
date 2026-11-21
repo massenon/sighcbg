@@ -10,6 +10,7 @@ import 'package:sigh_poste/shell/centre_notifications.dart';
 import 'package:sigh_poste/sync/moteur_fileul.dart';
 import 'package:sigh_poste/sync/pont_activite.dart';
 import 'package:sigh_sync/sigh_sync.dart';
+import 'aide_nettoyage.dart';
 
 /// DÉCISION DU 16/11/2026, À TRAVERS LA VRAIE MÈRE DART ET DEUX FILEULS HORS LIGNE : deux postes changent la couverture du MÊME assuré sans se parler ; à la reprise, deux couvertures restent
 /// ouvertes. La mère les DÉTECTE à l'application des opérations (marqueur local, jamais synchronisé), l'alerte part à la DAF sans bloquer personne, la prise en charge (RG-09) lit la couverture au
@@ -22,7 +23,7 @@ void main() {
   test('DEUX FILEULS HORS LIGNE, VRAIE MÈRE : conflit de couverture détecté, alerté, lu sans ambiguïté, arbitré, propagé', () async {
     const port = 19791;
     final d = Directory.systemTemp.createTempSync('conflit-couverture');
-    addTearDown(() => d.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(d));
     final mere = await Mere.creer(ConfigMere(port: port, dbChemin: '${d.path}/mere.db', admin: 'secret-test', dossierSauvegardes: '${d.path}/sauv'));
     await mere.demarrer();
     addTearDown(() async {

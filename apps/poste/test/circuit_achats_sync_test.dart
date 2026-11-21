@@ -16,6 +16,7 @@ import 'package:sigh_poste/sync/service_validations_deposees.dart';
 import 'package:sigh_sync/sigh_sync.dart';
 
 import 'aide_comptes.dart';
+import 'aide_nettoyage.dart';
 
 /// LA CONTINUITÉ DES VALIDATIONS TRAVERSE LES POSTES (Direction, 16/11/2026) : un BESOIN exprimé sur un fileul arrive à la DAF, qui arbitre depuis SON poste ; sa COMMANDE part à la DAF de la
 /// même façon (RG-04). Contre la VRAIE mère Dart et DEUX vrais moteurs de fileul : numérotation sans collision, arbitrage déposé puis appliqué par la mère, verdict et tâches revenus,
@@ -80,7 +81,7 @@ void main() {
   test('CIR1 — du besoin à la commande, à travers deux fileuls et la vraie mère', () async {
     const port = 19591;
     final d = Directory.systemTemp.createTempSync('cir1');
-    addTearDown(() => d.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(d));
     final config = ConfigMere(port: port, dbChemin: '${d.path}/mere.db', admin: 'secret-test', dossierSauvegardes: '/tmp/sigh-test-sauvegardes-cir');
     var mere0 = await Mere.creer(config);
     await mere0.demarrer();

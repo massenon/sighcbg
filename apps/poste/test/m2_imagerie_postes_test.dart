@@ -10,6 +10,7 @@ import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
 
 import 'aide_polices.dart';
+import 'aide_nettoyage.dart';
 
 /// Poste d'imagerie médicale : `m2-imagerie-demandes`, `m2-dashboard-imagerie`, `m2-echographie-galerie`. Les règles sont rejouées sur les vecteurs
 /// du domaine (`img_demandes.json`, engendrés en PILOTANT les écrans réels de la maquette) ; ici, l'ÉCRAN — ce qu'il montre dans l'ordre de la
@@ -425,7 +426,7 @@ void main() {
 
     cas('ajouter un cliché : sans image il est refusé ; avec, il est conservé rattaché au patient et au CR', (t) async {
       final dossier = Directory.systemTemp.createTempSync('cliche');
-      addTearDown(() => dossier.deleteSync(recursive: true));
+      addTearDown(() => supprimerTemp(dossier));
       final fichier = File('${dossier.path}/echo.png')..writeAsBytesSync(base64Decode(_png.split(',').last));
       final cr = {'id': 'C1', 'reference': 'IMG-0100', 'statut': 'brouillon', 'examen': 'Échographie pelvienne', 'patient': 'ALI Sochasi'};
       final m = magasin(comptesRendus: [cr]);

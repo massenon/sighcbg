@@ -10,6 +10,7 @@ import 'package:sigh_poste/sync/transcription_mobile.dart' show PieceSync;
 import 'package:sigh_sync/sigh_sync.dart';
 // ignore: implementation_imports
 import 'package:sigh_sync/src/mere.dart' show Appareil;
+import 'aide_nettoyage.dart';
 
 /// LE PLAN DE TRAVAIL ANNUEL À TRAVERS LES POSTES (lot PTA, 17/11/2026) : les cinq collections du PTA voyagent (famille A à la mère Dart, au banc Node, au pont du poste) et jamais vers
 /// un téléphone ; une action et un plan écrits chez un fileul arrivent à la mère et à l'autre fileul ; l'ADOPTION déposée par un fileul est appliquée par la mère sous le rôle de son
@@ -127,7 +128,7 @@ void main() {
 
   test('la VRAIE mère Dart refait le contrôle : adoption et champ réservés, recul refusé, programme figé, suivi ouvert', () async {
     final d = Directory.systemTemp.createTempSync('pta-mere');
-    addTearDown(() => d.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(d));
     final mere = await Mere.creer(ConfigMere(port: 19593, dbChemin: '${d.path}/mere.db', admin: 'secret-test', dossierSauvegardes: '${d.path}/sauvegardes'));
     final fileul = Appareil('F1', 'fileul'), laMere = Appareil('mere', 'mere');
     var n = 0;

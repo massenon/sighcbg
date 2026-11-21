@@ -71,10 +71,11 @@ void main() {
     expect(v, [
       money(pour('especes')),
       money(pour('tpe')),
+      // Décision du 20/11/2026 : « Mobile Money » est un type en service (opérateurs en modalités) ; aucune pièce du jeu ne l'utilise. Les types en service viennent d'abord (par ordre), puis les
+      // modes que des pièces portent sans type (mtn, moov : modes d'avant les types).
+      money(0),
       money(pour('mtn')),
-      money(pour('moov')),
-      // Décision du 20/11/2026 : « Mobile Money » est un type en service (opérateurs en modalités) ; aucune pièce du jeu ne l'utilise.
-      money(0)
+      money(pour('moov'))
     ]);
   });
 

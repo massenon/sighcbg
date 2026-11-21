@@ -60,9 +60,10 @@ void main() {
 
   casM14('rédiger : le gabarit s’ouvre, la fiche naît PROPOSÉE avec son auteur, rien n’est validé ; le rôle sans le geste ne voit pas « Valider »', (t) async {
     // un rôle qui écrit l'écran (matrice) mais n'a pas le geste de validation d'origine
-    final redacteur = ['admin', 'da', 'direction'].firstWhere((r) => !gesteReserve(gesteFichesAideValider)!.rolesDefaut.contains(r), orElse: () => '');
-    expect(redacteur, isNotEmpty, reason: 'au moins un rôle de l’écran n’a pas le geste d’origine');
+    // Depuis le 21/11/2026 l'administrateur détient le geste d'origine (Direction) : le rôle sans le geste est l'administrateur dont la fiche de rôle RETIRE le geste (décision de droits).
+    const redacteur = 'admin';
     final m = magasin(const []);
+    m.collection('rbac').inserer({'id': 'RBAC-TEST', 'role': redacteur, 'statut': 'actif', 'droitsGestes': {gesteFichesAideValider: false}});
     await ouvrirM14(t, m, 'cfg-fiches-aide', role: redacteur);
     expect(find.byKey(const Key('aide:sans-geste')), findsOneWidget);
     await toucherM14(t, find.byKey(const Key('aide:nouvelle')));

@@ -6,6 +6,7 @@ import 'aide_prix.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/persistance.dart';
 import 'package:sigh_poste/donnees/tarifs_poste.dart';
+import 'aide_nettoyage.dart';
 
 /// LE RÉFÉRENTIEL DE PRIX AU POSTE (lot T6, étape 2) : les deux collections du jeu, les gardes du magasin (une version est IMMUABLE, les listes de lecture ne
 /// s'éditent plus pour un prix), la projection de lecture et sa garde de parité, la reprise d'un magasin d'AVANT le référentiel, et le circuit tenu sur le magasin
@@ -335,7 +336,7 @@ void main() {
   group('la reprise d\'un magasin d\'AVANT le référentiel', () {
     test('le prix facturé hier (collection `actes` relue du disque) devient la version 1 ; les éditions du catalogue sont listées, jamais appliquées', () async {
       final dossier = Directory.systemTemp.createTempSync('tarifs-reprise');
-      addTearDown(() => dossier.deleteSync(recursive: true));
+      addTearDown(() => supprimerTemp(dossier));
       final disque = PersistanceFichiers(dossier.path);
       final m0 = jeu();
       // Le poste d'avant : un acte dont la clinique avait corrigé le prix (la caisse le lisait), une ligne du catalogue éditée (que personne ne lisait).
