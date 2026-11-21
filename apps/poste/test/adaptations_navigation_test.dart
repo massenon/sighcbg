@@ -11,7 +11,7 @@ import 'package:sigh_poste/modules/cfg/cfb_notifications.dart' show CfbAudio;
 /// Le manifeste de la maquette, lui, n'est pas modifié.
 void main() {
   final brut = (jsonDecode(File('assets/donnees/manifeste.json').readAsStringSync()) as Map).cast<String, Object?>();
-  final adapte = DonneesNavigation.adapterManifeste(brut);
+  final adapte = DonneesNavigation.adapterManifesteJson(brut);
   final m = Manifeste.depuisJson(adapte);
 
   test('le domaine s’appelle « Finances » partout, jamais « Financier »', () {
@@ -34,7 +34,7 @@ void main() {
   });
 
   test('l’adaptation est idempotente et ne touche pas le manifeste d’origine', () {
-    expect(jsonEncode(DonneesNavigation.adapterManifeste(adapte)), jsonEncode(adapte));
+    expect(jsonEncode(DonneesNavigation.adapterManifesteJson(adapte)), jsonEncode(adapte));
     expect((brut['domaines'] as List).map((d) => (d as Map)['nom']), contains('Financier'));
   });
 

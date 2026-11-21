@@ -191,7 +191,8 @@ class Manifeste {
       required String code,
       required String libelleRangee,
       String? icone,
-      required List<String> idsRangee}) {
+      required List<String> idsRangee,
+      String? apres}) {
     final tous = {..._ecrans};
     for (final e in ecrans) {
       tous.putIfAbsent(e.id, () => e);
@@ -209,7 +210,7 @@ class Manifeste {
                 icone: r.icone,
                 alias: r.alias,
                 secondaire: r.secondaire,
-                ecrans: [...r.ecrans, for (final id in idsRangee) if (!r.ecrans.contains(id)) id],
+                ecrans: _inserer(r.ecrans, [for (final id in idsRangee) if (!r.ecrans.contains(id)) id], apres),
                 libellesEcrans: r.libellesEcrans);
           }()
         else
@@ -220,6 +221,20 @@ class Manifeste {
           domaine: domaine, code: code, label: libelleRangee, icone: icone, alias: false, secondaire: true, ecrans: [...idsRangee]));
     }
     return Manifeste._(domaines, rangees, tous, _raccourcis);
+  }
+
+  /// Ajoute [nouveaux] à [ecrans] : à la fin, ou juste APRÈS l'écran [apres] quand la rangée le porte (un écran voisin se range à côté de celui dont il dépend).
+  static List<String> _inserer(List<String> ecrans, List<String> nouveaux, String? apres) {
+    final i = apres == null ? -1 : ecrans.indexOf(apres);
+    return i < 0 ? [...ecrans, ...nouveaux] : [...ecrans.sublist(0, i + 1), ...nouveaux, ...ecrans.sublist(i + 1)];
+  }
+
+  /// La rangée (non alias) qui porte l'écran [id], ou `null`.
+  RangeeManifeste? rangeeDe(String id) {
+    for (final r in rangees) {
+      if (!r.alias && r.ecrans.contains(id)) return r;
+    }
+    return null;
   }
 
   EcranNav? ecran(String id) => _ecrans[id];

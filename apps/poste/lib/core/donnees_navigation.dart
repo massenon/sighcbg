@@ -42,6 +42,47 @@ class DonneesNavigation {
     return manifeste.tousLesEcrans.any((e) => !e.hub && e.module == code && matrice.peutVoir(role, e.id));
   }
 
+  /// L'écran « Opérateurs GSM (Mobile Money) » (Direction, 21/11/2026) : absent de la maquette, ajouté au ruban par [adapterManifeste].
+  static const String ecranOperateursGsm = 'cfg-operateurs-gsm';
+
+  /// Les écrans que le LOGICIEL ajoute au manifeste de la maquette (le manifeste engendré n'est jamais modifié à la main) : `écran ajouté → écran modèle`. L'écran ajouté est rangé DANS LA
+  /// RANGÉE de son modèle (domaine « Système », rangée « Configuration clinique » pour les opérateurs : ruban et méga-menu), juste après lui, et reçoit les DROITS DE LECTURE de son modèle
+  /// (aucune entrée dans `rbac.json` : ses droits sont dérivés, comme ceux des spécialités, et suivent les décisions à chaud). Écrire dessus relève du geste réservé `versement_regler`.
+  static const Map<String, String> ecransAjoutes = {ecranOperateursGsm: 'cfg-natures-facture'};
+
+  /// Le manifeste de la maquette AUGMENTÉ des écrans que le logiciel ajoute ([ecransAjoutes]) : même libellé de domaine, de module et de rangée que leur modèle. Un modèle absent du
+  /// manifeste : rien n'est ajouté. Idempotent (un écran déjà connu est conservé).
+  static Manifeste adapterManifeste(Manifeste m) {
+    var r = m;
+    for (final e in ecransAjoutes.entries) {
+      final modele = r.ecran(e.value);
+      final rangee = r.rangeeDe(e.value);
+      if (modele == null || rangee == null || r.ecran(e.key) != null) continue;
+      r = r.avecEcrans(
+          ecrans: [
+            EcranNav(
+                id: e.key,
+                label: 'Opérateurs GSM (Mobile Money)',
+                icone: 'smartphone',
+                module: modele.module,
+                moduleLabel: modele.moduleLabel,
+                domaine: modele.domaine,
+                hub: false,
+                standalone: false,
+                roles: modele.roles)
+          ],
+          domaine: rangee.domaine,
+          code: rangee.code,
+          libelleRangee: rangee.label,
+          idsRangee: [e.key],
+          apres: e.value);
+    }
+    return r;
+  }
+
+  /// La matrice avec les droits des écrans ajoutés : ceux de leur modèle, rôle par rôle (la matrice reçue est celle EN FORCE, décisions à chaud comprises).
+  static MatriceDroits adapterMatrice(MatriceDroits m) => m.avecDroitsDerives(ecransAjoutes);
+
   /// Rubriques de la recherche globale et actions rapides de la barre supérieure (engendrées depuis `nav.js`).
   final ReferentielBarre barre;
   final Manifeste manifeste;
@@ -100,10 +141,12 @@ class DonneesNavigation {
       for (final f in m.collection('modulesActifs').toutes)
         if (appliquerPerimetreLivre || !perimetreLivre.contains('${f['id']}')) f
     ];
-    final base = ((referenceRbac == null && referenceModules == null) || (rbac.isEmpty && modules.isEmpty))
+    final surposee = ((referenceRbac == null && referenceModules == null) || (rbac.isEmpty && modules.isEmpty))
         ? this
         : avecMatrice(superposerDroits(matrice, manifeste,
             rbac: rbac, modulesActifs: modules, referenceRbac: referenceRbac ?? const [], referenceModules: referenceModules ?? const []));
+    // LES ÉCRANS AJOUTÉS AU MANIFESTE (opérateurs GSM) suivent leur écran modèle sous la matrice EN FORCE : dérivés APRÈS la superposition, comme les spécialités.
+    final base = surposee.avecMatrice(adapterMatrice(surposee.matrice));
     // LES SPÉCIALITÉS s'ajoutent APRÈS la superposition : leurs écrans copient les droits que la matrice EN FORCE donne à leur écran modèle, donc une
     // décision saisie dans m14-roles ou cfg-modules les suit sans qu'on les nomme.
     return base.avecSpecialites(m.collection('specialites').actives);
@@ -165,7 +208,7 @@ class DonneesNavigation {
   ///  2. « Importation de données » (IMP) n'est plus une rangée à vingt-six écrans du domaine Système : c'est UN LIEN du domaine Administration, qui ouvre la page
   ///     d'accueil du module (`hub-imp`) ; les écrans d'import restent atteignables depuis cette page.
   /// Idempotent : un manifeste déjà adapté ressort inchangé.
-  static Map<String, Object?> adapterManifeste(Map<String, Object?> j) {
+  static Map<String, Object?> adapterManifesteJson(Map<String, Object?> j) {
     const ancien = 'Financier', nouveau = 'Finances';
     Object? renomme(Object? v) => v == ancien ? nouveau : v;
     Map<String, Object?> copie(Object? m) => {...(m as Map).cast<String, Object?>()};
@@ -235,9 +278,8 @@ class DonneesNavigation {
         '${(e as Map)['id']}': e.cast<String, Object?>(),
     };
     return DonneesNavigation(
-      manifeste: Manifeste.depuisJson(adapterManifeste((jsonDecode(manifeste) as Map).cast<String, Object?>())),
-      matrice: MatriceDroits.depuisJson(
-          (jsonDecode(rbac) as Map).cast<String, Object?>()),
+      manifeste: adapterManifeste(Manifeste.depuisJson(adapterManifesteJson((jsonDecode(manifeste) as Map).cast<String, Object?>()))),
+      matrice: adapterMatrice(MatriceDroits.depuisJson((jsonDecode(rbac) as Map).cast<String, Object?>())),
       modulesVoir: _modulesVoirDe(rbac),
       parite: p,
       referenceRbac: _fiches(fichesRbac),

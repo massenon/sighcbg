@@ -15,17 +15,19 @@ class SaisieVersements {
     types = typesVersementEnService(magasin.collection(colTypesVersement).toutes);
     final modalites = modalitesVersementEnService(magasin.collection(colModalitesVersement).toutes);
     form = ControleurFormulaire([
-      ChampDef(nom: 'versement_type', libelle: 'Type de versement', type: TypeChamp.select, requis: true, options: [for (final t in types) OptionChamp(t.code, t.libelle)]),
-      // Une liste de modalités PAR type qui en a (le champ n'apparaît que pour son type) : la liste vient des paramètres.
+      // Un type encore « à confirmer » (valeur d'attente) se dit dans la liste elle-même (Direction, 21/11/2026).
+      ChampDef(nom: 'versement_type', libelle: 'Type de versement', type: TypeChamp.select, requis: true, options: [for (final t in types) OptionChamp(t.code, libelleTypeAvecStatut(t))]),
+      // Une liste de modalités PAR type qui en a (le champ n'apparaît que pour son type) : la liste vient des paramètres. Pour le type Mobile Money, c'est la liste des OPÉRATEURS GSM
+      // (écran « Opérateurs GSM (Mobile Money) ») ; la référence de la transaction, elle, reste saisie à la main.
       for (final t in types)
         if (modalites.any((x) => x.type == t.code))
           ChampDef(
               nom: 'versement_modalite_${t.code}',
-              libelle: 'Modalité (${t.libelle})',
+              libelle: t.code == codeTypeMobileMoney ? 'Opérateur (${t.libelle})' : 'Modalité (${t.libelle})',
               type: TypeChamp.select,
               sansPreselection: true,
               condition: (controle: 'versement_type', quand: [t.code]),
-              options: [for (final x in modalites) if (x.type == t.code) OptionChamp(x.id, x.libelle)]),
+              options: [for (final x in modalites) if (x.type == t.code) OptionChamp(x.id, x.aConfirmer ? '${x.libelle} (à confirmer)' : x.libelle)]),
       const ChampDef(nom: 'versement_montant', libelle: 'Montant du versement (FCFA)', type: TypeChamp.nombre, indicatif: 'Vide : le reste à répartir'),
       const ChampDef(nom: 'versement_reference', libelle: 'Référence de la transaction', indicatif: 'N° de transaction, chèque…', aide: 'Saisie à la main (aucune lecture automatique). Obligatoire pour les types qui l’exigent.'),
     ], {
@@ -122,6 +124,8 @@ class SaisieVersements {
       valueListenable: version,
       builder: (context, _, __) {
         final r = reste;
+        // Les types et opérateurs encore « à confirmer » : dits en clair au-dessus de la saisie (le caissier sait que le compte et les libellés sont des valeurs d'attente).
+        final aConfirmer = avertissementAConfirmer(_magasin.collection(colTypesVersement).toutes, _magasin.collection(colModalitesVersement).toutes);
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           Text('VERSEMENTS',
               style: const TextStyle(color: JetonsShell.slate500, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0.6)),
@@ -156,6 +160,10 @@ class SaisieVersements {
           ),
           if (_refusLocal != null && toast == null)
             Padding(padding: const EdgeInsets.only(top: 6), child: NoteSigh(_refusLocal!, ton: TonSigh.danger, icone: LucideIcons.circleAlert)),
+          if (aConfirmer != null) ...[
+            const SizedBox(height: 6),
+            NoteSigh(aConfirmer, key: const Key('versements:aconfirmer'), ton: TonSigh.attention, icone: LucideIcons.triangleAlert),
+          ],
           const SizedBox(height: 10),
           FormulaireSigh(controleur: form),
           const SizedBox(height: 8),

@@ -99,7 +99,12 @@ class MatriceDroits {
       final nouveau = {...ecrans};
       modeles.forEach((derive, modele) {
         final d = ecrans[modele];
-        if (d != null && d.voir) nouveau[derive] = d;
+        if (d != null && d.voir) {
+          nouveau[derive] = d;
+        } else {
+          // Un rôle qui perd le droit sur le modèle (décision à chaud) perd aussi l'écran dérivé : jamais un droit resté d'une dérivation précédente.
+          nouveau.remove(derive);
+        }
       });
       parRole[role] = nouveau;
     });
