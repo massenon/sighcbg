@@ -455,7 +455,7 @@
   },
   "m1-numerisation": {
    "titre": "Plan de numérisation des dossiers",
-   "description": "Suivi de la reprise progressive et priorisée des dossiers patients papier (CDCT §24)."
+   "description": "Suivi de la reprise progressive et priorisée des dossiers patients papier."
   },
   "m1-patient-nouveau": {
    "titre": "Ouvrir un dossier patient",

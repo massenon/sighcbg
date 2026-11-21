@@ -3465,7 +3465,7 @@
    "cibles": [
     "patients"
    ],
-   "source": "Registre papier des dossiers (environ 18 000) : seule l’identité administrative se reprend (CDCT 4.3).",
+   "source": "Registre papier des dossiers (environ 18 000) : seule l’identité administrative se reprend.",
    "fichier": "modele-import-patients",
    "entetes": [
     "Code dossier",
