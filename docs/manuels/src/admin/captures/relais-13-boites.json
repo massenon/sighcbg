@@ -1,0 +1,269 @@
+{
+ "nom": "relais-13-boites",
+ "ecran": "/panneau/boites",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  900
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Tableau de bord du relais",
+   "rect": [
+    12,
+    165.5,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Tableau de bord de la clinique",
+   "rect": [
+    12,
+    201.5,
+    246.4,
+    48.4
+   ]
+  },
+  {
+   "libelle": "Synchronisation",
+   "rect": [
+    12,
+    249.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Alertes et notifications",
+   "rect": [
+    12,
+    285.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Appareils",
+   "rect": [
+    12,
+    355.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Boîtes aux lettres",
+   "rect": [
+    12,
+    391.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Codes d’appairage",
+   "rect": [
+    12,
+    427.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Indicateurs reçus",
+   "rect": [
+    12,
+    463.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Consultation des copies",
+   "rect": [
+    12,
+    499.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Journal d’audit du relais",
+   "rect": [
+    12,
+    568.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Comptes superadmin",
+   "rect": [
+    12,
+    604.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Preuve d’opacité",
+   "rect": [
+    12,
+    640.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Paramètres du relais",
+   "rect": [
+    12,
+    710.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Hébergement",
+   "rect": [
+    12,
+    746.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Sauvegarde du relais",
+   "rect": [
+    12,
+    782.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Se déconnecter",
+   "rect": [
+    16,
+    807,
+    238.4,
+    44
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Boîtes aux lettres": [
+   306,
+   90,
+   1102,
+   30
+  ],
+  "carte:BOÎTES": [
+   306,
+   275.6,
+   356.7,
+   121.4
+  ],
+  "carte:VERS LES MOBILES": [
+   678.7,
+   275.6,
+   356.7,
+   121.4
+  ],
+  "carte:DEPUIS LES MOBILES": [
+   1051.3,
+   275.6,
+   356.7,
+   121.4
+  ],
+  "col:Mobile": [
+   331.6,
+   468.8,
+   187.1,
+   45.4
+  ],
+  "col:Vers le mobile": [
+   518.7,
+   468.8,
+   171.2,
+   45.4
+  ],
+  "col:Depuis le mobile": [
+   689.9,
+   468.8,
+   192.8,
+   45.4
+  ],
+  "col:Dernier rang reçu": [
+   882.6,
+   468.8,
+   201.8,
+   45.4
+  ],
+  "col:Taille": [
+   1084.4,
+   468.8,
+   128.5,
+   45.4
+  ],
+  "col:Plus ancienne": [
+   1212.9,
+   468.8,
+   169.5,
+   45.4
+  ],
+  "ligne:1:BOÎTES": [
+   331.6,
+   514.2,
+   1050.8,
+   45.8
+  ],
+  "ligne:2:BOÎTES": [
+   331.6,
+   560,
+   1050.8,
+   45.4
+  ],
+  "note:Chaque boîte est une suite contiguë (appareil, sen": [
+   306,
+   181,
+   1102,
+   70.6
+  ],
+  "valeur:2": [
+   330.8,
+   330.6,
+   307.1,
+   33.6
+  ],
+  "valeur:7": [
+   703.5,
+   330.6,
+   307.1,
+   33.6
+  ],
+  "valeur:11": [
+   1076.1,
+   330.6,
+   307.1,
+   33.6
+  ],
+  "barre": [
+   0,
+   0,
+   272,
+   900
+  ],
+  "entete": [
+   306,
+   90,
+   1102,
+   161.6
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

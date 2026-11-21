@@ -1,0 +1,317 @@
+{
+ "nom": "relais-17-consultation-vide",
+ "ecran": "/panneau/consultation",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  1077
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Tableau de bord du relais",
+   "rect": [
+    12,
+    165.5,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Tableau de bord de la clinique",
+   "rect": [
+    12,
+    201.5,
+    246.4,
+    48.4
+   ]
+  },
+  {
+   "libelle": "Synchronisation",
+   "rect": [
+    12,
+    249.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Alertes et notifications",
+   "rect": [
+    12,
+    285.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Appareils",
+   "rect": [
+    12,
+    355.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Boîtes aux lettres",
+   "rect": [
+    12,
+    391.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Codes d’appairage",
+   "rect": [
+    12,
+    427.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Indicateurs reçus",
+   "rect": [
+    12,
+    463.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Consultation des copies",
+   "rect": [
+    12,
+    499.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Journal d’audit du relais",
+   "rect": [
+    12,
+    568.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Comptes superadmin",
+   "rect": [
+    12,
+    604.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Preuve d’opacité",
+   "rect": [
+    12,
+    640.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Paramètres du relais",
+   "rect": [
+    12,
+    710.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Hébergement",
+   "rect": [
+    12,
+    746.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Sauvegarde du relais",
+   "rect": [
+    12,
+    782.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Se déconnecter",
+   "rect": [
+    16,
+    984.6,
+    238.4,
+    44
+   ]
+  },
+  {
+   "libelle": "Afficher le mot de passe",
+   "rect": [
+    1343.2,
+    511.5,
+    40,
+    40
+   ]
+  },
+  {
+   "libelle": "Ouvrir un coffre",
+   "rect": [
+    330.8,
+    623.6,
+    1052.4,
+    44
+   ]
+  },
+  {
+   "libelle": "",
+   "rect": [
+    330.8,
+    883.4,
+    137.7,
+    40
+   ]
+  },
+  {
+   "libelle": "Charger et déchiffrer",
+   "rect": [
+    330.8,
+    779.4,
+    173.9,
+    40
+   ]
+  },
+  {
+   "libelle": "Précédent",
+   "rect": [
+    330.8,
+    963.8,
+    102.3,
+    40
+   ]
+  },
+  {
+   "libelle": "Suivant",
+   "rect": [
+    445.1,
+    963.8,
+    83.7,
+    40
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Consultation des copies": [
+   306,
+   90,
+   1102,
+   30
+  ],
+  "carte:VOLUME DE LA COPIE": [
+   306,
+   253.1,
+   1102,
+   102.3
+  ],
+  "carte:CLÉ DE LA CLINIQUE": [
+   306,
+   371.4,
+   1102,
+   333
+  ],
+  "carte:DOSSIERS PATIENTS": [
+   306,
+   720.4,
+   1102,
+   308.2
+  ],
+  "champ:Clé de la clinique": [
+   330.8,
+   511.5,
+   1052.4,
+   40
+  ],
+  "champ:Coffre reçu par courriel": [
+   330.8,
+   692.6,
+   1052.4,
+   88
+  ],
+  "champ:Phrase secrète": [
+   330.8,
+   827.4,
+   1052.4,
+   40
+  ],
+  "champ:Rechercher un dossier": [
+   330.8,
+   860.4,
+   1052.4,
+   40
+  ],
+  "champ:": [
+   330.8,
+   667.6,
+   1052.4,
+   118.8
+  ],
+  "col:Fiche": [
+   331.6,
+   901.2,
+   298.5,
+   45.4
+  ],
+  "col:Contenu": [
+   630.1,
+   901.2,
+   388.2,
+   45.4
+  ],
+  "col:Archivé": [
+   1018.3,
+   901.2,
+   364.1,
+   45.4
+  ],
+  "note:Le relais ne détient aucune clé : il sert des enve": [
+   306,
+   181,
+   1102,
+   48.1
+  ],
+  "note:64 caractères hexadécimaux. Elle n’est pas conserv": [
+   330.8,
+   426.4,
+   1052.4,
+   48.1
+  ],
+  "note:Clé perdue ? Si la récupération par courriel a été": [
+   330.8,
+   563.5,
+   1052.4,
+   48.1
+  ],
+  "barre": [
+   0,
+   0,
+   272,
+   1077.6
+  ],
+  "entete": [
+   306,
+   90,
+   1102,
+   139.1
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

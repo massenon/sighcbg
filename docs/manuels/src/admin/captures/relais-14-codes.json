@@ -1,0 +1,287 @@
+{
+ "nom": "relais-14-codes",
+ "ecran": "/panneau/codes",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  900
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Tableau de bord du relais",
+   "rect": [
+    12,
+    165.5,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Tableau de bord de la clinique",
+   "rect": [
+    12,
+    201.5,
+    246.4,
+    48.4
+   ]
+  },
+  {
+   "libelle": "Synchronisation",
+   "rect": [
+    12,
+    249.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Alertes et notifications",
+   "rect": [
+    12,
+    285.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Appareils",
+   "rect": [
+    12,
+    355.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Boîtes aux lettres",
+   "rect": [
+    12,
+    391.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Codes d’appairage",
+   "rect": [
+    12,
+    427.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Indicateurs reçus",
+   "rect": [
+    12,
+    463.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Consultation des copies",
+   "rect": [
+    12,
+    499.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Journal d’audit du relais",
+   "rect": [
+    12,
+    568.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Comptes superadmin",
+   "rect": [
+    12,
+    604.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Preuve d’opacité",
+   "rect": [
+    12,
+    640.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Paramètres du relais",
+   "rect": [
+    12,
+    710.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Hébergement",
+   "rect": [
+    12,
+    746.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Sauvegarde du relais",
+   "rect": [
+    12,
+    782.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Se déconnecter",
+   "rect": [
+    16,
+    807,
+    238.4,
+    44
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Codes d’appairage": [
+   306,
+   90,
+   1102,
+   30
+  ],
+  "carte:CODES VALIDES": [
+   306,
+   298.1,
+   356.7,
+   121.4
+  ],
+  "carte:UTILISÉS (30 J)": [
+   678.7,
+   298.1,
+   356.7,
+   121.4
+  ],
+  "carte:EXPIRÉS": [
+   1051.3,
+   298.1,
+   356.7,
+   121.4
+  ],
+  "carte:CODES": [
+   306,
+   435.5,
+   1102,
+   280.6
+  ],
+  "puce:Expiré": [
+   1244.6,
+   549.1,
+   68,
+   26.6
+  ],
+  "puce:Utilisé": [
+   1244.6,
+   600.5,
+   67.8,
+   26.6
+  ],
+  "col:Empreinte": [
+   331.6,
+   491.3,
+   155.8,
+   45.4
+  ],
+  "col:Destiné à": [
+   487.4,
+   491.3,
+   341.3,
+   45.4
+  ],
+  "col:Créé": [
+   828.7,
+   491.3,
+   153.6,
+   45.4
+  ],
+  "col:Expire": [
+   982.3,
+   491.3,
+   246.4,
+   45.4
+  ],
+  "col:État": [
+   1228.6,
+   491.3,
+   153.8,
+   45.4
+  ],
+  "ligne:1:CODES": [
+   331.6,
+   536.7,
+   1050.8,
+   51.4
+  ],
+  "ligne:2:CODES": [
+   331.6,
+   588.1,
+   1050.8,
+   51.4
+  ],
+  "ligne:3:CODES": [
+   331.6,
+   639.5,
+   1050.8,
+   51
+  ],
+  "note:Le relais ne stocke que l’empreinte d’un code, et ": [
+   306,
+   181,
+   1102,
+   93.1
+  ],
+  "valeur:0": [
+   330.8,
+   353.1,
+   307.1,
+   33.6
+  ],
+  "valeur:2": [
+   703.5,
+   353.1,
+   307.1,
+   33.6
+  ],
+  "valeur:1": [
+   1076.1,
+   353.1,
+   307.1,
+   33.6
+  ],
+  "barre": [
+   0,
+   0,
+   272,
+   900
+  ],
+  "entete": [
+   306,
+   90,
+   1102,
+   184.1
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

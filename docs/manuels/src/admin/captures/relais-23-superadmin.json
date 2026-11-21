@@ -1,0 +1,380 @@
+{
+ "nom": "relais-23-superadmin",
+ "ecran": "/panneau/superadmin",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  1300
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Tableau de bord du relais",
+   "rect": [
+    12,
+    165.5,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Tableau de bord de la clinique",
+   "rect": [
+    12,
+    201.5,
+    246.4,
+    48.4
+   ]
+  },
+  {
+   "libelle": "Synchronisation",
+   "rect": [
+    12,
+    249.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Alertes et notifications",
+   "rect": [
+    12,
+    285.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Appareils",
+   "rect": [
+    12,
+    355.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Boîtes aux lettres",
+   "rect": [
+    12,
+    391.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Codes d’appairage",
+   "rect": [
+    12,
+    427.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Indicateurs reçus",
+   "rect": [
+    12,
+    463.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Consultation des copies",
+   "rect": [
+    12,
+    499.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Journal d’audit du relais",
+   "rect": [
+    12,
+    568.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Comptes superadmin",
+   "rect": [
+    12,
+    604.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Preuve d’opacité",
+   "rect": [
+    12,
+    640.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Paramètres du relais",
+   "rect": [
+    12,
+    710.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Hébergement",
+   "rect": [
+    12,
+    746.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Sauvegarde du relais",
+   "rect": [
+    12,
+    782.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Se déconnecter",
+   "rect": [
+    16,
+    1207,
+    238.4,
+    44
+   ]
+  },
+  {
+   "libelle": "Afficher le mot de passe",
+   "rect": [
+    1343.2,
+    1248.6,
+    40,
+    40
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Comptes superadmin": [
+   306,
+   90,
+   1102,
+   30
+  ],
+  "carte:COMPTES": [
+   306,
+   275.6,
+   1102,
+   177.8
+  ],
+  "carte:SESSIONS OUVERTES": [
+   306,
+   469.4,
+   1102,
+   172.2
+  ],
+  "carte:SMS DU RELAIS": [
+   306,
+   657.6,
+   1102,
+   495
+  ],
+  "champ:Mot de passe actuel": [
+   330.8,
+   1248.6,
+   1052.4,
+   40
+  ],
+  "puce:Non activé": [
+   1171.2,
+   389.2,
+   97.9,
+   26.6
+  ],
+  "puce:essai : n’envoie rien": [
+   970.8,
+   808,
+   158.7,
+   26.6
+  ],
+  "puce:aucun": [
+   921.8,
+   859.4,
+   67.5,
+   26.6
+  ],
+  "col:Courriel": [
+   331.6,
+   331.4,
+   365.2,
+   45.4
+  ],
+  "col:Créé": [
+   696.8,
+   331.4,
+   176,
+   45.4
+  ],
+  "col:Dernière connexion": [
+   872.8,
+   331.4,
+   282.4,
+   45.4
+  ],
+  "col:Double facteur": [
+   1155.2,
+   331.4,
+   227.2,
+   45.4
+  ],
+  "col:Appareil": [
+   331.6,
+   525.2,
+   468.4,
+   45.4
+  ],
+  "col:Adresse": [
+   800,
+   525.2,
+   296.5,
+   45.4
+  ],
+  "col:Depuis": [
+   1096.5,
+   525.2,
+   285.9,
+   45.4
+  ],
+  "col:Pilote en service": [
+   331.6,
+   796,
+   574.2,
+   51
+  ],
+  "col:Paramètres manquants": [
+   331.6,
+   847,
+   574.2,
+   51.4
+  ],
+  "col:Plafond du jour": [
+   331.6,
+   898.4,
+   574.2,
+   45.8
+  ],
+  "col:File d’attente": [
+   331.6,
+   944.2,
+   574.2,
+   45.8
+  ],
+  "col:Échecs (après 5 tentatives)": [
+   331.6,
+   990,
+   574.2,
+   45.8
+  ],
+  "col:Expirés (périmés après 24 h d’attente)": [
+   331.6,
+   1035.8,
+   574.2,
+   45.8
+  ],
+  "col:Envoyés (gardés 30 jours)": [
+   331.6,
+   1081.6,
+   574.2,
+   45.4
+  ],
+  "ligne:1:COMPTES": [
+   331.6,
+   376.8,
+   1050.8,
+   51
+  ],
+  "ligne:1:SESSIONS OUVERTES": [
+   331.6,
+   570.6,
+   1050.8,
+   45.4
+  ],
+  "ligne:1:SMS DU RELAIS": [
+   331.6,
+   796,
+   1050.8,
+   51
+  ],
+  "ligne:2:SMS DU RELAIS": [
+   331.6,
+   847,
+   1050.8,
+   51.4
+  ],
+  "ligne:3:SMS DU RELAIS": [
+   331.6,
+   898.4,
+   1050.8,
+   45.8
+  ],
+  "ligne:4:SMS DU RELAIS": [
+   331.6,
+   944.2,
+   1050.8,
+   45.8
+  ],
+  "ligne:5:SMS DU RELAIS": [
+   331.6,
+   990,
+   1050.8,
+   45.8
+  ],
+  "ligne:6:SMS DU RELAIS": [
+   331.6,
+   1035.8,
+   1050.8,
+   45.8
+  ],
+  "ligne:7:SMS DU RELAIS": [
+   331.6,
+   1081.6,
+   1050.8,
+   45.4
+  ],
+  "note:Un compte se crée par commande (relais:superadmin,": [
+   306,
+   181,
+   1102,
+   70.6
+  ],
+  "note:Le relais transporte des SMS déjà composés par la ": [
+   330.8,
+   712.6,
+   1052.4,
+   70.6
+  ],
+  "barre": [
+   0,
+   0,
+   272,
+   1300
+  ],
+  "entete": [
+   306,
+   90,
+   1102,
+   161.6
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

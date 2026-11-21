@@ -1,0 +1,317 @@
+{
+ "nom": "relais-31-parametres",
+ "ecran": "/panneau/parametres",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  1100
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Tableau de bord du relais",
+   "rect": [
+    12,
+    165.5,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Tableau de bord de la clinique",
+   "rect": [
+    12,
+    201.5,
+    246.4,
+    48.4
+   ]
+  },
+  {
+   "libelle": "Synchronisation",
+   "rect": [
+    12,
+    249.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Alertes et notifications",
+   "rect": [
+    12,
+    285.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Appareils",
+   "rect": [
+    12,
+    355.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Boîtes aux lettres",
+   "rect": [
+    12,
+    391.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Codes d’appairage",
+   "rect": [
+    12,
+    427.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Indicateurs reçus",
+   "rect": [
+    12,
+    463.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Consultation des copies",
+   "rect": [
+    12,
+    499.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Journal d’audit du relais",
+   "rect": [
+    12,
+    568.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Comptes superadmin",
+   "rect": [
+    12,
+    604.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Preuve d’opacité",
+   "rect": [
+    12,
+    640.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Paramètres du relais",
+   "rect": [
+    12,
+    710.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Hébergement",
+   "rect": [
+    12,
+    746.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Sauvegarde du relais",
+   "rect": [
+    12,
+    782.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Se déconnecter",
+   "rect": [
+    16,
+    1007,
+    238.4,
+    44
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Paramètres du relais": [
+   306,
+   90,
+   1102,
+   30
+  ],
+  "carte:PARAMÈTRES": [
+   306,
+   253.1,
+   1102,
+   361
+  ],
+  "carte:SYNCHRONISATION : CONSERVATION ET SEUILS": [
+   306,
+   630.1,
+   1102,
+   905
+  ],
+  "champ:Durée de conservation de l’historique": [
+   742.4,
+   826.3,
+   265.8,
+   40
+  ],
+  "champ:Intervalle entre deux relevés de l’historique": [
+   742.4,
+   891.1,
+   265.8,
+   40
+  ],
+  "champ:Mère en retard au-delà de": [
+   742.4,
+   955.9,
+   265.8,
+   40
+  ],
+  "champ:Mère silencieuse au-delà de": [
+   742.4,
+   1020.7,
+   265.8,
+   40
+  ],
+  "puce:Fermés": [
+   570.7,
+   549.9,
+   75.9,
+   26.6
+  ],
+  "col:Paramètre": [
+   331.6,
+   308.9,
+   223.1,
+   45.4
+  ],
+  "col:Valeur": [
+   554.7,
+   308.9,
+   301.3,
+   45.4
+  ],
+  "col:Où": [
+   856,
+   308.9,
+   526.4,
+   45.4
+  ],
+  "col:Réglage": [
+   331.6,
+   768.5,
+   394.8,
+   45.4
+  ],
+  "col:Bornes": [
+   1024.2,
+   768.5,
+   358.2,
+   45.4
+  ],
+  "ligne:1:PARAMÈTRES": [
+   331.6,
+   354.3,
+   1050.8,
+   45.8
+  ],
+  "ligne:2:PARAMÈTRES": [
+   331.6,
+   400.1,
+   1050.8,
+   45.8
+  ],
+  "ligne:3:PARAMÈTRES": [
+   331.6,
+   445.9,
+   1050.8,
+   45.8
+  ],
+  "ligne:4:PARAMÈTRES": [
+   331.6,
+   491.7,
+   1050.8,
+   45.8
+  ],
+  "ligne:5:PARAMÈTRES": [
+   331.6,
+   537.5,
+   1050.8,
+   51
+  ],
+  "ligne:1:SYNCHRONISATION : CONSERVATION ET SEUILS": [
+   331.6,
+   813.9,
+   1050.8,
+   64.8
+  ],
+  "ligne:2:SYNCHRONISATION : CONSERVATION ET SEUILS": [
+   331.6,
+   878.7,
+   1050.8,
+   64.8
+  ],
+  "ligne:3:SYNCHRONISATION : CONSERVATION ET SEUILS": [
+   331.6,
+   943.5,
+   1050.8,
+   64.8
+  ],
+  "ligne:4:SYNCHRONISATION : CONSERVATION ET SEUILS": [
+   331.6,
+   1008.3,
+   1050.8,
+   64.8
+  ],
+  "note:Le secret de la mère se pose dans le .env du relai": [
+   306,
+   158.5,
+   1102,
+   70.6
+  ],
+  "note:Réglages de l’écran « Synchronisation », enregistr": [
+   330.8,
+   685.1,
+   1052.4,
+   70.6
+  ],
+  "barre": [
+   0,
+   0,
+   272,
+   1100
+  ],
+  "entete": [
+   306,
+   90,
+   1102,
+   139.1
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

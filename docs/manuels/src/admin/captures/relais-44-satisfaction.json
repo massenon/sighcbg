@@ -1,0 +1,50 @@
+{
+ "nom": "relais-44-satisfaction",
+ "ecran": "/satisfaction/abcdefghijkmnpqrstuvwxyz",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  900
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Envoyer ma réponse",
+   "rect": [
+    424.8,
+    729,
+    590.4,
+    44
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Votre avis compte": [
+   400,
+   153.6,
+   640,
+   644.3
+  ],
+  "champ:sat-Q_ACCUEIL": [
+   424.8,
+   385.3,
+   590.4,
+   46.4
+  ],
+  "champ:sat-Q_ATTENTE": [
+   424.8,
+   479.6,
+   590.4,
+   46.4
+  ],
+  "champ:sat-Q_COM": [
+   424.8,
+   574,
+   590.4,
+   97.6
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

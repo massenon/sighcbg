@@ -1,0 +1,95 @@
+{
+ "nom": "relais-28-superadmin-mdp-oeil",
+ "ecran": "/panneau/superadmin",
+ "role": "superadmin",
+ "taille": [
+  1130,
+  386
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Masquer le mot de passe",
+   "rect": [
+    1051.2,
+    154.7,
+    40,
+    40
+   ]
+  },
+  {
+   "libelle": "Masquer le mot de passe",
+   "rect": [
+    517,
+    235.7,
+    40,
+    40
+   ]
+  },
+  {
+   "libelle": "Masquer le mot de passe",
+   "rect": [
+    1051.2,
+    235.7,
+    40,
+    40
+   ]
+  },
+  {
+   "libelle": "Changer le mot de passe",
+   "rect": [
+    38.8,
+    291.7,
+    200.2,
+    40
+   ]
+  }
+ ],
+ "cles": {
+  "carte:CHANGER LE MOT DE PASSE": [
+   14,
+   14.6,
+   1102,
+   357.9
+  ],
+  "champ:Mot de passe actuel": [
+   38.8,
+   154.7,
+   1052.4,
+   40
+  ],
+  "champ:Nouveau mot de passe": [
+   38.8,
+   235.7,
+   518.2,
+   40
+  ],
+  "champ:Confirmation du mot de passe": [
+   573,
+   235.7,
+   518.2,
+   40
+  ],
+  "champ:Nouveau mot de passe (12 caractères au moins)": [
+   38.8,
+   210.7,
+   518.2,
+   65
+  ],
+  "champ:Confirmation": [
+   573,
+   210.7,
+   518.2,
+   65
+  ],
+  "erreur:La confirmation ne correspond pas.": [
+   38.8,
+   69.6,
+   1052.4,
+   48.1
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

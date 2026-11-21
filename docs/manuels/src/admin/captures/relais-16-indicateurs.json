@@ -1,0 +1,245 @@
+{
+ "nom": "relais-16-indicateurs",
+ "ecran": "/panneau/indicateurs",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  1142
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Tableau de bord du relais",
+   "rect": [
+    12,
+    165.5,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Tableau de bord de la clinique",
+   "rect": [
+    12,
+    201.5,
+    246.4,
+    48.4
+   ]
+  },
+  {
+   "libelle": "Synchronisation",
+   "rect": [
+    12,
+    249.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Alertes et notifications",
+   "rect": [
+    12,
+    285.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Appareils",
+   "rect": [
+    12,
+    355.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Boîtes aux lettres",
+   "rect": [
+    12,
+    391.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Codes d’appairage",
+   "rect": [
+    12,
+    427.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Indicateurs reçus",
+   "rect": [
+    12,
+    463.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Consultation des copies",
+   "rect": [
+    12,
+    499.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Journal d’audit du relais",
+   "rect": [
+    12,
+    568.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Comptes superadmin",
+   "rect": [
+    12,
+    604.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Preuve d’opacité",
+   "rect": [
+    12,
+    640.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Paramètres du relais",
+   "rect": [
+    12,
+    710.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Hébergement",
+   "rect": [
+    12,
+    746.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Sauvegarde du relais",
+   "rect": [
+    12,
+    782.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Se déconnecter",
+   "rect": [
+    16,
+    1049.4,
+    238.4,
+    44
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Indicateurs reçus": [
+   306,
+   90,
+   1102,
+   30
+  ],
+  "carte:DERNIER ENVOI": [
+   306,
+   230.6,
+   1102,
+   583.8
+  ],
+  "carte:HISTORIQUE (24 H)": [
+   306,
+   830.4,
+   1102,
+   263.8
+  ],
+  "col:Heure": [
+   331.6,
+   886.2,
+   191.9,
+   45.4
+  ],
+  "col:Séquence": [
+   523.5,
+   886.2,
+   199.8,
+   45.4
+  ],
+  "col:Appareils actifs": [
+   723.3,
+   886.2,
+   275.4,
+   45.4
+  ],
+  "col:Conflits": [
+   998.7,
+   886.2,
+   191.9,
+   45.4
+  ],
+  "col:Bloqués": [
+   1190.5,
+   886.2,
+   191.9,
+   45.4
+  ],
+  "ligne:1:HISTORIQUE (24 H)": [
+   331.6,
+   931.6,
+   1050.8,
+   45.8
+  ],
+  "ligne:2:HISTORIQUE (24 H)": [
+   331.6,
+   977.4,
+   1050.8,
+   45.8
+  ],
+  "ligne:3:HISTORIQUE (24 H)": [
+   331.6,
+   1023.2,
+   1050.8,
+   45.4
+  ],
+  "note:Les indicateurs sont des agrégats en clair publiés": [
+   306,
+   158.5,
+   1102,
+   48.1
+  ],
+  "barre": [
+   0,
+   0,
+   272,
+   1142.4
+  ],
+  "entete": [
+   306,
+   90,
+   1102,
+   116.6
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}
