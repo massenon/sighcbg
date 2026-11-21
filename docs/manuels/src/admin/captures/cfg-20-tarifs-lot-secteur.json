@@ -1,0 +1,1064 @@
+{
+ "nom": "cfg-20-tarifs-lot-secteur",
+ "ecran": "cfg-tarifs",
+ "ecrans": [
+  "cfg-tarifs"
+ ],
+ "role": "admin",
+ "taille": [
+  1440.0,
+  1300.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Nouvelle prestation",
+   "rect": [
+    860.0,
+    141.0,
+    186.7,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la grille",
+   "rect": [
+    1054.8,
+    141.0,
+    170.6,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Catalogue tarifaire",
+   "rect": [
+    1233.4,
+    141.0,
+    182.6,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Valider les prix provisoires (5)",
+   "rect": [
+    24.0,
+    435.0,
+    261.2,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    989.0,
+    705.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    1099.3,
+    705.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Tout cocher",
+   "rect": [
+    164.0,
+    201.0,
+    112.8,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Tout décocher",
+   "rect": [
+    284.8,
+    201.0,
+    130.2,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Annuler",
+   "rect": [
+    974.8,
+    772.0,
+    84.1,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Valider les prix cochés",
+   "rect": [
+    1066.9,
+    772.0,
+    209.1,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1287.0,
+    833.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Proposer un changement",
+   "icone": true,
+   "rect": [
+    1327.0,
+    833.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Valider le prix provisoire",
+   "icone": true,
+   "rect": [
+    1367.0,
+    833.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1327.0,
+    894.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1367.0,
+    894.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1327.0,
+    955.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1367.0,
+    955.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1327.0,
+    1016.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1367.0,
+    1016.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1327.0,
+    1087.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1367.0,
+    1087.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1327.0,
+    1168.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1367.0,
+    1168.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1327.0,
+    1249.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1367.0,
+    1249.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fermer",
+   "icone": true,
+   "rect": [
+    1240.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fermer",
+   "icone": true,
+   "rect": [
+    1375.0,
+    85.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    843.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    904.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    965.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    1026.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    1097.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    1178.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    1259.0,
+    16.0,
+    16.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-cfg": [
+   0.0,
+   0.0,
+   1440.0,
+   1300.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1300.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   270.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   294.0,
+   10.0,
+   310.6,
+   36.0
+  ],
+  "barre-actions": [
+   917.2,
+   10.0,
+   99.4,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   1020.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-cloche": [
+   1170.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-profil": [
+   1216.0,
+   0.0,
+   212.0,
+   56.0
+  ],
+  "nom-courant": [
+   1262.0,
+   14.5,
+   144.0,
+   14.0
+  ],
+  "role-courant": [
+   1262.0,
+   28.5,
+   122.8,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   106.2,
+   36.0
+  ],
+  "domaine-Soins": [
+   114.2,
+   60.0,
+   92.2,
+   36.0
+  ],
+  "domaine-Logistique": [
+   206.5,
+   60.0,
+   126.2,
+   36.0
+  ],
+  "domaine-Finances": [
+   332.7,
+   60.0,
+   116.4,
+   36.0
+  ],
+  "domaine-RH": [
+   449.1,
+   60.0,
+   74.0,
+   36.0
+  ],
+  "domaine-Administration": [
+   523.1,
+   60.0,
+   154.7,
+   36.0
+  ],
+  "domaine-Système": [
+   677.7,
+   60.0,
+   113.9,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   791.6,
+   60.0,
+   110.2,
+   36.0
+  ],
+  "raccourci-Patients": [
+   918.8,
+   60.0,
+   99.1,
+   36.0
+  ],
+  "raccourci-Consultations": [
+   1019.9,
+   60.0,
+   137.3,
+   36.0
+  ],
+  "raccourci-Pharmacie": [
+   1159.1,
+   60.0,
+   115.9,
+   36.0
+  ],
+  "raccourci-Facturation": [
+   1277.0,
+   60.0,
+   120.7,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "cfg-tarifs|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   1171.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   166.5,
+   116.0,
+   132.1,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   130.1,
+   28.0
+  ],
+  "kit:note": [
+   24.0,
+   251.0,
+   1392.0,
+   50.0
+  ],
+  "kit:kpi": [
+   24.0,
+   317.0,
+   339.0,
+   106.0
+  ],
+  "kit:kpi-libelle": [
+   41.0,
+   334.0,
+   116.4,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   41.0,
+   354.0,
+   44.8,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   310.0,
+   334.0,
+   36.0,
+   36.0
+  ],
+  "cft:valider-lot": [
+   24.0,
+   435.0,
+   261.2,
+   38.0
+  ],
+  "tarifs-0": [
+   24.0,
+   489.0,
+   1392.0,
+   1463.0
+  ],
+  "kit:onglets-barre": [
+   24.0,
+   489.0,
+   1392.0,
+   43.0
+  ],
+  "kit:onglet:prestations:actif": [
+   24.0,
+   489.0,
+   141.8,
+   42.0
+  ],
+  "kit:onglet:analyses": [
+   165.8,
+   489.0,
+   122.7,
+   42.0
+  ],
+  "kit:onglet:imagerie": [
+   288.5,
+   489.0,
+   119.5,
+   42.0
+  ],
+  "kit:onglet:sansprix": [
+   408.0,
+   489.0,
+   128.3,
+   42.0
+  ],
+  "kit:onglet:certconfirm": [
+   536.4,
+   489.0,
+   209.2,
+   42.0
+  ],
+  "kit:onglet:produits": [
+   745.5,
+   489.0,
+   121.2,
+   42.0
+  ],
+  "kit:onglet:alertes": [
+   866.8,
+   489.0,
+   102.3,
+   42.0
+  ],
+  "kit:onglet:historique": [
+   969.1,
+   489.0,
+   99.5,
+   42.0
+  ],
+  "kit:tableau": [
+   24.0,
+   688.0,
+   1392.0,
+   1264.0
+  ],
+  "kit:tableau-barre": [
+   25.0,
+   689.0,
+   1390.0,
+   63.0
+  ],
+  "kit:tableau-recherche": [
+   41.0,
+   701.0,
+   320.0,
+   38.0
+  ],
+  "kit:tableau-table": [
+   25.0,
+   752.0,
+   1390.0,
+   1144.0
+  ],
+  "kit:tableau-entete": [
+   65.0,
+   768.0,
+   83.6,
+   37.0
+  ],
+  "kit:tableau-ligne": [
+   1271.0,
+   823.0,
+   144.0,
+   57.0
+  ],
+  "cft:valider:ABCG": [
+   1367.0,
+   833.0,
+   36.0,
+   36.0
+  ],
+  "cft:tarifer:ABCM": [
+   1367.0,
+   894.0,
+   36.0,
+   36.0
+  ],
+  "cft:tarifer:ABCP": [
+   1367.0,
+   955.0,
+   36.0,
+   36.0
+  ],
+  "cft:tarifer:ABCTP": [
+   1367.0,
+   1016.0,
+   36.0,
+   36.0
+  ],
+  "cft:tarifer:ACCD": [
+   1367.0,
+   1087.0,
+   36.0,
+   36.0
+  ],
+  "cft:tarifer:ACCDC": [
+   1367.0,
+   1168.0,
+   36.0,
+   36.0
+  ],
+  "cft:tarifer:ACCDL": [
+   1367.0,
+   1249.0,
+   36.0,
+   36.0
+  ],
+  "pied-legal": [
+   0.0,
+   1271.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   1278.0,
+   1392.0,
+   16.0
+  ],
+  "kit:modale-panneau": [
+   144.0,
+   48.0,
+   1152.0,
+   774.0
+  ],
+  "kit:modale-entete": [
+   144.0,
+   48.0,
+   1152.0,
+   75.0
+  ],
+  "kit:modale-titre": [
+   164.0,
+   64.0,
+   211.4,
+   24.0
+  ],
+  "kit:modale-corps": [
+   144.0,
+   123.0,
+   1152.0,
+   636.0
+  ],
+  "cft:lot": [
+   164.0,
+   139.0,
+   1112.0,
+   604.0
+  ],
+  "cft:lot:tout-cocher": [
+   164.0,
+   201.0,
+   112.8,
+   38.0
+  ],
+  "cft:lot:tout-decocher": [
+   284.8,
+   201.0,
+   130.2,
+   38.0
+  ],
+  "cft:lot:case:MG01": [
+   164.0,
+   275.0,
+   48.0,
+   48.0
+  ],
+  "cft:lot:case:MG02": [
+   164.0,
+   323.0,
+   48.0,
+   48.0
+  ],
+  "cft:lot:case:CH01": [
+   164.0,
+   371.0,
+   48.0,
+   48.0
+  ],
+  "cft:lot:case:MA01": [
+   164.0,
+   419.0,
+   48.0,
+   48.0
+  ],
+  "cft:lot:case:ABCG": [
+   164.0,
+   467.0,
+   48.0,
+   48.0
+  ],
+  "kit:formulaire": [
+   164.0,
+   527.0,
+   1112.0,
+   216.0
+  ],
+  "kit:champ:secteur": [
+   164.0,
+   527.0,
+   1112.0,
+   80.0
+  ],
+  "kit:champ:motif": [
+   164.0,
+   623.0,
+   1112.0,
+   120.0
+  ],
+  "kit:modale-pied": [
+   144.0,
+   759.0,
+   1152.0,
+   63.0
+  ],
+  "cft:lot:valider": [
+   1066.9,
+   772.0,
+   209.1,
+   36.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    917.2,
+    10.0,
+    99.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    1020.6,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Notifications : aucune alerte en attente",
+   "rect": [
+    1170.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1216.0,
+    0.0,
+    212.0,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "État du prix",
+   "rect": [
+    369.0,
+    701.0,
+    320.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Couverture",
+   "rect": [
+    697.0,
+    701.0,
+    284.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1287.0,
+    833.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Proposer un changement",
+   "rect": [
+    1327.0,
+    833.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Valider le prix provisoire",
+   "rect": [
+    1367.0,
+    833.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1327.0,
+    894.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1367.0,
+    894.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1327.0,
+    955.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1367.0,
+    955.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1327.0,
+    1016.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1367.0,
+    1016.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1327.0,
+    1087.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1367.0,
+    1087.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1327.0,
+    1168.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1367.0,
+    1168.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1327.0,
+    1249.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1367.0,
+    1249.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fermer",
+   "rect": [
+    1240.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fermer",
+   "rect": [
+    1375.0,
+    85.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}
