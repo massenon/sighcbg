@@ -1049,20 +1049,20 @@ void _modaleValiderProvisoire(BuildContext ctx, ContexteEcran c, Map<String, Obj
 /// OUVRE LA MODALE DE PRIX d'une prestation depuis un autre écran (types de pièces certifiantes) : celle d'un [code] existant (changement de prix, validation en un geste), ou la CRÉATION d'une
 /// prestation pré-remplie par [creation] (`code`, `libelle`, `famille`, `secteur`) ; [apres] reçoit le code de la prestation créée ou modifiée quand le moteur a accepté. Même modale, même moteur,
 /// mêmes refus nommés que « Tarifs et prix » : aucun prix ne s'écrit à côté.
-void ouvrirPrixPrestation(BuildContext ctx, ContexteEcran c, {String? code, Map<String, Object?>? creation, void Function(String code)? apres}) {
+void ouvrirPrixPrestation(BuildContext ctx, ContexteEcran c, {String? code, Map<String, Object?>? creation, void Function(String code)? apres, TarifsPoste? tarifs}) {
   if (code != null) {
     final p = TarifsPoste.lire(c.magasin).parCode[code];
-    _modaleProposition(ctx, c, p == null ? null : {'code': code, 'libelle': p['libelle']}, apres: apres);
+    _modaleProposition(ctx, c, p == null ? null : {'code': code, 'libelle': p['libelle']}, apres: apres, poste: tarifs);
   } else {
-    _modaleProposition(ctx, c, null, creationInitiale: creation, apres: apres);
+    _modaleProposition(ctx, c, null, creationInitiale: creation, apres: apres, poste: tarifs);
   }
 }
 
-void _modaleProposition(BuildContext ctx, ContexteEcran c, Map<String, Object?>? ligne, {Map<String, Object?>? creationInitiale, void Function(String code)? apres}) {
+void _modaleProposition(BuildContext ctx, ContexteEcran c, Map<String, Object?>? ligne, {Map<String, Object?>? creationInitiale, void Function(String code)? apres, TarifsPoste? poste}) {
   final h = TarifsPoste.lire(c.magasin);
   final p = ligne == null ? null : h.parCode['${ligne['code']}'];
   final s = p == null ? null : h.instantane(p, _jour(c));
-  final tarifs = _tarifs(c);
+  final tarifs = poste ?? _tarifs(c);
   final peutPassee = tarifs.peutDaterPasse;
   final peutValider = tarifs.peutDecider;
   final defs = <ChampDef>[
