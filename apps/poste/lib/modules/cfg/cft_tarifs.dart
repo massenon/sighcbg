@@ -3,7 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
-import '../../donnees/magasin.dart' show EcritureRefusee;
+import '../../donnees/magasin.dart' show EcritureRefusee, Magasin;
 import '../../donnees/tarifs_poste.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
@@ -974,6 +974,27 @@ ChampDef _champSecteur(ContexteEcran c, Object? courant, {bool requis = true, St
 }
 
 /// Pose le secteur sur l'identité de la prestation et sur la fiche de lecture de son acte (la mère seule écrit : un fileul dépose sa demande, le secteur n'est alors pas posé ici).
+/// Les spécialités actives dont la consultation n'a encore aucune prestation de prix (ni acte de consultation au répertoire, ni prestation ouverte pour elles).
+List<Map<String, Object?>> _specialitesSansTarif(Magasin m) {
+  final h = TarifsPoste.lire(m);
+  return [
+    for (final x in m.collection('specialites').actives)
+      if ('${x['acteConsultation'] ?? ''}'.isEmpty && h.parCode['${x['codePrixConsultation'] ?? ''}'] == null) x,
+  ];
+}
+
+/// Rattache la prestation [code] à la spécialité [specialite] (code) : la spécialité porte le lien, rien n'est ressaisi au répertoire.
+void _rattacherSpecialite(ContexteEcran c, String code, String specialite) {
+  if (specialite.isEmpty) return;
+  final spec = c.magasin.collection('specialites').actives.where((x) => x['code'] == specialite).firstOrNull;
+  if (spec == null) return;
+  try {
+    c.magasin.collection('specialites').mettreAJour(spec['id'], {'codePrixConsultation': code});
+  } on EcritureRefusee {
+    // Configuration tenue par la mère : le lien s'écrit là-bas.
+  }
+}
+
 void _poserSecteur(ContexteEcran c, String code, String secteur) {
   final p = TarifsPoste.lire(c.magasin).parCode[code];
   if (p == null || secteur.trim().isEmpty) return;
@@ -1235,6 +1256,16 @@ void _modaleProposition(BuildContext ctx, ContexteEcran c, Map<String, Object?>?
         const OptionChamp('LABO', 'Analyses de laboratoire'),
         const OptionChamp('IMAGERIE', 'Imagerie médicale'),
       ]),
+      // « VICE VERSA » (Direction, 24/11/2026) : une prestation de consultation créée ici se rattache à sa spécialité sans double saisie ; le lien vit sur la spécialité (`codePrixConsultation`).
+      if (_specialitesSansTarif(c.magasin).isNotEmpty)
+        ChampDef(
+            nom: 'specialite',
+            libelle: 'Spécialité rattachée',
+            type: TypeChamp.select,
+            col: ColChamp.plein,
+            condition: (controle: 'famille', quand: ['CONSULTATION']),
+            aide: 'Facultatif : la consultation de cette spécialité prend ce prix (écran « Tarifs de consultation »), sans ressaisie dans le répertoire des spécialités.',
+            options: [const OptionChamp('', '— Aucune —'), for (final x in _specialitesSansTarif(c.magasin)) OptionChamp('${x['code']}', '${x['libelle'] ?? x['code']}')]),
     ],
     _champSecteur(c, p?['secteur']),
     const ChampDef(nom: 'prixNonAssure', libelle: 'Prix non assuré (FCFA)', type: TypeChamp.nombre, requis: true, aide: 'Un montant entier, strictement positif.'),
@@ -1299,6 +1330,7 @@ void _modaleProposition(BuildContext ctx, ContexteEcran c, Map<String, Object?>?
       return;
     }
     if (!r.depose) _poserSecteur(c, ligne != null ? '${ligne['code']}' : '${v['code']}'.trim(), '${v['secteur']}');
+    if (!r.depose && ligne == null && v['famille'] == 'CONSULTATION') _rattacherSpecialite(c, '${v['code']}'.trim(), '${v['specialite'] ?? ''}');
     apres?.call(ligne != null ? '${ligne['code']}' : '${v['code']}'.trim());
     fermer();
     if (r.depose) {

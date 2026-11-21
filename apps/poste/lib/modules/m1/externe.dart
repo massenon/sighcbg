@@ -15,7 +15,6 @@ import 'commun_m1.dart';
 
 String _t(Object? v, [String vide = '—']) => patVrai(v) ? '$v' : vide;
 
-List<String> get _services => ListesReference.valeurs('listes.m1.servicesPatientExterne');
 const _urgences = [
   OptionChamp('aucune', 'Examen courant'),
   OptionChamp('examen', 'Un examen urgent'),
@@ -89,7 +88,7 @@ class EcranExterne extends StatelessWidget with EcranMaquette {
           col: ColChamp.plein,
           aide: 'Nom du médecin extérieur qui a demandé les examens.'),
       const ChampDef(nom: 'indication', libelle: 'Indication clinique', col: ColChamp.plein),
-      ChampDef(nom: 'serviceDemandeur', libelle: 'Service concerné', type: TypeChamp.select, options: [for (final s in _services) OptionChamp(s)]),
+      ChampDef(nom: 'serviceDemandeur', libelle: 'Service concerné', type: TypeChamp.select, options: optionsServices()),
       const ChampDef(nom: 'urgence', libelle: 'Caractère d’urgence', type: TypeChamp.select, requis: true, options: _urgences),
       const ChampDef.section('Examens demandés — au catalogue'),
       const ChampDef(

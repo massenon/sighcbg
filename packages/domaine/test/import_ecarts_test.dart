@@ -36,6 +36,9 @@ List<List<Object?>> fichier(JeuImport j, List<List<Object?>> lignes, {Set<String
     ];
 
 void main() {
+  // Les services viennent de l'organisation de la clinique (ServicesClinique) : le jeu d'essai porte les siens.
+  setUpAll(() => ServicesClinique.brancher(() => [for (final l in ['Médecine générale', 'Maternité', 'Chirurgie', 'Laboratoire', 'Pharmacie', 'Imagerie / Échographie', 'Soins infirmiers', 'Accueil', 'Direction', 'Direction Administrative', 'Comptabilité']) {'libelle': l}], () => const []));
+  tearDownAll(ServicesClinique.debrancher);
   group('ignorer les existants : quatre jeux seulement', () {
     test('produits : la ligne existante est IGNORÉE, listée, jamais modifiée ; la nouvelle est écrite', () {
       final port = magasin();

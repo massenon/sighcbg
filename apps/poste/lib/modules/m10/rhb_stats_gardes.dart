@@ -55,7 +55,7 @@ class _EtatStatsGardes extends State<EcranStatsGardes> {
     ]));
     _service = RhbFiltre(ChampDef(nom: 'service', libelle: 'Service', type: TypeChamp.select, options: [
       const OptionChamp('', 'Tous les services'),
-      for (final s in rhbServices) OptionChamp(s)
+      ...optionsServices(existants: [for (final e in rhbActives(c, 'personnel')) e['service']])
     ]));
     _type = RhbFiltre(ChampDef(nom: 'type', libelle: 'Type de vacation', type: TypeChamp.select, options: [
       const OptionChamp('', 'Toutes les vacations travaillées'),

@@ -278,7 +278,6 @@ class _EtatConnexion extends State<EcranConnexion> {
   }
 
   Widget _panneauChangement() => SceneAcces(
-        icone: LucideIcons.lockKeyhole,
         titre: 'Choisir un nouveau mot de passe',
         sousTitre: 'Le mot de passe provisoire doit être remplacé avant d’ouvrir la session.',
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -390,7 +389,6 @@ class _EtatOubli extends State<EcranMotDePasseOublie> {
 
   @override
   Widget build(BuildContext context) => SceneAcces(
-        icone: LucideIcons.keyRound,
         titre: 'Mot de passe oublié',
         sousTitre: 'La réinitialisation est prise en charge par l’Administrateur système et journalisée.',
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -506,7 +504,6 @@ class _EtatReinit extends State<EcranReinitialisation> {
 
   @override
   Widget build(BuildContext context) => SceneAcces(
-        icone: LucideIcons.lockKeyhole,
         titre: 'Réinitialiser le mot de passe',
         sousTitre: 'Politique de mot de passe de la clinique.',
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

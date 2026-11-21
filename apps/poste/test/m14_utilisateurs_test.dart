@@ -119,6 +119,7 @@ void main() {
 
   casM14('modification : pas de champ de mot de passe, dernier accès et échecs CONSERVÉS (E591)', (t) async {
     final m = magasinM14();
+    m.collection('secteurs').inserer({'libelle': 'Comptabilité', 'statut': 'actif', 'role': 'comptable'}, prefixe: 'SEC');
     final cible = m.collection('utilisateurs').actives.firstWhere((u) => u['identifiant'] == 's.bichiasi');
     expect(cible['echecs'], 2);
     final dernier = cible['dernierAcces'];

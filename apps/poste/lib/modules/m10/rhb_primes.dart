@@ -495,7 +495,7 @@ class _Acquises extends StatelessWidget {
         selectionnable: true,
         filtres: [
           FiltreTableau(nom: 'fonction', libelle: 'Fonction', options: [for (final f in rhbFonctions) OptionChamp(f.id, f.label)]),
-          FiltreTableau(nom: 'service', libelle: 'Service', options: [for (final x in rhbServices) OptionChamp(x)]),
+          filtreService(),
         ],
         actions: [
           BoutonSigh(libelle: 'Éditer l’état des primes', icone: LucideIcons.printer, taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _etat(context, c, lignes)),

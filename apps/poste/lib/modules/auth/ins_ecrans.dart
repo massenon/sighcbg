@@ -330,7 +330,6 @@ class _EtatRecuperation extends State<EcranRecuperationAdmin> {
           surSuite: () => ContexteAutonome.of(context).aller('index'));
     }
     return SceneAcces(
-      icone: LucideIcons.keyRound,
       titre: 'Mot de passe administrateur perdu',
       sousTitre: 'Saisissez votre identifiant, le code de secours de 25 caractères et un nouveau mot de passe.',
       corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

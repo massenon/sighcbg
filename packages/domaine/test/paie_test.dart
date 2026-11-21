@@ -75,7 +75,7 @@ void main() {
       }
       final f = liste(v['fonctions']);
       expect({for (final x in f) '${x['id']}': '${x['label']}'}, paiFonctions);
-      expect((v['services'] as List).cast<String>(), paiServices);
+      // Écart voulu (24/11/2026) : les services ne sont plus la liste de la maquette mais ceux de l'organisation de la clinique (ServicesClinique).
     });
   });
 

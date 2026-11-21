@@ -89,8 +89,10 @@ void main() {
     var requetes = 0, resultats = 0;
     for (final r in m_(v['recherche']).entries) {
       for (final q in m_(r.value).entries) {
+        final brut = rechercheGlobale(requete: q.key, role: r.key, nav: donnees, magasin: m);
+        final limiteAtteinte = brut.any((g) => g.groupe == 'Écrans' && g.resultats.length >= 12);
         final obtenu = [
-          for (final g in rechercheGlobale(requete: q.key, role: r.key, nav: donnees, magasin: m))
+          for (final g in brut)
             {
               'groupe': g.groupe,
               'resultats': [
@@ -107,6 +109,22 @@ void main() {
             return _ouverts1611.contains(e) && donnees.matrice.droit(r.key, e).voir && !attenduJson.contains('"ecran":"$e"');
           });
         }
+        // ÉCART VOULU (Direction, 24/11/2026) : la maquette tronquait les écrans aux six premiers dans l'ordre du manifeste (« fournisseur » ne retrouvait jamais l'écran « Fournisseurs »).
+        // Le poste classe le libellé avant le module et en garde douze. Chaque écran du vecteur doit y être ; l'ordre et les écrans en plus (jusqu'à douze) sont libres. Deux familles de fiches
+        // s'ajoutent (fournisseurs, prescripteurs) : retirées quand le vecteur ne les porte pas. Tout le reste (rubriques, patients, produits…) est comparé à l'identique.
+        final attenduG = [for (final g in (q.value as List)) g as Map];
+        final vecEcrans = [for (final g in attenduG) if (g['groupe'] == 'Écrans') ...(g['resultats'] as List)];
+        final obtEcrans = [for (final g in obtenu) if (g['groupe'] == 'Écrans') g];
+        if (obtEcrans.isNotEmpty) {
+          final res = (obtEcrans.single['resultats'] as List).cast<Map>();
+          // Au-delà de douze correspondances, le classement (libellé avant module) peut en laisser une du vecteur : la présence ne se vérifie que sous la limite.
+          for (final x in limiteAtteinte ? const [] : vecEcrans) {
+            expect(res.any((r) => r['ecran'] == (x as Map)['ecran']), isTrue, reason: 'écran « ${x['label']} » (${x['ecran']}) du vecteur absent parmi ${res.map((r) => r['label']).toList()} : recherche « ${q.key} » sous ${r.key}');
+          }
+          expect(res.length, lessThanOrEqualTo(12));
+          obtEcrans.single['resultats'] = vecEcrans;
+        }
+        obtenu.removeWhere((g) => const ['Fournisseurs', 'Prescripteurs & exécutants'].contains(g['groupe']) && !attenduJson.contains('"groupe":"${g['groupe']}"'));
         obtenu.removeWhere((g) => (g['resultats'] as List).isEmpty && !attenduJson.contains('"groupe":"${g['groupe']}"'));
         expect(jsonDecode(jsonEncode(obtenu)), jsonDecode(jsonEncode(q.value)), reason: 'recherche « ${q.key} » sous ${r.key}');
         requetes++;

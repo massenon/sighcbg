@@ -1,4 +1,5 @@
 import '../parametres/listes_reference.dart' show ListesReference;
+import '../organisation/services_clinique.dart' show ServicesClinique;
 import '../format/format_fr.dart';
 import '../format/js.dart' show arrondiJs, nombreOuZero;
 import '../format/recherche.dart' show comparerNaturel, trierPar;
@@ -58,10 +59,11 @@ int _compter(Iterable<AdmFiche> l, bool Function(AdmFiche) p) => l.where(p).leng
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
 List<String> get admNaturesCourrier => ListesReference.valeurs('listes.m13.naturesCourrier');
-List<String> get admServicesCourrier => ListesReference.valeurs('listes.m13.servicesCourrier');
+/// Les services destinataires d'un courrier : LES services de la clinique (organisation + spécialités), jamais une liste propre au courrier.
+List<String> get admServicesCourrier => ServicesClinique.libelles();
 
-/// Le filtre « Service » n'offre que les cinq premiers.
-List<String> get admServicesFiltreCourrier => admServicesCourrier.take(5).toList();
+/// Le filtre « Service » offre les mêmes services que la saisie.
+List<String> get admServicesFiltreCourrier => admServicesCourrier;
 
 const Map<String, (String, String)> admTraitementsCourrier = {
   'traite': ('Traité', 'success'),

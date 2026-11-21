@@ -88,7 +88,7 @@ class EcranHeuresSup extends StatelessWidget with EcranMaquette {
       ],
       filtres: [
         FiltreTableau(nom: 'periode', libelle: 'Période', options: [for (var i = 0; i < 12; i++) OptionChamp(paiPeriodeLibelle(paiAnnee(c), i))]),
-        FiltreTableau(nom: 'service', libelle: 'Service', options: [for (final s in paiServices) OptionChamp(s)]),
+        filtreService(),
       ],
       champs: (mag) => [
         ChampDef(nom: 'employeId', libelle: 'Agent', type: TypeChamp.select, requis: true, col: ColChamp.plein, options: _optionsAgents(mag)),

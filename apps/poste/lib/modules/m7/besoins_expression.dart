@@ -263,9 +263,7 @@ class _TableauBesoins extends StatelessWidget {
         FiltreTableau(nom: 'etape', libelle: 'Étape', options: [
           for (final e in etapesBesoin) OptionChamp(e.id, e.libelle)
         ]),
-        FiltreTableau(nom: 'service', libelle: 'Service demandeur', options: [
-          for (final s in servicesDemandeurs) OptionChamp(s)
-        ]),
+        filtreService(libelle: 'Service demandeur'),
       ],
       actions: [
         if (c.droit.editer)
@@ -712,7 +710,7 @@ class _EtatModaleBon extends State<_ModaleBon> {
           libelle: 'Service demandeur',
           type: TypeChamp.select,
           requis: true,
-          options: [for (final s in servicesDemandeurs) OptionChamp(s)]),
+          options: optionsServices()),
       const ChampDef(nom: 'demandeur', libelle: 'Demandeur', requis: true),
       ChampDef(
           nom: 'categorie',

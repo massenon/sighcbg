@@ -30,7 +30,6 @@ class EcranBadgesImpression extends StatelessWidget with EcranMaquette {
 
   Widget _corps(BuildContext context, ContexteEcran c) {
     final rows = trierPar([for (final b in rhbActives(c, 'badges')) if (rhcEtatBadge(b['etat']).actif) b], (b) => b['agent']);
-    final services = trierPar([for (final s in rhcGrouper(rows, (b) => '${b['service'] ?? ''}').keys) if (s.isNotEmpty) OptionChamp(s)], (o) => o.libelle);
     return rhbEspace([
       const NoteSigh(
           'La planche pose dix badges par feuille (2 × 5 au format CR80). Sélectionner davantage de cartes engendre les feuilles nécessaires, dans l’ordre du tableau.',
@@ -44,7 +43,7 @@ class EcranBadgesImpression extends StatelessWidget with EcranMaquette {
         messageVide: 'Aucun badge en cours — en émettre au registre des badges.',
         filtres: [
           FiltreTableau(nom: 'etat', libelle: 'État', options: [for (final e in rhcEtatsBadge) if (e.actif) OptionChamp(e.id, e.label)]),
-          FiltreTableau(nom: 'service', libelle: 'Service', options: services),
+          filtreService(existants: [for (final b in rows) b['service']]),
         ],
         // « Imprimer la planche » est une commande de l'émission : ABSENTE sans le droit d'écrire (jamais grisée).
         actionsGroupe: (ctx, selection, effacer) => [

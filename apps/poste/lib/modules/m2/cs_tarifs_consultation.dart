@@ -57,21 +57,90 @@ class PrixConsultation {
 /// `acteConsultation` quand la fiche le dit). Un type n'existe que s'il est dans les données : ajouter une prestation ou une spécialité l'ajoute ici, sans une ligne de code.
 List<TypeConsultation> typesConsultation(Magasin m) {
   final h = TarifsPoste.lire(m);
+  final specs = specialitesActives(m);
+  // Une prestation ouverte POUR une spécialité (champ `codePrixConsultation` de la spécialité) paraît par l'entrée de sa spécialité, jamais deux fois.
+  // (y compris celle d'une spécialité ARCHIVÉE : elle quitte les choix avec elle.)
+  final deSpecialite = {for (final s in colSpecialites(m).toutes) if ('${s['codePrixConsultation'] ?? ''}'.isNotEmpty) '${s['codePrixConsultation']}'};
   final out = <TypeConsultation>[
     for (final p in h.tarifs)
-      if (p['statut'] != 'archive' && p['famille'] == familleTarifConsultation) TypeConsultation(valeur: '${p['code']}', libelle: '${p['libelle']}', codePrix: '${p['code']}'),
+      if (p['statut'] != 'archive' && p['famille'] == familleTarifConsultation && !deSpecialite.contains('${p['code']}'))
+        TypeConsultation(valeur: '${p['code']}', libelle: '${p['libelle']}', codePrix: '${p['code']}'),
   ];
-  for (final s in specialitesActives(m)) {
-    final acte = '${s['acteConsultation'] ?? ''}';
-    final p = acte.isEmpty ? null : (h.parActe[acte] ?? h.parCode[acte]);
+  for (final s in specs) {
     out.add(TypeConsultation(
         valeur: '$_prefixeSpecialite${s['code']}',
         libelle: 'Consultation — ${libelleSpec(s)}',
-        codePrix: p == null || p['statut'] == 'archive' ? null : '${p['code']}',
+        codePrix: codePrixDeSpecialite(h, s),
         specialite: '${s['code']}',
         specialiteLibelle: libelleSpec(s)));
   }
   return out;
+}
+
+/// Le code de la prestation de prix qui tarife la consultation de la spécialité [s] : l'acte de consultation du répertoire (`acteConsultation`), sinon la prestation ouverte pour elle
+/// (`codePrixConsultation`) ; `null` quand aucune n'est rattachée ou qu'elle est archivée.
+String? codePrixDeSpecialite(ReferentielTarifs h, Map<String, Object?> s) {
+  for (final cle in const ['acteConsultation', 'codePrixConsultation']) {
+    final ref = '${s[cle] ?? ''}';
+    if (ref.isEmpty) continue;
+    final p = h.parActe[ref] ?? h.parCode[ref];
+    if (p != null && p['statut'] != 'archive') return '${p['code']}';
+  }
+  return null;
+}
+
+/// « VICE VERSA » ET « AUTOMATIQUE » (Direction, 24/11/2026) : chaque spécialité active sans prestation de consultation reçoit la sienne, ouverte au référentiel des prix (famille consultation)
+/// SANS AUCUNE VERSION : « sans prix en vigueur, à valider ». L'écran « Tarifs de consultation » la montre « à valider » et il suffit de la tarifer ; aucun prix n'est écrit ici, jamais zéro.
+/// Le code de la prestation se déduit du code de la spécialité (`CONS-<CODE>`) ; la spécialité garde le lien (`codePrixConsultation`). Une spécialité déjà rattachée (acte de consultation
+/// du répertoire ou prestation déjà ouverte) n'est pas touchée : l'opération est rejouable. La DAF est prévenue (une notification par prestation). La MÈRE seule écrit les prix (famille R) :
+/// un fileul qui crée une spécialité la voit ouverte quand la mère l'a reçue. Rend les codes ouverts.
+List<String> assurerConsultationsSpecialites(Magasin m, {DateTime Function()? horloge}) {
+  final h = TarifsPoste.lire(m);
+  // Référentiel absent (poste neuf, avant la reprise des prix) : rien n'est inventé.
+  if (h.vide) return const [];
+  final ouverts = <String>[];
+  for (final s in specialitesActives(m)) {
+    final code = '${s['code'] ?? ''}'.trim();
+    if (code.isEmpty || codePrixDeSpecialite(h, s) != null) continue;
+    final prix = 'CONS-${code.toUpperCase()}';
+    final libelle = 'Consultation — ${libelleSpec(s)}';
+    try {
+      if (h.parCode[prix] == null) {
+        m.collection(tarCollectionTarifs).inserer({
+          'id': prix,
+          'code': prix,
+          'libelle': libelle,
+          'famille': familleTarifConsultation,
+          'secteur': libelleSpec(s),
+          'codeSpecialite': code,
+          'statut': 'actif',
+          'source': 'Ouverte à la création de la spécialité « ${libelleSpec(s)} », sans prix (24/11/2026)',
+        });
+        m.journaliser('Spécialité créée sans tarif de consultation : prestation ouverte', 'CFG', 'prix', prix, null, {'libelle': libelle, 'état': 'sans prix en vigueur, à valider'});
+        final dejaPrevenue = m.collection('notifications').toutes.any((n) => n['type'] == 'prix_a_tarifer' && n['reference'] == prix && n['statut'] != 'archive');
+        if (!dejaPrevenue) {
+          m.collection('notifications').inserer({
+            'type': 'prix_a_tarifer',
+            'poste': posteEditeursEcran(ecranTarifsEtPrix),
+            'ecran': ecranTarifsEtPrix,
+            'destinataire': null,
+            'libelle': 'Consultation sans prix à tarifer : ${libelleSpec(s)}',
+            'detail': 'La spécialité « ${libelleSpec(s)} » vient d’être créée. Sa consultation n’est pas facturable tant que son prix n’est pas arrêté : « Tarifs de consultation » (« à valider »), puis le Oui de la décision.',
+            'priorite': 'normale',
+            'reference': prix,
+            'lue': false,
+            'creeLe': (horloge ?? DateTime.now)().toUtc().toIso8601String(),
+            'statut': 'actif',
+          }, prefixe: 'NOT');
+        }
+      }
+      colSpecialites(m).mettreAJour(s['id'], {'codePrixConsultation': prix});
+      ouverts.add(prix);
+    } on EcritureRefusee {
+      // Configuration tenue par la mère : la prestation s'ouvre là-bas.
+    }
+  }
+  return ouverts;
 }
 
 /// Le type de valeur [valeur], s'il est offert.
@@ -141,7 +210,7 @@ class _Corps extends StatelessWidget {
       ouvrirPrixPrestation(ecran, c, code: t.codePrix, tarifs: poste);
     } else {
       // Aucune prestation de prix n'est rattachée à la spécialité : la modale « Nouvelle prestation » s'ouvre préremplie (famille et libellé) ; le code reste à saisir.
-      ouvrirPrixPrestation(ecran, c, tarifs: poste, creation: {'libelle': t.libelle, 'famille': familleTarifConsultation, 'secteur': t.specialiteLibelle});
+      ouvrirPrixPrestation(ecran, c, tarifs: poste, creation: {'libelle': t.libelle, 'famille': familleTarifConsultation, 'secteur': t.specialiteLibelle, 'specialite': t.specialite});
     }
   }
 

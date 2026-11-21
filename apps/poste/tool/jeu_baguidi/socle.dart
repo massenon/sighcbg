@@ -302,17 +302,17 @@ class _PosteOrg {
   final (int, int)? coude;
 }
 
-/// Les six secteurs que portent les neuf personnes. Rien n'est repris de l'organigramme de la clinique d'origine. Le responsable n'est nommé que lorsqu'il
+/// Les six secteurs que portent les neuf personnes (libellés en casse normale, comme les services saisis au personnel : une seule écriture par service, 24/11/2026). Rien n'est repris de l'organigramme de la clinique d'origine. Le responsable n'est nommé que lorsqu'il
 /// est la seule personne du secteur : désigner l'un des deux comptables ou l'un des deux responsables RH serait inventer une hiérarchie.
 void _organisation(Contexte ctx) {
   const source = 'Organisation de la Clinique Baguidi limitée aux neuf personnes de la démonstration : à compléter par la Direction';
   const secteurs = [
-    ('DIR', 'DIRECTION', 'BAGUIDI Rafiou', 'Directeur Général', 'direction'),
-    ('CPT', 'COMPTABILITÉ', '', 'Comptable', 'comptable'),
-    ('RHU', 'RESSOURCES HUMAINES', '', 'Responsable des ressources humaines', 'rh'),
-    ('MGE', 'MÉDECINE GÉNÉRALE', 'IDOHOU Abraham', 'Médecin', 'medecin'),
-    ('SOI', 'SOINS INFIRMIERS', 'AKONDE Octave', 'Infirmier', 'infirmier'),
-    ('ADM', 'ADMINISTRATION', '', 'Direction', 'direction'),
+    ('DIR', 'Direction', 'BAGUIDI Rafiou', 'Directeur Général', 'direction'),
+    ('CPT', 'Comptabilité', '', 'Comptable', 'comptable'),
+    ('RHU', 'Ressources humaines', '', 'Responsable des ressources humaines', 'rh'),
+    ('MGE', 'Médecine générale', 'IDOHOU Abraham', 'Médecin', 'medecin'),
+    ('SOI', 'Soins infirmiers', 'AKONDE Octave', 'Infirmier', 'infirmier'),
+    ('ADM', 'Administration', '', 'Direction', 'direction'),
   ];
   var i = 0;
   ctx.remplacer('secteurs', [

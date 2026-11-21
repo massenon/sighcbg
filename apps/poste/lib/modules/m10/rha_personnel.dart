@@ -115,7 +115,7 @@ class EcranPersonnel extends StatelessWidget with EcranMaquette {
             indicatif: 'ex. SG',
             aide: 'Facultatif, douze caractères au plus : le titre que l’agent porte à l’organigramme quand il diffère de son poste (un infirmier surveillant général).',
             valider: (v, _) => '${v ?? ''}'.trim().length > 12 ? 'Douze caractères au plus.' : null),
-        ChampDef(nom: 'service', libelle: 'Service', type: TypeChamp.select, requis: true, options: rhaOptions(rhaServices)),
+        ChampDef(nom: 'service', libelle: 'Service', type: TypeChamp.select, requis: true, options: optionsServices()),
         const ChampDef(nom: 'categorie', libelle: 'Catégorie / échelon', indicatif: 'ex. E3-1', aide: 'Facultatif : laissée vide, la catégorie est marquée « à renseigner » (aucune valeur par défaut).'),
         const ChampDef(nom: 'dateEmbauche', libelle: 'Date d’embauche', type: TypeChamp.date, requis: true),
         const ChampDef.section('Rémunération et couverture sociale'),
@@ -151,7 +151,7 @@ class EcranPersonnel extends StatelessWidget with EcranMaquette {
       },
       filtres: [
         FiltreTableau(nom: 'fonction', libelle: 'Fonction', options: rhaOptionsFonctions()),
-        FiltreTableau(nom: 'service', libelle: 'Service', options: rhaOptions(rhaServices)),
+        filtreService(),
         const FiltreTableau(nom: 'sexe', libelle: 'Sexe', options: [OptionChamp('M', 'Masculin'), OptionChamp('F', 'Féminin')]),
       ],
       // Masse salariale et salaire moyen sont des données de rémunération : sans le droit, restent l'effectif et la répartition.

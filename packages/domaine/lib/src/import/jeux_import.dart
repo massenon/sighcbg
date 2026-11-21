@@ -11,6 +11,7 @@ import '../comptabilite/cpc_exercice.dart' show cpcEtatExercice, cpcOrigineImpor
 import '../assurances/ass_garanties.dart';
 import '../parametres/enumerations.dart' show enumFamillesTarif;
 import '../parametres/listes_reference.dart' show ListesReference;
+import '../organisation/services_clinique.dart' show ServicesClinique;
 import '../parametres/parametres_clinique.dart' show delaiPreavisPeremptionA, seuilEntierA;
 import '../assurances/ass_regles.dart' show assCategoriesGarantie, assChangerCouverture, assDate, assLibelleUnite, assUnitesPlafond;
 import '../format/format_fr.dart' show dateFR, nombre;
@@ -394,7 +395,7 @@ final JeuImport jeuPersonnel = JeuImport(
   ],
   contexte: (port) {
     final m = <String, _V>{}, ident = <String, _V>{};
-    final serv = <String>{...importServices};
+    final serv = <String>{...ServicesClinique.libelles()};
     for (final p in port.toutes('personnel')) {
       m[_n(p['matricule'])] = p;
       ident['${_n(p['nom'])}|${_n(p['prenom'])}'] = p;

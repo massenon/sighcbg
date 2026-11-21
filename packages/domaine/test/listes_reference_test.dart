@@ -34,8 +34,6 @@ void main() {
 
   test('la liste d\'attente reprend exactement ce que le code disait', () {
     expect(admNaturesCourrier, ['Lettre', 'Courriel', 'Note', 'Facture', 'Convocation', 'Rapport']);
-    expect(admServicesCourrier.length, 7);
-    expect(admServicesFiltreCourrier, admServicesCourrier.take(5).toList());
     expect(sangTypesDon, ['Bénévole', 'Familial', 'Compensation']);
     expect(assConventions, ['Signée', 'En cours de renouvellement', 'Suspendue']);
     expect(rhaNaturesContrat, ['CDI', 'CDD', 'Stage', 'Prestation']);
@@ -44,12 +42,15 @@ void main() {
     expect(assNiveauxRelance, ['1re relance', '2e relance', 'Mise en demeure']);
   });
 
-  test('les quatre copies de D.SERVICES sont UNE liste : RH, planning, comptes et paie lisent la même', () {
+  test('les copies de D.SERVICES sont UNE liste : RH, planning, comptes, paie et courrier lisent la même, tirée de l’organisation (aucune liste en dur)', () {
+    ServicesClinique.brancher(() => [{'libelle': 'DIRECTION'}, {'libelle': 'Direction'}], () => [{'libelle': 'Pédiatrie'}]);
+    addTearDown(ServicesClinique.debrancher);
+    expect(rhaServices, ['Direction', 'Pédiatrie']);
     expect(rhaServices, rhbServices);
     expect(rhaServices, secServices);
     expect(rhaServices, paiServices);
-    expect(rhaServices, hasLength(10));
-    expect(rhaServices.last, 'Comptabilité');
+    expect(rhaServices, admServicesCourrier);
+    expect(rhaServices, admServicesFiltreCourrier);
   });
 
   test('une version datée change la liste à partir de sa date seulement ; les fiches déjà saisies ne sont pas touchées', () {

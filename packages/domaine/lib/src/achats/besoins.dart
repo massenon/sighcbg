@@ -16,6 +16,7 @@
 library;
 
 import '../parametres/listes_reference.dart' show ListesReference;
+import '../organisation/services_clinique.dart' show ServicesClinique;
 import '../format/format_fr.dart';
 import '../droits/gestes_reserves.dart' show DroitsGestes, gesteReserve, gestesOrigine, gesteAchatsRegistre, gesteValiderAchats;
 import 'nombres.dart';
@@ -65,7 +66,8 @@ EtatBesoin etatBesoin(Object? id) => [...etapesBesoin, ...issuesBesoin]
     .firstWhere((e) => e.id == id,
         orElse: () => EtatBesoin('$id', '$id', 'neutral'));
 
-List<String> get servicesDemandeurs => ListesReference.valeurs('listes.m7.servicesDemandeurs');
+/// Les services demandeurs d'un besoin : LES services de la clinique (organisation + spécialités), jamais une liste propre aux achats.
+List<String> get servicesDemandeurs => ServicesClinique.libelles();
 
 /// Les familles nommées par la Direction ; un besoin qui n'entre dans aucune se dit « Autre » et se décrit.
 List<String> get categoriesBesoin => ListesReference.valeurs('listes.m7.categoriesBesoin');

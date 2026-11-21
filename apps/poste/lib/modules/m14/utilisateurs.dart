@@ -188,7 +188,7 @@ class EcranUtilisateurs extends StatelessWidget with EcranMaquette {
               nom: 'service',
               libelle: 'Service',
               type: TypeChamp.select,
-              options: [for (final s in secServices) OptionChamp(s)]),
+              options: optionsServices()),
           const ChampDef(nom: 'actif', libelle: 'Compte actif', type: TypeChamp.case_),
           const ChampDef(
               nom: 'mfa',
@@ -249,8 +249,7 @@ class EcranUtilisateurs extends StatelessWidget with EcranMaquette {
             libelle: 'État',
             options: const [OptionChamp('oui', 'Actifs'), OptionChamp('non', 'Désactivés')],
             correspond: (u, v) => v == 'oui' ? secVrai(u['actif']) : !secVrai(u['actif'])),
-        FiltreTableau(
-            nom: 'service', libelle: 'Service', options: [for (final s in secServices) OptionChamp(s)]),
+        filtreService(),
       ],
       kpis: (rows) => [
         KpiSigh(

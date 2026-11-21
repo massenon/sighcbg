@@ -37,6 +37,9 @@ void main() {
 
     testWidgets('création : valeurs par défaut, refus nommé, fiche écrite comme la maquette (nom complet), KPI mis à jour', (t) async {
       final m = poste({});
+      for (final l in ['Médecine générale', 'Direction', 'Comptabilité']) {
+        m.collection('secteurs').inserer({'libelle': l, 'statut': 'actif', 'role': 'agentadmin'}, prefixe: 'SEC');
+      }
       await ouvrir(t, m, 'm10-personnel');
       final col = m.collection('personnel');
       final n0 = col.toutes.length;
@@ -47,9 +50,9 @@ void main() {
       for (final k in ['sexe', 'categorie', 'dateEmbauche', 'salaireBase', 'cnss']) {
         expect('${ctl[k] ?? ''}', '', reason: 'aucune valeur inventée pour $k à la création');
       }
-      for (final k in ['fonction', 'service']) {
-        expect('${ctl[k]}', '${defauts[k]}', reason: 'défaut $k');
-      }
+      expect('${ctl['fonction']}', '${defauts['fonction']}', reason: 'défaut fonction');
+      // Écart voulu (24/11/2026) : le service par défaut est le premier de l'organisation de la clinique (plus la liste D.SERVICES de la maquette).
+      expect('${ctl['service']}', ServicesClinique.libelles().first, reason: 'défaut service');
       await t.tap(find.widgetWithText(BoutonSigh, 'Créer'));
       await t.pump(const Duration(milliseconds: 300));
       expect(find.text('Le formulaire comporte des erreurs.'), findsWidgets);

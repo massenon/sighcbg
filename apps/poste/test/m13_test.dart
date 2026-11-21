@@ -142,15 +142,20 @@ void main() {
 
     testWidgets('création : référence de la série annuelle ARR-AAAA-NNNN (E538 levé), valeurs par défaut, refus nommé si le formulaire est vide', (t) async {
       final m = poste({'courriers': liste(c['jeu'])});
+      for (final l in ['Médecine générale', 'Direction', 'Comptabilité']) {
+        m.collection('secteurs').inserer({'libelle': l, 'statut': 'actif', 'role': 'agentadmin'}, prefixe: 'SEC');
+      }
       await ouvrir(t, m, 'm13-courriers');
       final col = m.collection('courriers');
       final n0 = col.toutes.length;
       await cliquer(t, find.widgetWithText(BoutonSigh, 'Nouveau').first);
       final ctl = t.widget<FormulaireSigh>(find.byType(FormulaireSigh).last).controleur;
       final defauts = obj(obj(c['creation'])['defauts']);
-      for (final k in ['sens', 'date', 'nature', 'affecteA', 'traitement']) {
+      for (final k in ['sens', 'date', 'nature', 'traitement']) {
         expect('${ctl[k]}', '${defauts[k]}', reason: 'défaut $k');
       }
+      // Écart voulu (24/11/2026) : le service destinataire par défaut est le premier de l'organisation de la clinique.
+      expect('${ctl['affecteA']}', ServicesClinique.libelles().first, reason: 'défaut affecteA');
       await t.tap(find.widgetWithText(BoutonSigh, 'Créer'));
       await t.pump(const Duration(milliseconds: 300));
       expect(find.text('Le formulaire comporte des erreurs.'), findsWidgets);

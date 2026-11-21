@@ -310,7 +310,6 @@ class _EtatFacturesTiers extends State<OngletFacturesTiers> {
       TableauSigh(
         key: const Key('tiers:table'),
         lignes: trierPar<Fiche>(emises, (r) => r['date'], descendant: true),
-        recherche: false,
         messageVide: 'Aucune facture à une entreprise pour cette compagnie.',
         colonnes: [
           const ColonneTableau(cle: 'numero', libelle: 'Numéro'),

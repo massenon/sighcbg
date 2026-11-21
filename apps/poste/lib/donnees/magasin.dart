@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:sigh_domaine/sigh_domaine.dart' as dom show metaMigree;
-import 'package:sigh_domaine/sigh_domaine.dart' show cfbMotifArchivageJeuDemo;
+import 'package:sigh_domaine/sigh_domaine.dart' show ServicesClinique, cfbMotifArchivageJeuDemo;
 import 'package:sigh_domaine/sigh_domaine.dart' as vers show colModalitesVersement, colTypesVersement, migrerTypesOperateurs, motifArchivageTypeOperateur, MigrationTypesOperateurs;
 import 'package:sigh_domaine/sigh_domaine.dart' show Agent, colVersements, gardeVersement, DocumentsFiscaux, colDocumentsFiscaux, gardeFicheAide, AssMigrationGaranties, RapportMigrationConstantes, assGardeGarantie, assFactureSousGrille, assMigrerGaranties, hosMigrerConstantes, cpaDoublonsDuPlan, cpcGardeArchives, cpcGardeClotures, cpcGardeEcritures, cpcGardeJournalReserve, gardePresenceValideeRh, gardeRegimeIndividuelRh, gardeSeuil, tarChampsPrixLecture, tarGardeLecture, tarGardeProduitRg02, tarGardeVersion, cpcGardeBudgets, ptaCollectionActions, ptaCollectionPlans, ptaGardeAction, ptaGardePlan, planningCollectionsSync, DroitsGestes, ContenuDonnees, migrerDonnees, schemaCleMeta;
 
@@ -273,6 +273,8 @@ class Magasin {
         } {
     // La liasse déposée et le classeur de baseline sont des DONNÉES de la base (import daté) : le registre du domaine les lit dans la collection de ce magasin.
     if (jeux.containsKey(colDocumentsFiscaux)) DocumentsFiscaux.brancher(() => collection(colDocumentsFiscaux).toutes);
+    // LES SERVICES de la clinique (champs « Service » de tous les écrans) : l'organisation (`secteurs`) et les spécialités actives de CE magasin, sans liste écrite dans le code.
+    ServicesClinique.brancher(() => collection('secteurs').actives, () => collection('specialites').actives);
   }
 
   /// Le jeu d'origine tel que livré (jamais modifié : les collections en tiennent des COPIES) et son index par identifiant, construit à la demande.

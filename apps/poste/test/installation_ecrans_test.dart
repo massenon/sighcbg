@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
@@ -163,6 +164,8 @@ void main() {
     expect(find.byKey(const Key('acces:identifiant')), findsOneWidget, reason: 'un compte existe : la connexion');
     await toucher(t, find.text('J’ai perdu mon mot de passe administrateur'));
     expect(find.text('Mot de passe administrateur perdu'), findsOneWidget);
+    // Le cadre bleu clair à la clé (icône seule, pleine largeur) est retiré (Direction, 24/11/2026).
+    expect(find.descendant(of: find.byKey(const Key('acces:carte')), matching: find.byWidgetPredicate((w) => w is Icon && w.size == 24)), findsNothing);
 
     await saisir(t, 'sec:identifiant', 'k.agbuzia');
     await saisir(t, 'sec:code', 'AAAAA-BBBBB-CCCCC-DDDDD-EEEEE');
