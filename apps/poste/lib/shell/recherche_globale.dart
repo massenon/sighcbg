@@ -33,6 +33,19 @@ bool ecranOuvertAuRole(DonneesNavigation nav, String role, String id) {
   return nav.manifeste.tousLesEcrans.any((x) => !x.hub && x.module == e.module && nav.matrice.peutVoir(role, x.id));
 }
 
+/// La correspondance de la recherche globale : sans casse ni accents (comme le tableau), et au PLURIEL près : chaque mot de la requête, privé de son « s » ou « x » final (« fournisseurs » →
+/// « fournisseur »), doit figurer dans le texte (« Fournisseur » comme « Fournisseurs »). Une requête de plusieurs mots les veut tous, dans n'importe quel ordre.
+bool correspondRecherche(Object? botte, String requete) {
+  final texte = normaliser(botte);
+  final mots = normaliser(requete).split(RegExp(r'\s+')).where((m) => m.isNotEmpty);
+  if (mots.isEmpty) return false;
+  for (final m in mots) {
+    final racine = m.length > 3 && (m.endsWith('s') || m.endsWith('x')) ? m.substring(0, m.length - 1) : m;
+    if (!texte.contains(racine)) return false;
+  }
+  return true;
+}
+
 String _tarifCourt(Fiche a) {
   final prix = a['prix'];
   if (prix == null) return 'tarif à valider';
@@ -58,13 +71,25 @@ List<GroupeRecherche> rechercheGlobale({
   if (q.length < 2) return const [];
   bool autorise(String id) => ecranOuvertAuRole(nav, role, id);
   bool ok(String texte) => correspond(texte, q);
+  // Les écrans et les familles ajoutées (fournisseurs, prescripteurs) cherchent au pluriel près ; les autres familles gardent la correspondance de la maquette (vecteurs de parité).
+  bool okTolerant(String texte) => correspondRecherche(texte, q);
   String t(Object? x) => x == null ? '' : '$x';
   final groupes = <GroupeRecherche>[];
 
-  final ecrans = [
-    for (final e in nav.manifeste.tousLesEcrans)
-      if (!e.standalone && ok('${e.label} ${e.moduleLabel}') && autorise(e.id)) e
-  ].take(6).toList();
+  // LES ÉCRANS : tous ceux du manifeste que le rôle voit sont indexés par leur libellé, leur titre et leur module (jamais une liste à part). Le libellé ou le titre qui correspond passe AVANT
+  // une correspondance par le seul nom du module (« fournisseur » : l'écran « Fournisseurs » avant les six écrans du module « Achats & Fournisseurs » qui ne l'ont que pour module) ;
+  // la liste n'est plus tronquée à six, elle l'est à douze, après ce classement.
+  final parLibelle = <EcranNav>[];
+  final parModule = <EcranNav>[];
+  for (final e in nav.manifeste.tousLesEcrans) {
+    if (e.standalone || !autorise(e.id)) continue;
+    if (okTolerant('${e.label} ${nav.titreDeclare(e.id) ?? ''}')) {
+      parLibelle.add(e);
+    } else if (okTolerant('${e.moduleLabel} ${nav.descriptionDeclaree(e.id) ?? ''}')) {
+      parModule.add(e);
+    }
+  }
+  final ecrans = [...parLibelle, ...parModule].take(12).toList();
   if (ecrans.isNotEmpty) {
     groupes.add(GroupeRecherche('Écrans', [
       for (final e in ecrans) ResultatRecherche(label: e.label, detail: e.moduleLabel, icone: e.icone ?? 'circle', ecran: e.id)
@@ -128,6 +153,13 @@ List<GroupeRecherche> rechercheGlobale({
           ecran: 'cfg-tarifs',
           onglet: 'analyses'),
       droit: 'cfg-tarifs');
+  // Les fournisseurs et les prescripteurs se retrouvent par leur nom, sous le droit de leur écran.
+  famille('Fournisseurs', magasin.collection('fournisseurs').actives, (f) => okTolerant('${t(f['nom'])} ${t(f['code'])}'), 5,
+      (f) => ResultatRecherche(label: t(f['nom']), detail: t(f['code']), icone: 'truck', ecran: 'm7-fournisseurs'),
+      droit: 'm7-fournisseurs');
+  famille('Prescripteurs & exécutants', magasin.collection('soignants').actives, (s) => okTolerant('${t(s['nomComplet'])} ${t(s['poste'])}'), 5,
+      (s) => ResultatRecherche(label: t(s['nomComplet']), detail: t(s['poste']), icone: 'user-round-cog', ecran: 'm14-soignants'),
+      droit: 'm14-soignants');
   famille('Assureurs', magasin.collection('assureurs').actives, (a) => ok('${t(a['nom'])} ${t(a['sigle'])}'), 4,
       (a) => ResultatRecherche(
           label: t(a['nom']),

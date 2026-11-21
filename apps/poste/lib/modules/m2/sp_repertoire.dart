@@ -7,6 +7,8 @@ import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../../core/service_installation.dart';
+import 'cs_tarifs_consultation.dart' show assurerConsultationsSpecialites;
 import 'sp_commun.dart';
 
 /// Les icônes proposées à une spécialité : celles que le poste sait dessiner (les autres retomberaient sur un rond).
@@ -175,7 +177,7 @@ class EcranSpecialites extends StatelessWidget with EcranMaquette {
             ('Description', r['description']),
             ('Praticiens rattachés', (r['praticiens'] as List? ?? const []).isEmpty ? 'Aucun : tous les médecins' : [for (final p in r['praticiens'] as List) noms['$p'] ?? '$p'].join(', ')),
             ('Actes du catalogue', (r['actes'] as List? ?? const []).isEmpty ? '—' : (r['actes'] as List).join(', ')),
-            ('Acte de consultation', r['acteConsultation'] ?? 'Aucun'),
+            ('Acte de consultation', '${r['acteConsultation'] ?? ''}'.isNotEmpty ? r['acteConsultation'] : ('${r['codePrixConsultation'] ?? ''}'.isNotEmpty ? 'Prestation ${r['codePrixConsultation']} (prix aux « Tarifs de consultation »)' : 'Aucun')),
             ('Source', r['source']),
           ]),
           const SizedBox(height: 12),
@@ -350,8 +352,10 @@ class EcranSpecialites extends StatelessWidget with EcranMaquette {
                         'statut': 'actif',
                         'source': 'Créée dans l’application par ${acteur(c).nom}',
                       }, prefixe: 'SPE');
+                      // AUTOMATIQUE : la spécialité est aussitôt un service (champ « Service » de tous les écrans) et sa consultation s'ouvre « sans prix, à valider » (la mère seule écrit les prix).
+                      final ouverts = ServiceInstallation.de(m).rattache ? const <String>[] : assurerConsultationsSpecialites(m, horloge: () => c.aujourdhui);
                       fermer();
-                      ToastsSigh.afficher(ecran, 'Spécialité créée — elle paraît au ruban.',
+                      ToastsSigh.afficher(ecran, ouverts.isEmpty ? 'Spécialité créée — elle paraît au ruban et parmi les services.' : 'Spécialité créée — au ruban, parmi les services ; sa consultation attend son prix (« Tarifs de consultation »).',
                           type: TypeToast.succes, detail: '${donnees['libelle']}', messageAnnulation: 'Création annulée.', annuler: ins.annuler);
                     } else {
                       final annuler = col.mettreAJour(r['id'], donnees);

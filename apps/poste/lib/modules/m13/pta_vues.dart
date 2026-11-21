@@ -583,12 +583,8 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
         for (final s in _services(m)) OptionChamp('service||$s', 'Service : $s'),
       ];
 
-  List<String> _services(Magasin m) => ({
-        for (final s in m.collection('secteurs').actives) '${s['libelle'] ?? ''}'.trim(),
-        for (final e in m.collection('personnel').actives) '${e['service'] ?? ''}'.trim(),
-      }..remove(''))
-          .toList()
-        ..sort();
+  /// LES services de la clinique (organisation + spécialités actives), la même fonction que tous les champs « Service » : sans doublon, en casse normale.
+  List<String> _services(Magasin m) => ServicesClinique.libelles();
 
   void _saisirAction(BuildContext ctx, _Contexte x, Fiche plan, Fiche? existante) {
     final c = x.c;
@@ -622,7 +618,7 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
           aide: 'Cocher les périodes de l’exercice ${x.annee} (périodicité réglée : ${x.decoupage}).',
           options: [for (final p in x.periodes) OptionChamp('${p.debutIso}/${p.finIso}', p.libelleLong)]),
       ChampDef(nom: 'responsableChoix', libelle: 'Responsable', type: TypeChamp.select, requis: true, options: _responsables(c.magasin)),
-      ChampDef(nom: 'service', libelle: 'Service porteur', type: TypeChamp.select, options: admOptions(_services(c.magasin))),
+      ChampDef(nom: 'service', libelle: 'Service porteur', type: TypeChamp.select, options: optionsServices()),
       const ChampDef(nom: 'partenaires', libelle: 'Partenaires', col: ColChamp.plein),
       const ChampDef(nom: 'budgetPrevu', libelle: 'Budget prévu (FCFA)', type: TypeChamp.nombre),
       ChampDef(nom: 'sourceFinancement', libelle: 'Source de financement', type: TypeChamp.select, options: [

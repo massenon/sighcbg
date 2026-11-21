@@ -11,7 +11,6 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'mvt_commun.dart';
 
-List<String> get _destinations => ListesReference.valeurs('listes.m6.destinationsTransfert');
 
 /// `m6-transferts` — « Transferts gros → détail ». Un bon porte PLUSIEURS lignes (un réapprovisionnement de pharmacie porte sur quinze à vingt
 /// références : les transférer une à une produisait vingt bons là où le magasinier fait un seul voyage).
@@ -485,7 +484,7 @@ class _BonEnCours extends ChangeNotifier {
   _BonEnCours(this.c, this.ecran, this.dispo)
       : entete = ControleurFormulaire([
           const ChampDef(nom: 'date', libelle: 'Date du transfert', type: TypeChamp.date, requis: true),
-          ChampDef(nom: 'demandeur', libelle: 'Service demandeur', type: TypeChamp.select, requis: true, options: [for (final d in _destinations) OptionChamp(d)]),
+          ChampDef(nom: 'demandeur', libelle: 'Service demandeur', type: TypeChamp.select, requis: true, options: optionsServices()),
           const ChampDef(nom: 'motif', libelle: 'Motif du transfert', col: ColChamp.plein),
         ], {
           'date': iso(c.aujourdhui)

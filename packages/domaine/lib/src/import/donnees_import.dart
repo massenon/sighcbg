@@ -30,9 +30,6 @@ const importJournaux = <List<String>>[
   ['AN', 'Journal des à-nouveaux'],
 ];
 
-/// Services de la clinique (`D.SERVICES`).
-const importServices = <String>['Médecine générale', 'Maternité', 'Chirurgie', 'Laboratoire', 'Pharmacie', 'Imagerie / Échographie', 'Soins infirmiers', 'Accueil', 'Direction', 'Comptabilité'];
-
 /// Secteurs du catalogue des actes (`D.ACTES`).
 const importSecteursActes = <String>['Médecine générale', 'Chirurgie', 'Maternité', 'Imagerie médicale', 'Soins et observation'];
 

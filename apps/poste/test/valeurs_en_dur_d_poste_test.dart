@@ -67,7 +67,6 @@ void main() {
     for (final e in attendues.entries) {
       expect(ListesReference.valeurs(e.key), e.value, reason: e.key);
     }
-    expect(ListesReference.valeurs('listes.m6.destinationsTransfert').length, 7);
     brancher([version('listes.m6.typesInventaire', 'Mensuel; Annuel')]);
     expect(ListesReference.valeurs('listes.m6.typesInventaire'), ['Mensuel', 'Annuel']);
     expect(ListesReference.valeurs('listes.m12.devisesBancaires'), ['FCFA', 'EUR', 'USD']);

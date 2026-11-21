@@ -123,8 +123,10 @@ void main() {
       });
     }
 
-    test('les services proposés sont ceux de D.SERVICES', () {
-      expect(secServices, v['services']);
+    test('les services proposés sont ceux de l’organisation (écart voulu, 24/11/2026 : plus la liste D.SERVICES de la maquette)', () {
+      ServicesClinique.brancher(() => [{'libelle': 'LABORATOIRE'}], () => const []);
+      addTearDown(ServicesClinique.debrancher);
+      expect(secServices, ['Laboratoire']);
     });
 
     test('les rôles à privilèges imposent le double facteur, les autres le laissent au choix', () {

@@ -8,6 +8,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/core/identifiants.dart';
+import 'package:sigh_poste/core/jetons_shell.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
@@ -85,6 +86,16 @@ Future<void> monter(WidgetTester t, Magasin m,
   for (var i = 0; i < 4; i++) {
     await t.pump(const Duration(milliseconds: 100));
   }
+}
+
+/// Aucun cadre d'icône seule (le carré bleu clair à la clé ou au cadenas, pleine largeur) sur un écran de réinitialisation du mot de passe : retiré à la demande de la Direction (24/11/2026).
+void sansCadreIcone() {
+  expect(find.descendant(of: find.byKey(const Key('acces:carte')), matching: find.byWidgetPredicate((w) => w is Icon && w.size == 24)), findsNothing, reason: 'aucune grande icône en tête de carte : le cadre bleu clair à la clé est retiré');
+  expect(
+      find.descendant(
+          of: find.byKey(const Key('acces:carte')),
+          matching: find.byWidgetPredicate((w) => w is Container && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).color == JetonsShell.sante50)),
+      findsNothing);
 }
 
 /// Démonte la coque (annule le minuteur du verrou) et laisse partir les messages.
@@ -382,6 +393,7 @@ void main() {
       await calculer(t);
       expect(s.etat, EtatSession.deconnectee, reason: 'avant le changement, aucune session');
       expect(find.text('Choisir un nouveau mot de passe'), findsOneWidget);
+      sansCadreIcone();
       // Trop court : refusé EN NOMMANT les règles manquantes.
       await saisir(t, 'acces:nouveau', 'court');
       await saisir(t, 'acces:confirmation', 'court');
@@ -462,6 +474,7 @@ void main() {
     cas('mot de passe oublié : le geste est journalisé, le message est celui du poste (écart assumé E2279 : la maquette dit ne rien enregistrer), puis la réinitialisation s’ouvre', (t) async {
       final m = poste();
       await monter(t, m, ecran: 'auth-forgot');
+      sansCadreIcone();
       final o = obj(v['oubli']);
       for (final texte in (o['textes'] as List).cast<String>().skip(10).map(baguidi)) {
         if (texte.contains('n’enregistre aucune demande')) continue; // écart assumé E2279 : le poste, branché, journalise la demande
@@ -486,6 +499,7 @@ void main() {
       final compte = jeu('utilisateurs').firstWhere((u) => u['identifiant'] == 'a.kalou');
       await mdp(t, m, '${compte['id']}', 'Provisoire#2026ab', doitChanger: true);
       await monter(t, m, ecran: 'auth-reset');
+      sansCadreIcone();
       final r = obj(v['reinit']);
       // La liste des règles n'est plus affichée (Direction, 03/11/2026) : la politique reste appliquée, le refus ci-dessous nomme la règle.
       expect(find.byKey(const Key('acces:politique')), findsNothing);

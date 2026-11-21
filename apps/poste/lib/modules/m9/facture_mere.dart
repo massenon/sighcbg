@@ -375,7 +375,6 @@ class _EtatFactureMere extends State<EcranFactureMere> {
             'assureur': g.assureur,
           }
       ],
-      recherche: false,
       messageVide: 'Aucun souscripteur.',
       colonnes: [
         const ColonneTableau(cle: 'souscripteur', libelle: 'Souscripteur (n° de police)'),
@@ -459,7 +458,6 @@ class _EtatFactureMere extends State<EcranFactureMere> {
       const SizedBox(height: 12),
       TableauSigh(
         lignes: trierPar<Fiche>(rows, (r) => r['date']),
-        recherche: false,
         messageVide: 'Aucune ligne d’assurance sur la période.',
         colonnes: [
           ColonneTableau(
@@ -490,7 +488,6 @@ class _EtatFactureMere extends State<EcranFactureMere> {
   Widget _emises(BuildContext ctx, ContexteEcran c, List<Fiche> emises) {
     return TableauSigh(
       lignes: trierPar<Fiche>(emises, (r) => r['dateEmission'], descendant: true),
-      recherche: false,
       messageVide: 'Aucune facture mère émise pour cette compagnie.',
       colonnes: [
         const ColonneTableau(cle: 'numero', libelle: 'Numéro'),

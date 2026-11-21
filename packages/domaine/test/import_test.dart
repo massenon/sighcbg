@@ -95,6 +95,9 @@ List<List<Object?>> adapter(String jeu, List<List<Object?>> lignes) {
 OptionsImport optionsDe(JeuImport j) => OptionsImport(colonnesAccordees: j.colonnesReservees);
 
 void main() {
+  // Les services viennent de l'organisation de la clinique (ServicesClinique) : le jeu d'essai porte les siens.
+  setUpAll(() => ServicesClinique.brancher(() => [for (final l in ['Médecine générale', 'Maternité', 'Chirurgie', 'Laboratoire', 'Pharmacie', 'Imagerie / Échographie', 'Soins infirmiers', 'Accueil', 'Direction', 'Comptabilité']) {'libelle': l}], () => const []));
+  tearDownAll(ServicesClinique.debrancher);
   sousLeSigleDeLaMaquette();
   final V = lireVecteurs('import');
   final magasinInitial = (V['magasin'] as Map).cast<String, Object?>();

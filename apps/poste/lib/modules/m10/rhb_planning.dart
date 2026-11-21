@@ -61,7 +61,7 @@ class _EtatPlanning extends State<EcranPlanning> {
     _q = RhbFiltre(const ChampDef(nom: 'pl_f_q', libelle: 'Recherche', indicatif: 'Agent, matricule, vacation, service'));
     _agent = RhbFiltre(liste('pl_f_agent', 'Agent', 'Tous les agents', [for (final e in agents) OptionChamp('${e['id']}', '${e['nomComplet']}')]));
     _matricule = RhbFiltre(liste('pl_f_matricule', 'Matricule', 'Tous les matricules', [for (final e in agents) OptionChamp('${e['matricule']}', '${e['matricule']} · ${e['nomComplet']}')]));
-    _service = RhbFiltre(liste('pl_f_service', 'Service', 'Tous les services', [for (final s in rhbServices) OptionChamp(s)]));
+    _service = RhbFiltre(liste('pl_f_service', 'Service', 'Tous les services', optionsServices(existants: [for (final e in rhbActives(c, 'personnel')) e['service']])));
     _fonction = RhbFiltre(liste('pl_f_fonction', 'Fonction', 'Toutes les fonctions', [for (final f in _fonctionsGrille) OptionChamp(f, rhbFonctionLabel(f))]));
     _regime = RhbFiltre(liste('pl_f_regime', 'Régime', 'Tous les régimes', [
       for (final r in rhbActives(c, 'regimesTravail')) OptionChamp('${r['libelle']}'),
@@ -112,7 +112,7 @@ class _EtatPlanning extends State<EcranPlanning> {
   bool _agentRetenu(ContexteEcran c, PlanningRhPoste p, Fiche e, {bool pourVacation = false}) {
     if (_agent!.valeur.isNotEmpty && e['id'] != _agent!.valeur) return false;
     if (_matricule!.valeur.isNotEmpty && e['matricule'] != _matricule!.valeur) return false;
-    if (_service!.valeur.isNotEmpty && e['service'] != _service!.valeur) return false;
+    if (_service!.valeur.isNotEmpty && !ServicesClinique.memeService(e['service'], _service!.valeur)) return false;
     if (_fonction!.valeur.isNotEmpty && e['fonction'] != _fonction!.valeur) return false;
     if (pourVacation) return true;
     if (_regime!.valeur.isNotEmpty) {

@@ -122,7 +122,7 @@ class EcranCourriers extends StatelessWidget with EcranMaquette {
         const ChampDef(nom: 'correspondant', libelle: 'Correspondant', requis: true, col: ColChamp.plein),
         const ChampDef(nom: 'objet', libelle: 'Objet', requis: true, col: ColChamp.plein),
         ChampDef(nom: 'nature', libelle: 'Nature', type: TypeChamp.select, requis: true, options: admOptions(admNaturesCourrier)),
-        ChampDef(nom: 'affecteA', libelle: 'Service destinataire', type: TypeChamp.select, requis: true, options: admOptions(admServicesCourrier)),
+        ChampDef(nom: 'affecteA', libelle: 'Service destinataire', type: TypeChamp.select, requis: true, options: optionsServices()),
         const ChampDef(nom: 'traitement', libelle: 'État du traitement', type: TypeChamp.select, requis: true, options: [
           OptionChamp('en_attente', 'En attente'),
           OptionChamp('en_cours', 'En cours'),
@@ -160,7 +160,7 @@ class EcranCourriers extends StatelessWidget with EcranMaquette {
           OptionChamp('en_cours', 'En cours'),
           OptionChamp('en_attente', 'En attente'),
         ]),
-        FiltreTableau(nom: 'affecteA', libelle: 'Service', options: admOptions(admServicesFiltreCourrier)),
+        filtreService(nom: 'affecteA'),
       ],
       kpis: (ctx, rows) => [for (final k in admKpisCourriers(rows)) admKpi(k)],
       etat: (ctx, r) => matImprimer(ctx,

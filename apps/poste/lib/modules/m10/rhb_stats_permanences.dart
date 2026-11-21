@@ -48,7 +48,8 @@ class _EtatStatsPermanences extends State<EcranStatsPermanences> {
         ChampDef(nom: 'periode', libelle: 'Périodicité', type: TypeChamp.select, options: [for (final p in periodes) OptionChamp(p.id, p.label)]), 'mois');
     _date = RhbFiltre(const ChampDef(nom: 'arret', libelle: 'Arrêtée au', type: TypeChamp.date), iso(c.aujourdhui));
     _service = RhbFiltre(ChampDef(nom: 'service', libelle: 'Service', type: TypeChamp.select, options: [
-      for (final s in ['— Tous les services —', ...services]) OptionChamp(s)
+      const OptionChamp('— Tous les services —'),
+      ...optionsServices(existants: services)
     ]));
     for (final f in [_periode!, _date!, _service!]) {
       f.controleur.addListener(_maj);
@@ -132,7 +133,7 @@ class _EtatStatsPermanences extends State<EcranStatsPermanences> {
           taillePage: 20,
           nomExport: 'stats-permanences',
           filtres: [
-            FiltreTableau(nom: 'service', libelle: 'Service', options: [for (final s in (parSvc.keys.toList()..sort())) OptionChamp(s)])
+            filtreService(existants: parSvc.keys)
           ],
           lignes: [
             for (final x in rows) {'agent': x.agent, 'matricule': x.matricule, 'service': x.service, 'fonction': x.fonction, 'nombre': x.nombre}

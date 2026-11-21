@@ -3,7 +3,7 @@
 /// (engendrés par `prototype_html/build/vecteurs-rh-b.js`, écrans montés dans Chrome).
 library;
 
-import '../parametres/listes_reference.dart' show ListesReference;
+import '../organisation/services_clinique.dart' show ServicesClinique;
 import '../paie/pai_baremes.dart' show PaiTauxPaie, paiPrimeAnciennete;
 import '../format/format_fr.dart';
 import '../format/js.dart';
@@ -117,7 +117,7 @@ RhbRegimeVu? rhbRegimeDe(List<FicheRhb> regimesActifs, String? fonction) {
   return d == null ? null : RhbRegimeVu(d.libelle, d.vacations, d.repos, d.mention);
 }
 
-List<String> get rhbServices => ListesReference.valeurs('listes.socle.services');
+List<String> get rhbServices => ServicesClinique.libelles();
 
 class RhbFonction {
   const RhbFonction(this.id, this.label, this.categorie);
@@ -526,7 +526,7 @@ List<FicheRhb> rhbLignesGardes(List<FicheRhb> planningActif,
           !(du.isNotEmpty && '${v['date']}'.compareTo(du) < 0) &&
           !(au.isNotEmpty && '${v['date']}'.compareTo(au) > 0) &&
           !(agent.isNotEmpty && v['employeId'] != agent) &&
-          !(service.isNotEmpty && v['service'] != service) &&
+          !(service.isNotEmpty && !ServicesClinique.memeService(v['service'], service)) &&
           !(type.isNotEmpty && v['type'] != type) &&
           !(fonction.isNotEmpty && v['fonction'] != fonction))
         v
@@ -638,7 +638,7 @@ List<RhbPermanenceAgent> rhbPermanencesParAgent(List<FicheRhb> planningActif, Li
     if (!rhbEstPermanence(v) || !vacationCompteRh(v)) continue;
     final a = agentDe(v['employeId'] ?? v['personnelId']);
     if (service.isNotEmpty && !service.contains('Tous')) {
-      if (a == null || a['service'] != service) continue;
+      if (a == null || !ServicesClinique.memeService(a['service'], service)) continue;
     }
     final cle = a != null ? '${a['id']}' : '${v['agent'] ?? 'inconnu'}';
     final x = par.putIfAbsent(

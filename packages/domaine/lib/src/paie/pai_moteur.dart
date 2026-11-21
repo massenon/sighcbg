@@ -7,7 +7,7 @@
 /// inventé : tout vient de `D.PARAM_PAIE` et `D.NS132` de la maquette (constantes vérifiées contre elle par le test).
 library;
 
-import '../parametres/listes_reference.dart' show ListesReference;
+import '../organisation/services_clinique.dart' show ServicesClinique;
 import '../format/format_fr.dart';
 import '../format/js.dart';
 import '../comptabilite/cpa_referentiels.dart' show cpaCompteLibelle, cpaJournalLibelle;
@@ -184,7 +184,7 @@ Map<String, String> get paiFonctions => enumFonctionsPaie.libelles;
 String paiFonctionLibelle(Object? id) => paiFonctions['$id'] ?? '${id ?? ''}';
 
 /// `D.SERVICES`.
-List<String> get paiServices => ListesReference.valeurs('listes.socle.services');
+List<String> get paiServices => ServicesClinique.libelles();
 
 /// `C.MOIS` (minuscules, comme la maquette) et sa forme capitalisée « Octobre ».
 const List<String> paiMois = [

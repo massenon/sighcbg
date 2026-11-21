@@ -13,6 +13,7 @@ export 'graphiques.dart';
 export 'modale.dart';
 export 'onglets.dart';
 export 'tableau.dart';
+export 'services.dart';
 export 'export_tableau.dart';
 export 'ton.dart';
 export 'detail.dart';

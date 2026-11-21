@@ -68,7 +68,7 @@ class _EtatPresences extends State<EcranPresences> {
     _q = RhbFiltre(const ChampDef(nom: 'pr_f_q', libelle: 'Recherche', indicatif: 'Agent, matricule, motif'));
     _agent = RhbFiltre(liste('pr_f_agent', 'Agent', 'Tous les agents', [for (final e in agents) OptionChamp('${e['id']}', '${e['nomComplet']}')]));
     _matricule = RhbFiltre(liste('pr_f_matricule', 'Matricule', 'Tous les matricules', [for (final e in agents) OptionChamp('${e['matricule']}', '${e['matricule']} · ${e['nomComplet']}')]));
-    _service = RhbFiltre(liste('pr_f_service', 'Service', 'Tous les services', [for (final s in rhbServices) OptionChamp(s)]));
+    _service = RhbFiltre(liste('pr_f_service', 'Service', 'Tous les services', optionsServices(existants: [for (final e in rhbActives(c, 'personnel')) e['service']])));
     _etat = RhbFiltre(liste('pr_f_etat', 'État', 'Tous les états', _etats));
     _motif = RhbFiltre(liste('pr_f_motif', 'Motif codé', 'Tous les motifs', [for (final m in motifsAbsenceRh) OptionChamp(m.id, m.libelle), const OptionChamp('__aucun', 'Sans motif codé')]));
     _retard = RhbFiltre(const ChampDef(nom: 'pr_f_retard', libelle: 'Retard minimal (minutes après 08:00)', type: TypeChamp.nombre));
@@ -137,7 +137,7 @@ class _EtatPresences extends State<EcranPresences> {
     if (_au!.valeur.isNotEmpty && d.compareTo(_au!.valeur) > 0) return false;
     if (_agent!.valeur.isNotEmpty && r['employeId'] != _agent!.valeur) return false;
     if (_matricule!.valeur.isNotEmpty && r['matricule'] != _matricule!.valeur) return false;
-    if (_service!.valeur.isNotEmpty && r['service'] != _service!.valeur) return false;
+    if (_service!.valeur.isNotEmpty && !ServicesClinique.memeService(r['service'], _service!.valeur)) return false;
     if (_etat!.valeur.isNotEmpty && r['etat'] != _etat!.valeur) return false;
     if (_motif!.valeur.isNotEmpty) {
       final code = r['motifCode'] == null || r['motifCode'] == '' ? null : '${r['motifCode']}';

@@ -7,6 +7,7 @@ import '../core/matrice_vive.dart';
 import '../donnees/magasin.dart';
 import '../donnees/tarifs_poste.dart';
 import '../modules/m14/commun_m14.dart' show rolesDe;
+import '../modules/m2/cs_tarifs_consultation.dart' show assurerConsultationsSpecialites;
 
 /// L'APPLICATION DES DEMANDES DE PRIX SUR LA MÈRE, BRANCHÉE (lot TAR, PRD-TARIFS). La clinique sœur avait écrit `TarifsPoste.appliquerDemandes()` sans jamais l'appeler en
 /// production : un fileul déposait sa proposition, la mère ne la lisait jamais. Ici le traitement est démarré par `main.dart` au démarrage de la mère, comme celui des demandes
@@ -93,6 +94,8 @@ class ApplicateurDemandesTarif {
               : null);
       // 16/11/2026 : une analyse créée au catalogue (ici ou chez un fileul, arrivée par le pont) ouvre son identité de prix « sans prix, à valider » et prévient la DAF.
       TarifsPoste.assurerAnalyses(magasin, horloge: horloge);
+      // 24/11/2026 : idem pour une spécialité créée ici ou chez un fileul : sa prestation de consultation s'ouvre « sans prix, à valider ».
+      assurerConsultationsSpecialites(magasin, horloge: horloge);
       return n;
     } finally {
       _traitement = false;

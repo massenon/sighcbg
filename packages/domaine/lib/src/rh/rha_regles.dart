@@ -1,4 +1,5 @@
 import '../parametres/listes_reference.dart' show ListesReference;
+import '../organisation/services_clinique.dart' show ServicesClinique;
 import '../administration/adm_notes_donnees.dart' show admFonctions, admPrimesNs132;
 import '../format/format_fr.dart';
 import '../impression/identite.dart' show IdentiteClinique;
@@ -23,7 +24,7 @@ typedef RhaFiche = Map<String, Object?>;
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
 /// `D.SERVICES` (un seul intitulé « Direction » : l'ancien « Administration » coupait l'effectif en deux).
-List<String> get rhaServices => ListesReference.valeurs('listes.socle.services');
+List<String> get rhaServices => ServicesClinique.libelles();
 
 /// `D.TYPES_PLANNING` : (identifiant, libellé, ton du badge).
 const _tonsPlanning = {

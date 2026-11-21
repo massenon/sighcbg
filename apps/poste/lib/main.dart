@@ -23,6 +23,7 @@ import 'donnees/maj_poste.dart';
 import 'donnees/cle_clinique_poste.dart';
 import 'donnees/magasin.dart';
 import 'donnees/tarifs_poste.dart';
+import 'modules/m2/cs_tarifs_consultation.dart' show assurerConsultationsSpecialites;
 import 'sync/pieces_mises_de_cote.dart';
 import 'sync/service_demandes_tarif.dart';
 import 'sync/service_circuit_achats.dart';
@@ -256,6 +257,8 @@ Future<void> main() async {
     TarifsPoste.projeterProduits(magasin, DateTime.now());
     // Une analyse créée au catalogue sans identité de prix l'obtient (« sans prix, à valider ») et la DAF en est prévenue.
     TarifsPoste.assurerAnalyses(magasin);
+    // Une spécialité sans prestation de consultation obtient la sienne, « sans prix, à valider » (écran « Tarifs de consultation »).
+    assurerConsultationsSpecialites(magasin);
     // AJ (note de la Direction du 16/11/2026) : CERT-APT-2 (5 000, SOS seule) et son type de pièce numérotée, amorcés une fois, sans rien écraser.
     TarifsPoste.amorcerDecisionsDirection(magasin);
   }
