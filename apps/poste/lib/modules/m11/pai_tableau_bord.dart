@@ -50,7 +50,7 @@ class EcranDashboardPaie extends StatelessWidget with EcranMaquette {
                 RaccourciDef(id: 'm11-calcul', icone: LucideIcons.calculator, libelle: 'Calculer la paie', detail: 'Période en cours'),
                 RaccourciDef(id: 'm11-bulletins', icone: LucideIcons.fileText, libelle: 'Bulletins de paie', detail: 'Édition et archivage'),
                 RaccourciDef(id: 'm11-cotisations', icone: LucideIcons.landmark, libelle: 'Cotisations', detail: 'CNSS, ITS, VPS'),
-                RaccourciDef(id: 'm11-validation', icone: LucideIcons.badgeCheck, libelle: 'Validation Direction', detail: 'Avant diffusion'),
+                RaccourciDef(id: 'm11-validation', icone: LucideIcons.badgeCheck, libelle: 'Validation de la paie', detail: 'Avant diffusion'),
               ]),
             ),
           ),

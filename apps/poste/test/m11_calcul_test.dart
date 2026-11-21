@@ -45,7 +45,7 @@ void main() {
       for (final c in ['Accès rapides', 'Décomposition de la masse salariale', 'Répartition des charges et retenues', 'Masse salariale par service', 'Évolution de la masse salariale (12 mois)']) {
         expect(find.text(c), findsOneWidget, reason: c);
       }
-      for (final r in ['Calculer la paie', 'Bulletins de paie', 'Cotisations', 'Validation Direction']) {
+      for (final r in ['Calculer la paie', 'Bulletins de paie', 'Cotisations', 'Validation de la paie']) {
         expect(find.text(r), findsWidgets, reason: r);
       }
       await toucher(t, find.text('Cotisations'));

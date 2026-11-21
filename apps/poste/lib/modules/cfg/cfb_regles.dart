@@ -23,7 +23,7 @@ class EcranRegles extends StatelessWidget with EcranMaquette {
   String get description => 'Matrice de traçabilité : chaque règle du système est rattachée au document de cadrage qui la fonde.';
   @override
   String get regle =>
-      'Chaque donnée issue d’un document de cadrage est reliée à sa source (draf1 §23). Une nouvelle note de service crée une nouvelle version : l’historique antérieur demeure intact.';
+      'Chaque donnée issue d’un document de cadrage est reliée à sa source. Une nouvelle note de service crée une nouvelle version : l’historique antérieur demeure intact.';
 
   @override
   Widget build(BuildContext context) {

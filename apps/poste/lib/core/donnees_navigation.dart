@@ -186,6 +186,10 @@ class DonneesNavigation {
   /// L'identifiant de l'écran « Tarifs de consultation », son intitulé, l'écran dont il copie la lecture (« Consultations ») et celui du référentiel de prix (« Tarifs et prix »).
   static const idEcranTarifsConsultation = 'm2-tarifs-consultation';
   static const libelleEcranTarifsConsultation = 'Tarifs de consultation';
+
+  /// « Validation Direction » devient « Validation de la paie » (Direction, 21/11/2026) : ruban, fil d'Ariane, recherche, hub et plan du site lisent ce libellé.
+  static const idEcranValidationPaie = 'm11-validation';
+  static const libelleEcranValidationPaie = 'Validation de la paie';
   static const ecranModeleTarifsConsultation = 'm2-consultations';
   static const ecranPrixTarifsConsultation = 'cfg-tarifs';
 
@@ -241,6 +245,7 @@ class DonneesNavigation {
 
   /// ADAPTATIONS DE NAVIGATION décidées par la Direction (20/11/2026), appliquées au manifeste de la maquette SANS le modifier (le manifeste et ses vecteurs
   /// restent ceux de la maquette : la parité continue de se vérifier contre eux) :
+  ///  0. l'écran `m11-validation` s'appelle « Validation de la paie » (et non « Validation Direction ») ;
   ///  1. le domaine « Financier » s'appelle « Finances » au ruban ;
   ///  2. « Importation de données » (IMP) n'est plus une rangée à vingt-six écrans du domaine Système : c'est UN LIEN du domaine Administration, qui ouvre la page
   ///     d'accueil du module (`hub-imp`) ; les écrans d'import restent atteignables depuis cette page.
@@ -256,7 +261,10 @@ class DonneesNavigation {
       for (final m in (j['modules'] as List)) copie(m)..['domaine'] = renomme((m as Map)['domaine']),
     ];
     final ecrans = [
-      for (final e in (j['ecrans'] as List)) copie(e)..['domaine'] = renomme((e as Map)['domaine']),
+      for (final e in (j['ecrans'] as List))
+        copie(e)
+          ..['domaine'] = renomme((e as Map)['domaine'])
+          ..['label'] = e['id'] == idEcranValidationPaie && e['label'] == 'Validation Direction' ? libelleEcranValidationPaie : e['label'],
     ];
     final i = modules.indexWhere((m) => m['code'] == 'IMP' && m['domaine'] == 'Système' && m['auRuban'] != false);
     if (i >= 0 && ecrans.any((e) => e['id'] == 'imp-accueil')) {

@@ -47,6 +47,20 @@ void main() {
     expect(ruban.expand((x) => x.rangees).any((g) => g.code == 'IMP' && !g.auRuban), isTrue, reason: 'la rangée reste pour la page d’accueil du module');
   });
 
+  // ÉCART VOULU de la maquette (Direction, 21/11/2026) : « Validation Direction » s'appelle « Validation de la paie » au ruban RH (rangée « Paie & Primes »).
+  test('« Validation Direction » devient « Validation de la paie » : ruban, fil, recherche, hub ; le manifeste d’origine reste celui de la maquette', () {
+    expect(m.ecran('m11-validation')!.label, 'Validation de la paie');
+    expect(m.tousLesEcrans.where((e) => e.label == 'Validation Direction'), isEmpty);
+    final brutEcran = (brut['ecrans'] as List).cast<Map>().firstWhere((e) => e['id'] == 'm11-validation');
+    expect(brutEcran['label'], 'Validation Direction', reason: 'le manifeste de la maquette n’est pas modifié');
+    final d = DonneesNavigation.depuisDossier();
+    final ruban = d.manifeste.ruban(d.matrice, 'direction', estMere: false);
+    final paie = ruban.firstWhere((x) => x.nom == 'RH').rangees.firstWhere((g) => g.code == 'M11');
+    expect(paie.ecrans.map((e) => e.id), contains('m11-validation'));
+    final entree = paie.ecrans.firstWhere((e) => e.id == 'm11-validation');
+    expect(paie.libellesRuban['m11-validation'] ?? entree.label, 'Validation de la paie');
+  });
+
   test('l’adaptation est idempotente et ne touche pas le manifeste d’origine', () {
     expect(jsonEncode(DonneesNavigation.adapterManifesteJson(adapte)), jsonEncode(adapte));
     expect((brut['domaines'] as List).map((d) => (d as Map)['nom']), contains('Financier'));
