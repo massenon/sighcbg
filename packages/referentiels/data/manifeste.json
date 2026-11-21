@@ -5485,7 +5485,7 @@
   },
   {
    "id": "cfg-catalogue",
-   "label": "Catalogue tarifaire (deux prix)",
+   "label": "Catalogue tarifaire",
    "icone": "list-ordered",
    "module": "CFG",
    "moduleLabel": "Configuration Clinique",

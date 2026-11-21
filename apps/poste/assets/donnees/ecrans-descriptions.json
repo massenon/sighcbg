@@ -22,8 +22,8 @@
    "description": "Paramétrage de l’identité visuelle et des coordonnées reprises sur tous les documents édités."
   },
   "cfg-catalogue": {
-   "titre": "Catalogue tarifaire (deux prix)",
-   "description": "Page de renvoi : les deux prix de chaque prestation figurent à « Tarifs et prix »."
+   "titre": "Catalogue tarifaire",
+   "description": "Le référentiel central des prestations, actes et produits de santé : le tarif en vigueur, les règles de facturation et les modalités de prise en charge, en quatre composantes."
   },
   "cfg-centres-couts": {
    "titre": "Centres de coûts",

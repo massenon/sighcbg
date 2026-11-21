@@ -194,11 +194,96 @@ void main() {
     expect(find.widgetWithText(BoutonSigh, 'Nouveau'), findsNothing);
   });
 
-  casM14('« Catalogue tarifaire (deux prix) » est une page de renvoi vers « Tarifs et prix »', (t) async {
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // « Catalogue tarifaire » (`cfg-catalogue`) : la vue de référence du moteur des prix, en quatre composantes. Il lit, il ne saisit rien.
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  const composantes = ['Actes médicaux et techniques', 'Séjours et forfaits', 'Examens médico-techniques', 'Pharmacie et consommables'];
+
+  bool champDeSaisie(Widget w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('kit:champ:');
+
+  casM14('« Catalogue tarifaire » : le nouveau titre, les quatre composantes avec leur compte, quatre indicateurs, plus de « deux prix »', (t) async {
     final m = magasinM14();
     await ouvrirM14(t, m, 'cfg-catalogue', role: 'da');
-    expect(find.text('Catalogue tarifaire (deux prix)'), findsWidgets);
-    await toucherM14(t, find.widgetWithText(BoutonSigh, 'Ouvrir « Tarifs et prix »'));
-    expect(find.text('Prestations tarifées'), findsOneWidget);
+    expect(find.text('Catalogue tarifaire'), findsWidgets);
+    expect(find.textContaining('deux prix'), findsNothing);
+    expect(find.textContaining('Page de renvoi'), findsNothing);
+    for (final k in composantes) {
+      expect(find.text(k), findsWidgets, reason: k);
+    }
+    for (final k in ['Lignes du catalogue', 'Prix en vigueur', 'Prix provisoires', 'Sans prix en vigueur']) {
+      expect(find.text(k), findsOneWidget, reason: k);
+    }
+    expect(find.textContaining('référentiel central'), findsWidgets);
+  });
+
+  casM14('« Catalogue tarifaire » lit le moteur des prix : code, désignation, tarifs en vigueur, couverture et état de MG01', (t) async {
+    final m = magasinM14();
+    await ouvrirM14(t, m, 'cfg-catalogue', role: 'da');
+    await chercher(t, 'MG01');
+    final prix = TarifsPoste.lire(m).instantane(TarifsPoste.lire(m).parCode['MG01']!, tarIso(aujourdhui))!;
+    expect(find.text('MG01'), findsWidgets);
+    expect(find.text(money(prix.na, avecDevise: false)), findsWidgets, reason: 'le tarif non assuré affiché est celui du moteur, au jour de l\'écran');
+    for (final h in ['Désignation', 'Tarif non assuré', 'Tarif assuré', 'Facturation', 'Prise en charge', 'État du prix']) {
+      expect(find.text(h.toUpperCase()), findsWidgets, reason: h);
+    }
+    expect(find.text('À l’acte'), findsWidgets);
+    await toucherM14(t, find.byKey(const Key('cat:detail:MG01')));
+    expect(find.text('Version en vigueur'), findsOneWidget);
+    expect(find.text('Prise en charge'), findsWidgets);
+  });
+
+  casM14('« Catalogue tarifaire » : les examens réunissent analyses et imagerie ; la pharmacie lit les produits', (t) async {
+    final m = magasinM14();
+    await ouvrirM14(t, m, 'cfg-catalogue', role: 'da');
+    await onglet(t, 'examens');
+    await chercher(t, 'L01');
+    expect(find.text('L01'), findsWidgets);
+    await onglet(t, 'pharmacie');
+    expect(find.textContaining('RG-02'), findsWidgets);
+    final premier = m.collection('produits').actives.first;
+    await chercher(t, '${premier['code']}');
+    expect(find.text('${premier['code']}'), findsWidgets);
+  });
+
+  casM14('« Catalogue tarifaire » : une composante sans donnée le dit (état vide explicite), aucune valeur inventée', (t) async {
+    final m = magasinM14();
+    // La clinique n'a aucun séjour ni forfait tarifé : les lignes d'hospitalisation sont archivées (aucune suppression physique).
+    for (final p in List.of(TarifsPoste.lire(m).tarifs)) {
+      if (p['famille'] == 'HOSPITALISATION') m.collection('tarifs').mettreAJour('${p['id']}', {'statut': 'archive'});
+    }
+    await ouvrirM14(t, m, 'cfg-catalogue', role: 'da');
+    await onglet(t, 'sejours');
+    expect(find.textContaining('Aucun séjour, aucune journée d’hébergement et aucun forfait n’est tarifé à ce jour'), findsOneWidget);
+    expect(find.byKey(const Key('kit:tableau-recherche')), findsNothing, reason: 'pas de tableau là où rien n\'est tarifé');
+  });
+
+  casM14('« Catalogue tarifaire » : AUCUN champ de saisie de prix ; « Modifier le prix » ouvre la proposition de « Tarifs et prix » au profil qui décide', (t) async {
+    final m = magasinM14();
+    await ouvrirM14(t, m, 'cfg-catalogue', role: 'da');
+    await chercher(t, 'MG01');
+    expect(find.byWidgetPredicate(champDeSaisie), findsNothing, reason: 'le catalogue ne saisit aucun prix');
+    expect(find.byKey(const Key('cat:modifier:MG01')), findsOneWidget);
+    await toucherM14(t, find.byKey(const Key('cat:modifier:MG01')));
+    expect(find.text('Prix non assuré (FCFA)'), findsOneWidget, reason: 'la saisie vit à « Tarifs et prix » : la modale de proposition s\'ouvre');
+    await toucherM14(t, find.widgetWithText(BoutonSigh, 'Annuler'));
+  });
+
+  casM14('« Catalogue tarifaire » : sans le geste de décider un prix, « Modifier le prix » est ABSENT (jamais grisé) ; la lecture reste ouverte', (t) async {
+    final m = magasinM14();
+    await ouvrirM14(t, m, 'cfg-catalogue', role: 'reception');
+    await chercher(t, 'MG01');
+    expect(find.byKey(const Key('cat:modifier:MG01')), findsNothing);
+    expect(find.byTooltip('Modifier le prix'), findsNothing);
+    expect(find.byKey(const Key('cat:detail:MG01')), findsOneWidget, reason: 'elle consulte');
+    expect(find.textContaining('Lecture seule'), findsOneWidget);
+    expect(find.byWidgetPredicate(champDeSaisie), findsNothing);
+  });
+
+  casM14('« Catalogue tarifaire » : le geste retiré par la fiche de rôle retire la commande, rendu il revient à chaud', (t) async {
+    final m = magasinM14();
+    m.collection('rbac').inserer({'id': 'RBAC-TEST', 'role': 'direction', 'statut': 'actif', 'droitsGestes': {gesteDeciderPrix: false}});
+    await ouvrirM14(t, m, 'cfg-catalogue', role: 'direction');
+    await chercher(t, 'MG01');
+    expect(find.byKey(const Key('cat:modifier:MG01')), findsNothing);
   });
 }

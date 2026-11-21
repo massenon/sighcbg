@@ -4,7 +4,7 @@ import '../impression/identite.dart';
 import '../numerotation/numerotation.dart';
 import '../parametres/enumerations.dart';
 
-/// RÈGLES DE CFG — dix écrans de configuration : organisation, identité, référentiel tarifaire, catalogue à deux prix, en-têtes, types de pièces, rappels,
+/// RÈGLES DE CFG — dix écrans de configuration : organisation, identité, référentiel tarifaire, catalogue tarifaire, en-têtes, types de pièces, rappels,
 /// certificats, natures de facture, catalogue de l'imagerie. Portées de `prototype_html/assets/js/modules/configuration.js` et rejouées sur les vecteurs
 /// de la maquette (`test/vecteurs/cfg.json`, engendré par `prototype_html/build/vecteurs-cfg.js`). Symboles préfixés `cfa` / `Cfa`.
 
@@ -448,7 +448,7 @@ List<({String texte, String ton})> cfaNotesCatalogue(Iterable<CfaFiche> rows) {
   ];
 }
 
-/// Création d'un acte du catalogue à deux prix : NON COUVERT = non assurable ; un prix absent (ou un assuré absent sans exclusion) est « à valider ».
+/// Création d'un acte du catalogue tarifaire : NON COUVERT = non assurable ; un prix absent (ou un assuré absent sans exclusion) est « à valider ».
 CfaFiche cfaFicheTarif(Map<String, Object?> saisie) {
   final v = {...saisie};
   v['prixNonAssure'] = cfaNombre(v['prixNonAssure']);
