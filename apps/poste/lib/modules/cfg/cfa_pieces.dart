@@ -76,7 +76,7 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
                     droite: true,
                     texte: (r) {
                       final t = cfaVrai(r['tarifCode']) ? _tarif(c.magasin, r['tarifCode'], c.aujourdhui) : null;
-                      return t == null ? '—' : cfaMoney(t['prixNonAssure'], devise: true);
+                      return t == null ? '—' : (t['prixNonAssure'] == null ? 'à valider' : cfaMoney(t['prixNonAssure'], devise: true));
                     }),
               ],
               champs: (e) => [
@@ -102,7 +102,7 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
                     ('Pièce', '${r['libelle'] ?? ''}'),
                     ('Direction émettrice', '${r['direction'] ?? ''}'),
                     ('Numérotation', cfaNumerotationPiece(r, c.aujourdhui.year)),
-                    ('Tarif', t != null ? cfaMoney(t['prixNonAssure'], devise: true) : 'non tarifé'),
+                    ('Tarif', t != null ? (t['prixNonAssure'] == null ? 'à valider' : cfaMoney(t['prixNonAssure'], devise: true)) : 'non tarifé'),
                     ('Couverture', t != null ? (t['assurable'] == 'sos' ? 'SOS seule' : 'aucune') : '—'),
                   ]),
                   if (enCollision.containsKey(cfaSigle(r['sigle']))) ...[
