@@ -689,6 +689,7 @@ class Magasin {
     'identiteLegale': 'CFG',
     'obligationsFiscales': 'CFG',
     'historiqueObligations': 'CFG',
+    'installationClinique': 'CFG',
     'support': 'SUP',
   };
 

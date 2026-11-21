@@ -15,6 +15,8 @@ import 'documents/ocr_poste.dart';
 import 'kit/champ_sensible.dart' show AccesSensible;
 import 'documents/service_fichiers.dart';
 import 'donnees/exercices_poste.dart';
+import 'donnees/installation_poste.dart';
+import 'modules/cfg/cfb_configuration_fiscale.dart' show ConfigurationFiscalePoste;
 import 'donnees/horssite_poste.dart';
 import 'donnees/base_portable_poste.dart';
 import 'donnees/maj_poste.dart';
@@ -268,6 +270,14 @@ Future<void> main() async {
   // LES EXERCICES, AU SOCLE (défaut PTA du 17/11/2026) : la collection est lue par plusieurs écrans et par le sélecteur de la barre supérieure ; un poste neuf (jeu livré : table vide) n'avait
   // d'exercice qu'après l'ouverture de la clôture, des états financiers ou du plan de travail. Locale au poste (les fiches `EXO-AAAA` sont déterministes), amorcée avant le premier affichage.
   amorcerExercices(magasin, DateTime.now());
+  // LA DATE D'INSTALLATION (Direction, 21/11/2026) : enregistrée UNE fois au premier démarrage (jamais réécrite), puis les échéances de l'exercice courant et du suivant sont engendrées
+  // depuis les règles de périodicité en base, sans les périodes antérieures à l'installation. Un fileul lit la date de la mère et n'écrit rien.
+  final fileulInstallation = params.rejoint && params.mode != ModePoste.mere;
+  if (!fileulInstallation) {
+    ConfigurationFiscalePoste.amorcer(magasin);
+    enregistrerInstallationPoste(magasin, DateTime.now());
+    amorcerEcheancesPoste(magasin, DateTime.now());
+  }
   // LES PLAGES DE DOSSIERS D'AVANT LES SÉRIES ANNUELLES (reliquat de numérotation) : rattachées à l'année de leurs codes déjà attribués, jamais devinée, aucun code réécrit (RG-01).
   PlagesCodes.de(magasin).rattacherAnciennes();
   // L'IDENTITÉ ENREGISTRÉE (cfg-branding) s'applique avant le premier affichage, puis à chaque écriture de la collection : toutes les pièces la reprennent.

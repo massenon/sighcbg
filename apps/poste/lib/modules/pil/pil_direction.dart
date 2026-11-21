@@ -6,6 +6,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../../core/service_parametres.dart';
 
 import '../../core/jetons_shell.dart';
+import '../../donnees/installation_poste.dart';
 import '../../donnees/magasin.dart';
 import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
@@ -151,7 +152,7 @@ class EcranDirection extends StatelessWidget with EcranMaquette {
       admissions: pilActives(c, 'admissions'),
       personnel: pilActives(c, 'personnel'),
       lots: lotsAvecStatutAJour(c.magasin, c.aujourdhui),
-      echeances: pilActives(c, 'echeancesFiscales'),
+      echeances: echeancesVisibles(c.magasin),
       facturesFournisseurs: pilActives(c, 'facturesFournisseurs'),
       mouvements: pilActives(c, 'mouvements'),
       facturesMere: pilActives(c, 'facturesMere'),

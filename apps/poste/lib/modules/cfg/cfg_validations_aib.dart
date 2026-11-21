@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/service_installation.dart';
+import '../../donnees/installation_poste.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
@@ -10,6 +11,7 @@ import '../m8/commun.dart' show dateDe;
 import '../../donnees/gestes_magasin.dart';
 import 'cfa_commun.dart';
 import 'cfb_confirmations.dart' show peutConfirmerFiscal;
+import 'cfb_configuration_fiscale.dart' show ConfigurationFiscalePoste, cfbModalePortee;
 
 /// `cfg-validations-aib` — « Validations de l’AIB » : TROIS FORMULAIRES DE VALIDATION aux Paramètres (Direction, 09/11/2026, décisions D4, D7 et D8).
 ///
@@ -60,6 +62,8 @@ class EcranValidationsAib extends StatelessWidget with EcranMaquette {
           OngletDef(id: 'base', libelle: 'Base des factures fournisseurs', construire: (_) => _OngletBase(c: c)),
           OngletDef(id: 'ifu', libelle: 'Branchement IFU', construire: (_) => _OngletIfu(c: c)),
           OngletDef(id: 'comptes', libelle: 'Comptes de l’AIB', construire: (_) => _OngletComptes(c: c)),
+          // Direction, 21/11/2026 : l'échéance de l'AIB se règle ici ; elle met à jour la liste, le calendrier et les notifications (règle tenue dans les obligations fiscales).
+          OngletDef(id: 'echeance', libelle: 'Échéance de l’AIB', construire: (_) => _OngletEcheance(c: c)),
         ]),
       ]),
     );
@@ -668,5 +672,128 @@ class _EtatComptes extends State<_OngletComptes> {
             ColonneMini('Confirmation', (x) => '${x['decideur'] ?? ''}'.isEmpty ? 'À confirmer par l’expert-comptable' : 'Validée'),
           ])),
     ]);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// 5. Échéance de l'AIB (Direction, 21/11/2026)
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+/// L'ÉCHÉANCE DE L'AIB : la règle de périodicité de l'obligation (jour du mois) et les prochaines dates qui en découlent. Ce n'est PAS une seconde source : la règle vit dans
+/// `obligationsFiscales` (versions datées, historique, journal RG-12) ; modifier le jour ici est le MÊME geste que « Obligations et règles » (`modifierObligation`), qui régénère les
+/// échéances non payées à partir de la date d'effet. La liste, le calendrier et les notifications portent donc aussitôt la nouvelle date ; une échéance payée ne bouge jamais.
+/// Un fileul ne modifie rien (la mère décide) ; sans le droit d'écrire, la commande est absente.
+class _OngletEcheance extends StatelessWidget {
+  const _OngletEcheance({required this.c});
+  final ContexteEcran c;
+
+  @override
+  Widget build(BuildContext context) {
+    final cf = ConfigurationFiscalePoste(c);
+    return ListenableBuilder(
+      listenable: Listenable.merge([cf.obligations, cf.historique, cf.echeances]),
+      builder: (ctx, _) {
+        final regles = [for (final o in cf.obligationsALaDate()) if (o['type'] == 'obligation' && '${o['famille']}' == cfbFamilleAib) o];
+        if (regles.isEmpty) {
+          return const NoteSigh('Aucune obligation de cette famille n’est en vigueur : rien à régler ici.', ton: TonSigh.info, icone: LucideIcons.info);
+        }
+        final peut = _peutEcrire(c) && c.droit.editer;
+        final visibles = [for (final e in echeancesVisibles(c.magasin)) if (e['paye'] != true) e];
+        return cfaPile([
+          NoteSigh(
+              'La règle de l’échéance est tenue dans « Obligations et règles » (versions datées, journalisées). Modifier le jour ici est le même geste : les échéances non payées sont '
+              'régénérées à partir de la date d’effet ; la liste, le calendrier et les notifications portent aussitôt la nouvelle date.',
+              ton: TonSigh.info,
+              icone: LucideIcons.calendarClock),
+          for (final o in regles)
+            CarteSigh(
+                titre: '${o['libelle']} (${o['code']})',
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Text(
+                      o['periodicite'] == 'mensuelle'
+                          ? 'Échéance le ${o['jour']} de chaque mois${o['declaration'] == null ? '' : ' · ${o['declaration']}'}.'
+                          : 'Échéance annuelle, le ${o['jour']} du mois ${nombreOuZero(o['mois']).toInt() + 1}.',
+                      key: Key('aib:echeance:regle:${o['code']}')),
+                  const SizedBox(height: 8),
+                  Builder(builder: (_) {
+                    final prochaines = [for (final e in visibles) if ('${e['code']}' == '${o['code']}') e]..sort((a, b) => '${a['echeance']}'.compareTo('${b['echeance']}'));
+                    if (prochaines.isEmpty) return const Text('Aucune échéance à venir pour cette obligation.');
+                    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const Text('Prochaines échéances'),
+                      for (final e in prochaines.take(3)) Text('${e['periode']} : ${_d(e['echeance'])}', key: Key('aib:echeance:prochaine:${e['id']}')),
+                    ]);
+                  }),
+                  if (peut) ...[
+                    const SizedBox(height: 12),
+                    Align(
+                        alignment: Alignment.centerLeft,
+                        child: BoutonSigh(
+                            key: Key('aib:echeance:modifier:${o['code']}'),
+                            libelle: 'Modifier l’échéance',
+                            icone: LucideIcons.pencil,
+                            variante: VarianteBouton.secondaire,
+                            onPressed: () => _modifier(ctx, cf, o))),
+                  ],
+                ])),
+          for (final v in cf.obligationsAVenir().where((v) => regles.any((o) => '${o['code']}' == v.code)))
+            NoteSigh('Version à venir : ${v.code} à compter du ${_d(v.dateEffet)}.', ton: TonSigh.attention, icone: LucideIcons.calendarClock),
+        ]);
+      },
+    );
+  }
+
+  /// Le jour, puis la modale de portée (date d'effet et motif obligatoires) : le geste est celui de `cfb_fiscal.dart`.
+  void _modifier(BuildContext ctx, ConfigurationFiscalePoste cf, Fiche o) {
+    final f = ControleurFormulaire(const [
+      ChampDef(nom: 'jour', libelle: 'Jour de l’échéance', type: TypeChamp.nombre, requis: true, col: ColChamp.tiers, aide: 'Jour du mois, de 1 à 31 ; reporté au jour ouvrable suivant s’il tombe un week-end.'),
+    ], {'jour': '${o['jour']}'});
+    afficherModale<void>(ctx,
+        titre: 'Modifier l’échéance ${o['code']}',
+        sousTitre: '${o['libelle']}',
+        taille: TailleModale.lg,
+        corps: FormulaireSigh(controleur: f),
+        pied: (fermer) => [
+              BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+              BoutonSigh(
+                  key: const Key('aib:echeance:continuer'),
+                  libelle: 'Continuer',
+                  icone: LucideIcons.arrowRight,
+                  onPressed: () {
+                    final v = f.valider();
+                    if (v == null) {
+                      ToastsSigh.afficher(ctx, 'Le formulaire comporte des erreurs.', type: TypeToast.erreur);
+                      return;
+                    }
+                    fermer();
+                    final valeurs = <String, Object?>{
+                      'libelle': o['libelle'],
+                      'periodicite': o['periodicite'],
+                      'jour': v['jour'],
+                      'mois': o['mois'] == null ? '' : '${o['mois']}',
+                      'part': o['part'] == null ? '' : '${o['part']}',
+                      'declaration': o['declaration'] ?? '',
+                      'note': o['note'] ?? '',
+                    };
+                    cfbModalePortee(ctx,
+                        cf: cf,
+                        sousTitre: '${o['code']} : ${o['libelle']}',
+                        explication: 'L’échéance change pour l’avenir : à partir de la date d’effet, les échéances non payées sont régénérées ; avant, rien ne bouge.',
+                        minimum: o['dateEffet'],
+                        impact: (d) => cfbAnnoncePortee(cfbEcheancesImpactees(cf.echeances.toutes, '${o['code']}', d)),
+                        appliquer: (dateEffet, motif) {
+                          try {
+                            final r = cf.modifierObligation(o, valeurs, dateEffet: dateEffet, motif: motif);
+                            if (!r.ok) return r.refus;
+                          } on EcritureRefusee catch (e) {
+                            return CfbRefus('FILEUL_LECTURE_SEULE', e.motif);
+                          }
+                          final e = cf.derniereRegeneration;
+                          ToastsSigh.afficher(ctx, 'Échéance ${o['code']} modifiée.',
+                              type: TypeToast.succes,
+                              detail: e == null ? null : '${e.conservees} payée(s) conservée(s), ${e.archivees} non payée(s) régénérée(s), ${e.creees} recréée(s) : liste, calendrier et notifications à jour.');
+                          return null;
+                        });
+                  }),
+            ]);
   }
 }

@@ -6,6 +6,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
 import '../../core/service_parametres.dart';
+import '../../donnees/installation_poste.dart';
 import '../../donnees/magasin.dart';
 import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
@@ -121,7 +122,8 @@ class _EtatEcheances extends State<EcranEcheances> {
   List<Fiche> _lignes(ContexteEcran c) {
     final codes = ConfigurationFiscalePoste(c).codesNonArretes();
     return [
-      for (final l in cpcLignesEcheances(c.magasin.collection('echeancesFiscales').actives, c.aujourdhui, seuils: seuilsEcheance(c.magasin, c.aujourdhui)))
+      // Les périodes ANTÉRIEURES à l'installation n'existent pas : la liste, le calendrier et les compteurs ne lisent que les échéances échues à partir d'elle.
+      for (final l in cpcLignesEcheances(echeancesVisibles(c.magasin), c.aujourdhui, seuils: seuilsEcheance(c.magasin, c.aujourdhui)))
         {...l, if (codes.contains('${l['code']}')) 'nonArretee': true}
     ];
   }

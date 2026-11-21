@@ -8,6 +8,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../documents/parametres_scans.dart';
 import '../../core/jetons_shell.dart';
+import '../../donnees/installation_poste.dart';
 import '../../donnees/magasin.dart';
 import '../../donnees/persistance.dart' show CleLocale;
 import '../../kit/kit.dart';
@@ -105,6 +106,9 @@ CfbBilanArchivage cfbArchiverJeuDemo(Magasin m, {required String motifDuGeste}) 
     brouillons[n] = r.brouillons;
     m.journaliser('Archivage du jeu de démonstration', col.module, col.entite ?? n, n, {'actives': avant}, cfbApresArchivageCollection(r.archivees, r.brouillons, motif));
   }
+  // La mise en production est l'installation de la clinique (Direction, 21/11/2026) : les paiements fictifs retirés, les échéances d'avant ce jour n'existent plus pour elle
+  // (elles ne s'affichent plus en retard) ; la date d'installation est enregistrée ou corrigée par une version motivée, au journal.
+  reinitialiserEcheancesPoste(m, le);
   final bilan = CfbBilanArchivage(parCollection: archivees, brouillons: brouillons, paiementsRetires: paiementsRetires, motif: motif);
   m.journaliser('Archivage du jeu de démonstration (synthèse)', 'CFG', 'Base', 'archivage', null, {
     'tables': bilan.tables,

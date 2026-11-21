@@ -120,7 +120,10 @@ void main() {
       // « Migration » au journal, qui n'est pas un geste d'archivage. On la compte à part au lieu d'assouplir le compte.
       final migrations = a.where((l) => l['action'] == 'Migration').length;
       expect(migrations, lessThanOrEqualTo(1), reason: 'au plus une ligne de migration des garanties');
-      expect(a.length - migrations, auditAvant + bilan.tables + 2, reason: 'les entrées antérieures restent ; + une par collection ; + échéances ; + synthèse (hors migration)');
+      // + 1 depuis le 21/11/2026 : la mise en production enregistre la date d'installation (« Date d'installation enregistrée »), ce qui réinitialise les échéances (Direction).
+      final installation = a.where((l) => l['action'] == 'Date d’installation enregistrée').length;
+      expect(installation, 1);
+      expect(a.length - migrations - installation, auditAvant + bilan.tables + 2, reason: 'les entrées antérieures restent ; + une par collection ; + échéances ; + synthèse (hors migration et installation)');
       expect(a.any((l) => l['action'] == 'Geste antérieur à l’archivage'), isTrue);
       final parTable = a.where((l) => l['action'] == 'Archivage du jeu de démonstration').toList();
       expect(parTable.length, bilan.tables);

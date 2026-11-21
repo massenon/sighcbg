@@ -3,6 +3,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../core/service_parametres.dart';
 
 import '../core/donnees_navigation.dart';
+import '../donnees/installation_poste.dart';
 import '../donnees/magasin.dart';
 import 'recherche_globale.dart' show ecranOuvertAuRole;
 
@@ -104,6 +105,8 @@ const _libellesGroupe = <String, (String, String)>{
   'lots_peremption': ('lot(s) périmés ou proches de la péremption', 'Appliquer le principe FEFO (RG-05) et déclarer les pertes constatées.'),
   'mecef_rejet': ('facture(s) rejetée(s) par la MECeF', 'Corriger puis réémettre auprès de l’administration fiscale.'),
   'echeance_fiscale': ('échéance(s) fiscale(s) dépassée(s)', 'Une pénalité court sur chacune. Déclarer et payer.'),
+  'echeance_proche': ('paiement(s) fiscal(aux) ou social(aux) proche(s)', 'Préparer le règlement avant la date : la date en vigueur est celle des Obligations et règles.'),
+  'echeance_declaration': ('déclaration(s) fiscale(s) à préparer', 'Une déclaration précède le paiement.'),
   'creance_agee': ('créance(s) assureur en souffrance', 'Relancer chaque compagnie : ces créances pèsent sur le besoin en fonds de roulement.'),
   'labo_a_traiter': ('analyse(s) réglée(s), prélèvement à faire', 'Les patients ont payé : ils peuvent être appelés en salle de prélèvement.'),
   'labo_a_saisir': ('échantillon(s) reçu(s), résultat à saisir', 'Le prescripteur ne verra rien tant que le résultat n’est pas validé.'),
@@ -138,6 +141,16 @@ class _Source {
   final List<_Ligne> Function(Magasin m, DateTime auj) lire;
 }
 
+/// Les rappels d'échéance d'un [niveau] (`retard`, `proche`, `declaration`), lus aux échéances qui existent à l'installation.
+List<_Ligne> _rappels(Magasin m, DateTime auj, String niveau) => [
+      for (final r in cfbRappelsEcheances(m.collection('echeancesFiscales').actives,
+          installation: dateInstallationPoste(m), aujourdhui: auj, seuils: seuilsEcheance(m, auj)))
+        if (r.niveau == niveau)
+          _Ligne('fisc:${niveau == 'retard' ? '' : '$niveau:'}${r.cle}', niveau == 'retard' ? 'critique' : (niveau == 'proche' ? 'important' : 'information'), r.titre, r.detail,
+              'm12-echeances', null,
+              geste: gesteAlertesEcheancesFiscales),
+    ];
+
 final List<_Source> _sources = [
   _Source('stock_seuil', 'metier', 'Stock', (m, auj) => [
         for (final p in m.collection('produits').actives)
@@ -170,17 +183,13 @@ final List<_Source> _sources = [
                 'Corriger puis réémettre auprès de l’administration fiscale.', 'mecef-transmission', null,
                 geste: gesteAlertesMecefRejet),
       ]),
-  _Source('echeance_fiscale', 'metier', 'Comptabilité', (m, auj) {
-    // Le calendrier fiscal est un référentiel : le moteur ne recalcule aucune date, il lit ce qui est déjà dépassé.
-    final j = iso(auj);
-    return [
-      for (final e in m.collection('echeancesFiscales').actives)
-        if (!_v(e['paye']) && '${e['echeance']}'.compareTo(j) < 0)
-          _Ligne('fisc:${e['id']}', 'critique', '${_ou(e['libelle'], e['obligation'])} : échéance dépassée',
-              'Échéance au ${_dateFr(e['echeance'])}. Une pénalité court.', 'm12-echeances', null,
-              geste: gesteAlertesEcheancesFiscales),
-    ];
-  }),
+  // LES ÉCHÉANCES FISCALES ET DE PAIEMENT (Direction, 21/11/2026) : aucune date n'est écrite ici. Les rappels sont CALCULÉS à chaque lecture depuis les échéances de la base
+  // (elles-mêmes engendrées par les règles de périodicité des obligations, à partir de la date d'installation) et les délais des Paramètres. Une obligation modifiée (l'AIB par
+  // exemple) régénère ses échéances : le rappel prend la nouvelle date, ou disparaît si la date n'est plus proche ; un paiement validé le retire. Les périodes antérieures à
+  // l'installation n'existent pas.
+  _Source('echeance_fiscale', 'metier', 'Comptabilité', (m, auj) => _rappels(m, auj, 'retard')),
+  _Source('echeance_proche', 'metier', 'Comptabilité', (m, auj) => _rappels(m, auj, 'proche')),
+  _Source('echeance_declaration', 'metier', 'Comptabilité', (m, auj) => _rappels(m, auj, 'declaration')),
   _Source('creance_agee', 'metier', 'Recouvrement', (m, auj) {
     // La source ROUTE, elle ne décide pas du seuil : il vit dans `objectifsPilotage`, où la Direction le règle.
     final alertes = cpcAlertesRecouvrement(factures: m.collection('factures').actives, objectifs: m.collection('objectifsPilotage').actives, auj: auj);
@@ -353,6 +362,7 @@ class CentreNotifications extends ChangeNotifier {
     'lots',
     'factures',
     'echeancesFiscales',
+    colInstallation,
     'objectifsPilotage',
     'demandesAnalyses',
     'besoins',

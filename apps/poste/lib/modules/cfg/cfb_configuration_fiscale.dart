@@ -5,6 +5,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
 import '../../core/service_installation.dart';
+import '../../donnees/installation_poste.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
@@ -188,7 +189,7 @@ class ConfigurationFiscalePoste {
   /// version en vigueur ; une ligne de journal porte les dates avant / après ; une tâche de poste prévient le Comptable.
   CfbRegeneration regenererEcheances(String code, Object dateEffet) {
     final r = cfbRegenererEcheances(echeances.toutes,
-        code: code, dateEffet: dateEffet, auteur: acteurNomme, maintenant: maintenant, obligations: obligations.toutes, historique: historique.toutes);
+        code: code, dateEffet: dateEffet, auteur: acteurNomme, maintenant: maintenant, obligations: obligations.toutes, historique: historique.toutes, depuis: dateInstallationPoste(m));
     for (final id in r.archiveesIds) {
       echeances.archiver(id);
     }
@@ -213,7 +214,7 @@ class ConfigurationFiscalePoste {
     if (echeances.toutes.any((e) => nombreOuZero(e['exercice']).toInt() == exercice)) {
       return (creees: 0, refus: CfbRefus('EXERCICE_DEJA_GENERE', 'Les échéances de l’exercice $exercice existent déjà.', 'Une obligation modifiée à une date d’effet régénère ses échéances non payées depuis « Obligations & règles ».'));
     }
-    final lignes = cfbGenEcheances(exercice, obligations: obligations.toutes, historique: historique.toutes, aujourdhui: maintenant, sansReglement: true);
+    final lignes = cfbGenEcheances(exercice, obligations: obligations.toutes, historique: historique.toutes, aujourdhui: maintenant, sansReglement: true, depuis: dateInstallationPoste(m));
     for (final f in lignes) {
       echeances.ajouterSansJournal({...f, 'id': 'ECH$exercice-${f['id']}'});
     }
@@ -224,7 +225,7 @@ class ConfigurationFiscalePoste {
   /// `amorcerEcheances()` de M12 : un exercice sans échéance les engendre depuis la version EN VIGUEUR (sans quittance inventée). À appeler avant le rendu.
   int amorcerEcheances(int exercice) {
     if (echeances.toutes.any((e) => nombreOuZero(e['exercice']).toInt() == exercice)) return 0;
-    final lignes = cfbGenEcheances(exercice, obligations: obligations.toutes, historique: historique.toutes, aujourdhui: maintenant, sansReglement: true);
+    final lignes = cfbGenEcheances(exercice, obligations: obligations.toutes, historique: historique.toutes, aujourdhui: maintenant, sansReglement: true, depuis: dateInstallationPoste(m));
     // Appelé depuis la construction d'un écran : on écrit sans réveiller les écouteurs, qui sont prévenus à la fin de l'image.
     for (final f in lignes) {
       echeances.ajouterSansJournal({...f, 'id': 'ECH$exercice-${f['id']}'}, notifier: false);

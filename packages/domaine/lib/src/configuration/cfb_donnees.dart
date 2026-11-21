@@ -228,6 +228,8 @@ const cfbEssentielles = <String>[
   'identiteLegale',
   'obligationsFiscales',
   'historiqueObligations',
+  // La date d'installation du logiciel (Direction, 21/11/2026) : enregistrée une fois, versionnée, diffusée par la mère, conservée au vidage du jeu.
+  'installationClinique',
   'situationsAib',
   'baremeAib',
   'parametresAib',
