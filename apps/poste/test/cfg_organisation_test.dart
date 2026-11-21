@@ -176,7 +176,8 @@ void main() {
         'M10': ['m10-planning'],
         'M3': ['m3-plan-lits', 'm3-stats-hospitalisations'],
         'M6': ['m6-stock-detail', 'm6-lots', 'm6-point-ventes'],
-        'M2': ['m2-stats-consultations'],
+        // + 21/11/2026 : « Tarifs de consultation » (écran ajouté par la Direction), lu par les profils qui lisent « Consultations » et « Tarifs et prix ».
+        'M2': ['m2-stats-consultations', 'm2-tarifs-consultation'],
       };
       for (final e in ouverts1611.entries) {
         while (reel.where((x) => x == e.key).length > attendu.where((x) => x == e.key).length && e.value.any((ec) => donneesNav.matrice.droit(role, ec).voir)) {
