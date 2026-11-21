@@ -722,7 +722,7 @@ class Stock {
       final h = t.entre(8, 16);
       final mn = t.entre(0, 59);
       final quand = (j.month == 11 && j.day == 7) ? instant(j, 8, mn) : instant(j, h, mn);
-      final mode = t.pondere({'especes': 7, 'tpe': 1, 'mtn': 1, 'moov': 1});
+      final mode = t.pondere({'especes': 7, 'tpe': 1, 'mobile_money': 2});
       a.planifier(quand, () {
         _vente(quand, mode);
         if (tentatives.contains(k)) _refusRg03(quand);

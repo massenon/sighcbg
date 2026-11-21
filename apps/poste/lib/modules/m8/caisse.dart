@@ -110,9 +110,15 @@ class _EcranCaisseState extends State<EcranCaisse> {
                 'mode': libelleDeType(typesFiches, code, repli: modeLabel),
                 'nb': nb,
                 'montant': parTypeJour[code] ?? 0,
+                // Le statut du type (Direction, 21/11/2026) : un type encore « à confirmer » se dit à l'écran et sur l'arrêté imprimé.
+                'statut': () {
+                  final t = typeVersementDe(typesFiches, code);
+                  return t == null ? '—' : (t.aConfirmer ? 'À confirmer' : 'Confirmé');
+                }(),
               };
             }()
         ];
+        final aConfirmerArrete = avertissementAConfirmer(typesFiches, c.magasin.collection(colModalitesVersement).toutes, codes: {for (final e in parTypeJour.entries) if (e.value > 0) e.key});
         final parNature = <String, List<Fiche>>{};
         for (final x in f) {
           parNature.putIfAbsent('${x['type']}', () => []).add(x);
@@ -141,7 +147,7 @@ class _EcranCaisseState extends State<EcranCaisse> {
                     BoutonSigh(
                         libelle: 'Éditer l’arrêté de caisse',
                         icone: LucideIcons.printer,
-                        onPressed: () => _arrete(context, f, parMode)),
+                        onPressed: () => _arrete(context, f, parMode, aConfirmerArrete)),
                   ])),
               const SizedBox(height: 16),
               KpiGrilleSigh(kpis: [
@@ -251,7 +257,12 @@ class _EcranCaisseState extends State<EcranCaisse> {
                         droite: true),
                     ColonneMini('Montant encaissé', (r) => m(r['montant']),
                         droite: true),
+                    ColonneMini('Statut du type', (r) => '${r['statut']}'),
                   ], lignes: parMode)),
+              if (aConfirmerArrete != null) ...[
+                const SizedBox(height: 8),
+                NoteSigh(aConfirmerArrete, ton: TonSigh.attention, icone: LucideIcons.triangleAlert),
+              ],
               const SizedBox(height: 16),
               CarteSigh(
                   titre: 'Ventilation par nature de prestation',
@@ -841,7 +852,7 @@ class _EcranCaisseState extends State<EcranCaisse> {
   }
 
   void _arrete(
-      BuildContext ctx, List<Fiche> f, List<Map<String, Object?>> parMode) {
+      BuildContext ctx, List<Fiche> f, List<Map<String, Object?>> parMode, [String? aConfirmer]) {
     final c = ContexteEcran.of(ctx);
     num som(Iterable<Fiche> r, String k) =>
         r.fold<num>(0, (a, x) => a + n(x[k]));
@@ -877,8 +888,10 @@ class _EcranCaisseState extends State<EcranCaisse> {
                       valeur: (r) => m(r['montant']),
                       droite: true,
                       somme: (r) => n(r['montant'])),
+                  ColonneEtat(libelle: 'Statut du type', valeur: (r) => r['statut']),
                 ], lignes: parMode),
                 titre: 'Ventilation par mode de règlement'),
+            if (aConfirmer != null) BlocTexte(aConfirmer, italique: true),
             BlocTableau(
                 TableauEtat(colonnes: [
                   ColonneEtat(

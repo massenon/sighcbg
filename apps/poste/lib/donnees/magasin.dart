@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:sigh_domaine/sigh_domaine.dart' as dom show metaMigree;
+import 'package:sigh_domaine/sigh_domaine.dart' as vers show colModalitesVersement, colTypesVersement, migrerTypesOperateurs, motifArchivageTypeOperateur, MigrationTypesOperateurs;
 import 'package:sigh_domaine/sigh_domaine.dart' show Agent, colVersements, gardeVersement, DocumentsFiscaux, colDocumentsFiscaux, gardeFicheAide, AssMigrationGaranties, RapportMigrationConstantes, assGardeGarantie, assFactureSousGrille, assMigrerGaranties, hosMigrerConstantes, cpaDoublonsDuPlan, cpcGardeArchives, cpcGardeClotures, cpcGardeEcritures, cpcGardeJournalReserve, gardePresenceValideeRh, gardeRegimeIndividuelRh, gardeSeuil, tarChampsPrixLecture, tarGardeLecture, tarGardeProduitRg02, tarGardeVersion, cpcGardeBudgets, ptaCollectionActions, ptaCollectionPlans, ptaGardeAction, ptaGardePlan, planningCollectionsSync, DroitsGestes, ContenuDonnees, migrerDonnees, schemaCleMeta;
 
 import 'persistance.dart';
@@ -706,8 +707,30 @@ class Magasin {
             {'series': m.series, 'versionsPosees': m.versionsPosees, 'doublonsSansDate': m.doublons, 'doublonsALecturePlusRecente': m.doublonsChangeant, 'dateEffet': 'inchangée : depuis l’ouverture'});
       }
     }
+    // 21/11/2026 (Direction) : « un seul type Mobile Money ; MTN, Moov et Celtiis sont des opérateurs ». MIGRATION D'UN POSTE DÉJÀ INSTALLÉ qui a encore les anciens types « mtn » et « moov » à côté de « Mobile Money » :
+    // ils sont ARCHIVÉS (RG-14, jamais supprimés, motif nommé sur la fiche et au journal), l'opérateur qu'ils nommaient devient une modalité du type Mobile Money s'il n'y figure pas. Les versements déjà écrits et les
+    // factures gardent leur type d'origine, lisible (le libellé se lit sur la fiche archivée). Faite une fois à la création de la collection, idempotente et déterministe (mère et fileuls aboutissent au même état).
+    if (neuve && nom == vers.colTypesVersement) {
+      final mig = vers.migrerTypesOperateurs(col.toutes, collection(vers.colModalitesVersement).toutes);
+      if (mig.aFait) {
+        for (final id in mig.aArchiver) {
+          col.mettreAJour(id, {'motifArchivage': vers.motifArchivageTypeOperateur, 'archiveLe': horloge().toIso8601String()}, journaliser: false);
+          col.archiver(id);
+        }
+        final mods = collection(vers.colModalitesVersement);
+        for (final f in mig.modalitesACreer) {
+          mods.inserer(f);
+        }
+        migrationTypesOperateurs = mig;
+        journaliser('Migration', 'CFG', 'Type de versement', 'opérateurs Mobile Money', null,
+            {'archives': mig.aArchiver, 'operateursCrees': [for (final f in mig.modalitesACreer) f['libelle']], 'motif': vers.motifArchivageTypeOperateur});
+      }
+    }
     return col;
   }
+
+  /// Ce que la migration des types « opérateur » (mtn, moov) a fait à l'ouverture de la collection (`null` : rien à faire, poste neuf ou déjà migré) : le poste le DIT.
+  vers.MigrationTypesOperateurs? migrationTypesOperateurs;
 
   /// Ce que la migration des garanties a fait à l'ouverture de la collection (`null` : rien à faire, poste neuf ou déjà migré) : le poste le DIT, il ne change pas la donnée en silence.
   AssMigrationGaranties? migrationGaranties;

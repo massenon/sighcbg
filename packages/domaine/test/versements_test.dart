@@ -186,4 +186,128 @@ void main() {
     expect(versementALEmission(facture(), type: 'tpe', aujourdhui: auj, maintenant: maint), isNull, reason: 'rien réglé');
     expect(versementALEmission(f, type: 'cheque_maison', aujourdhui: auj, maintenant: maint), isNull, reason: 'type inconnu : ancienne voie');
   });
+
+  group('confirmation des valeurs d\'attente (Direction, 21/11/2026)', () {
+    final plan = [
+      {'num': '521000', 'libelle': 'Banque', 'classe': '5'},
+      {'num': '521100', 'libelle': 'Banque principale', 'classe': '5'},
+      {'num': '571000', 'libelle': 'Caisse', 'classe': '5'},
+      {'num': '521', 'libelle': 'Banques (compte de regroupement)', 'classe': '5'},
+      {'num': '706000', 'libelle': 'Prestations', 'classe': '7'},
+      {'num': '521900', 'libelle': 'Compte archivé', 'classe': '5', 'statut': 'archive'},
+    ];
+    final tpe = typesVersementSemence().firstWhere((t) => t['code'] == 'tpe');
+    final maintenant = DateTime(2026, 11, 21, 9, 30);
+    ResultatConfirmationVersement confirmer(Map<String, Object?>? fiche,
+            {bool type = true, String motif = 'Relevé de la banque du 20/11/2026', String? compte = '521100', String role = 'admin'}) =>
+        confirmerParametreVersement(
+            fiche: fiche, estType: type, motif: motif, compteTresorerie: compte, comptes: plan, gestes: gestesOrigine(), role: role, auteur: 'Admin Baguidi', maintenant: maintenant);
+
+    test('la liste de sélection ne propose que les comptes de trésorerie de détail du plan (classe 5, non archivés)', () {
+      expect(comptesTresorerieDuPlan(plan).map((c) => c.num), ['521000', '521100', '571000']);
+    });
+
+    test('la confirmation lève « à confirmer », trace auteur, rôle, date et motif, retient le compte choisi et garde le compte d\'avant dans l\'historique', () {
+      expect(tpe['aConfirmer'], true);
+      final r = confirmer(tpe);
+      expect(r.ok, isTrue);
+      final p = r.patch!;
+      expect(p['aConfirmer'], false);
+      expect(p['confirmePar'], 'Admin Baguidi');
+      expect(p['confirmeRole'], 'admin');
+      expect(p['confirmeMotif'], 'Relevé de la banque du 20/11/2026');
+      expect(p['confirmeLe'], '2026-11-21T09:30:00.000');
+      expect(p['compteTresorerie'], '521100');
+      final h = (p['confirmations'] as List).single as Map;
+      expect(h['compteAvant'], '521000');
+      expect(h['compteApres'], '521100');
+      // La fiche confirmée se lit « Confirmé », et ses lectures par le domaine ne la disent plus à confirmer.
+      final apres = {...tpe, ...p};
+      expect(libelleStatutConfirmation(tpe), 'À confirmer');
+      expect(libelleStatutConfirmation(apres), 'Confirmé');
+      expect(typeVersementDe([apres], 'tpe')!.aConfirmer, isFalse);
+      expect(typeVersementDe([apres], 'tpe')!.compte, '521100');
+      // Une confirmation ne se rejoue pas.
+      expect(confirmer(apres).refus!.code, codeConfirmationDeja);
+    });
+
+    test('une modalité (opérateur) se confirme sans compte de trésorerie', () {
+      final mtn = modalitesVersementSemence().first;
+      final r = confirmer(mtn, type: false, compte: null);
+      expect(r.ok, isTrue);
+      expect(r.patch!['aConfirmer'], false);
+      expect(r.patch!.containsKey('compteTresorerie'), isFalse);
+    });
+
+    test('refus nommés : geste non détenu, fiche introuvable ou archivée, motif absent, compte hors plan de trésorerie — avec le geste qui permet de s\'en sortir', () {
+      final sansGeste = confirmer(tpe, role: 'caissier');
+      expect(sansGeste.refus!.code, codeConfirmationGesteReserve);
+      expect(sansGeste.refus!.geste, gesteVersementRegler);
+      expect(sansGeste.patch, isNull);
+      expect(confirmer(null).refus!.code, codeConfirmationIntrouvable);
+      expect(confirmer({...tpe, 'statut': 'archive'}).refus!.code, codeConfirmationArchivee);
+      expect(confirmer(tpe, motif: '   ').refus!.code, codeConfirmationMotif);
+      expect(confirmer(tpe, compte: '706000').refus!.code, codeConfirmationCompte, reason: 'un compte de produits n\'est pas un compte de trésorerie');
+      expect(confirmer(tpe, compte: '521').refus!.code, codeConfirmationCompte, reason: 'un compte de regroupement n\'est pas un compte de détail');
+      expect(confirmer(tpe, compte: '521900').refus!.code, codeConfirmationCompte, reason: 'un compte archivé du plan n\'est pas proposé');
+      expect(confirmer(tpe, compte: null).refus!.code, codeConfirmationCompte);
+      expect(confirmer(tpe, compte: 'saisie libre').refus!.code, codeConfirmationCompte);
+    });
+
+    test('l\'avertissement dit ce qui reste à confirmer, et se tait quand tout est confirmé', () {
+      final types = typesVersementSemence();
+      final mods = modalitesVersementSemence();
+      final a = avertissementAConfirmer(types, mods)!;
+      expect(a, contains('TPE (carte bancaire)'));
+      expect(a, contains('Celtiis'));
+      expect(avertissementAConfirmer(types, mods, codes: {'especes'}), contains('Espèces'));
+      final tout = [for (final t in types) {...t, 'aConfirmer': false}];
+      final toutM = [for (final m in mods) {...m, 'aConfirmer': false}];
+      expect(avertissementAConfirmer(tout, toutM), isNull);
+      expect(libelleTypeAvecStatut(typesVersementEnService(types).first), endsWith('(à confirmer)'));
+    });
+  });
+
+  group('un seul type Mobile Money : MTN, Moov et Celtiis sont des opérateurs (Direction, 21/11/2026)', () {
+    test('la semence n\'a plus de type « mtn » ni « moov » : trois types, les opérateurs sont les modalités du type Mobile Money', () {
+      expect(typesVersementSemence().map((t) => t['code']), ['especes', 'tpe', codeTypeMobileMoney]);
+      expect(modalitesVersementSemence().map((m) => m['libelle']), ['MTN', 'Moov', 'Celtiis']);
+      expect(modalitesVersementSemence().every((m) => m['type'] == codeTypeMobileMoney), isTrue);
+      expect(typesVersementEnService(const []).map((t) => t.code), isNot(anyOf(contains('mtn'), contains('moov'))));
+    });
+
+    final anciens = [
+      {'id': 'TV01', 'code': 'especes', 'libelle': 'Espèces', 'actif': true},
+      {'id': 'TV03', 'code': 'mtn', 'libelle': 'MTN Mobile Money', 'actif': true},
+      {'id': 'TV04', 'code': 'moov', 'libelle': 'Moov Money', 'actif': true},
+      {'id': 'TV05', 'code': 'mobile_money', 'libelle': 'Mobile Money', 'actif': true},
+    ];
+
+    test('la migration d\'un poste ancien archive « mtn » et « moov » (jamais de suppression) et garde leurs opérateurs offerts', () {
+      final m = migrerTypesOperateurs(anciens, const []);
+      expect(m.aArchiver, ['TV03', 'TV04']);
+      expect(m.modalitesACreer.map((x) => x['libelle']), ['MTN', 'Moov'], reason: 'l\'opérateur de l\'ancien type reste choisissable');
+      expect(m.modalitesACreer.every((x) => x['type'] == codeTypeMobileMoney && x['aConfirmer'] == true), isTrue);
+      expect(motifArchivageTypeOperateur, contains('Mobile Money'));
+      // Les opérateurs déjà présents ne sont pas doublés.
+      expect(migrerTypesOperateurs(anciens, modalitesVersementSemence()).modalitesACreer, isEmpty);
+      expect(migrerTypesOperateurs(anciens, modalitesVersementSemence()).aArchiver, ['TV03', 'TV04']);
+    });
+
+    test('idempotente, et sans type Mobile Money en service on ne retire pas un choix sans lui en laisser un', () {
+      final deja = [for (final t in anciens) if (t['code'] == 'mtn' || t['code'] == 'moov') {...t, 'statut': 'archive'} else t];
+      expect(migrerTypesOperateurs(deja, modalitesVersementSemence()).aFait, isFalse);
+      final sansMm = [for (final t in anciens) if (t['code'] != 'mobile_money') t];
+      expect(migrerTypesOperateurs(sansMm, const []).aFait, isFalse);
+      final mmArchive = [for (final t in anciens) if (t['code'] == 'mobile_money') {...t, 'statut': 'archive'} else t];
+      expect(migrerTypesOperateurs(mmArchive, const []).aFait, isFalse);
+    });
+
+    test('un ancien versement garde son type d\'origine lisible, même archivé ou disparu des types', () {
+      final archives = [for (final t in anciens) if (t['code'] == 'mtn') {...t, 'statut': 'archive'} else t];
+      expect(libelleDeType(archives, 'mtn'), 'MTN Mobile Money');
+      expect(libelleDeType(const [], 'mtn'), 'MTN Mobile Money', reason: 'repli sur le libellé du mode du réglage');
+      expect(typesVersementEnService(archives).map((t) => t.code), isNot(contains('mtn')));
+    });
+  });
 }

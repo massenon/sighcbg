@@ -462,7 +462,7 @@ const List<GesteReserve> gestesReserves = [
       module: 'CFG',
       ecran: 'cfg-natures-facture',
       rolesDefaut: ['admin', 'da'],
-      aide: 'Les types de versement (espèces, carte, Mobile Money, chèque, virement…) avec leur compte de trésorerie et l’exigence de référence, et leurs modalités (opérateurs Mobile Money, banques) : création, modification, archivage annulable. Origine : l’administrateur et la Directrice Administrative.'),
+      aide: 'Les types de versement (espèces, carte, Mobile Money, chèque, virement…) avec leur compte de trésorerie et l’exigence de référence, et leurs modalités (opérateurs Mobile Money, banques) : création, modification, archivage annulable, et CONFIRMATION d’une valeur d’attente (« à confirmer » devient « confirmé », avec motif, auteur et date ; le compte de trésorerie se choisit parmi ceux du plan comptable). Porte l’écran « Opérateurs GSM (Mobile Money) » comme celui des natures de facture. Origine : l’administrateur et la Directrice Administrative.'),
   GesteReserve(
       id: gesteAlertesCaisse,
       libelle: 'Recevoir les notifications du poste de caisse',

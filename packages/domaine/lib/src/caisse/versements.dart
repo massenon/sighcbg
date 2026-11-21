@@ -21,6 +21,7 @@
 /// Rien de ce fichier ne produit une pièce normalisée : les versements n'existent que sur le reçu détaillé et dans les états.
 library;
 
+import '../droits/gestes_reserves.dart' show DroitsGestes, gesteVersementRegler;
 import '../format/format_fr.dart';
 import '../format/js.dart';
 import '../mecef/montants.dart';
@@ -82,16 +83,21 @@ class ModaliteVersement {
 /// par la Direction : il se règle sur la fiche du type, jamais ici.
 const String compteTresorerieAttente = '521000';
 
-/// Les types d'attente : les codes de `libelles.m8.modesPaiement` que le PATIENT règle (la prise en charge de l'assurance n'est pas un règlement du patient), plus « Mobile Money »
-/// avec ses opérateurs. Marqués « à confirmer par la Direction » : aucun document ne fixe ni la liste ni les comptes. Un code absent du réglage garde son code comme libellé.
+/// Le code du type « Mobile Money » : le type qui porte les OPÉRATEURS GSM (MTN, Moov, Celtiis…) comme modalités. Un opérateur n'est jamais un type (Direction, 21/11/2026 : « un seul type
+/// Mobile Money »). C'est le code posé par la semence ; il ne se change pas après création (une pièce émise le porte).
+const String codeTypeMobileMoney = 'mobile_money';
+
+/// Les types d'attente : les codes de `libelles.m8.modesPaiement` que le PATIENT règle en un seul geste (la prise en charge de l'assurance n'est pas un règlement du patient), avec UN SEUL type
+/// « Mobile Money » dont les opérateurs sont des modalités (Direction, 21/11/2026 : « comme on configure le logiciel pour une utilisation nouvelle »). Marqués « à confirmer par la Direction » :
+/// aucun document ne fixe ni la liste ni les comptes. Un code absent du réglage garde son code comme libellé.
 List<Map<String, Object?>> typesVersementSemence() => [
-      for (final (i, c) in const [('especes', compteCaisse), ('tpe', compteTresorerieAttente), ('mtn', compteTresorerieAttente), ('moov', compteTresorerieAttente), ('mobile_money', compteTresorerieAttente)].indexed)
+      for (final (i, c) in const [('especes', compteCaisse), ('tpe', compteTresorerieAttente), (codeTypeMobileMoney, compteTresorerieAttente)].indexed)
         {
           'id': 'TV${(i + 1).toString().padLeft(2, '0')}',
           'code': c.$1,
           'libelle': enumModesPaiement.libelle(c.$1),
           'compteTresorerie': c.$2,
-          'referenceExigee': c.$1 == 'mobile_money',
+          'referenceExigee': c.$1 == codeTypeMobileMoney,
           'actif': true,
           'ordre': i + 1,
           'aConfirmer': true,
@@ -104,7 +110,7 @@ List<Map<String, Object?>> modalitesVersementSemence() => [
       for (final (i, l) in const ['MTN', 'Moov', 'Celtiis'].indexed)
         {
           'id': 'MV${(i + 1).toString().padLeft(2, '0')}',
-          'type': 'mobile_money',
+          'type': codeTypeMobileMoney,
           'libelle': l,
           'actif': true,
           'ordre': i + 1,
@@ -176,6 +182,174 @@ String? libelleModalite(Iterable<Map<String, Object?>> fiches, Object? id) {
     if ('${x['id']}' == '$id') return '${x['libelle'] ?? id}';
   }
   return null;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// LA CONFIRMATION DES VALEURS D'ATTENTE (Direction de Baguidi, 21/11/2026)
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+//
+// « Le compte de trésorerie réel de Baguidi pour le Mobile Money et la carte : j'ai mis 521000 (Banque) en attente. D'accord, MAIS IL FAUT QUE LA VALIDATION MODIFIE LE STATUT « en attente ». »
+// Un type ou une modalité du jeu porte `aConfirmer: true` (valeur d'attente). Seule la CONFIRMATION lève ce statut : un geste motivé, tracé (auteur, rôle, date, motif), réservé au geste
+// `versement_regler` (administrateur et DAF d'origine, réglable à la matrice des droits), qui AJOUTE une entrée à l'historique `confirmations` de la fiche sans rien écraser (le compte d'avant
+// y reste lu). Corriger une fiche (libellé, compte) ne la confirme PAS : le statut ne change que par ce geste.
+
+const String codeConfirmationGesteReserve = 'VERSEMENT_CONFIRMATION_GESTE_RESERVE';
+const String codeConfirmationIntrouvable = 'VERSEMENT_CONFIRMATION_INTROUVABLE';
+const String codeConfirmationArchivee = 'VERSEMENT_CONFIRMATION_ARCHIVEE';
+const String codeConfirmationDeja = 'VERSEMENT_DEJA_CONFIRME';
+const String codeConfirmationMotif = 'VERSEMENT_CONFIRMATION_MOTIF_OBLIGATOIRE';
+const String codeConfirmationCompte = 'VERSEMENT_COMPTE_TRESORERIE_INCONNU';
+
+/// Un refus de confirmation, NOMMÉ : le code, le motif et le geste qui permet de s'en sortir.
+class RefusConfirmationVersement {
+  const RefusConfirmationVersement(this.code, this.motif, this.geste);
+  final String code, motif, geste;
+  @override
+  String toString() => '$code : $motif';
+}
+
+/// Ce que rend [confirmerParametreVersement] : les champs à FUSIONNER dans la fiche (jamais une fiche remplacée), ou le refus nommé. Rien n'est écrit par le domaine.
+class ResultatConfirmationVersement {
+  const ResultatConfirmationVersement({this.patch, this.refus});
+  final Map<String, Object?>? patch;
+  final RefusConfirmationVersement? refus;
+  bool get ok => refus == null;
+}
+
+ResultatConfirmationVersement _refusConfirmation(String code, String motif, String geste) => ResultatConfirmationVersement(refus: RefusConfirmationVersement(code, motif, geste));
+
+/// Les comptes de TRÉSORERIE (classe 5, comptes de détail) du plan comptable : la liste de sélection du compte d'un type. Jamais une saisie libre.
+List<({String num, String libelle})> comptesTresorerieDuPlan(Iterable<Map<String, Object?>> comptes) => [
+      for (final x in comptes)
+        if (x['statut'] != 'archive' && '${x['classe']}' == '5' && '${x['num']}'.length >= 6) (num: '${x['num']}', libelle: '${x['libelle'] ?? ''}')
+    ];
+
+/// CONFIRME un type ou une modalité de versement : lève `aConfirmer`, avec le MOTIF, l'auteur, son rôle et la date. [estType] : un type (le [compteTresorerie] est alors choisi PARMI les
+/// comptes de trésorerie du plan [comptes], et obligatoire) ou une modalité (opérateur, banque : aucun compte). Le geste est `versement_regler`, vérifié ici avec [gestes] et [role].
+///
+/// Refus nommés, dans l'ordre : geste non détenu, fiche introuvable, fiche archivée (restaurer d'abord), déjà confirmée, motif absent, compte hors plan de trésorerie. Rien n'est écrit sur un
+/// refus. Sur un succès : [ResultatConfirmationVersement.patch] (à fusionner : `aConfirmer: false`, `confirmeLe`, `confirmePar`, `confirmeRole`, `confirmeMotif`, le compte retenu, et
+/// l'historique `confirmations` AUGMENTÉ d'une entrée — le compte d'avant y est conservé).
+ResultatConfirmationVersement confirmerParametreVersement({
+  required Map<String, Object?>? fiche,
+  required bool estType,
+  required String motif,
+  String? compteTresorerie,
+  required Iterable<Map<String, Object?>> comptes,
+  required DroitsGestes gestes,
+  required String role,
+  required String auteur,
+  required DateTime maintenant,
+}) {
+  if (!gestes.peut(role, gesteVersementRegler)) {
+    return _refusConfirmation(codeConfirmationGesteReserve, 'Confirmer un type ou une modalité de versement est le geste réservé « Régler les types et les modalités de versement » : votre rôle ne le détient pas.', gesteVersementRegler);
+  }
+  if (fiche == null) return _refusConfirmation(codeConfirmationIntrouvable, 'Cette fiche n’existe pas (Paramètres de la caisse › Types et modalités de versement).', gesteVersementRegler);
+  if (fiche['statut'] == 'archive') {
+    return _refusConfirmation(codeConfirmationArchivee, 'Cette fiche est archivée : la restaurer avant de la confirmer (l’archivage s’annule, RG-14).', gesteVersementRegler);
+  }
+  if (fiche['aConfirmer'] != true) {
+    return _refusConfirmation(codeConfirmationDeja, 'Cette fiche est déjà confirmée${fiche['confirmeLe'] == null ? '' : ' le ${fiche['confirmeLe']}'} : une confirmation ne se rejoue pas (l’historique des confirmations la garde).', gesteVersementRegler);
+  }
+  final m = motif.trim();
+  if (m.isEmpty) {
+    return _refusConfirmation(codeConfirmationMotif, 'Le motif de la confirmation est obligatoire (sur quoi repose-t-elle : décision de la Direction, relevé de la banque, contrat de l’opérateur).', gesteVersementRegler);
+  }
+  String? compte;
+  if (estType) {
+    compte = (compteTresorerie ?? '').trim();
+    if (!comptesTresorerieDuPlan(comptes).any((c) => c.num == compte)) {
+      return _refusConfirmation(codeConfirmationCompte, 'Le compte de trésorerie « ${compte.isEmpty ? 'non choisi' : compte} » n’est pas un compte de trésorerie du plan comptable : le choisir dans la liste.', gesteVersementRegler);
+    }
+  }
+  final le = maintenant.toIso8601String();
+  final avant = '${fiche['compteTresorerie'] ?? ''}';
+  return ResultatConfirmationVersement(patch: {
+    'aConfirmer': false,
+    'confirmeLe': le,
+    'confirmePar': auteur,
+    'confirmeRole': role,
+    'confirmeMotif': m,
+    if (compte != null) 'compteTresorerie': compte,
+    'confirmations': [
+      ...((fiche['confirmations'] as List?) ?? const []),
+      {'le': le, 'par': auteur, 'role': role, 'motif': m, if (compte != null) ...{'compteAvant': avant, 'compteApres': compte}},
+    ],
+  });
+}
+
+/// Le statut d'une fiche de type ou de modalité : « À confirmer » (valeur d'attente) ou « Confirmé ».
+String libelleStatutConfirmation(Map<String, Object?> fiche) => fiche['aConfirmer'] == true ? 'À confirmer' : 'Confirmé';
+
+/// Le libellé d'un type pour un écran ou un état : suivi de « (à confirmer) » tant que le type est une valeur d'attente.
+String libelleTypeAvecStatut(TypeVersement t) => t.aConfirmer ? '${t.libelle} (à confirmer)' : t.libelle;
+
+/// Les types EN SERVICE encore « à confirmer » (collection vide : les valeurs d'attente, toutes à confirmer).
+List<TypeVersement> typesVersementAConfirmer(Iterable<Map<String, Object?>> fiches) => [for (final t in typesVersementEnService(fiches)) if (t.aConfirmer) t];
+
+/// La phrase qui dit, sur un écran ou un état, que des types ou des opérateurs sont encore des valeurs d'attente ; `null` quand tout est confirmé. [codes] limite aux types nommés (l'arrêté
+/// du jour ne parle que de ceux qu'il porte) ; sans [codes], tous les types en service.
+String? avertissementAConfirmer(Iterable<Map<String, Object?>> typesFiches, Iterable<Map<String, Object?>> modalitesFiches, {Set<String>? codes}) {
+  final types = [for (final t in typesVersementAConfirmer(typesFiches)) if (codes == null || codes.contains(t.code)) t.libelle];
+  final ops = [for (final m in modalitesVersementEnService(modalitesFiches)) if (m.aConfirmer && (codes == null || codes.contains(m.type))) m.libelle];
+  if (types.isEmpty && ops.isEmpty) return null;
+  return 'À confirmer par la Direction${types.isEmpty ? '' : ' — types : ${types.join(', ')}'}${ops.isEmpty ? '' : ' — opérateurs : ${ops.join(', ')}'}. Le compte de trésorerie et les libellés sont des valeurs d’attente tant que la confirmation n’est pas faite (Paramètres de la caisse).';
+}
+
+// --- L'archivage des anciens types « opérateur » (Direction, 21/11/2026) ---------------------------------------------------------------------------
+
+/// Les anciens types qui nommaient un OPÉRATEUR (un type par opérateur, à côté de « Mobile Money ») : ils sont ARCHIVÉS, jamais supprimés. Valeurs d'un jeu d'avant le 21/11/2026 ;
+/// ce n'est pas une liste d'opérateurs (celle-ci est la modalité du type Mobile Money, administrable).
+const Set<String> codesTypesOperateursObsoletes = {'mtn', 'moov'};
+
+/// Le motif porté par un ancien type archivé.
+const String motifArchivageTypeOperateur =
+    'Un seul type « Mobile Money » : MTN, Moov et Celtiis sont des opérateurs (modalités) de ce type, pas des types (décision de la Direction, 21/11/2026). Archivé, jamais supprimé : les versements déjà écrits gardent leur type.';
+
+/// Ce que la migration d'un poste déjà installé fait : les identifiants des types à archiver, et les modalités (opérateurs) à créer pour que l'opérateur de l'ancien type reste offert.
+class MigrationTypesOperateurs {
+  const MigrationTypesOperateurs({this.aArchiver = const [], this.modalitesACreer = const []});
+  final List<String> aArchiver;
+  final List<Map<String, Object?>> modalitesACreer;
+  bool get aFait => aArchiver.isNotEmpty || modalitesACreer.isNotEmpty;
+}
+
+String _sansMotMoney(String l) {
+  final t = l.replaceAll(RegExp(r'\s*(mobile\s+)?money\b', caseSensitive: false), '').trim();
+  return t.isEmpty ? l.trim() : t;
+}
+
+/// La MIGRATION d'un poste qui a encore les anciens types « mtn » et « moov » à côté de « Mobile Money » : ces types sont à ARCHIVER (motif [motifArchivageTypeOperateur]) à condition que
+/// le type « Mobile Money » EXISTE et soit en service ; l'opérateur qu'ils nommaient devient une modalité de ce type s'il n'y figure pas déjà (« MTN Mobile Money » → « MTN »,
+/// « à confirmer »). Un poste sans type Mobile Money en service n'est pas touché (on ne retire pas un choix sans lui en laisser un). Idempotente : relancée, elle ne trouve plus rien.
+MigrationTypesOperateurs migrerTypesOperateurs(Iterable<Map<String, Object?>> typesFiches, Iterable<Map<String, Object?>> modalitesFiches) {
+  final types = typesFiches.toList();
+  final mm = types.where((x) => '${x['code']}' == codeTypeMobileMoney && _actif(x)).toList();
+  if (mm.isEmpty) return const MigrationTypesOperateurs();
+  final aArchiver = [for (final x in types) if (codesTypesOperateursObsoletes.contains('${x['code']}') && _actif(x)) x];
+  final connus = {for (final m in modalitesFiches) if ('${m['type']}' == codeTypeMobileMoney) '${m['libelle'] ?? ''}'.trim().toLowerCase()};
+  final aCreer = <Map<String, Object?>>[];
+  final ids = {for (final m in modalitesFiches) '${m['id']}'};
+  var rang = modalitesFiches.length;
+  for (final x in aArchiver) {
+    final nom = _sansMotMoney('${x['libelle'] ?? x['code']}');
+    if (connus.contains(nom.toLowerCase()) || connus.any((c) => c.contains('${x['code']}'.toLowerCase()))) continue;
+    connus.add(nom.toLowerCase());
+    do {
+      rang++;
+    } while (ids.contains('MV${rang.toString().padLeft(2, '0')}'));
+    ids.add('MV${rang.toString().padLeft(2, '0')}');
+    aCreer.add({
+      'id': 'MV${rang.toString().padLeft(2, '0')}',
+      'type': codeTypeMobileMoney,
+      'libelle': nom,
+      'actif': true,
+      'ordre': rang,
+      'aConfirmer': true,
+      'source': 'Opérateur de l’ancien type « ${x['libelle'] ?? x['code']} », archivé le 21/11/2026 — à confirmer par la Direction.',
+    });
+  }
+  return MigrationTypesOperateurs(aArchiver: [for (final x in aArchiver) '${x['id']}'], modalitesACreer: aCreer);
 }
 
 /// Un versement tel que le caissier le saisit.

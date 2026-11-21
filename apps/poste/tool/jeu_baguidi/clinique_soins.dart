@@ -39,7 +39,7 @@ int ageA(PatientJeu p, DateTime t) {
   return a;
 }
 
-const List<String> modesReglement = ['especes', 'especes', 'especes', 'mtn', 'mtn', 'moov', 'tpe'];
+const List<String> modesReglement = ['especes', 'especes', 'especes', 'mobile_money', 'mobile_money', 'mobile_money', 'tpe'];
 
 // --------------------------------------------------------------------------------------------------------------------------------------------
 // Le plan : QUI vient QUAND, pour QUOI

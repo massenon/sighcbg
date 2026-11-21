@@ -17,6 +17,7 @@ import 'cfb_regles.dart';
 import 'cfb_systeme.dart';
 import 'cfg_base_portable.dart';
 import 'cfg_fiches_aide.dart';
+import 'cfg_operateurs_gsm.dart';
 import 'cfg_pair.dart';
 import 'cfg_validations_aib.dart';
 import 'cfg_smtp.dart';
@@ -50,4 +51,6 @@ final Map<String, ConstruireEcran> ecransCFG = {
   'cfg-base-portable': (c, cfg) => const EcranBasePortable(),
   'cfg-validations-aib': (c, cfg) => const EcranValidationsAib(),
   'cfg-fiches-aide': (c, cfg) => const EcranFichesAide(),
+  // Les opérateurs GSM du Mobile Money (Direction, 21/11/2026) : écran ajouté au ruban par `DonneesNavigation.adapterManifeste`.
+  'cfg-operateurs-gsm': (c, cfg) => const EcranOperateursGsm(),
 };
