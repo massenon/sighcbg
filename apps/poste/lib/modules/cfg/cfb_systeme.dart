@@ -5,9 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'package:sigh_sync/sigh_sync.dart' show ExportPortable;
 
 import '../../documents/parametres_scans.dart';
 import '../../core/jetons_shell.dart';
+import '../../core/service_installation.dart';
+import '../../donnees/base_portable_poste.dart';
 import '../../donnees/installation_poste.dart';
 import '../../donnees/magasin.dart';
 import '../../donnees/persistance.dart' show CleLocale;
@@ -221,8 +224,10 @@ CfbPlanVidage cfbViderActivite(Magasin m, String motif, {Map<String, Object?> tr
 /// la bascule « autoriser la réinitialisation » est fermée, si la suppression n'est pas CONFIRMÉE explicitement, si le nom de la clinique saisi n'est pas à l'identique, si le second
 /// profil manque ou est la même personne, ou si le motif est vide (mêmes règles et mêmes codes que la mère : `mrbRefusReinit`). La SAUVEGARDE préalable est faite par l'appelant
 /// (le bouton l'écrit, le nom du fichier va au journal) : elle ne dépend pas de ce geste. Rend le bilan du vidage ([cfbViderActivite]).
-String? cfbRefusSuppressionPhysique(Magasin m, {required String motif, required String confirmation, required String second, required bool confirme}) {
+MrbRefus? cfbRefusSuppressionPhysique(Magasin m, {required String motif, required String confirmation, required String second, required bool confirme}) {
   final refus = mrbRefusReinit(
+      // Un poste RATTACHÉ à une mère ne supprime pas chez lui : la suppression physique se lance depuis la mère, qui la diffuse (Direction, 21/11/2026).
+      fileulRattache: ServiceInstallation.de(m).rattache,
       droitAnnuler: true,
       fenetreOuverte: cfbReglage(m, _idReinit, false) == true,
       confirmation: confirmation,
@@ -232,18 +237,61 @@ String? cfbRefusSuppressionPhysique(Magasin m, {required String motif, required 
       mode: mrbModeSupprimer,
       motif: motif,
       suppressionConfirmee: confirme);
-  if (refus != null) return refus.motif;
-  if (motif.trim().isEmpty) return 'Motif obligatoire : dire pourquoi le jeu de test est supprimé physiquement (journalisé, RG-12).';
+  if (refus != null) return refus;
+  if (motif.trim().isEmpty) return const MrbRefus('motif_requis', 'Motif obligatoire : dire pourquoi le jeu de test est supprimé physiquement (journalisé, RG-12).');
   return null;
+}
+
+/// La sauvegarde qui précède la suppression est-elle une sauvegarde CHIFFRÉE du poste (`.sghx`, l'en-tête de l'export complet) qui existe ? Refus NOMMÉ sinon (`sauvegarde_absente`).
+/// Contrôle de structure, sans clé ; la RELECTURE par la clé de la clinique est faite à l'écriture ([ServiceBasePortable.exporterAvantSuppression]).
+MrbRefus? cfbRefusSauvegarde(String? sauvegarde) {
+  const refus = MrbRefus('sauvegarde_absente', 'La suppression physique ne s’exécute que si une sauvegarde CHIFFRÉE du poste (fichier .sghx) a été écrite et relue : aucune n’est fournie, rien n’est supprimé.',
+      geste: 'Recommencer : le poste écrit la sauvegarde chiffrée (clé de la clinique) avant de supprimer.');
+  if (sauvegarde == null || sauvegarde.trim().isEmpty || !sauvegarde.endsWith('.sghx')) return refus;
+  try {
+    ExportPortable.lireManifeste(File(sauvegarde).readAsBytesSync());
+    return null;
+  } catch (_) {
+    return refus;
+  }
+}
+
+/// LA SAUVEGARDE CHIFFRÉE d'avant la suppression physique (Direction, 21/11/2026) : celle du poste (`ServiceBasePortable`, fichier `.sghx`, clé de la clinique), écrite PUIS RELUE (empreinte).
+/// Rend son chemin ; lève un refus nommé (`ErreurExport`) si le service n'est pas en place, si la clé manque, si l'écriture échoue ou si la relecture échoue : l'appelant ne supprime alors rien.
+Future<String> cfbSauvegardeChiffreeAvantSuppression(Magasin m) async {
+  final s = ServiceBasePortable.de(m);
+  if (s == null) {
+    throw refusPoste('SAUVEGARDE_INDISPONIBLE', 'le service de sauvegarde chiffrée n’est pas en place sur ce poste : rien n’est supprimé', 'Redémarrer le poste, puis recommencer.');
+  }
+  return (await s.exporterAvantSuppression()).chemin;
+}
+
+/// LA SUPPRESSION PHYSIQUE COMPLÈTE : (1) les gardes, AVANT toute écriture (refus nommé : fileul rattaché, fenêtre fermée, nom, second profil, motif, confirmation) ; (2) la sauvegarde CHIFFRÉE du poste,
+/// écrite PUIS RELUE ; (3) la suppression, seulement si (2) a réussi. Une écriture ou une relecture qui échoue lève (`ErreurExport` ou l'exception du disque) et RIEN n'est supprimé.
+Future<({CfbPlanVidage bilan, String sauvegarde})> cfbSupprimerAvecSauvegardeChiffree(Magasin m, {required String motif, required String confirmation, required String second}) async {
+  final refus = cfbRefusSuppressionPhysique(m, motif: motif, confirmation: confirmation, second: second, confirme: true);
+  if (refus != null) throw CfbRefusArchivage(refus.motif, code: refus.code, geste: refus.geste);
+  final chemin = await cfbSauvegardeChiffreeAvantSuppression(m);
+  final bilan = cfbSupprimerJeuPhysiquement(m, motif: motif, confirmation: confirmation, second: second, confirme: true, sauvegarde: chemin);
+  return (bilan: bilan, sauvegarde: chemin);
+}
+
+/// LA SUPPRESSION PHYSIQUE REÇUE DE LA MÈRE (Direction, 21/11/2026) : la mère annonce, par son changement d'époque, qu'elle a supprimé physiquement son jeu de test ; ce poste fileul RATTACHÉ purge
+/// alors l'activité de son magasin (mêmes collections, mêmes conservées, mêmes fiches fictives des référentiels que [cfbViderActivite]) et le dit en une ligne de trace (RG-12). Les gardes (second
+/// profil, nom de la clinique, sauvegarde chiffrée) ont été tenues à la mère : ce poste n'a rien à confirmer, il suit. Sans effet sur un poste NON rattaché. Les saisies non encore envoyées ont
+/// été exportées par le moteur avant (fichier `.export-*.json` à côté de la base de synchronisation). Rend le bilan, ou `null` si ce poste n'est pas rattaché.
+CfbPlanVidage? cfbPurgerSurSuppressionDeLaMere(Magasin m, int epoque) {
+  if (!ServiceInstallation.de(m).rattache) return null;
+  return cfbViderActivite(m, 'Suppression physique décidée à la mère (époque $epoque)', trace: {'origine': 'mere', 'epoque': epoque});
 }
 
 /// Le geste : les mêmes gardes que [cfbRefusSuppressionPhysique], levées ici en [CfbRefusArchivage] avant toute écriture.
 CfbPlanVidage cfbSupprimerJeuPhysiquement(Magasin m,
-    {required String motif, required String confirmation, required String second, required bool confirme, String? sauvegarde}) {
-  final refus = cfbRefusSuppressionPhysique(m, motif: motif, confirmation: confirmation, second: second, confirme: confirme);
-  if (refus != null) throw CfbRefusArchivage(refus);
+    {required String motif, required String confirmation, required String second, required bool confirme, required String? sauvegarde}) {
+  final refus = cfbRefusSuppressionPhysique(m, motif: motif, confirmation: confirmation, second: second, confirme: confirme) ?? cfbRefusSauvegarde(sauvegarde);
+  if (refus != null) throw CfbRefusArchivage(refus.motif, code: refus.code, geste: refus.geste);
   // UNE seule ligne de trace dans le journal neuf (RG-12) : qui (l'acteur de la session), quand, combien, avec qui en second et quelle sauvegarde précède.
-  return cfbViderActivite(m, motif.trim(), trace: {'secondProfil': second.trim(), 'sauvegardePrealable': sauvegarde ?? 'non précisée'});
+  return cfbViderActivite(m, motif.trim(), trace: {'secondProfil': second.trim(), 'sauvegardePrealable': sauvegarde!, 'sauvegardeChiffree': true});
 }
 
 /// Le geste complet, de la confirmation au toast : motif obligatoire, confirmation dangereuse qui DIT que rien n'est supprimé, puis l'archivage. Partagé par
@@ -839,33 +887,34 @@ class _EtatJeuxDeTest extends State<_JeuxDeTest> {
   /// production, qui archive). Prudence : une SAUVEGARDE de tout le magasin est écrite d'abord (le geste s'arrête si elle échoue), le NOM DE LA CLINIQUE est saisi à l'identique, un SECOND PROFIL
   /// (une autre personne) confirme, le motif est obligatoire, puis une dernière confirmation dont le titre et le bouton disent « suppression physique ».
   Future<void> _viderPhysiquement(BuildContext ctx, CfbPlanVidage plan) async {
+    // Un poste fileul RATTACHÉ ne supprime pas chez lui : refus nommé, dit où aller, avant même le formulaire.
+    final depuisFileul = ServiceInstallation.de(c.magasin).rattache ? mrbRefusSuppressionDepuisFileul : null;
+    if (depuisFileul != null) {
+      ToastsSigh.afficher(ctx, 'Suppression refusée (${depuisFileul.code}).', type: TypeToast.erreur, detail: '${depuisFileul.motif} ${depuisFileul.geste}');
+      return;
+    }
     final saisie = await _saisirSuppression(ctx, plan);
     if (saisie == null || !ctx.mounted) return;
     final sure = await confirmerSigh(ctx,
         titre: 'Suppression physique : dernière confirmation',
         message:
-            'Vous allez SUPPRIMER PHYSIQUEMENT ${nombre(plan.enregistrements)} enregistrements : toutes les fiches d’activité, ARCHIVÉES COMPRISES, la Corbeille et le journal d’audit, sans retour possible. Second profil : ${saisie.second}. Une sauvegarde de tout le magasin est écrite d’abord. Les numéros de dossier et de pièce repartiront du début.',
+            'Vous allez SUPPRIMER PHYSIQUEMENT ${nombre(plan.enregistrements)} enregistrements : toutes les fiches d’activité, ARCHIVÉES COMPRISES, la Corbeille et le journal d’audit, sans retour possible. Second profil : ${saisie.second}. Une sauvegarde CHIFFRÉE de tout le magasin (clé de la clinique) est écrite puis relue d’abord : si elle échoue, rien n’est supprimé. Les numéros de dossier et de pièce repartiront du début.',
         libelleOk: 'Supprimer physiquement',
         libelleAnnuler: 'Renoncer',
         dangereux: true);
     if (!sure || !ctx.mounted) return;
-    final String chemin;
     try {
-      final noms = {...Magasin.collectionsDuJeu, ...cfbActiviteHorsJeu};
-      final contenu = const JsonEncoder.withIndent('  ').convert({for (final n in noms) n: c.magasin.collection(n).toutes});
-      chemin = await CfbExport.ecrire('sauvegarde-avant-suppression-physique-${DateTime.now().millisecondsSinceEpoch}.json', contenu);
-    } catch (e) {
-      ToastsSigh.afficher(ctx, 'Suppression annulée : la sauvegarde préalable a échoué.', type: TypeToast.erreur, detail: '$e');
-      return;
-    }
-    try {
-      final bilan = cfbSupprimerJeuPhysiquement(c.magasin, motif: saisie.motif, confirmation: saisie.confirmation, second: saisie.second, confirme: true, sauvegarde: chemin);
+      final r = await cfbSupprimerAvecSauvegardeChiffree(c.magasin, motif: saisie.motif, confirmation: saisie.confirmation, second: saisie.second);
       setState(() => _bilan = null);
       if (ctx.mounted) {
-        ToastsSigh.afficher(ctx, cfbToastVidage(bilan), type: TypeToast.succes, detail: 'Suppression physique faite. Sauvegarde préalable : $chemin. Paramétrage, référentiels, comptes et droits conservés.');
+        ToastsSigh.afficher(ctx, cfbToastVidage(r.bilan), type: TypeToast.succes, detail: 'Suppression physique faite. Sauvegarde chiffrée préalable : ${r.sauvegarde}. Paramétrage, référentiels, comptes et droits conservés.');
       }
     } on CfbRefusArchivage catch (e) {
-      if (ctx.mounted) ToastsSigh.afficher(ctx, 'Suppression refusée.', type: TypeToast.erreur, detail: e.motif);
+      if (ctx.mounted) ToastsSigh.afficher(ctx, 'Suppression refusée (${e.code}).', type: TypeToast.erreur, detail: '${e.motif} ${e.geste}'.trim());
+    } on ErreurExport catch (e) {
+      if (ctx.mounted) ToastsSigh.afficher(ctx, 'Suppression annulée : la sauvegarde chiffrée préalable a échoué, rien n’est supprimé.', type: TypeToast.erreur, detail: '${e.refus.motif} ${e.refus.geste}');
+    } catch (e) {
+      if (ctx.mounted) ToastsSigh.afficher(ctx, 'Suppression annulée : la sauvegarde chiffrée préalable a échoué, rien n’est supprimé.', type: TypeToast.erreur, detail: '$e');
     }
     rafraichir();
   }
@@ -901,7 +950,7 @@ class _EtatJeuxDeTest extends State<_JeuxDeTest> {
                   onPressed: () {
                     final refus = cfbRefusSuppressionPhysique(c.magasin, motif: motif.text, confirmation: nom.text, second: second.text, confirme: true);
                     if (refus != null) {
-                      erreur.value = refus;
+                      erreur.value = refus.motif;
                       return;
                     }
                     Navigator.of(ctx, rootNavigator: true).pop((confirmation: nom.text.trim(), second: second.text.trim(), motif: motif.text.trim()));

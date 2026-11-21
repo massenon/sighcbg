@@ -8,6 +8,39 @@ void main() {
       expect(cfbEssentielles, contains(n));
     }
     expect(cfbFichesDuJeuConservees['prestataires'], 'fictif');
+    // Étendu le 21/11/2026 (Direction) : le jeu livré marque `fictif: true` les fiches de ces référentiels.
+    for (final n in ['produits', 'fournisseurs', 'souscripteurs', 'ambulances']) {
+      expect(cfbFichesDuJeuConservees[n], 'fictif', reason: n);
+    }
+  });
+
+  test('une fiche RÉELLE (sans marquage, marquage faux) de produits, fournisseurs, souscripteurs ou ambulances n’est jamais désignée', () {
+    for (final n in ['produits', 'fournisseurs', 'souscripteurs', 'ambulances']) {
+      expect(cfbEstFicheDuJeuConservee(n, {'fictif': true}), isTrue, reason: n);
+      expect(cfbEstFicheDuJeuConservee(n, {'fictif': false}), isFalse, reason: n);
+      expect(cfbEstFicheDuJeuConservee(n, {'designation': 'Réel'}), isFalse, reason: n);
+      expect(cfbEstFicheDuJeuConservee(n, {'fictif': 'true'}), isFalse, reason: '$n : seul le booléen vrai marque une fiche fictive');
+    }
+  });
+
+  test('la suppression physique est refusée, nommée, sur un fileul RATTACHÉ (à lancer depuis la mère) ; l’archivage et la mère ne le sont pas', () {
+    MrbRefus? garde({required bool fileul, String mode = mrbModeSupprimer}) => mrbRefusReinit(
+        fileulRattache: fileul,
+        droitAnnuler: true,
+        fenetreOuverte: true,
+        confirmation: 'BAGUIDI',
+        nomClinique: 'BAGUIDI',
+        second: 'Dr Direction',
+        auteur: 'Agent',
+        mode: mode,
+        motif: 'Fin de recette',
+        suppressionConfirmee: true);
+    final r = garde(fileul: true)!;
+    expect(r.code, 'suppression_depuis_la_mere');
+    expect(r.motif, contains('depuis le poste mère'));
+    expect(r.geste, contains('poste mère'));
+    expect(garde(fileul: false), isNull, reason: 'la mère ou un poste non rattaché la lance');
+    expect(garde(fileul: true, mode: mrbModeArchiver), isNull, reason: 'archiver reste permis partout (RG-14)');
   });
 
   test('une fiche est du jeu si SA collection est listée ET qu\'elle porte le marquage à vrai ; une fiche réelle n\'est jamais désignée', () {

@@ -1,11 +1,15 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart' show CfbRefusArchivage, IdentiteClinique, cfbActiviteHorsJeu, cfbEssentielles, cfbEstFicheDuJeuConservee, cfbFichesDuJeuConservees;
+import 'package:sigh_poste/donnees/base_portable_poste.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/modules/cfg/cfb_commun.dart' show cfbPoserReglage;
 import 'package:sigh_poste/modules/cfg/cfb_systeme.dart';
 
+import 'aide_nettoyage.dart';
 import 'aide_polices.dart';
 import 'm14_aide.dart';
 
@@ -15,6 +19,19 @@ import 'm14_aide.dart';
 Magasin livre() => Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
 
 Set<String> conservees() => {...cfbEssentielles, ...cfbCollectionsTechniques};
+
+/// Une sauvegarde CHIFFRÉE valide (fichier .sghx du poste, relue) de [m] : ce que la suppression physique exige avant d'agir.
+Future<String> sauvegardeChiffree(Magasin m) async {
+  final tmp = Directory.systemTemp.createTempSync('sigh-vidage-');
+  addTearDown(() => supprimerTemp(tmp));
+  ServiceBasePortable(
+          magasin: m, dossierDonnees: tmp.path, role: () => 'fileul', cleClinique: () async => List<int>.generate(32, (i) => (i * 11 + 5) % 256), peut: (_) => true, rattache: () => false)
+      .installer();
+  return cfbSauvegardeChiffreeAvantSuppression(m);
+}
+
+/// Les collections conservées dont le jeu livré marque des fiches fictives (Direction, 21/11/2026 : prestataires, puis produits, fournisseurs, souscripteurs, ambulances).
+const referentielsAFictifs = ['prestataires', 'produits', 'fournisseurs', 'souscripteurs', 'ambulances'];
 
 List<String> activite() => [for (final n in cfbNomsCollections()) if (!conservees().contains(n)) n];
 
@@ -39,6 +56,9 @@ void main() {
     late Map<String, int> referentielsAvant;
     late String realId;
     late int fichesDuJeu;
+    late int fictifsDuJeu;
+    final reelles = <String, String>{};
+    final fictives = <String, int>{};
 
     setUpAll(() {
       m = livre();
@@ -50,7 +70,13 @@ void main() {
       m.collection('clotures').inserer({'statut': 'actif', 'annee': 2025});
       final p = m.collection('patients');
       p.archiver(p.actives.first['id']);
-      referentielsAvant = {for (final n in cfbEssentielles) if (!{'audit', 'utilisateurs', 'prestataires', 'installationClinique'}.contains(n)) n: m.collection(n).toutes.length};
+      // Une fiche RÉELLE (sans le marquage) dans chacun des autres référentiels : elle ne doit jamais partir.
+      for (final n in referentielsAFictifs.where((n) => n != 'prestataires')) {
+        fictives[n] = m.collection(n).actives.where((f) => cfbEstFicheDuJeuConservee(n, f)).length;
+        reelles[n] = '${m.collection(n).inserer({'statut': 'actif', 'nom': 'Réel $n', 'libelle': 'Réel $n', 'designation': 'Réel $n', 'code': 'REEL-$n'}).fiche['id']}';
+      }
+      fictifsDuJeu = fictives.values.fold(0, (a, n) => a + n) + 12;
+      referentielsAvant = {for (final n in cfbEssentielles) if (!{'audit', 'utilisateurs', 'installationClinique', ...referentielsAFictifs}.contains(n)) n: m.collection(n).toutes.length};
       fichesDuJeu = activite().fold(0, (a, n) => a + m.collection(n).toutes.length);
     });
 
@@ -65,17 +91,27 @@ void main() {
       expect(pre.archivees, isEmpty, reason: 'les fictifs archivés ne paraissent plus aux écrans');
       expect(pre.archiveesAvecJeu.length, 12, reason: 'la Corbeille les garde, restaurables');
       expect(bilan.parCollection['prestataires'], 12);
+      // Les quatre autres référentiels : fiches fictives archivées (restaurables), fiche réelle en service.
+      fictives.forEach((n, nb) {
+        final col = m.collection(n);
+        expect(nb, greaterThan(0), reason: 'le jeu livré marque des fiches fictives dans $n');
+        expect(col.actives.where((f) => cfbEstFicheDuJeuConservee(n, f)), isEmpty, reason: '$n : plus de fiche fictive en service');
+        expect(col.actives.map((f) => f['id']), contains(reelles[n]), reason: '$n : la fiche réelle reste');
+        expect(col.archiveesAvecJeu.length, nb, reason: '$n : la Corbeille garde les fictives');
+        expect(bilan.parCollection[n], nb);
+      });
       expect(m.collection('facturesTiers').actives, isEmpty, reason: 'une collection créée à l\'usage est archivée aussi');
       expect(m.collection('clotures').actives, isEmpty);
       expect(m.collection('audit').toutes, isNotEmpty, reason: 'l\'archivage garde le journal');
       expect(cfbCorbeille(m).where((l) => l.collection == 'prestataires').length, 12);
     });
 
-    test('SUPPRESSION PHYSIQUE : refus nommés avant toute écriture, puis tout part (archives, corbeille, journal) sauf la ligne de trace', () {
+    test('SUPPRESSION PHYSIQUE : refus nommés avant toute écriture, puis tout part (archives, corbeille, journal) sauf la ligne de trace', () async {
+      final chemin = await sauvegardeChiffree(m);
       final avant = activite().fold<int>(0, (a, n) => a + m.collection(n).toutes.length);
       expect(avant, fichesDuJeu);
       void refuse(String attendu, {String m1 = 'Fin de la recette', String conf = IdentiteClinique.confirmationReinit, String second = 'Dr Direction', bool confirme = true}) {
-        expect(() => cfbSupprimerJeuPhysiquement(m, motif: m1, confirmation: conf, second: second, confirme: confirme), throwsA(isA<CfbRefusArchivage>().having((e) => e.motif, 'motif', contains(attendu))));
+        expect(() => cfbSupprimerJeuPhysiquement(m, motif: m1, confirmation: conf, second: second, confirme: confirme, sauvegarde: chemin), throwsA(isA<CfbRefusArchivage>().having((e) => e.motif, 'motif', contains(attendu))));
         expect(activite().fold<int>(0, (a, n) => a + m.collection(n).toutes.length), avant, reason: 'refusé : rien n\'est écrit');
       }
 
@@ -88,7 +124,7 @@ void main() {
       refuse('fermée');
       cfbPoserReglage(m, 'reinitAutorisee', true);
 
-      final bilan = cfbSupprimerJeuPhysiquement(m, motif: 'Fin de la recette', confirmation: IdentiteClinique.confirmationReinit, second: 'Dr Direction', confirme: true, sauvegarde: '/tmp/sauvegarde.json');
+      final bilan = cfbSupprimerJeuPhysiquement(m, motif: 'Fin de la recette', confirmation: IdentiteClinique.confirmationReinit, second: 'Dr Direction', confirme: true, sauvegarde: chemin);
       for (final n in activite()) {
         // Le calendrier fiscal, dérivé d'un document, revient aussitôt SANS aucun règlement (ce n'est pas une fiche du jeu).
         if (n == 'echeancesFiscales') {
@@ -98,9 +134,14 @@ void main() {
         expect(m.collection(n).toutes, isEmpty, reason: '$n : actives, archivées et archivées par le jeu : tout est parti');
       }
       expect(bilan.collections, contains('prestataires'));
-      expect(bilan.enregistrements, greaterThanOrEqualTo(fichesDuJeu), reason: 'le bilan compte aussi les prestataires fictifs');
-      // Les 12 fictifs sont partis, archivés ou non ; le prestataire réel reste.
+      expect(bilan.enregistrements, greaterThanOrEqualTo(fichesDuJeu), reason: 'le bilan compte aussi les fiches fictives des référentiels');
+      // Les 12 prestataires fictifs sont partis, archivés ou non ; le prestataire réel reste.
       expect(m.collection('prestataires').toutes.map((f) => f['id']), [realId]);
+      // Produits, fournisseurs, souscripteurs, ambulances : plus aucune fiche fictive, archivée ou non ; la fiche réelle reste.
+      for (final n in fictives.keys) {
+        expect(m.collection(n).toutes.where((f) => cfbEstFicheDuJeuConservee(n, f)), isEmpty, reason: n);
+        expect(m.collection(n).toutes.map((f) => f['id']), contains(reelles[n]), reason: '$n : la fiche réelle reste');
+      }
       // Corbeille vide (hors rôles et comptes archivés qui ferment un accès).
       expect(cfbCorbeille(m).where((l) => !{'rbac', 'utilisateurs'}.contains(l.collection)), isEmpty);
       // Journal : UNE ligne de trace, qui dit qui, quand, combien (RG-12).
@@ -112,8 +153,9 @@ void main() {
       final apres = (audit.single['apres'] as Map).cast<String, Object?>();
       expect(apres['enregistrements'], bilan.enregistrements);
       expect(apres['secondProfil'], 'Dr Direction');
-      expect(apres['sauvegardePrealable'], '/tmp/sauvegarde.json');
-      expect(apres['fichesFictivesRetirees'], 12);
+      expect(apres['sauvegardePrealable'], chemin);
+      expect(apres['sauvegardeChiffree'], isTrue);
+      expect(apres['fichesFictivesRetirees'], fictifsDuJeu);
       // Les référentiels, le paramétrage, les droits, les tarifs restent.
       for (final e in referentielsAvant.entries) {
         expect(m.collection(e.key).toutes.length, e.value, reason: '${e.key} est conservé');
@@ -142,7 +184,8 @@ void main() {
     await ouvrirM14(t, m, 'm10-prestataires', role: 'admin');
     expect(find.textContaining('vacataire (fictif de démonstration)'), findsWidgets);
     cfbArchiverJeuDemo(m, motifDuGeste: 'Mise en production');
-    cfbSupprimerJeuPhysiquement(m, motif: 'Fin de la recette', confirmation: IdentiteClinique.confirmationReinit, second: 'Dr Direction', confirme: true);
+    final sauvegarde = await t.runAsync(() => sauvegardeChiffree(m));
+    cfbSupprimerJeuPhysiquement(m, motif: 'Fin de la recette', confirmation: IdentiteClinique.confirmationReinit, second: 'Dr Direction', confirme: true, sauvegarde: sauvegarde);
     await ouvrirM14(t, m, 'm10-prestataires', role: 'admin');
     expect(find.textContaining('fictif de démonstration'), findsNothing);
     expect(m.collection('prestataires').toutes, isEmpty);

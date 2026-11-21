@@ -256,6 +256,11 @@ const cfbEssentielles = <String>[
 /// Un prestataire réel (importé ou saisi, sans ce marquage) n'est JAMAIS touché. Donnée du dictionnaire : ajouter une collection ici suffit, aucun écran n'en tient la liste.
 const cfbFichesDuJeuConservees = <String, String>{
   'prestataires': 'fictif',
+  // Étendu le 21/11/2026 (Direction) : le jeu livré marque `fictif: true` toutes les fiches de ces référentiels (150 produits, 5 fournisseurs, 6 souscripteurs, 8 des 9 ambulances ; la neuvième, sans marquage, est réelle).
+  'produits': 'fictif',
+  'fournisseurs': 'fictif',
+  'souscripteurs': 'fictif',
+  'ambulances': 'fictif',
 };
 
 /// Les collections d'ACTIVITÉ que le poste crée À L'USAGE, absentes de `Magasin.collectionsDuJeu` (aucun fichier de jeu à livrer) : sans cette liste, ni l'archivage

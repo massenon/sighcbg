@@ -21,8 +21,12 @@ String? cfbRefusArchivage({required bool autorisee, required String motif}) {
 
 /// Le refus levé par le geste lui-même (le bouton ne protège rien tout seul).
 class CfbRefusArchivage implements Exception {
-  const CfbRefusArchivage(this.motif);
+  const CfbRefusArchivage(this.motif, {this.code = 'refus_archivage', this.geste = ''});
   final String motif;
+
+  /// Le code stable du refus nommé (les gardes de la réinitialisation le portent : `reinit_fermee`, `suppression_depuis_la_mere`…) et le geste qui le lève.
+  final String code;
+  final String geste;
   @override
   String toString() => motif;
 }

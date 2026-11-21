@@ -222,7 +222,7 @@ class Fileul {
       throw _Suspendu();
     }
     if (rep.statusCode == 409 && code == 'epoch_inconnue') {
-      traiterEpoque(nb(j['epoch_mere']).toInt());
+      traiterEpoque(nb(j['epoch_mere']).toInt(), epochSuppression: nb(j['epoch_suppression']).toInt());
       throw _Epoque();
     }
     if (rep.statusCode >= 400) throw _ErrHttp(rep.statusCode, code, j);
@@ -273,7 +273,8 @@ class Fileul {
   }
 
   /// Époque inconnue : on N'EFFACE RIEN avant d'avoir exporté ce qui n'est pas parti.
-  void traiterEpoque(int epochMere) {
+  void traiterEpoque(int epochMere, {int epochSuppression = 0}) {
+    final avant = base.metaInt('epoch');
     final nonEnvoyees = base.select("SELECT op FROM file WHERE etat='en_attente' ORDER BY ordre").map((r) => jsonDecode(r['op'] as String)).toList();
     if (nonEnvoyees.isNotEmpty) {
       final f = '${cfg.dbChemin == ':memory:' ? cfg.nom : cfg.dbChemin}.export-${maintenantMs()}.json';
@@ -288,7 +289,13 @@ class Fileul {
       base.poserMeta('epoch', epochMere);
       base.poserMeta('resync_ack', '');
     });
+    // La mère a changé d'époque PAR UNE SUPPRESSION PHYSIQUE que ce poste n'a pas encore connue : l'application du poste en est avertie (elle purge l'activité de son magasin). Une époque
+    // changée autrement (restauration de la mère) n'avertit personne.
+    if (epochSuppression > avant) surSuppressionPhysique?.call(epochSuppression);
   }
+
+  /// Appelé (une fois) quand la mère annonce une suppression physique de son jeu de test : le poste y purge son activité locale. `null` : le moteur seul (banc) n'a pas de magasin à purger.
+  void Function(int epoch)? surSuppressionPhysique;
 
   Future<void> tirer() async {
     var plein = false;
