@@ -8,6 +8,7 @@ import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../kit/validation_poste.dart';
 import '../../shell/contexte_ecran.dart';
+import '../mecef/commun.dart' show paramFiscal;
 import 'cfa_commun.dart';
 import 'cfb_commun.dart';
 import 'cfb_confirmations.dart';
@@ -49,13 +50,25 @@ class EcranFiscalite extends StatefulWidget with EcranMaquette {
   String get description => 'Identité fiscale de l’établissement (vérifiée et validée), numérotation des documents et calendrier des obligations.';
   @override
   String get regle =>
-      'L’identité légale se vérifie et se valide à la première configuration, puis se modifie par versions datées : une pièce émise garde l’en-tête de sa date. La validation appartient à la Direction, à la DAF ou à l’administrateur système ; elle est journalisée (RG-12) et ne modifie aucune valeur.';
+      '';
 
   @override
   State<EcranFiscalite> createState() => _EtatFiscalite();
 }
 
 /// Les champs que `cfg-fiscalite` écrit (`CHAMPS_FISCAUX`).
+/// Le libellé d'un régime de TVA : « Exonéré » ou « Pas d'exonération — TVA incluse (taux %) » ; le taux est celui du référentiel fiscal en vigueur.
+String libelleRegimeTva(RegimeTva r) => r.taux == 0 ? 'Exonéré' : 'Pas d’exonération — TVA incluse (${r.taux} %)';
+
+/// L'identifiant du régime que porte la valeur enregistrée : l'identifiant lui-même, ou l'ancien texte saisi à la main quand il en reprend le libellé ; sinon vide (à choisir).
+String idRegimeTva(String valeur, List<RegimeTva> regimes) {
+  final v = valeur.trim().toLowerCase();
+  for (final r in regimes) {
+    if (r.id.toLowerCase() == v || libelleRegimeTva(r).toLowerCase() == v || r.libelle.toLowerCase() == v) return r.id;
+  }
+  return '';
+}
+
 const List<String> champsFiscaux = ['forme', 'ifu', 'rccm', 'autorisation', 'bp', 'devise', 'codeDevise', 'regimeTva'];
 
 class _EtatFiscalite extends State<EcranFiscalite> {
@@ -82,6 +95,8 @@ class _EtatFiscalite extends State<EcranFiscalite> {
     if (_f != null && _versionFormulaire == i.version) return _f!;
     _f?.dispose();
     _versionFormulaire = i.version;
+    // Les régimes de TVA viennent du référentiel fiscal en vigueur (le taux normal se lit au paramètre daté) : aucune liste ni aucun taux écrits ici.
+    final regimes = paramFiscal(ContexteEcran.of(context).magasin).regimes;
     return _f = ControleurFormulaire([
       ChampDef.section('Identification fiscale de l’établissement (version ${i.version ?? 1} en force)'),
       const ChampDef(nom: 'nom', libelle: 'Dénomination sociale', col: ColChamp.plein, aide: 'Se modifie à l’écran Identité & papier à en-tête.'),
@@ -92,11 +107,13 @@ class _EtatFiscalite extends State<EcranFiscalite> {
       const ChampDef(nom: 'bp', libelle: 'Adresse fiscale (adresse postale imprimée)', col: ColChamp.plein),
       const ChampDef(nom: 'devise', libelle: 'Devise', col: ColChamp.tiers),
       const ChampDef(nom: 'codeDevise', libelle: 'Code ISO de la devise', col: ColChamp.tiers),
-      const ChampDef(
+      ChampDef(
           nom: 'regimeTva',
           libelle: 'Régime de TVA',
+          type: TypeChamp.select,
           col: ColChamp.tiers,
-          aide: 'Porté tel qu’affiché ; le MECeF applique l’exonération relevée sur la facture de référence (divergence signalée, E2272).'),
+          aide: 'Exonéré, ou assujetti à la TVA incluse dans les prix.',
+          options: [for (final r in regimes) OptionChamp(r.id, libelleRegimeTva(r))]),
     ], {
       'nom': i.nom,
       'forme': i.forme,
@@ -106,7 +123,7 @@ class _EtatFiscalite extends State<EcranFiscalite> {
       'bp': i.bp,
       'devise': i.devise,
       'codeDevise': i.codeDevise,
-      'regimeTva': i.regimeTva,
+      'regimeTva': idRegimeTva(i.regimeTva, regimes),
     });
   }
 

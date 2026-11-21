@@ -14,6 +14,8 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'cfa_commun.dart';
 import 'cfb_commun.dart';
+import 'cfb_fiscal.dart' show idRegimeTva, libelleRegimeTva;
+import '../mecef/commun.dart' show paramFiscal;
 import 'cfb_configuration_fiscale.dart';
 
 /// `cfg-entetes` : « Papier à en-tête officiel », l'en-tête RÉSULTANT : la version de l'identité légale EN FORCE À LA DATE DU JOUR (lue au magasin,
@@ -83,7 +85,7 @@ class _EtatEntetes extends State<EcranEntetes> {
                   ('Autorisation d’ouverture', b.autorisation.isEmpty ? cfaMentionARenseigner : b.autorisation),
                   ('Formule de politesse des factures', b.formulePolitesse.isEmpty ? cfaMentionARenseigner : b.formulePolitesse),
                   ('Autorisation d’exercice', b.autorisationExercice ?? 'Non imprimée : ${b.autorisationExerciceMotif}'),
-                  ('Régime de TVA affiché', b.regimeTva.isEmpty ? cfaMentionARenseigner : b.regimeTva),
+                  ('Régime de TVA affiché', b.regimeTva.isEmpty ? cfaMentionARenseigner : _libelleRegime(c, b.regimeTva)),
                   ('Validation', f?['valideLe'] != null ? 'Validée le ${dateHeure(DateTime.parse('${f!['valideLe']}').toLocal())} par ${f['validePar']}' : 'À valider (écran Paramètres fiscaux)'),
                 ])),
             Wrap(spacing: 8, runSpacing: 8, children: [
@@ -459,4 +461,11 @@ class _CarteRessources extends StatelessWidget {
                   }),
             ]);
   }
+}
+
+/// Le régime de TVA enregistré, en toutes lettres : l'identifiant du référentiel fiscal devient son libellé ; un ancien texte libre reste tel quel.
+String _libelleRegime(ContexteEcran c, String valeur) {
+  final regimes = paramFiscal(c.magasin).regimes;
+  final id = idRegimeTva(valeur, regimes);
+  return id.isEmpty ? valeur : libelleRegimeTva(regimes.firstWhere((r) => r.id == id));
 }

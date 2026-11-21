@@ -27,7 +27,7 @@ class EcranModules extends StatelessWidget with EcranMaquette {
   String get description => 'Ouvrir ou fermer les activités que la clinique exerce. Un module fermé disparaît du menu sans rien perdre.';
   @override
   String get regle =>
-      'Fermer une activité la retire du méga-menu, de la recherche et de ses adresses, pour tous les rôles. Ce n’est pas une habilitation : c’est une activité que l’établissement ne pratique pas. Rien n’est supprimé — la réouverture rend l’écran et ses données en l’état. Depuis la vague 50, chaque module M1…M14 se pilote ici d’une bascule — un autre établissement active seulement ce qu’il exerce — et fermer un module n’empêche jamais un autre de travailler : les stocks, la paie ou les RH fonctionnent Accueil et Soins fermés. Seul le NOYAU (Configuration, tableaux de bord) ne se ferme pas : un interrupteur qui se coupe lui-même ne se rallume plus.';
+      '';
 
   @override
   Widget build(BuildContext context) {
