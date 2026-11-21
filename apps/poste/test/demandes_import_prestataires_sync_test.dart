@@ -14,6 +14,7 @@ import 'package:sigh_poste/sync/service_demandes_import.dart';
 import 'package:sigh_sync/sigh_sync.dart';
 
 import 'aide_comptes.dart';
+import 'aide_nettoyage.dart';
 
 /// LES PRESTATAIRES EXTERNES, JEU « DIRECT ET DEMANDE » (décision de la Direction du 14/11/2026, option 2 : traités comme les natures de facture, tarif par acte compris), à travers le
 /// VRAI poste : vraie mère, DEUX vrais moteurs de fileul, vrais ponts, vraie configuration diffusée.
@@ -45,7 +46,7 @@ void main() {
   test('BOUT EN BOUT, VRAIE MÈRE ET DEUX FILEULS : prestataires importés par F1, appliqués par la mère, reçus par F2 ; doublon refusé et restitué ; rien vers un téléphone', () async {
     const port = 19613;
     final d = Directory.systemTemp.createTempSync('demandes-import-prest');
-    addTearDown(() => d.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(d));
     final mere0 = await Mere.creer(ConfigMere(port: port, dbChemin: '${d.path}/mere.db', admin: 'secret-test', dossierSauvegardes: '${d.path}/sauv'));
     await mere0.demarrer();
     addTearDown(() async {

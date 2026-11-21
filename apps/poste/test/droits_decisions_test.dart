@@ -12,6 +12,7 @@ import 'package:sigh_poste/sync/configuration_sync.dart';
 import 'package:sigh_poste/sync/moteur_fileul.dart';
 import 'package:sigh_poste/sync/pont_activite.dart';
 import 'package:sigh_sync/sigh_sync.dart';
+import 'aide_nettoyage.dart';
 
 /// LES DÉCISIONS DE DROITS (10/11/2026) : la matrice n'est jamais figée. Un droit décidé sur un poste habilité (ou la mère) est jugé par la mère, appliqué, journalisé,
 /// diffusé à tous les fileuls ; le moteur le lit à chaque évaluation. Ici : le service seul (mère), puis la VRAIE mère et DEUX VRAIS moteurs de fileul.
@@ -204,7 +205,7 @@ void main() {
     test('un droit décidé sur un fileul habilité se propage à la mère et à l’autre fileul, sans redémarrage ; refus nommé d’un profil non habilité ; concurrence jugée par horodatage', () async {
       const port = 19471;
       final d = Directory.systemTemp.createTempSync('droits');
-      addTearDown(() => d.deleteSync(recursive: true));
+      addTearDown(() => supprimerTemp(d));
       final mere0 = await Mere.creer(ConfigMere(port: port, dbChemin: '${d.path}/mere.db', admin: 'secret-test', dossierSauvegardes: '${d.path}/sauv'));
       await mere0.demarrer();
       addTearDown(() async {

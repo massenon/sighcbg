@@ -13,6 +13,7 @@ import 'package:sigh_poste/sync/transcription_mobile.dart' show PieceSync;
 import 'package:sigh_sync/sigh_sync.dart';
 // ignore: implementation_imports
 import 'package:sigh_sync/src/mere.dart' show Appareil, familles, collectionsPlanningJamaisMobile;
+import 'aide_nettoyage.dart';
 
 /// LE PLANNING À TRAVERS LES POSTES (Direction de Baguidi, 17/11/2026, décision 12) : planning (vacations), propositions, congés, ordres de mission et présences voyagent entre postes
 /// (famille A), jamais vers un téléphone ; la VALIDATION se dépose et la mère l'applique sous le rôle de l'auteur ; la mère REFAIT le contrôle d'un poste.
@@ -86,7 +87,7 @@ void main() {
 
   test('la VRAIE mère Dart refait le contrôle : pièce jamais créée validée, validation non écrite par un poste ni défaite, vacation validée non réécrite, présences acceptées', () async {
     final d = Directory.systemTemp.createTempSync('planning-mere');
-    addTearDown(() => d.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(d));
     final mere = await Mere.creer(ConfigMere(port: 19594, dbChemin: '${d.path}/mere.db', admin: 'secret-test', dossierSauvegardes: '${d.path}/sauvegardes'));
     final fileul = Appareil('F1', 'fileul'), laMere = Appareil('mere', 'mere');
     var n = 0;
@@ -133,7 +134,7 @@ void main() {
 
   test('deux fileuls et la mère : la vacation posée sur l’un, la proposition validée sur l’autre, mère coupée puis rétablie ; aucun doublon, identifiants par poste, double affectation refusée', () async {
     final d = Directory.systemTemp.createTempSync('planning-pont');
-    addTearDown(() => d.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(d));
     final mere = await Mere.creer(ConfigMere(port: 19595, dbChemin: '${d.path}/mere.db', admin: 'secret-test', dossierSauvegardes: '${d.path}/sauvegardes'));
     final liaison = _Liaison(mere);
     final f1 = poste(), f2 = poste(), mm = poste();

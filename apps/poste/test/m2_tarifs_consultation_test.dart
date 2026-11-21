@@ -10,6 +10,7 @@ import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/modules/m2/cs_tarifs_consultation.dart';
 
 import 'aide_polices.dart';
+import 'aide_prix.dart';
 import 'aide_qualite.dart' show ouvrir, toucher, saisir, choisir, cas, donnees, aujourdhui;
 
 /// « Tarifs de consultation » (Direction, 21/11/2026) : l'écran qui fixe le prix de chaque type de consultation, et le formulaire « Nouvelle consultation » qui CHOISIT ce prix au lieu de le saisir.
@@ -17,7 +18,14 @@ import 'aide_qualite.dart' show ouvrir, toucher, saisir, choisir, cas, donnees, 
 List<Map<String, Object?>> livre(String nom) =>
     [for (final x in (jsonDecode(File('assets/donnees/jeu/$nom.json').readAsStringSync()) as List)) (x as Map).cast<String, Object?>()];
 
-Magasin magasin() => Magasin({
+Magasin magasin() {
+  // Le jeu livré ne porte aucun prix (Direction, 21/11/2026) : la grille d'attente de la référence de test est posée, comme le ferait la clinique par un import.
+  final m = _magasinSansPrix();
+  semerGrilleDeReference(m, provisoire: false);
+  return m;
+}
+
+Magasin _magasinSansPrix() => Magasin({
       'audit': const <Fiche>[],
       'specialites': specFichesDeBase(),
       'patients': [for (final p in livre('patients').take(3)) {...p}],

@@ -2,25 +2,43 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/donnees/cle_clinique_poste.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/persistance.dart';
 import 'package:sigh_poste/sync/config_pair.dart';
+import 'aide_nettoyage.dart';
 
 final cle = List<int>.generate(32, (i) => (i * 9 + 4) % 256);
 final hex = cle.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+late Directory tmp;
 Matcher refus(String code) => throwsA(isA<ErreurExport>().having((e) => e.code, 'code', code));
 
+
+/// Écrit une sauvegarde de clé au format SGHK. Hors Windows : par l'exporteur du poste (fichier de clé en clair). Sous Windows, le fichier de clé du poste est
+/// protégé par DPAPI et ne peut pas être posé en clair : le même format est alors écrit directement (SGHK + sel + AES-256-GCM sous PBKDF2-SHA256, 200 000 tours).
+Future<String> ecrireSauvegarde(String destination, String phrase) async {
+  if (!Platform.isWindows) {
+    final src = CleLocale('${tmp.path}/cle-poste.bin');
+    await File(src.chemin).writeAsString(base64.encode(cle));
+    return src.exporter(destination, phrase);
+  }
+  final sel = List<int>.generate(16, (i) => (i * 5 + 1) % 256);
+  final derivee = await Pbkdf2(macAlgorithm: Hmac.sha256(), iterations: 200000, bits: 256).deriveKeyFromPassword(password: phrase, nonce: sel);
+  final boite = await AesGcm.with256bits().encrypt(cle, secretKey: derivee, aad: utf8.encode('SGHK'));
+  await File(destination).writeAsBytes([...utf8.encode('SGHK'), ...sel, ...boite.concatenation()], flush: true);
+  return destination;
+}
+
 void main() {
-  late Directory tmp;
   late Magasin m;
   setUp(() {
     tmp = Directory.systemTemp.createTempSync('sigh-cle-');
     m = Magasin();
   });
-  tearDown(() => tmp.deleteSync(recursive: true));
+  tearDown(() => supprimerTemp(tmp));
   ServiceCleClinique service({bool droit = true}) => ServiceCleClinique(magasin: m, dossierDonnees: tmp.path, peut: (g) => droit && g == gesteSystemeAdministrer);
   String empreinte() => cleEmpreinte(cle).substring(0, 8);
 
@@ -36,9 +54,7 @@ void main() {
   });
 
   test('depuis un fichier de sauvegarde de clé (format SGHK) : lu SANS écrire tant que l’empreinte n’est pas contrôlée', () async {
-    final src = CleLocale('${tmp.path}/cle-poste.bin');
-    await File('${tmp.path}/cle-poste.bin').writeAsString(base64.encode(cle));
-    final fichier = await src.exporter('${tmp.path}/sauvegarde.cle', 'une phrase de passe assez longue');
+    final fichier = await ecrireSauvegarde('${tmp.path}/sauvegarde.cle', 'une phrase de passe assez longue');
     await expectLater(service().restaurer(fichier: fichier, phrase: 'une phrase de passe assez longue', empreinteAttendue: 'deadbeef'), refus('EMPREINTE_DIFFERENTE'));
     expect(File('${tmp.path}/pair.json').existsSync(), isFalse, reason: 'rien n’est écrit avant l’acceptation');
     await expectLater(service().restaurer(fichier: fichier, phrase: 'mauvaise phrase de passe longue', empreinteAttendue: empreinte()), refus('PHRASE_INCORRECTE'));

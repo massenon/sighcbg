@@ -157,7 +157,9 @@ void main() {
       while (reel.where((x) => x == 'CFG').length > attendu.where((x) => x == 'CFG').length &&
           (donneesNav.matrice.droit(role, 'cfg-imagerie-catalogue').voir || donneesNav.matrice.droit(role, 'cfg-validations-aib').voir ||
               // Cinquième ouverture, du 16/11/2026 : « Tarifs et prix » en LECTURE au biologiste, au technicien d'échographie, au comptable et au responsable radiologie.
-              donneesNav.matrice.droit(role, 'cfg-tarifs').voir)) {
+              donneesNav.matrice.droit(role, 'cfg-tarifs').voir ||
+              // Écart voulu (21/11/2026) : « Tarifs de consultation » est ajouté à la rangée CFG (Configuration Clinique), à côté de « Consultations » ; la maquette ne l'a pas.
+              donneesNav.matrice.droit(role, 'm2-tarifs-consultation').voir)) {
         reel.remove('CFG');
       }
       if (reel.where((x) => x == 'M13').length > attendu.where((x) => x == 'M13').length && donneesNav.matrice.droit(role, 'adm-validations').voir) {
@@ -180,6 +182,11 @@ void main() {
         while (reel.where((x) => x == e.key).length > attendu.where((x) => x == e.key).length && e.value.any((ec) => donneesNav.matrice.droit(role, ec).voir)) {
           reel.remove(e.key);
         }
+      }
+      // Écart voulu (21/11/2026) : le lien « Importation de données » (imp-accueil) est offert au ruban ; la maquette n'en porte pas la rangée IMP pour ce poste. La rangée est retirée
+      // seulement quand c'est la matrice qui ouvre imp-accueil au rôle et que le vecteur n'en portait pas.
+      if (reel.where((x) => x == 'IMP').length > attendu.where((x) => x == 'IMP').length && donneesNav.matrice.droit(role, 'imp-accueil').voir) {
+        reel.remove('IMP');
       }
       // Les rangées d'un module se rangent par domaine : l'ajout du centre des validations change la place de M13, non le compte. On compare donc les comptes.
       expect((reel..sort()).join(), (attendu..sort()).join(), reason: '${l[0]} ($role)');

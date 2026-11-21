@@ -12,6 +12,7 @@ import 'package:sigh_poste/sync/pont_activite.dart';
 import 'package:sigh_sync/sigh_sync.dart';
 
 import 'documents_scans_test.dart' show courrier, docu, magasin, png;
+import 'aide_nettoyage.dart';
 
 final auj = DateTime.utc(2026, 11, 14, 10);
 const texteLu = 'Ordonnance : amoxicilline 500 mg, deux fois par jour. Revoir a Parakou.';
@@ -26,7 +27,7 @@ void main() {
     tmp = Directory.systemTemp.createTempSync('sigh-poste-ocr-');
     stock = StockFichiers('${tmp.path}/scans');
   });
-  tearDown(() => tmp.deleteSync(recursive: true));
+  tearDown(() => supprimerTemp(tmp));
 
   /// Un poste : magasin, dossier de scans, service OCR (file coupée : menée à la main), moteur factice enregistré si demandé.
   ({Magasin m, ServiceFichiers s, OcrPoste o, MoteurOcrFactice? moteur}) poste(Map<String, List<Fiche>> jeux, {bool mere = true, bool avecMoteur = true, String texte = texteLu}) {

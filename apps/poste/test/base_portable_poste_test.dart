@@ -10,6 +10,7 @@ import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/persistance.dart';
 import 'package:sigh_poste/sync/moteur_fileul.dart';
 import 'package:sigh_sync/sigh_sync.dart';
+import 'aide_nettoyage.dart';
 
 typedef F = Map<String, Object?>;
 
@@ -35,7 +36,7 @@ Future<Magasin> magasinPeuple() async {
 void main() {
   late Directory tmp;
   setUp(() => tmp = Directory.systemTemp.createTempSync('sigh-base-portable-'));
-  tearDown(() => tmp.deleteSync(recursive: true));
+  tearDown(() => supprimerTemp(tmp));
   String chemin(String n) => '${tmp.path}/$n';
 
   Future<ServiceBasePortable> service(Magasin m,

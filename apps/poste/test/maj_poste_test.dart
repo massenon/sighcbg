@@ -10,6 +10,7 @@ import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/maj_poste.dart';
 import 'package:sigh_poste/donnees/persistance.dart';
 import 'package:sigh_sync/sigh_sync.dart';
+import 'aide_nettoyage.dart';
 
 final cle = List<int>.generate(32, (i) => (i * 7 + 1) % 256);
 Matcher refus(String code) => throwsA(isA<ErreurExport>().having((e) => e.code, 'code', code));
@@ -21,7 +22,7 @@ void main() {
     tmp = Directory.systemTemp.createTempSync('sigh-maj-');
     maintenant = DateTime(2026, 11, 17, 8);
   });
-  tearDown(() => tmp.deleteSync(recursive: true));
+  tearDown(() => supprimerTemp(tmp));
 
   Future<(Magasin, ServiceBasePortable, ServiceMiseAJour)> monter({String role = 'fileul', int heures = 24, bool Function(String)? peut, Mere? mere}) async {
     final m = Magasin({'patients': [{'id': 'P1', 'statut': 'actif', 'nom': 'X'}]}, 'POSTE');

@@ -15,6 +15,7 @@ import 'package:sigh_poste/sync/service_demandes_import.dart';
 import 'package:sigh_sync/sigh_sync.dart';
 
 import 'aide_comptes.dart';
+import 'aide_nettoyage.dart';
 
 /// T13, À TRAVERS LE VRAI POSTE : vraie mère Dart, vrai moteur de fileul, vrais ponts, vraie configuration diffusée.
 ///  - GARANTIES (configuration de la mère, famille R) : le fileul importe (écriture chez lui ET demande), la mère rejoue les contrôles sous le rôle de l'auteur, pose la version sous les MÊMES
@@ -34,7 +35,7 @@ void main() {
   test('BOUT EN BOUT, VRAIE MÈRE : garanties datées (direct et demande, mêmes identifiants, version remplacée gardée) ; couvertures (direct seul) qui voyagent comme les fiches patient ; rien vers un téléphone', () async {
     const port = 19613;
     final d = Directory.systemTemp.createTempSync('garanties-sync');
-    addTearDown(() => d.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(d));
     final mere0 = await Mere.creer(ConfigMere(port: port, dbChemin: '${d.path}/mere.db', admin: 'secret-test', dossierSauvegardes: '${d.path}/sauv'));
     await mere0.demarrer();
     addTearDown(() async {

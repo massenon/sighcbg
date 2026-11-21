@@ -264,7 +264,7 @@ void main() {
     expect(find.byWidgetPredicate(champDeSaisie), findsNothing, reason: 'le catalogue ne saisit aucun prix');
     expect(find.byKey(const Key('cat:modifier:MG01')), findsOneWidget);
     await toucherM14(t, find.byKey(const Key('cat:modifier:MG01')));
-    expect(find.text('Prix non assuré (FCFA)'), findsOneWidget, reason: 'la saisie vit à « Tarifs et prix » : la modale de proposition s\'ouvre');
+    expect(find.textContaining('Prix non assuré (FCFA)'), findsOneWidget, reason: 'la saisie vit à « Tarifs et prix » : la modale de proposition s\'ouvre');
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Annuler'));
   });
 

@@ -13,6 +13,7 @@ import 'package:sigh_sync/sigh_sync.dart';
 import 'package:sigh_sync/src/mere.dart' show Appareil, familles, collectionsFacturesTiersJamaisMobile;
 
 import 'm9_aide.dart' show magasin;
+import 'aide_nettoyage.dart';
 
 /// LA FACTURE À UNE ENTREPRISE À TRAVERS LES POSTES (Direction de Baguidi, 17/11/2026, point 2) : `facturesTiers` et `avoirsTiers` voyagent (famille A), l'ÉMISSION reste à la mère, un fileul DÉPOSE une
 /// demande (émission, avoir, transmission) que la mère applique sous le rôle de son auteur avec sa matrice, ses numéros et son avecReleve ; jamais vers un téléphone. Contre la VRAIE mère Dart : le
@@ -126,7 +127,7 @@ void main() {
 
   test('la VRAIE mère Dart refuse l\'écriture d\'un fileul ou d\'un téléphone en nommant le geste ; elle accepte la sienne', () async {
     final d = Directory.systemTemp.createTempSync('ft-mere');
-    addTearDown(() => d.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(d));
     final mere = await Mere.creer(ConfigMere(port: 19596, dbChemin: '${d.path}/mere.db', admin: 'secret-test', dossierSauvegardes: '${d.path}/sauvegardes'));
     var n = 0;
     Future<Map<String, Object?>> op(Appareil a, String type, String c, String fiche, Map<String, Object?> champs) =>
@@ -148,7 +149,7 @@ void main() {
 
   test('deux fileuls et la mère : émission, avoir et transmission DEMANDÉS depuis un fileul, appliqués par la mère sous le rôle de l\'auteur ; verdicts nommés ; mère coupée ; aucun doublon', () async {
     final d = Directory.systemTemp.createTempSync('ft-pont');
-    addTearDown(() => d.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(d));
     final mere = await Mere.creer(ConfigMere(port: 19597, dbChemin: '${d.path}/mere.db', admin: 'secret-test', dossierSauvegardes: '${d.path}/sauvegardes'));
     final liaison = _Liaison(mere);
     final f1 = poste(), f2 = poste(), mm = poste(avecReleve: true);

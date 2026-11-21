@@ -126,6 +126,8 @@ const ecartsAssumes = <String, List<String>>{
   'auth-forgot': ['cette page n’enregistre aucune demande'],
   'auth-reset': ['maquette : cette page ne modifie aucun mot de passe'],
   'auth-2fa': ['maquette non branchée'],
+  // Écart voulu (21/11/2026) : le plan du site compte les écrans du manifeste ; le poste en compte deux de plus que la maquette (« Opérateurs GSM », « Tarifs de consultation »).
+  'plan-du-site': ['écrans métier recensés au manifeste, plus'],
 };
 
 const ecrans = ['index', 'auth-forgot', 'auth-reset', 'auth-2fa', 'auth-lock', 'error-404', 'error-403', 'plan-du-site', 'enquete-publique'];

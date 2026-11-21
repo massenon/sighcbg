@@ -17,6 +17,7 @@ import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
 
 import 'aide_polices.dart';
+import 'aide_nettoyage.dart';
 
 final donnees = DonneesNavigation.depuisDossier();
 final auj = DateTime(2026, 11, 14, 10);
@@ -295,7 +296,7 @@ void main() {
   group('le service de poste : chiffrement au repos, durée réglable et bornée', () {
     test('sur disque, la conversation est chiffrée : la question n’y figure pas en clair, et une autre clé ne la lit pas', () async {
       final dossier = Directory.systemTemp.createTempSync('ast');
-      addTearDown(() => dossier.deleteSync(recursive: true));
+      addTearDown(() => supprimerTemp(dossier));
       final cle = List<int>.generate(32, (i) => i + 1);
       final s = StockageFichierAssistant(dossier.path, cle: cle);
       final svc = ServiceAssistant(stockage: s, agent: 'USR-1', retention: () => 30, maintenant: () => auj);
@@ -327,7 +328,7 @@ void main() {
 
     test('la purge des fichiers : une conversation dont la dernière question a plus de 30 jours est supprimée, sans que son agent revienne', () async {
       final dossier = Directory.systemTemp.createTempSync('ast');
-      addTearDown(() => dossier.deleteSync(recursive: true));
+      addTearDown(() => supprimerTemp(dossier));
       final s = StockageFichierAssistant(dossier.path, cle: List<int>.filled(32, 3));
       await s.ecrire('AGENT-ANCIEN', '[]');
       await s.ecrire('AGENT-RECENT', '[]');

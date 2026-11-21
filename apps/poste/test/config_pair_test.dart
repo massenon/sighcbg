@@ -4,11 +4,12 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_poste/sync/config_pair.dart';
+import 'aide_nettoyage.dart';
 
 void main() {
   late Directory d;
   setUp(() => d = Directory.systemTemp.createTempSync('pair-cfg'));
-  tearDown(() => d.deleteSync(recursive: true));
+  tearDown(() => supprimerTemp(d));
   void ecrire(String t) => File('${d.path}/pair.json').writeAsStringSync(t);
   final cle = 'ab' * 32;
 

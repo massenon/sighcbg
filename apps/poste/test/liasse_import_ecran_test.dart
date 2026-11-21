@@ -15,6 +15,7 @@ import 'package:sigh_poste/modules/m12/registre_m12.dart';
 
 import 'aide_polices.dart';
 import 'm14_aide.dart';
+import 'aide_nettoyage.dart';
 
 const _liasse = 'tool/donnees/liasse_2025_demo.json';
 const _classeur = 'tool/donnees/classeur_2025_demo.json';
@@ -23,7 +24,7 @@ void main() {
   setUpAll(chargerPolices);
   late Directory tmp;
   setUp(() => tmp = Directory.systemTemp.createTempSync('sigh-liasse-'));
-  tearDown(() => tmp.deleteSync(recursive: true));
+  tearDown(() => supprimerTemp(tmp));
 
   /// Un magasin SANS aucun document fiscal (l'écran doit le dire).
   Magasin vide() {

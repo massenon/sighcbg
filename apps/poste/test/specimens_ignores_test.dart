@@ -20,7 +20,7 @@ void main() {
   });
 
   test('aucun autre test ne se cache dans tool/specimens', () {
-    final tests = Directory('tool/specimens').listSync().whereType<File>().map((f) => f.path.split('/').last).where((n) => n.endsWith('_test.dart')).toList();
+    final tests = Directory('tool/specimens').listSync().whereType<File>().map((f) => f.uri.pathSegments.last).where((n) => n.endsWith('_test.dart')).toList();
     expect(tests, ['generer_specimens_test.dart']);
   });
 }

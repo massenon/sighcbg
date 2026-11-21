@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/persistance.dart';
+import 'aide_nettoyage.dart';
 
 typedef F = Map<String, Object?>;
 
@@ -56,7 +57,7 @@ void main() {
 
     test('sur disque : la forme d’origine est rangée sous migrations/avant-1/ (relisible), la forme migrée remplace dans le magasin', () async {
       final tmp = Directory.systemTemp.createTempSync('sigh-schema-');
-      addTearDown(() => tmp.deleteSync(recursive: true));
+      addTearDown(() => supprimerTemp(tmp));
       final seed = PersistanceFichiers('${tmp.path}/magasin');
       for (final e in ancien().entries) {
         await seed.ecrire(e.key, e.value);
@@ -75,7 +76,7 @@ void main() {
 
     test('chiffré : la forme d’origine conservée est chiffrée comme le reste', () async {
       final tmp = Directory.systemTemp.createTempSync('sigh-schema-');
-      addTearDown(() => tmp.deleteSync(recursive: true));
+      addTearDown(() => supprimerTemp(tmp));
       final cle = List<int>.generate(32, (i) => i + 1);
       final seed = PersistanceFichiers('${tmp.path}/magasin', cle: cle);
       for (final e in ancien().entries) {
@@ -100,7 +101,7 @@ void main() {
 
     test('sur disque : les octets du dossier sont identiques avant et après le refus', () async {
       final tmp = Directory.systemTemp.createTempSync('sigh-schema-');
-      addTearDown(() => tmp.deleteSync(recursive: true));
+      addTearDown(() => supprimerTemp(tmp));
       final seed = PersistanceFichiers('${tmp.path}/magasin');
       for (final e in ancien().entries) {
         await seed.ecrire(e.key, e.value);
@@ -128,7 +129,7 @@ void main() {
   group('méta illisible sur un magasin peuplé (E4603)', () {
     test('sur disque : méta corrompue + collections = refus META_ILLISIBLE, octets identiques, diurèse non reconvertie', () async {
       final tmp = Directory.systemTemp.createTempSync('sigh-meta-');
-      addTearDown(() => tmp.deleteSync(recursive: true));
+      addTearDown(() => supprimerTemp(tmp));
       final seed = PersistanceFichiers('${tmp.path}/magasin');
       for (final e in ancien().entries) {
         await seed.ecrire(e.key, e.value);
@@ -151,7 +152,7 @@ void main() {
 
     test('magasin neuf (aucun fichier) et magasin sain : non touchés par la garde', () async {
       final tmp = Directory.systemTemp.createTempSync('sigh-meta-ok-');
-      addTearDown(() => tmp.deleteSync(recursive: true));
+      addTearDown(() => supprimerTemp(tmp));
       final neuf = PersistanceFichiers('${tmp.path}/neuf');
       await poste().brancherPersistance(neuf, delai: Duration.zero);
       expect((await neuf.lireMeta())[schemaCleMeta], schemaDonneesCourant);
