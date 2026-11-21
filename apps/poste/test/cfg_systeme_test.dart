@@ -5,10 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart'
     show IdentiteClinique, cfbChampsDeTestConserves, cfbEssentielles, cfbPlanVidage, paiActivites, paiBasculeNs131, paiBasculeNs132, paiFicheBascule;
+import 'package:sigh_poste/donnees/base_portable_poste.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/modules/cfg/cfb_systeme.dart';
 
+import 'aide_nettoyage.dart';
 import 'aide_polices.dart';
 import 'm14_aide.dart';
 
@@ -191,11 +193,13 @@ void main() {
     final comptesAvant = m.collection('utilisateurs').toutes.length;
     final plan = cfbPlanVidage({for (final n in cfbNomsCollections()) n: m.collection(n).toutes.length}, {...cfbEssentielles, ...cfbCollectionsTechniques});
     final fictifs = m.collection('prestataires').toutes.where((f) => f['fictif'] == true).length;
-    final sauvegardes = <String>[];
-    CfbExport.ecrire = (n, c) async {
-      sauvegardes.add(n);
-      return '/tmp/$n';
-    };
+    // La sauvegarde qui précède la suppression est CHIFFRÉE (fichier .sghx du poste, clé de la clinique), écrite puis relue (Direction, 21/11/2026).
+    final tmp = Directory.systemTemp.createTempSync('sigh-supp-ecran-');
+    addTearDown(() => supprimerTemp(tmp));
+    ServiceBasePortable(
+        magasin: m, dossierDonnees: tmp.path, role: () => 'fileul', cleClinique: () async => List<int>.generate(32, (i) => (i * 7 + 3) % 256), peut: (_) => true, rattache: () => false)
+      .installer();
+    final dossierSauvegardes = Directory('${tmp.path}/sauvegardes-avant-suppression');
     final effectif = m.collection('personnel').toutes.length;
     final fiches = m.collection('fichesPoste').toutes.length;
     var valeursDeTest = 0;
@@ -234,7 +238,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 400));
     expect(find.text('Suppression physique : dernière confirmation'), findsOneWidget);
     expect(m.collection('patients').toutes.length, patients, reason: 'le formulaire ne suffit pas : la confirmation NOMMÉE est exigée');
-    expect(sauvegardes, isEmpty, reason: 'rien n’est écrit avant la dernière confirmation');
+    expect(dossierSauvegardes.existsSync(), isFalse, reason: 'rien n’est écrit avant la dernière confirmation');
     await t.tap(find.widgetWithText(BoutonSigh, 'Renoncer'));
     await t.pump(const Duration(milliseconds: 400));
     expect(m.collection('patients').toutes.length, patients, reason: 'renoncer ne supprime rien');
@@ -246,7 +250,13 @@ void main() {
     await t.tap(find.byKey(const Key('cfb:supprimer:continuer')));
     await t.pump(const Duration(milliseconds: 400));
     await t.tap(find.widgetWithText(BoutonSigh, 'Supprimer physiquement'));
+    // L'écriture et la relecture de la sauvegarde chiffrée sont de vraies entrées-sorties : hors de l'horloge simulée du test.
+    for (var i = 0; i < 100 && m.collection('patients').toutes.isNotEmpty; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await t.pump(const Duration(milliseconds: 50));
+    }
     await t.pump(const Duration(milliseconds: 400));
+    expect(dossierSauvegardes.listSync().where((f) => f.path.endsWith('.sghx')).length, 1, reason: 'la sauvegarde chiffrée est écrite avant la suppression');
     expect(m.collection('patients').toutes, isEmpty);
     expect(m.collection('factures').toutes, isEmpty);
     expect(m.collection('produits').toutes.length, produits, reason: 'les référentiels sont conservés');

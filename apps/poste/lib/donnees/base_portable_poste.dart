@@ -179,6 +179,22 @@ class ServiceBasePortable {
   /// EXPORTE la base complète dans [dossierDestination] (un fichier, nom horodaté) puis le RELIT pour le vérifier. Geste réservé `base_exporter`.
   Future<RapportExportPoste> exporter({required String dossierDestination, String prefixe = 'sigh-export'}) async {
     _droit(gesteBaseExporter);
+    return _exporter(dossierDestination, prefixe, 'Export de la base complète');
+  }
+
+  /// LA SAUVEGARDE CHIFFRÉE QUI PRÉCÈDE UNE SUPPRESSION PHYSIQUE (Direction, 21/11/2026) : le MÊME fichier `.sghx` que l'export complet (même format, même en-tête, chiffré AES-256-GCM par la clé de la
+  /// clinique, empreinte contrôlée), écrit dans `sauvegardes-avant-suppression`, puis RELU. Elle ne demande pas le geste réservé `base_exporter` : la suppression a ses propres gardes (second profil,
+  /// nom de la clinique, motif) et ne doit pas dépendre d'un droit de plus. Refus NOMMÉ `SAUVEGARDE_NON_VERIFIEE` si le fichier ne se relit pas : l'appelant ne supprime alors RIEN.
+  Future<RapportExportPoste> exporterAvantSuppression() async {
+    final r = await _exporter('$dossierDonnees/sauvegardes-avant-suppression', 'sigh-avant-suppression', 'Sauvegarde chiffrée avant suppression physique');
+    if (!r.verifie) {
+      throw refusPoste('SAUVEGARDE_NON_VERIFIEE', 'la sauvegarde chiffrée écrite avant la suppression ne se relit pas avec la clé de la clinique : rien n’est supprimé',
+          'Libérer de l’espace ou choisir un autre disque, puis recommencer.');
+    }
+    return r;
+  }
+
+  Future<RapportExportPoste> _exporter(String dossierDestination, String prefixe, String action) async {
     final cle = await _cle();
     final maintenant = horloge();
     final r = role();
@@ -206,7 +222,7 @@ class ServiceBasePortable {
     }
     final (m, _) = ExportPortable.lireManifeste(octets);
     preuves.poser('export', maintenant, verifiee: v != null, detail: fichier.uri.pathSegments.last);
-    magasin.journaliser('Export de la base complète', 'CFG', 'Base', m.empreinte.substring(0, 8), null,
+    magasin.journaliser(action, 'CFG', 'Base', m.empreinte.substring(0, 8), null,
         {'fiches': m.total, 'ensembles': m.compteurs.length, 'schema': m.schema, 'role': r, 'verifie': v != null, 'fileEnAttente': m.fileEnAttente});
     return RapportExportPoste(fichier.path, m, verifie: v != null);
   }

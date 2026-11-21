@@ -401,13 +401,14 @@ const scenarios = {
     courant = 'SYNC-R5 · champs DIFFÉRENTS de la même fiche : les deux modifications sont conservées';
     const m = await monde(); const f1 = await m.fileul('F1'); const f2 = await m.fileul('F2');
     const p = await f1.ecrire({ type: 'creer', collection: 'patients', champs: { nom: 'Gidji', telephone: '111', quartier: 'Nord' } });
-    await attendre(async () => (await f2.vue('patients', p.fiche)).existe);
+    await attendre(async () => (await f2.vue('patients', p.fiche)).existe, 30000);
     m.reseau.regler('ferme');
     await f1.ecrire({ type: 'modifier', collection: 'patients', fiche: p.fiche, champs: { telephone: '222' } });
     await f2.ecrire({ type: 'modifier', collection: 'patients', fiche: p.fiche, champs: { quartier: 'Sud' } });
     m.reseau.regler('ouvert');
-    await attendre(async () => (await f1.vide()) && (await f2.vide()), 15000);
-    const ok = await attendre(async () => { const a = (await f1.vue('patients', p.fiche)).data; const b = (await f2.vue('patients', p.fiche)).data; return a.telephone === '222' && a.quartier === 'Sud' && b.telephone === '222' && b.quartier === 'Sud'; });
+    /* Attentes conditionnelles et larges : sous charge, la convergence de deux fileuls apres reseau retabli depasse les 10 s par defaut ; on sort des que la condition est vraie. */
+    await attendre(async () => (await f1.vide()) && (await f2.vide()), 45000);
+    const ok = await attendre(async () => { const a = (await f1.vue('patients', p.fiche)).data; const b = (await f2.vue('patients', p.fiche)).data; return a.telephone === '222' && a.quartier === 'Sud' && b.telephone === '222' && b.quartier === 'Sud'; }, 45000);
     verifier('téléphone ET quartier modifiés sont présents sur les deux postes', ok);
     verifier('aucun conflit', (await m.mere.admin('GET', '/admin/etat')).json.conflits_ouverts === 0);
     await m.fermer();

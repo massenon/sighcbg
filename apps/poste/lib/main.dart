@@ -31,7 +31,7 @@ import 'sync/alerte_decisions_mere.dart';
 import 'donnees/service_droits.dart';
 import 'donnees/migration_cnss_vers.dart';
 import 'donnees/persistance.dart';
-import 'modules/cfg/cfb_systeme.dart' show CfbPersistance;
+import 'modules/cfg/cfb_systeme.dart' show CfbPersistance, cfbPurgerSurSuppressionDeLaMere;
 import 'core/config_poste.dart';
 import 'core/dossier_donnees.dart';
 import 'core/identite_poste.dart';
@@ -217,6 +217,8 @@ Future<void> main() async {
       mere: params.rejoint && params.adresseMere.isNotEmpty ? params.adresseMere : adresseMere)
     ..demarrer();
   final magasin = await Magasin.depuisAssets(Magasin.collectionsDuJeu);
+  // La mère a SUPPRIMÉ PHYSIQUEMENT son jeu de test (Direction, 21/11/2026) : ce poste rattaché purge à son tour l'activité de son magasin.
+  moteur.surSuppressionPhysique = (epoque) => cfbPurgerSurSuppressionDeLaMere(magasin, epoque);
   // Le magasin se range sur disque : comptes, mots de passe (hachés), saisies et journal survivent à la fermeture du poste. Sans cela, tout repartait du
   // jeu d'origine à chaque lancement. Les fichiers sont en clair (le chiffrement SQLCipher est l'étape suivante du plan).
   // Les fichiers sont CHIFFRÉS (AES-256-GCM, clé liée à la session Windows par DPAPI) ; `SIGH_CHIFFREMENT=non` les garde en clair (développement).

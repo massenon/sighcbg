@@ -26,6 +26,9 @@ class MoteurFileul {
 
   String get uuid => _fileul.uuid;
 
+  /// Appelé quand la mère annonce qu'elle a SUPPRIMÉ PHYSIQUEMENT son jeu de test (changement d'époque dû à cette suppression) : le poste purge alors l'activité de son magasin.
+  set surSuppressionPhysique(void Function(int epoch)? f) => _fileul.surSuppressionPhysique = f;
+
   /// L'état que ce poste est seul à détenir (file des saisies non confirmées, plages, baux, étiquette) : ce qui voyage dans l'export portable d'un fileul.
   Map<String, Object?> etatPortable() => _fileul.etatPortable();
 

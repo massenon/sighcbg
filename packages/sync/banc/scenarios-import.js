@@ -29,11 +29,31 @@ const SECRET = 'DESIGNATION-SECRETE-IMP1-Zébulon';
    (VRAIE mère Dart) et par `packages/domaine/test/idempotence_import_test.dart`. Le journal des demandes n'étant lu que par la mère et le poste auteur (E2538), ce que la mère détient se lit à sa console. */
 const entropie = (b) => { const c = new Array(256).fill(0); for (const x of b) c[x]++; return -c.reduce((a, n) => (n ? a + (n / b.length) * Math.log2(n / b.length) : a), 0); };
 
+/* L'outil du domaine est COMPILÉ une fois (`dart compile exe`, ~10 s) : `dart run` recompile à chaque appel (~5 s sous Windows) et IMP1 en fait des dizaines, ce qui dépassait le garde-fou de 150 s du scénario. Repli sur `dart run` si la compilation échoue. */
+let _outil = null;
+function outil() {
+  if (_outil) return _outil;
+  const dart = process.env.DART || 'dart';
+  const win = process.platform === 'win32';
+  const exe = path.join(require('node:os').tmpdir(), `sigh-import-banc-${process.pid}${win ? '.exe' : ''}`);
+  /* `dart` est un dart.bat sous Windows : `spawn` sans shell échoue (ENOENT). Les arguments sont fixes et sans espace ; le chemin de l'exécutable est entre guillemets. */
+  _outil = new Promise((ok) => {
+    const c = spawn(dart, ['compile', 'exe', 'tool/import_banc.dart', '-o', win ? `"${exe}"` : exe], { cwd: DOMAINE, stdio: 'ignore', shell: win });
+    c.once('error', () => ok(null));
+    c.once('close', (code) => ok(code === 0 && require('node:fs').existsSync(exe) ? exe : null));
+  });
+  process.once('exit', () => { try { require('node:fs').unlinkSync(exe); } catch (e) { /* déjà absent */ } });
+  return _outil;
+}
+
 /* Le poste du banc : la règle du domaine, rejouée dans un processus à part. */
-function poste(commande, entree) {
+async function poste(commande, entree) {
+  const exe = await outil();
   /* Asynchrone : un processus qui BLOQUE la boucle d'événements du banc pendant plusieurs secondes casse les connexions ouvertes vers la mère et les fileuls (« fetch failed »). */
   return new Promise((ok, ko) => {
-    const p = spawn(process.env.DART || 'dart', ['run', 'tool/import_banc.dart', commande], { cwd: DOMAINE, stdio: ['pipe', 'pipe', 'pipe'] });
+    const p = exe
+      ? spawn(exe, [commande], { cwd: DOMAINE, stdio: ['pipe', 'pipe', 'pipe'] })
+      : spawn(process.env.DART || 'dart', ['run', 'tool/import_banc.dart', commande], { cwd: DOMAINE, stdio: ['pipe', 'pipe', 'pipe'], shell: process.platform === 'win32' });
     let sortie = '', erreur = '';
     p.stdout.on('data', (d) => { sortie += d; }); p.stderr.on('data', (d) => { erreur += d; });
     p.once('error', ko);

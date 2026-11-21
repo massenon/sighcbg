@@ -39,7 +39,7 @@ void main() {
     late String essentiellesAvant;
     late String codePatient, rangFacture, numeroEcriture;
     late int paiementsAvant;
-    late int fictifsAvant;
+    late Map<String, int> fictifsAvant;
     final conservees = {...cfbEssentielles, ...cfbCollectionsTechniques};
     final auj = DateTime(2026, 11, 9);
 
@@ -50,10 +50,10 @@ void main() {
       auditAvant = m.collection('audit').toutes.length;
       activesAvant = {for (final n in activite(m)) n: m.collection(n).actives.length};
       brouillonsAvant = [for (final n in activite(m)) if (n != 'echeancesFiscales') ...m.collection(n).actives.where(cfbEstBrouillon)].length;
-      fictifsAvant = m.collection('prestataires').actives.where((f) => cfbEstFicheDuJeuConservee('prestataires', f)).length;
+      fictifsAvant = {for (final n in cfbFichesDuJeuConservees.keys) n: m.collection(n).actives.where((f) => cfbEstFicheDuJeuConservee(n, f)).length};
       paiementsAvant = m.collection('echeancesFiscales').toutes.where(cfbEcheanceAPaiement).length;
       archiveesAvant = [for (final n in cfbNomsCollections()) m.collection(n).archivees.length].fold(0, (a, b) => a + b);
-      essentiellesAvant = instantane(m, [for (final n in cfbNomsCollections()) if (conservees.contains(n) && !{'audit', 'reglages', 'prestataires'}.contains(n)) n]);
+      essentiellesAvant = instantane(m, [for (final n in cfbNomsCollections()) if (conservees.contains(n) && !{'audit', 'reglages', ...cfbFichesDuJeuConservees.keys}.contains(n)) n]);
       codePatient = patProchainCode(m.collection('patients').toutes, auj);
       rangFacture = '${rangSerieFactures('FN-2026-', m.collection('factures').toutes)}';
       numeroEcriture = cpaNumeroPiece('CAI', 2026, m.collection('ecritures').toutes);
@@ -97,11 +97,13 @@ void main() {
     });
 
     test('les collections ESSENTIELLES sont intactes — personnel et salaires compris', () {
-      final noms = [for (final n in cfbNomsCollections()) if (conservees.contains(n) && !{'audit', 'reglages', 'prestataires'}.contains(n)) n];
+      final noms = [for (final n in cfbNomsCollections()) if (conservees.contains(n) && !{'audit', 'reglages', ...cfbFichesDuJeuConservees.keys}.contains(n)) n];
       expect(instantane(m, noms), essentiellesAvant);
-      // Les prestataires externes sont conservés SAUF leurs fiches fictives du jeu (Direction, 21/11/2026) : archivées, jamais supprimées.
-      expect(fictifsAvant, greaterThan(0));
-      expect(m.collection('prestataires').actives.where((f) => cfbEstFicheDuJeuConservee('prestataires', f)), isEmpty);
+      // Les référentiels conservés qui portent des fiches fictives (prestataires, produits, fournisseurs, souscripteurs, ambulances) les perdent (Direction, 21/11/2026) : archivées, jamais supprimées.
+      fictifsAvant.forEach((n, nb) {
+        expect(nb, greaterThan(0), reason: n);
+        expect(m.collection(n).actives.where((f) => cfbEstFicheDuJeuConservee(n, f)), isEmpty, reason: n);
+      });
       expect(m.collection('personnel').toutes.every((p) => p['salaireBase'] != null), isTrue);
     });
 
@@ -142,7 +144,7 @@ void main() {
     });
 
     test('le bilan dit combien de fiches par collection et combien de brouillons', () {
-      final attendu = {for (final e in activesAvant.entries) if (e.key != 'echeancesFiscales' && e.value > 0) e.key: e.value, 'prestataires': fictifsAvant};
+      final attendu = {for (final e in activesAvant.entries) if (e.key != 'echeancesFiscales' && e.value > 0) e.key: e.value, ...fictifsAvant};
       expect(bilan.parCollection, attendu);
       expect(bilan.total, attendu.values.fold(0, (a, b) => a + b));
       expect(cfbToastArchivage(bilan), contains('${bilan.tables} table(s) archivée(s)'));

@@ -197,7 +197,7 @@ class _EtatReinit extends MrbEtatEcran<EcranReinitialisation, MrbEtat> {
             '${_fait!.resultat?.mode == mrbModeSupprimer ? 'Activité supprimée physiquement.' : 'Jeu de démonstration archivé : ${nombre(_fait!.resultat?.totalArchivees ?? 0)} fiches dans ${_fait!.resultat?.archivees.length ?? 0} collection(s), dont ${nombre(_fait!.resultat?.totalBrouillons ?? 0)} brouillon(s). Rien n’est supprimé ; les postes fileuls reçoivent l’archivage.'} '
             'Sauvegarde préalable : ${_fait!.sauvegarde}. Époque : ${_fait!.epoch ?? mrbNonDisponible}. '
             '${_fait!.trace == true ? 'Le geste est inscrit au journal technique de la mère.' : _fait!.trace == false ? 'ATTENTION : le geste n’a pas été retrouvé au journal technique de la mère.' : 'Le journal technique n’a pas pu être relu.'}'
-            '${_fait!.resultat?.mode == mrbModeSupprimer ? ' Les postes exportent leurs opérations non envoyées puis se resynchronisent à leur prochain contact.' : ''}',
+            '${_fait!.resultat?.mode == mrbModeSupprimer ? ' Les postes rattachés exportent leurs opérations non envoyées, puis purgent leur activité locale et se resynchronisent à leur prochain contact.' : ''}',
             ton: _fait!.trace == false ? TonSigh.attention : TonSigh.succes,
             icone: LucideIcons.circleCheck),
         if (_fait!.resultat != null && _fait!.resultat!.archivees.isNotEmpty) ...[

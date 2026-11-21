@@ -802,7 +802,7 @@ class Mere {
   /// L'envoi d'un lot, commun aux postes (P1) et aux mobiles (P2/P3).
   Future<Map<String, Object?>> pousser(Appareil app, Map b) async {
     final epoch = await base.metaInt('epoch');
-    if (b['epoch'] != epoch) throw Err(409, 'epoch_inconnue', 'Époque inconnue de la mère.', {'epoch_mere': epoch});
+    if (b['epoch'] != epoch) throw Err(409, 'epoch_inconnue', 'Époque inconnue de la mère.', {'epoch_mere': epoch, 'epoch_suppression': await base.metaInt('epoch_suppression')});
     final derive = (maintenantMs() - (b['horloge'] is num ? (b['horloge'] as num).toInt() : maintenantMs())).abs();
     await base.exec('UPDATE appareils SET derive_ms=? WHERE uuid=?', [derive, app.uuid]);
     final resultats = await base.tx(() async {
@@ -919,7 +919,7 @@ class Mere {
       case 'GET /sync/pull':
         final app = await auth(req);
         final epoch = await base.metaInt('epoch');
-        if ((int.tryParse(q['epoch'] ?? '') ?? -1) != epoch) throw Err(409, 'epoch_inconnue', 'Époque inconnue de la mère.', {'epoch_mere': epoch});
+        if ((int.tryParse(q['epoch'] ?? '') ?? -1) != epoch) throw Err(409, 'epoch_inconnue', 'Époque inconnue de la mère.', {'epoch_mere': epoch, 'epoch_suppression': await base.metaInt('epoch_suppression')});
         final depuis = int.tryParse(q['depuis'] ?? '') ?? 0;
         final limite = min(int.tryParse(q['limite'] ?? '') ?? 500, 500);
         // Un mobile ne reçoit pas la configuration de la clinique (comptes, hachés, droits…) : le filtre est dans la requête, de sorte que chaque page soit pleine
@@ -1276,6 +1276,9 @@ class Mere {
       // Le JOURNAL TECHNIQUE du jeu de test part aussi : une seule ligne le remplace, ci-dessous (RG-12).
       await base.exec('DELETE FROM evenements');
       await base.poserMeta('epoch', await base.metaInt('epoch') + 1);
+      // L'époque de la SUPPRESSION PHYSIQUE est dite aux fileuls (réponse 409 `epoch_inconnue`) : un fileul qui change d'époque à cause d'elle purge aussi son activité locale. Un changement d'époque dû à
+      // une restauration de la mère ne la porte pas : le fileul n'efface rien.
+      await base.poserMeta('epoch_suppression', await base.metaInt('epoch'));
       await base.poserMeta('reinit_ouverte', 0);
       await base.poserMeta('reinit_ouverte_ms', 0);
       await base.exec("DELETE FROM meta WHERE k LIKE 'next_patient%'");

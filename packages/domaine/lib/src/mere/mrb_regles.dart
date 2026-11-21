@@ -132,9 +132,12 @@ Duration get mrbDureeFenetreReinit => Duration(minutes: seuilSeme(mrbCleFenetreR
 
 /// Un refus NOMMÉ : `code` stable, `motif` lisible. Jamais un bouton muet.
 class MrbRefus {
-  const MrbRefus(this.code, this.motif);
+  const MrbRefus(this.code, this.motif, {this.geste = ''});
   final String code;
   final String motif;
+
+  /// Ce qu'il faut faire pour lever le refus (« où aller »). Vide : le motif suffit.
+  final String geste;
   @override
   String toString() => motif;
 }
@@ -148,6 +151,7 @@ class MrbRefus {
 ///  5. selon le mode : un MOTIF pour archiver (`motif_requis`), la confirmation EXPLICITE de la suppression physique pour supprimer
 ///     (`suppression_physique_non_confirmee`, elle contredit RG-14).
 MrbRefus? mrbRefusReinit({
+  bool fileulRattache = false,
   required bool droitAnnuler,
   required bool fenetreOuverte,
   required String confirmation,
@@ -158,6 +162,7 @@ MrbRefus? mrbRefusReinit({
   String motif = '',
   bool suppressionConfirmee = false,
 }) {
+  if (fileulRattache && mode == mrbModeSupprimer) return mrbRefusSuppressionDepuisFileul;
   if (!droitAnnuler) return const MrbRefus('droit_refuse', 'Votre profil ne permet pas la réinitialisation de production.');
   if (!fenetreOuverte) return const MrbRefus('reinit_fermee', 'La réinitialisation est fermée : l’administrateur doit ouvrir la fenêtre.');
   if (nomClinique.trim().isEmpty || confirmation.trim() != nomClinique.trim()) {
@@ -175,6 +180,13 @@ MrbRefus? mrbRefusReinit({
   }
   return null;
 }
+
+/// La suppression physique se lance DEPUIS LA MÈRE (Direction, 21/11/2026) : elle diffuse ensuite le changement d'époque aux fileuls, qui purgent leur activité (`Mere.reinitialiser`).
+/// Un poste fileul RATTACHÉ ne la lance pas chez lui : elle resterait locale, la mère et les autres postes gardant les données. Un poste non rattaché, ou la mère, la lance.
+const MrbRefus mrbRefusSuppressionDepuisFileul = MrbRefus(
+    'suppression_depuis_la_mere',
+    'La suppression physique se lance depuis le poste mère : ce poste est rattaché à une clinique, une suppression faite ici resterait locale et la mère, comme les autres postes, garderaient les données.',
+    geste: 'À lancer depuis le poste mère : console de la mère, « Réinitialisation de production », mode « Supprimer physiquement ». Les postes rattachés la reçoivent à leur prochaine synchronisation.');
 
 /// Les deux modes de la mise en production de la mère. Le défaut ARCHIVE (décision D6, 09/11/2026) : la suppression physique a sa propre porte.
 const String mrbModeArchiver = 'archiver';
