@@ -37,6 +37,19 @@ Légende : **Testé** = test d'écran ou de domaine qui passe ; « non vérifié
 - **Fiches d'aide de l'assistant** : l'administrateur détient le droit de valider (jamais l'auteur de la fiche : règle des quatre yeux). *Testé.*
 - Vérification de la spécification « règlement en plusieurs versements » contre la v34 : 30 tests passent ; le banc VERS1, l'écran d'encaissement et le reçu ne sont pas rejoués.
 
-## En cours (agents, 21/11/2026)
+## 21/11/2026 (suite) : travaux des agents, fusionnés
 
-Voir `docs/modifications/` : mot de passe visible (œil), suppression des références « CDCT » des écrans, échéances fiscales, types de versement et opérateurs, tarif de consultation, catalogue tarifaire, prix provisoires du jeu.
+Détail de chaque sujet dans `docs/modifications/`.
+
+- **Mot de passe visible** (`oeil-mot-de-passe.md`) : œil afficher / masquer sur tous les champs mot de passe du poste (kit réutilisable `BasculeMotDePasse`) et du panneau du relais (`oeil-mdp.js`). *Testé (composant, connexion, session verrouillée, réinitialisation, réglages) ; non vérifié à l'écran ni dans un navigateur.*
+- **Références « CDCT »** (`inventaire-cdct.md`) : retirées de tous les textes affichés (connexion, réinitialisation, 2FA, verrouillage, 403, espace patient, sessions, taux fiscaux, aides, imports, jeu) ; test garde-fou `cdct_non_affiche_test.dart`. Le code interne `'CDCT'` du plan comptable (provenance stockée, affichée « Complément ») est conservé.
+- **Échéances fiscales** (`echeances-installation.md`) : date d'installation enregistrée une fois (collection `installationClinique`), plus d'échéance antérieure à l'installation, notifications calculées (retard, paiement proche, déclaration à préparer), 5e onglet « Échéance de l'AIB » dans Validations de l'AIB qui régénère liste, calendrier et notifications. Limites : voir le fichier.
+- **Types de versement et opérateurs GSM** (`types-versement-operateurs-gsm.md`) : confirmation des types (statut « à confirmer » levé par un geste motivé), écran Opérateurs GSM dans le ruban Système et Configuration clinique, un seul type Mobile Money, anciens types mtn et moov archivés.
+- **Tarif de consultation** (`tarif-consultation.md`) : écran « Tarifs de consultation », type de consultation listant les spécialités, tarif en sélection (jamais saisi), refus nommé sans prix.
+- **Catalogue tarifaire** : renommé (sans « deux prix ») et refait en quatre composantes (actes médicaux et techniques ; séjours et forfaits ; examens médico-techniques ; pharmacie et consommables), lecture seule, « Modifier le prix » par la modale de « Tarifs et prix ». Parité mise à jour. *Rapport de l'agent interrompu : pas de fichier de détail.*
+- **Lien Importation de données IMP** : corrigé à la fusion. Le lien pointait vers `hub-imp`, dont le droit est faux pour tous les rôles : il n'apparaissait jamais. Il ouvre maintenant `imp-accueil` avec le libellé « Importation de données IMP » ; la rangée de Système reste au manifeste (page d'accueil, plan du site) mais n'est plus dessinée au ruban (`RangeeRuban.auRuban`, `libellesRuban`).
+- **Écarts de parité voulus** : « Financier » devient « Finances » ; le libellé « importation du catalogue des actes » (méga-menu supprimé) ; écrans ajoutés (opérateurs GSM, tarifs de consultation) hors de la parité maquette ; l'administrateur détient « confirmer un taux fiscal » et « valider une fiche d'aide ».
+
+## En cours
+
+Prix provisoires du jeu et validation en lot (agent encore au travail), manuel administrateur avec captures, essai réel mère et fileul.
