@@ -190,7 +190,7 @@ class _Corps extends StatelessWidget {
       TableauSigh(
         titre: 'Types de consultation et prix en vigueur',
         lignes: lignes,
-        taillePage: 15,
+        taillePage: 50,
         nomExport: 'tarifs-consultation',
         libelleRecherche: 'Rechercher un type de consultation…',
         messageVide: 'Aucun type de consultation : le référentiel de prix ne porte aucune prestation de la famille consultation et aucune spécialité n’est exercée.',

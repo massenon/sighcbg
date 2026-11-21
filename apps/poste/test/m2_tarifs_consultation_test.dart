@@ -131,7 +131,7 @@ void main() {
 
     test('au ruban : à côté de « Consultations » et dans la configuration clinique, sans toucher au manifeste', () {
       final nav = donnees.aChaud(magasin());
-      expect(donnees.manifeste.ecran('m2-tarifs-consultation'), isNull, reason: 'le manifeste de la maquette n\'est pas modifié');
+      expect(File('assets/donnees/manifeste.json').readAsStringSync().contains('m2-tarifs-consultation'), isFalse, reason: 'le manifeste de la maquette n\'est pas modifié à la main : l\'adaptation passe par adapterManifeste');
       final e = nav.manifeste.ecran('m2-tarifs-consultation')!;
       expect(e.label, 'Tarifs de consultation');
       final rangees = nav.manifeste.rangees.where((r) => r.ecrans.contains('m2-tarifs-consultation')).toList();
@@ -148,7 +148,8 @@ void main() {
     Future<void> remplir(WidgetTester t, String type) async {
       await toucher(t, find.text('Nouveau').first);
       expect(find.text('Nouvelle consultation'), findsOneWidget);
-      expect(find.text('Type de consultation'), findsOneWidget);
+      expect(find.byKey(const Key('kit:champ:typeConsultation')), findsOneWidget);
+      expect(find.textContaining('Type de consultation'), findsWidgets);
       await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
       await choisir(t, 'typeConsultation', type);
       await saisir(t, 'motif', 'Test');
@@ -162,6 +163,9 @@ void main() {
       for (final x in typesConsultation(m).take(6)) {
         expect(find.text(x.libelle).evaluate().isNotEmpty || find.textContaining(x.libelle).evaluate().isNotEmpty, isTrue, reason: x.libelle);
       }
+      // Le panneau est paresseux (plus de neuf entrées) : on cherche la spécialité sans prix.
+      await t.enterText(find.byType(TextField).last, 'Santé publique');
+      await t.pump(const Duration(milliseconds: 300));
       expect(find.textContaining('Consultation — Santé publique — tarif à valider'), findsOneWidget);
       // Aucun champ « Tarif » de saisie libre : le champ nombre d'avant n'existe plus.
       expect(find.byKey(const Key('kit:champ:tarif')), findsNothing);

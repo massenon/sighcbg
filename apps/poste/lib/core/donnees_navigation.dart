@@ -106,39 +106,24 @@ class DonneesNavigation {
             rbac: rbac, modulesActifs: modules, referenceRbac: referenceRbac ?? const [], referenceModules: referenceModules ?? const []));
     // LES SPÉCIALITÉS s'ajoutent APRÈS la superposition : leurs écrans copient les droits que la matrice EN FORCE donne à leur écran modèle, donc une
     // décision saisie dans m14-roles ou cfg-modules les suit sans qu'on les nomme.
-    return base.avecSpecialites(m.collection('specialites').actives).avecTarifsConsultation();
+    final avecSpec = base.avecSpecialites(m.collection('specialites').actives);
+    // Matrice engendrée en force : les droits de « Tarifs de consultation » sont déjà posés au chargement ; une superposition à chaud les dérive de nouveau.
+    return identical(base, this) ? avecSpec : avecSpec.avecTarifsConsultation();
   }
 
   /// L'écran « Tarifs de consultation » (Direction, 21/11/2026) : le prix de chaque type de consultation, choisi par « Nouvelle consultation » au lieu d'être saisi. Il n'est pas au manifeste de la
   /// maquette : il entre au ruban à côté de « Consultations » (RDV, Visites & Consultations) et dans la « Configuration Clinique », sans modifier `manifeste.json`. Ses droits de LECTURE sont ceux de
   /// « Consultations » et de « Tarifs et prix » (le profil qui ouvre l'un ou l'autre) ; PROPOSER un prix est le geste réservé « décider un prix », que l'écran relit lui-même.
   DonneesNavigation avecTarifsConsultation() {
-    if (manifeste.ecran(idEcranTarifsConsultation) != null) return this;
-    final consultations = manifeste.ecran(ecranModeleTarifsConsultation);
-    if (consultations == null) return this;
+    // L'entrée du ruban est ajoutée au chargement par [adapterManifeste] ; ici, seulement les droits.
+    if (manifeste.ecran(idEcranTarifsConsultation) == null) return this;
     final tarifs = manifeste.ecran(ecranPrixTarifsConsultation);
-    final roles = consultations.roles == null || (tarifs != null && tarifs.roles == null) ? null : {...consultations.roles!, ...?tarifs?.roles}.toList();
-    final ecran = EcranNav(
-        id: idEcranTarifsConsultation,
-        label: libelleEcranTarifsConsultation,
-        icone: 'tag',
-        module: consultations.module,
-        moduleLabel: consultations.moduleLabel,
-        domaine: consultations.domaine,
-        hub: false,
-        standalone: false,
-        roles: roles);
-    var m = manifeste.avecEcrans(
-        ecrans: [ecran], domaine: consultations.domaine, code: consultations.module, libelleRangee: consultations.moduleLabel, idsRangee: [idEcranTarifsConsultation]);
-    if (tarifs != null) {
-      m = m.avecEcrans(ecrans: [ecran], domaine: tarifs.domaine, code: tarifs.module, libelleRangee: tarifs.moduleLabel, idsRangee: [idEcranTarifsConsultation]);
-    }
     // Les droits : d'abord ceux de « Tarifs et prix », puis ceux de « Consultations » (qui l'emportent pour les profils qui ouvrent les deux).
     var droits = matrice;
     if (tarifs != null) droits = droits.avecDroitsDerives({idEcranTarifsConsultation: ecranPrixTarifsConsultation});
     droits = droits.avecDroitsDerives({idEcranTarifsConsultation: ecranModeleTarifsConsultation});
     return DonneesNavigation(
-        manifeste: m,
+        manifeste: manifeste,
         matrice: droits,
         parite: _parite,
         referenceRbac: referenceRbac,
@@ -247,6 +232,27 @@ class DonneesNavigation {
       };
       modules.insert(dernier >= 0 ? dernier + 1 : modules.length, lien);
     }
+    // 3. « Tarifs de consultation » (Direction, 21/11/2026) : un écran de plus à côté de « Consultations » (RDV, Visites & Consultations) et dans la « Configuration Clinique ». Ses droits de lecture
+    //    sont dérivés (« Consultations » et « Tarifs et prix »), voir [avecTarifsConsultation]. Idempotent.
+    final consult = ecrans.where((e) => e['id'] == ecranModeleTarifsConsultation).firstOrNull;
+    if (consult != null && !ecrans.any((e) => e['id'] == idEcranTarifsConsultation)) {
+      final prix = ecrans.where((e) => e['id'] == ecranPrixTarifsConsultation).firstOrNull;
+      final rc = consult['roles'], rp = prix?['roles'];
+      ecrans.add({
+        ...consult,
+        'id': idEcranTarifsConsultation,
+        'label': libelleEcranTarifsConsultation,
+        'icone': 'tag',
+        'hub': false,
+        'standalone': false,
+        'roles': rc is List && (prix == null || rp is List) ? {...rc, if (rp is List) ...rp}.toList() : null,
+      });
+      for (final m in modules) {
+        final porteConsult = ((m['ecrans'] as List?) ?? const []).contains(ecranModeleTarifsConsultation);
+        final portePrix = prix != null && m['domaine'] == prix['domaine'] && m['code'] == prix['module'] && m['label'] == prix['moduleLabel'];
+        if (porteConsult || portePrix) m['ecrans'] = [...((m['ecrans'] as List?) ?? const []), idEcranTarifsConsultation];
+      }
+    }
     return {...j, 'domaines': domaines, 'modules': modules, 'ecrans': ecrans};
   }
 
@@ -286,7 +292,7 @@ class DonneesNavigation {
       for (final e in ((jsonDecode(parite) as Map)['ecrans'] as List))
         '${(e as Map)['id']}': e.cast<String, Object?>(),
     };
-    return DonneesNavigation(
+    final charge = DonneesNavigation(
       manifeste: Manifeste.depuisJson(adapterManifeste((jsonDecode(manifeste) as Map).cast<String, Object?>())),
       matrice: MatriceDroits.depuisJson(
           (jsonDecode(rbac) as Map).cast<String, Object?>()),
@@ -303,6 +309,8 @@ class DonneesNavigation {
                 '${e.key}': (titre: '${(e.value as Map)['titre'] ?? ''}', description: '${(e.value as Map)['description'] ?? ''}')
             },
     );
+    // Les droits de lecture de « Tarifs de consultation » sont dérivés dès le chargement.
+    return charge.avecTarifsConsultation();
   }
 
   static Future<DonneesNavigation> chargerAssets() async => depuisJson(
