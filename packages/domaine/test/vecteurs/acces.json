@@ -14,7 +14,7 @@
    "CLINIQUE BAGUIDI « L’AS DU CŒUR »",
    "Votre bien-être est notre raison d’être.",
    "Connexion",
-   "Authentification individuelle obligatoire — aucun compte partagé (CDCT §12.2).",
+   "Authentification individuelle obligatoire — aucun compte partagé.",
    "Identifiant",
    "Mot de passe",
    "Mot de passe oublié ?",
@@ -110,7 +110,7 @@
   "toasts": [
    {
     "titre": "Demande non transmise : cette maquette ne l’enregistre pas.",
-    "detail": "Adressez-vous à l’Administrateur système, qui réinitialise le mot de passe depuis « Utilisateurs » (CDCT §12.2)."
+    "detail": "Adressez-vous à l’Administrateur système, qui réinitialise le mot de passe depuis « Utilisateurs »."
    }
   ],
   "navigation": []
@@ -130,7 +130,7 @@
    "CLINIQUE BAGUIDI « L’AS DU CŒUR »",
    "Votre bien-être est notre raison d’être.",
    "Réinitialiser le mot de passe",
-   "Politique de mot de passe de la clinique (CDCT §12.2). Maquette : cette page ne modifie aucun mot de passe.",
+   "Politique de mot de passe de la clinique. Maquette : cette page ne modifie aucun mot de passe.",
    "Nouveau mot de passe",
    "Confirmer le mot de passe",
    "Définir le mot de passe",
@@ -175,7 +175,7 @@
    "CLINIQUE BAGUIDI « L’AS DU CŒUR »",
    "Votre bien-être est notre raison d’être.",
    "Vérification en 2 étapes",
-   "Prévue pour les profils à privilèges élevés : Administrateur et Direction (CDCT §12.2). Maquette non branchée : aucun code n’est vérifié.",
+   "Prévue pour les profils à privilèges élevés : Administrateur et Direction. Maquette non branchée : aucun code n’est vérifié.",
    "Vérifier",
    "Code non reçu ? Un nouvel envoi est possible dans 30 secondes.",
    "← Utiliser un autre compte",
@@ -238,7 +238,7 @@
    "textes": [
     "403",
     "Accès refusé",
-    "Votre profil ne dispose pas des habilitations requises pour cet écran. L’accès est régi par la matrice RBAC (CDCT §12.1) et toute tentative est journalisée.",
+    "Votre profil ne dispose pas des habilitations requises pour cet écran. L’accès est régi par la matrice RBAC et toute tentative est journalisée.",
     "Retour à l’accueil",
     "Plan du site",
     "CLINIQUE BAGUIDI « L’AS DU CŒUR » — SIGH-CBG"
@@ -282,7 +282,7 @@
     "CLINIQUE BAGUIDI « L’AS DU CŒUR »",
     "Votre bien-être est notre raison d’être.",
     "Session verrouillée",
-    "Verrouillage automatique après 15 minutes d’inactivité, sur les postes partagés — accueil et caisse (CDCT §12.2).",
+    "Verrouillage automatique après 15 minutes d’inactivité, sur les postes partagés — accueil et caisse.",
     "ESEDJOR Odjipiar",
     "Réception / Accueil",
     "Votre session est suspendue, pas fermée.",
@@ -320,7 +320,7 @@
     "CLINIQUE BAGUIDI « L’AS DU CŒUR »",
     "Votre bien-être est notre raison d’être.",
     "Session verrouillée",
-    "Verrouillage automatique après 15 minutes d’inactivité, sur les postes partagés — accueil et caisse (CDCT §12.2).",
+    "Verrouillage automatique après 15 minutes d’inactivité, sur les postes partagés — accueil et caisse.",
     "ESEDJOR Odjipiar",
     "Réception / Accueil",
     "Mot de passe",
@@ -347,7 +347,7 @@
     "CLINIQUE BAGUIDI « L’AS DU CŒUR »",
     "Votre bien-être est notre raison d’être.",
     "Session verrouillée",
-    "Verrouillage automatique après 15 minutes d’inactivité, sur les postes partagés — accueil et caisse (CDCT §12.2).",
+    "Verrouillage automatique après 15 minutes d’inactivité, sur les postes partagés — accueil et caisse.",
     "ESEDJOR Odjipiar",
     "Réception / Accueil",
     "Mot de passe",

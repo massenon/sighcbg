@@ -37,9 +37,9 @@
 // Lecture seule : le script n'écrit que le fichier demandé par --json. Importable (node --test) : `analyser`, `cliquet`, `lireToleres`.
 import { readFileSync, readdirSync, statSync, existsSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 
-const RACINE = new URL('../../', import.meta.url).pathname.replace(/\/$/, '');
+const RACINE = fileURLToPath(new URL('../../', import.meta.url)).replaceAll('\\', '/').replace(/\/$/, '');
 const RACINES = [
   { dir: 'apps/poste/lib', ext: '.dart' },
   { dir: 'packages/domaine/lib', ext: '.dart' },
@@ -322,7 +322,7 @@ function fichiers() {
       const p = join(d, f);
       const st = statSync(p);
       if (st.isDirectory()) marche(p, ext);
-      else if (p.endsWith(ext)) out.push(relative(RACINE, p));
+      else if (p.endsWith(ext)) out.push(relative(RACINE, p).replaceAll("\\", "/"));
     }
   };
   for (const r of RACINES) marche(join(RACINE, r.dir), r.ext);

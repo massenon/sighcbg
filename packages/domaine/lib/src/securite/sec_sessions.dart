@@ -202,11 +202,11 @@ const secParametresPolitique = [
       'Calculée par cet écran (mots de passe à renouveler)'),
   SecParametrePolitique('historique', 'Historique des mots de passe interdits', 'derniers', 0, 24, 'Proposition à valider : aucun document ne fixe cette profondeur',
       'Non appliquée par la maquette'),
-  SecParametrePolitique('echecsMax', 'Échecs de connexion avant blocage', 'échecs', 1, 10, 'CDCT §12.2 (verrouillage après échecs successifs) ; trois échecs retenus au poste (A5)',
+  SecParametrePolitique('echecsMax', 'Échecs de connexion avant blocage', 'échecs', 1, 10, 'Verrouillage après échecs successifs ; trois échecs retenus au poste (A5)',
       'Appliquée par le poste ; la maquette bloque à la main et refuse la connexion d’un compte bloqué'),
   SecParametrePolitique('blocageMin', 'Durée du verrou après échecs', 'minutes', 1, 1440, 'Quinze minutes retenues au poste (A5)',
       'Appliquée par le poste, non par le serveur de la maquette'),
-  SecParametrePolitique('inactiviteMin', 'Inactivité avant verrouillage de l’écran', 'minutes', 1, 120, 'CDCT §12.2 (déconnexion automatique sur poste partagé : 15 minutes)',
+  SecParametrePolitique('inactiviteMin', 'Inactivité avant verrouillage de l’écran', 'minutes', 1, 120, 'Déconnexion automatique sur poste partagé : 15 minutes',
       'Appliquée : verrou de session de ce poste'),
 ];
 

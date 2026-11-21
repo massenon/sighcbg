@@ -459,7 +459,7 @@ final JeuImport jeuPatients = JeuImport(
   statut: 'supporte',
   description: 'Reprise du répertoire papier : identité, coordonnées, couverture. Jamais de dossier médical.',
   limite: 'Modèle d’accueil : le code dossier n’est jamais lu dans le fichier, il est attribué par le logiciel (RG-01) ; le groupe sanguin n’en fait pas partie (renseignement médical, hors du guichet).',
-  source: 'Registre papier des dossiers (environ 18 000) : seule l’identité administrative se reprend (CDCT 4.3).',
+  source: 'Registre papier des dossiers (environ 18 000) : seule l’identité administrative se reprend.',
   cibles: const ['patients'],
   fichierModele: 'modele-import-patients',
   gesteExiste: 'Retirez la ligne : le dossier existe déjà. Un doublon d’identité se règle à l’écran Patients, jamais par un second dossier.',

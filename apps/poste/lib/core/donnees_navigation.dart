@@ -211,6 +211,45 @@ class DonneesNavigation {
         descriptions: descriptions);
   }
 
+  /// ADAPTATIONS DE NAVIGATION décidées par la Direction (20/11/2026), appliquées au manifeste de la maquette SANS le modifier (le manifeste et ses vecteurs
+  /// restent ceux de la maquette : la parité continue de se vérifier contre eux) :
+  ///  1. le domaine « Financier » s'appelle « Finances » au ruban ;
+  ///  2. « Importation de données » (IMP) n'est plus une rangée à vingt-six écrans du domaine Système : c'est UN LIEN du domaine Administration, qui ouvre la page
+  ///     d'accueil du module (`hub-imp`) ; les écrans d'import restent atteignables depuis cette page.
+  /// Idempotent : un manifeste déjà adapté ressort inchangé.
+  static Map<String, Object?> adapterManifeste(Map<String, Object?> j) {
+    const ancien = 'Financier', nouveau = 'Finances';
+    Object? renomme(Object? v) => v == ancien ? nouveau : v;
+    Map<String, Object?> copie(Object? m) => {...(m as Map).cast<String, Object?>()};
+    final domaines = [
+      for (final d in (j['domaines'] as List)) copie(d)..['nom'] = renomme((d as Map)['nom']),
+    ];
+    final modules = <Map<String, Object?>>[
+      for (final m in (j['modules'] as List)) copie(m)..['domaine'] = renomme((m as Map)['domaine']),
+    ];
+    final ecrans = [
+      for (final e in (j['ecrans'] as List)) copie(e)..['domaine'] = renomme((e as Map)['domaine']),
+    ];
+    final i = modules.indexWhere((m) => m['code'] == 'IMP' && m['domaine'] == 'Système');
+    if (i >= 0 && ecrans.any((e) => e['id'] == 'hub-imp')) {
+      final imp = modules.removeAt(i);
+      final dernier = modules.lastIndexWhere((m) => m['domaine'] == 'Administration');
+      final lien = <String, Object?>{
+        'domaine': 'Administration',
+        'code': 'IMP',
+        'label': imp['label'],
+        'icone': imp['icone'],
+        'alias': true,
+        'secondaire': false,
+        'roles': imp['roles'],
+        'ecrans': ['hub-imp'],
+        'libellesEcrans': {'hub-imp': 'Importation de données IMP'},
+      };
+      modules.insert(dernier >= 0 ? dernier + 1 : modules.length, lien);
+    }
+    return {...j, 'domaines': domaines, 'modules': modules, 'ecrans': ecrans};
+  }
+
   /// Tranche de portage (1 à 6) d'un écran, ou `null`.
   int? tranche(String id) => (_parite[id]?['tranche'] as num?)?.toInt();
   String statut(String id) => '${_parite[id]?['statut'] ?? 'non commencé'}';
@@ -248,8 +287,7 @@ class DonneesNavigation {
         '${(e as Map)['id']}': e.cast<String, Object?>(),
     };
     return DonneesNavigation(
-      manifeste: Manifeste.depuisJson(
-          (jsonDecode(manifeste) as Map).cast<String, Object?>()),
+      manifeste: Manifeste.depuisJson(adapterManifeste((jsonDecode(manifeste) as Map).cast<String, Object?>())),
       matrice: MatriceDroits.depuisJson(
           (jsonDecode(rbac) as Map).cast<String, Object?>()),
       modulesVoir: _modulesVoirDe(rbac),

@@ -141,7 +141,7 @@ class _Corps extends StatelessWidget {
       ouvrirPrixPrestation(ecran, c, code: t.codePrix, tarifs: poste);
     } else {
       // Aucune prestation de prix n'est rattachée à la spécialité : la modale « Nouvelle prestation » s'ouvre préremplie (famille et libellé) ; le code reste à saisir.
-      ouvrirPrixPrestation(ecran, c, tarifs: poste, nouvelle: {'libelle': t.libelle, 'famille': familleTarifConsultation, 'secteur': t.specialiteLibelle});
+      ouvrirPrixPrestation(ecran, c, tarifs: poste, creation: {'libelle': t.libelle, 'famille': familleTarifConsultation, 'secteur': t.specialiteLibelle});
     }
   }
 

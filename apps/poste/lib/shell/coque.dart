@@ -589,9 +589,23 @@ class _CoquePosteState extends State<CoquePoste> {
                         ])))));
   }
 
+  /// Les écrans d'ACCÈS (installation du poste, connexion, session verrouillée) s'affichent en plein écran ; la session ouverte retrouve la fenêtre maximisée.
+  /// Seule une TRANSITION agit : un poste qui s'ouvre directement sur une session garde sa fenêtre, et F11 reste libre pendant le travail.
+  bool? _accesVu;
+  void _suivreAcces(bool acces) {
+    final avant = _accesVu;
+    if (avant == acces) return;
+    _accesVu = acces;
+    if (avant == null && !acces) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _fenetre.definirPleinEcran(acces);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = _session;
+    _suivreAcces(s == null ? _autonome != null : (s.exigeConnexion && s.etat == EtatSession.deconnectee) || s.etat == EtatSession.verrouillee);
     // Sans session : comportement historique (un écran autonome demandé prend simplement la place de la coque).
     if (s == null) return _avecMenuContextuel(_autonome != null ? _pleinEcran(_autonome!) : _coquePrincipale(context));
     final deconnecte = s.exigeConnexion && s.etat == EtatSession.deconnectee;

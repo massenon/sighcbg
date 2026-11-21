@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
+import '../../donnees/magasin.dart' show EcritureRefusee;
 import '../../donnees/tarifs_poste.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
@@ -317,10 +318,22 @@ class _TableauPrestations extends StatelessWidget {
             if (peutTarifer) BoutonIcone(key: Key('cft:tarifer:${r['code']}'), icone: LucideIcons.tag, libelle: 'Tarifer', onPressed: () => _modaleProposition(ctx, c, r)),
             // « Proposer » est une commande d'ÉCRITURE : absente sans le droit d'éditer.
             if (c.droit.editer && !peutTarifer) BoutonIcone(icone: LucideIcons.pencil, libelle: 'Proposer un changement', onPressed: () => _modaleProposition(ctx, c, r)),
-            ..._boutonValider(ctx, c, '${r['code']}'),
+            // PRIX PROVISOIRE (valeur d'attente) : une prestation liée à un acte ou à une analyse se valide par la commande de sa famille ; les AUTRES (lignes du catalogue sans acte : actes de
+            // la nomenclature, imagerie, certificats) n'en avaient aucune : elles ont « Valider le prix provisoire » (secteur et motif exigés). Absente sans le droit de décider un prix.
+            ..._commandesValidation(ctx, c, r),
           ];
         },
       );
+}
+
+/// Les commandes de validation d'une ligne de prix : celle de la famille (acte, analyse) quand elle existe, sinon « Valider le prix provisoire » pour un prix provisoire.
+List<Widget> _commandesValidation(BuildContext ctx, ContexteEcran c, Map<String, Object?> r) {
+  final famille = _boutonValider(ctx, c, '${r['code']}');
+  if (famille.isNotEmpty) return famille;
+  if (r['etat'] == 'Provisoire' && _tarifs(c).peutDecider) {
+    return [BoutonIcone(key: Key('cft:valider:${r['code']}'), icone: LucideIcons.shieldCheck, libelle: 'Valider le prix provisoire', onPressed: () => _modaleValiderProvisoire(ctx, c, r))];
+  }
+  return const [];
 }
 
 /// La commande « Valider » des familles « Tarifs des actes » et « Tarifs des analyses » : l'élément de la fiche de lecture qui porte encore son marquage « tarif d'attente ».
@@ -922,15 +935,130 @@ void _imprimerGrille(BuildContext ctx, ContexteEcran c, List<Map<String, Object?
 }
 
 /// La modale de proposition d'un changement de prix (ou, sans [ligne], d'une nouvelle prestation).
-/// Ouvre la MÊME modale de prix que « Tarifs et prix » pour la prestation [code] (« Proposer un changement de prix »), ou, sans [code], la modale « Nouvelle prestation » préremplie de
-/// [nouvelle] (`code`, `libelle`, `famille`, `secteur`). Les écrans qui montrent un prix sans le dupliquer (« Tarifs de consultation ») l'appellent : le moteur des prix reste UN seul.
-/// [tarifs] : le poste de prix de l'appelant (ses droits) ; absent, celui de « Tarifs et prix ».
-void ouvrirPrixPrestation(BuildContext ctx, ContexteEcran c, {String? code, Map<String, Object?>? nouvelle, TarifsPoste? tarifs}) {
-  final ligne = code == null ? null : _lignes(c, (p) => '${p['code']}' == code).firstOrNull;
-  _modaleProposition(ctx, c, ligne, poste: tarifs, nouvelle: nouvelle);
+// --- Secteur et validation d'un prix provisoire (Direction, 20/11/2026) --------------------------------------------------------------------------
+
+/// Les secteurs de prestation que les données portent déjà (prestations et actes) : AUCUNE liste en dur. Sert de choix au champ « Secteur » des modales.
+List<String> _secteursTarifs(ContexteEcran c) {
+  final h = TarifsPoste.lire(c.magasin);
+  final out = <String>{
+    for (final p in h.tarifs)
+      if ('${p['secteur'] ?? ''}'.trim().isNotEmpty) '${p['secteur']}'.trim(),
+    for (final a in c.magasin.collection('actes').actives)
+      if ('${a['secteur'] ?? ''}'.trim().isNotEmpty) '${a['secteur']}'.trim(),
+  }.toList()
+    ..sort();
+  return out;
 }
 
-void _modaleProposition(BuildContext ctx, ContexteEcran c, Map<String, Object?>? ligne, {TarifsPoste? poste, Map<String, Object?>? nouvelle}) {
+/// Le champ « Secteur » : OBLIGATOIRE dans la validation et dans la modification d'un prix. Une liste quand le référentiel en connaît, un texte sinon (première saisie).
+ChampDef _champSecteur(ContexteEcran c, Object? courant) {
+  final options = _secteursTarifs(c);
+  final actuel = '${courant ?? ''}'.trim();
+  if (actuel.isNotEmpty && !options.contains(actuel)) options.add(actuel);
+  const aide = 'Le secteur range la prestation dans les points de vente, le coût d’activité et le pilotage.';
+  return options.isEmpty
+      ? const ChampDef(nom: 'secteur', libelle: 'Secteur', requis: true, col: ColChamp.plein, aide: aide)
+      : ChampDef(nom: 'secteur', libelle: 'Secteur', type: TypeChamp.select, requis: true, col: ColChamp.plein, aide: aide, options: [for (final o in options) OptionChamp(o, o)]);
+}
+
+/// Pose le secteur sur l'identité de la prestation et sur la fiche de lecture de son acte (la mère seule écrit : un fileul dépose sa demande, le secteur n'est alors pas posé ici).
+void _poserSecteur(ContexteEcran c, String code, String secteur) {
+  final p = TarifsPoste.lire(c.magasin).parCode[code];
+  if (p == null || secteur.trim().isEmpty) return;
+  try {
+    if ('${p['secteur'] ?? ''}' != secteur) c.magasin.collection('tarifs').mettreAJour(p['id'], {'secteur': secteur});
+    final codeActe = p['codeActe'];
+    if (codeActe != null) {
+      for (final a in c.magasin.collection('actes').actives.where((f) => f['code'] == codeActe && '${f['secteur'] ?? ''}' != secteur)) {
+        c.magasin.collection('actes').mettreAJour(a['id'], {'secteur': secteur});
+      }
+    }
+  } on EcritureRefusee {
+    // Configuration tenue par la mère : le secteur ne s'écrit pas d'ici.
+  }
+}
+
+/// « Valider » un prix PROVISOIRE (valeur d'attente) : confirme le prix en vigueur tel quel, en un geste tracé avec le rôle, motif et secteur obligatoires. C'est la décision « Oui » du moteur
+/// des prix (le marquage « tarif d'attente » est levé par ce Oui), jamais une écriture à côté : les refus du moteur se disent à l'écran, nommés.
+void _modaleValiderProvisoire(BuildContext ctx, ContexteEcran c, Map<String, Object?> ligne) {
+  final h = TarifsPoste.lire(c.magasin);
+  final p = h.parCode['${ligne['code']}'];
+  final s = p == null ? null : h.instantane(p, _jour(c));
+  if (p == null || s == null || s.na == null) {
+    ToastsSigh.afficher(ctx, 'Cette prestation n’a pas de prix en vigueur : il n’y a rien à confirmer.',
+        type: TypeToast.erreur, detail: 'Utilisez « Tarifer » ou « Proposer un changement » pour fixer son premier prix.');
+    return;
+  }
+  final tarifs = _tarifs(c);
+  final ctl = ControleurFormulaire([
+    _champSecteur(c, p['secteur']),
+    const ChampDef(nom: 'motif', libelle: 'Motif de la validation', type: TypeChamp.textarea, requis: true, col: ColChamp.plein, aide: 'Pourquoi ce prix est confirmé tel quel (grille reçue, accord de la Direction…).'),
+  ], {
+    if ('${p['secteur'] ?? ''}'.isNotEmpty) 'secteur': '${p['secteur']}',
+  });
+  afficherModale<void>(ctx,
+      titre: 'Valider le prix provisoire',
+      sousTitre: '${ligne['code']} : ${ligne['libelle']}',
+      taille: TailleModale.sm,
+      corps: cfaPile([
+        NoteSigh(
+            'Prix provisoire en vigueur : ${_argent(s.na)} non assuré'
+            '${s.etatAssure == 'montant' ? ' et ${_argent(s.pa)} assuré' : ''}. La validation le confirme tel quel : il cesse d’être « à valider ». '
+            'Les pièces déjà émises gardent leur prix. Pour le changer, utilisez « Proposer un changement ».',
+            icone: LucideIcons.shieldCheck),
+        FormulaireSigh(controleur: ctl),
+      ], espace: 12),
+      pied: (fermer) => [
+            BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+            Builder(
+                builder: (modale) => BoutonSigh(
+                    key: Key('cft:valider-provisoire:${ligne['code']}'),
+                    libelle: 'Valider',
+                    icone: LucideIcons.shieldCheck,
+                    onPressed: () {
+                      final v = ctl.valider();
+                      if (v == null) {
+                        ToastsSigh.afficher(modale, 'Renseignez le secteur et le motif.', type: TypeToast.erreur, detail: 'Les deux sont obligatoires pour valider un prix.');
+                        return;
+                      }
+                      final r = tarifs.proposer(DemandeProposition(
+                          code: '${ligne['code']}',
+                          prixNonAssure: s.na,
+                          etatAssure: s.etatAssure,
+                          prixAssure: s.pa,
+                          dateEffet: _jour(c),
+                          motif: '${v['motif']}',
+                          datePassee: false,
+                          valider: true,
+                          confirmerProvisoire: true));
+                      if (!r.ok) {
+                        ToastsSigh.afficher(modale, r.refus!.motif, type: TypeToast.erreur, detail: r.refus!.geste);
+                        return;
+                      }
+                      if (!r.depose) _poserSecteur(c, '${ligne['code']}', '${v['secteur']}');
+                      fermer();
+                      ToastsSigh.afficher(
+                          ctx,
+                          r.depose ? 'Demande déposée à la mère : elle valide le prix après avoir refait les contrôles.' : 'Prix confirmé : « ${ligne['libelle']} » n’est plus provisoire.',
+                          type: TypeToast.succes,
+                          detail: r.depose ? 'Ce poste ne peut pas écrire un prix (la mère seule écrit) ; le verdict revient ici.' : 'Validé par votre rôle, tracé au journal.');
+                    }))
+          ]);
+}
+
+/// OUVRE LA MODALE DE PRIX d'une prestation depuis un autre écran (types de pièces certifiantes) : celle d'un [code] existant (changement de prix, validation en un geste), ou la CRÉATION d'une
+/// prestation pré-remplie par [creation] (`code`, `libelle`, `famille`, `secteur`) ; [apres] reçoit le code de la prestation créée ou modifiée quand le moteur a accepté. Même modale, même moteur,
+/// mêmes refus nommés que « Tarifs et prix » : aucun prix ne s'écrit à côté.
+void ouvrirPrixPrestation(BuildContext ctx, ContexteEcran c, {String? code, Map<String, Object?>? creation, void Function(String code)? apres, TarifsPoste? tarifs}) {
+  if (code != null) {
+    final p = TarifsPoste.lire(c.magasin).parCode[code];
+    _modaleProposition(ctx, c, p == null ? null : {'code': code, 'libelle': p['libelle']}, apres: apres, poste: tarifs);
+  } else {
+    _modaleProposition(ctx, c, null, creationInitiale: creation, apres: apres, poste: tarifs);
+  }
+}
+
+void _modaleProposition(BuildContext ctx, ContexteEcran c, Map<String, Object?>? ligne, {Map<String, Object?>? creationInitiale, void Function(String code)? apres, TarifsPoste? poste}) {
   final h = TarifsPoste.lire(c.magasin);
   final p = ligne == null ? null : h.parCode['${ligne['code']}'];
   final s = p == null ? null : h.instantane(p, _jour(c));
@@ -946,8 +1074,8 @@ void _modaleProposition(BuildContext ctx, ContexteEcran c, Map<String, Object?>?
         const OptionChamp('LABO', 'Analyses de laboratoire'),
         const OptionChamp('IMAGERIE', 'Imagerie médicale'),
       ]),
-      const ChampDef(nom: 'secteur', libelle: 'Secteur'),
     ],
+    _champSecteur(c, p?['secteur']),
     const ChampDef(nom: 'prixNonAssure', libelle: 'Prix non assuré (FCFA)', type: TypeChamp.nombre, requis: true, aide: 'Un montant entier, strictement positif.'),
     const ChampDef(nom: 'etatAssure', libelle: 'Colonne assurée', type: TypeChamp.select, requis: true, options: [
       OptionChamp('montant', 'Un montant'),
@@ -973,8 +1101,9 @@ void _modaleProposition(BuildContext ctx, ContexteEcran c, Map<String, Object?>?
     const ChampDef(nom: 'motif', libelle: 'Motif du changement', type: TypeChamp.textarea, requis: true, col: ColChamp.plein),
   ];
   final ctl = ControleurFormulaire(defs, {
-    if (ligne == null && nouvelle != null) ...{for (final e in nouvelle.entries) if (e.value != null) e.key: '${e.value}'},
-    'etatAssure': s?.etatAssure ?? 'montant',
+    if (ligne == null && creationInitiale != null) for (final e in creationInitiale.entries) if (e.value != null && '${e.value}'.isNotEmpty) e.key: e.value,
+    if ('${p?['secteur'] ?? ''}'.isNotEmpty) 'secteur': '${p!['secteur']}',
+    'etatAssure': s?.etatAssure ?? '${creationInitiale?['etatAssure'] ?? 'montant'}',
     'dateEffet': _jour(c),
     if (s?.na != null) 'prixNonAssure': '${s!.na}',
     if (s != null && s.etatAssure == 'montant' && s.pa != null) 'prixAssure': '${s.pa}',
@@ -1008,6 +1137,8 @@ void _modaleProposition(BuildContext ctx, ContexteEcran c, Map<String, Object?>?
       ToastsSigh.afficher(modale, r.refus!.motif, type: TypeToast.erreur, detail: r.refus!.geste);
       return;
     }
+    if (!r.depose) _poserSecteur(c, ligne != null ? '${ligne['code']}' : '${v['code']}'.trim(), '${v['secteur']}');
+    apres?.call(ligne != null ? '${ligne['code']}' : '${v['code']}'.trim());
     fermer();
     if (r.depose) {
       ToastsSigh.afficher(ctx, 'Demande déposée à la mère : elle l’applique après avoir refait les contrôles.',
