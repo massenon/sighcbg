@@ -957,12 +957,15 @@ String cfbPeriodeMensuelle(DateTime echeance) {
 /// laissait une mensuelle au jour 31 déborder sur le mois suivant. Le jour tombe désormais au DERNIER JOUR RÉEL du mois ([cfbDateReelle]), le report au jour
 /// ouvrable suivant venant ensuite (jamais en arrière). La période d'une mensuelle est le MOIS PRÉCÉDENT l'échéance : celle de janvier est décembre de
 /// l'exercice d'avant, et non plus « janvier » comme celle de février.
+/// [depuis] : la DATE D'INSTALLATION du logiciel dans la clinique ([cfbDateInstallation]) ; une échéance échue avant ce jour n'existe pas (la clinique n'avait pas
+/// encore le logiciel, elle n'a rien à y payer ni à y rattraper). Absente, rien n'est écarté.
 List<CfaFiche> cfbGenEcheances(int exercice,
     {Iterable<CfaFiche> obligations = const [],
     Iterable<CfaFiche> historique = const [],
     Iterable<CfaFiche>? obligationsFixes,
     required DateTime aujourdhui,
-    bool sansReglement = false}) {
+    bool sansReglement = false,
+    DateTime? depuis}) {
   // L'horloge est OBLIGATOIRE (lot 0, E3838) : la maquette retombait sur la date de son jeu (16/08/2026), qui décidait des échéances réputées réglées.
   final auj = aujourdhui;
   final auj0 = DateTime(auj.year, auj.month, auj.day);
@@ -994,6 +997,8 @@ List<CfaFiche> cfbGenEcheances(int exercice,
     for (final (o, d) in parCode[code]!) {
       n++;
       final echue = cfbJourOuvrable(d);
+      // Les périodes ANTÉRIEURES à l'installation du logiciel n'existent pas (Direction, 21/11/2026) : aucune échéance échue avant [depuis] n'est engendrée.
+      if (depuis != null && isoJour(echue).compareTo(isoJour(depuis)) < 0) continue;
       final passee = echue.isBefore(auj0);
       final jours = arrondiJs(auj0.difference(echue).inMilliseconds / 86400000).toInt();
       final paye = !sansReglement && passee && jours > 25;
@@ -1092,6 +1097,7 @@ CfbRegeneration cfbRegenererEcheances(Iterable<CfaFiche> echeances,
     required DateTime maintenant,
     required Iterable<CfaFiche> obligations,
     required Iterable<CfaFiche> historique,
+    DateTime? depuis,
     String Function(int rang)? identifiant}) {
   final d = isoJour(dateEffet);
   final quand = _horodatage(maintenant);
@@ -1123,7 +1129,7 @@ CfbRegeneration cfbRegenererEcheances(Iterable<CfaFiche> echeances,
       archiveesIds.add('${e['id']}');
       archivees++;
     }
-    final nouvelles = cfbGenEcheances(annee, obligations: obligations, historique: historique, aujourdhui: maintenant, sansReglement: true).where((n) =>
+    final nouvelles = cfbGenEcheances(annee, obligations: obligations, historique: historique, aujourdhui: maintenant, sansReglement: true, depuis: depuis).where((n) =>
         n['code'] == code && isoJour(n['echeanceTheorique']).compareTo(d) >= 0 && !moisConserves.contains(isoJour(n['echeanceTheorique']).substring(0, 7)));
     for (final n in nouvelles) {
       rang++;

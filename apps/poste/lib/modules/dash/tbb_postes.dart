@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
+import '../../donnees/installation_poste.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'tbb_commun.dart';
@@ -226,7 +227,7 @@ class EcranDashAssistantDirection extends StatelessWidget with EcranMaquette {
         construire: (c) => TbbDisposition(
           releve: tbbAssistantDirection(
               factures: lire(c, 'factures'),
-              echeances: lire(c, 'echeancesFiscales'),
+              echeances: echeancesVisibles(c.magasin),
               ecritures: lire(c, 'ecritures'),
               produits: lire(c, 'produits'),
               auj: c.aujourdhui),
