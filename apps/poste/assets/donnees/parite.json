@@ -4813,7 +4813,7 @@
   },
   {
    "id": "cfg-catalogue",
-   "label": "Catalogue tarifaire (deux prix)",
+   "label": "Catalogue tarifaire",
    "module": "CFG",
    "domaine": "Système",
    "tranche": 6,

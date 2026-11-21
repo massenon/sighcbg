@@ -1,7 +1,7 @@
 {
  "id": "cfg-catalogue",
- "titre": "Catalogue tarifaire (deux prix)",
- "libelle": "Catalogue tarifaire (deux prix)",
+ "titre": "Catalogue tarifaire",
+ "libelle": "Catalogue tarifaire",
  "domaine": "Système",
  "module": "CFG",
  "moduleLibelle": "Configuration Clinique",

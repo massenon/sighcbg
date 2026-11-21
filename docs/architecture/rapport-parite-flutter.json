@@ -74,8 +74,8 @@
   {
    "id": "cfg-catalogue",
    "mesure": true,
-   "attendus": 3,
-   "presents": 3,
+   "attendus": 21,
+   "presents": 21,
    "taux": 1.0,
    "manquants": []
   },

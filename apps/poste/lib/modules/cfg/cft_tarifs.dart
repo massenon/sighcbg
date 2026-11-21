@@ -13,7 +13,7 @@ import 'cfa_commun.dart';
 import 'tarifs_ecran.dart';
 
 /// `cfg-tarifs` — « Tarifs et prix » (PRD-TARIFS, lot T6) : l'écran UNIQUE du référentiel de prix. Il remplace `cfa_tarifs.dart` (référentiel tarifaire) et
-/// `cfa_catalogue.dart` (catalogue à deux prix) : la caisse, la prescription, les soins, l'imagerie et les certificats lisent UNE liste, au prix EN VIGUEUR à la date de
+/// `cfa_catalogue.dart` (catalogue tarifaire) : la caisse, la prescription, les soins, l'imagerie et les certificats lisent UNE liste, au prix EN VIGUEUR à la date de
 /// la pièce. Il n'écrit que dans `tarifs` et `versionsTarif` (par `TarifsPoste` : mère) ou dépose une demande que la mère applique (fileul).
 ///
 /// PROPOSER (le droit d'éditer l'écran) et DÉCIDER (Oui ou Non : la liste de rôles de la famille, jamais `editer`) sont deux droits. Une commande d'écriture est ABSENTE sans
@@ -1286,30 +1286,28 @@ Future<void> _ouiATout(BuildContext ctx, ContexteEcran c, List<Map<String, Objec
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
-// `cfg-catalogue` : la page de renvoi (hors ruban, l'entrée reste au manifeste : retirer une entrée casserait tout lien qui la vise)
+// Ce que « Catalogue tarifaire » (`cfg_catalogue.dart`) lit d'ici : la VUE DE RÉFÉRENCE ne saisit aucun prix, elle lit les mêmes lignes que « Tarifs et prix »
+// et renvoie ici pour modifier un prix.
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
-class EcranCatalogueRenvoi extends StatelessWidget with EcranMaquette {
-  const EcranCatalogueRenvoi({super.key});
-  @override
-  String get titre => 'Catalogue tarifaire (deux prix)';
-  @override
-  String get description => 'Page de renvoi : les deux prix de chaque prestation figurent à « Tarifs et prix ».';
+/// Les lignes du moteur des prix au jour de l'écran (une par prestation non archivée : prix en vigueur, version, état, couverture).
+List<Map<String, Object?>> lignesPrixDuJour(ContexteEcran c, bool Function(Map<String, Object?>) filtre) => _lignes(c, filtre);
 
-  @override
-  Widget build(BuildContext context) {
-    final c = ContexteEcran.of(context);
-    return Center(
-        child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 576),
-            child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 40),
-                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  const NoteSigh(
-                      'Le catalogue tarifaire à deux prix a rejoint le référentiel de prix unique : « Tarifs et prix » porte, pour chaque prestation, le prix non assuré, le prix assuré (ou NON COUVERT), la version en vigueur, l’historique et les changements en attente de décision. Un prix corrigé ici n’aurait atteint aucune facture : il se propose désormais là où la caisse le lit.',
-                      icone: LucideIcons.merge),
-                  const SizedBox(height: 16),
-                  Center(child: BoutonSigh(libelle: 'Ouvrir « Tarifs et prix »', icone: LucideIcons.tag, onPressed: () => c.aller('cfg-tarifs'))),
-                ]))));
-  }
-}
+/// Les états possibles d'un prix (filtre « État du prix »).
+List<String> get etatsPrixPossibles => _etatsPrix;
+
+/// Le libellé d'une famille de tarif (réglage `libelles.cfg.famillesTarif`).
+String libellePrixFamille(Object? f) => _libelleFamille(f);
+
+BadgeSigh badgeEtatPrix(Map<String, Object?> r) => _badgeEtat(r);
+
+String texteAssurePrix(Map<String, Object?> r) => _texteAssure(r);
+
+Widget celluleAssurePrix(Map<String, Object?> r) => _celluleAssure(r);
+
+/// Le geste « Modifier le prix » : ouvre la proposition de changement de « Tarifs et prix » (le prix ne change qu'au Oui, à la date d'effet). L'appelant ne l'offre qu'au profil
+/// qui détient le geste de décider un prix ([TarifsPoste.peutDecider]) : sans lui, la commande est absente.
+void ouvrirPrixPrestation(BuildContext ctx, ContexteEcran c, Map<String, Object?> ligne) => _modaleProposition(ctx, c, ligne);
+
+/// Le profil courant détient-il le geste de décider un prix ?
+bool peutDeciderUnPrix(ContexteEcran c) => _tarifs(c).peutDecider;

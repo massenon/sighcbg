@@ -2110,11 +2110,11 @@
   {
    "id": "cfg-catalogue",
    "acces": "ouvert",
-   "titre": "Catalogue tarifaire (deux prix)",
+   "titre": "Catalogue tarifaire",
    "kpis": 4,
    "tableaux": 1,
-   "onglets": 6,
-   "commandes": 9
+   "onglets": 4,
+   "commandes": 2
   },
   {
    "id": "cfg-imagerie-catalogue",

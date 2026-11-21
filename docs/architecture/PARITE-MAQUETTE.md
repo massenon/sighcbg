@@ -235,7 +235,7 @@ Colonnes : **Rôles** = nombre de rôles qui voient l'écran (matrice effective)
 | `index` | Connexion | AUTH | 20 | — | porté |
 | `plan-du-site` | Plan du site | AUTH | 20 | — | porté |
 | `cfg-branding` | Identité & papier à en-tête | CFG | 3 | — | porté |
-| `cfg-catalogue` | Catalogue tarifaire (deux prix) | CFG | 4 | 33 | porté |
+| `cfg-catalogue` | Catalogue tarifaire | CFG | 4 | 33 | porté |
 | `cfg-centres-couts` | Centres de coûts | CFG | 3 | 16, 57 | porté |
 | `cfg-certificats` | Certificats médicaux | CFG | 4 | 23 | porté |
 | `cfg-comptabilite` | Paramètres comptables & obligations | CFG | 3 | 25 | porté |

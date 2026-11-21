@@ -7,6 +7,7 @@ import 'cfa_imagerie.dart';
 import 'cfa_organisation.dart';
 import 'cfa_pieces.dart';
 import 'cfa_rappels.dart';
+import 'cfg_catalogue.dart';
 import 'cft_tarifs.dart';
 import 'cfb_centres.dart';
 import 'cfb_compte.dart';
@@ -29,7 +30,7 @@ typedef ConstruireEcran = Widget Function(BuildContext contexte, ConfigPoste con
 final Map<String, ConstruireEcran> ecransCFG = {
   'cfg-organisation': (c, cfg) => const EcranOrganisation(),
   'cfg-tarifs': (c, cfg) => const EcranTarifsEtPrix(),
-  'cfg-catalogue': (c, cfg) => const EcranCatalogueRenvoi(),
+  'cfg-catalogue': (c, cfg) => const EcranCatalogueTarifaire(),
   'cfg-branding': (c, cfg) => const EcranBranding(),
   'cfg-entetes': (c, cfg) => const EcranEntetes(),
   'cfg-types-piece': (c, cfg) => const EcranTypesPiece(),
