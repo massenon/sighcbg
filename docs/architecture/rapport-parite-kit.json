@@ -350,20 +350,20 @@
  "visuel": {
   "seuil": 0.12,
   "ecart_pixels": {
-   "boutons": 0.0316,
-   "carte": 0.0095,
-   "kpi": 0.018,
-   "note": 0.0194,
-   "onglets": 0.0374,
-   "vide": 0.0043
+   "boutons": 0.0318,
+   "carte": 0.01,
+   "kpi": 0.0185,
+   "note": 0.0205,
+   "onglets": 0.0379,
+   "vide": 0.0044
   }
  },
  "graphiques": {
   "seuil": 0.1,
   "ecart_pixels": {
-   "barres": 0.0419,
-   "ligne": 0.025,
-   "anneau": 0.0338,
+   "barres": 0.0429,
+   "ligne": 0.0262,
+   "anneau": 0.0345,
    "sparkline": 0.0355
   }
  }
