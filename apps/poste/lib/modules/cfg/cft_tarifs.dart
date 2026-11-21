@@ -1305,9 +1305,5 @@ String texteAssurePrix(Map<String, Object?> r) => _texteAssure(r);
 
 Widget celluleAssurePrix(Map<String, Object?> r) => _celluleAssure(r);
 
-/// Le geste « Modifier le prix » : ouvre la proposition de changement de « Tarifs et prix » (le prix ne change qu'au Oui, à la date d'effet). L'appelant ne l'offre qu'au profil
-/// qui détient le geste de décider un prix ([TarifsPoste.peutDecider]) : sans lui, la commande est absente.
-void ouvrirPrixPrestation(BuildContext ctx, ContexteEcran c, Map<String, Object?> ligne) => _modaleProposition(ctx, c, ligne);
-
 /// Le profil courant détient-il le geste de décider un prix ?
 bool peutDeciderUnPrix(ContexteEcran c) => _tarifs(c).peutDecider;

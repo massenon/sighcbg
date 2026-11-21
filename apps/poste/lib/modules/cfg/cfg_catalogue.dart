@@ -255,7 +255,7 @@ class _OngletComposante extends StatelessWidget {
             BoutonIcone(key: Key('cat:detail:${r['code']}'), icone: LucideIcons.eye, libelle: 'Consulter', onPressed: () => _detail(ctx, c, r, peutDecider)),
             // « Modifier le prix » : un LIEN vers la décision de « Tarifs et prix », jamais un champ de saisie ; absent sans le geste de décider un prix.
             if (peutDecider && r['nature'] == 'prestation')
-              BoutonIcone(key: Key('cat:modifier:${r['code']}'), icone: LucideIcons.tag, libelle: 'Modifier le prix', onPressed: () => ouvrirPrixPrestation(ctx, c, r)),
+              BoutonIcone(key: Key('cat:modifier:${r['code']}'), icone: LucideIcons.tag, libelle: 'Modifier le prix', onPressed: () => ouvrirPrixPrestation(ctx, c, code: '${r['code']}')),
             if (peutDecider && r['nature'] == 'produit' && (c.donnees?.matrice.peutVoir(c.role, 'm6-produits') ?? false))
               BoutonIcone(key: Key('cat:modifier:${r['code']}'), icone: LucideIcons.tag, libelle: 'Modifier le prix', onPressed: () => c.aller('m6-produits')),
           ],
