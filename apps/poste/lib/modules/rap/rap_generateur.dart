@@ -5,6 +5,7 @@ import '../../core/service_parametres.dart';
 
 import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
+import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
@@ -121,27 +122,52 @@ class _VueGenerateurState extends State<_VueGenerateur> {
         nbAssureurs: m.collection('assureurs').actives.length,
       );
 
+  /// Télécharge le PDF d'un MODÈLE enregistré : le titre, le destinataire et les sections du modèle, la période, les dates et le filigrane du formulaire.
+  /// Le formulaire n'est PAS modifié. Le fichier s'écrit à l'emplacement choisi par l'agent ; tout refus se dit à l'écran.
+  Future<void> _telechargerModele(BuildContext ctx, ContexteEcran c, RapModele m) async {
+    final piece = _piece(ctx, c, modele: m);
+    if (piece == null) return;
+    await telechargerPdf(ctx, piece);
+  }
+
+  /// Télécharge le PDF du rapport tel que composé dans le formulaire.
+  Future<void> _telechargerRapport(BuildContext ctx, ContexteEcran c) async {
+    final piece = _piece(ctx, c);
+    if (piece == null) return;
+    await telechargerPdf(ctx, piece);
+  }
+
   void _generer(BuildContext ctx, ContexteEcran c) {
+    final piece = _piece(ctx, c);
+    if (piece != null) rapApercu(ctx, piece);
+  }
+
+  /// La pièce du rapport (`null` après un refus NOMMÉ, dit à l'écran). Avec [modele] : titre, destinataire et sections du modèle.
+  PieceA4? _piece(BuildContext ctx, ContexteEcran c, {RapModele? modele}) {
     final v = _f!.valider();
     if (v == null) {
       ToastsSigh.afficher(ctx, 'Le formulaire comporte des erreurs.',
           type: TypeToast.erreur);
-      return;
+      return null;
     }
-    final cochees = [
-      for (final s in rapSections)
-        if (_coche[s.id] == true) s.id
-    ];
+    final mc = modele == null ? null : rapChargerModele(modele);
+    final cochees = mc != null
+        ? List<String>.of(mc.sections)
+        : [
+            for (final s in rapSections)
+              if (_coche[s.id] == true) s.id
+          ];
+    final titreRapport = mc?.titre ?? '${v['titre']}';
     final refus =
-        rapRefusGeneration(titre: '${v['titre']}', sectionsCochees: cochees);
+        rapRefusGeneration(titre: titreRapport, sectionsCochees: cochees);
     if (refus != null) {
       ToastsSigh.afficher(ctx, refus, type: TypeToast.erreur);
-      return;
+      return null;
     }
     final r = rapComposerRapport(
-        titre: '${v['titre']}',
+        titre: titreRapport,
         sousTitre: '${v['sousTitre'] ?? ''}',
-        destinataire: '${v['destinataire'] ?? ''}',
+        destinataire: mc?.destinataire ?? '${v['destinataire'] ?? ''}',
         periode: '${v['periode']}',
         dateDebut: v['dateDebut'],
         dateFin: v['dateFin'],
@@ -152,9 +178,7 @@ class _VueGenerateurState extends State<_VueGenerateur> {
     String jour(Object? d) => rapMs(d) == null
         ? ''
         : dateFR(DateTime.fromMillisecondsSinceEpoch(rapMs(d)!, isUtc: true));
-    rapApercu(
-        ctx,
-        PieceA4(
+    return PieceA4(
           titre: r.titre,
           sousTitre: r.sousTitre,
           filigrane: r.filigrane,
@@ -164,7 +188,7 @@ class _VueGenerateurState extends State<_VueGenerateur> {
           cartouche: r.cartouche,
           // Les filtres EN FORCE de la page : listes d'abord, puis les dates (`filtresDeLaPage()`).
           filtres: rapFiltresEnForce([
-            ('Destinataire', '${v['destinataire'] ?? ''}'),
+            ('Destinataire', mc?.destinataire ?? '${v['destinataire'] ?? ''}'),
             ('Période *', '${v['periode']}'),
             ('Filigrane', '${v['filigrane'] ?? ''}'),
             ('Du', jour(v['dateDebut'])),
@@ -188,7 +212,7 @@ class _VueGenerateurState extends State<_VueGenerateur> {
                 qualite: PaiQualite.daf),
             const Signature('Le Directeur Médical', qualite: PaiQualite.directeurMedical),
           ],
-        ));
+        );
   }
 
   @override
@@ -252,6 +276,13 @@ class _VueGenerateurState extends State<_VueGenerateur> {
                 icone: LucideIcons.printer,
                 onPressed: () => _generer(context, c)),
             const SizedBox(height: 8),
+            BoutonSigh(
+                key: const Key('rap:telecharger'),
+                libelle: 'Télécharger le PDF',
+                icone: LucideIcons.download,
+                variante: VarianteBouton.secondaire,
+                onPressed: () => _telechargerRapport(context, c)),
+            const SizedBox(height: 8),
             const NoteSigh(
                 'Le rapport reprend automatiquement l’entête et le pied de page officiels de la clinique.'),
           ])),
@@ -308,6 +339,15 @@ class _VueGenerateurState extends State<_VueGenerateur> {
                                               fontSize: 12,
                                               height: 16 / 12)),
                                     ])),
+                                IconButton(
+                                    key: Key('rap:modele:telecharger:$i'),
+                                    tooltip: 'Télécharger le PDF du modèle',
+                                    visualDensity: VisualDensity.compact,
+                                    icon: Icon(LucideIcons.download,
+                                        size: 16,
+                                        color: TonSigh.navy.icone600),
+                                    onPressed: () =>
+                                        _telechargerModele(context, c, m)),
                               ]))))),
           ])),
     ]);
