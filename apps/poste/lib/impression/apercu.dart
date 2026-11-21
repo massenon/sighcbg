@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:file_selector/file_selector.dart' as fs;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:sigh_domaine/sigh_domaine.dart';
@@ -23,6 +24,16 @@ class ImpressionPoste {
     final f = File('${Directory.systemTemp.path}/$nom.pdf');
     await f.writeAsBytes(pdf);
     return f.path;
+  };
+
+  /// TÉLÉCHARGEMENT d'un PDF : l'agent CHOISIT l'emplacement (boîte « Enregistrer sous » du système) ; rend le chemin écrit, ou `null` s'il annule.
+  /// Injectable : aucun test ne dépend d'une fenêtre système. Une écriture impossible LÈVE : l'appelant la dit à l'écran (jamais silencieuse).
+  static Future<String?> Function(List<int> pdf, String nom) telecharger = (pdf, nom) async {
+    final lieu = await fs.getSaveLocation(
+        suggestedName: '$nom.pdf', acceptedTypeGroups: [const fs.XTypeGroup(label: 'Document PDF', extensions: ['pdf'])]);
+    if (lieu == null) return null;
+    await File(lieu.path).writeAsBytes(pdf);
+    return lieu.path;
   };
 
   /// Écriture d'un fichier TEXTE (archive de clôture : CSV, états, manifeste) sous son nom : injectable. Par défaut : le dossier temporaire du système.
@@ -70,15 +81,41 @@ class ImpressionPoste {
   static int prochainNumero() => ++_compteur;
 }
 
+/// La pièce COMPLÈTE : en-tête légal de la date de la pièce et signataires lus au magasin (voir [afficherApercu]). Sert aussi au PDF téléchargé sans aperçu.
+PieceA4 pieceComplete(BuildContext context, PieceA4 piece0) {
+  final magasin = ContexteEcran.maybeOf(context)?.magasin;
+  final identifiee = piece0.identite != null || magasin == null ? piece0 : piece0.avecIdentite(identiteImprimeeDe(magasin, piece0.edite));
+  return magasin == null ? identifiee : identifiee.avecSignatures(magasin.collection('personnel').actives, postes: magasin.collection('postes').actives);
+}
+
+/// Produit le PDF de la pièce et le fait enregistrer par [ImpressionPoste.telecharger]. TOUT refus se dit à l'écran : annulation, écriture impossible
+/// (dossier protégé, disque plein, fichier ouvert ailleurs), génération en échec. Rend le chemin écrit ou `null`.
+Future<String?> telechargerPdf(BuildContext context, PieceA4 piece0) async {
+  try {
+    final piece = pieceComplete(context, piece0);
+    final p = await PolicesPdf.charger();
+    final octets = await pdfA4(piece, p);
+    final chemin = await ImpressionPoste.telecharger(octets, piece.reference);
+    if (!context.mounted) return chemin;
+    if (chemin == null) {
+      ToastsSigh.afficher(context, 'Téléchargement annulé : aucun fichier n’a été écrit.', type: TypeToast.info);
+    } else {
+      ToastsSigh.afficher(context, 'PDF téléchargé.', type: TypeToast.succes, detail: chemin);
+    }
+    return chemin;
+  } catch (e) {
+    if (context.mounted) {
+      ToastsSigh.afficher(context, 'Téléchargement impossible : le fichier n’a pas pu être écrit.',
+          type: TypeToast.erreur, detail: '$e');
+    }
+    return null;
+  }
+}
+
 /// Aperçu commun (`afficher()` de print.js) : la feuille dans une modale large, « Fermer » et « Imprimer / PDF ».
 Future<void> afficherApercu(BuildContext context, PieceA4 piece0) {
-  // « Archiver » (`afficher(…, archivable)` de print.js) : l'édition est journalisée (RG-12, module RAP) — c'est ce journal que lit l'historique des éditions.
   final magasin = ContexteEcran.maybeOf(context)?.magasin;
-  // L'EN-TÊTE LÉGAL EST CELUI DE LA DATE DE LA PIÈCE (`P.etat({date})`) : une pièce qui ne fixe pas son identité (état du jour) reçoit la version en force à la
-  // date d'édition, lue au magasin ; une facture, un avoir, un reçu l'ont fixée à leur date.
-  final identifiee = piece0.identite != null || magasin == null ? piece0 : piece0.avecIdentite(identiteImprimeeDe(magasin, piece0.edite));
-  // LES SIGNATAIRES SE LISENT AU PERSONNEL (le nom, par qualité) ET À L'ORGANIGRAMME (l'intitulé du poste), jamais dans le code : sans titulaire, la ligne de signature reste sans nom.
-  final piece = magasin == null ? identifiee : identifiee.avecSignatures(magasin.collection('personnel').actives, postes: magasin.collection('postes').actives);
+  final piece = pieceComplete(context, piece0);
   return afficherModale<void>(
       context,
       titre: piece.titre,
@@ -105,13 +142,19 @@ Future<void> afficherApercu(BuildContext context, PieceA4 piece0) {
             icone: LucideIcons.fileDown,
             variante: VarianteBouton.secondaire,
             onPressed: () async {
-              final p = await PolicesPdf.charger();
-              final octets = await pdfA4(piece, p);
-              final chemin =
-                  await ImpressionPoste.enregistrer(octets, piece.reference);
-              if (context.mounted)
-                ToastsSigh.afficher(context, 'PDF enregistré.',
-                    type: TypeToast.succes, detail: chemin);
+              try {
+                final p = await PolicesPdf.charger();
+                final octets = await pdfA4(piece, p);
+                final chemin =
+                    await ImpressionPoste.enregistrer(octets, piece.reference);
+                if (context.mounted)
+                  ToastsSigh.afficher(context, 'PDF enregistré.',
+                      type: TypeToast.succes, detail: chemin);
+              } catch (e) {
+                if (context.mounted)
+                  ToastsSigh.afficher(context, 'Enregistrement impossible : le PDF n’a pas pu être écrit.',
+                      type: TypeToast.erreur, detail: '$e');
+              }
             }),
         if (magasin != null)
           BoutonSigh(

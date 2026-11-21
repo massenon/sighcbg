@@ -415,6 +415,81 @@ void main() {
     });
   });
 
+  group('rapports-generateur : téléchargement des modèles', () {
+
+    // Le clic sur la carte d'un modèle le CHARGE dans le formulaire ; son icône « Télécharger » écrit le PDF du modèle à l'emplacement choisi.
+    for (final (i, m) in rapModeles.indexed) {
+      casM14('télécharger le modèle « ${m.nom} » écrit un PDF non vide, titré du modèle, à l’en-tête officiel de la clinique', (t) async {
+        String? nom;
+        List<int>? pdf;
+        ImpressionPoste.telecharger = (octets, n) async {
+          pdf = octets;
+          nom = n;
+          return '/choisi/$n.pdf';
+        };
+        await _ouvrir(t, _m(), 'rapports-generateur');
+        await toucherM14(t, find.byKey(Key('rap:modele:telecharger:$i')));
+        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 2500)));
+        await t.pump(const Duration(milliseconds: 300));
+        expect(pdf, isNotNull, reason: 'aucun fichier produit');
+        expect(pdf!.length, greaterThan(2000));
+        final txt = latin1.decode(pdf!);
+        expect(txt, startsWith('%PDF'));
+        expect(RegExp(r'/Type\s*/Page(?![s\w])').allMatches(txt).length, greaterThanOrEqualTo(1));
+        // Métadonnées en clair : titre = le modèle (octets UTF-16 ou latin ; on cherche le nom sans accent), auteur = l'identité légale de la clinique.
+        final meta = txt.replaceAll(' ', '').toUpperCase();
+        expect(meta, contains('/AUTHOR(')); // l'auteur est l'identité légale de la clinique (en-tête de la pièce)
+        expect(meta, contains('CLINIQUE'));
+        expect(meta, contains('/TITLE(')); // le titre du PDF est celui du modèle
+        expect(meta, contains(m.nom.split(' ').first.toUpperCase()));
+        expect(nom, startsWith('CBG-'));
+        expect(find.text('PDF téléchargé.'), findsOneWidget);
+        expect(find.text('/choisi/$nom.pdf'), findsOneWidget);
+      });
+    }
+
+    casM14('annuler la boîte « Enregistrer sous » se dit : aucun fichier écrit', (t) async {
+      ImpressionPoste.telecharger = (octets, n) async => null;
+      await _ouvrir(t, _m(), 'rapports-generateur');
+      await toucherM14(t, find.byKey(const Key('rap:modele:telecharger:0')));
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 2500)));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.text('Téléchargement annulé : aucun fichier n’a été écrit.'), findsOneWidget);
+    });
+
+    casM14('une écriture qui échoue se dit à l’écran avec sa cause, jamais en silence', (t) async {
+      ImpressionPoste.telecharger = (octets, n) async =>
+          throw const FileSystemException('Accès refusé', 'C:/Windows/rapport.pdf');
+      await _ouvrir(t, _m(), 'rapports-generateur');
+      await toucherM14(t, find.byKey(const Key('rap:modele:telecharger:1')));
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 2500)));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.text('Téléchargement impossible : le fichier n’a pas pu être écrit.'), findsOneWidget);
+      expect(find.textContaining('Accès refusé'), findsOneWidget);
+    });
+
+    casM14('« Télécharger le PDF » du formulaire écrit le rapport composé ; un refus de composition se nomme', (t) async {
+      List<int>? pdf;
+      ImpressionPoste.telecharger = (octets, n) async {
+        pdf = octets;
+        return '/choisi/$n.pdf';
+      };
+      await _ouvrir(t, _m(), 'rapports-generateur');
+      await toucherM14(t, find.byKey(const Key('rap:section:activite')));
+      await toucherM14(t, find.byKey(const Key('rap:section:financier')));
+      await toucherM14(t, find.byKey(const Key('rap:telecharger')));
+      expect(find.text('Sélectionner au moins une section.'), findsOneWidget);
+      expect(pdf, isNull);
+      await t.pump(const Duration(seconds: 6));
+      await toucherM14(t, find.byKey(const Key('rap:section:activite')));
+      await toucherM14(t, find.byKey(const Key('rap:telecharger')));
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 2500)));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(pdf, isNotNull);
+      expect(latin1.decode(pdf!), startsWith('%PDF'));
+    });
+  });
+
   group('rapports-historique', () {
     casM14(
         '60 éditions de démonstration (graine 3221) : indicateurs, colonnes, graphiques — comme la maquette',
