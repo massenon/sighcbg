@@ -307,6 +307,7 @@ class TarifsPoste {
         'motif': d.motif,
         if (d.datePassee) 'datePassee': true,
         if (d.valider) 'valider': true,
+        if (d.confirmerProvisoire) 'confirmerProvisoire': true,
         if (d.creation != null) 'creation': d.creation,
         if (d.assurable != null) 'assurable': d.assurable,
       });
@@ -782,6 +783,51 @@ class TarifsPoste {
     return IssueTarif(rapport: b);
   }
 
+  /// « Valider les prix provisoires » (validation EN LOT, Direction, 21/11/2026) : une BOUCLE sur « Valider le prix provisoire » : pour chaque code coché, la même proposition
+  /// confirmée en l'état (une version et une ligne de journal PAR prix, rien d'écrasé ; le moteur refait tous ses contrôles). Aucune écriture à côté du moteur : le secteur se pose par
+  /// [poserSecteur] seulement après l'acceptation du moteur. Un fileul dépose une demande par prix. Une ligne de journal de plus résume le lot (mère).
+  ResultatTarif<LotProvisoires> validerProvisoiresEnLot({
+    required List<String> codes,
+    required String? motif,
+    required String jour,
+    String? secteurSaisi,
+    required void Function(String code, String secteur) poserSecteur,
+  }) {
+    final r = tarValiderProvisoiresEnLot(
+      peutDecider: peutDecider,
+      codes: codes,
+      motif: motif,
+      secteurSaisi: secteurSaisi,
+      secteurDe: (code) => '${lire(m).parCode[code]?['secteur'] ?? ''}',
+      valider: (code, secteur, motifLigne) {
+        final h = lire(m);
+        final p = h.parCode[code];
+        final s = p == null ? null : h.instantane(p, jour);
+        if (p == null || s == null || s.na == null) {
+          return const RefusTarif('PRIX_ABSENT', 'Cette prestation n’a pas de prix en vigueur : il n’y a rien à confirmer.', 'Utiliser « Tarifer » ou « Proposer un changement » pour fixer son premier prix.');
+        }
+        final i = proposer(DemandeProposition(
+            code: code,
+            prixNonAssure: s.na,
+            etatAssure: s.etatAssure,
+            prixAssure: s.pa,
+            dateEffet: jour,
+            motif: motifLigne,
+            valider: true,
+            confirmerProvisoire: true));
+        if (!i.ok) return i.refus;
+        if (!i.depose) poserSecteur(code, secteur);
+        return null;
+      },
+    );
+    if (r.ok && !fileul) {
+      final b = r.valeur!;
+      m.journaliser('Validation en lot des prix provisoires', 'CFG', 'prix', 'lot', null,
+          {'valides': b.valides.length, 'refuses': b.refuses.length, 'motif': (motif ?? '').trim(), 'role': role});
+    }
+    return r;
+  }
+
   /// Le seuil de variation signalée, lu de la base (`reglages`) : AUCUNE valeur par défaut (aucun document ne la fixe).
   double? seuilVariation() => tarSeuilVariation(m.collection('reglages').parId(tarCleSeuilVariation)?['valeur']);
 
@@ -852,6 +898,7 @@ class TarifsPoste {
             motif: d['motif'] as String?,
             datePassee: d['datePassee'] == true,
             valider: d['valider'] == true,
+            confirmerProvisoire: d['confirmerProvisoire'] == true,
             creation: (d['creation'] as Map?)?.cast<String, Object?>(),
             assurable: d['assurable'],
           );

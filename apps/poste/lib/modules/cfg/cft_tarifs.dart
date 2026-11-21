@@ -222,6 +222,18 @@ class _EtatTarifs extends State<EcranTarifsEtPrix> {
                   ton: sansPrix > 0 ? TonSigh.danger : TonSigh.succes,
                   indice: 'ligne non facturable'),
             ]),
+            // VALIDATION EN LOT (Direction, 21/11/2026) : absente sans le geste « décider un prix », absente quand aucun prix n'est provisoire.
+            if (peutDecider && tarPrixProvisoires(h, _jour(c)).isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Align(
+                  alignment: Alignment.centerLeft,
+                  child: BoutonSigh(
+                      key: const Key('cft:valider-lot'),
+                      libelle: 'Valider les prix provisoires (${tarPrixProvisoires(h, _jour(c)).length})',
+                      icone: LucideIcons.checkCheck,
+                      variante: VarianteBouton.secondaire,
+                      onPressed: () => _modaleValiderLot(ctx, c))),
+            ],
             const SizedBox(height: 16),
             OngletsSigh(
               key: ValueKey('tarifs-$_cle'),
@@ -951,14 +963,14 @@ List<String> _secteursTarifs(ContexteEcran c) {
 }
 
 /// Le champ « Secteur » : OBLIGATOIRE dans la validation et dans la modification d'un prix. Une liste quand le référentiel en connaît, un texte sinon (première saisie).
-ChampDef _champSecteur(ContexteEcran c, Object? courant) {
+ChampDef _champSecteur(ContexteEcran c, Object? courant, {bool requis = true, String libelle = 'Secteur', String? aideSpecifique}) {
   final options = _secteursTarifs(c);
   final actuel = '${courant ?? ''}'.trim();
   if (actuel.isNotEmpty && !options.contains(actuel)) options.add(actuel);
-  const aide = 'Le secteur range la prestation dans les points de vente, le coût d’activité et le pilotage.';
+  final aide = aideSpecifique ?? 'Le secteur range la prestation dans les points de vente, le coût d’activité et le pilotage.';
   return options.isEmpty
-      ? const ChampDef(nom: 'secteur', libelle: 'Secteur', requis: true, col: ColChamp.plein, aide: aide)
-      : ChampDef(nom: 'secteur', libelle: 'Secteur', type: TypeChamp.select, requis: true, col: ColChamp.plein, aide: aide, options: [for (final o in options) OptionChamp(o, o)]);
+      ? ChampDef(nom: 'secteur', libelle: libelle, requis: requis, col: ColChamp.plein, aide: aide)
+      : ChampDef(nom: 'secteur', libelle: libelle, type: TypeChamp.select, requis: requis, col: ColChamp.plein, aide: aide, options: [for (final o in options) OptionChamp(o, o)]);
 }
 
 /// Pose le secteur sur l'identité de la prestation et sur la fiche de lecture de son acte (la mère seule écrit : un fileul dépose sa demande, le secteur n'est alors pas posé ici).
@@ -1044,6 +1056,155 @@ void _modaleValiderProvisoire(BuildContext ctx, ContexteEcran c, Map<String, Obj
                           detail: r.depose ? 'Ce poste ne peut pas écrire un prix (la mère seule écrit) ; le verdict revient ici.' : 'Validé par votre rôle, tracé au journal.');
                     }))
           ]);
+}
+
+/// « Valider les prix provisoires » : la validation EN LOT. DÉROGATION expresse de la Direction (21/11/2026) à « un geste = un élément » : le TABLEAU des prix provisoires, des cases, un motif
+/// commun obligatoire et le secteur exigé quand il manque ; puis, pour chaque ligne cochée, la MÊME décision que « Valider le prix provisoire » (une version et une ligne de journal par prix,
+/// rien d'écrasé ; chaque refus du moteur est nommé par ligne sans arrêter les autres). Un récapitulatif dit combien sont validés et pourquoi les autres sont refusés.
+void _modaleValiderLot(BuildContext ctx, ContexteEcran c) {
+  final tarifs = _tarifs(c);
+  final prov = tarPrixProvisoires(TarifsPoste.lire(c.magasin), _jour(c));
+  if (prov.isEmpty) {
+    ToastsSigh.afficher(ctx, 'Aucun prix provisoire à valider.', type: TypeToast.attention, detail: 'Un prix absent se dit « à valider » : il se tarife par « Tarifer » ou « Proposer un changement ».');
+    return;
+  }
+  final cochees = ValueNotifier<Set<String>>(<String>{});
+  final ctl = ControleurFormulaire([
+    if (prov.any((p) => p.secteur.isEmpty))
+      _champSecteur(c, null, requis: false, libelle: 'Secteur des lignes qui n’en ont pas', aideSpecifique: 'Obligatoire dès qu’une ligne cochée n’a pas de secteur : il est posé sur ces lignes.'),
+    const ChampDef(
+        nom: 'motif',
+        libelle: 'Motif de la validation',
+        type: TypeChamp.textarea,
+        requis: true,
+        col: ColChamp.plein,
+        aide: 'Écrit sur chacune des versions : pourquoi ces prix sont confirmés tels quels (grille reçue, accord de la Direction…).'),
+  ], const {});
+  const tete = TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w600, letterSpacing: 0.4, color: JetonsShell.slate500);
+  Widget cel(Widget w) => Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), child: w);
+  afficherModale<void>(ctx,
+      titre: 'Valider les prix provisoires',
+      sousTitre: '${prov.length} prix provisoire(s) en vigueur',
+      taille: TailleModale.xl,
+      corps: Column(key: const Key('cft:lot'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const NoteSigh(
+            'Cochez les prix à confirmer tels quels : ils cessent d’être « à valider ». Chaque prix coché passe par la décision ordinaire (une version et une ligne de journal PAR prix, rien n’est écrasé ; '
+            'annulation possible par version). Les pièces déjà émises gardent leur prix. Une ligne que le moteur refuse est nommée sans arrêter les autres.',
+            icone: LucideIcons.shieldCheck),
+        const SizedBox(height: 12),
+        ValueListenableBuilder<Set<String>>(
+            valueListenable: cochees,
+            builder: (_, choix, __) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    BoutonSigh(
+                        key: const Key('cft:lot:tout-cocher'),
+                        libelle: 'Tout cocher',
+                        variante: VarianteBouton.secondaire,
+                        onPressed: () => cochees.value = {for (final p in prov) p.code}),
+                    BoutonSigh(key: const Key('cft:lot:tout-decocher'), libelle: 'Tout décocher', variante: VarianteBouton.secondaire, onPressed: () => cochees.value = <String>{}),
+                    Text('${choix.length} coché(s) sur ${prov.length}', style: const TextStyle(fontSize: 12, height: 16 / 12, color: JetonsShell.slate500)),
+                  ]),
+                  const SizedBox(height: 8),
+                  ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 352),
+                      child: SingleChildScrollView(
+                          child: Table(
+                        columnWidths: const {0: FixedColumnWidth(48), 1: FlexColumnWidth(1.2), 2: FlexColumnWidth(3), 3: FlexColumnWidth(1.3), 4: FlexColumnWidth(1.3), 5: FlexColumnWidth(2)},
+                        defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                        children: [
+                          TableRow(decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: JetonsShell.slate200))), children: [
+                            const SizedBox.shrink(),
+                            cel(const Text('CODE', style: tete)),
+                            cel(const Text('PRESTATION', style: tete)),
+                            cel(const Text('NON ASSURÉ', style: tete, textAlign: TextAlign.right)),
+                            cel(const Text('ASSURÉ', style: tete, textAlign: TextAlign.right)),
+                            cel(const Text('SECTEUR', style: tete)),
+                          ]),
+                          for (final p in prov)
+                            TableRow(decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: JetonsShell.slate100))), children: [
+                              Checkbox(
+                                  key: Key('cft:lot:case:${p.code}'),
+                                  value: choix.contains(p.code),
+                                  activeColor: JetonsShell.navy900,
+                                  onChanged: (v) => cochees.value = {...choix.where((x) => x != p.code), if (v == true) p.code}),
+                              cel(Text(p.code, style: const TextStyle(fontSize: 14, height: 20 / 14))),
+                              cel(Text(p.libelle, style: const TextStyle(fontSize: 14, height: 20 / 14))),
+                              cel(Text(_argent(p.prixNonAssure), textAlign: TextAlign.right, style: const TextStyle(fontSize: 14, height: 20 / 14))),
+                              cel(Text(p.etatAssure == 'montant' ? _argent(p.prixAssure) : (p.etatAssure == 'nc' ? 'non couvert' : 'à valider'),
+                                  textAlign: TextAlign.right, style: const TextStyle(fontSize: 14, height: 20 / 14))),
+                              cel(p.secteur.isEmpty
+                                  ? const Text('à renseigner', style: TextStyle(fontSize: 12, height: 16 / 12, fontStyle: FontStyle.italic, color: JetonsShell.danger600))
+                                  : Text(p.secteur, style: const TextStyle(fontSize: 14, height: 20 / 14))),
+                            ]),
+                        ],
+                      ))),
+                ])),
+        const SizedBox(height: 12),
+        FormulaireSigh(controleur: ctl),
+      ]),
+      pied: (fermer) => [
+            BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+            Builder(
+                builder: (modale) => BoutonSigh(
+                    key: const Key('cft:lot:valider'),
+                    libelle: 'Valider les prix cochés',
+                    icone: LucideIcons.shieldCheck,
+                    onPressed: () {
+                      final codes = [for (final p in prov) if (cochees.value.contains(p.code)) p.code];
+                      if (codes.isEmpty) {
+                        ToastsSigh.afficher(modale, 'Aucun prix n’est coché.', type: TypeToast.erreur, detail: 'Cocher au moins un prix provisoire.');
+                        return;
+                      }
+                      final v = ctl.valider();
+                      if (v == null) {
+                        ToastsSigh.afficher(modale, 'Renseignez le motif.', type: TypeToast.erreur, detail: 'Le motif est obligatoire : il est écrit sur chacune des versions.');
+                        return;
+                      }
+                      final secteurSaisi = '${v['secteur'] ?? ''}'.trim();
+                      final sansSecteur = [for (final p in prov) if (codes.contains(p.code) && p.secteur.isEmpty) p.code];
+                      if (sansSecteur.isNotEmpty && secteurSaisi.isEmpty) {
+                        ToastsSigh.afficher(modale, 'Le secteur manque pour ${sansSecteur.length} ligne(s) cochée(s).',
+                            type: TypeToast.erreur, detail: 'Choisir le secteur dans la fenêtre : il est obligatoire pour valider un prix (${sansSecteur.take(3).join(', ')}…).');
+                        return;
+                      }
+                      final r = tarifs.validerProvisoiresEnLot(
+                          codes: codes, motif: '${v['motif']}', jour: _jour(c), secteurSaisi: secteurSaisi, poserSecteur: (code, secteur) => _poserSecteur(c, code, secteur));
+                      if (!r.ok) {
+                        ToastsSigh.afficher(modale, r.refus!.motif, type: TypeToast.erreur, detail: r.refus!.geste);
+                        return;
+                      }
+                      fermer();
+                      _recapitulatifLot(ctx, c, r.valeur!, {for (final p in prov) p.code: p.libelle});
+                    }))
+          ]);
+}
+
+/// Le récapitulatif du lot : combien de prix validés, combien refusés, et POURQUOI (le code du refus, son motif et le geste qui corrige, ligne par ligne).
+void _recapitulatifLot(BuildContext ctx, ContexteEcran c, LotProvisoires lot, Map<String, String> libelles) {
+  final depose = tarifsDeLEcran(c).fileul;
+  afficherModale<void>(ctx,
+      titre: 'Valider les prix provisoires : récapitulatif',
+      taille: TailleModale.lg,
+      corps: Column(key: const Key('cft:lot:recap'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        NoteSigh(
+            '${lot.valides.length} prix ${depose ? 'déposé(s) à la mère' : 'validé(s)'}, ${lot.refuses.length} refusé(s).',
+            ton: lot.refuses.isEmpty ? TonSigh.succes : TonSigh.attention,
+            icone: lot.refuses.isEmpty ? LucideIcons.circleCheck : LucideIcons.triangleAlert),
+        if (lot.refuses.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 320),
+              child: SingleChildScrollView(
+                  child: MiniTableauSigh(colonnes: [
+                ColonneMini('Code', (r) => '${r['code']}'),
+                ColonneMini('Prestation', (r) => libelles['${r['code']}'] ?? ''),
+                ColonneMini('Cause', (r) => '${r['refus']}'),
+                ColonneMini('Motif', (r) => '${r['motif']}'),
+                ColonneMini('Geste', (r) => '${r['geste']}'),
+              ], lignes: lot.refuses))),
+        ],
+      ]),
+      pied: (fermer) => [BoutonSigh(libelle: 'Fermer', onPressed: fermer)]);
 }
 
 /// OUVRE LA MODALE DE PRIX d'une prestation depuis un autre écran (types de pièces certifiantes) : celle d'un [code] existant (changement de prix, validation en un geste), ou la CRÉATION d'une

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'aide_prix.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/modules/m2/cs_commun.dart';
 import 'package:sigh_poste/donnees/tarifs_poste.dart';
@@ -17,7 +18,7 @@ typedef M = Map<String, Object?>;
 void main() {
   test('capture des prix', () {
     final maintenant = DateTime(2026, 10, 30, 10);
-    final m = Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
+    final m = jeuLivreAvecGrille();
     final s = StockMagasin(m, () => maintenant);
     const session = SessionCs(role: 'admin', fonction: 'direction');
     final ref = (jsonDecode(File('assets/donnees/jeu/referentiels.json').readAsStringSync()) as Map).cast<String, Object?>();

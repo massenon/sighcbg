@@ -420,9 +420,9 @@ void main() {
           {'id': 'F2', 'statut': 'actif', 'numero': 'FC-2026-00002', 'lignes': [{'statutPaiement': 'du'}], 'reliquat': 7000, 'partPatient': 7000},
         ],
         'catalogueTarifs': cat,
-        // Le prix d'une pièce se lit au RÉFÉRENTIEL de prix (lot T6) : le jeu livré le porte.
+        // Le prix d'une pièce se lit au RÉFÉRENTIEL de prix (lot T6) : le jeu livré n'a plus de prix (21/11/2026), la grille d'attente de la référence de test est posée.
         'tarifs': jsonListe('tarifs'),
-        'versionsTarif': jsonListe('versionsTarif'),
+        'versionsTarif': (jsonDecode(File('test/fixtures/jeu_reference/versionsTarif.json').readAsStringSync()) as List).map((e) => (e as Map).cast<String, Object?>()).toList(),
         'personnel': [
           {'id': 'MED', 'statut': 'actif', 'nomComplet': 'BICHIASI Cezoune Sichovian', 'fonction': 'medecin', 'poste': 'Directeur médical'}
         ],

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'aide_prix.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/tarifs_poste.dart';
 import 'package:sigh_poste/modules/m2/cs_commun.dart';
@@ -12,7 +13,8 @@ typedef M = Map<String, Object?>;
 
 final jour = DateTime(2026, 11, 16, 10);
 
-Magasin jeu() => Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu')..horloge = () => jour;
+// Le jeu livré n'a plus de prix (21/11/2026) : la grille d'attente de la référence est posée par `jeuLivreAvecGrille`, avec le doublon CERT-APT (« Certificat d'aptitude » à 5 000 à côté de « Certificat médical d'aptitude » à 7 000).
+Magasin jeu() => jeuLivreAvecGrille()..horloge = () => jour;
 
 TarifsPoste poste(Magasin m, {String role = 'direction', bool fileul = false, bool peutEditer = true}) =>
     TarifsPoste(m, role: role, auteur: () => 'LA DIRECTION', fileul: fileul, peutEditerEcran: peutEditer, horloge: () => jour);

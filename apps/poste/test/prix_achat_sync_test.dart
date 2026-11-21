@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'aide_prix.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/core/matrice_vive.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
@@ -43,7 +44,7 @@ void main() {
     final mere0 = await Mere.creer(ConfigMere(port: port, dbChemin: ':memory:', admin: 'secret-test', dossierSauvegardes: '/tmp/sigh-test-sauvegardes-prix-achat'));
     await mere0.demarrer();
     final console = ClientMere(base: Uri.parse('http://127.0.0.1:$port'), secretAdmin: 'secret-test');
-    final mm = Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
+    final mm = jeuLivreAvecGrille();
     final nbProduits = TarifsPoste.assurerProduits(mm);
     expect(nbProduits, 150, reason: 'la mère reprend chaque produit en version 1');
     final pub = PublicateurConfiguration(mm, publierVersMereLocale(port: port, admin: 'secret-test'), delai: Duration.zero, collections: {...collectionsConfiguration()});

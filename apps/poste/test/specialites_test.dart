@@ -8,6 +8,7 @@ import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 
 import 'aide_polices.dart';
+import 'aide_prix.dart';
 import 'aide_qualite.dart' show ouvrir, toucher, saisir, choisir, cas, kpi, donnees, aujourdhui;
 
 /// LES QUATORZE SPÉCIALITÉS (PRD P0-12), au geste : une seule mécanique pilotée par des données. On crée une consultation depuis le formulaire ENGENDRÉ
@@ -25,9 +26,9 @@ Magasin magasin({int? patients, bool consultations = true, String? seulement}) {
     'personnel': livre('personnel'),
     'actes': livre('actes'),
     'catalogueTarifs': livre('catalogueTarifs'),
-    // Le prix se lit au référentiel de prix (lot TAR) : le jeu livré le porte.
+    // Le prix se lit au référentiel de prix (lot TAR) : le jeu livré n'a plus de prix (21/11/2026), les tests posent leur grille (aide_prix.dart).
     'tarifs': livre('tarifs'),
-    'versionsTarif': livre('versionsTarif'),
+    'versionsTarif': [...versionsDeReference(), ...versionsDeTestMedecineTravail()],
     'couverturesAssurance': livre('couverturesAssurance'),
     'souscripteurs': livre('souscripteurs'),
     'garanties': livre('garanties'),

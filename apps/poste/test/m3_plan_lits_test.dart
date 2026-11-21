@@ -18,13 +18,13 @@ Map<String, Object?> plan() => carte(adm()['plan']);
 
 
 /// Le RÉFÉRENTIEL de prix du jeu livré (la journée d'hospitalisation est une prestation, `HO01` à `HO03`) et la nomenclature des types de chambre : sans eux, la journée n'a PAS de prix
-/// (« à valider »), le domaine n'en portant plus aucun (lot TFIN, T7).
+/// (« à valider »), le domaine n'en portant plus aucun (lot TFIN, T7) ; le jeu livré n'a plus de prix (21/11/2026) : la grille d'attente est celle de la référence de test.
 Map<String, Iterable<Fiche>> prixDuJeu() => {
       for (final n in const ['tarifs', 'versionsTarif'])
-        n: [for (final x in (jsonDecode(File('assets/donnees/jeu/$n.json').readAsStringSync()) as List)) (x as Map).cast<String, Object?>()]
+        n: [for (final x in (jsonDecode(File('test/fixtures/jeu_reference/$n.json').readAsStringSync()) as List)) (x as Map).cast<String, Object?>()]
     };
 Map<String, Object?> nomenclatureChambres() =>
-    {'typesChambre': (jsonDecode(File('assets/donnees/jeu/referentiels.json').readAsStringSync()) as Map)['typesChambre']};
+    {'typesChambre': (jsonDecode(File('test/fixtures/jeu_reference/referentiels.json').readAsStringSync()) as Map)['typesChambre']};
 
 Magasin magasinEssai({List<Fiche> factures = const []}) => Magasin({
       ...prixDuJeu(),
