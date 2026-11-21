@@ -176,6 +176,8 @@ Future<void> main() async {
       dossierSauvegardes: '$dossierDonnees/sauvegardes',
       // LE DOSSIER DES SCANS (courriers, dossier patient) : sur la mère seule, sous le dossier des données du poste par défaut ; réglable dans « Paramètres système ».
       dossierFichiers: '$dossierDonnees/scans',
+      // L'ÉCOUTE : le poste mère répond sur le réseau local, pour que les fileuls des AUTRES machines le joignent (`SIGH_ECOUTE=local` la restreint à cette machine).
+      ecouteReseau: const String.fromEnvironment('SIGH_ECOUTE', defaultValue: 'reseau') != 'local',
       versionApplication: const String.fromEnvironment('SIGH_VERSION', defaultValue: '0.1.0'));
   final activation = ActivationMere(
     stockage: stockage,

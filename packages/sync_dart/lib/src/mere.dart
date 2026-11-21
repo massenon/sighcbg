@@ -283,7 +283,12 @@ class ConfigMere {
     this.droitsBancChemin = '',
     this.versionApplication = '0.1.0',
     this.dossierFichiers = '',
+    this.ecouteReseau = false,
   });
+
+  /// `true` : la mère écoute sur TOUTES les interfaces du réseau local (les fileuls d'AUTRES machines la joignent par `http://adresse:port`) ; `false` (défaut des bancs et des tests) : cette machine seulement
+  /// (127.0.0.1). Le poste réel l'ouvre au démarrage de la mère (réglage `SIGH_ECOUTE`, `reseau` par défaut, `local` pour la fermer) ; chaque requête reste soumise aux secrets et aux jetons.
+  final bool ecouteReseau;
 
   /// LE DOSSIER DES SCANS (courriers, dossier patient) : sur la mère seule, jamais sur le relais. Vide : le service des fichiers est fermé (`fichiers_non_configures`).
   /// Réglable à chaud par `POST /admin/fichiers/dossier`.
@@ -1478,7 +1483,7 @@ class Mere {
   }
 
   Future<void> demarrer() async {
-    _serveur = await HttpServer.bind(InternetAddress.loopbackIPv4, cfg.port);
+    _serveur = await HttpServer.bind(cfg.ecouteReseau ? InternetAddress.anyIPv4 : InternetAddress.loopbackIPv4, cfg.port);
     pont.demarrer();
     horsSite.demarrer();
     // Sauvegarde quotidienne : toutes les 5 minutes on regarde si l'heure est venue et si la dernière date de plus de `mere.delaiSauvegardeQuotidienneHeures` (réglage daté, 20 h d'attente).
