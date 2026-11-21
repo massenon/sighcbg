@@ -40,7 +40,11 @@ String _dateHeure(DateTime d) {
 Widget _champ(String libelle, TextEditingController ctl, Key cle, {bool secret = false, String? indice}) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(libelle, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: JetonsShell.slate600)),
       const SizedBox(height: 4),
-      TextField(key: cle, controller: ctl, obscureText: secret, style: styleSaisie, decoration: decorationChamp(indicatif: indice ?? libelle)),
+      secret
+          ? BasculeMotDePasse(
+              cleOeil: cleOeilDe(cle),
+              constructeur: (_, masque, oeil) => TextField(key: cle, controller: ctl, obscureText: masque, style: styleSaisie, decoration: decorationChamp(indicatif: indice ?? libelle, suffixe: oeil)))
+          : TextField(key: cle, controller: ctl, style: styleSaisie, decoration: decorationChamp(indicatif: indice ?? libelle)),
     ]);
 
 /// `cfg-base-portable` : l'EXPORT COMPLET de la base en UN fichier chiffré, son RÉIMPORT dans un magasin NEUF, et la PRÉPARATION d'une mise à jour. Sur la mère comme sur un fileul (décision 12 de

@@ -194,3 +194,14 @@ td:has(> input) { white-space: nowrap; }
 td { overflow-wrap: break-word; min-width: 6rem; }
 td code { overflow-wrap: anywhere; }
 .puce { white-space: nowrap; }
+
+/* Œil « afficher / masquer le mot de passe » : le bouton est posé sur le bord droit du champ ; caché sans JavaScript (le champ reste alors masqué). */
+.champ > span.mdp { position: relative; display: block; margin-bottom: 0; font-weight: 400; }
+.mdp input { padding-right: 44px; }
+.oeil-mdp { display: none; position: absolute; top: 0; right: 0; bottom: 0; width: 40px; align-items: center; justify-content: center; margin: 0; padding: 0; border: 0; border-radius: var(--rayon); background: transparent; color: var(--c-texte-doux); cursor: pointer; }
+.js-oeil .oeil-mdp { display: inline-flex; }
+.oeil-mdp:hover { color: var(--c-texte); }
+.oeil-mdp:focus-visible { outline: 3px solid var(--c-focus); outline-offset: -3px; }
+.oeil-mdp .oeil-barre { display: none; }
+.oeil-mdp[aria-pressed="true"] .oeil-ouvert { display: none; }
+.oeil-mdp[aria-pressed="true"] .oeil-barre { display: inline-block; }

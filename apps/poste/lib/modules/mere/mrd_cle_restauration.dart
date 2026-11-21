@@ -50,7 +50,11 @@ class _EtatCleRestauration extends State<EcranCleRestauration> {
   Widget _champ(String libelle, TextEditingController ctl, Key cle, {bool secret = false}) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(libelle, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: JetonsShell.slate600)),
         const SizedBox(height: 4),
-        TextField(key: cle, controller: ctl, obscureText: secret, enableSuggestions: false, autocorrect: false, style: styleSaisie, decoration: decorationChamp(indicatif: libelle)),
+        secret
+            ? BasculeMotDePasse(
+                cleOeil: cleOeilDe(cle),
+                constructeur: (_, masque, oeil) => TextField(key: cle, controller: ctl, obscureText: masque, enableSuggestions: false, autocorrect: false, style: styleSaisie, decoration: decorationChamp(indicatif: libelle, suffixe: oeil)))
+            : TextField(key: cle, controller: ctl, enableSuggestions: false, autocorrect: false, style: styleSaisie, decoration: decorationChamp(indicatif: libelle)),
       ]);
 
   Future<void> _restaurer(ServiceCleClinique svc) async {

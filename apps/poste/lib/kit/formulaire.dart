@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../core/jetons_shell.dart';
+import 'oeil_mot_de_passe.dart';
 
 enum TypeChamp {
   texte,
@@ -328,6 +329,26 @@ class _TexteState extends State<_Texte> {
     final d = widget.def;
     final externe = '${widget.ctl[d.nom] ?? ''}';
     if (_t.text != externe) _t.text = externe;
+    if (d.type == TypeChamp.motDePasse) {
+      // Mot de passe : masqué par défaut, avec l'œil du kit (clé `form:<nom>:oeil`).
+      return BasculeMotDePasse(
+        cleOeil: Key('form:${d.nom}:oeil'),
+        constructeur: (_, masque, oeil) => Semantics(
+          textField: true,
+          label: d.libelle,
+          child: TextField(
+            controller: _t,
+            style: styleSaisie,
+            obscureText: masque,
+            enableSuggestions: false,
+            autocorrect: false,
+            decoration: decorationChamp(
+                indicatif: d.indicatif, erreur: widget.erreur, suffixe: oeil),
+            onChanged: (v) => widget.ctl.poser(d.nom, v),
+          ),
+        ),
+      );
+    }
     return Semantics(
       textField: true,
       label: d.libelle,

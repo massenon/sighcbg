@@ -9,6 +9,7 @@
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <link rel="stylesheet" href="{{ asset('css/jetons.css') }}">
     <link rel="stylesheet" href="{{ asset('css/panneau.css') }}">
+    <script src="{{ asset('js/oeil-mdp.js') }}" defer></script>
 </head>
 <body>
 <main class="accueil">
@@ -25,7 +26,7 @@
             <label class="champ" for="courriel"><span>Courriel</span>
                 <input id="courriel" name="courriel" type="email" value="{{ old('courriel') }}" autocomplete="username" required autofocus></label>
             <label class="champ" for="mot_de_passe"><span>Mot de passe</span>
-                <input id="mot_de_passe" name="mot_de_passe" type="password" autocomplete="current-password" required></label>
+                <span class="mdp"><input id="mot_de_passe" name="mot_de_passe" type="password" aria-label="Mot de passe" autocomplete="current-password" required>@include('panneau._oeil')</span></label>
             @error('courriel') <div class="erreur" role="alert">{{ $message }}</div> @enderror
             <button class="btn" type="submit">Se connecter</button>
         </form>

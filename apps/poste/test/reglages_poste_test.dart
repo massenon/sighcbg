@@ -101,6 +101,20 @@ void main() {
         reason: 'la reprise explicite n\'est proposée qu\'après ce refus');
   });
 
+  testWidgets('réglages : le secret de la mère et la clé de clinique ont leur œil, masqués par défaut', (t) async {
+    await monter(t, controleur());
+    await ouvrirPoste(t);
+    for (final c in ['secret', 'cle']) {
+      expect(t.widget<TextField>(find.byKey(Key(c))).obscureText, isTrue);
+      await t.tap(find.byKey(Key('$c:oeil')));
+      await t.pump();
+      expect(t.widget<TextField>(find.byKey(Key(c))).obscureText, isFalse);
+      await t.tap(find.byKey(Key('$c:oeil')));
+      await t.pump();
+      expect(t.widget<TextField>(find.byKey(Key(c))).obscureText, isTrue);
+    }
+  });
+
   testWidgets('la reprise explicite n\'est PAS proposée d\'emblée', (t) async {
     await monter(t, controleur());
     await ouvrirPoste(t);

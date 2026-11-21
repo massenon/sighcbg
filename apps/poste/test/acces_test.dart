@@ -864,6 +864,45 @@ void main() {
   });
 
   // ============================================================================================================================ PARITÉ N1
+  group('l’œil « afficher le mot de passe » (Direction, 21/11/2026)', () {
+    bool masque(WidgetTester t, String cle) => t.widget<TextField>(find.byKey(Key(cle))).obscureText;
+
+    Future<void> verifier(WidgetTester t, String champ, String oeil) async {
+      expect(find.byKey(Key(oeil)), findsOneWidget, reason: 'l’œil de $champ est présent');
+      expect(masque(t, champ), isTrue, reason: 'masqué par défaut');
+      expect(find.byTooltip('Afficher le mot de passe'), findsWidgets);
+      await toucher(t, find.byKey(Key(oeil)));
+      expect(masque(t, champ), isFalse, reason: 'un tap l’affiche');
+      expect(find.byTooltip('Masquer le mot de passe'), findsOneWidget);
+      await toucher(t, find.byKey(Key(oeil)));
+      expect(masque(t, champ), isTrue, reason: 'un second tap le masque');
+    }
+
+    cas('connexion : l’œil bascule le champ', (t) async {
+      await monter(t, poste(), session: SessionPoste(exigeConnexion: true, horloge: () => auj));
+      await verifier(t, 'acces:motdepasse', 'acces:oeil');
+      await fin(t);
+    });
+
+    cas('session verrouillée : l’œil existe ; l’affichage ne survit pas à la réouverture de l’écran', (t) async {
+      final s = SessionPoste.ouverte('reception', nom: 'ESEDJOR Odjipiar', horloge: () => auj);
+      await monter(t, poste(), ecran: 'auth-lock', session: s);
+      await verifier(t, 'acces:motdepasse', 'acces:motdepasse:oeil');
+      await toucher(t, find.byKey(const Key('acces:motdepasse:oeil')));
+      expect(masque(t, 'acces:motdepasse'), isFalse);
+      await fin(t);
+      await monter(t, poste(), ecran: 'auth-lock', session: SessionPoste.ouverte('reception', nom: 'ESEDJOR Odjipiar', horloge: () => auj));
+      expect(masque(t, 'acces:motdepasse'), isTrue, reason: 'rouvert, le champ est de nouveau masqué');
+      await fin(t);
+    });
+
+    cas('réinitialisation : un œil par champ mot de passe', (t) async {
+      await monter(t, poste(), ecran: 'auth-reset');
+      await verifier(t, 'acces:nouveau', 'acces:nouveau:oeil');
+      await fin(t);
+    });
+  });
+
   group('parité N1 mesurée contre les fiches de la maquette', () {
     for (final id in ['aide-apropos', 'contact-editeur']) {
       cas('$id : 100 % des libellés de la fiche', (t) async {
