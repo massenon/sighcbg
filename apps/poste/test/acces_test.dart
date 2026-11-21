@@ -703,7 +703,9 @@ void main() {
       final p = obj(v['plan']);
       expect(sansChrome(t), isTrue);
       for (final s in fl(p['sections']).where((s) => (s['modules'] as List).isNotEmpty)) {
-        expect(find.text((s['titre'] as String).toUpperCase()), findsOneWidget, reason: '${s['titre']}');
+        // « Financier » (maquette) s'appelle « Finances » au ruban : écart voulu par la Direction (20/11/2026).
+        final titreSection = s['titre'] == 'Financier' ? 'Finances' : s['titre'] as String;
+        expect(find.text(titreSection.toUpperCase()), findsOneWidget, reason: '${s['titre']}');
         for (final mo in fl(s['modules'])) {
           expect(find.text('${mo['titre']}'), findsWidgets, reason: '${mo['titre']}');
         }

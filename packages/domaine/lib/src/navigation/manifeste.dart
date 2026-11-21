@@ -46,7 +46,8 @@ class RangeeManifeste {
       required this.alias,
       required this.secondaire,
       required this.ecrans,
-      this.libellesEcrans = const {}});
+      this.libellesEcrans = const {},
+      this.auRuban = true});
   final String domaine;
   final String code;
   final String label;
@@ -60,6 +61,10 @@ class RangeeManifeste {
   /// Le libellé que CETTE rangée donne à un écran quand il diffère du canonique (rangées alias : « Référentiel tarifaire public » pour `cfg-tarifs`).
   /// Seul le plan du site l'affiche ; le ruban garde le libellé canonique de l'écran.
   final Map<String, String> libellesEcrans;
+
+  /// `false` : la rangée n'est PAS offerte au ruban (méga-menu) mais reste au manifeste : sa page d'accueil (hub), le plan du site et la recherche la composent toujours (adaptation de navigation
+  /// de la Direction, 21/11/2026 : « Importation de données » est un simple lien du ruban, ses écrans restent ceux de la page d'accueil du module).
+  final bool auRuban;
 }
 
 class DomaineManifeste {
@@ -158,6 +163,7 @@ class Manifeste {
               libellesEcrans: {
                 for (final e in ((m['libellesEcrans'] ?? const {}) as Map).entries) '${e.key}': '${e.value}'
               },
+              auRuban: m['auRuban'] != false,
             );
           }(),
       ],
@@ -211,7 +217,8 @@ class Manifeste {
                 alias: r.alias,
                 secondaire: r.secondaire,
                 ecrans: _inserer(r.ecrans, [for (final id in idsRangee) if (!r.ecrans.contains(id)) id], apres),
-                libellesEcrans: r.libellesEcrans);
+                libellesEcrans: r.libellesEcrans,
+                auRuban: r.auRuban);
           }()
         else
           r
@@ -247,20 +254,20 @@ class Manifeste {
         if (domainesHorsRuban.contains(d)) return false;
         if (d == 'Système') return (gestes ?? gestesOrigine()).peut(role, gesteSystemeAdministrer);
         return true;
-      });
+      }, pourRuban: true);
 
   /// Les cartes de « Paramètres système » : les domaines nommés, déjà filtrés par les droits (jamais une carte vers un écran interdit, RG-13) et par le mode
   /// (un poste fileul n'a ni le poste mère ni le relais).
   List<DomaineRuban> cartesParametres(MatriceDroits matrice, String role, {required bool estMere, required Set<String> domaines}) =>
       _domainesVisibles(matrice, role, estMere, domaines.contains);
 
-  List<DomaineRuban> _domainesVisibles(MatriceDroits matrice, String role, bool estMere, bool Function(String) retient) {
+  List<DomaineRuban> _domainesVisibles(MatriceDroits matrice, String role, bool estMere, bool Function(String) retient, {bool pourRuban = false}) {
     final out = <DomaineRuban>[];
     for (final d in domaines) {
       if (!estMere && domainesMere.contains(d.nom)) continue;
       if (!retient(d.nom)) continue;
       final rangees = <RangeeRuban>[];
-      for (final r in this.rangees.where((r) => r.domaine == d.nom)) {
+      for (final r in this.rangees.where((r) => r.domaine == d.nom && (!pourRuban || r.auRuban))) {
         final visibles = [
           for (final id in r.ecrans)
             if (_ecrans[id] != null && matrice.peutVoir(role, id)) _ecrans[id]!,

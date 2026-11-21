@@ -260,7 +260,9 @@ class DonneesNavigation {
     ];
     final i = modules.indexWhere((m) => m['code'] == 'IMP' && m['domaine'] == 'Système');
     if (i >= 0 && ecrans.any((e) => e['id'] == 'hub-imp')) {
-      final imp = modules.removeAt(i);
+      // La rangée de Système RESTE au manifeste (la page d'accueil du module, le plan du site et la recherche la composent) mais n'est plus offerte au ruban.
+      final imp = {...modules[i], 'auRuban': false};
+      modules[i] = imp;
       final dernier = modules.lastIndexWhere((m) => m['domaine'] == 'Administration');
       final lien = <String, Object?>{
         'domaine': 'Administration',

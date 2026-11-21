@@ -22,9 +22,11 @@ void main() {
     expect(m.rangees.where((r) => r.domaine == 'Finances'), isNotEmpty);
   });
 
-  test('Importation de données : plus de rangée au domaine Système, un lien unique vers sa page d’accueil dans Administration', () {
-    expect(m.rangees.where((r) => r.code == 'IMP' && r.domaine == 'Système'), isEmpty);
-    final lien = m.rangees.where((r) => r.code == 'IMP').toList();
+  test('Importation de données : la rangée de Système reste au manifeste mais hors ruban ; un lien unique vers sa page d’accueil dans Administration', () {
+    final systeme = m.rangees.where((r) => r.code == 'IMP' && r.domaine == 'Système').toList();
+    expect(systeme, hasLength(1), reason: 'la page d’accueil du module, le plan du site et la recherche la composent toujours');
+    expect(systeme.single.auRuban, isFalse, reason: 'plus de méga-menu de 26 écrans au ruban Système');
+    final lien = m.rangees.where((r) => r.code == 'IMP' && r.auRuban).toList();
     expect(lien, hasLength(1));
     expect(lien.single.domaine, 'Administration');
     expect(lien.single.ecrans, ['hub-imp']);

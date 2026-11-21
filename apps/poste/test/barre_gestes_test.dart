@@ -446,7 +446,8 @@ void main() {
         final maillons = [
           for (final w in t.widgetList<Text>(find.descendant(of: find.byKey(const Key('fil-ariane')), matching: find.byType(Text)))) w.data
         ];
-        expect(maillons, [for (final x in (e.value as List)) '$x'], reason: e.key);
+        // « Financier » (maquette) s'appelle « Finances » au ruban : écart voulu par la Direction (20/11/2026).
+        expect(maillons, [for (final x in (e.value as List)) '$x' == 'Financier' ? 'Finances' : '$x'], reason: e.key);
         await fin(t);
       }
     });
