@@ -15,6 +15,7 @@ import 'cs_dossiers.dart';
 import 'cs_fiche.dart';
 import 'cs_ordonnances.dart';
 import 'cs_pathologies.dart';
+import 'cs_tarifs_consultation.dart';
 import 'cs_prescriptions.dart';
 import 'sp_repertoire.dart';
 import 'sp_travail.dart';
@@ -43,6 +44,8 @@ final Map<String, ConstruireEcran> ecransM2 = {
   'm2-imagerie-irm': (c, cfg) => irmTableau,
   'm2-imagerie-cr': (c, cfg) => const EcranCompteRenduImagerie(),
   'm2-consultations': (c, cfg) => const EcranConsultations(),
+  // Ajouté au ruban par `DonneesNavigation.avecTarifsConsultation` (il n'est pas au manifeste de la maquette).
+  'm2-tarifs-consultation': (c, cfg) => const EcranTarifsConsultation(),
   'm2-dossiers-consultation': (c, cfg) => const EcranDossiersConsultation(),
   'm2-dossier-consultation-nouveau': (c, cfg) => const EcranDossierConsultationNouveau(),
   'm2-consultation-fiche': (c, cfg) => const EcranFicheConsultation(),

@@ -106,8 +106,60 @@ class DonneesNavigation {
             rbac: rbac, modulesActifs: modules, referenceRbac: referenceRbac ?? const [], referenceModules: referenceModules ?? const []));
     // LES SPÉCIALITÉS s'ajoutent APRÈS la superposition : leurs écrans copient les droits que la matrice EN FORCE donne à leur écran modèle, donc une
     // décision saisie dans m14-roles ou cfg-modules les suit sans qu'on les nomme.
-    return base.avecSpecialites(m.collection('specialites').actives);
+    return base.avecSpecialites(m.collection('specialites').actives).avecTarifsConsultation();
   }
+
+  /// L'écran « Tarifs de consultation » (Direction, 21/11/2026) : le prix de chaque type de consultation, choisi par « Nouvelle consultation » au lieu d'être saisi. Il n'est pas au manifeste de la
+  /// maquette : il entre au ruban à côté de « Consultations » (RDV, Visites & Consultations) et dans la « Configuration Clinique », sans modifier `manifeste.json`. Ses droits de LECTURE sont ceux de
+  /// « Consultations » et de « Tarifs et prix » (le profil qui ouvre l'un ou l'autre) ; PROPOSER un prix est le geste réservé « décider un prix », que l'écran relit lui-même.
+  DonneesNavigation avecTarifsConsultation() {
+    if (manifeste.ecran(idEcranTarifsConsultation) != null) return this;
+    final consultations = manifeste.ecran(ecranModeleTarifsConsultation);
+    if (consultations == null) return this;
+    final tarifs = manifeste.ecran(ecranPrixTarifsConsultation);
+    final roles = consultations.roles == null || (tarifs != null && tarifs.roles == null) ? null : {...consultations.roles!, ...?tarifs?.roles}.toList();
+    final ecran = EcranNav(
+        id: idEcranTarifsConsultation,
+        label: libelleEcranTarifsConsultation,
+        icone: 'tag',
+        module: consultations.module,
+        moduleLabel: consultations.moduleLabel,
+        domaine: consultations.domaine,
+        hub: false,
+        standalone: false,
+        roles: roles);
+    var m = manifeste.avecEcrans(
+        ecrans: [ecran], domaine: consultations.domaine, code: consultations.module, libelleRangee: consultations.moduleLabel, idsRangee: [idEcranTarifsConsultation]);
+    if (tarifs != null) {
+      m = m.avecEcrans(ecrans: [ecran], domaine: tarifs.domaine, code: tarifs.module, libelleRangee: tarifs.moduleLabel, idsRangee: [idEcranTarifsConsultation]);
+    }
+    // Les droits : d'abord ceux de « Tarifs et prix », puis ceux de « Consultations » (qui l'emportent pour les profils qui ouvrent les deux).
+    var droits = matrice;
+    if (tarifs != null) droits = droits.avecDroitsDerives({idEcranTarifsConsultation: ecranPrixTarifsConsultation});
+    droits = droits.avecDroitsDerives({idEcranTarifsConsultation: ecranModeleTarifsConsultation});
+    return DonneesNavigation(
+        manifeste: m,
+        matrice: droits,
+        parite: _parite,
+        referenceRbac: referenceRbac,
+        referenceModules: referenceModules,
+        perimetreLivre: perimetreLivre,
+        barre: barre,
+        modulesVoir: _modulesVoir,
+        descriptions: {
+          ..._descriptions,
+          idEcranTarifsConsultation: (
+            titre: libelleEcranTarifsConsultation,
+            description: 'Le prix en vigueur de chaque type de consultation (généraliste, domicile, spécialités), choisi par « Nouvelle consultation » au lieu d’être saisi.'
+          )
+        });
+  }
+
+  /// L'identifiant de l'écran « Tarifs de consultation », son intitulé, l'écran dont il copie la lecture (« Consultations ») et celui du référentiel de prix (« Tarifs et prix »).
+  static const idEcranTarifsConsultation = 'm2-tarifs-consultation';
+  static const libelleEcranTarifsConsultation = 'Tarifs de consultation';
+  static const ecranModeleTarifsConsultation = 'm2-consultations';
+  static const ecranPrixTarifsConsultation = 'cfg-tarifs';
 
   /// LES SPÉCIALITÉS (PRD P0-12) : une fiche de la collection `specialites` = une entrée du ruban (« Spécialités », rangée secondaire de M2, domaine Soins)
   /// et trois écrans génériques (consultation, agenda et file, statistiques), SANS une ligne de code par spécialité. Les droits de chaque écran sont ceux de

@@ -10,6 +10,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'cs_commun.dart';
 import 'cs_modale.dart';
+import 'cs_tarifs_consultation.dart';
 
 const _statuts = [
   OptionChamp('planifiee', 'Planifiée'),
@@ -46,7 +47,21 @@ class _Corps extends StatelessWidget {
   final CollectionMagasin col;
   final BuildContext ecran;
 
-  List<ChampDef> _champs() => [
+  /// Le préfixe des champs « Tarif » : un par type de consultation PRIX EN VIGUEUR (le champ qui paraît est celui du type choisi, `condition` du formulaire).
+  static const _prefixeTarif = 'tarifSel_';
+
+  /// Le préfixe de la valeur d'un ANCIEN type (enregistrement d'avant les tarifs de consultation) : il se garde tel quel, avec son tarif.
+  static const _prefixeAncien = 'ancien:';
+
+  /// « Type de consultation » : toutes les consultations offertes (prestations de la famille consultation et spécialités exercées), TIRÉES DES DONNÉES ; [ancien] : le type d'un enregistrement
+  /// qu'on modifie quand il n'est plus offert.
+  List<ChampDef> _champs({Fiche? existante}) {
+    final m = c.magasin;
+    final jour = tarIso(c.aujourdhui);
+    final types = typesConsultation(m);
+    final prix = {for (final t in types) t.valeur: prixDuType(m, t, jour)};
+    final ancien = existante != null && '${existante['type'] ?? ''}'.isNotEmpty && types.every((t) => t.valeur != '${existante['typeValeur']}') ? '${existante['type']}' : null;
+    return [
         const ChampDef.section('Patient et praticien'),
         ChampDef(
             nom: 'patientCode',
@@ -61,16 +76,16 @@ class _Corps extends StatelessWidget {
             type: TypeChamp.select,
             requis: true,
             options: optionsMedecinsCs(c.magasin)),
-        const ChampDef(
-            nom: 'type',
-            libelle: 'Type',
+        ChampDef(
+            nom: 'typeConsultation',
+            libelle: 'Type de consultation',
             type: TypeChamp.select,
             requis: true,
+            sansPreselection: true,
+            col: ColChamp.plein,
             options: [
-              OptionChamp('Consultation'),
-              OptionChamp('Contrôle'),
-              OptionChamp('Urgence'),
-              OptionChamp('Domicile')
+              for (final t in types) OptionChamp(t.valeur, prix[t.valeur]!.absent ? '${t.libelle} — tarif à valider' : t.libelle),
+              if (ancien != null) OptionChamp('$_prefixeAncien$ancien', '$ancien (ancien type, tarif conservé)'),
             ]),
         const ChampDef.section('Rendez-vous'),
         const ChampDef(
@@ -86,17 +101,66 @@ class _Corps extends StatelessWidget {
             type: TypeChamp.textarea,
             lignes: 2,
             col: ColChamp.plein),
-        const ChampDef(nom: 'tarif', libelle: 'Tarif (FCFA)', type: TypeChamp.nombre),
-        const ChampDef(
+        // LE TARIF SE CHOISIT (Direction, 21/11/2026) : une sélection parmi les colonnes du prix en vigueur du type, lues du moteur des prix. Jamais un champ libre.
+        for (final t in types)
+          if (!prix[t.valeur]!.absent)
+            ChampDef(
+                nom: '$_prefixeTarif${t.valeur}',
+                libelle: 'Tarif (FCFA)',
+                type: TypeChamp.select,
+                requis: true,
+                aide: 'Prix en vigueur lu de « Tarifs de consultation » ; il se modifie là-bas, pas ici.',
+                condition: (controle: 'typeConsultation', quand: [t.valeur]),
+                options: optionsTarifDuPrix(prix[t.valeur]!)),
+        ChampDef(
             nom: 'statut',
             libelle: 'Statut',
             type: TypeChamp.select,
             requis: true,
             options: _statuts),
       ];
+  }
+
+  /// Le REFUS NOMMÉ d'une consultation dont le tarif ne peut pas être choisi : « code — motif. Geste. ».
+  static String _texteRefus(RefusTarif r) => '${r.code} — ${r.motif} ${r.geste}';
 
   /// `completerPatient` : le patient (identifiant et nom) se déduit du code ; la référence suit le registre.
-  String? _ecrire(Fiche? existante, Map<String, Object?> v) {
+  String? _ecrire(Fiche? existante, Map<String, Object?> saisie) {
+    final m = c.magasin;
+    // Le type et le tarif viennent de la SÉLECTION ; les champs d'aide du formulaire ne sont pas enregistrés tels quels.
+    final choix = '${saisie['typeConsultation'] ?? ''}';
+    final v = <String, Object?>{
+      for (final e in saisie.entries)
+        if (e.key != 'typeConsultation' && !e.key.startsWith(_prefixeTarif)) e.key: e.value,
+    };
+    final Map<String, Object?> typeEtTarif;
+    if (choix.startsWith(_prefixeAncien)) {
+      // Un ancien type : l'enregistrement garde son type et son tarif d'origine (une pièce émise garde son prix).
+      typeEtTarif = {'type': choix.substring(_prefixeAncien.length), 'tarif': existante?['tarif']};
+    } else {
+      final t = typeConsultationDe(m, choix);
+      if (t == null) return 'Type de consultation inconnu : choisir un type dans la liste.';
+      final colonne = saisie['$_prefixeTarif$choix'];
+      final memeChoix = existante != null && existante['typeValeur'] == t.valeur && existante['tarifColonne'] == colonne && existante['tarif'] != null;
+      num? montant;
+      if (memeChoix) {
+        // Type et colonne inchangés : le tarif déjà porté est conservé (un changement de prix ne touche pas une pièce déjà établie).
+        montant = existante['tarif'] as num?;
+      } else {
+        // Le prix est celui de la version EN VIGUEUR à la date de la consultation (jamais celui d'un autre jour).
+        final dateSaisie = '${v['date']}'.replaceFirst(' ', 'T');
+        if (DateTime.tryParse(dateSaisie) == null) return 'Date et heure invalides : saisir AAAA-MM-JJThh:mm.';
+        final prix = prixDuType(m, t, dateSaisie.split('T').first);
+        if (prix.absent) return _texteRefus(refusSansPrixConsultation(t));
+        montant = montantDeLaColonne(prix, colonne);
+        if (montant == null) {
+          return _texteRefus(RefusTarif('TARIF_COLONNE_ABSENTE', 'La colonne de prix choisie n’existe pas à la date de la consultation pour « ${t.libelle} ».',
+              'Choisir une colonne du prix en vigueur ce jour-là, ou consulter l’écran « Tarifs de consultation ».'));
+        }
+      }
+      typeEtTarif = {'type': t.libelle, 'typeValeur': t.valeur, 'tarifCode': t.codePrix, 'tarifColonne': colonne, 'tarif': montant, if (t.estSpecialite) 'specialite': t.specialite};
+    }
+    v.addAll(typeEtTarif);
     final p = c.magasin
         .collection('patients')
         .actives
@@ -128,22 +192,42 @@ class _Corps extends StatelessWidget {
     return null;
   }
 
+  /// La valeur du champ « Type de consultation » d'un enregistrement qu'on modifie : son type tarifé, sinon son ancien type (gardé tel quel).
+  String _typeInitial(Fiche r) {
+    final v = '${r['typeValeur'] ?? ''}';
+    if (v.isNotEmpty && typeConsultationDe(c.magasin, v) != null) return v;
+    return '$_prefixeAncien${r['type'] ?? ''}';
+  }
+
+  /// Ce que le formulaire dit du tarif : il se CHOISIT ; les types sans prix en vigueur sont nommés et renvoient vers « Tarifs de consultation ».
+  Widget _noteTarifs() {
+    final m = c.magasin;
+    final jour = tarIso(c.aujourdhui);
+    final sans = [for (final t in typesConsultation(m)) if (prixDuType(m, t, jour).absent) t.libelle];
+    return NoteSigh(
+        sans.isEmpty
+            ? 'Le tarif se choisit : il est celui de « Tarifs de consultation », en vigueur à la date de la consultation.'
+            : 'Le tarif se choisit : il est celui de « Tarifs de consultation ». Sans prix en vigueur (à valider), la consultation est refusée : ${sans.join(', ')}.',
+        key: const Key('consultation:note-tarifs'),
+        icone: LucideIcons.tag);
+  }
+
   void _ouvrir(Fiche? r) {
     final m = c.magasin;
     modaleFormulaire(ecran,
         titre: r == null ? 'Nouvelle consultation' : 'Modifier la consultation',
-        champs: _champs(),
+        champs: _champs(existante: r),
         libelleOk: r == null ? 'Créer' : 'Enregistrer',
+        avant: _noteTarifs(),
         initial: r == null
             ? {
                 'statut': 'en_cours',
-                'type': 'Consultation',
-                'tarif': '3000',
                 'date': c.aujourdhui.toUtc().toIso8601String().substring(0, 16),
               }
             : {
                 ...r,
-                'tarif': r['tarif'] == null ? '' : '${r['tarif']}',
+                'typeConsultation': _typeInitial(r),
+                if (r['typeValeur'] != null && r['tarifColonne'] != null) '$_prefixeTarif${r['typeValeur']}': r['tarifColonne'],
               },
         valider: (v) {
           if (m.collection('patients').actives.every((x) => x['code'] != v['patientCode'])) {

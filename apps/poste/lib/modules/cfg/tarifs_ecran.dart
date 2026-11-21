@@ -12,7 +12,7 @@ import '../../shell/contexte_ecran.dart';
 /// le prix d'ACHAT d'un produit). Le premier n'emporte jamais le second.
 ///
 /// [droitProduit] : l'écran dont le droit d'ÉDITER vaut droit de proposer un prix d'achat (par défaut le référentiel des produits ; la réception d'achat passe le sien).
-TarifsPoste tarifsDeLEcran(ContexteEcran c, {String droitProduit = 'm6-produits', bool? peutProposerPrixAchat, String? droitPrix}) {
+TarifsPoste tarifsDeLEcran(ContexteEcran c, {String droitProduit = 'm6-produits', bool? peutProposerPrixAchat, String? droitPrix, bool? peutEditerEcran}) {
   final m = c.magasin;
   final matrice = c.donnees?.matrice;
   return TarifsPoste(m,
@@ -21,7 +21,8 @@ TarifsPoste tarifsDeLEcran(ContexteEcran c, {String droitProduit = 'm6-produits'
       fileul: ServiceInstallation.de(m).rattache,
       libelles: ValidationPoste(c).libelles,
       // `droitPrix` : l'écran dont le droit d'ÉDITER vaut droit de proposer un prix quand l'appelant n'est pas « Tarifs et prix » lui-même (le centre des validations arbitre un doublon de prix).
-      peutEditerEcran: droitPrix == null ? c.droit.editer : (matrice?.peutEditer(c.role, droitPrix) ?? false),
+      // `peutEditerEcran` : l'appelant dit lui-même qui peut proposer (« Tarifs de consultation » : le geste réservé « décider un prix », pas le droit d'éditer l'écran).
+      peutEditerEcran: peutEditerEcran ?? (droitPrix == null ? c.droit.editer : (matrice?.peutEditer(c.role, droitPrix) ?? false)),
       peutEditerPour: matrice == null ? null : (r) => matrice.peutEditer(r, 'cfg-tarifs'),
       peutProposerPrixAchat: peutProposerPrixAchat ?? (matrice?.peutEditer(c.role, droitProduit) ?? false),
       peutProposerPrixAchatPour: matrice == null ? null : (r) => matrice.peutEditer(r, droitProduit),

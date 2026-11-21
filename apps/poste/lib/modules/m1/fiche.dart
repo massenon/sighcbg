@@ -100,8 +100,10 @@ class _FichePatientState extends State<FichePatient> {
     final couvertures = m.collection('couverturesAssurance').actives;
     final valide = patCarteValide(p, couvertures, maintenant);
     final age = patAge(p, maintenant);
-    final consultations = _sien(c, 'consultations').where((x) => x['type'] != 'Domicile').toList();
-    final domicile = _sien(c, 'consultations').where((x) => x['type'] == 'Domicile').toList();
+    // Une consultation à domicile : le type « Domicile » d'avant, ou un type de consultation tarifé dont le libellé le dit (« Consultation à domicile — … », « Tarifs de consultation »).
+    bool aDomicile(Map<String, Object?> x) => '${x['type']}'.toLowerCase().contains('domicile');
+    final consultations = _sien(c, 'consultations').where((x) => !aDomicile(x)).toList();
+    final domicile = _sien(c, 'consultations').where(aDomicile).toList();
     final specialisees = [
       for (final x in consultations)
         if (specDeLaConsultation(x) != null && x['statut'] == 'terminee') x

@@ -39,8 +39,10 @@ List<BlocPiece> blocsDossierComplet(ContexteEcran c, Fiche p) {
   final couvertures = m.collection('couverturesAssurance').actives;
   final valide = patCarteValide(p, couvertures, maintenant);
   final age = patAge(p, maintenant);
-  final consultations = sien('consultations').where((x) => x['type'] != 'Domicile').toList();
-  final domicile = sien('consultations').where((x) => x['type'] == 'Domicile').toList();
+  // Une consultation à domicile : le type « Domicile » d'avant, ou un type tarifé dont le libellé le dit (« Tarifs de consultation »).
+  bool aDomicile(Map<String, Object?> x) => '${x['type']}'.toLowerCase().contains('domicile');
+  final consultations = sien('consultations').where((x) => !aDomicile(x)).toList();
+  final domicile = sien('consultations').where(aDomicile).toList();
   final admissions = sien('admissions');
   final observations = sien('observations');
   final idsAdm = admissions.map((a) => a['id']).toSet();

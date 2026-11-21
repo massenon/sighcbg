@@ -922,11 +922,19 @@ void _imprimerGrille(BuildContext ctx, ContexteEcran c, List<Map<String, Object?
 }
 
 /// La modale de proposition d'un changement de prix (ou, sans [ligne], d'une nouvelle prestation).
-void _modaleProposition(BuildContext ctx, ContexteEcran c, Map<String, Object?>? ligne) {
+/// Ouvre la MÊME modale de prix que « Tarifs et prix » pour la prestation [code] (« Proposer un changement de prix »), ou, sans [code], la modale « Nouvelle prestation » préremplie de
+/// [nouvelle] (`code`, `libelle`, `famille`, `secteur`). Les écrans qui montrent un prix sans le dupliquer (« Tarifs de consultation ») l'appellent : le moteur des prix reste UN seul.
+/// [tarifs] : le poste de prix de l'appelant (ses droits) ; absent, celui de « Tarifs et prix ».
+void ouvrirPrixPrestation(BuildContext ctx, ContexteEcran c, {String? code, Map<String, Object?>? nouvelle, TarifsPoste? tarifs}) {
+  final ligne = code == null ? null : _lignes(c, (p) => '${p['code']}' == code).firstOrNull;
+  _modaleProposition(ctx, c, ligne, poste: tarifs, nouvelle: nouvelle);
+}
+
+void _modaleProposition(BuildContext ctx, ContexteEcran c, Map<String, Object?>? ligne, {TarifsPoste? poste, Map<String, Object?>? nouvelle}) {
   final h = TarifsPoste.lire(c.magasin);
   final p = ligne == null ? null : h.parCode['${ligne['code']}'];
   final s = p == null ? null : h.instantane(p, _jour(c));
-  final tarifs = _tarifs(c);
+  final tarifs = poste ?? _tarifs(c);
   final peutPassee = tarifs.peutDaterPasse;
   final peutValider = tarifs.peutDecider;
   final defs = <ChampDef>[
@@ -965,6 +973,7 @@ void _modaleProposition(BuildContext ctx, ContexteEcran c, Map<String, Object?>?
     const ChampDef(nom: 'motif', libelle: 'Motif du changement', type: TypeChamp.textarea, requis: true, col: ColChamp.plein),
   ];
   final ctl = ControleurFormulaire(defs, {
+    if (ligne == null && nouvelle != null) ...{for (final e in nouvelle.entries) if (e.value != null) e.key: '${e.value}'},
     'etatAssure': s?.etatAssure ?? 'montant',
     'dateEffet': _jour(c),
     if (s?.na != null) 'prixNonAssure': '${s!.na}',
