@@ -9,13 +9,13 @@
         <div class="carte">
             <h2>Clé de la clinique</h2>
             <p class="note">64 caractères hexadécimaux. Elle n’est pas conservée : fermer la page l’oublie.</p>
-            <label class="champ"><span>Clé de la clinique</span><input type="password" autocomplete="off" placeholder="Clé de la clinique" x-model="cle" aria-label="Clé de la clinique"></label>
+            <label class="champ"><span>Clé de la clinique</span><span class="mdp"><input type="password" autocomplete="off" placeholder="Clé de la clinique" x-model="cle" aria-label="Clé de la clinique">@include('panneau._oeil')</span></label>
             <p class="note">Clé perdue ? Si la récupération par courriel a été activée aux paramètres, collez le coffre reçu puis saisissez la phrase secrète.</p>
             <details>
                 <summary>Ouvrir un coffre</summary>
                 <div class="champs">
                     <label class="champ pleine"><span>Coffre reçu par courriel</span><textarea x-model="coffre" rows="3" aria-label="Coffre reçu par courriel"></textarea></label>
-                    <label class="champ pleine"><span>Phrase secrète</span><input type="password" autocomplete="off" x-model="phrase" placeholder="Phrase secrète" aria-label="Phrase secrète"></label>
+                    <label class="champ pleine"><span>Phrase secrète</span><span class="mdp"><input type="password" autocomplete="off" x-model="phrase" placeholder="Phrase secrète" aria-label="Phrase secrète">@include('panneau._oeil')</span></label>
                 </div>
                 <div class="actions"><button type="button" class="secondaire" @click="ouvrirCoffre()">Retrouver la clé</button></div>
             </details>

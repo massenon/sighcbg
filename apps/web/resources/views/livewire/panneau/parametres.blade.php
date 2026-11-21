@@ -46,7 +46,7 @@
                 </select>
             </label>
             <label class="champ"><span>Identifiant</span><input type="text" autocomplete="off" x-model="f.utilisateur" aria-label="Identifiant SMTP"></label>
-            <label class="champ"><span>Mot de passe</span><input type="password" autocomplete="new-password" x-model="f.mdp" :placeholder="mdpDefini ? 'Défini (laisser vide pour conserver)' : 'Aucun mot de passe'" aria-label="Mot de passe SMTP"></label>
+            <label class="champ"><span>Mot de passe</span><span class="mdp"><input type="password" autocomplete="new-password" x-model="f.mdp" :placeholder="mdpDefini ? 'Défini (laisser vide pour conserver)' : 'Aucun mot de passe'" aria-label="Mot de passe SMTP">@include('panneau._oeil')</span></label>
             <label class="champ"><span>Adresse d'expéditeur</span><input type="email" x-model="f.expediteur" placeholder="relais@clinique.bj" aria-label="Adresse d'expéditeur"></label>
             <label class="champ"><span>Nom d'expéditeur</span><input type="text" x-model="f.expediteur_nom" aria-label="Nom d'expéditeur"></label>
             <label class="champ"><span>Répondre à (adresse)</span><input type="email" x-model="f.repondre" placeholder="secretariat@clinique.bj" aria-label="Adresse de réponse"></label>
@@ -68,8 +68,8 @@
         <label class="case"><input type="checkbox" x-model="actif"> Activer la récupération par courriel</label>
         <div class="champs" x-show="actif">
             <label class="champ pleine"><span>Courriel de récupération</span><input type="email" x-model="courriel" placeholder="Courriel de récupération" aria-label="Courriel de récupération"></label>
-            <label class="champ pleine"><span>Clé de la clinique (64 caractères hexadécimaux)</span><input type="password" autocomplete="off" x-model="cle" placeholder="Clé de la clinique (64 hex)" aria-label="Clé de la clinique"></label>
-            <label class="champ pleine"><span>Phrase secrète (12 caractères au moins)</span><input type="password" autocomplete="off" x-model="phrase" placeholder="Phrase secrète (12 caractères)" aria-label="Phrase secrète"></label>
+            <label class="champ pleine"><span>Clé de la clinique (64 caractères hexadécimaux)</span><span class="mdp"><input type="password" autocomplete="off" x-model="cle" placeholder="Clé de la clinique (64 hex)" aria-label="Clé de la clinique">@include('panneau._oeil')</span></label>
+            <label class="champ pleine"><span>Phrase secrète (12 caractères au moins)</span><span class="mdp"><input type="password" autocomplete="off" x-model="phrase" placeholder="Phrase secrète (12 caractères)" aria-label="Phrase secrète">@include('panneau._oeil')</span></label>
         </div>
         <div class="actions"><button type="button" @click="enregistrer()">Enregistrer</button>
         <button type="button" class="secondaire" x-show="coffre" @click="envoyer()">Envoyer le coffre par courriel</button></div>

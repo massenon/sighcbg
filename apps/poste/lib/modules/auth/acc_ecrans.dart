@@ -114,7 +114,6 @@ class EcranConnexion extends StatefulWidget with EcranAutonome {
 class _EtatConnexion extends State<EcranConnexion> {
   final _id = TextEditingController();
   final _mdp = TextEditingController();
-  bool _visible = false;
   int _tentatives = 0;
   String? _erreur;
   bool _occupe = false;
@@ -324,15 +323,10 @@ class _EtatConnexion extends State<EcranConnexion> {
             libelle: 'Mot de passe',
             controleur: _mdp,
             indicatif: '••••••••',
-            masque: !_visible,
+            masque: true,
+            cleOeil: const Key('acces:oeil'),
             surValidation: _soumettre,
-            entete: LienAcces('Mot de passe oublié ?', petit: true, onTap: () => ContexteAutonome.of(context).aller('auth-forgot')),
-            suffixe: IconButton(
-                key: const Key('acces:oeil'),
-                tooltip: 'Afficher le mot de passe',
-                visualDensity: VisualDensity.compact,
-                icon: Icon(_visible ? LucideIcons.eyeOff : LucideIcons.eye, size: 16, color: JetonsShell.slate400),
-                onPressed: () => setState(() => _visible = !_visible))),
+            entete: LienAcces('Mot de passe oublié ?', petit: true, onTap: () => ContexteAutonome.of(context).aller('auth-forgot'))),
         const SizedBox(height: 16),
         if (_erreur != null) Padding(padding: const EdgeInsets.only(top: 16), child: MessageErreurAcces(_erreur!)),
         const SizedBox(height: 16),

@@ -128,18 +128,22 @@ class _ReglagesPosteState extends State<ReglagesPoste> {
                 decoration: const InputDecoration(
                     labelText: 'Adresse du relais',
                     hintText: 'sighcbg.exemple.bj')),
-            TextField(
-                key: const Key('secret'),
-                controller: _secret,
-                obscureText: true,
-                decoration:
-                    const InputDecoration(labelText: 'Secret de la mère')),
-            TextField(
-                key: const Key('cle'),
-                controller: _cle,
-                obscureText: true,
-                decoration:
-                    const InputDecoration(labelText: 'Clé de clinique')),
+            BasculeMotDePasse(
+                cleOeil: const Key('secret:oeil'),
+                constructeur: (_, masque, oeil) => TextField(
+                    key: const Key('secret'),
+                    controller: _secret,
+                    obscureText: masque,
+                    decoration: InputDecoration(
+                        labelText: 'Secret de la mère', suffixIcon: oeil))),
+            BasculeMotDePasse(
+                cleOeil: const Key('cle:oeil'),
+                constructeur: (_, masque, oeil) => TextField(
+                    key: const Key('cle'),
+                    controller: _cle,
+                    obscureText: masque,
+                    decoration: InputDecoration(
+                        labelText: 'Clé de clinique', suffixIcon: oeil))),
             TextField(
                 key: const Key('nom'),
                 controller: _nom,
@@ -175,12 +179,14 @@ class _ReglagesPosteState extends State<ReglagesPoste> {
             const SizedBox(height: 4),
             const Text(
                 'Arrête le service de synchronisation, libère la place au relais, conserve toutes les données. Le secret de la mère est demandé.'),
-            TextField(
-                key: const Key('secret'),
-                controller: _secret,
-                obscureText: true,
-                decoration:
-                    const InputDecoration(labelText: 'Secret de la mère')),
+            BasculeMotDePasse(
+                cleOeil: const Key('secret:oeil'),
+                constructeur: (_, masque, oeil) => TextField(
+                    key: const Key('secret'),
+                    controller: _secret,
+                    obscureText: masque,
+                    decoration: InputDecoration(
+                        labelText: 'Secret de la mère', suffixIcon: oeil))),
             const SizedBox(height: 12),
             OutlinedButton.icon(
                 key: const Key('desactiver'),

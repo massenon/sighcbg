@@ -96,6 +96,7 @@
     </div>
 </div>
 <script src="{{ asset('js/panneau.js') }}" defer></script>
+<script src="{{ asset('js/oeil-mdp.js') }}" defer></script>
 @livewireScripts
 </body>
 </html>

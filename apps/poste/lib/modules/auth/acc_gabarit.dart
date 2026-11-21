@@ -266,6 +266,7 @@ class ChampAcces extends StatelessWidget {
     this.entete,
     this.surValidation,
     this.cle,
+    this.cleOeil,
     this.autofocus = false,
   });
   final String libelle;
@@ -278,7 +279,25 @@ class ChampAcces extends StatelessWidget {
   final Widget? entete;
   final VoidCallback? surValidation;
   final Key? cle;
+
+  /// Clé de l'œil d'un champ masqué ; par défaut `<clé du champ>:oeil`.
+  final Key? cleOeil;
   final bool autofocus;
+
+  /// Le champ de saisie ; [oeil] n'est posé que pour un champ masqué (mot de passe).
+  Widget _saisie(bool masqueEffectif, Widget? oeil) => Semantics(
+      textField: true,
+      label: libelle,
+      child: TextField(
+          key: cle,
+          controller: controleur,
+          obscureText: masqueEffectif,
+          autofocus: autofocus,
+          enableSuggestions: !masque,
+          autocorrect: !masque,
+          style: styleSaisie,
+          decoration: decorationChamp(indicatif: indicatif, suffixe: oeil ?? suffixe),
+          onSubmitted: surValidation == null ? null : (_) => surValidation!()));
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -292,19 +311,9 @@ class ChampAcces extends StatelessWidget {
                           color: JetonsShell.slate600, fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w500)),
                   entete!,
                 ])),
-        Semantics(
-            textField: true,
-            label: libelle,
-            child: TextField(
-                key: cle,
-                controller: controleur,
-                obscureText: masque,
-                autofocus: autofocus,
-                enableSuggestions: !masque,
-                autocorrect: !masque,
-                style: styleSaisie,
-                decoration: decorationChamp(indicatif: indicatif, suffixe: suffixe),
-                onSubmitted: surValidation == null ? null : (_) => surValidation!())),
+        masque
+            ? BasculeMotDePasse(cleOeil: cleOeil ?? cleOeilDe(cle), constructeur: (_, cache, oeil) => _saisie(cache, oeil))
+            : _saisie(false, null),
       ]);
 }
 
