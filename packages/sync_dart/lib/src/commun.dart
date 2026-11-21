@@ -98,9 +98,15 @@ Database ouvrirSqlite(String chemin, [String cle = '']) {
 /// Base locale SQLite : méta-données, transactions (la plus extérieure décide).
 class Base {
   Base(String chemin, [String cle = '']) : db = ouvrirSqlite(chemin, cle) {
-    db.execute('PRAGMA journal_mode = WAL');
-    db.execute('PRAGMA busy_timeout = 5000');
-    db.execute('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)');
+    try {
+      db.execute('PRAGMA journal_mode = WAL');
+      db.execute('PRAGMA busy_timeout = 5000');
+      db.execute('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)');
+    } catch (_) {
+      // Une ouverture refusée (ex. base chiffrée ouverte sans clé) ne laisse pas la connexion ouverte : sous Windows elle verrouillerait le fichier.
+      db.dispose();
+      rethrow;
+    }
   }
 
   final Database db;

@@ -386,7 +386,7 @@ class EcranNumerisation extends StatelessWidget with EcranMaquette {
   String get titre => 'Plan de numérisation des dossiers';
 
   @override
-  String get description => 'Suivi de la reprise progressive et priorisée des dossiers patients papier (CDCT §24).';
+  String get description => 'Suivi de la reprise progressive et priorisée des dossiers patients papier.';
 
   @override
   String get regle =>
@@ -449,7 +449,7 @@ class EcranNumerisation extends StatelessWidget with EcranMaquette {
                 taille: TailleBouton.sm,
                 onPressed: () => imprimerM1(context,
                     titre: 'État d’avancement de la numérisation',
-                    sousTitre: 'Reprise des dossiers patients — CDCT §24',
+                    sousTitre: 'Reprise des dossiers patients',
                     cartouche: [
                       ('Fonds total', '${nombre(p.fonds)} dossiers'),
                       ('Numérisés', nombre(p.numerises)),

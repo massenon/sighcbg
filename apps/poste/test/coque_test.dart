@@ -63,7 +63,7 @@ void main() {
       'Accueil',
       'Soins',
       'Logistique',
-      'Financier',
+      'Finances',
       'RH',
       'Administration',
       'Système',
@@ -140,7 +140,7 @@ void main() {
         client: clientVide());
     expect(find.byKey(const Key('domaine-Système')), findsNothing);
     expect(find.byKey(const Key('domaine-Poste mère')), findsNothing);
-    expect(find.byKey(const Key('domaine-Financier')), findsOneWidget);
+    expect(find.byKey(const Key('domaine-Finances')), findsOneWidget);
   });
 
   testWidgets(

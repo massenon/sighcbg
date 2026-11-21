@@ -723,7 +723,7 @@ class _EtatComptabilite extends State<EcranComptabilite> {
                     ColonneMini('', (e) => '', droite: true, rendu: (e) => _commandes(context, c, cf, e)),
                   ], lignes: mensuelles),
                   _encart('Assiettes en vigueur aujourd’hui (paramètres datés)',
-                      '${cfbTexteAssiettes(tauxPaieA(c, c.aujourdhui))} Ces taux sont versionnés par date d’effet (semés aux valeurs du CDCT §10.10) : ils se confirment, ou reçoivent une version nouvelle datée, dans les cartes ci-dessous, sous le geste « Confirmer un taux fiscal ». Un bulletin se calcule au taux en vigueur le premier jour de sa période.'),
+                      '${cfbTexteAssiettes(tauxPaieA(c, c.aujourdhui))} Ces taux sont versionnés par date d’effet (semés aux valeurs de départ de la clinique) : ils se confirment, ou reçoivent une version nouvelle datée, dans les cartes ci-dessous, sous le geste « Confirmer un taux fiscal ». Un bulletin se calcule au taux en vigueur le premier jour de sa période.'),
                 ], espace: 12)),
             // Les taux de la paie DATÉS (lot 1 de l'inventaire des valeurs en dur) : CNSS, VPS et barème de l'ITS, « Confirmer » et « Nouvelle version » (motif obligatoire,
             // tracés, geste réservé `fiscal_confirmer`). Le barème de l'ITS garde le bandeau de validation de la Direction (pièce `bareme-its`).

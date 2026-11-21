@@ -24,7 +24,7 @@ void main() {
             role: 'admin',
             nomPoste: 'BICHIASI Cezoune Sichovian')));
     await t.pump();
-    await t.tap(find.byKey(const Key('domaine-Financier')));
+    await t.tap(find.byKey(const Key('domaine-Finances')));
     await t.pump();
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('golden/coque_financier.png'));

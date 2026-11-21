@@ -268,7 +268,7 @@ class _EtatSecurite extends State<EcranSecuriteUtilisateurs> {
             .rolesAvec(gesteDoubleFacteurImpose, {...secRolesDoubleFacteur, for (final r in c.donnees?.matrice.rolesBruts ?? const <Map<String, Object?>>[]) '${r['id']}'})
             .map((r) => libelleRole(m, r))
             .join(', '),
-        'source': 'CDCT §12.2 nomme l’Administrateur et la Direction ; la création de compte l’impose aussi à la DAF et au Directeur Médical',
+        'source': 'La politique de sécurité nomme l’Administrateur et la Direction ; la création de compte l’impose aussi à la DAF et au Directeur Médical',
         'application': 'Appliquée à la création d’un compte (m14-utilisateurs)',
       },
     ];

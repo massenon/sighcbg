@@ -310,7 +310,7 @@ class _EtatConnexion extends State<EcranConnexion> {
     if (_aChanger != null) return _panneauChangement();
     return SceneAcces(
       titre: 'Connexion',
-      sousTitre: 'Authentification individuelle obligatoire — aucun compte partagé (CDCT §12.2).',
+      sousTitre: 'Authentification individuelle obligatoire — aucun compte partagé.',
       corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         ChampAcces(
             cle: const Key('acces:identifiant'),
@@ -388,7 +388,7 @@ class _EtatOubli extends State<EcranMotDePasseOublie> {
     }
     m.journaliser('Demande de réinitialisation du mot de passe', 'M14', 'Session', id, null, null);
     ToastsSigh.afficher(context, 'Demande transmise à l’administrateur système.',
-        type: TypeToast.succes, detail: 'La réinitialisation est effectuée par l’Administrateur (CDCT §12.2).');
+        type: TypeToast.succes, detail: 'La réinitialisation est effectuée par l’Administrateur.');
     _suite = Timer(const Duration(milliseconds: 1200), () {
       if (mounted) x.aller('auth-reset');
     });
@@ -514,7 +514,7 @@ class _EtatReinit extends State<EcranReinitialisation> {
   Widget build(BuildContext context) => SceneAcces(
         icone: LucideIcons.lockKeyhole,
         titre: 'Réinitialiser le mot de passe',
-        sousTitre: 'Politique de mot de passe de la clinique (CDCT §12.2).',
+        sousTitre: 'Politique de mot de passe de la clinique.',
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           ChampAcces(cle: const Key('acces:identifiant'), libelle: 'Identifiant', controleur: _identifiant, indicatif: 'prenom.nom'),
           const SizedBox(height: 16),
@@ -588,7 +588,7 @@ class _EtatDoubleFacteur extends State<EcranDoubleFacteur> {
   Widget build(BuildContext context) => SceneAcces(
         icone: LucideIcons.smartphone,
         titre: 'Vérification en 2 étapes',
-        sousTitre: 'Exigée pour les profils à privilèges élevés : Administrateur et Direction (CDCT §12.2).',
+        sousTitre: 'Exigée pour les profils à privilèges élevés : Administrateur et Direction.',
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
             for (var i = 0; i < 6; i++) ...[
@@ -822,5 +822,5 @@ const PageErreur page403 = PageErreur(
     code: '403',
     titre: 'Accès refusé',
     message:
-        'Votre profil ne dispose pas des habilitations requises pour cet écran. L’accès est régi par la matrice RBAC (CDCT §12.1) et toute tentative est journalisée.',
+        'Votre profil ne dispose pas des habilitations requises pour cet écran. L’accès est régi par la matrice RBAC et toute tentative est journalisée.',
     icone: LucideIcons.shieldX);

@@ -24,7 +24,7 @@ class EcranDomicile extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'La facturation à domicile applique un coût additionnel de déplacement qui s’ajoute au prix des actes, analyses et médicaments (CDCT §10.5). La facture normalisée est délivrée après règlement.';
+      'La facturation à domicile applique un coût additionnel de déplacement qui s’ajoute au prix des actes, analyses et médicaments. La facture normalisée est délivrée après règlement.';
 
   @override
   Widget build(BuildContext context) {

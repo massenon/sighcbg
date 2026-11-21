@@ -153,6 +153,6 @@ void main() {
     await monter(t, c);
     expect(find.byKey(const Key('domaine-Système')), findsNothing,
         reason: 'le caissier n\'a pas « Ce poste »');
-    expect(find.byKey(const Key('domaine-Financier')), findsOneWidget);
+    expect(find.byKey(const Key('domaine-Finances')), findsOneWidget);
   });
 }

@@ -158,7 +158,7 @@ CfbPlanVidage cfbViderActivite(Magasin m, String motif) {
   for (final n in cfbNomsCollections()) {
     if (gardees.contains(n)) continue;
     final col = m.collection(n);
-    final arch = col.archivees.length;
+    final arch = col.archiveesAvecJeu.length;
     if (arch > 0) {
       archiveesRetirees += arch;
       col.remplacerContenu(col.actives);
@@ -238,7 +238,7 @@ List<CfbLigneCorbeille> cfbCorbeille(Magasin m) {
   for (final n in cfbNomsCollections()) {
     final col = m.collection(n);
     final (mod, ent) = cfbLibelleCollection(n);
-    for (final f in col.archivees) {
+    for (final f in col.archiveesAvecJeu) {
       final i = cfbInfosArchivage(m, col, f);
       out.add(CfbLigneCorbeille(collection: n, module: mod, entite: ent, libelle: cfbLibelleElement(f), refId: '${f['id']}', archiveLe: i.le, archivePar: i.par, motif: i.motif));
     }

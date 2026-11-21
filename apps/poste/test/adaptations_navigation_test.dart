@@ -1,0 +1,59 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sigh_domaine/sigh_domaine.dart';
+import 'package:sigh_poste/core/donnees_navigation.dart';
+import 'package:sigh_poste/modules/cfg/cfb_notifications.dart' show CfbAudio;
+
+/// Les adaptations de navigation de la Direction (20/11/2026) : « Finances » au ruban, « Importation de données » réduite à un lien de l'Administration.
+/// Le manifeste de la maquette, lui, n'est pas modifié.
+void main() {
+  final brut = (jsonDecode(File('assets/donnees/manifeste.json').readAsStringSync()) as Map).cast<String, Object?>();
+  final adapte = DonneesNavigation.adapterManifeste(brut);
+  final m = Manifeste.depuisJson(adapte);
+
+  test('le domaine s’appelle « Finances » partout, jamais « Financier »', () {
+    expect(m.domaines.map((d) => d.nom), contains('Finances'));
+    expect(m.domaines.map((d) => d.nom), isNot(contains('Financier')));
+    expect(m.rangees.where((r) => r.domaine == 'Financier'), isEmpty);
+    expect(m.tousLesEcrans.where((e) => e.domaine == 'Financier'), isEmpty);
+    expect(m.rangees.where((r) => r.domaine == 'Finances'), isNotEmpty);
+  });
+
+  test('Importation de données : plus de rangée au domaine Système, un lien unique vers sa page d’accueil dans Administration', () {
+    expect(m.rangees.where((r) => r.code == 'IMP' && r.domaine == 'Système'), isEmpty);
+    final lien = m.rangees.where((r) => r.code == 'IMP').toList();
+    expect(lien, hasLength(1));
+    expect(lien.single.domaine, 'Administration');
+    expect(lien.single.ecrans, ['hub-imp']);
+    expect(lien.single.libellesEcrans['hub-imp'], 'Importation de données IMP');
+    // Les écrans d’import restent connus (la page d’accueil du module les propose).
+    expect(m.ecran('imp-patients'), isNotNull);
+  });
+
+  test('l’adaptation est idempotente et ne touche pas le manifeste d’origine', () {
+    expect(jsonEncode(DonneesNavigation.adapterManifeste(adapte)), jsonEncode(adapte));
+    expect((brut['domaines'] as List).map((d) => (d as Map)['nom']), contains('Financier'));
+  });
+
+  test('le son d’alerte est un WAV valide, plus long et plus grave pour une alerte grave', () {
+    for (final fort in [false, true]) {
+      final w = CfbAudio.sonWav(fort: fort);
+      expect(String.fromCharCodes(w.sublist(0, 4)), 'RIFF');
+      expect(String.fromCharCodes(w.sublist(8, 16)), 'WAVEfmt ');
+      expect(String.fromCharCodes(w.sublist(36, 40)), 'data');
+      expect(w.length, greaterThan(44 + 2000));
+      // Le fichier n’est pas muet : au moins un échantillon significatif.
+      final donnees = w.buffer.asByteData(44);
+      var crete = 0;
+      for (var i = 0; i + 1 < donnees.lengthInBytes; i += 2) {
+        final v = donnees.getInt16(i, Endian.little).abs();
+        if (v > crete) crete = v;
+      }
+      expect(crete, greaterThan(10000));
+    }
+    expect(CfbAudio.sonWav(fort: true).length, greaterThan(CfbAudio.sonWav(fort: false).length));
+  });
+}
