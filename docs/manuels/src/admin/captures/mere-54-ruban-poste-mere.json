@@ -1,0 +1,545 @@
+{
+ "nom": "mere-54-ruban-poste-mere",
+ "ecran": "ruban-poste-mere",
+ "role": "admin",
+ "taille": [
+  1440.0,
+  900.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Supervision",
+   "rect": [
+    766.3,
+    410.0,
+    136.2,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Appareils et appairage",
+   "rect": [
+    910.5,
+    410.0,
+    210.3,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Exploitation de la synchronisation",
+   "rect": [
+    1128.9,
+    410.0,
+    287.1,
+    38.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-mere": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   270.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   294.0,
+   10.0,
+   310.6,
+   36.0
+  ],
+  "barre-actions": [
+   917.2,
+   10.0,
+   99.4,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   1020.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-cloche": [
+   1170.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-profil": [
+   1216.0,
+   0.0,
+   212.0,
+   56.0
+  ],
+  "nom-courant": [
+   1262.0,
+   14.5,
+   144.0,
+   14.0
+  ],
+  "role-courant": [
+   1262.0,
+   28.5,
+   122.8,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Soins": [
+   -25.5,
+   60.0,
+   92.2,
+   36.0
+  ],
+  "domaine-Logistique": [
+   66.7,
+   60.0,
+   126.2,
+   36.0
+  ],
+  "domaine-Finances": [
+   193.0,
+   60.0,
+   116.4,
+   36.0
+  ],
+  "domaine-RH": [
+   309.4,
+   60.0,
+   74.0,
+   36.0
+  ],
+  "domaine-Administration": [
+   383.4,
+   60.0,
+   154.7,
+   36.0
+  ],
+  "domaine-Système": [
+   538.0,
+   60.0,
+   113.9,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   651.9,
+   60.0,
+   132.7,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   784.6,
+   60.0,
+   110.2,
+   36.0
+  ],
+  "raccourci-Patients": [
+   911.8,
+   60.0,
+   99.1,
+   36.0
+  ],
+  "raccourci-Consultations": [
+   1012.8,
+   60.0,
+   137.3,
+   36.0
+  ],
+  "raccourci-Pharmacie": [
+   1152.1,
+   60.0,
+   115.9,
+   36.0
+  ],
+  "raccourci-Facturation": [
+   1270.0,
+   60.0,
+   120.7,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "panneau-ruban": [
+   0.0,
+   100.0,
+   1440.0,
+   269.0
+  ],
+  "pastille-mere-supervision": [
+   248.0,
+   104.0,
+   127.9,
+   32.0
+  ],
+  "pastille-mere-appareils": [
+   377.9,
+   104.0,
+   201.6,
+   32.0
+  ],
+  "pastille-mere-reprise-poste": [
+   581.5,
+   104.0,
+   174.5,
+   32.0
+  ],
+  "pastille-mere-conflits": [
+   758.0,
+   104.0,
+   184.6,
+   32.0
+  ],
+  "pastille-mere-a-traiter": [
+   944.6,
+   104.0,
+   197.4,
+   32.0
+  ],
+  "pastille-mere-journal-operations": [
+   1144.0,
+   104.0,
+   204.5,
+   32.0
+  ],
+  "pastille-mere-plages-baux": [
+   248.0,
+   136.0,
+   295.9,
+   32.0
+  ],
+  "pastille-mere-lots-tournee": [
+   545.9,
+   136.0,
+   222.9,
+   32.0
+  ],
+  "pastille-mere-journal-technique": [
+   248.0,
+   177.0,
+   170.4,
+   32.0
+  ],
+  "pastille-mere-sauvegardes": [
+   420.4,
+   177.0,
+   240.0,
+   32.0
+  ],
+  "pastille-mere-cle-clinique": [
+   662.4,
+   177.0,
+   148.6,
+   32.0
+  ],
+  "pastille-mere-cle-restauration": [
+   813.0,
+   177.0,
+   248.3,
+   32.0
+  ],
+  "pastille-mere-integrite": [
+   1063.3,
+   177.0,
+   197.5,
+   32.0
+  ],
+  "pastille-mere-reinit": [
+   248.0,
+   209.0,
+   245.1,
+   32.0
+  ],
+  "pastille-mere-relais": [
+   248.0,
+   250.0,
+   145.9,
+   32.0
+  ],
+  "pastille-mere-indicateurs": [
+   395.9,
+   250.0,
+   177.0,
+   32.0
+  ],
+  "pastille-mere-sms-passerelle": [
+   574.8,
+   250.0,
+   152.9,
+   32.0
+  ],
+  "pastille-mere-sms-journal": [
+   729.8,
+   250.0,
+   211.7,
+   32.0
+  ],
+  "pastille-mere-service": [
+   248.0,
+   291.0,
+   194.9,
+   32.0
+  ],
+  "pastille-mere-base": [
+   444.9,
+   291.0,
+   210.2,
+   32.0
+  ],
+  "pastille-mere-reseau": [
+   657.1,
+   291.0,
+   133.9,
+   32.0
+  ],
+  "pastille-mere-planificateur": [
+   793.0,
+   291.0,
+   132.8,
+   32.0
+  ],
+  "pastille-mere-notifications": [
+   927.8,
+   291.0,
+   190.0,
+   32.0
+  ],
+  "pastille-mere-mise-en-service": [
+   248.0,
+   332.0,
+   308.1,
+   32.0
+  ],
+  "pastille-mere-mises-a-jour": [
+   558.1,
+   332.0,
+   239.5,
+   32.0
+  ],
+  "pastille-mere-import": [
+   799.6,
+   332.0,
+   181.4,
+   32.0
+  ],
+  "hub-mere|mere": [
+   0.0,
+   369.0,
+   1440.0,
+   502.0
+  ],
+  "fil-ariane": [
+   24.0,
+   385.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   385.0,
+   43.6,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   410.0,
+   357.8,
+   28.0
+  ],
+  "hub": [
+   24.0,
+   502.0,
+   1392.0,
+   1080.0
+  ],
+  "hub-carte:mere-supervision": [
+   24.0,
+   502.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-appareils": [
+   492.0,
+   502.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-reprise-poste": [
+   960.0,
+   502.0,
+   456.0,
+   136.0
+  ],
+  "hub-carte:mere-conflits": [
+   24.0,
+   650.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-a-traiter": [
+   492.0,
+   650.0,
+   456.0,
+   116.0
+  ],
+  "hub-carte:mere-journal-operations": [
+   960.0,
+   650.0,
+   456.0,
+   116.0
+  ],
+  "hub-carte:mere-plages-baux": [
+   24.0,
+   778.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-lots-tournee": [
+   492.0,
+   778.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-journal-technique": [
+   960.0,
+   778.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-sauvegardes": [
+   24.0,
+   886.0,
+   456.0,
+   116.0
+  ],
+  "hub-carte:mere-cle-clinique": [
+   492.0,
+   886.0,
+   456.0,
+   116.0
+  ],
+  "hub-carte:mere-cle-restauration": [
+   960.0,
+   886.0,
+   456.0,
+   116.0
+  ],
+  "pied-legal": [
+   0.0,
+   871.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   878.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    917.2,
+    10.0,
+    99.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    1020.6,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Notifications : aucune alerte en attente",
+   "rect": [
+    1170.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1216.0,
+    0.0,
+    212.0,
+    56.0
+   ]
+  },
+  {
+   "message": "Replier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  }
+ ],
+ "onglets": []
+}

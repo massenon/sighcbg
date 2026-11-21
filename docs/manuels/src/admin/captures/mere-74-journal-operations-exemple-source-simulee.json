@@ -1,0 +1,143 @@
+{
+ "nom": "mere-74-journal-operations-exemple-source-simulee",
+ "ecran": "mere-journal-operations",
+ "role": "admin",
+ "taille": [
+  1440.0,
+  1000.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Renvoyer vers tous",
+   "rect": [
+    20.0,
+    122.0,
+    186.7,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    671.0,
+    225.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    781.3,
+    225.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    365.0,
+    580.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    475.3,
+    580.0,
+    97.1,
+    30.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-mere": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "kit:kpi": [
+   20.0,
+   20.0,
+   456.0,
+   86.0
+  ],
+  "kit:kpi-libelle": [
+   37.0,
+   37.0,
+   116.2,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   37.0,
+   57.0,
+   59.7,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   423.0,
+   37.0,
+   36.0,
+   36.0
+  ],
+  "kit:tableau": [
+   20.0,
+   208.0,
+   1400.0,
+   307.0
+  ],
+  "kit:tableau-barre": [
+   21.0,
+   209.0,
+   1398.0,
+   63.0
+  ],
+  "kit:tableau-recherche": [
+   37.0,
+   221.0,
+   320.0,
+   38.0
+  ],
+  "kit:tableau-table": [
+   21.0,
+   272.0,
+   1398.0,
+   201.0
+  ],
+  "kit:tableau-entete": [
+   61.0,
+   272.0,
+   226.3,
+   37.0
+  ],
+  "kit:tableau-ligne": [
+   61.0,
+   309.0,
+   226.3,
+   41.0
+  ],
+  "kit:tableau-pied": [
+   21.0,
+   473.0,
+   1398.0,
+   41.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Tous les appareils",
+   "rect": [
+    365.0,
+    221.0,
+    298.0,
+    38.0
+   ]
+  }
+ ],
+ "onglets": []
+}

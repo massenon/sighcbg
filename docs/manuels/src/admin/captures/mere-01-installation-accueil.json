@@ -1,0 +1,106 @@
+{
+ "nom": "mere-01-installation-accueil",
+ "ecran": "ins-accueil",
+ "role": "admin",
+ "taille": [
+  1440.0,
+  900.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Première installation de la clinique",
+   "rect": [
+    887.6,
+    156.0,
+    448.0,
+    44.0
+   ]
+  },
+  {
+   "libelle": "Rejoindre une clinique existante",
+   "rect": [
+    887.6,
+    264.0,
+    448.0,
+    46.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-mere": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "autonome|index": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "acces:lisere-coeur": [
+   8.0,
+   8.0,
+   1424.0,
+   3.0
+  ],
+  "acces:lisere-sante": [
+   8.0,
+   11.0,
+   1424.0,
+   3.0
+  ],
+  "logo-clinique": [
+   53.0,
+   59.0,
+   54.0,
+   54.0
+  ],
+  "acces:nom-clinique": [
+   126.0,
+   58.0,
+   358.3,
+   24.0
+  ],
+  "acces:carte": [
+   887.6,
+   54.0,
+   448.0,
+   296.0
+  ],
+  "ins:premiere": [
+   887.6,
+   156.0,
+   448.0,
+   44.0
+  ],
+  "ins:rejoindre": [
+   887.6,
+   264.0,
+   448.0,
+   46.0
+  ],
+  "pied-legal": [
+   0.0,
+   871.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   878.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}
