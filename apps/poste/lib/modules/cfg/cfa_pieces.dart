@@ -10,6 +10,7 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'cfa_commun.dart';
+import 'cft_tarifs.dart' show ouvrirPrixPrestation;
 
 /// Un acte de la GRILLE par son code (`D.tarif(code)`), au prix du RÉFÉRENTIEL en vigueur à [date] (PRD-TARIFS, lot T6).
 Fiche? _tarif(Magasin m, Object? code, DateTime date) => TarifsPoste.entreeGrille(m, code, aujourdhui: date);
@@ -42,18 +43,12 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
         listenable: Listenable.merge([col, catalogue, pieces]),
         builder: (ctx, _) {
           final rows = col.actives;
-          final collisions = rows.where((r) => cfaVrai(r['collision'])).length;
-          final tarifs = TarifsPoste.grille(c.magasin, aujourdhui: c.aujourdhui, famille: 'CERTIFICAT');
+          // Un sigle est en COLLISION quand plusieurs pièces actives le portent : l'état se CALCULE à chaque affichage (modifier un sigle le retire de lui-même), il n'est plus un drapeau stocké.
+          final enCollision = cfaSiglesEnCollision(rows);
+          final collisions = rows.where((r) => enCollision.containsKey(cfaSigle(r['sigle']))).length;
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             cfaLectureSeule(c),
             cfaKpis(cfaKpisTypesPiece(types: rows.length, tarifes: rows.where((r) => cfaVrai(r['tarifCode'])).length, collisions: collisions, delivrees: pieces.actives.length)),
-            if (collisions > 0) ...[
-              const SizedBox(height: 16),
-              const NoteSigh(
-                  'Deux sigles servent chacun à deux pièces dans les documents sources : CMA pour l’accouchement et pour l’aptitude, CMD pour le décès et pour le genre de mort. Les sigles sont conservés tels quels — renuméroter d’office romprait la correspondance avec les registres papier tenus depuis des années. Trancher appartient à la Direction.',
-                  ton: TonSigh.attention,
-                  icone: LucideIcons.triangleAlert),
-            ],
             const SizedBox(height: 16),
             CfaTableau(
               collection: 'typesPiece',
@@ -68,10 +63,10 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
                 ColonneTableau(
                     cle: 'sigle',
                     libelle: 'Sigle',
-                    texte: (r) => '${r['sigle'] ?? ''}${cfaVrai(r['collision']) ? ' collision' : ''}',
+                    texte: (r) => '${r['sigle'] ?? ''}${enCollision.containsKey(cfaSigle(r['sigle'])) ? ' collision' : ''}',
                     rendu: (_, r) => Row(mainAxisSize: MainAxisSize.min, children: [
                           cfaCode(r['sigle']),
-                          if (cfaVrai(r['collision'])) ...[const SizedBox(width: 8), const BadgeSigh('collision', ton: TonSigh.attention)],
+                          if (enCollision.containsKey(cfaSigle(r['sigle']))) ...[const SizedBox(width: 8), const BadgeSigh('collision', ton: TonSigh.attention)],
                         ])),
                 const ColonneTableau(cle: 'libelle', libelle: 'Pièce'),
                 const ColonneTableau(cle: 'direction', libelle: 'Direction'),
@@ -88,10 +83,15 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
                 const ChampDef(nom: 'sigle', libelle: 'Sigle de référence', requis: true),
                 const ChampDef(nom: 'libelle', libelle: 'Intitulé de la pièce', requis: true),
                 const ChampDef(nom: 'direction', libelle: 'Direction émettrice', requis: true, aide: 'Le segment du numéro de référence : DG/DE, DA, CN, DM/DA…'),
-                ChampDef(nom: 'tarifCode', libelle: 'Acte du catalogue', type: TypeChamp.select, options: [
-                  const OptionChamp('', '— non tarifé —'),
-                  for (final t in tarifs) OptionChamp('${t['code']}', '${t['libelle']} — ${cfaMoney(t['prixNonAssure'], devise: true)}'),
-                ]),
+              ],
+              // Le PRIX ne se saisit plus dans la modale du type (il bloquait quand l'acte n'existait pas au catalogue) : « Tarifer » / « Modifier le prix » ouvre la modale de prix de « Tarifs et prix »
+              // (création de la prestation comprise), et rattache le type à sa prestation.
+              actionsLigneSup: (ctx2, r) => [
+                BoutonIcone(
+                    key: Key('cfa:prix-type:${r['id']}'),
+                    icone: LucideIcons.tag,
+                    libelle: cfaVrai(r['tarifCode']) ? 'Modifier le prix' : 'Tarifer',
+                    onPressed: () => _prixDuType(ctx2, c, r)),
               ],
               detail: (ctx2, r) {
                 final t = cfaVrai(r['tarifCode']) ? _tarif(c.magasin, r['tarifCode'], c.aujourdhui) : null;
@@ -105,10 +105,12 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
                     ('Tarif', t != null ? cfaMoney(t['prixNonAssure'], devise: true) : 'non tarifé'),
                     ('Couverture', t != null ? (t['assurable'] == 'sos' ? 'SOS seule' : 'aucune') : '—'),
                   ]),
-                  if (cfaVrai(r['collision'])) ...[
+                  if (enCollision.containsKey(cfaSigle(r['sigle']))) ...[
                     const SizedBox(height: 16),
-                    NoteSigh('${r['collision']} Le sigle est conservé tel quel : la correspondance avec les registres papier prime sur la cohérence apparente.',
-                        ton: TonSigh.attention, icone: LucideIcons.triangleAlert),
+                    NoteSigh(
+                        'Le sigle ${r['sigle']} est aussi celui de : ${[for (final x in enCollision[cfaSigle(r['sigle'])]!) if (x['id'] != r['id']) '${x['libelle']}'].join(', ')}. Modifier l’un des deux sigles lève la collision.',
+                        ton: TonSigh.attention,
+                        icone: LucideIcons.triangleAlert),
                   ],
                   if (examens != null) ...[
                     const SizedBox(height: 16),
@@ -123,6 +125,33 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
           ]);
         });
   }
+}
+
+/// Le sigle comparé : sans espaces ni casse (« cma » et « CMA » sont le même sigle).
+String cfaSigle(Object? s) => '${s ?? ''}'.trim().toUpperCase();
+
+/// Les sigles portés par plusieurs pièces actives : sigle normalisé vers ses pièces. Vide quand aucun sigle n'est partagé.
+Map<String, List<Fiche>> cfaSiglesEnCollision(Iterable<Fiche> actives) {
+  final par = <String, List<Fiche>>{};
+  for (final r in actives) {
+    final s = cfaSigle(r['sigle']);
+    if (s.isNotEmpty) par.putIfAbsent(s, () => []).add(r);
+  }
+  par.removeWhere((_, v) => v.length < 2);
+  return par;
+}
+
+/// « Tarifer » / « Modifier le prix » d'un type de pièce : la modale de prix de « Tarifs et prix » (famille CERTIFICAT). Un type sans prestation en reçoit une, créée avec son intitulé, et s'y rattache.
+void _prixDuType(BuildContext ctx, ContexteEcran c, Fiche type) {
+  void rattacher(String code) => c.magasin.collection('typesPiece').mettreAJour(type['id'], {'tarifCode': code});
+  if (cfaVrai(type['tarifCode'])) {
+    ouvrirPrixPrestation(ctx, c, code: '${type['tarifCode']}', apres: rattacher);
+    return;
+  }
+  final codes = {for (final p in TarifsPoste.lire(c.magasin).tarifs) '${p['code']}'};
+  final base = 'CERT-${cfaSigle(type['sigle']).replaceAll(RegExp(r'[^A-Z0-9]'), '')}';
+  final code = codes.contains(base) ? '$base-${type['id']}' : base;
+  ouvrirPrixPrestation(ctx, c, creation: {'code': code, 'libelle': type['libelle'], 'famille': 'CERTIFICAT', 'etatAssure': 'unique'}, apres: rattacher);
 }
 
 // =============================================================================================================================================

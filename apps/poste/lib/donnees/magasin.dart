@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:sigh_domaine/sigh_domaine.dart' as dom show metaMigree;
+import 'package:sigh_domaine/sigh_domaine.dart' show cfbMotifArchivageJeuDemo;
 import 'package:sigh_domaine/sigh_domaine.dart' show Agent, colVersements, gardeVersement, DocumentsFiscaux, colDocumentsFiscaux, gardeFicheAide, AssMigrationGaranties, RapportMigrationConstantes, assGardeGarantie, assFactureSousGrille, assMigrerGaranties, hosMigrerConstantes, cpaDoublonsDuPlan, cpcGardeArchives, cpcGardeClotures, cpcGardeEcritures, cpcGardeJournalReserve, gardePresenceValideeRh, gardeRegimeIndividuelRh, gardeSeuil, tarChampsPrixLecture, tarGardeLecture, tarGardeProduitRg02, tarGardeVersion, cpcGardeBudgets, ptaCollectionActions, ptaCollectionPlans, ptaGardeAction, ptaGardePlan, planningCollectionsSync, DroitsGestes, ContenuDonnees, migrerDonnees, schemaCleMeta;
 
 import 'persistance.dart';
@@ -140,7 +141,18 @@ class CollectionMagasin extends ChangeNotifier {
         for (final f in _fiches)
           if (!estArchivee(f)) f
       ];
+  /// Une fiche archivée par la MISE EN PRODUCTION (archivage du jeu de démonstration) : elle n'est plus une donnée de la clinique, elle ne se lit que dans la Corbeille de « Système ».
+  static bool archiveeParLeJeu(Fiche f) => estArchivee(f) && f['_motifArchivage'] == cfbMotifArchivageJeuDemo;
+
+  /// Les fiches archivées PAR L'UTILISATEUR (les sections « archivés » des écrans). Celles que la mise en production a archivées avec le jeu de démonstration n'y paraissent plus : un poste mis
+  /// en production montre des écrans vides, pas les restes du jeu (Direction, 21/11/2026). Tout reste restaurable depuis la Corbeille : voir [archiveesAvecJeu].
   List<Fiche> get archivees => [
+        for (final f in _fiches)
+          if (estArchivee(f) && !archiveeParLeJeu(f)) f
+      ];
+
+  /// TOUTES les fiches archivées, celles du jeu de démonstration comprises (la Corbeille et les bilans de vidage).
+  List<Fiche> get archiveesAvecJeu => [
         for (final f in _fiches)
           if (estArchivee(f)) f
       ];

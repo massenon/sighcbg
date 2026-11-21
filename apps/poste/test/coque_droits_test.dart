@@ -158,17 +158,17 @@ void main() {
   testWidgets('RBAC À CHAUD : un rôle ARCHIVÉ n\'ouvre plus rien (RG-14), la restauration lui rend son ruban', (t) async {
     final m = jeu();
     await monter(t, m, role: 'comptable');
-    expect(find.byKey(const Key('domaine-Financier')), findsOneWidget);
+    expect(find.byKey(const Key('domaine-Finances')), findsOneWidget);
     final fiche = m.collection('rbac').toutes.firstWhere((f) => f['role'] == 'comptable');
     m.collection('rbac').archiver(fiche['id']);
     await t.pump();
     await t.pump(const Duration(milliseconds: 100));
-    expect(find.byKey(const Key('domaine-Financier')), findsNothing);
+    expect(find.byKey(const Key('domaine-Finances')), findsNothing);
     expect(find.text('Aucun module n’est ouvert à votre profil.'), findsOneWidget);
     m.collection('rbac').restaurer(fiche['id']);
     await t.pump();
     await t.pump(const Duration(milliseconds: 100));
-    expect(find.byKey(const Key('domaine-Financier')), findsOneWidget);
+    expect(find.byKey(const Key('domaine-Finances')), findsOneWidget);
     await t.pump(const Duration(seconds: 10));
   });
 

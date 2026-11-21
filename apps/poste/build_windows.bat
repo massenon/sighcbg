@@ -75,7 +75,7 @@ for %%D in (msvcp140.dll vcruntime140.dll vcruntime140_1.dll) do (
 
 echo.
 echo [8/9] Verification des fichiers a installer ^(le premier absent est nomme^)
-for %%F in ("%SORTIE%\%EXE%" "%SORTIE%\flutter_windows.dll" "%SORTIE%\sqlite3.dll" "%SORTIE%\data\app.so" "%SORTIE%\data\icudtl.dat" "%SORTIE%\data\flutter_assets" "windows\runner\resources\app_icon.ico" "installer\sigh_poste.iss") do (
+for %%F in ("%SORTIE%\%EXE%" "%SORTIE%\flutter_windows.dll" "%SORTIE%\sqlite3mc.dll" "%SORTIE%\data\app.so" "%SORTIE%\data\icudtl.dat" "%SORTIE%\data\flutter_assets" "windows\runner\resources\app_icon.ico" "installer\sigh_poste.iss") do (
   if not exist %%F ( echo ECHEC : fichier ou dossier manquant : %%~F & goto :echec )
 )
 echo   OK

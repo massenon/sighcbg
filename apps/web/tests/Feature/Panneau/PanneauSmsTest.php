@@ -115,9 +115,10 @@ class PanneauSmsTest extends TestCase
 
     public function test_le_formulaire_de_mot_de_passe_annonce_le_minimum_du_reglage_et_non_huit(): void
     {
-        $r = $this->actingAs($this->admin())->get(route('panneau.superadmin'))->assertOk();
+        $admin = $this->admin();
+        $r = $this->actingAs($admin)->get(route('panneau.superadmin'))->assertOk();
         $r->assertSee('Nouveau mot de passe (12 caractères au moins)', false)->assertDontSee('8 caractères au moins');
         config(['relais.mdp_superadmin_min' => 14]);
-        $this->actingAs($this->admin())->get(route('panneau.superadmin'))->assertSee('Nouveau mot de passe (14 caractères au moins)', false);
+        $this->actingAs($admin)->get(route('panneau.superadmin'))->assertSee('Nouveau mot de passe (14 caractères au moins)', false);
     }
 }

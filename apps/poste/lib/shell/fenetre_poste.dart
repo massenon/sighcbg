@@ -17,6 +17,10 @@ abstract class FenetrePoste {
 
   /// Le motif du repli quand le plein écran du démarrage a été refusé ; `null` si tout va bien (ou si le démarrage n'a pas été tenté).
   String? get refusDemarrage;
+
+  /// Fixe le plein écran (sans basculer) : les écrans d'accès (installation, connexion, session verrouillée) s'affichent en plein écran, la session ouverte
+  /// retrouve la fenêtre maximisée. Ne lève jamais : une plateforme qui refuse laisse la fenêtre telle qu'elle est (F11 reste possible).
+  Future<void> definirPleinEcran(bool actif);
 }
 
 /// La fenêtre réelle (Windows, Linux, macOS) pilotée par `window_manager`. Le plugin est initialisé par `main` ; en dehors d'un poste (test), l'appel
@@ -35,6 +39,17 @@ class FenetreSysteme with WindowListener implements FenetrePoste {
     final actuel = await windowManager.isFullScreen();
     await windowManager.setFullScreen(!actuel);
     _etat.value = !actuel;
+  }
+
+  @override
+  Future<void> definirPleinEcran(bool actif) async {
+    try {
+      if (await windowManager.isFullScreen() == actif) return;
+      await windowManager.setFullScreen(actif);
+      _etat.value = actif;
+    } catch (_) {
+      // Pas de fenêtre pilotable (test) ou plateforme qui refuse : on garde la fenêtre telle qu'elle est.
+    }
   }
 
   String? _refus;
@@ -92,6 +107,16 @@ class FenetreMemoire implements FenetrePoste {
       return;
     }
     _etat.value = true;
+  }
+
+  /// Nombre de fois où la coque a fixé le plein écran (accès) ou l'a rendu (session ouverte) (test).
+  int definitions = 0;
+
+  @override
+  Future<void> definirPleinEcran(bool actif) async {
+    if (refuse) return;
+    definitions++;
+    _etat.value = actif;
   }
 
   @override
