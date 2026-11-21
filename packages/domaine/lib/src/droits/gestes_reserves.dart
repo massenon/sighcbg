@@ -337,7 +337,7 @@ const String gesteDocumentsFiscauxImporter = 'documents_fiscaux_importer';
 
 /// VALIDER UNE FICHE D'AIDE DE L'ASSISTANT (écran `cfg-fiches-aide`) : rendre une procédure ou une définition citable. Geste DISTINCT de la rédaction (qui est le droit d'écrire l'écran) : celui qui
 /// écrit une fiche ne la valide pas (le moteur compare l'identifiant du compte). L'assistant ne cite QU'une fiche validée, avec son validateur nommé et sa date. Une fiche qui engage un
-/// professionnel (la check-liste du bloc) exige en plus le geste du professionnel concerné (`valider_ref_bloc`) et son nom et sa date. Origine PROPOSÉE (à valider par la Direction) : la Direction et la DAF.
+/// professionnel (la check-liste du bloc) exige en plus le geste du professionnel concerné (`valider_ref_bloc`) et son nom et sa date. Origine PROPOSÉE (à valider par la Direction) : la Direction, la DAF et l'administrateur (élargi le 21/11/2026) ; jamais l'auteur de la fiche.
 const String gesteFichesAideValider = 'fiches_aide_valider';
 
 /// Le référentiel des gestes réservés. Une donnée du domaine : le code l'interroge, il ne recopie jamais ses identifiants ni ses rôles d'origine.
@@ -889,7 +889,7 @@ const List<GesteReserve> gestesReserves = [
       libelle: 'Valider une fiche d’aide de l’assistant',
       module: 'CFG',
       ecran: 'cfg-fiches-aide',
-      rolesDefaut: ['direction', 'da'],
+      rolesDefaut: ['direction', 'da', 'admin'],
       aide: 'Rendre une procédure ou une définition citable par l’assistant : validateur nommé et date, jamais par l’auteur de la fiche. Une fiche qui engage un professionnel (check-liste du bloc) exige en plus le geste de ce professionnel, son nom et la date. Depuis un poste rattaché, la validation est transmise à la mère, qui la rejoue sous votre rôle. Origine PROPOSÉE, à valider par la Direction : la Direction et la DAF.'),
 ];
 
