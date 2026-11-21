@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'aide_prix.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/persistance.dart';
 import 'package:sigh_poste/donnees/tarifs_poste.dart';
@@ -12,7 +13,7 @@ import 'package:sigh_poste/donnees/tarifs_poste.dart';
 final auj = DateTime(2026, 10, 30, 10);
 String plus(int n) => tarIso(auj.add(Duration(days: n)));
 
-Magasin jeu() => Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
+Magasin jeu() => jeuLivreAvecGrille();
 
 TarifsPoste poste(Magasin m, String role, {String nom = 'Agent', bool fileul = false, bool editer = true, String etiquette = 'P', DroitsGestes Function()? gestes}) => TarifsPoste(m,
     gestes: gestes,
@@ -342,7 +343,8 @@ void main() {
       await disque.ecrire('actes', actes);
       final cat = [for (final a in m0.collection('catalogueTarifs').toutes) {...a, if (a['code'] == 'IMG-ECHO-PEL') 'prixNonAssure': 9100}];
       await disque.ecrire('catalogueTarifs', cat);
-      final m = jeu();
+      // Le magasin d'avant le référentiel démarre du jeu de référence (la grille d'origine que `reprendre` relit) : le jeu livré n'a plus aucun prix (21/11/2026).
+      final m = Magasin.depuisDossier(Magasin.collectionsDuJeu);
       await m.brancherPersistance(disque);
       expect(m.collectionsLuesDuDisque, containsAll(['actes', 'catalogueTarifs']));
       expect(m.collectionsLuesDuDisque.contains('tarifs'), isFalse);
@@ -356,7 +358,7 @@ void main() {
       expect(TarifsPoste.parites(m, auj), isEmpty);
       // Une seconde reprise (les collections viennent maintenant du disque) ne refait rien.
       await m.ecrireMaintenant();
-      final m2 = jeu();
+      final m2 = Magasin.depuisDossier(Magasin.collectionsDuJeu);
       await m2.brancherPersistance(PersistanceFichiers(dossier.path));
       expect(TarifsPoste.reprendre(m2, horloge: () => auj), isNull);
       expect(TarifsPoste.prixActe(m2, 'MG01', aujourdhui: auj), 5700);

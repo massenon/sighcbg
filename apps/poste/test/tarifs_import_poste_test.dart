@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'aide_prix.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/tarifs_poste.dart';
 import 'package:sigh_poste/import/port_magasin.dart';
@@ -10,7 +11,7 @@ import 'package:sigh_poste/sync/service_demandes_import.dart';
 final auj = DateTime(2026, 10, 30, 10);
 const entete = ['Code', 'Désignation', 'Famille', 'Secteur', 'Prix non assuré', 'Prix assuré', 'Prix unique', 'Couverture', 'Date d’effet', 'Valider (Oui/Non)', 'Motif', 'Source'];
 
-Magasin jeu() => Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
+Magasin jeu() => jeuLivreAvecGrille();
 
 PortMagasin port(Magasin m, String role) => PortMagasin(m,
     aujourdhui: () => auj,

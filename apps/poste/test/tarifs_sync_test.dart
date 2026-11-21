@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'aide_prix.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/tarifs_poste.dart';
 import 'package:sigh_poste/mere/client_mere.dart';
@@ -24,7 +25,7 @@ typedef M = Map<String, Object?>;
 final auj = DateTime(2026, 10, 30, 10);
 String plus(int n) => tarIso(auj.add(Duration(days: n)));
 
-Magasin jeu() => Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
+Magasin jeu() => jeuLivreAvecGrille();
 
 TarifsPoste poste(Magasin m, String role, String nom, {bool fileul = false, String etiquette = 'P'}) => TarifsPoste(m,
     role: role,
@@ -119,7 +120,7 @@ void main() {
       expect(mm.collection('versionsTarif').toutes.firstWhere((x) => x['code'] == 'MG02' && x['statut'] == 'refuse')['roleDecision'], 'direction');
 
       // 4. Un fileul qui n'a pas reçu une version déjà effective facture à l'ANCIEN prix : le prix se calcule à la date de la pièce, sans connexion.
-      final hors = Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
+      final hors = jeuLivreAvecGrille();
       expect(TarifsPoste.prixActe(hors, 'MG01', aujourdhui: auj, date: plus(3)), 5000, reason: 'avant réception : l\'ancien prix, jamais un prix inventé');
 
       // 5. JAMAIS un prix, une demande, un refus ni un motif vers un téléphone (RG-13).

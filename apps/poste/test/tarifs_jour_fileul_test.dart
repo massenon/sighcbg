@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'aide_prix.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/tarifs_poste.dart';
 import 'package:sigh_poste/sync/configuration_sync.dart';
@@ -11,7 +12,7 @@ import 'package:sigh_poste/sync/transcription_mobile.dart' show PieceSync;
 final auj = DateTime(2026, 10, 30, 10);
 String plus(int n) => tarIso(auj.add(Duration(days: n)));
 
-Magasin jeu() => Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
+Magasin jeu() => jeuLivreAvecGrille();
 
 void main() {
   test('mère coupée la veille, fileul au jour : le fileul projette ses listes au prix du jour et les garde ; la pièce d’hier garde son prix', () async {

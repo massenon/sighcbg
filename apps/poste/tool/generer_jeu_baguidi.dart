@@ -18,6 +18,7 @@ import 'jeu_baguidi/module_clinique.dart' as clinique;
 import 'jeu_baguidi/module_rh_paie.dart' as rh_paie;
 import 'jeu_baguidi/module_stock_finance.dart' as stock_finance;
 import 'jeu_baguidi/personnes.dart' as personnes;
+import 'jeu_baguidi/sans_prix.dart' as sans_prix;
 import 'jeu_baguidi/socle.dart' as socle;
 import 'jeu_baguidi/specialites.dart' as specialites;
 
@@ -29,6 +30,8 @@ final List<(String, void Function(Contexte))> etapes = [
   ('specialites', specialites.generer),
   ('rh_paie', rh_paie.generer),
   ('stock_finance', stock_finance.generer),
+  // DERNIÈRE étape : aucun prix de référentiel ne sort (décision de la Direction, 21/11/2026).
+  ('sans_prix', sans_prix.generer),
 ];
 
 /// Construit le jeu en mémoire : nom de fichier → contenu. Pure : ne touche pas au disque (hors lecture de la référence et du plan comptable).

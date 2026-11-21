@@ -1228,6 +1228,97 @@ List<(String, Map<String, Object?>)> tarLeverProvisoire(ReferentielTarifs h, Str
     ];
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
+// « Valider les prix provisoires » : la validation EN LOT (Direction, 21/11/2026)
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+/// Un prix PROVISOIRE (valeur d'attente : import d'une grille, migration, saisie) que la validation en lot peut confirmer : ce qui est en vigueur AUJOURD'HUI et marqué provisoire,
+/// sans proposition en attente ni changement à venir (ces prestations se décident par leur propre circuit).
+class PrixProvisoire {
+  const PrixProvisoire({required this.code, required this.libelle, required this.famille, required this.secteur, required this.prixNonAssure, required this.prixAssure, required this.etatAssure});
+  final String code;
+  final String libelle;
+  final String? famille;
+
+  /// Vide quand la prestation n'a pas de secteur : la validation EXIGE alors le secteur.
+  final String secteur;
+  final num prixNonAssure;
+  final num? prixAssure;
+  final String? etatAssure;
+}
+
+/// Les prix provisoires en vigueur à [jour], dans l'ordre du référentiel. Une prestation sans prix en vigueur n'en fait JAMAIS partie (« à valider », jamais un zéro).
+List<PrixProvisoire> tarPrixProvisoires(ReferentielTarifs h, String jour) {
+  final out = <PrixProvisoire>[];
+  for (final p in h.tarifs) {
+    if (p['statut'] == 'archive') continue;
+    final s = h.instantane(p, jour);
+    if (s == null || s.na == null || !s.provisoire) continue;
+    final vs = h.versionsDe('${p['code']}');
+    if (vs.any((v) => v['statut'] == 'propose')) continue;
+    if (vs.any((v) => v['statut'] == 'valide' && v['dateEffet'] != null && '${v['dateEffet']}'.compareTo(jour) > 0)) continue;
+    out.add(PrixProvisoire(
+        code: '${p['code']}',
+        libelle: '${p['libelle'] ?? p['code']}',
+        famille: p['famille'] as String?,
+        secteur: '${p['secteur'] ?? ''}'.trim(),
+        prixNonAssure: s.na!,
+        prixAssure: s.pa,
+        etatAssure: s.etatAssure));
+  }
+  return out;
+}
+
+/// Le résultat de « Valider les prix provisoires » : les prix validés, les lignes REFUSÉES (code, cause nommée, geste) et la liste des codes demandés.
+class LotProvisoires {
+  const LotProvisoires({required this.valides, required this.refuses});
+  final List<Map<String, Object?>> valides;
+  final List<Map<String, Object?>> refuses;
+}
+
+/// « Valider les prix provisoires » : DÉROGATION expresse de la Direction à « un geste = un élément » (`docs/prd/DECISIONS-2026-11-21-VALIDATION-EN-LOT.md`). Le lot n'est qu'une BOUCLE sur la
+/// décision unitaire : [valider] est « Valider le prix provisoire » d'UNE ligne (une version et une ligne de journal par prix, rien n'écrasé ; le moteur refait tous ses contrôles).
+/// Garde-fous : le geste « décider un prix » (refus nommé sinon), un MOTIF commun obligatoire, le SECTEUR exigé de chaque ligne qui n'en a pas (celui de la ligne, sinon [secteurSaisi]),
+/// un refus NOMMÉ par ligne sans arrêter les autres. [secteurDe] rend le secteur actuel d'un code ; [valider] rend `null` si la ligne est validée, sinon son refus.
+ResultatTarif<LotProvisoires> tarValiderProvisoiresEnLot({
+  required bool peutDecider,
+  required List<String> codes,
+  required String? motif,
+  String? secteurSaisi,
+  required String Function(String code) secteurDe,
+  required RefusTarif? Function(String code, String secteur, String motif) valider,
+}) {
+  if (!peutDecider) {
+    return const ResultatTarif.refuse(RefusTarif('VALIDATION_RESERVEE', 'Décider d’un prix revient à la Direction, à la Directrice Administrative et à l’administrateur : valider n’est pas modifier la fiche.',
+        'Demander la validation à l’un de ces profils.'));
+  }
+  final m = (motif ?? '').trim();
+  if (m.isEmpty) {
+    return const ResultatTarif.refuse(RefusTarif('MOTIF_REQUIS', 'Valider des prix se motive : le motif est écrit sur chacune des versions.', 'Saisir le motif de la validation (grille reçue, accord de la Direction…).'));
+  }
+  if (codes.isEmpty) {
+    return const ResultatTarif.refuse(RefusTarif('LOT_VIDE', 'Aucun prix n’est coché : il n’y a rien à valider.', 'Cocher au moins un prix provisoire.'));
+  }
+  final saisi = (secteurSaisi ?? '').trim();
+  final valides = <Map<String, Object?>>[];
+  final refuses = <Map<String, Object?>>[];
+  for (final code in codes) {
+    final actuel = secteurDe(code).trim();
+    final secteur = actuel.isNotEmpty ? actuel : saisi;
+    if (secteur.isEmpty) {
+      refuses.add({'code': code, 'refus': 'SECTEUR_REQUIS', 'motif': 'Le secteur de « $code » manque : il est obligatoire pour valider un prix.', 'geste': 'Choisir le secteur dans la fenêtre, puis valider de nouveau.'});
+      continue;
+    }
+    final r = valider(code, secteur, m);
+    if (r == null) {
+      valides.add({'code': code, 'secteur': secteur});
+    } else {
+      refuses.add({'code': code, 'refus': r.code, 'motif': r.motif, 'geste': r.geste});
+    }
+  }
+  return ResultatTarif.ok(LotProvisoires(valides: valides, refuses: refuses));
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
 // La pro-forma à la conversion (T5, Direction, 11/11/2026)
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 

@@ -74,12 +74,15 @@ void main() {
     expect(c.map((x) => x['num']).toSet().length, c.length);
   });
 
-  test('tarifs : tous provisoires, aucun arrêté d\'origine, cinq actes de médecine du travail', () {
+  test('tarifs : AUCUN prix ni version de prix (21/11/2026), le référentiel reste, cinq actes de médecine du travail sans prix', () {
     final actes = lire(a, 'actes');
-    expect(actes.every((x) => x['tarifProvisoire'] == true), isTrue);
-    expect(a['actes.json']!.contains('arrêté par la Direction'), isFalse);
-    expect(actes.where((x) => x['secteur'] == 'Médecine du travail').map((x) => x['prixNonAssure']), [10000, 8000, 8000, 5000, 5000]);
-    expect(lire(a, 'catalogueTarifs').every((x) => x['tarifProvisoire'] == true || x['famille'] == null), isTrue);
+    const champs = ['prix', 'prixNonAssure', 'prixAssure', 'tarifProvisoire', 'motifPrix', 'tarifArreteLe', 'prixAValider'];
+    expect(actes.any((x) => champs.any(x.containsKey)), isFalse, reason: 'aucun prix hérité dans le jeu livré');
+    expect(lire(a, 'catalogueTarifs').any((x) => champs.any(x.containsKey)), isFalse);
+    expect(lire(a, 'analyses').any((x) => champs.any(x.containsKey)), isFalse);
+    expect(lire(a, 'versionsTarif'), isEmpty);
+    expect(a['actes.json']!.contains('Hérité'), isFalse);
+    expect(actes.where((x) => x['secteur'] == 'Médecine du travail').map((x) => x['code']), ['MT01', 'MT02', 'MT03', 'MT04', 'MT05']);
   });
 
   test('assureurs, entreprises fictives, calendrier fiscal', () {

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'aide_prix.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/parcours_caisse.dart';
@@ -16,7 +17,7 @@ typedef M = Map<String, Object?>;
 final jour1 = DateTime(2026, 11, 16, 10);
 final jour2 = DateTime(2026, 11, 18, 9);
 
-Magasin jeu() => Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu')..horloge = () => jour1;
+Magasin jeu() => jeuLivreAvecGrille()..horloge = () => jour1;
 
 List<M> lignes(M f) => [for (final l in f['lignes'] as List) (l as Map).cast<String, Object?>()];
 

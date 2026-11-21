@@ -812,7 +812,7 @@ class Magasin {
         // RG-02 : un médicament ne naît ni ne devient jamais avec une marge, tenu AU MOTEUR (import, outil, écran) ; la réception d'une fiche de la mère ne passe pas par les gardes.
         if (nom == 'produits') c.garder((op, f) => tarGardeProduitRg02(op, f, c.parId(f['id'])));
         if (tarChampsPrixLecture.containsKey(nom)) {
-          c.garder((op, f) => tarGardeLecture(nom, op, f, c.parId(f['id']), referentielPresent: collection('versionsTarif').toutes.isNotEmpty));
+          c.garder((op, f) => tarGardeLecture(nom, op, f, c.parId(f['id']), referentielPresent: collection('tarifs').toutes.isNotEmpty || collection('versionsTarif').toutes.isNotEmpty));
         }
         return c;
       });

@@ -5,16 +5,24 @@ import 'package:sigh_poste/donnees/tarifs_poste.dart';
 import 'package:sigh_poste/kit/kit.dart';
 
 import 'aide_polices.dart';
+import 'aide_prix.dart';
 import 'm14_aide.dart';
 
-/// « Tarifs et prix » : valider un prix PROVISOIRE (valeur d'attente), avec le SECTEUR obligatoire (Direction, 20/11/2026). Le jeu livré porte des prix d'attente sur des
-/// prestations liées à un acte (MG01 : commande de sa famille) comme sur des prestations sans acte (ABCG : « Valider le prix provisoire », qui n'existait pas).
+/// « Tarifs et prix » : valider un prix PROVISOIRE (valeur d'attente), avec le SECTEUR obligatoire (Direction, 20/11/2026). Le jeu livré ne porte plus AUCUN prix (21/11/2026) : le test
+/// pose lui-même des prix provisoires (import d'une grille) sur une prestation liée à un acte (MG01 : commande de sa famille) et sur une prestation sans acte (ABCG : « Valider le prix provisoire »).
 Future<void> chercher(WidgetTester t, String texte) async {
   await t.enterText(find.byKey(const Key('kit:tableau-recherche')).first, texte);
   await t.pump(const Duration(milliseconds: 500));
 }
 
-Magasin jeuLivre() => Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
+Magasin jeuLivre() {
+  final m = Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
+  semerPrix(m, {'ABCG': 4000, 'MG01': 5000}, assure: {'MG01': 3000});
+  // MG01 est un acte : sa fiche de lecture porte le marquage « tarif d'attente » que la commande de sa famille valide.
+  final acte = m.collection('actes').actives.firstWhere((a) => a['code'] == 'MG01');
+  m.collection('actes').remplacerContenu([for (final a in m.collection('actes').toutes) a['id'] == acte['id'] ? {...a, 'prix': 5000, 'tarifProvisoire': true} : a]);
+  return m;
+}
 
 void main() {
   setUpAll(chargerPolices);

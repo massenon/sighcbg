@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'aide_prix.dart';
 import 'package:sigh_poste/core/parametres_poste.dart';
 import 'package:sigh_poste/core/service_installation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
@@ -23,7 +24,7 @@ import 'aide_comptes.dart';
 typedef M = Map<String, Object?>;
 final auj = DateTime(2026, 11, 15, 10);
 
-Magasin jeu() => Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu')..horloge = () => auj;
+Magasin jeu() => jeuLivreAvecGrille()..horloge = () => auj;
 
 ContexteEcran contexte(Magasin m, String role, String nom) => ContexteEcran(
     ecranId: 'adm-validations', role: role, droit: const Droit(voir: true, editer: true, annuler: false), magasin: m, aller: (_) {}, utilisateur: nom, horloge: () => auj, child: const SizedBox());
