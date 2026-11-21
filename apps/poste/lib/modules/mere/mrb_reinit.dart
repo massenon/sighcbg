@@ -113,8 +113,8 @@ class _EtatReinit extends MrbEtatEcran<EcranReinitialisation, MrbEtat> {
     final ok = supprimer
         ? await confirmerSigh(contexte,
             titre: 'Suppression physique : dernière confirmation',
-            message: 'SUPPRIMER PHYSIQUEMENT l’activité de la clinique ${s.nomClinique} ? Les patients, factures, stocks mouvementés et écritures seront effacés du serveur, '
-                'sans archivage ni retour, et la numérotation repartira du début : cela contredit RG-14. Une sauvegarde chiffrée est faite avant. '
+            message: 'SUPPRIMER PHYSIQUEMENT l’activité de la clinique ${s.nomClinique} ? Les patients, factures, stocks mouvementés et écritures, ARCHIVÉS COMPRIS, le journal technique et les documents numérisés seront effacés du serveur, '
+                'sans archivage ni retour, et la numérotation repartira du début : cela contredit RG-14. Les référentiels, le paramétrage, les comptes et les tarifs sont conservés ; les postes fileuls reçoivent la suppression (changement d’époque). Une sauvegarde chiffrée est faite avant. '
                 'Second profil confirmant : ${_second.text.trim()}.',
             libelleOk: 'Supprimer physiquement',
             libelleAnnuler: 'Renoncer',

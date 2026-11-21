@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart'
-    show cfbChampsDeTestConserves, cfbEssentielles, cfbPlanVidage, paiActivites, paiBasculeNs131, paiBasculeNs132, paiFicheBascule;
+    show IdentiteClinique, cfbChampsDeTestConserves, cfbEssentielles, cfbPlanVidage, paiActivites, paiBasculeNs131, paiBasculeNs132, paiFicheBascule;
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/modules/cfg/cfb_systeme.dart';
@@ -190,6 +190,12 @@ void main() {
     expect(archivees, greaterThan(0));
     final comptesAvant = m.collection('utilisateurs').toutes.length;
     final plan = cfbPlanVidage({for (final n in cfbNomsCollections()) n: m.collection(n).toutes.length}, {...cfbEssentielles, ...cfbCollectionsTechniques});
+    final fictifs = m.collection('prestataires').toutes.where((f) => f['fictif'] == true).length;
+    final sauvegardes = <String>[];
+    CfbExport.ecrire = (n, c) async {
+      sauvegardes.add(n);
+      return '/tmp/$n';
+    };
     final effectif = m.collection('personnel').toutes.length;
     final fiches = m.collection('fichesPoste').toutes.length;
     var valeursDeTest = 0;
@@ -211,22 +217,33 @@ void main() {
     expect(find.textContaining('CONTREDIT RG-14'), findsOneWidget, reason: 'l’écran dit que la suppression physique contredit RG-14');
     await toucherM14(t, find.byKey(const Key('cfb:reinit:supprimer')));
     expect(find.textContaining('Les ${plan.tables} tables d’activité seront VIDÉES'), findsOneWidget);
-    await t.tap(find.widgetWithText(BoutonSigh, 'Continuer').last);
+    // Sans rien saisir : refus NOMMÉ dans la fenêtre, rien ne part.
+    await t.tap(find.byKey(const Key('cfb:supprimer:continuer')));
     await t.pump(const Duration(milliseconds: 400));
-    expect(m.collection('patients').toutes.length, patients, reason: 'sans motif, rien ne part');
-    await t.enterText(find.byType(TextField).last, 'Fin de la recette');
+    expect(find.textContaining('Saisir le nom de la clinique'), findsOneWidget);
+    expect(m.collection('patients').toutes.length, patients, reason: 'sans confirmation nommée, rien ne part');
+    await t.enterText(find.byKey(const Key('cfb:supprimer:clinique')), IdentiteClinique.confirmationReinit);
+    await t.enterText(find.byKey(const Key('cfb:supprimer:second')), 'Dr Direction');
     await t.pump();
-    await t.tap(find.widgetWithText(BoutonSigh, 'Continuer').last);
+    await t.tap(find.byKey(const Key('cfb:supprimer:continuer')));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('Motif obligatoire'), findsOneWidget, reason: 'le motif manque : refus nommé');
+    await t.enterText(find.byKey(const Key('cfb:supprimer:motif')), 'Fin de la recette');
+    await t.pump();
+    await t.tap(find.byKey(const Key('cfb:supprimer:continuer')));
     await t.pump(const Duration(milliseconds: 400));
     expect(find.text('Suppression physique : dernière confirmation'), findsOneWidget);
-    expect(m.collection('patients').toutes.length, patients, reason: 'le motif ne suffit pas : la confirmation NOMMÉE est exigée');
+    expect(m.collection('patients').toutes.length, patients, reason: 'le formulaire ne suffit pas : la confirmation NOMMÉE est exigée');
+    expect(sauvegardes, isEmpty, reason: 'rien n’est écrit avant la dernière confirmation');
     await t.tap(find.widgetWithText(BoutonSigh, 'Renoncer'));
     await t.pump(const Duration(milliseconds: 400));
     expect(m.collection('patients').toutes.length, patients, reason: 'renoncer ne supprime rien');
     await toucherM14(t, find.byKey(const Key('cfb:reinit:supprimer')));
-    await t.enterText(find.byType(TextField).last, 'Fin de la recette');
+    await t.enterText(find.byKey(const Key('cfb:supprimer:clinique')), IdentiteClinique.confirmationReinit);
+    await t.enterText(find.byKey(const Key('cfb:supprimer:second')), 'Dr Direction');
+    await t.enterText(find.byKey(const Key('cfb:supprimer:motif')), 'Fin de la recette');
     await t.pump();
-    await t.tap(find.widgetWithText(BoutonSigh, 'Continuer').last);
+    await t.tap(find.byKey(const Key('cfb:supprimer:continuer')));
     await t.pump(const Duration(milliseconds: 400));
     await t.tap(find.widgetWithText(BoutonSigh, 'Supprimer physiquement'));
     await t.pump(const Duration(milliseconds: 400));
@@ -245,7 +262,7 @@ void main() {
     expect([j['action'], j['module'], j['entite'], j['reference']], ['Réinitialisation des jeux de test', 'CFG', 'Base', 'vidage']);
     final apres = (j['apres'] as Map).cast<String, Object?>();
     expect({for (final k in ['tables', 'enregistrements', 'valeursRetirees', 'motif']) k: apres[k]},
-        {'tables': plan.tables, 'enregistrements': plan.enregistrements, 'valeursRetirees': valeursDeTest, 'motif': 'Fin de la recette'});
+        {'tables': plan.tables + (fictifs > 0 ? 1 : 0), 'enregistrements': plan.enregistrements + fictifs, 'valeursRetirees': valeursDeTest, 'motif': 'Fin de la recette'});
     expect(apres['archiveesRetirees'], archivees);
     expect(apres['comptesDemoRetires'], comptesAvant, reason: 'aucun compte du jeu n’a de mot de passe : tous partent');
     expect(m.collection('utilisateurs').toutes, isEmpty);

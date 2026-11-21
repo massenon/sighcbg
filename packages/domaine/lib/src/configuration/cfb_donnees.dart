@@ -250,6 +250,37 @@ const cfbEssentielles = <String>[
   'audit',
 ];
 
+/// Les collections CONSERVÉES (essentielles) dont certaines FICHES sont du jeu de démonstration : collection -> champ qui vaut `true` sur une fiche fictive.
+/// Les prestataires externes voyagent comme de la configuration (décision du 14/11/2026), mais les douze vacataires « fictifs de démonstration » du jeu livré
+/// n'ont rien à faire dans une clinique en service (Direction, 21/11/2026) : l'archivage du jeu les ARCHIVE (RG-14), la suppression physique les EFFACE.
+/// Un prestataire réel (importé ou saisi, sans ce marquage) n'est JAMAIS touché. Donnée du dictionnaire : ajouter une collection ici suffit, aucun écran n'en tient la liste.
+const cfbFichesDuJeuConservees = <String, String>{
+  'prestataires': 'fictif',
+};
+
+/// Les collections d'ACTIVITÉ que le poste crée À L'USAGE, absentes de `Magasin.collectionsDuJeu` (aucun fichier de jeu à livrer) : sans cette liste, ni l'archivage
+/// ni le vidage ne les voyaient (une clôture d'exercice, une facture à une entreprise, un comptage d'inventaire survivaient à la mise en production).
+/// Ni essentielles ni techniques : elles suivent le sort de l'activité.
+const cfbActiviteHorsJeu = <String>[
+  'archivesExercice',
+  'clotures',
+  'comptagesInventaire',
+  'facturesTiers',
+  'avoirsTiers',
+  'lotsImport',
+  'demandesImport',
+  'piecesMisesDeCote',
+  'piecesMobile',
+  'propositionsPlanning',
+  'sortiesAvisMedical',
+];
+
+/// `true` si la fiche est une fiche FICTIVE du jeu d'une collection conservée ([cfbFichesDuJeuConservees]).
+bool cfbEstFicheDuJeuConservee(String collection, Map<String, Object?> fiche) {
+  final champ = cfbFichesDuJeuConservees[collection];
+  return champ != null && fiche[champ] == true;
+}
+
 /// `S.CHAMPS_DE_TEST_CONSERVES` : les valeurs de démonstration que le vidage retire des collections CONSERVÉES (la rémunération du personnel).
 const cfbChampsDeTestConserves = <String, List<String>>{
   'personnel': ['salaireBase', 'categorie', 'cnss'],
