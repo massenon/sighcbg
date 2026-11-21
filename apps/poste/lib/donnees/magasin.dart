@@ -1022,7 +1022,6 @@ class Magasin {
     'identiteLegale',
     'obligationsFiscales',
     'historiqueObligations',
-    'installationClinique',
     'support',
     // Le règlement en plusieurs versements (Direction, 20/11/2026) : le journal des versements (famille B) et les deux paramètres (types, modalités).
     'versements',

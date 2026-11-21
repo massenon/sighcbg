@@ -15,7 +15,7 @@ import 'm14_aide.dart';
 /// porte la nouvelle date ; un paiement validé retire la notification ; tout est au journal (RG-12).
 Magasin magasinLivre() => Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
 
-List<AlerteNotif> alertes(Magasin m, DateTime horloge, String source) => CentreNotifications(magasin: m, donnees: () => donneesNav, role: () => 'admin', horloge: () => horloge)
+List<AlerteNotif> alertes(Magasin m, DateTime horloge, String source) => CentreNotifications(magasin: m, donnees: () => donneesNav, role: () => 'comptable', horloge: () => horloge)
     .collecter(detaille: true)
     .where((n) => n.source == source)
     .toList();
@@ -86,11 +86,11 @@ void main() {
     final m = magasinLivre();
     ConfigurationFiscalePoste.amorcer(m);
     enregistrerInstallationPoste(m, DateTime(2026, 11, 21));
-    final horloge = DateTime(2026, 12, 2, 10);
+    final horloge = DateTime(2026, 12, 1, 10); // le 1er : la version en vigueur au premier du mois fixe l'échéance du mois
     final aib = m.collection('obligationsFiscales').actives.firstWhere((o) => o['famille'] == cfbFamilleAib && o['type'] == 'obligation');
     final code = '${aib['code']}';
     final jourAvant = (aib['jour'] as num).toInt();
-    final jourApres = jourAvant + 4;
+    final jourApres = jourAvant - 3;
     String dec(int j) => '2026-12-${j.toString().padLeft(2, '0')}';
 
     String? decembre() {
