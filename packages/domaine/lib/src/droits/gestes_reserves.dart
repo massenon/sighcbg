@@ -218,7 +218,7 @@ const String gesteAibTenir = 'aib_tenir';
 /// CONFIRMER un taux fiscal (taux de la CNSS, du VPS, barème de l'ITS, TVA…) ET ARRÊTER une version du barème de l'AIB : UN SEUL geste (Direction de Baguidi, 17/11/2026, point 6 : « plus de
 /// double porte »). Motif obligatoire, auteur et date tracés, la valeur reste versionnée par date (compléments du 16/11/2026). Arrêter une version du barème n'est plus le simple droit
 /// d'ÉCRIRE l'écran « Validations de l'AIB » ou « Acompte sur impôt (AIB) » : l'écran n'offre la commande qu'avec ce geste, et le moteur refuse en le nommant. Origine PROPOSÉE (à valider par la
-/// Direction) : le Comptable et la DAF, réglable par la fiche de rôle.
+/// Direction) : le Comptable, la DAF et l'administrateur (élargi le 20/11/2026 : l'administrateur ne pouvait pas confirmer), réglable par la fiche de rôle.
 const String gesteFiscalConfirmer = 'fiscal_confirmer';
 
 /// Voir TOUTES les familles au centre des validations (les autres profils voient leur ressort). Origine : la Direction, la DAF et l'administrateur (`valVueComplete`).
@@ -337,7 +337,7 @@ const String gesteDocumentsFiscauxImporter = 'documents_fiscaux_importer';
 
 /// VALIDER UNE FICHE D'AIDE DE L'ASSISTANT (écran `cfg-fiches-aide`) : rendre une procédure ou une définition citable. Geste DISTINCT de la rédaction (qui est le droit d'écrire l'écran) : celui qui
 /// écrit une fiche ne la valide pas (le moteur compare l'identifiant du compte). L'assistant ne cite QU'une fiche validée, avec son validateur nommé et sa date. Une fiche qui engage un
-/// professionnel (la check-liste du bloc) exige en plus le geste du professionnel concerné (`valider_ref_bloc`) et son nom et sa date. Origine PROPOSÉE (à valider par la Direction) : la Direction et la DAF.
+/// professionnel (la check-liste du bloc) exige en plus le geste du professionnel concerné (`valider_ref_bloc`) et son nom et sa date. Origine PROPOSÉE (à valider par la Direction) : la Direction, la DAF et l'administrateur (élargi le 21/11/2026) ; jamais l'auteur de la fiche.
 const String gesteFichesAideValider = 'fiches_aide_valider';
 
 /// Le référentiel des gestes réservés. Une donnée du domaine : le code l'interroge, il ne recopie jamais ses identifiants ni ses rôles d'origine.
@@ -679,7 +679,7 @@ const List<GesteReserve> gestesReserves = [
       libelle: 'Confirmer un taux fiscal et arrêter un barème de l’AIB',
       module: '*',
       ecran: '',
-      rolesDefaut: ['comptable', 'da'],
+      rolesDefaut: ['comptable', 'da', 'admin'],
       aide: 'Le bouton « Confirmer » des taux fiscaux (CNSS, VPS, barème de l’ITS, TVA…) ET l’arrêt d’une version du barème de l’AIB (écrans « Validations de l’AIB » et « Acompte sur impôt (AIB) ») : un seul droit, plus de double porte. Motif obligatoire, auteur et date tracés ; rien n’est écrasé, la confirmation s’ajoute à une date d’effet. Origine PROPOSÉE, à valider par la Direction : le Comptable et la DAF.'),
   GesteReserve(
       id: gesteFactureTiersEmettre,
@@ -889,7 +889,7 @@ const List<GesteReserve> gestesReserves = [
       libelle: 'Valider une fiche d’aide de l’assistant',
       module: 'CFG',
       ecran: 'cfg-fiches-aide',
-      rolesDefaut: ['direction', 'da'],
+      rolesDefaut: ['direction', 'da', 'admin'],
       aide: 'Rendre une procédure ou une définition citable par l’assistant : validateur nommé et date, jamais par l’auteur de la fiche. Une fiche qui engage un professionnel (check-liste du bloc) exige en plus le geste de ce professionnel, son nom et la date. Depuis un poste rattaché, la validation est transmise à la mère, qui la rejoue sous votre rôle. Origine PROPOSÉE, à valider par la Direction : la Direction et la DAF.'),
 ];
 

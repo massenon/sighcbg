@@ -7,8 +7,8 @@
     <title>{{ $titre ?? 'Panneau du relais' }} · SIGH-CBG</title>
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="16x16 32x32 48x48">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
-    <link rel="stylesheet" href="{{ asset('css/jetons.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/panneau.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/jetons.css') }}?v={{ filemtime(public_path('css/jetons.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/panneau.css') }}?v={{ filemtime(public_path('css/panneau.css')) }}">
     @livewireStyles
 </head>
 <body>

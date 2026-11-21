@@ -92,15 +92,15 @@ void main() {
       }
     }
 
-    expect(find.byKey(const Key('domaine-Financier')), findsNothing, reason: 'aucun module financier au départ');
+    expect(find.byKey(const Key('domaine-Finances')), findsNothing, reason: 'aucun module financier au départ');
     recevoir(m, 'sage_femme', (f) => {...f, 'droits': {...(f['droits'] as Map), 'M9': {'voir': true, 'editer': false, 'annuler': false}}, 'version': 8});
     await pomper(t);
-    expect(find.byKey(const Key('domaine-Financier')), findsOneWidget, reason: 'le domaine paraît sans redémarrage');
-    await domaine('Financier');
+    expect(find.byKey(const Key('domaine-Finances')), findsOneWidget, reason: 'le domaine paraît sans redémarrage');
+    await domaine('Finances');
     expect(find.byKey(const Key('pastille-m9-assures')), findsOneWidget);
     recevoir(m, 'sage_femme', (f) => {...f, 'droits': {...(f['droits'] as Map), 'M9': {'voir': false, 'editer': false, 'annuler': false}}, 'version': 9});
     await pomper(t);
-    expect(find.byKey(const Key('domaine-Financier')), findsNothing);
+    expect(find.byKey(const Key('domaine-Finances')), findsNothing);
     await t.pump(const Duration(seconds: 10));
   });
 

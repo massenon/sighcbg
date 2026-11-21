@@ -231,7 +231,8 @@ class SceneAcces extends StatelessWidget {
                           if (large)
                             LayoutBuilder(
                                 builder: (context, k) => ConstrainedBox(
-                                    constraints: const BoxConstraints(minHeight: 640),
+                                    // La scène occupe toute la hauteur de la fenêtre (moins la marge et les deux liserés), 640 au moins.
+                                    constraints: BoxConstraints(minHeight: c.maxHeight - 22 > 640 ? c.maxHeight - 22 : 640),
                                     child: Stack(children: [
                                       // Le panneau (55 %) remplit la hauteur que la saisie donne à la scène.
                                       Positioned(left: 0, top: 0, bottom: 0, width: k.maxWidth * 0.55, child: _panneau()),
@@ -246,9 +247,8 @@ class SceneAcces extends StatelessWidget {
                     child: ConstrainedBox(
                         constraints: BoxConstraints(minHeight: c.maxHeight),
                         child: Center(
-                            child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1152), child: scene)))));
+                            // Marge réduite à 8 px et plus de largeur plafonnée : la scène remplit la fenêtre (plein écran).
+                            child: Padding(padding: const EdgeInsets.all(8), child: scene))));
               }),
             ])));
   }

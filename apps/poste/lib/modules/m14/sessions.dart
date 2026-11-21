@@ -111,7 +111,7 @@ class _EtatSessions extends State<EcranSessions> {
         ],
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const NoteSigh(
-              'Un poste partagé de secours, où un agent sans téléphone ouvre sa propre session, se verrouille plus vite qu’un poste ordinaire. Le délai de secours est une valeur d’attente proposée par l’équipe, à valider par la Direction : aucun document ne la fixe. Le délai ordinaire (CDCT 12.2) ne change pas.',
+              'Un poste partagé de secours, où un agent sans téléphone ouvre sa propre session, se verrouille plus vite qu’un poste ordinaire. Le délai de secours est une valeur d’attente proposée par l’équipe, à valider par la Direction : aucun document ne la fixe. Le délai ordinaire ne change pas.',
               ton: TonSigh.info,
               icone: LucideIcons.timer),
           const SizedBox(height: 12),

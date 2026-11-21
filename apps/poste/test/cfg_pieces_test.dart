@@ -39,8 +39,7 @@ void main() {
         expect(find.text('${k[1]}'), findsWidgets, reason: '${k[0]} = ${k[1]}');
       }
       expect(find.text('Pièces délivrées'), findsOneWidget);
-      expect(find.textContaining('CMA pour l’accouchement et pour l’aptitude'), findsOneWidget);
-      expect(find.textContaining('Trancher appartient à la Direction.'), findsOneWidget);
+      expect(find.textContaining('CMA pour l’accouchement et pour l’aptitude'), findsNothing, reason: 'le texte fixe sur les collisions est supprimé (Direction, 21/11/2026)');
       for (final h in obj(tp['tableau'])['entetes'] as List) {
         expect(find.text('$h'.toUpperCase()), findsWidgets, reason: '$h');
       }
@@ -55,7 +54,7 @@ void main() {
       await toucherM14(t, find.byTooltip('Consulter').first);
       expect(find.text('CMA n°/n°/CBG/DG/DE/2026'), findsOneWidget);
       expect(find.text('SOS seule'), findsOneWidget);
-      expect(find.textContaining('Le sigle est conservé tel quel'), findsOneWidget);
+      expect(find.textContaining('Le sigle CMA est aussi celui de : Certificat médical d’accouchement'), findsOneWidget, reason: 'la collision se CALCULE des données');
     });
 
     casM14('création : un type sans tarif est « non tarifé » ; champs obligatoires refusés, rien n’est écrit ; archivage motivé', (t) async {
@@ -73,7 +72,7 @@ void main() {
       await toucherM14(t, find.widgetWithText(BoutonSigh, 'Créer'));
       final f = m.collection('typesPiece').toutes.first;
       expect([f['sigle'], f['libelle'], f['direction']], ['TST', 'Pièce test', 'DM']);
-      expect(f['tarifCode'], '');
+      expect(f['tarifCode'] ?? '', '', reason: 'le prix ne se saisit plus dans la modale du type');
       expect(find.text('Type de pièce créé.'), findsOneWidget);
       await t.pump(const Duration(seconds: 10));
       await chercher(t, 'Pièce test');

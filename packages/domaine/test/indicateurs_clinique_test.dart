@@ -266,7 +266,7 @@ void main() {
       final f = File('../schema/indicateurs-clinique.exemple.json');
       final attendu = const JsonEncoder.withIndent('  ').convert(ikCalculer(jeuPlein()));
       if (Platform.environment['REGENERER_EXEMPLE'] == '1') f.writeAsStringSync('$attendu\n');
-      expect(f.readAsStringSync().trim(), attendu, reason: 'regénérer avec REGENERER_EXEMPLE=1 dart test test/indicateurs_clinique_test.dart');
+      expect(f.readAsStringSync().replaceAll('\r\n', '\n').trim(), attendu, reason: 'regénérer avec REGENERER_EXEMPLE=1 dart test test/indicateurs_clinique_test.dart');
     });
 
     test('la liste des chemins est celle que le relais valide (fichier PHP lu : une dérive fait échouer ce test)', () {

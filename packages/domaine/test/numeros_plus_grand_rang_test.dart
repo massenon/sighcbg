@@ -144,11 +144,12 @@ void main() {
       final d = Directory(r);
       if (!d.existsSync()) continue;
       for (final f in d.listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
-        if (f.path.endsWith('numerotation/numerotation.dart')) continue;
-        if (tolerees.keys.any(f.path.endsWith)) continue;
+        final chemin = f.path.replaceAll(r'\', '/');
+        if (chemin.endsWith('numerotation/numerotation.dart')) continue;
+        if (tolerees.keys.any(chemin.endsWith)) continue;
         final s = f.readAsStringSync();
         for (final m in motif.allMatches(s)) {
-          fautifs.add('${f.path} : ${m.group(0)!.split('\n').first}');
+          fautifs.add('$chemin : ${m.group(0)!.split('\n').first}');
         }
       }
     }

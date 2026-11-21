@@ -77,7 +77,7 @@ let trouvailles = 0;
 function passe(p) {
   if (SAUF.test(p) || !existsSync(p)) return;
   const st = statSync(p);
-  if (st.isDirectory()) { for (const f of readdirSync(p).sort()) passe(join(p, f)); return; }
+  if (st.isDirectory()) { for (const f of readdirSync(p).sort()) passe(join(p, f).replaceAll("\\", "/")); return; }
   if (!EXT.test(p) || st.size > 16e6 || p === CE_FICHIER) return;
   lignesDe(p).forEach((l, i) => {
     const m = l.match(IDENTITE_ORIGINE);
@@ -90,7 +90,7 @@ let nomsTrouves = 0;
 function passeNoms(p) {
   if (SAUF.test(p) || !existsSync(p)) return;
   const st = statSync(p);
-  if (st.isDirectory()) { for (const f of readdirSync(p)) passeNoms(join(p, f)); return; }
+  if (st.isDirectory()) { for (const f of readdirSync(p)) passeNoms(join(p, f).replaceAll("\\", "/")); return; }
   if (!EXT.test(p) || st.size > 16e6 || BLANCHE_NOMS.has(p)) return;
   lignesDe(p).forEach((l, i) => {
     const nom = nomDOrigine(l);

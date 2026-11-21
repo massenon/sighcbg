@@ -21,6 +21,13 @@ bool _fileul(ContexteEcran c) => ServiceInstallation.de(c.magasin).rattache;
 /// Le bouton s'offre-t-il ? Le geste réservé en force ET un poste qui tient sa configuration.
 bool peutConfirmerFiscal(ContexteEcran c) => !_fileul(c) && gestePeutEcran(c, gesteFiscalConfirmer);
 
+/// POURQUOI la commande « Confirmer » est absente (Direction, 20/11/2026 : « aucun message » quand on ne pouvait pas valider) : l'écran le DIT au lieu de se taire. Le droit se lit
+/// de la matrice en force ; aucun nom de rôle n'est écrit ici.
+String messageSansDroitConfirmer(ContexteEcran c) => _fileul(c)
+    ? 'Ce poste est un fileul rattaché : la configuration fiscale est tenue par la mère, vous la lisez ici. Confirmez depuis le poste mère.'
+    : 'Votre profil lit cette valeur sans pouvoir la confirmer : confirmer un taux fiscal ou arrêter un barème de l’AIB est un droit réservé (« Confirmer un taux fiscal et arrêter un barème de l’AIB »), '
+        'qui se donne à un profil depuis sa fiche de rôle (Administration, Rôles et permissions).';
+
 String _jourFr(Object? iso) {
   final s = '${iso ?? ''}';
   return s.length >= 10 ? '${s.substring(8, 10)}/${s.substring(5, 7)}/${s.substring(0, 4)}' : '—';
@@ -418,6 +425,9 @@ class CarteTauxPaie extends StatelessWidget {
                       variante: VarianteBouton.secondaire,
                       onPressed: () => poserVersionTaux(context, c, objet)),
                 ]),
+              ] else ...[
+                const SizedBox(height: 8),
+                NoteSigh(messageSansDroitConfirmer(c), key: Key('fco:$objet:sans-droit'), icone: LucideIcons.lock),
               ],
               if (versions.isNotEmpty) ...[
                 const SizedBox(height: 12),
