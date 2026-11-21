@@ -56,7 +56,8 @@ void main() {
     casM14('lecture seule : l\'aide-comptable lit les quatre onglets, aucune commande de validation n\'est offerte', (t) async {
       final m = magasinAib();
       await ouvrirM14(t, m, 'cfg-validations-aib', role: 'aide_comptable');
-      expect(find.textContaining('Lecture seule'), findsOneWidget);
+      expect(find.byKey(const Key('aib:ecriture:reserve')), findsOneWidget);
+      expect(find.textContaining('Lecture seule'), findsWidgets);
       expect(find.byKey(const Key('aib:valider:bareme')), findsNothing);
       expect(find.text('Validation du barème AIB'), findsNothing, reason: 'le formulaire est ABSENT, jamais grisé');
       await ongletAib(t, 'Base des factures fournisseurs');
@@ -73,7 +74,8 @@ void main() {
     casM14('lecture seule : l\'assistant de direction lit, ne valide rien', (t) async {
       final m = magasinAib();
       await ouvrirM14(t, m, 'cfg-validations-aib', role: 'assistant_comptable');
-      expect(find.textContaining('Lecture seule'), findsOneWidget);
+      expect(find.byKey(const Key('aib:ecriture:reserve')), findsOneWidget);
+      expect(find.textContaining('Lecture seule'), findsWidgets);
       expect(find.byKey(const Key('aib:valider:bareme')), findsNothing);
       await ongletAib(t, 'Comptes de l’AIB');
       expect(find.byKey(const Key('aib:valider:comptes')), findsNothing);

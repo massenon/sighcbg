@@ -216,7 +216,7 @@ void main() {
     };
     String? controler(String role, {Map<String, Object?> sur = const {}, Fiche? record, DroitsGestes? gestes}) =>
         cpdControlerVersionAib({...saisie, ...sur}, record, const [], DateTime(2026, 11, 16), role: role, gestes: gestes);
-    expect(controler('admin'), startsWith('AIB_ARRET_RESERVE'));
+    expect(controler('admin'), isNull, reason: 'l’administrateur détient le geste d’origine (élargi le 20/11/2026)');
     expect(controler('caissier'), startsWith('AIB_ARRET_RESERVE'));
     expect(controler('comptable'), isNull);
     expect(controler('da'), isNull);
