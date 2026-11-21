@@ -1046,7 +1046,19 @@ void _modaleValiderProvisoire(BuildContext ctx, ContexteEcran c, Map<String, Obj
           ]);
 }
 
-void _modaleProposition(BuildContext ctx, ContexteEcran c, Map<String, Object?>? ligne) {
+/// OUVRE LA MODALE DE PRIX d'une prestation depuis un autre écran (types de pièces certifiantes) : celle d'un [code] existant (changement de prix, validation en un geste), ou la CRÉATION d'une
+/// prestation pré-remplie par [creation] (`code`, `libelle`, `famille`, `secteur`) ; [apres] reçoit le code de la prestation créée ou modifiée quand le moteur a accepté. Même modale, même moteur,
+/// mêmes refus nommés que « Tarifs et prix » : aucun prix ne s'écrit à côté.
+void ouvrirPrixPrestation(BuildContext ctx, ContexteEcran c, {String? code, Map<String, Object?>? creation, void Function(String code)? apres}) {
+  if (code != null) {
+    final p = TarifsPoste.lire(c.magasin).parCode[code];
+    _modaleProposition(ctx, c, p == null ? null : {'code': code, 'libelle': p['libelle']}, apres: apres);
+  } else {
+    _modaleProposition(ctx, c, null, creationInitiale: creation, apres: apres);
+  }
+}
+
+void _modaleProposition(BuildContext ctx, ContexteEcran c, Map<String, Object?>? ligne, {Map<String, Object?>? creationInitiale, void Function(String code)? apres}) {
   final h = TarifsPoste.lire(c.magasin);
   final p = ligne == null ? null : h.parCode['${ligne['code']}'];
   final s = p == null ? null : h.instantane(p, _jour(c));
@@ -1089,8 +1101,9 @@ void _modaleProposition(BuildContext ctx, ContexteEcran c, Map<String, Object?>?
     const ChampDef(nom: 'motif', libelle: 'Motif du changement', type: TypeChamp.textarea, requis: true, col: ColChamp.plein),
   ];
   final ctl = ControleurFormulaire(defs, {
+    if (ligne == null && creationInitiale != null) for (final e in creationInitiale.entries) if (e.value != null && '${e.value}'.isNotEmpty) e.key: e.value,
     if ('${p?['secteur'] ?? ''}'.isNotEmpty) 'secteur': '${p!['secteur']}',
-    'etatAssure': s?.etatAssure ?? 'montant',
+    'etatAssure': s?.etatAssure ?? '${creationInitiale?['etatAssure'] ?? 'montant'}',
     'dateEffet': _jour(c),
     if (s?.na != null) 'prixNonAssure': '${s!.na}',
     if (s != null && s.etatAssure == 'montant' && s.pa != null) 'prixAssure': '${s.pa}',
@@ -1125,6 +1138,7 @@ void _modaleProposition(BuildContext ctx, ContexteEcran c, Map<String, Object?>?
       return;
     }
     if (!r.depose) _poserSecteur(c, ligne != null ? '${ligne['code']}' : '${v['code']}'.trim(), '${v['secteur']}');
+    apres?.call(ligne != null ? '${ligne['code']}' : '${v['code']}'.trim());
     fermer();
     if (r.depose) {
       ToastsSigh.afficher(ctx, 'Demande déposée à la mère : elle l’applique après avoir refait les contrôles.',

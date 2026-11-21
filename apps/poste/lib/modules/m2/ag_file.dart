@@ -394,7 +394,7 @@ class EcranFileCabinet extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'DEUX listes, jamais fondues (doctrine de la vague 35) : les patients qui attendent nommément un praticien, et le vivier commun — la file de consultation est souvent commune dans une clinique de cette taille, et n’afficher que « ses » patients ferait manquer la charge du service. Le rang n’est jamais saisi.';
+      '';
 
   @override
   Widget build(BuildContext context) {
