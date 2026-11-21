@@ -10,7 +10,7 @@ import '../../shell/contexte_ecran.dart';
 import '../m8/commun.dart' show dateDe;
 import '../../donnees/gestes_magasin.dart';
 import 'cfa_commun.dart';
-import 'cfb_confirmations.dart' show peutConfirmerFiscal;
+import 'cfb_confirmations.dart' show messageSansDroitConfirmer, peutConfirmerFiscal;
 import 'cfb_configuration_fiscale.dart' show ConfigurationFiscalePoste, cfbModalePortee;
 
 /// `cfg-validations-aib` — « Validations de l’AIB » : TROIS FORMULAIRES DE VALIDATION aux Paramètres (Direction, 09/11/2026, décisions D4, D7 et D8).
@@ -51,12 +51,8 @@ class EcranValidationsAib extends StatelessWidget with EcranMaquette {
       listenable: Listenable.merge([col, c.magasin.collection('baremeAib'), c.magasin.collection('situationsAib')]),
       builder: (context, _) => cfaPile([
         if (!_peutEcrire(c))
-          NoteSigh(
-              _fileul(c)
-                  ? 'Réglé sur la mère : ces validations se font sur le poste principal, puis elles sont reprises ici.'
-                  : 'Lecture seule : les validations (base, branchement de l’IFU, comptes) sont réservées à la DAF, au comptable et à l’administrateur ; l’arrêt d’une version du barème relève du geste « Confirmer un taux fiscal et arrêter un barème de l’AIB ».',
-              ton: TonSigh.info,
-              icone: LucideIcons.lock),
+          NoteSigh(_messageSansEcriture(c), key: const Key('aib:ecriture:reserve'), ton: TonSigh.info, icone: LucideIcons.lock),
+        _Synthese(c: c),
         OngletsSigh(ancre: ancre, onglets: [
           OngletDef(id: 'bareme', libelle: 'Barème AIB', construire: (_) => _OngletBareme(c: c)),
           OngletDef(id: 'base', libelle: 'Base des factures fournisseurs', construire: (_) => _OngletBase(c: c)),
@@ -78,6 +74,91 @@ bool _fileul(ContexteEcran c) => ServiceInstallation.de(c.magasin).rattache;
 
 /// Le droit d'écrire : celui de l'écran (matrice : Direction, DAF, comptable, administrateur ; lecture : aide-comptable, assistant de direction) ET un poste qui tient sa configuration.
 bool _peutEcrire(ContexteEcran c) => c.droit.editer && !_fileul(c);
+
+/// POURQUOI les validations (comptes, base, branchement de l'IFU) sont absentes : l'écran le DIT (Direction, 21/11/2026 : « on n'arrive pas à changer le statut », sans message). Le droit est celui de
+/// l'écran dans la matrice en force ; aucun nom de rôle n'est écrit ici.
+String _messageSansEcriture(ContexteEcran c) => _fileul(c)
+    ? 'Réglé sur la mère : ce poste est un fileul rattaché, la configuration de l’AIB est tenue par la mère. Les validations se font sur le poste principal, puis elles sont reprises ici.'
+    : 'Lecture seule : valider les comptes, la base ou le branchement de l’IFU demande le droit d’ÉDITER l’écran « Validations de l’AIB » (matrice des droits). Votre profil le consulte seulement. '
+        'Pour l’obtenir : un administrateur règle ce droit depuis Administration › Rôles et permissions, avec un motif.';
+
+/// La version EN VIGUEUR d'une rubrique est-elle VALIDÉE (un décideur, une date de décision) ? La graine semée à l'installation ne l'est pas.
+Fiche? _versionValidee(ContexteEcran c, String rubrique) {
+  final f = cpaFicheALaDate(c.magasin.collection(cpaCollection).actives, rubrique, c.aujourdhui);
+  return f == null || '${f['decideur'] ?? ''}'.trim().isEmpty ? null : f;
+}
+
+/// L'en-tête d'un onglet de validation (comptes, base, branchement) : SANS le droit, le message qui dit pourquoi et comment l'obtenir ; AVEC le droit et une version en vigueur qui n'est pas
+/// validée (la graine), le bouton qui amène au formulaire. Jamais une commande grisée.
+List<Widget> _enteteValidation(ContexteEcran c, String id, String rubrique, GlobalKey cle) => [
+      if (!_peutEcrire(c))
+        NoteSigh(_messageSansEcriture(c), key: Key('aib:ecriture:reserve:$id'), ton: TonSigh.info, icone: LucideIcons.lock)
+      else if (_versionValidee(c, rubrique) == null)
+        Align(
+            alignment: Alignment.centerLeft,
+            child: BoutonSigh(key: Key('aib:aller:$id'), libelle: 'Valider cette version', icone: LucideIcons.gavel, onPressed: () => _defiler(cle))),
+    ];
+
+void _defiler(GlobalKey cle) {
+  final ctx = cle.currentContext;
+  if (ctx != null) Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 250));
+}
+
+/// LA SYNTHÈSE DU PROCESSUS : les quatre validations, dans l'ordre où la Direction les arrête (comptes, base, branchement de l'IFU, barème), chacune avec son statut du jour, et ce que le profil connecté peut y
+/// faire. Le statut se relit des collections à chaque changement : une validation écrite le fait basculer aussitôt.
+class _Synthese extends StatelessWidget {
+  const _Synthese({required this.c});
+  final ContexteEcran c;
+
+  @override
+  Widget build(BuildContext context) {
+    final bareme = c.magasin.collection('baremeAib').actives;
+    final arretees = bareme.where(cpdEstArretee).length;
+    Widget statut(String rubrique, String libelleOk) {
+      final f = _versionValidee(c, rubrique);
+      return f == null
+          ? const BadgeSigh('À valider (graine)', ton: TonSigh.attention, icone: LucideIcons.triangleAlert)
+          : BadgeSigh('$libelleOk : ${f['decideur']} le ${_d(f['dateDecision'])}', ton: TonSigh.succes, icone: LucideIcons.circleCheck);
+    }
+
+    final lignes = <Fiche>[
+      {'etape': '1', 'objet': 'Les quatre comptes (AIB subi, retenu, imputation, fournisseur)', 'statut': statut(cpaRubriqueComptes, 'Validés')},
+      {'etape': '2', 'objet': 'Base de la retenue sur les factures fournisseurs', 'statut': statut(cpaRubriqueBase, 'Validée')},
+      {'etape': '3', 'objet': 'Branchement de l’IFU', 'statut': statut(cpaRubriqueBranchement, 'Validé')},
+      {
+        'etape': '4',
+        'objet': 'Taux du barème (un par situation de l’acheteur)',
+        'statut': bareme.isEmpty
+            ? const BadgeSigh('Aucune version', ton: TonSigh.attention)
+            : BadgeSigh('$arretees arrêtée${arretees > 1 ? 's' : ''} sur ${bareme.length}',
+                ton: arretees == bareme.length ? TonSigh.succes : TonSigh.attention, icone: arretees == bareme.length ? LucideIcons.gavel : LucideIcons.triangleAlert)
+      },
+    ];
+    final peutArreter = _peutArreter(c);
+    return CarteSigh(
+        titre: 'Où en est la validation de l’AIB',
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          KeyedSubtree(
+              key: const Key('aib:synthese'),
+              child: MiniTableauSigh(colonnes: [
+                ColonneMini('Étape', (x) => '${x['etape']}'),
+                ColonneMini('Validation', (x) => '${x['objet']}'),
+                ColonneMini('Statut', (x) => '', rendu: (x) => x['statut'] as Widget),
+              ], lignes: lignes)),
+          const SizedBox(height: 12),
+          NoteSigh(
+              [
+                _peutEcrire(c)
+                    ? 'Vous pouvez valider les comptes, la base et le branchement de l’IFU (onglets ci-dessous, motif obligatoire).'
+                    : 'Vous ne pouvez pas valider les comptes, la base ni le branchement de l’IFU : ${_messageSansEcriture(c)}',
+                peutArreter ? 'Vous pouvez arrêter une version du barème (onglet « Barème AIB »).' : 'Vous ne pouvez pas arrêter le barème : ${messageSansDroitConfirmer(c)}',
+              ].join(' '),
+              key: const Key('aib:droits'),
+              ton: _peutEcrire(c) && peutArreter ? TonSigh.succes : TonSigh.info,
+              icone: _peutEcrire(c) && peutArreter ? LucideIcons.badgeCheck : LucideIcons.lock),
+        ]));
+  }
+}
 
 /// ARRÊTER une version du barème : le geste réservé « Confirmer un taux fiscal et arrêter un barème de l'AIB » (`fiscal_confirmer`, décision du 17/11/2026, point 6), et un poste qui
 /// tient sa configuration — plus le simple droit d'écrire l'écran. Sans lui, le formulaire du barème est ABSENT (jamais grisé) et le moteur refuserait.
@@ -167,6 +248,14 @@ class _OngletBareme extends StatefulWidget {
 class _EtatBareme extends State<_OngletBareme> {
   ControleurFormulaire? _ctl;
   String _signature = '';
+  final GlobalKey _cleFormulaire = GlobalKey();
+
+  /// Le bouton « Arrêter ce taux » d'une ligne : la version est choisie, la décision posée sur « arrêter », le formulaire amené à l'écran ; reste à saisir la date d'effet, le décideur, sa date et le motif.
+  void _preparer(String id) {
+    _ctl?.poser('version', id);
+    _ctl?.poser('choix', cpaChoixArreter);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _defiler(_cleFormulaire));
+  }
 
   ContexteEcran get c => widget.c;
 
@@ -305,6 +394,17 @@ class _EtatBareme extends State<_OngletBareme> {
                       : const BadgeSigh('Non arrêté, à valider', ton: TonSigh.attention, icone: LucideIcons.triangleAlert);
                 }),
                 ColonneMini('Arrêt', (x) => cpdEstArretee(x) ? '${x['decideurArret'] ?? ''} le ${_d(x['dateArret'])}' : '—'),
+                if (_peutArreter(c))
+                  ColonneMini('Action', (x) => '', rendu: (x) {
+                    return cpdEstArretee(x)
+                        ? const Text('—')
+                        : BoutonSigh(
+                            key: Key('aib:arreter:${x['id']}'),
+                            libelle: 'Arrêter ce taux',
+                            icone: LucideIcons.gavel,
+                            variante: VarianteBouton.secondaire,
+                            onPressed: () => _preparer('${x['id']}'));
+                  }),
               ],
               lignes: versions)),
       if (!_peutArreter(c) && aRevoir.isNotEmpty)
@@ -316,7 +416,9 @@ class _EtatBareme extends State<_OngletBareme> {
             ton: TonSigh.info,
             icone: LucideIcons.lock),
       if (_peutArreter(c) && aRevoir.isNotEmpty)
-        CarteSigh(
+        KeyedSubtree(
+            key: _cleFormulaire,
+            child: CarteSigh(
             titre: 'Validation du barème AIB',
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FormulaireSigh(key: ValueKey(_signature), controleur: f),
@@ -333,7 +435,7 @@ class _EtatBareme extends State<_OngletBareme> {
                     variante: VarianteBouton.secondaire,
                     onPressed: () => c.aller('m12-aib')),
               ]),
-            ])),
+            ]))),
       CarteSigh(
           titre: 'Décisions consignées (versions datées)',
           child: _tableVersions(c, cpaRubriqueBareme, [
@@ -357,6 +459,7 @@ class _OngletBase extends StatefulWidget {
 
 class _EtatBase extends State<_OngletBase> {
   ControleurFormulaire? _ctl;
+  final GlobalKey _cle = GlobalKey();
   ContexteEcran get c => widget.c;
 
   @override
@@ -415,14 +518,17 @@ class _EtatBase extends State<_OngletBase> {
           'Base en vigueur au ${dateFR(c.aujourdhui)} : $libelleBase — ${p.provenance}. Sur une facture dont le hors-taxes n’est pas renseigné, la retenue se calcule sur le montant facturé et la fenêtre de retenue le dit.',
           ton: p.deLaGraine ? TonSigh.attention : TonSigh.info,
           icone: LucideIcons.info),
+      ..._enteteValidation(c, 'base', cpaRubriqueBase, _cle),
       if (_peutEcrire(c))
-        CarteSigh(
+        KeyedSubtree(
+            key: _cle,
+            child: CarteSigh(
             titre: 'Validation de la base de l’AIB des factures fournisseurs',
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FormulaireSigh(controleur: _formulaire()),
               const SizedBox(height: 16),
               BoutonSigh(key: const Key('aib:valider:base'), libelle: 'Enregistrer la validation', icone: LucideIcons.gavel, onPressed: _enregistrer),
-            ])),
+            ]))),
       CarteSigh(
           titre: 'Versions de la base (la plus récente en tête)',
           child: _tableVersions(c, cpaRubriqueBase, [
@@ -445,6 +551,7 @@ class _OngletIfu extends StatefulWidget {
 
 class _EtatIfu extends State<_OngletIfu> {
   ControleurFormulaire? _ctl;
+  final GlobalKey _cle = GlobalKey();
   ContexteEcran get c => widget.c;
 
   @override
@@ -547,14 +654,17 @@ class _EtatIfu extends State<_OngletIfu> {
                 ColonneMini('Taux fourni par le barème', (x) => '${x['taux']}',
                     rendu: (x) => x['arrete'] == true ? BadgeSigh('${x['taux']}', ton: TonSigh.succes, icone: LucideIcons.gavel) : BadgeSigh('${x['taux']}', ton: TonSigh.attention, icone: LucideIcons.triangleAlert)),
               ], lignes: lignes))),
+      ..._enteteValidation(c, 'ifu', cpaRubriqueBranchement, _cle),
       if (_peutEcrire(c))
-        CarteSigh(
+        KeyedSubtree(
+            key: _cle,
+            child: CarteSigh(
             titre: 'Validation du branchement IFU',
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FormulaireSigh(controleur: _formulaire(situations)),
               const SizedBox(height: 16),
               BoutonSigh(key: const Key('aib:valider:ifu'), libelle: 'Enregistrer la validation', icone: LucideIcons.gavel, onPressed: () => _enregistrer(situations)),
-            ])),
+            ]))),
       CarteSigh(
           titre: 'Versions du branchement (la plus récente en tête)',
           child: _tableVersions(c, cpaRubriqueBranchement, [
@@ -580,6 +690,7 @@ class _OngletComptes extends StatefulWidget {
 
 class _EtatComptes extends State<_OngletComptes> {
   ControleurFormulaire? _ctl;
+  final GlobalKey _cle = GlobalKey();
   ContexteEcran get c => widget.c;
 
   @override
@@ -654,14 +765,17 @@ class _EtatComptes extends State<_OngletComptes> {
                 'À CONFIRMER PAR L’EXPERT-COMPTABLE : aucune source consultée ne confirme 4492 pour l’AIB subi (ni 441) ; le plan SYSCOHADA place 4478 sous 447 et l’impôt sur les bénéfices en 891. Le marquage tombe à la validation (décideur et date de la décision).',
                 ton: TonSigh.attention,
                 icone: LucideIcons.triangleAlert)),
+      ..._enteteValidation(c, 'comptes', cpaRubriqueComptes, _cle),
       if (_peutEcrire(c))
-        CarteSigh(
+        KeyedSubtree(
+            key: _cle,
+            child: CarteSigh(
             titre: 'Validation des comptes de l’AIB',
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FormulaireSigh(controleur: _formulaire()),
               const SizedBox(height: 16),
               BoutonSigh(key: const Key('aib:valider:comptes'), libelle: 'Enregistrer la validation', icone: LucideIcons.gavel, onPressed: _enregistrer),
-            ])),
+            ]))),
       CarteSigh(
           titre: 'Versions des comptes (la plus récente en tête)',
           child: _tableVersions(c, cpaRubriqueComptes, [

@@ -92,6 +92,24 @@ class EcranAib extends StatelessWidget with EcranMaquette {
                 ton: TonSigh.attention,
                 icone: LucideIcons.triangleAlert),
           ],
+          if (nonArretees.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            if (peutConfirmerFiscal(c))
+              Align(
+                  alignment: Alignment.centerLeft,
+                  child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    const Text('Pour arrêter un taux : ouvrir sa ligne puis « Confirmer », ou passer par les Paramètres.', style: TextStyle(fontSize: 13, color: JetonsShell.slate500)),
+                    if (c.ouvre?.call('cfg-validations-aib') ?? false)
+                      BoutonSigh(
+                          key: const Key('aib:m12:vers-validation'),
+                          libelle: 'Valider le barème aux Paramètres',
+                          icone: LucideIcons.gavel,
+                          variante: VarianteBouton.secondaire,
+                          onPressed: () => c.aller('cfg-validations-aib')),
+                  ]))
+            else
+              NoteSigh(messageSansDroitConfirmer(c), key: const Key('aib:m12:reserve'), ton: TonSigh.info, icone: LucideIcons.lock),
+          ],
           const SizedBox(height: 16),
           _RegistresAib(c),
           const SizedBox(height: 16),
@@ -267,6 +285,10 @@ class EcranAib extends StatelessWidget with EcranMaquette {
           key: const Key('fco:aib:etat'),
           ton: confirmation == null ? TonSigh.attention : TonSigh.succes,
           icone: confirmation == null ? LucideIcons.triangleAlert : LucideIcons.stamp),
+      if (!peutConfirmerFiscal(c) && !arretee) ...[
+        const SizedBox(height: 8),
+        NoteSigh(messageSansDroitConfirmer(c), key: const Key('fco:aib:sans-droit'), ton: TonSigh.info, icone: LucideIcons.lock),
+      ],
       if (peutConfirmerFiscal(c) && f['statut'] != 'archive') ...[
         const SizedBox(height: 8),
         Wrap(children: [

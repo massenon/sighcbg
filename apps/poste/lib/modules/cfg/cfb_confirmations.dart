@@ -23,10 +23,18 @@ bool peutConfirmerFiscal(ContexteEcran c) => !_fileul(c) && gestePeutEcran(c, ge
 
 /// POURQUOI la commande « Confirmer » est absente (Direction, 20/11/2026 : « aucun message » quand on ne pouvait pas valider) : l'écran le DIT au lieu de se taire. Le droit se lit
 /// de la matrice en force ; aucun nom de rôle n'est écrit ici.
-String messageSansDroitConfirmer(ContexteEcran c) => _fileul(c)
-    ? 'Ce poste est un fileul rattaché : la configuration fiscale est tenue par la mère, vous la lisez ici. Confirmez depuis le poste mère.'
-    : 'Votre profil lit cette valeur sans pouvoir la confirmer : confirmer un taux fiscal ou arrêter un barème de l’AIB est un droit réservé (« Confirmer un taux fiscal et arrêter un barème de l’AIB »), '
-        'qui se donne à un profil depuis sa fiche de rôle (Administration, Rôles et permissions).';
+String messageSansDroitConfirmer(ContexteEcran c) {
+  if (_fileul(c)) {
+    return 'Ce poste est un fileul rattaché : la configuration fiscale est tenue par la mère, vous la lisez ici. Confirmez depuis le poste mère.';
+  }
+  // D'où vient l'absence : une décision EXPLICITE de la clinique (fiche de rôle) ou l'origine du geste. Aucun nom de rôle ici : la lecture est celle de la matrice en force.
+  final decision = droitsGestesEcran(c).decision(c.role, gesteFiscalConfirmer);
+  final cause = decision == false
+      ? 'Ce droit a été RETIRÉ à votre profil par une décision de la clinique (fiche de rôle)'
+      : 'Ce droit n’est pas accordé à votre profil d’origine';
+  return 'Votre profil lit cette valeur sans pouvoir la confirmer : confirmer un taux fiscal ou arrêter un barème de l’AIB est le geste réservé « Confirmer un taux fiscal et arrêter un barème de l’AIB » (code fiscal_confirmer). '
+      '$cause. Pour l’obtenir : un administrateur le donne à ce profil, avec un motif, depuis Administration › Rôles et permissions › Gestes réservés.';
+}
 
 String _jourFr(Object? iso) {
   final s = '${iso ?? ''}';
