@@ -1,0 +1,50 @@
+{
+ "nom": "relais-45-satisfaction-etroite",
+ "ecran": "/satisfaction/abcdefghijkmnpqrstuvwxyz",
+ "role": "superadmin",
+ "taille": [
+  390,
+  907
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Envoyer ma réponse",
+   "rect": [
+    32.8,
+    813.8,
+    324.8,
+    44
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Votre avis compte": [
+   16,
+   135.3,
+   358.4,
+   739.3
+  ],
+  "champ:sat-Q_ACCUEIL": [
+   32.8,
+   446,
+   324.8,
+   46.4
+  ],
+  "champ:sat-Q_ATTENTE": [
+   32.8,
+   540.4,
+   324.8,
+   46.4
+  ],
+  "champ:sat-Q_COM": [
+   32.8,
+   658.8,
+   324.8,
+   97.6
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

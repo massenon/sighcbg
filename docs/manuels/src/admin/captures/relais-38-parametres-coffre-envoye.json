@@ -1,0 +1,107 @@
+{
+ "nom": "relais-38-parametres-coffre-envoye",
+ "ecran": "/panneau/parametres",
+ "role": "superadmin",
+ "taille": [
+  1130,
+  582
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Afficher le mot de passe",
+   "rect": [
+    1051.2,
+    302,
+    40,
+    40
+   ]
+  },
+  {
+   "libelle": "Afficher le mot de passe",
+   "rect": [
+    1051.2,
+    383,
+    40,
+    40
+   ]
+  },
+  {
+   "libelle": "Enregistrer",
+   "rect": [
+    38.8,
+    439,
+    107.1,
+    40
+   ]
+  },
+  {
+   "libelle": "Envoyer le coffre par courriel",
+   "rect": [
+    157.9,
+    439,
+    227.9,
+    40
+   ]
+  }
+ ],
+ "cles": {
+  "carte:RÉCUPÉRATION DE LA CLÉ PAR COURRIEL": [
+   14,
+   14.4,
+   1102,
+   553.5
+  ],
+  "champ:Courriel de récupération": [
+   38.8,
+   221,
+   1052.4,
+   40
+  ],
+  "champ:Clé de la clinique": [
+   38.8,
+   302,
+   1052.4,
+   40
+  ],
+  "champ:Phrase secrète": [
+   38.8,
+   383,
+   1052.4,
+   40
+  ],
+  "champ:Activer la récupération par courriel": [
+   38.8,
+   152,
+   1052.4,
+   44
+  ],
+  "champ:Clé de la clinique (64 caractères hexadécimaux)": [
+   38.8,
+   277,
+   1052.4,
+   65
+  ],
+  "champ:Phrase secrète (12 caractères au moins)": [
+   38.8,
+   358,
+   1052.4,
+   65
+  ],
+  "note:Désactivée par défaut. Activée, le relais conserve": [
+   38.8,
+   69.4,
+   1052.4,
+   70.6
+  ],
+  "note:Coffre envoyé.": [
+   38.8,
+   495,
+   1052.4,
+   48.1
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

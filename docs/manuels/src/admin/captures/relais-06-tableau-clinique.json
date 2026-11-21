@@ -1,0 +1,461 @@
+{
+ "nom": "relais-06-tableau-clinique",
+ "ecran": "/panneau/clinique",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  1900
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Tableau de bord du relais",
+   "rect": [
+    12,
+    165.5,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Tableau de bord de la clinique",
+   "rect": [
+    12,
+    201.5,
+    246.4,
+    48.4
+   ]
+  },
+  {
+   "libelle": "Synchronisation",
+   "rect": [
+    12,
+    249.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Alertes et notifications",
+   "rect": [
+    12,
+    285.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Appareils",
+   "rect": [
+    12,
+    355.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Boîtes aux lettres",
+   "rect": [
+    12,
+    391.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Codes d’appairage",
+   "rect": [
+    12,
+    427.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Indicateurs reçus",
+   "rect": [
+    12,
+    463.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Consultation des copies",
+   "rect": [
+    12,
+    499.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Journal d’audit du relais",
+   "rect": [
+    12,
+    568.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Comptes superadmin",
+   "rect": [
+    12,
+    604.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Preuve d’opacité",
+   "rect": [
+    12,
+    640.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Paramètres du relais",
+   "rect": [
+    12,
+    710.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Hébergement",
+   "rect": [
+    12,
+    746.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Sauvegarde du relais",
+   "rect": [
+    12,
+    782.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Se déconnecter",
+   "rect": [
+    16,
+    1807,
+    238.4,
+    44
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Tableau de bord de la clinique": [
+   306,
+   90,
+   1102,
+   30
+  ],
+  "carte:FRAÎCHEUR": [
+   306,
+   407.2,
+   356.7,
+   186.9
+  ],
+  "carte:PROCHAINE ÉCHÉANCE FISCALE": [
+   678.7,
+   407.2,
+   356.7,
+   186.9
+  ],
+  "carte:APPLICATION": [
+   1051.3,
+   407.2,
+   356.7,
+   186.9
+  ],
+  "carte:PATIENTS ACTIFS": [
+   306,
+   610.1,
+   263.5,
+   170.5
+  ],
+  "carte:NOUVEAUX PATIENTS DU MOIS": [
+   585.5,
+   610.1,
+   263.5,
+   170.5
+  ],
+  "carte:CONSULTATIONS DU MOIS (M2)": [
+   865,
+   610.1,
+   263.5,
+   170.5
+  ],
+  "carte:VISITES DU MOIS (M2)": [
+   1144.5,
+   610.1,
+   263.5,
+   170.5
+  ],
+  "carte:ADMISSIONS DU MOIS (M3)": [
+   306,
+   796.6,
+   263.5,
+   222.3
+  ],
+  "carte:FACTURES ÉMISES DU MOIS": [
+   585.5,
+   796.6,
+   263.5,
+   222.3
+  ],
+  "carte:MONTANT FACTURÉ DU MOIS": [
+   865,
+   796.6,
+   263.5,
+   222.3
+  ],
+  "carte:MONTANT ENCAISSÉ DU MOIS": [
+   1144.5,
+   796.6,
+   263.5,
+   222.3
+  ],
+  "carte:RESTE DÛ DU MOIS": [
+   306,
+   1034.9,
+   263.5,
+   188.7
+  ],
+  "carte:ARTICLES SOUS LEUR SEUIL": [
+   585.5,
+   1034.9,
+   263.5,
+   188.7
+  ],
+  "carte:LOTS PROCHES DE LA PÉREMPTION": [
+   865,
+   1034.9,
+   263.5,
+   188.7
+  ],
+  "carte:LOTS PÉRIMÉS EN STOCK": [
+   1144.5,
+   1034.9,
+   263.5,
+   188.7
+  ],
+  "carte:ÉCHÉANCES FISCALES EN RETARD": [
+   306,
+   1239.6,
+   263.5,
+   188.7
+  ],
+  "carte:BROUILLONS COMPTABLES NON VALIDÉS": [
+   585.5,
+   1239.6,
+   263.5,
+   188.7
+  ],
+  "carte:UTILISATEURS ACTIFS": [
+   865,
+   1239.6,
+   263.5,
+   188.7
+  ],
+  "carte:TAUX D’OCCUPATION DES LITS": [
+   1144.5,
+   1239.6,
+   263.5,
+   188.7
+  ],
+  "carte:ÉVOLUTION SUR LES DERNIERS INSTANTANÉS": [
+   306,
+   1500.3,
+   1102,
+   329.8
+  ],
+  "champ:courbe": [
+   330.8,
+   1580.3,
+   289.6,
+   40
+  ],
+  "puce:À jour": [
+   330.8,
+   462.2,
+   65.6,
+   26.6
+  ],
+  "puce:démonstration": [
+   1212.8,
+   503.8,
+   124.1,
+   26.6
+  ],
+  "puce:+1": [
+   330.8,
+   706.7,
+   41,
+   26.6
+  ],
+  "puce:+9": [
+   889.8,
+   724.9,
+   44,
+   26.6
+  ],
+  "puce:stable": [
+   1169.3,
+   706.7,
+   67,
+   26.6
+  ],
+  "puce:+7": [
+   610.3,
+   893.2,
+   42.7,
+   26.6
+  ],
+  "puce:+380 000 FCFA": [
+   889.8,
+   945,
+   131.3,
+   26.6
+  ],
+  "puce:−1": [
+   610.3,
+   1131.5,
+   41,
+   26.6
+  ],
+  "puce:+1 %": [
+   1169.3,
+   1354.4,
+   58.5,
+   26.6
+  ],
+  "note:Ce tableau ne modifie rien : aucun paramètre de la": [
+   306,
+   158.5,
+   1102,
+   48.1
+  ],
+  "valeur:AIB": [
+   703.5,
+   462.2,
+   307.1,
+   33.6
+  ],
+  "valeur:1.0.0": [
+   1076.1,
+   462.2,
+   307.1,
+   33.6
+  ],
+  "valeur:1 207": [
+   330.8,
+   665.1,
+   213.9,
+   33.6
+  ],
+  "valeur:34": [
+   610.3,
+   683.3,
+   213.9,
+   33.6
+  ],
+  "valeur:439": [
+   889.8,
+   683.3,
+   213.9,
+   33.6
+  ],
+  "valeur:58": [
+   1169.3,
+   665.1,
+   213.9,
+   33.6
+  ],
+  "valeur:17": [
+   330.8,
+   851.6,
+   213.9,
+   33.6
+  ],
+  "valeur:387": [
+   610.3,
+   851.6,
+   213.9,
+   33.6
+  ],
+  "valeur:15 350 000 FCFA": [
+   889.8,
+   869.8,
+   213.9,
+   67.2
+  ],
+  "valeur:13 080 000 FCFA": [
+   1169.3,
+   869.8,
+   213.9,
+   67.2
+  ],
+  "valeur:2 270 000 FCFA": [
+   330.8,
+   1089.9,
+   213.9,
+   33.6
+  ],
+  "valeur:3": [
+   610.3,
+   1089.9,
+   213.9,
+   33.6
+  ],
+  "valeur:0": [
+   1169.3,
+   1089.9,
+   213.9,
+   33.6
+  ],
+  "valeur:8": [
+   610.3,
+   1312.8,
+   213.9,
+   33.6
+  ],
+  "valeur:14": [
+   889.8,
+   1294.6,
+   213.9,
+   33.6
+  ],
+  "valeur:61 %": [
+   1169.3,
+   1312.8,
+   213.9,
+   33.6
+  ],
+  "barre": [
+   0,
+   0,
+   272,
+   1900
+  ],
+  "entete": [
+   306,
+   90,
+   1102,
+   116.6
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

@@ -1,0 +1,284 @@
+{
+ "nom": "relais-10-alertes-test",
+ "ecran": "/panneau/alertes",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  972
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Tableau de bord du relais",
+   "rect": [
+    12,
+    165.5,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Tableau de bord de la clinique",
+   "rect": [
+    12,
+    201.5,
+    246.4,
+    48.4
+   ]
+  },
+  {
+   "libelle": "Synchronisation",
+   "rect": [
+    12,
+    249.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Alertes et notifications",
+   "rect": [
+    12,
+    285.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Appareils",
+   "rect": [
+    12,
+    355.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Boîtes aux lettres",
+   "rect": [
+    12,
+    391.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Codes d’appairage",
+   "rect": [
+    12,
+    427.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Indicateurs reçus",
+   "rect": [
+    12,
+    463.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Consultation des copies",
+   "rect": [
+    12,
+    499.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Journal d’audit du relais",
+   "rect": [
+    12,
+    568.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Comptes superadmin",
+   "rect": [
+    12,
+    604.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Preuve d’opacité",
+   "rect": [
+    12,
+    640.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Paramètres du relais",
+   "rect": [
+    12,
+    710.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Hébergement",
+   "rect": [
+    12,
+    746.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Sauvegarde du relais",
+   "rect": [
+    12,
+    782.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Se déconnecter",
+   "rect": [
+    16,
+    879,
+    238.4,
+    44
+   ]
+  },
+  {
+   "libelle": "Envoyer un courriel de test",
+   "rect": [
+    306,
+    796.9,
+    212.9,
+    40
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Alertes et notifications": [
+   306,
+   90,
+   1102,
+   30
+  ],
+  "carte:RÈGLES": [
+   306,
+   294.7,
+   1102,
+   486.2
+  ],
+  "puce:Oui": [
+   1231.7,
+   408.3,
+   48.6,
+   26.6
+  ],
+  "col:Alerte": [
+   331.6,
+   350.5,
+   366.5,
+   45.4
+  ],
+  "col:Seuil": [
+   698.1,
+   350.5,
+   240.7,
+   45.4
+  ],
+  "col:Canal": [
+   938.7,
+   350.5,
+   277,
+   45.4
+  ],
+  "col:Active": [
+   1215.7,
+   350.5,
+   166.7,
+   45.4
+  ],
+  "ligne:1:RÈGLES": [
+   331.6,
+   395.9,
+   1050.8,
+   51.4
+  ],
+  "ligne:2:RÈGLES": [
+   331.6,
+   447.3,
+   1050.8,
+   51.4
+  ],
+  "ligne:3:RÈGLES": [
+   331.6,
+   498.7,
+   1050.8,
+   51.4
+  ],
+  "ligne:4:RÈGLES": [
+   331.6,
+   550.1,
+   1050.8,
+   51.4
+  ],
+  "ligne:5:RÈGLES": [
+   331.6,
+   601.5,
+   1050.8,
+   51.4
+  ],
+  "ligne:6:RÈGLES": [
+   331.6,
+   652.9,
+   1050.8,
+   51.4
+  ],
+  "ligne:7:RÈGLES": [
+   331.6,
+   704.3,
+   1050.8,
+   51
+  ],
+  "note:Une alerte porte un type, un appareil, une heure, ": [
+   306,
+   158.5,
+   1102,
+   48.1
+  ],
+  "message:Courriel de test envoyé à administrateur@exemple.b": [
+   306,
+   230.6,
+   1102,
+   48.1
+  ],
+  "note:Les seuils du battement, du disque et du cron se r": [
+   306,
+   852.9,
+   1102,
+   70.6
+  ],
+  "barre": [
+   0,
+   0,
+   272,
+   972
+  ],
+  "entete": [
+   306,
+   90,
+   1102,
+   116.6
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

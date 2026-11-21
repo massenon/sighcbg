@@ -1,0 +1,344 @@
+{
+ "nom": "relais-40-sauvegarde",
+ "ecran": "/panneau/sauvegarde",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  1300
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Tableau de bord du relais",
+   "rect": [
+    12,
+    165.5,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Tableau de bord de la clinique",
+   "rect": [
+    12,
+    201.5,
+    246.4,
+    48.4
+   ]
+  },
+  {
+   "libelle": "Synchronisation",
+   "rect": [
+    12,
+    249.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Alertes et notifications",
+   "rect": [
+    12,
+    285.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Appareils",
+   "rect": [
+    12,
+    355.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Boîtes aux lettres",
+   "rect": [
+    12,
+    391.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Codes d’appairage",
+   "rect": [
+    12,
+    427.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Indicateurs reçus",
+   "rect": [
+    12,
+    463.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Consultation des copies",
+   "rect": [
+    12,
+    499.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Journal d’audit du relais",
+   "rect": [
+    12,
+    568.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Comptes superadmin",
+   "rect": [
+    12,
+    604.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Preuve d’opacité",
+   "rect": [
+    12,
+    640.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Paramètres du relais",
+   "rect": [
+    12,
+    710.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Hébergement",
+   "rect": [
+    12,
+    746.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Sauvegarde du relais",
+   "rect": [
+    12,
+    782.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Se déconnecter",
+   "rect": [
+    16,
+    1207,
+    238.4,
+    44
+   ]
+  },
+  {
+   "libelle": "Exporter maintenant",
+   "rect": [
+    306,
+    579.3,
+    169.4,
+    40
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Sauvegarde du relais": [
+   306,
+   90,
+   1102,
+   30
+  ],
+  "carte:DERNIER EXPORT": [
+   306,
+   275.6,
+   543,
+   121.4
+  ],
+  "carte:TAILLE": [
+   865,
+   275.6,
+   543,
+   121.4
+  ],
+  "carte:EXPORTS": [
+   306,
+   413,
+   1102,
+   150.3
+  ],
+  "carte:SAUVEGARDES HORS SITE": [
+   306,
+   721.9,
+   1102,
+   1046
+  ],
+  "carte:ESPACE UTILISÉ": [
+   330.8,
+   821.9,
+   518.2,
+   154.5
+  ],
+  "carte:LIBÉRABLE SANS TOUCHER UNE COPIE COURANTE": [
+   865,
+   821.9,
+   518.2,
+   154.5
+  ],
+  "puce:OK": [
+   347.6,
+   933,
+   46.2,
+   26.6
+  ],
+  "col:Type": [
+   331.6,
+   993.2,
+   263.1,
+   45.4
+  ],
+  "col:Courantes": [
+   594.7,
+   993.2,
+   129.6,
+   45.4
+  ],
+  "col:Archivées": [
+   724.3,
+   993.2,
+   126.8,
+   45.4
+  ],
+  "col:Purgées": [
+   851.2,
+   993.2,
+   121.7,
+   45.4
+  ],
+  "col:Dernière copie": [
+   972.9,
+   993.2,
+   166.1,
+   45.4
+  ],
+  "col:Taille": [
+   1139,
+   993.2,
+   121.7,
+   45.4
+  ],
+  "col:Blocs": [
+   1260.7,
+   993.2,
+   121.8,
+   45.4
+  ],
+  "col:Limite": [
+   331.6,
+   1252.5,
+   461.1,
+   45.4
+  ],
+  "col:Valeur": [
+   792.7,
+   1252.5,
+   589.7,
+   45.4
+  ],
+  "ligne:1:SAUVEGARDES HORS SITE": [
+   331.6,
+   1038.6,
+   1050.8,
+   45.8
+  ],
+  "ligne:2:SAUVEGARDES HORS SITE": [
+   331.6,
+   1084.4,
+   1050.8,
+   45.4
+  ],
+  "note:Avant chaque migrate : export de la base (commande": [
+   306,
+   181,
+   1102,
+   70.6
+  ],
+  "valeur:Aucun": [
+   330.8,
+   330.6,
+   493.4,
+   33.6
+  ],
+  "valeur:n/d": [
+   889.8,
+   330.6,
+   493.4,
+   33.6
+  ],
+  "vide:Aucun export.": [
+   330.8,
+   468,
+   1052.4,
+   70.5
+  ],
+  "note:Cet export contient les enveloppes du journal, les": [
+   306,
+   635.3,
+   1102,
+   70.6
+  ],
+  "valeur:7,9 Mo": [
+   347.6,
+   868.9,
+   484.6,
+   33.6
+  ],
+  "valeur:0,0 Ko": [
+   881.8,
+   868.9,
+   484.6,
+   33.6
+  ],
+  "note:Une copie archivée reste restaurable ; elle n’est ": [
+   330.8,
+   1146.6,
+   1052.4,
+   93.1
+  ],
+  "barre": [
+   0,
+   0,
+   272,
+   1300
+  ],
+  "entete": [
+   306,
+   90,
+   1102,
+   161.6
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

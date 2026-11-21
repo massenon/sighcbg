@@ -1,0 +1,118 @@
+{
+ "nom": "relais-08-synchronisation-historique",
+ "ecran": "/panneau/synchronisation",
+ "role": "superadmin",
+ "taille": [
+  1130,
+  843
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [],
+ "cles": {
+  "carte:HISTORIQUE": [
+   14,
+   14.7,
+   1102,
+   814.9
+  ],
+  "champ:Période de l’historique": [
+   38.8,
+   154.8,
+   228,
+   40
+  ],
+  "champ:Nature des appareils": [
+   282.8,
+   154.8,
+   103.2,
+   40
+  ],
+  "col:Appareil": [
+   39.6,
+   211.6,
+   163.9,
+   45.4
+  ],
+  "col:Nature": [
+   203.5,
+   211.6,
+   105.8,
+   45.4
+  ],
+  "col:Relevés": [
+   309.2,
+   211.6,
+   105.8,
+   45.4
+  ],
+  "col:Silence maximal": [
+   415,
+   211.6,
+   156.5,
+   45.4
+  ],
+  "col:Retard de journal maximal": [
+   571.5,
+   211.6,
+   229,
+   45.4
+  ],
+  "col:Enveloppes en attente (maximum)": [
+   800.5,
+   211.6,
+   289.9,
+   45.4
+  ],
+  "col:Heure": [
+   39.6,
+   530,
+   232,
+   45.4
+  ],
+  "col:Silence": [
+   483.5,
+   530,
+   136.8,
+   45.4
+  ],
+  "ligne:1:HISTORIQUE": [
+   39.6,
+   257,
+   1050.8,
+   45.8
+  ],
+  "ligne:2:HISTORIQUE": [
+   39.6,
+   302.8,
+   1050.8,
+   45.8
+  ],
+  "ligne:3:HISTORIQUE": [
+   39.6,
+   348.6,
+   1050.8,
+   45.8
+  ],
+  "ligne:4:HISTORIQUE": [
+   39.6,
+   394.4,
+   1050.8,
+   45.8
+  ],
+  "ligne:5:HISTORIQUE": [
+   39.6,
+   440.2,
+   1050.8,
+   45.4
+  ],
+  "note:Conservé 90 jours, un relevé toutes les 10 min (5 ": [
+   38.8,
+   69.7,
+   1052.4,
+   48.1
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

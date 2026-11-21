@@ -1,0 +1,218 @@
+{
+ "nom": "relais-48-menu-tiroir-etroit",
+ "ecran": "/panneau/synchronisation",
+ "role": "superadmin",
+ "taille": [
+  390,
+  844
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Fermer le menu",
+   "rect": [
+    210.4,
+    22,
+    44,
+    44
+   ]
+  },
+  {
+   "libelle": "Tableau de bord du relais",
+   "rect": [
+    12,
+    189.5,
+    246.4,
+    44
+   ]
+  },
+  {
+   "libelle": "Tableau de bord de la clinique",
+   "rect": [
+    12,
+    233.5,
+    246.4,
+    52.4
+   ]
+  },
+  {
+   "libelle": "Synchronisation",
+   "rect": [
+    12,
+    285.9,
+    246.4,
+    44
+   ]
+  },
+  {
+   "libelle": "Alertes et notifications",
+   "rect": [
+    12,
+    329.9,
+    246.4,
+    44
+   ]
+  },
+  {
+   "libelle": "Appareils",
+   "rect": [
+    12,
+    411.4,
+    246.4,
+    44
+   ]
+  },
+  {
+   "libelle": "Boîtes aux lettres",
+   "rect": [
+    12,
+    455.4,
+    246.4,
+    44
+   ]
+  },
+  {
+   "libelle": "Codes d’appairage",
+   "rect": [
+    12,
+    499.4,
+    246.4,
+    44
+   ]
+  },
+  {
+   "libelle": "Indicateurs reçus",
+   "rect": [
+    12,
+    543.4,
+    246.4,
+    44
+   ]
+  },
+  {
+   "libelle": "Consultation des copies",
+   "rect": [
+    12,
+    587.4,
+    246.4,
+    44
+   ]
+  },
+  {
+   "libelle": "Journal d’audit du relais",
+   "rect": [
+    12,
+    668.9,
+    246.4,
+    44
+   ]
+  },
+  {
+   "libelle": "Comptes superadmin",
+   "rect": [
+    12,
+    712.9,
+    246.4,
+    44
+   ]
+  },
+  {
+   "libelle": "Preuve d’opacité",
+   "rect": [
+    12,
+    756.9,
+    246.4,
+    44
+   ]
+  },
+  {
+   "libelle": "Se déconnecter",
+   "rect": [
+    16,
+    751,
+    238.4,
+    44
+   ]
+  },
+  {
+   "libelle": "Ouvrir le menu",
+   "rect": [
+    16,
+    8,
+    44,
+    44
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Synchronisation": [
+   16,
+   79.6,
+   358.4,
+   30
+  ],
+  "carte:MÈRE": [
+   16,
+   422.7,
+   358.4,
+   271.5
+  ],
+  "puce:À jour": [
+   32.8,
+   475.3,
+   66.8,
+   26.6
+  ],
+  "col:Poste": [
+   33.6,
+   758,
+   96,
+   37.4
+  ],
+  "col:État": [
+   129.6,
+   758,
+   119.5,
+   37.4
+  ],
+  "col:Dernier contact": [
+   249.1,
+   758,
+   129.1,
+   37.4
+  ],
+  "note:Des compteurs et des horodatages, jamais un identi": [
+   16,
+   170.6,
+   358.4,
+   228.1
+  ],
+  "valeur:À jour": [
+   32.8,
+   469.7,
+   324.8,
+   33.6
+  ],
+  "note:En retard au-delà de 2 min, silencieuse au-delà de": [
+   32.8,
+   606.8,
+   324.8,
+   70.6
+  ],
+  "barre": [
+   0,
+   0,
+   272,
+   844
+  ],
+  "entete": [
+   16,
+   79.6,
+   358.4,
+   319.1
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

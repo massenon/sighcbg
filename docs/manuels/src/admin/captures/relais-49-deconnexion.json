@@ -1,0 +1,65 @@
+{
+ "nom": "relais-49-deconnexion",
+ "ecran": "/panneau/connexion",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  900
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Afficher le mot de passe",
+   "rect": [
+    865.2,
+    576.7,
+    40,
+    40
+   ]
+  },
+  {
+   "libelle": "Se connecter",
+   "rect": [
+    534.8,
+    632.7,
+    370.4,
+    44
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Relais SIGH-CBG": [
+   534.8,
+   409.7,
+   370.4,
+   22.5
+  ],
+  "champ:courriel": [
+   534.8,
+   495.7,
+   370.4,
+   40
+  ],
+  "champ:Mot de passe": [
+   534.8,
+   576.7,
+   370.4,
+   40
+  ],
+  "champ:Courriel": [
+   534.8,
+   470.7,
+   370.4,
+   65
+  ],
+  "logo": [
+   510.8,
+   199.3,
+   418.4,
+   184.4
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

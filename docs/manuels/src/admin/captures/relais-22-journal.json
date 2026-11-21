@@ -1,0 +1,317 @@
+{
+ "nom": "relais-22-journal",
+ "ecran": "/panneau/journal",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  1500
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Tableau de bord du relais",
+   "rect": [
+    12,
+    165.5,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Tableau de bord de la clinique",
+   "rect": [
+    12,
+    201.5,
+    246.4,
+    48.4
+   ]
+  },
+  {
+   "libelle": "Synchronisation",
+   "rect": [
+    12,
+    249.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Alertes et notifications",
+   "rect": [
+    12,
+    285.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Appareils",
+   "rect": [
+    12,
+    355.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Boîtes aux lettres",
+   "rect": [
+    12,
+    391.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Codes d’appairage",
+   "rect": [
+    12,
+    427.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Indicateurs reçus",
+   "rect": [
+    12,
+    463.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Consultation des copies",
+   "rect": [
+    12,
+    499.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Journal d’audit du relais",
+   "rect": [
+    12,
+    568.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Comptes superadmin",
+   "rect": [
+    12,
+    604.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Preuve d’opacité",
+   "rect": [
+    12,
+    640.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Paramètres du relais",
+   "rect": [
+    12,
+    710.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Hébergement",
+   "rect": [
+    12,
+    746.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Sauvegarde du relais",
+   "rect": [
+    12,
+    782.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Se déconnecter",
+   "rect": [
+    16,
+    1407,
+    238.4,
+    44
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Journal d’audit du relais": [
+   306,
+   90,
+   1102,
+   30
+  ],
+  "carte:JOURNAL": [
+   306,
+   253.1,
+   1102,
+   1307.8
+  ],
+  "col:Quand": [
+   331.6,
+   308.9,
+   160.2,
+   45.4
+  ],
+  "col:Acteur": [
+   491.8,
+   308.9,
+   354.3,
+   45.4
+  ],
+  "col:Action": [
+   846.1,
+   308.9,
+   196,
+   45.4
+  ],
+  "col:Détail": [
+   1042.1,
+   308.9,
+   340.3,
+   45.4
+  ],
+  "ligne:1:JOURNAL": [
+   331.6,
+   354.3,
+   1050.8,
+   66.8
+  ],
+  "ligne:2:JOURNAL": [
+   331.6,
+   421.1,
+   1050.8,
+   45.8
+  ],
+  "ligne:3:JOURNAL": [
+   331.6,
+   466.9,
+   1050.8,
+   66.8
+  ],
+  "ligne:4:JOURNAL": [
+   331.6,
+   533.7,
+   1050.8,
+   66.8
+  ],
+  "ligne:5:JOURNAL": [
+   331.6,
+   600.5,
+   1050.8,
+   66.8
+  ],
+  "ligne:6:JOURNAL": [
+   331.6,
+   667.3,
+   1050.8,
+   66.8
+  ],
+  "ligne:7:JOURNAL": [
+   331.6,
+   734.1,
+   1050.8,
+   66.8
+  ],
+  "ligne:8:JOURNAL": [
+   331.6,
+   800.9,
+   1050.8,
+   66.8
+  ],
+  "ligne:9:JOURNAL": [
+   331.6,
+   867.7,
+   1050.8,
+   66.8
+  ],
+  "ligne:10:JOURNAL": [
+   331.6,
+   934.5,
+   1050.8,
+   66.8
+  ],
+  "ligne:11:JOURNAL": [
+   331.6,
+   1001.3,
+   1050.8,
+   66.8
+  ],
+  "ligne:12:JOURNAL": [
+   331.6,
+   1068.1,
+   1050.8,
+   66.8
+  ],
+  "ligne:13:JOURNAL": [
+   331.6,
+   1134.9,
+   1050.8,
+   66.8
+  ],
+  "ligne:14:JOURNAL": [
+   331.6,
+   1201.7,
+   1050.8,
+   66.8
+  ],
+  "ligne:15:JOURNAL": [
+   331.6,
+   1268.5,
+   1050.8,
+   66.8
+  ],
+  "ligne:16:JOURNAL": [
+   331.6,
+   1335.3,
+   1050.8,
+   66.8
+  ],
+  "ligne:17:JOURNAL": [
+   331.6,
+   1402.1,
+   1050.8,
+   66.8
+  ],
+  "note:Aucune action anonyme (RG-12). Conservation 365 jo": [
+   306,
+   158.5,
+   1102,
+   70.6
+  ],
+  "barre": [
+   0,
+   0,
+   272,
+   1500
+  ],
+  "entete": [
+   306,
+   90,
+   1102,
+   139.1
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

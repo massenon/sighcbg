@@ -1,0 +1,335 @@
+{
+ "nom": "relais-30-opacite",
+ "ecran": "/panneau/opacite",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  1426
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Tableau de bord du relais",
+   "rect": [
+    12,
+    165.5,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Tableau de bord de la clinique",
+   "rect": [
+    12,
+    201.5,
+    246.4,
+    48.4
+   ]
+  },
+  {
+   "libelle": "Synchronisation",
+   "rect": [
+    12,
+    249.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Alertes et notifications",
+   "rect": [
+    12,
+    285.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Appareils",
+   "rect": [
+    12,
+    355.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Boîtes aux lettres",
+   "rect": [
+    12,
+    391.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Codes d’appairage",
+   "rect": [
+    12,
+    427.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Indicateurs reçus",
+   "rect": [
+    12,
+    463.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Consultation des copies",
+   "rect": [
+    12,
+    499.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Journal d’audit du relais",
+   "rect": [
+    12,
+    568.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Comptes superadmin",
+   "rect": [
+    12,
+    604.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Preuve d’opacité",
+   "rect": [
+    12,
+    640.9,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Paramètres du relais",
+   "rect": [
+    12,
+    710.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Hébergement",
+   "rect": [
+    12,
+    746.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Sauvegarde du relais",
+   "rect": [
+    12,
+    782.4,
+    246.4,
+    36
+   ]
+  },
+  {
+   "libelle": "Se déconnecter",
+   "rect": [
+    16,
+    1333.4,
+    238.4,
+    44
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Preuve d’opacité": [
+   306,
+   90,
+   1102,
+   30
+  ],
+  "carte:CLÉ DE CLINIQUE AU RELAIS": [
+   306,
+   253.1,
+   263.5,
+   264.2
+  ],
+  "carte:ENTROPIE MOYENNE": [
+   585.5,
+   253.1,
+   263.5,
+   264.2
+  ],
+  "carte:HISTORIQUE DE SYNCHRONISATION": [
+   865,
+   253.1,
+   263.5,
+   264.2
+  ],
+  "carte:NOMS DE COLLECTION LISIBLES": [
+   1144.5,
+   253.1,
+   263.5,
+   264.2
+  ],
+  "carte:BLOCS DE SAUVEGARDE HORS SITE": [
+   306,
+   533.3,
+   263.5,
+   267.3
+  ],
+  "carte:CE QUE LE RELAIS VOIT": [
+   306,
+   816.6,
+   1102,
+   561
+  ],
+  "puce:OK": [
+   330.8,
+   349.7,
+   46.2,
+   26.6
+  ],
+  "puce:non (chiffré)": [
+   1216.1,
+   1159.2,
+   109.2,
+   26.6
+  ],
+  "puce:non": [
+   1216.1,
+   1262,
+   51.3,
+   26.6
+  ],
+  "col:Information": [
+   331.6,
+   872.4,
+   868.5,
+   45.4
+  ],
+  "col:Visible ?": [
+   1200.1,
+   872.4,
+   182.4,
+   45.4
+  ],
+  "ligne:1:CE QUE LE RELAIS VOIT": [
+   331.6,
+   917.8,
+   1050.8,
+   45.8
+  ],
+  "ligne:2:CE QUE LE RELAIS VOIT": [
+   331.6,
+   963.6,
+   1050.8,
+   45.8
+  ],
+  "ligne:3:CE QUE LE RELAIS VOIT": [
+   331.6,
+   1009.4,
+   1050.8,
+   45.8
+  ],
+  "ligne:4:CE QUE LE RELAIS VOIT": [
+   331.6,
+   1055.2,
+   1050.8,
+   45.8
+  ],
+  "ligne:5:CE QUE LE RELAIS VOIT": [
+   331.6,
+   1101,
+   1050.8,
+   45.8
+  ],
+  "ligne:6:CE QUE LE RELAIS VOIT": [
+   331.6,
+   1146.8,
+   1050.8,
+   51.4
+  ],
+  "ligne:7:CE QUE LE RELAIS VOIT": [
+   331.6,
+   1198.2,
+   1050.8,
+   51.4
+  ],
+  "ligne:8:CE QUE LE RELAIS VOIT": [
+   331.6,
+   1249.6,
+   1050.8,
+   51.4
+  ],
+  "ligne:9:CE QUE LE RELAIS VOIT": [
+   331.6,
+   1301,
+   1050.8,
+   51
+  ],
+  "note:Le relais n’a aucun code de chiffrement ni clé. Ce": [
+   306,
+   158.5,
+   1102,
+   70.6
+  ],
+  "valeur:Aucune": [
+   330.8,
+   308.1,
+   213.9,
+   33.6
+  ],
+  "valeur:7,65 bits/octet": [
+   610.3,
+   308.1,
+   213.9,
+   33.6
+  ],
+  "valeur:5": [
+   889.8,
+   326.3,
+   213.9,
+   33.6
+  ],
+  "valeur:0": [
+   1169.3,
+   326.3,
+   213.9,
+   33.6
+  ],
+  "valeur:8,000 bits/octet": [
+   330.8,
+   606.5,
+   213.9,
+   67.2
+  ],
+  "barre": [
+   0,
+   0,
+   272,
+   1426.4
+  ],
+  "entete": [
+   306,
+   90,
+   1102,
+   139.1
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

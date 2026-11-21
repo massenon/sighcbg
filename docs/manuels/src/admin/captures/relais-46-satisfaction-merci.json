@@ -1,0 +1,22 @@
+{
+ "nom": "relais-46-satisfaction-merci",
+ "ecran": "/satisfaction/abcdefghijkmnpqrstuvwxyz",
+ "role": "superadmin",
+ "taille": [
+  390,
+  900
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [],
+ "cles": {
+  "carte:Votre avis compte": [
+   16,
+   135.3,
+   358.4,
+   409.5
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

@@ -1,0 +1,22 @@
+{
+ "nom": "relais-47-satisfaction-invalide",
+ "ecran": "/satisfaction/aaaaaaaaaaaaaaaaaaaaaaaa",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  700
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [],
+ "cles": {
+  "carte:Ce lien n’est plus valable.": [
+   400,
+   32,
+   640,
+   119.8
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

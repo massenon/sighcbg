@@ -1,0 +1,71 @@
+{
+ "nom": "relais-03-connexion-refusee",
+ "ecran": "/panneau/connexion",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  900
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Afficher le mot de passe",
+   "rect": [
+    865.2,
+    544.7,
+    40,
+    40
+   ]
+  },
+  {
+   "libelle": "Se connecter",
+   "rect": [
+    534.8,
+    664.8,
+    370.4,
+    44
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Relais SIGH-CBG": [
+   534.8,
+   377.7,
+   370.4,
+   22.5
+  ],
+  "champ:courriel": [
+   534.8,
+   463.7,
+   370.4,
+   40
+  ],
+  "champ:Mot de passe": [
+   534.8,
+   544.7,
+   370.4,
+   40
+  ],
+  "champ:Courriel": [
+   534.8,
+   438.7,
+   370.4,
+   65
+  ],
+  "erreur:Identifiants refusés.": [
+   534.8,
+   600.7,
+   370.4,
+   48.1
+  ],
+  "logo": [
+   510.8,
+   167.2,
+   418.4,
+   184.4
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}
