@@ -753,7 +753,7 @@
     [
      "Échecs de connexion avant blocage",
      "3 échecs",
-     "CDCT §12.2 (verrouillage après échecs successifs) ; trois échecs retenus au poste (A5)",
+     "Verrouillage après échecs successifs ; trois échecs retenus au poste (A5)",
      "Appliquée par le poste ; la maquette bloque à la main et refuse la connexion d’un compte bloqué"
     ],
     [
@@ -765,7 +765,7 @@
     [
      "Inactivité avant verrouillage de l’écran",
      "15 minutes",
-     "CDCT §12.2 (déconnexion automatique sur poste partagé : 15 minutes)",
+     "Déconnexion automatique sur poste partagé : 15 minutes",
      "Appliquée : verrou de session de ce poste"
     ],
     [
@@ -777,7 +777,7 @@
     [
      "Double facteur obligatoire pour les rôles",
      "Directeur Médical, Directrice de l’Administration et des Finances (DAF), Direction / Gérance, Administrateur système",
-     "CDCT §12.2 nomme l’Administrateur et la Direction ; la création de compte l’impose aussi à la DAF et au Directeur Médical",
+     "La politique de sécurité nomme l’Administrateur et la Direction ; la création de compte l’impose aussi à la DAF et au Directeur Médical",
      "Appliquée à la création d’un compte (m14-utilisateurs)"
     ]
    ]
@@ -816,7 +816,7 @@
     "unite": "échecs",
     "min": 1,
     "max": 10,
-    "source": "CDCT §12.2 (verrouillage après échecs successifs) ; trois échecs retenus au poste (A5)",
+    "source": "Verrouillage après échecs successifs ; trois échecs retenus au poste (A5)",
     "application": "Appliquée par le poste ; la maquette bloque à la main et refuse la connexion d’un compte bloqué"
    },
    {
@@ -834,7 +834,7 @@
     "unite": "minutes",
     "min": 1,
     "max": 120,
-    "source": "CDCT §12.2 (déconnexion automatique sur poste partagé : 15 minutes)",
+    "source": "Déconnexion automatique sur poste partagé : 15 minutes",
     "application": "Appliquée : verrou de session de ce poste"
    }
   ],

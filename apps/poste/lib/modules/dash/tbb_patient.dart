@@ -24,7 +24,7 @@ class EcranDashPatient extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Le patient ne dispose d’aucun accès direct au système (CDCT §5) : cet écran est destiné au personnel d’accueil et de caisse pour l’informer et lui remettre ses documents.';
+      'Le patient ne dispose d’aucun accès direct au système : cet écran est destiné au personnel d’accueil et de caisse pour l’informer et lui remettre ses documents.';
 
   @override
   State<EcranDashPatient> createState() => _EtatDashPatient();

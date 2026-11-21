@@ -33,7 +33,7 @@ class EcranReactifsLabo extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Le coût unitaire moyen pondéré (CUMP) est calculé automatiquement pour les réactifs et consommables de laboratoire (CDCT §10.1). Le seuil d’alerte est fixé par la clinique, référence par référence : le document SAGE d’origine ne le renseigne pas, et un seuil unique n’aurait aucun sens entre un réactif à péremption courte et un consommable de fond de rayon.';
+      'Le coût unitaire moyen pondéré (CUMP) est calculé automatiquement pour les réactifs et consommables de laboratoire. Le seuil d’alerte est fixé par la clinique, référence par référence : le document SAGE d’origine ne le renseigne pas, et un seuil unique n’aurait aucun sens entre un réactif à péremption courte et un consommable de fond de rayon.';
 
   @override
   State<EcranReactifsLabo> createState() => _EtatReactifs();
