@@ -118,7 +118,7 @@ class Ruban extends StatelessWidget {
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Column(children: [
-                for (final r in ouvert.rangees)
+                for (final r in ouvert.rangees.where((r) => r.auRuban))
                   _Rangee(
                       rangee: r, ecranCourant: ecranCourant, surEcran: surEcran)
               ]),
@@ -228,6 +228,7 @@ class _Rangee extends StatelessWidget {
               for (final e in rangee.ecrans)
                 _Pastille(
                     ecran: e,
+                    libelle: rangee.libellesRuban[e.id],
                     courant: e.id == ecranCourant,
                     surTap: () => surEcran(e.id))
             ],
@@ -240,8 +241,11 @@ class _Rangee extends StatelessWidget {
 
 class _Pastille extends StatelessWidget {
   const _Pastille(
-      {required this.ecran, required this.courant, required this.surTap});
+      {required this.ecran, required this.courant, required this.surTap, this.libelle});
   final EcranNav ecran;
+
+  /// Le libellé du ruban quand il diffère de celui de l'écran (lien « Importation de données IMP »).
+  final String? libelle;
   final bool courant;
   final VoidCallback surTap;
 
@@ -261,7 +265,7 @@ class _Pastille extends StatelessWidget {
           Icon(ic.icone(ecran.icone),
               size: 15, color: courant ? Colors.white : JetonsShell.slate500),
           const SizedBox(width: 8),
-          Text(ecran.label,
+          Text(libelle ?? ecran.label,
               style: TextStyle(
                   color: courant ? Colors.white : JetonsShell.slate700,
                   fontSize: 14,

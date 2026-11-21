@@ -220,7 +220,8 @@ void main() {
 
   // Écrans de la CIBLE sans équivalent à la maquette (assistant de première installation, récupération administrateur) : hors manifeste, donc hors de la
   // parité N1 ; ils sont couverts par `installation_ecrans_test.dart`. Le test ci-dessous vérifie qu'ils sont bien absents du manifeste.
-  const ecransDeLaCible = {'ins-premiere', 'ins-rejoindre', 'auth-secours'};
+  // + les écrans que la Direction a ajoutés au ruban (21/11/2026) : opérateurs GSM, tarifs de consultation (couverts par leurs propres tests).
+  const ecransDeLaCible = {'ins-premiere', 'ins-rejoindre', 'auth-secours', 'cfg-operateurs-gsm', 'm2-tarifs-consultation'};
 
   final portes = ecransPortes(
           controleur: ControleurPoste(
@@ -239,7 +240,8 @@ void main() {
   // si l'écran est mesuré ci-dessous (fiche N1) ou mesuré à part (écran autonome, `parite_autonomes_test.dart`). Dans l'autre sens, un écran de
   // `ecransPortes` doit être déclaré : un statut en retard fait mentir `PARITE-MAQUETTE.md`.
   test('statuts déclarés et ecransPortes disent la même chose', () {
-    final manifeste = {for (final e in donnees.manifeste.tousLesEcrans) e.id};
+    // Le manifeste de la MAQUETTE (non adapté) : les écrans de la cible n'y figurent pas, même quand le poste les ajoute à son ruban.
+    final manifeste = {for (final e in ((jsonDecode(File('../../packages/referentiels/data/manifeste.json').readAsStringSync()) as Map)['ecrans'] as List)) '${(e as Map)['id']}'};
     expect(manifeste.intersection(ecransDeLaCible), isEmpty, reason: 'un écran de la cible ne figure pas au manifeste de la maquette');
     final declares = {
       for (final e in statuts.entries)

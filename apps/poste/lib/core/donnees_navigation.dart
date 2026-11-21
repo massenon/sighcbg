@@ -258,8 +258,8 @@ class DonneesNavigation {
     final ecrans = [
       for (final e in (j['ecrans'] as List)) copie(e)..['domaine'] = renomme((e as Map)['domaine']),
     ];
-    final i = modules.indexWhere((m) => m['code'] == 'IMP' && m['domaine'] == 'Système');
-    if (i >= 0 && ecrans.any((e) => e['id'] == 'hub-imp')) {
+    final i = modules.indexWhere((m) => m['code'] == 'IMP' && m['domaine'] == 'Système' && m['auRuban'] != false);
+    if (i >= 0 && ecrans.any((e) => e['id'] == 'imp-accueil')) {
       // La rangée de Système RESTE au manifeste (la page d'accueil du module, le plan du site et la recherche la composent) mais n'est plus offerte au ruban.
       final imp = {...modules[i], 'auRuban': false};
       modules[i] = imp;
@@ -272,8 +272,10 @@ class DonneesNavigation {
         'alias': true,
         'secondaire': false,
         'roles': imp['roles'],
-        'ecrans': ['hub-imp'],
-        'libellesEcrans': {'hub-imp': 'Importation de données IMP'},
+        // `imp-accueil` (« Jeux d'import et historique des lots ») : l'entrée du module que les rôles autorisés VOIENT (le hub n'a pas de droit propre : il n'ouvrirait jamais le lien).
+        'ecrans': ['imp-accueil'],
+        'libellesEcrans': {'imp-accueil': 'Importation de données IMP'},
+        'libellesRuban': {'imp-accueil': 'Importation de données IMP'},
       };
       modules.insert(dernier >= 0 ? dernier + 1 : modules.length, lien);
     }

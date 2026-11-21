@@ -710,7 +710,9 @@ void main() {
           expect(find.text('${mo['titre']}'), findsWidgets, reason: '${mo['titre']}');
         }
       }
-      expect(find.text(p['pied'] as String), findsOneWidget);
+      // Le pied porte le nombre d'écrans du manifeste ADAPTÉ (écrans ajoutés par la Direction) : seul ce nombre diffère de la maquette.
+      final ecransAdaptes = accChiffresAide(donnees.manifeste, 0).ecrans;
+      expect(find.text((p['pied'] as String).replaceFirst(RegExp(r'^\d+'), '$ecransAdaptes')), findsOneWidget);
       expect(find.text('ACCÈS ET PAGES SYSTÈME'), findsOneWidget);
       for (final l in fl(fl(p['sections']).last['liensSysteme'])) {
         expect(find.widgetWithText(BoutonSigh, '${l['label']}'), findsOneWidget, reason: '${l['label']}');
@@ -745,9 +747,13 @@ void main() {
     cas('textes, quatre chiffres dérivés du manifeste, une carte par module, neuf questions', (t) async {
       await monter(t, poste(), ecran: 'aide-apropos', taille: const Size(1600, 12000));
       final a = obj(v['aide']);
-      for (final k in fl(a['kpis'])) {
+      // Les quatre chiffres se DÉRIVENT du manifeste du poste, adapté par la Direction (écrans ajoutés : opérateurs GSM, tarifs de consultation ; lien Importation) : modules et écrans se comparent
+      // à la dérivation sur ce manifeste (la formule est vérifiée sur la maquette par le test du domaine) ; règles et profils restent ceux de la maquette.
+      final c = accChiffresAide(donnees.manifeste, (a['nbRoles'] as num).toInt());
+      final derives = [c.modules, c.ecrans, c.regles, c.profils];
+      for (final (i, k) in fl(a['kpis']).indexed) {
         final w = t.widget<KpiSigh>(find.byWidgetPredicate((w) => w is KpiSigh && w.libelle == k['label']));
-        expect(sp(w.valeur), sp(k['valeur']), reason: '${k['label']}');
+        expect(sp(w.valeur), i < 2 ? sp('${derives[i]}') : sp(k['valeur']), reason: '${k['label']}');
       }
       for (final mo in fl(a['modules'])) {
         expect(find.text('${mo['resume']}'), findsWidgets, reason: '${mo['titre']}');

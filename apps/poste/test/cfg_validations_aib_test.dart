@@ -87,10 +87,10 @@ void main() {
     });
 
     // ARRÊTER UN BARÈME = LE GESTE « CONFIRMER » (17/11/2026, point 6) : l'écran ne s'arrête plus par le seul droit d'écrire l'écran.
-    casM14('sans le geste, le formulaire du barème est ABSENT même pour qui écrit l\'écran (administrateur) ; les autres formulaires restent offerts', (t) async {
+    casM14('sans le geste, le formulaire du barème est ABSENT même pour qui écrit l\'écran (Direction) ; les autres formulaires restent offerts', (t) async {
       final m = magasinAib();
-      await ouvrirM14(t, m, 'cfg-validations-aib', role: 'admin');
-      expect(donneesNav.matrice.peutEditer('admin', 'cfg-validations-aib'), isTrue);
+      await ouvrirM14(t, m, 'cfg-validations-aib', role: 'direction');
+      expect(donneesNav.matrice.peutEditer('direction', 'cfg-validations-aib'), isTrue);
       expect(find.byKey(const Key('aib:arret:reserve')), findsOneWidget, reason: 'la note nomme le geste');
       expect(find.byKey(const Key('aib:valider:bareme')), findsNothing, reason: 'commande absente, jamais grisée');
       expect(find.text('Validation du barème AIB'), findsNothing);
@@ -101,8 +101,8 @@ void main() {
     casM14('le geste accordé à un rôle (fiche de rôle) lui rend le formulaire ; retiré au comptable, il le perd', (t) async {
       final m = magasinAib();
       final droits = ServiceDroits.de(m);
-      droits.decider(role: 'admin', valeurs: {'droitsGestes': {gesteFiscalConfirmer: true}}, journal: 'Geste réservé', motif: 'Décision de la Direction', auteurRole: 'admin');
-      await ouvrirM14(t, m, 'cfg-validations-aib', role: 'admin');
+      droits.decider(role: 'direction', valeurs: {'droitsGestes': {gesteFiscalConfirmer: true}}, journal: 'Geste réservé', motif: 'Décision de la Direction', auteurRole: 'admin');
+      await ouvrirM14(t, m, 'cfg-validations-aib', role: 'direction');
       expect(find.byKey(const Key('aib:valider:bareme')), findsOneWidget);
       droits.decider(role: 'comptable', valeurs: {'droitsGestes': {gesteFiscalConfirmer: false}}, journal: 'Geste réservé', motif: 'Décision de la Direction', auteurRole: 'admin');
       await ouvrirM14(t, m, 'cfg-validations-aib', role: 'comptable');

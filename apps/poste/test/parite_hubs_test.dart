@@ -38,9 +38,10 @@ void main() {
   }
 
   /// Les écrans d'un module comme la maquette les agrège (`N.module`) : toutes les rangées non alias portant le code, dans l'ordre du manifeste.
+  // Les rangées du manifeste ADAPTÉ du poste : les écrans que la Direction a ajoutés (opérateurs GSM, tarifs de consultation) y figurent, donc leurs cartes sont attendues.
   List<String> ecransDuModule(String code) => [
-        for (final m in (brut['modules'] as List))
-          if ((m as Map)['alias'] != true && m['code'] == code) ...[for (final e in (m['ecrans'] as List)) '$e']
+        for (final r in donnees.manifeste.rangees)
+          if (!r.alias && r.code == code) ...r.ecrans
       ];
 
   final magasin = avecEtatMaquette(Magasin.depuisDossier(Magasin.collectionsDuJeu));
@@ -87,6 +88,8 @@ void main() {
         }
         for (final id in attendus) {
           expect(find.byKey(Key('hub-carte:$id')), findsOneWidget, reason: '$hub ($role) : carte de $id absente');
+          // Un écran ajouté par la Direction (hors maquette) a sa carte ; son titre et sa description n'ont pas de fiche de la maquette à comparer.
+          if (!(brut['ecrans'] as List).any((e) => (e as Map)['id'] == id)) continue;
           final f = fiche(id);
           final titre = normaliser('${f?['titre'] ?? ''}'.isEmpty ? donnees.manifeste.ecran(id)!.label : '${f!['titre']}');
           expect(textes.any((x) => x == titre), isTrue, reason: '$hub ($role) : titre « $titre » de $id absent');
