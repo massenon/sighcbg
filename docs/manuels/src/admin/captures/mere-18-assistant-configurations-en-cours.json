@@ -1,0 +1,801 @@
+{
+ "nom": "mere-18-assistant-configurations-en-cours",
+ "ecran": "ins-assistant",
+ "role": "admin",
+ "taille": [
+  1440.0,
+  1100.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Supervision",
+   "rect": [
+    766.3,
+    141.0,
+    136.2,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Appareils et appairage",
+   "rect": [
+    910.5,
+    141.0,
+    210.3,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Exploitation de la synchronisation",
+   "rect": [
+    1128.9,
+    141.0,
+    287.1,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Papier à en-tête officiel",
+   "rect": [
+    309.0,
+    383.0,
+    216.4,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Paramètres fiscaux (IFU / RCCM)",
+   "rect": [
+    601.8,
+    383.0,
+    282.3,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Activité des modules",
+   "rect": [
+    309.0,
+    429.0,
+    198.8,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Tarifs et prix",
+   "rect": [
+    584.2,
+    429.0,
+    141.3,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Natures de facture",
+   "rect": [
+    836.5,
+    429.0,
+    183.1,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Paramètres comptables & obligations",
+   "rect": [
+    309.0,
+    475.0,
+    311.5,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Configuration fiscale (MECeF)",
+   "rect": [
+    687.2,
+    475.0,
+    262.9,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Rôles & permissions",
+   "rect": [
+    309.0,
+    521.0,
+    193.4,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Comptes utilisateurs",
+   "rect": [
+    309.0,
+    673.0,
+    196.4,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Appareils et appairage",
+   "rect": [
+    309.0,
+    825.0,
+    210.3,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Clore l’assistant",
+   "rect": [
+    292.0,
+    954.0,
+    856.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fermer",
+   "rect": [
+    1068.9,
+    1019.0,
+    79.1,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Fermer",
+   "icone": true,
+   "rect": [
+    1112.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-mere": [
+   0.0,
+   0.0,
+   1440.0,
+   1100.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1100.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   270.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   294.0,
+   10.0,
+   287.6,
+   36.0
+  ],
+  "barre-actions": [
+   871.2,
+   10.0,
+   99.4,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   974.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-installation": [
+   1020.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-cloche": [
+   1170.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-profil": [
+   1216.0,
+   0.0,
+   212.0,
+   56.0
+  ],
+  "nom-courant": [
+   1262.0,
+   14.5,
+   144.0,
+   14.0
+  ],
+  "role-courant": [
+   1262.0,
+   28.5,
+   122.8,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   105.4,
+   36.0
+  ],
+  "domaine-Soins": [
+   113.4,
+   60.0,
+   92.2,
+   36.0
+  ],
+  "domaine-Logistique": [
+   205.7,
+   60.0,
+   126.2,
+   36.0
+  ],
+  "domaine-Finances": [
+   331.9,
+   60.0,
+   116.4,
+   36.0
+  ],
+  "domaine-RH": [
+   448.3,
+   60.0,
+   74.0,
+   36.0
+  ],
+  "domaine-Administration": [
+   522.3,
+   60.0,
+   154.7,
+   36.0
+  ],
+  "domaine-Système": [
+   676.9,
+   60.0,
+   113.9,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   790.8,
+   60.0,
+   132.0,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   922.8,
+   60.0,
+   110.2,
+   36.0
+  ],
+  "raccourci-Patients": [
+   1050.0,
+   60.0,
+   99.1,
+   36.0
+  ],
+  "raccourci-Consultations": [
+   1151.1,
+   60.0,
+   137.3,
+   36.0
+  ],
+  "raccourci-Pharmacie": [
+   1290.4,
+   60.0,
+   115.9,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "hub-mere|mere": [
+   0.0,
+   100.0,
+   1440.0,
+   971.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   357.8,
+   28.0
+  ],
+  "hub": [
+   24.0,
+   233.0,
+   1392.0,
+   1080.0
+  ],
+  "hub-carte:mere-supervision": [
+   24.0,
+   233.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-appareils": [
+   492.0,
+   233.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-reprise-poste": [
+   960.0,
+   233.0,
+   456.0,
+   136.0
+  ],
+  "hub-carte:mere-conflits": [
+   24.0,
+   381.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-a-traiter": [
+   492.0,
+   381.0,
+   456.0,
+   116.0
+  ],
+  "hub-carte:mere-journal-operations": [
+   960.0,
+   381.0,
+   456.0,
+   116.0
+  ],
+  "hub-carte:mere-plages-baux": [
+   24.0,
+   509.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-lots-tournee": [
+   492.0,
+   509.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-journal-technique": [
+   960.0,
+   509.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-sauvegardes": [
+   24.0,
+   617.0,
+   456.0,
+   116.0
+  ],
+  "hub-carte:mere-cle-clinique": [
+   492.0,
+   617.0,
+   456.0,
+   116.0
+  ],
+  "hub-carte:mere-cle-restauration": [
+   960.0,
+   617.0,
+   456.0,
+   116.0
+  ],
+  "hub-carte:mere-integrite": [
+   24.0,
+   745.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-reinit": [
+   492.0,
+   745.0,
+   456.0,
+   116.0
+  ],
+  "hub-carte:mere-relais": [
+   960.0,
+   745.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-indicateurs": [
+   24.0,
+   873.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-sms-passerelle": [
+   492.0,
+   873.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-sms-journal": [
+   960.0,
+   873.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-service": [
+   24.0,
+   981.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-base": [
+   492.0,
+   981.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-reseau": [
+   960.0,
+   981.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-planificateur": [
+   24.0,
+   1089.0,
+   456.0,
+   116.0
+  ],
+  "hub-carte:mere-notifications": [
+   492.0,
+   1089.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-mise-en-service": [
+   960.0,
+   1089.0,
+   456.0,
+   116.0
+  ],
+  "pied-legal": [
+   0.0,
+   1071.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   1078.0,
+   1392.0,
+   16.0
+  ],
+  "kit:modale-panneau": [
+   272.0,
+   48.0,
+   896.0,
+   1021.0
+  ],
+  "kit:modale-entete": [
+   272.0,
+   48.0,
+   896.0,
+   75.0
+  ],
+  "kit:modale-titre": [
+   292.0,
+   64.0,
+   312.2,
+   24.0
+  ],
+  "kit:modale-corps": [
+   272.0,
+   123.0,
+   896.0,
+   883.0
+  ],
+  "ins:progression": [
+   292.0,
+   139.0,
+   856.0,
+   16.0
+  ],
+  "ins:etape-mere": [
+   292.0,
+   167.0,
+   856.0,
+   131.0
+  ],
+  "ins:motif-mere": [
+   309.0,
+   208.0,
+   822.0,
+   32.0
+  ],
+  "ins:etape-configurations": [
+   292.0,
+   298.0,
+   856.0,
+   290.0
+  ],
+  "ins:motif-configurations": [
+   309.0,
+   339.0,
+   822.0,
+   32.0
+  ],
+  "ins:ouvrir-cfg-entetes": [
+   309.0,
+   383.0,
+   216.4,
+   38.0
+  ],
+  "ins:ouvrir-cfg-fiscalite": [
+   601.8,
+   383.0,
+   282.3,
+   38.0
+  ],
+  "ins:a-valider-cfg-fiscalite": [
+   890.1,
+   393.5,
+   52.7,
+   17.0
+  ],
+  "ins:ouvrir-cfg-modules": [
+   309.0,
+   429.0,
+   198.8,
+   38.0
+  ],
+  "ins:ouvrir-cfg-tarifs": [
+   584.2,
+   429.0,
+   141.3,
+   38.0
+  ],
+  "ins:verifier-cfg-tarifs": [
+   731.5,
+   433.5,
+   97.1,
+   29.0
+  ],
+  "ins:ouvrir-cfg-natures-facture": [
+   836.5,
+   429.0,
+   183.1,
+   38.0
+  ],
+  "ins:ouvrir-cfg-comptabilite": [
+   309.0,
+   475.0,
+   311.5,
+   38.0
+  ],
+  "ins:a-valider-cfg-comptabilite": [
+   626.5,
+   485.5,
+   52.7,
+   17.0
+  ],
+  "ins:ouvrir-mecef-config": [
+   687.2,
+   475.0,
+   262.9,
+   38.0
+  ],
+  "ins:verifier-mecef-config": [
+   956.1,
+   479.5,
+   97.1,
+   29.0
+  ],
+  "ins:ouvrir-m14-roles": [
+   309.0,
+   521.0,
+   193.4,
+   38.0
+  ],
+  "ins:verifier-m14-roles": [
+   508.4,
+   525.5,
+   97.1,
+   29.0
+  ],
+  "ins:etape-comptes": [
+   292.0,
+   588.0,
+   856.0,
+   152.0
+  ],
+  "ins:motif-comptes": [
+   309.0,
+   629.0,
+   822.0,
+   32.0
+  ],
+  "ins:ouvrir-m14-utilisateurs": [
+   309.0,
+   673.0,
+   196.4,
+   38.0
+  ],
+  "ins:etape-appairages": [
+   292.0,
+   740.0,
+   856.0,
+   152.0
+  ],
+  "ins:motif-appairages": [
+   309.0,
+   781.0,
+   822.0,
+   32.0
+  ],
+  "ins:ouvrir-mere-appareils": [
+   309.0,
+   825.0,
+   210.3,
+   38.0
+  ],
+  "ins:appareils": [
+   527.3,
+   825.0,
+   142.1,
+   17.0
+  ],
+  "ins:refus-cloture": [
+   292.0,
+   896.0,
+   856.0,
+   50.0
+  ],
+  "kit:note": [
+   292.0,
+   896.0,
+   856.0,
+   50.0
+  ],
+  "ins:cloturer": [
+   292.0,
+   954.0,
+   856.0,
+   36.0
+  ],
+  "kit:modale-pied": [
+   272.0,
+   1006.0,
+   896.0,
+   63.0
+  ],
+  "ins:modale-fermer": [
+   1068.9,
+   1019.0,
+   79.1,
+   38.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    871.2,
+    10.0,
+    99.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    974.6,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Configurations à faire avant l’utilisation",
+   "rect": [
+    1020.6,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Notifications : aucune alerte en attente",
+   "rect": [
+    1170.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1216.0,
+    0.0,
+    212.0,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Fermer",
+   "rect": [
+    1112.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}

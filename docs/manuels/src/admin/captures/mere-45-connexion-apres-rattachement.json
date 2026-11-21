@@ -1,0 +1,125 @@
+{
+ "nom": "mere-45-connexion-apres-rattachement",
+ "ecran": "index",
+ "role": "admin",
+ "taille": [
+  1440.0,
+  900.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Se connecter",
+   "rect": [
+    887.6,
+    326.0,
+    448.0,
+    44.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-mere": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "autonome|index": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "acces:lisere-coeur": [
+   8.0,
+   8.0,
+   1424.0,
+   3.0
+  ],
+  "acces:lisere-sante": [
+   8.0,
+   11.0,
+   1424.0,
+   3.0
+  ],
+  "logo-clinique": [
+   53.0,
+   59.0,
+   54.0,
+   54.0
+  ],
+  "acces:nom-clinique": [
+   126.0,
+   58.0,
+   358.3,
+   24.0
+  ],
+  "acces:carte": [
+   887.6,
+   54.0,
+   448.0,
+   430.0
+  ],
+  "acces:identifiant": [
+   887.6,
+   178.0,
+   448.0,
+   38.0
+  ],
+  "acces:motdepasse": [
+   887.6,
+   254.0,
+   448.0,
+   40.0
+  ],
+  "acces:oeil": [
+   1295.6,
+   254.0,
+   40.0,
+   40.0
+  ],
+  "acces:securite": [
+   887.6,
+   418.0,
+   448.0,
+   66.0
+  ],
+  "kit:note": [
+   887.6,
+   418.0,
+   448.0,
+   66.0
+  ],
+  "pied-legal": [
+   0.0,
+   871.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   878.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Afficher le mot de passe",
+   "rect": [
+    1299.6,
+    258.0,
+    32.0,
+    32.0
+   ]
+  }
+ ],
+ "onglets": []
+}
