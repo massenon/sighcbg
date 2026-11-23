@@ -38,6 +38,11 @@ class CollectionMagasin extends ChangeNotifier {
   final String nom;
   final List<Fiche> _fiches;
 
+  /// QUI a provoqué chaque insertion faite sur CE poste (clé d'identité de l'acteur de la session, en mémoire seulement : jamais écrite dans la fiche ni synchronisée).
+  /// La modale de notification s'en sert pour ne pas ouvrir une alerte que l'utilisateur vient de provoquer lui-même.
+  final Map<String, String> auteursLocaux = {};
+  String? Function()? auteurCourant;
+
   /// L'étiquette du poste qui préfixe les identifiants créés ici (`null` ou vide : identifiant sans préfixe, comme avant).
   String Function()? prefixePoste;
 
@@ -96,6 +101,8 @@ class CollectionMagasin extends ChangeNotifier {
     nouvelle['id'] ??= '${poste.isEmpty ? '' : '$poste-'}$prefixe${(_fiches.length + 1).toString().padLeft(5, '0')}';
     // La maquette insère EN TÊTE (`db[name].unshift`) : l'ordre d'une collection se voit (tris à égalité, ordre d'un lot transmis à la MECeF).
     _fiches.insert(0, nouvelle);
+    final auteur = auteurCourant?.call();
+    if (auteur != null) auteursLocaux['${nouvelle['id']}'] = auteur;
     journal?.call(
         'Création', module, entite ?? nom, _ref(nouvelle), null, null);
     notifyListeners();
@@ -312,6 +319,9 @@ class Magasin {
   /// L'agent NOMINATIF de la session (A1) : quand il est posé, chaque entrée du journal porte aussi son identifiant de compte et son matricule, pas
   /// seulement un nom. `null` : aucune session nominative (le journal garde alors [utilisateur] seul, comme avant).
   Agent? acteur;
+
+  /// La clé d'identité de l'acteur courant (compte nominatif, sinon nom du journal).
+  String get cleActeur => acteur?.utilisateurId.isNotEmpty == true ? acteur!.utilisateurId : utilisateur;
 
   /// La coque pose l'acteur de la session : le nom du journal en découle. Un seul geste, pour que le nom et l'identifiant ne divergent jamais.
   void poserActeur(Agent a) {
@@ -766,6 +776,7 @@ class Magasin {
                     ? (a, m, e, r, avant, apres) => journaliser(a, m, e, r, null, null)
                     : journaliser),
             module: _modules[nom] ?? '—');
+        if (nom == 'notifications') c.auteurCourant = () => acteur?.utilisateurId.isNotEmpty == true ? acteur!.utilisateurId : utilisateur;
         // Une fiche d'aide VALIDÉE ne se réécrit pas, tenu AU MOTEUR (masquer un bouton ne protège rien) ; la réception d'une fiche de la mère ne passe pas par les gardes.
         if (nom == 'fichesAide') c.garder((op, f) => gardeFicheAide(op, f, c.parId(f['id'])));
         // Un versement est une ligne de journal : jamais modifié, jamais archivé (la contre-passation est une autre ligne). Son identifiant porte l'étiquette du poste (deux postes, deux identités).

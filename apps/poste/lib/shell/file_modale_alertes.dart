@@ -63,6 +63,14 @@ class FileModaleAlertes extends ChangeNotifier {
     return v is Map ? v.cast<String, Object?>() : const {};
   }
 
+  /// Cette notification de poste a-t-elle été provoquée, sur ce poste, par la personne connectée elle-même ? Elle n'ouvre alors NI modale NI blocage d'écran
+  /// (le son peut jouer) : la modale annonce ce qui arrive d'ailleurs, pas l'écho d'un geste qu'on vient de faire.
+  bool _provoqueeParMoi(AlerteNotif a) {
+    if (!a.cle.startsWith('notif:')) return false;
+    final auteur = centre.magasin.collection('notifications').auteursLocaux[a.cle.substring('notif:'.length)];
+    return auteur != null && auteur == centre.magasin.cleActeur;
+  }
+
   /// L'alerte a-t-elle droit à une modale ? Le réglage « Notifications visuelles » la gouverne, puis la case « application » de son événement.
   bool _autorisee(AlerteNotif a) {
     if (cfbParamsNotif(_lire('notificationsSon'))['visuel'] == false) return false;
@@ -77,8 +85,9 @@ class FileModaleAlertes extends ChangeNotifier {
   void annoncer(List<AlerteNotif> nouvelles) {
     var ajout = false;
     for (final a in nouvelles) {
-      if (_annoncees.contains(a.cle) || !_autorisee(a)) continue;
+      if (_annoncees.contains(a.cle)) continue;
       _annoncees.add(a.cle);
+      if (_provoqueeParMoi(a) || !_autorisee(a)) continue;
       _file[a.cle] = AlerteRecue(a, _horloge());
       ajout = true;
     }

@@ -35,7 +35,8 @@ void main() {
   });
 
   void notifier(dynamic m, String id, String titre, {String priorite = 'haute'}) =>
-      m.collection('notifications').inserer({'id': id, 'statut': 'actif', 'titre': titre, 'detail': 'Détail $id', 'priorite': priorite, 'poste': 'tous'});
+      // Une alerte REÇUE d'ailleurs (autre poste, synchronisation) : posée sans auteur local, donc elle ouvre la modale.
+      m.collection('notifications').ajouterSansJournal({'id': id, 'statut': 'actif', 'titre': titre, 'detail': 'Détail $id', 'priorite': priorite, 'poste': 'tous'});
 
   Future<void> laisser(WidgetTester t) async {
     for (var i = 0; i < 5; i++) {
@@ -140,6 +141,22 @@ void main() {
     expect(s.etat, EtatSession.connectee);
     expect(find.text('Nouvelles notifications'), findsNothing);
     expect(find.textContaining('nouvelle'), findsNothing);
+    await fin(t);
+  });
+
+  testWidgets('mes propres alertes n’ouvrent pas la modale (le son peut jouer) ; celle d’un autre compte l’ouvre', (t) async {
+    final m = poste();
+    final s = SessionPoste.ouverte('reception', horloge: () => auj);
+    await monter(t, m, ecran: 'aide-apropos', session: s);
+    // Une notification provoquée par la personne connectée, sur ce poste, pendant son propre geste.
+    m.collection('notifications').inserer({'id': 'N1', 'statut': 'actif', 'titre': 'Clôture démarrée', 'priorite': 'haute', 'poste': 'tous'});
+    await laisser(t);
+    expect(m.collection('notifications').auteursLocaux['N1'], m.cleActeur, reason: 'l’auteur local est retenu en mémoire, hors de la fiche');
+    // L'insertion du test passe par la même voie que le geste : pour simuler l'alerte venue d'ailleurs, on la pose sans auteur local.
+    m.collection('notifications').ajouterSansJournal({'id': 'N2', 'statut': 'actif', 'titre': 'Alerte reçue d’ailleurs', 'priorite': 'haute', 'poste': 'tous'});
+    await laisser(t);
+    expect(find.text('Alerte reçue d’ailleurs'), findsOneWidget);
+    expect(find.text('Clôture démarrée'), findsNothing, reason: 'mon propre geste ne s’annonce pas en modale');
     await fin(t);
   });
 }
