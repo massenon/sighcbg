@@ -86,6 +86,27 @@ void main() {
     await fin(t);
   });
 
+  for (final (nom, valeur) in [
+    ('son coupé', {'visuel': true, 'son': false, 'profil': 'standard', 'temporisation': 30}),
+    ('profil silencieux', {'visuel': true, 'son': true, 'profil': 'silencieux', 'temporisation': 30}),
+  ]) {
+    testWidgets('$nom : AUCUN son, mais la modale s’ouvre (décision du 23/11/2026) ; « Acquitter » la referme', (t) async {
+      final m = poste();
+      m.collection('reglages').inserer({'id': 'notificationsSon', 'statut': 'actif', 'valeur': valeur});
+      final s = SessionPoste.ouverte('reception', horloge: () => auj);
+      await monter(t, m, ecran: 'aide-apropos', session: s);
+      notifier(m, 'N1', 'Résultat à relire');
+      await laisser(t);
+      expect(find.text('Nouvelles notifications'), findsOneWidget);
+      expect(find.text('Résultat à relire'), findsOneWidget);
+      expect(lancements, isEmpty, reason: 'pas de son');
+      await bouton(t, 'Acquitter');
+      await laisser(t);
+      expect(find.text('Nouvelles notifications'), findsNothing);
+      await fin(t);
+    });
+  }
+
   testWidgets('réglage « notifications visuelles » fermé : le son joue, aucune modale', (t) async {
     final m = poste();
     m.collection('reglages').inserer({'id': 'notificationsSon', 'statut': 'actif', 'valeur': {'visuel': false, 'son': true, 'profil': 'standard', 'temporisation': 30}});
