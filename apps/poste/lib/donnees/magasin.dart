@@ -7,7 +7,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:sigh_domaine/sigh_domaine.dart' as dom show metaMigree;
 import 'package:sigh_domaine/sigh_domaine.dart' show ServicesClinique, cfbMotifArchivageJeuDemo;
 import 'package:sigh_domaine/sigh_domaine.dart' as vers show colModalitesVersement, colTypesVersement, migrerTypesOperateurs, motifArchivageTypeOperateur, MigrationTypesOperateurs;
-import 'package:sigh_domaine/sigh_domaine.dart' show Agent, colVersements, gardeVersement, colRapprochementsVersement, gardeRapprochement, DocumentsFiscaux, colDocumentsFiscaux, gardeFicheAide, AssMigrationGaranties, RapportMigrationConstantes, assGardeGarantie, assFactureSousGrille, assMigrerGaranties, hosMigrerConstantes, cpaDoublonsDuPlan, cpcGardeArchives, cpcGardeClotures, cpcGardeEcritures, cpcGardeJournalReserve, gardePresenceValideeRh, gardeRegimeIndividuelRh, gardeSeuil, tarChampsPrixLecture, tarGardeLecture, tarGardeProduitRg02, tarGardeVersion, cpcGardeBudgets, ptaCollectionActions, ptaCollectionPlans, ptaGardeAction, ptaGardePlan, planningCollectionsSync, DroitsGestes, ContenuDonnees, migrerDonnees, schemaCleMeta;
+import 'package:sigh_domaine/sigh_domaine.dart' show Agent, ElementsReference, colElementsReference, colVersements, gardeVersement, colRapprochementsVersement, gardeRapprochement, DocumentsFiscaux, colDocumentsFiscaux, gardeFicheAide, AssMigrationGaranties, RapportMigrationConstantes, assGardeGarantie, assFactureSousGrille, assMigrerGaranties, hosMigrerConstantes, cpaDoublonsDuPlan, cpcGardeArchives, cpcGardeClotures, cpcGardeEcritures, cpcGardeJournalReserve, gardePresenceValideeRh, gardeRegimeIndividuelRh, gardeSeuil, tarChampsPrixLecture, tarGardeLecture, tarGardeProduitRg02, tarGardeVersion, cpcGardeBudgets, ptaCollectionActions, ptaCollectionPlans, ptaGardeAction, ptaGardePlan, planningCollectionsSync, DroitsGestes, ContenuDonnees, migrerDonnees, schemaCleMeta;
 
 import 'persistance.dart';
 
@@ -508,6 +508,8 @@ class Magasin {
     'modalitesVersement': 'CFG',
     'versements': 'M8',
     'rapprochementsVersement': 'M8',
+    // Éléments de référence enrichissables (23/11/2026) : allergies, antécédents, natures de visite de médecine du travail (famille A : fiches descriptives).
+    'elementsReference': 'M1',
     'actes': 'CFG',
     'produits': 'M6',
     'mouvements': 'M6',
@@ -704,6 +706,8 @@ class Magasin {
     final col = _collection(nom);
     // La liasse déposée et le classeur sont lus par le registre du domaine : une collection créée À L'USAGE (poste sans jeu, premier import) le branche aussi.
     if (neuve && nom == colDocumentsFiscaux) DocumentsFiscaux.brancher(() => col.toutes);
+    // Les listes d'allergies, d'antécédents et de natures de visite se lisent aussi à cette collection (23/11/2026).
+    if (neuve && nom == colElementsReference) ElementsReference.brancher(() => col.toutes);
     // E724/E725 : le plan du jeu porte deux fiches au même numéro (244100, 631810). Comme la maquette (`assainirPlan`, une fois au premier accès), on garde la
     // fiche du document et on ARCHIVE le doublon (RG-14). Fait APRÈS la création de la collection : l'archivage journalise, donc ouvre `audit`.
     if (neuve && nom == 'comptes') {

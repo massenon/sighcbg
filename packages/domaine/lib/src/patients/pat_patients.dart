@@ -5,6 +5,7 @@
 /// se lit à la date (moteur `carteValide` de la caisse), jamais sur une copie locale. RG-14 : on archive, on ne supprime pas.
 library;
 
+import '../parametres/elements_reference.dart';
 import '../parametres/listes_reference.dart' show ListesReference;
 import '../caisse/prise_en_charge.dart' show carteValide;
 import '../format/format_fr.dart';
@@ -21,9 +22,12 @@ bool patVrai(Object? v) => v != null && v != '' && v != 0 && v != false;
 const patGroupesSanguins = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
 
 /// `D.ANTECEDENTS` : la dernière entrée est l'absence d'antécédent — elle ne se coche pas, elle se déduit d'une liste vide.
-List<String> get patAntecedents => ListesReference.valeurs('listes.m1.antecedents');
+/// Les listes de choix des antécédents et des allergies : la liste d'attente du paramètre COMPLÉTÉE par les éléments de la collection `elementsReference` (écran « Éléments médicaux »).
+const patAucunAntecedent = 'Aucun antécédent notable';
+const patAucuneAllergie = 'Aucune allergie connue';
+List<String> get patAntecedents => ElementsReference.valeurs(refListeAntecedents, ListesReference.valeurs('listes.m1.antecedents'), enFin: const [patAucunAntecedent]);
 List<String> get patAntecedentsRisque => ListesReference.valeurs('listes.m1.antecedentsARisque');
-List<String> get patAllergies => ListesReference.valeurs('listes.m1.allergies');
+List<String> get patAllergies => ElementsReference.valeurs(refListeAllergies, ListesReference.valeurs('listes.m1.allergies'), enFin: const [patAucuneAllergie]);
 
 
 /// `liste(v)` : antécédents et allergies acceptent une liste OU l'ancienne chaîne unique ; « Aucun… » n'est pas une valeur.
