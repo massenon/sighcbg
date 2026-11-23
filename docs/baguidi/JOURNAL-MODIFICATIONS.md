@@ -133,6 +133,8 @@ Les captures d'écran envoyées avec les demandes du 21 et du 23/11/2026 sont co
 
 - **Décisions BE (factures à un tiers) et BF (équipe du Surveillant)** consignées dans `docs/prd/DECISIONS-2026-11-21.md`. Points à lever avant de coder : BE 6 contre D4 (écriture d'AIB), valeur par défaut du réglage BE 2, masquage des champs de paie au niveau du domaine (BF 1).
 
+- **Décisions AY, AW et suite de BF** (flux du projet d'origine) consignées dans `docs/prd/DECISIONS-2026-11-21.md` ; les fonctions (plan annuel, planning personnalisé, équipe du Surveillant, factures à un tiers) ne sont pas encore portées dans ce dépôt.
+
 ## En attente
 
 - **Questions de la Direction** : aucune ouverte (décisions du 21/11/2026 validées). Libellés « Assujetti / Exonéré » et liste des régimes d'imposition : à faire confirmer par l'expert-comptable.

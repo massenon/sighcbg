@@ -61,3 +61,30 @@ Source : consignes écrites de la Direction à la session de travail. **Elles fo
 | BF 1 | Équipe du Surveillant | Il OUVRE LA FICHE COMPLÈTE de l'agent, avec les champs de paie (salaire, CNSS, assurance, primes) masqués côté domaine. |
 | BF 2 | Rattachement | Le Surveillant peut avoir PLUSIEURS services ; son équipe = les agents de ces services, sans lui-même ; sans fiche de personnel : refus nommé. |
 | BF 3 | Droits du Surveillant | Ouvrir la fiche d'équipe, régler le planning personnalisé de son équipe ET le régime individuel ; valeurs d'attente : administrateur et DAF seulement. |
+
+## Décisions du 23/11/2026 reprises du projet d'origine (plan annuel AY, planning individuel AW, suite de BF)
+
+Ces décisions viennent du flux de décisions du projet d'origine (la réplique les reprend à l'identique). Les fonctions correspondantes (plan annuel d'actions, planning personnalisé, équipe du Surveillant, factures à un tiers) ne sont PAS dans ce dépôt à ce jour : rien n'est codé ici, les décisions sont consignées pour le jour où elles seront portées.
+
+| Réf. | Sujet | Décision |
+|---|---|---|
+| BF 4 | Rôles qui lisent déjà tout le personnel (administrateur, DAF, Direction) | Aucun périmètre d'équipe, pas de limite |
+| BF 5 | Droit de planning sans lecture complète ni fiche d'équipe | Refusé (`FICHE_EQUIPE_RESERVEE`) |
+| BF 6 | Valeur d'attente (salaire, catégorie, date d'embauche, CNSS) | Ni lue ni confirmée depuis la portée d'équipe (`VALEUR_ATTENTE_HORS_PORTEE`) |
+| BF 7 | Vacations (poser, retirer, appliquer un modèle) | À convertir en geste réservé au lot DROITS |
+| AY | Champs figés à l'adoption du plan | Contenu (libellé, axe, trimestres, responsable, budget prévu, ligne Budgets, indicateur, cible) figé par version datée ; suivi (état, pourcentage, réalisé, observations) libre |
+| AY | Reconduire | Copie datée des actions non réalisées d'un exercice précédent, suivi remis à zéro, une fois par action, jamais vers un plan adopté |
+| AY | Trimestres | Quatre trimestres de trois mois depuis le premier jour de l'exercice (civil) |
+| AY | Alerte de retard | `plan.graceRetardJours`, défaut 0, bornes 0 à 90 (`regler_parametres_clinique`) |
+| AY | Budget | Le réalisé est LU EN COMPTABILITÉ (le prévu se saisit sur l'action ; « non renseigné », jamais zéro) |
+| AY | Signataires | Réglage daté (fonction par référence à un poste de l'organigramme, défaut DAF et Directeur Médical), titulaire lu à l'impression |
+| AY | Axes et états d'avancement | Référentiels en base (9 axes, 3 états) ; écran d'édition À LIVRER |
+| AY | Numéro PA-AAAA-NNN | Attribué par chaque poste (doublon possible hors ligne, comme les budgets) ; la maquette sème 12 actions, le poste aucune |
+| AY 35 | Qui adopte | Direction et DAF |
+| AW | Mode « remplace » | Exige les vacations ET le repos ; cycle, honoraire et périodicité non dits restent « non défini » |
+| AW | Application d'un planning personnalisé | Vacations écrites VALIDÉES par celui qui applique |
+| AW | Jour déjà occupé ou refusé par la grille | Jamais écrasé, dit et nommé, sans bloquer les autres jours |
+| AW | Durée maximale d'application | 366 jours (un an) (`PERIODE_TROP_LONGUE`), date d'effet jamais passée |
+| AW | Semaine lue en boucle, mois non | Accepté |
+| AW | Valeurs d'attente du jeu de démonstration | Les quatre valeurs de tous les agents marquées « valeur d'attente » ; un agent créé sans valeur n'en porte aucune ; la confirmation exige un motif |
+| AW | Synchronisation | Le planning personnalisé voyage entre postes ; les régimes individuels voyagent aussi (lot à part) |
