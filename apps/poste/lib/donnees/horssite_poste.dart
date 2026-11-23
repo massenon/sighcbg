@@ -252,7 +252,7 @@ class HorsSitePoste extends ChangeNotifier {
   Timer? _surveillance;
 
   /// La surveillance périodique de l'état (sur la mère seulement : [source] absente ailleurs) : l'alerte ne dépend pas de l'ouverture de l'écran.
-  void demarrerSurveillance({Duration intervalle = const Duration(minutes: 5)}) {
+  void demarrerSurveillance({Duration intervalle = const Duration(minutes: 1)}) {
     _surveillance?.cancel();
     _surveillance = Timer.periodic(intervalle, (_) => unawaited(rafraichir()));
   }
