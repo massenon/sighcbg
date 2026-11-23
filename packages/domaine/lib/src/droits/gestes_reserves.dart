@@ -109,6 +109,10 @@ const String gesteVersementAnnuler = 'versement_annuler';
 /// de trésorerie et l'exigence de référence, et les modalités (opérateurs Mobile Money, banques). Origine : l'administrateur et la Directrice Administrative ; une fiche de rôle accorde ou retire.
 const String gesteVersementRegler = 'versement_regler';
 
+/// RAPPROCHER LE MOBILE MONEY PAR RÉFÉRENCE (Direction de Baguidi, 23/11/2026) : confronter les versements Mobile Money saisis au guichet au relevé de l'opérateur (référence ET montant) et les passer à
+/// « rapproché » (date, auteur, journal). Geste RÉSERVÉ, distinct de la saisie d'un versement. Origine : le Comptable, la Directrice Administrative et l'administrateur ; une fiche de rôle accorde ou retire.
+const String gesteRapprocherMobileMoney = 'rapprocher_mobile_money';
+
 /// LA PHARMACIE ET LA CAISSE NE SONT PAS UN RÔLE (Direction de Baguidi, 16/11/2026) : aujourd'hui la Caissière-Dispensatrice tient les deux et le rôle pharmacien reste ouvert, mais une
 /// clinique peut séparer un pharmacien de la caisse. Aucune décision de droit n'y suppose donc « pharmacie = caissier » : encaisser et délivrer sont des droits d'ÉCRAN de la matrice
 /// (`m8-caisse`, `m6-dispensation`), et ce qui n'était pas un droit d'écran (le routage des alertes, la retransmission MECeF) est un geste réservé ci-dessous, dont l'origine
@@ -463,6 +467,13 @@ const List<GesteReserve> gestesReserves = [
       ecran: 'cfg-natures-facture',
       rolesDefaut: ['admin', 'da'],
       aide: 'Les types de versement (espèces, carte, Mobile Money, chèque, virement…) avec leur compte de trésorerie et l’exigence de référence, et leurs modalités (opérateurs Mobile Money, banques) : création, modification, archivage annulable, et CONFIRMATION d’une valeur d’attente (« à confirmer » devient « confirmé », avec motif, auteur et date ; le compte de trésorerie se choisit parmi ceux du plan comptable). Porte l’écran « Opérateurs GSM (Mobile Money) » comme celui des natures de facture. Origine : l’administrateur et la Directrice Administrative.'),
+  GesteReserve(
+      id: gesteRapprocherMobileMoney,
+      libelle: 'Rapprocher le Mobile Money',
+      module: 'M8',
+      ecran: 'm8-rapprochement-mm',
+      rolesDefaut: ['comptable', 'da', 'admin'],
+      aide: 'Confronter les versements Mobile Money saisis à la caisse au relevé de l’opérateur : la référence ET le montant doivent concorder, le versement passe alors à « rapproché » (date, auteur, journal). Un écart (référence inconnue, montant différent, doublon) est refusé en nommant et n’écrit rien. Origine : le Comptable, la Directrice Administrative et l’administrateur.'),
   GesteReserve(
       id: gesteAlertesCaisse,
       libelle: 'Recevoir les notifications du poste de caisse',

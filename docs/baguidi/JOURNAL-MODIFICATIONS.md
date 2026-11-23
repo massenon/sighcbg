@@ -75,6 +75,10 @@ Détail de chaque sujet dans `docs/modifications/`.
 
 - **Verrou de session : déconnexion complète** (décision du 23/11/2026) : après 10 mots de passe erronés sur l'écran « Session verrouillée », l'utilisateur est déconnecté complètement et revient à la connexion (journal « Déconnexion après échecs au verrou »). Seuil = paramètre daté `securite.echecsDeverrouillageAvantDeconnexion` (10 d'attente, bornes 1 à 100), réglable et synchronisé du poste vers le relais (un seul réglage). Test `acces_test.dart`.
 
+## 23/11/2026 : caisse, versements, rapprochement Mobile Money
+
+- Plafond des versements (`VERSEMENT_SUPERIEUR_AU_DU`, montants entiers, référence toujours exigée pour le Mobile Money), **état de caisse par modalité** (`m8-etat-caisse-modalite`), **rapprochement Mobile Money par référence** (`m8-rapprochement-mm`, geste réservé `rapprocher_mobile_money`, collection `rapprochementsVersement` famille B jamais vers un téléphone). Détail, fichiers et limites : `docs/modifications/caisse-versements-rapprochement.md`. *Testé* (`etat_caisse_rapprochement_test.dart`, `m8_etat_rapprochement_test.dart`) ; non vérifié dans l'application réelle ni au banc de synchronisation.
+
 ## En attente
 
 - **Questions de la Direction** : aucune ouverte (décisions du 21/11/2026 validées). Libellés « Assujetti / Exonéré » et liste des régimes d'imposition : à faire confirmer par l'expert-comptable.

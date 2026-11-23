@@ -92,6 +92,9 @@ const familleDeBase = <String, String>{
   // jamais réécrit, son annulation est une contre-passation (une autre ligne). Deux postes qui encaissent deux versements sur la même facture le même jour ajoutent deux lignes, jamais un doublon
   // (identité propre à chaque ligne) ; le numéro (VRS) se prend dans la série du poste, un doublon éventuel est MARQUÉ par le pont. Montants et références de transaction : jamais vers un téléphone.
   'versements': 'B',
+  // LE RAPPROCHEMENT MOBILE MONEY (Direction, 23/11/2026) : une ligne de JOURNAL par versement rapproché (famille B, ajout seul : date, auteur, référence et montant du relevé), jamais réécrite ; même famille et même
+  // cloisonnement que les versements dont elle dépend (jamais vers un téléphone).
+  'rapprochementsVersement': 'B',
   // SATISFACTION EN LIGNE (Direction, 16/11/2026) : les LIENS de partage d'une enquête (le poste en ouvre un, la mère le publie au relais et écrit l'issue sur la même fiche) et les
   // RÉPONSES (recueillies au guichet d'un poste, ou relevées du relais et déchiffrées par la mère) : des fiches descriptives, champ à champ, dans les deux sens, pour que les statistiques
   // comptent partout les mêmes réponses. Jamais vers un téléphone (voir `collectionsPosteSeulement`).
@@ -150,7 +153,7 @@ const Set<String> collectionsRemunerationJamaisMobile = {'prestataires', 'regime
 /// police : donnée nominative, RG-13). Aucun écran du mobile ne les lit ; l'exclusion est posée ici, au chemin de lecture du mobile, comme celle des prix.
 const Set<String> collectionsAssuranceJamaisMobile = {'garanties', 'couverturesAssurance'};
 /// Q26 : le prévisionnel financier (budgets) et le patrimoine (immobilisations) ne partent JAMAIS vers un téléphone : donnée financière, réservée aux profils comptables (RG-13) ; aucun écran du mobile ne les lit.
-const Set<String> collectionsFinanceJamaisMobile = {'budgets', 'immobilisations', 'versements'};
+const Set<String> collectionsFinanceJamaisMobile = {'budgets', 'immobilisations', 'versements', 'rapprochementsVersement'};
 /// Lot PTA (17/11/2026) : le plan de travail annuel porte des budgets prévus et des liens vers les budgets : il ne part JAMAIS vers un téléphone (RG-13) ; aucun écran du mobile ne le lit.
 final Set<String> collectionsPlanTravailJamaisMobile = {...ptaCollections};
 /// Décision 12 du 17/11/2026 : le planning (vacations, propositions, congés, missions, présences) porte des honoraires, des motifs d'absence et des horaires nominatifs : il ne part JAMAIS vers un téléphone

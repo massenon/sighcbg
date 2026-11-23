@@ -64,6 +64,8 @@ const Set<String> collectionsActivite = {
   'ecritures',
   // LES VERSEMENTS (20/11/2026) : lignes de journal (famille B de la mère, ajout seul), jamais vers un téléphone.
   'versements',
+  // LE RAPPROCHEMENT MOBILE MONEY (23/11/2026) : une ligne de journal par versement rapproché (famille B, ajout seul), avec les versements ; jamais vers un téléphone.
+  'rapprochementsVersement',
   'mouvements',
   'lots',
   'produits',

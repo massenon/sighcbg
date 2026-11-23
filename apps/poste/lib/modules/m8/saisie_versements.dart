@@ -79,10 +79,10 @@ class SaisieVersements {
     String? refus;
     if (t == null) {
       refus = 'Choisir un type de versement.';
-    } else if (!(v.montant > 0)) {
-      refus = 'Le montant du versement doit être supérieur à zéro (rien à répartir ?).';
+    } else if (!(v.montant > 0) || v.montant != v.montant.truncate()) {
+      refus = '$codeVersementMontant : le montant du versement doit être un nombre entier de francs, supérieur à zéro (rien à répartir ?).';
     } else if (v.montant > reste + 0.5) {
-      refus = 'Ce versement (${money(v.montant)}) dépasse le reste à répartir (${money(reste)}) : un versement ne dépasse jamais le dû.';
+      refus = '$codeVersementSuperieurAuDu : ce versement (${money(v.montant)}) dépasse le reste à répartir (${money(reste)}) : un versement ne dépasse jamais le dû (trop-perçu refusé).';
     } else if (t.referenceExigee && v.reference.trim().isEmpty) {
       refus = 'Le type « ${t.libelle} » exige la référence de la transaction (saisie à la main).';
     } else if (saisis.any((x) => x.type == v.type && v.reference.trim().isNotEmpty && x.reference.trim().toLowerCase() == v.reference.trim().toLowerCase())) {
