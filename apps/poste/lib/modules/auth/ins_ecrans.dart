@@ -451,12 +451,6 @@ class _EtatRejoindre extends State<EcranRejoindre> {
         const NoteSigh(
             'Le code ne sert qu’une fois et vaut le temps que la mère annonce en l’affichant. Il s’émet sur la mère, à « Appareils et appairage ». Aucune configuration n’est à refaire sur ce poste.',
             icone: LucideIcons.shieldCheck),
-        const SizedBox(height: 8),
-        const NoteSigh(
-            'Ce poste en remplace un autre (panne, changement de machine) ? Demandez à la mère un CODE DE REPRISE (écran « Reprise d’un poste ») et saisissez-le ici, comme un code d’appairage : '
-            'la mère passe à ce poste les plages de numéros de dossier et les baux de stock de l’ancien, puis révoque l’ancien poste. Si vous avez importé son export, sa file de saisies part à la mère sans doublon.',
-            key: Key('rej:aide-reprise'),
-            icone: LucideIcons.arrowLeftRight),
       ]),
       pied: LienAcces('← Retour', onTap: () => ContexteAutonome.of(context).aller('index')),
     );

@@ -397,7 +397,7 @@ void mainRejoindre() {
       final s = SessionPoste(exigeConnexion: true, horloge: () => auj);
       await monter(t, m, s);
       await toucher(t, find.byKey(const Key('ins:rejoindre')));
-      expect(find.byKey(const Key('rej:aide-reprise')), findsOneWidget, reason: 'l’écran dit qu’un code de reprise se saisit ici');
+      expect(find.byKey(const Key('rej:aide-reprise')), findsNothing, reason: 'la note sur le code de reprise est retirée (Direction, 23/11/2026)');
       expect(find.textContaining('15 minutes'), findsNothing, reason: 'la durée de validité est celle de la mère, jamais écrite ici');
       await saisir(t, 'rej:adresse', 'http://192.168.1.10:9000');
       await saisir(t, 'rej:code', 'inconnu1');

@@ -59,7 +59,6 @@ class _EtatCaisseModaliteState extends State<EcranEtatCaisseModalite> {
           final au = '${f['au'] ?? ''}'.trim();
           final plageInvalide = du.isEmpty || (au.isNotEmpty && au.compareTo(du) < 0);
           final e = plageInvalide ? null : etatCaisseParModalite(col.actives, debut: du, fin: au, typesFiches: types.toutes);
-          final aConfirmer = avertissementAConfirmer(types.toutes, c.magasin.collection(colModalitesVersement).toutes);
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             CarteSigh(child: FormulaireSigh(controleur: f)),
             const SizedBox(height: 16),
@@ -67,7 +66,6 @@ class _EtatCaisseModaliteState extends State<EcranEtatCaisseModalite> {
               const NoteSigh('Choisir le jour (« Du ») ; la date de fin ne peut pas précéder celle de début.',
                   key: Key('etatcaisse:plage'), ton: TonSigh.attention, icone: LucideIcons.calendarX)
             else ...[
-              if (aConfirmer != null) ...[NoteSigh(aConfirmer, key: const Key('etatcaisse:aconfirmer'), ton: TonSigh.attention, icone: LucideIcons.triangleAlert), const SizedBox(height: 12)],
               KpiGrilleSigh(kpis: [
                 KpiSigh(libelle: 'Total encaissé (net)', valeur: money(e!.totalNet), icone: LucideIcons.banknote, ton: TonSigh.succes, indice: '${dateFR(DateTime.parse(e.debut))}${e.fin == e.debut ? '' : ' → ${dateFR(DateTime.parse(e.fin))}'}'),
                 KpiSigh(libelle: 'Versements', valeur: nombre(e.nombreVersements), icone: LucideIcons.receipt),

@@ -160,13 +160,7 @@ class SceneAcces extends StatelessWidget {
                 KeyedSubtree(
                     key: const Key('acces:carte'),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      if (icone != null)
-                        Container(
-                            width: 48,
-                            height: 48,
-                            margin: const EdgeInsets.only(bottom: 16),
-                            decoration: BoxDecoration(color: JetonsShell.sante50, borderRadius: BorderRadius.circular(12)),
-                            child: Icon(icone, size: 24, color: JetonsShell.sante700)),
+                      // Aucun cadre bleu à icône en tête de carte (Direction, 23/11/2026) : l'icône d'un écran n'est plus affichée ici.
                       Semantics(
                           header: true,
                           child: Text(titre,
