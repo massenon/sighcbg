@@ -118,7 +118,7 @@ void main() {
     expect(find.textContaining('Fichier refusé. Rien n’a été écrit.'), findsOneWidget);
     // Le refus est NOMMÉ : colonne, motif et geste, jamais muet.
     expect(find.byKey(const Key('imp-constat-RG03_STOCK_NEGATIF')), findsOneWidget);
-    expect(find.textContaining('le stock ne peut jamais être négatif (RG-03)'), findsOneWidget);
+    expect(find.textContaining('le stock ne peut jamais être négatif'), findsOneWidget);
     expect(find.textContaining('Saisissez la quantité réellement comptée'), findsOneWidget);
     expect(find.widgetWithText(BoutonSigh, 'Confirmer l’importation (1 ligne)'), findsNothing, reason: 'aucune confirmation sur un fichier refusé');
     expect({for (final n in ['produits', 'lots', 'mouvements']) n: m.collection(n).toutes.length}, avant);
@@ -222,7 +222,7 @@ void main() {
     await ouvrir(t, m, 'imp-soldes-ouverture');
     await choisirFichier(t, 'so-desequilibre');
     expect(find.byKey(const Key('imp-constat-RG10_DESEQUILIBRE')), findsNothing, reason: 'le constat du fichier entier est un tableau, pas une ligne');
-    expect(find.textContaining('écriture non équilibrée (RG-10)'), findsOneWidget);
+    expect(find.textContaining('écriture non équilibrée'), findsOneWidget);
     expect(find.textContaining('écart 50'), findsOneWidget);
     expect(m.collection('ecritures').toutes.where((e) => e['journal'] == 'AN' && e['origine'] == 'Import des soldes d’ouverture'), isEmpty);
   });

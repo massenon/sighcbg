@@ -118,7 +118,7 @@ void main() {
       }
       expect(find.text('Redescendre à la source'), findsOneWidget);
       expect(find.text('Composition du besoin'), findsOneWidget);
-      expect(find.text('Dettes fournisseurs (à déduire)'), findsOneWidget);
+      // Écart voulu du 23/11/2026 (Direction) : la carte « Ce que le cycle finance » (tableau des composantes) est retirée de l'écran ; le calcul reste dans la règle et la pièce imprimée.
     });
 
     casM14('l\'impression porte la composition et un TOTAL calculé qui est le BFR', (t) async {

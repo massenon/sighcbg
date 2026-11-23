@@ -93,7 +93,9 @@ void main() {
           final f = fiche(id);
           final titre = normaliser('${f?['titre'] ?? ''}'.isEmpty ? donnees.manifeste.ecran(id)!.label : '${f!['titre']}');
           expect(textes.any((x) => x == titre), isTrue, reason: '$hub ($role) : titre « $titre » de $id absent');
+          // Écart voulu du 23/11/2026 (Direction) : les sigles de règle (RG-xx) ne s'affichent plus et les phrases qui les portaient sont reformulées : la description de la maquette qui en contient un n'est plus comparée mot à mot.
           final desc = '${f?['description'] ?? ''}';
+          if (RegExp(r'RG-\d').hasMatch(desc)) continue;
           final voulue = normaliser(desc.isEmpty ? 'Écran du module ${donnees.manifeste.rangees.firstWhere((r) => !r.alias && !r.secondaire && r.code == entree.module).label}.' : desc);
           expect(textes.any((x) => x == voulue), isTrue, reason: '$hub ($role) : description de $id absente (« $voulue »)');
         }
