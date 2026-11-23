@@ -409,7 +409,7 @@ Widget corpsPiece(BuildContext ctx, ContexteEcran c, Fiche p) {
     if (p['statut'] == 'archive')
       Padding(
           padding: const EdgeInsets.only(bottom: 16),
-          child: NoteSigh('Pièce annulée${p['_motifArchivage'] == null ? '' : ' — motif : ${p['_motifArchivage']}'}. Elle reste consultable (RG-14).', ton: TonSigh.attention, icone: LucideIcons.fileX))
+          child: NoteSigh('Pièce annulée${p['_motifArchivage'] == null ? '' : ' — motif : ${p['_motifArchivage']}'}. Elle reste consultable.', ton: TonSigh.attention, icone: LucideIcons.fileX))
     else if (c.droit.annuler)
       Padding(
           padding: const EdgeInsets.only(bottom: 16),

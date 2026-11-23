@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart' as d;
+import 'package:sigh_poste/donnees/session_caisse_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/parcours_caisse.dart';
@@ -27,6 +28,8 @@ Future<void> ouvrirEcran(WidgetTester t, Magasin m, String role) async {
 
 void main() {
   setUpAll(chargerPolices);
+  // La caisse est verrouillée sans session (23/11/2026) : ces tests ne portent pas sur la session.
+  setUpAll(() => SessionCaissePoste.desactiveEnEssai = true);
   tearDown(ToastsSigh.viderPourTests);
 
   test('l\'écran est au ruban de « Facturation & Caisse », juste après « Factures », avec ses droits de lecture', () {
