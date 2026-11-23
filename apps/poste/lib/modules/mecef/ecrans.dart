@@ -759,7 +759,7 @@ class EcranMecefAvoirs extends StatelessWidget with EcranMaquette {
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     final col = c.magasin.collection('avoirs');
-    final colTiers = c.magasin.collection(colAvoirsTiers);
+    final colTiers = c.magasin.collection(colAvoirsTiersAncienne);
     final p = paramFiscal(c.magasin);
     return ListenableBuilder(
       listenable: Listenable.merge([col, colTiers]),

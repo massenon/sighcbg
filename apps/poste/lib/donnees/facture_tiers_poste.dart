@@ -7,6 +7,7 @@ import 'gestes_magasin.dart';
 import 'magasin.dart';
 import 'mecef_poste.dart';
 import 'parametres_aib.dart';
+import 'tiers_poste.dart';
 
 /// Ce qu'a rendu l'émission d'une facture à une entreprise : la fiche écrite (avec son éventuel refus de certification, qui n'annule pas l'émission) ou le refus nommé.
 class ResultatFactureTiers {
@@ -76,7 +77,27 @@ ResultatFactureTiers emettreFactureTiers(
   );
   if (v.refus != null) return ResultatFactureTiers.refus(v.refus!);
   final col = m.collection(d.colFacturesTiers);
+
   final ecrite = col.inserer({...v.fiche!, ...extra, '_creePar': auteur ?? m.utilisateur, '_creeLe': maintenant.toIso8601String()}, prefixe: 'FTP');
+  // CONVERGENCE AVEC LE TIERS (BE 9, 23/11/2026) : la pièce du relevé de M9 est une facture à un tiers de type assureur comme les autres : elle porte le code de son tiers (fiche créée au vol si l'IFU est
+  // nouveau), le montant dû selon le réglage de clinique (figé à l'émission) et son écriture comptable équilibrée ; la créance par tiers la lit. La règle de la couverture valide à la date (RG-09)
+  // n'est pas touchée : ce circuit ne lit aucune carte.
+  final tp = TiersPoste(m, role: role, horloge: () => maintenant, auteur: auteur);
+  final tiers = tp.tiersAssureurPour(ifu: '${v.fiche!['acheteurIfu']}', nom: '${v.fiche!['acheteurNom']}', assureurCode: compagnieCode);
+  final mode = tp.modeMontantDu(_iso(maintenant));
+  final convergence = <String, Object?>{
+    'tiersType': 'assureur',
+    if (tiers != null) ...{'tiersCode': tiers['code'], 'tiersNom': tiers['nom'], 'tiersVersionId': tiers['id'], 'tiersVersion': tiers['version'], 'delaiPaiementJours': tiers['delaiPaiementJours']},
+    'modeMontantDu': mode,
+    'montantDu': d.tiersMontantDu(base: (v.fiche!['baseMecef'] as num?) ?? (v.fiche!['montantTTC'] as num), aib: (v.fiche!['aibMontant'] as num?) ?? 0, mode: mode),
+  };
+  col.mettreAJour(ecrite.fiche['id'], convergence, journaliser: false);
+  final ecr = tp.passerEcritures({...ecrite.fiche, ...convergence}, ecrite.fiche['id']);
+  if (ecr.refus != null) {
+    ecrite.annuler();
+    return ResultatFactureTiers.refus(d.RefusTiersPayeur('${ecr.refus!['code']}', '${ecr.refus!['motif']}', '${ecr.refus!['geste']}'));
+  }
+  col.mettreAJour(ecrite.fiche['id'], ecr.champs, journaliser: false);
   // MECeF fermé (bascule d'activité) : aucun champ fiscal ; sinon la pièce est EN ATTENTE de certification, avec le refus nommé de l'adaptateur du mode en vigueur.
   final mecefActif = d.fermeturesEnVigueur(m.collection('modulesActifs').toutes).mecefEnService;
   String? code, motif;
@@ -166,7 +187,11 @@ ResultatAvoirTiers emettreAvoirTiers(
   final factures = m.collection(d.colFacturesTiers);
   final avoirs = m.collection(d.colAvoirsTiers);
   final fac = factures.parId(factureId);
-  final idAvoir = 'AVT${(avoirs.toutes.length + 1).toString().padLeft(5, '0')}';
+  var rangId = avoirs.toutes.length + 1;
+  while (avoirs.parId('AVT${rangId.toString().padLeft(5, '0')}') != null) {
+    rangId++;
+  }
+  final idAvoir = 'AVT${rangId.toString().padLeft(5, '0')}';
   final quand = auteur ?? m.utilisateur;
   final v = d.emettreAvoirFactureTiers(
       role: role,
@@ -182,8 +207,8 @@ ResultatAvoirTiers emettreAvoirTiers(
       observations: observations,
       horodatage: maintenant.toIso8601String(),
       mecefActif: d.fermeturesEnVigueur(m.collection('modulesActifs').toutes).mecefEnService,
-      avoirsTiers: avoirs.actives,
-      avoirsCaisse: m.collection('avoirs').actives,
+      avoirsTiers: [for (final a in avoirs.actives) if (a['type'] == d.typeAvoirFactureTiers) a],
+      avoirsCaisse: [for (final a in avoirs.actives) if (a['type'] != d.typeAvoirFactureTiers) a],
       facturesMere: m.collection('facturesMere').actives);
   if (v.refus != null) return ResultatAvoirTiers.refus(v.refus!);
   final e = v.emission!;
@@ -195,11 +220,17 @@ ResultatAvoirTiers emettreAvoirTiers(
   }
 
   try {
-    final ins = avoirs.inserer({...e.avoir, ...extra, 'id': idAvoir, 'statut': 'actif', 'factureId': fac!['id']}, prefixe: 'AVT');
+    final ins = avoirs.inserer({...e.avoir, ...extra, 'id': idAvoir, 'statut': 'actif', 'factureId': fac!['id'], 'tiersCode': d.tiersCleDe(fac)}, prefixe: 'AVT');
     annulations.add(ins.annuler);
     final ecr = m.collection('ecritures');
     final ids = <String>[];
-    for (final x in e.ecritures) {
+    // BE 6 : la pièce dont l'émission a passé son écriture voit l'avoir contre-passer ses composantes (hors taxes, TVA, AIB collecté) ; une pièce dont l'écriture n'est pas passée (AIB subi, D4)
+    // n'en passe pas non plus ; une pièce d'avant (aucune écriture à l'émission) garde la contre-passation de la caisse.
+    final statutEcr = '${fac['ecritureStatut'] ?? ''}';
+    final aEcrire = statutEcr == 'passee'
+        ? d.ecrituresAvoirFactureTiers(fac, montant: e.avoir['montant'] as num, numeroAvoir: '${e.avoir['reference']}', pieceAvoirId: idAvoir, jour: _iso(maintenant), comptes: comptesAib(m, maintenant)).ecritures
+        : (statutEcr == 'non_passee' ? const <Map<String, Object?>>[] : e.ecritures);
+    for (final x in aEcrire) {
       final w = ecr.inserer({...x, 'statut': 'brouillon'}, prefixe: 'ECR');
       ids.add('${w.fiche['id']}');
       annulations.add(w.annuler);
@@ -209,6 +240,10 @@ ResultatAvoirTiers emettreAvoirTiers(
       'avoirIds': [...((fac['avoirIds'] as List?) ?? const []), idAvoir],
       'montantAvoirs': e.montantAvoirs,
     }, journaliser: false));
+    // BE 11 : un avoir TOTAL d'une pièce née des lignes rétablit la part du patient sur ses factures (la caisse peut de nouveau l'encaisser) ; un avoir partiel ne rétablit rien.
+    if (fac['origine'] == 'lignes' && e.montantAvoirs >= (fac['montantTTC'] as num)) {
+      TiersPoste(m, role: role, horloge: () => maintenant, auteur: quand, gestes: gestes).reduirePartPatient(fac, restituer: true);
+    }
     m.journaliser('Avoir sur une facture à une entreprise émis', 'M9', 'AvoirFactureTiers', '${e.avoir['reference']}', null, {
       'facture': fac['numero'],
       'acheteur': '${fac['acheteurNom']} (IFU ${fac['acheteurIfu']})',

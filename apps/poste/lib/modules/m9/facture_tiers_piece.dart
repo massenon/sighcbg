@@ -55,9 +55,14 @@ PieceA4 pieceFactureTiers(
       ('Date', dateDe(f['date'])),
       ('Acheteur', '${f['acheteurNom'] ?? ''}'),
       ('IFU de l’acheteur', '${f['acheteurIfu'] ?? ''}'),
+      if (f['origine'] == 'lignes') ...[
+        ('Tiers payeur', '${f['tiersNom'] ?? f['acheteurNom'] ?? ''} (${f['tiersCode'] ?? ''})'),
+        ('Patients', '${((f['patients'] as List?) ?? const []).map((p) => (p as Map)['patientNom']).join(', ')}'),
+      ] else ...[
       ('Compagnie', '${f['compagnie'] ?? f['compagnieCode'] ?? ''}'),
       ('Souscripteur', '${f['souscripteur'] ?? ''}'),
       ('Période', '${dateDe(f['debut'])} au ${dateDe(f['fin'])}'),
+      ],
       ('Situation d’AIB', '${libelleSituation ?? f['aibSituation'] ?? ''}'),
     ],
     blocs: [
@@ -74,6 +79,7 @@ PieceA4 pieceFactureTiers(
           {'k': 'TOTAL TTC', 'v': m(mt.total)},
           {'k': 'AIB ${f['aibTaux']} % (acompte sur impôt, retenu à l’acheteur sur le hors taxes)', 'v': m(mt.aib)},
           {'k': 'NET À PAYER (hors taxes + AIB)', 'v': m(mt.net)},
+          if (f['montantDu'] != null && n(f['montantDu']) != mt.net) {'k': 'MONTANT DÛ PAR LE TIERS (mode « base moins AIB retenu »)', 'v': m(f['montantDu'])},
           if (mecefActif) {'k': 'Base normalisée MECeF', 'v': m(mt.base)},
         ]))
       else

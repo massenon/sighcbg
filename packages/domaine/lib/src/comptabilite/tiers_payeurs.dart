@@ -171,6 +171,10 @@ VerdictTiers tiersLignesFacturables(FicheTiers? facture, Iterable<FicheTiers> pi
   }
   if (facture['proforma'] == true) return _non('FACTURE_PATIENT_PROFORMA', 'Une pro-forma n’est pas une vente : elle ne se refacture pas à un tiers.', 'Choisir la facture de vente.');
   if (facture['type'] == 'Avoir' || _n(facture['montantTTC']) < 0) return _non('FACTURE_PATIENT_AVOIR', 'Un avoir ne se refacture pas à un tiers.', 'Choisir la facture de vente.');
+  // BE 11 : le tiers se facture AVANT l'encaissement. Une facture patient déjà NORMALISÉE (numéro MECeF posé) ne se réduit plus : elle ne se réécrit pas.
+  if (_s(facture['numeroMecef']).isNotEmpty) {
+    return _non('FACTURE_PATIENT_NORMALISEE', 'La facture ${_s(facture['numero'])} est déjà normalisée (${_s(facture['numeroMecef'])}) : une pièce normalisée ne se réécrit pas, le tiers se facture AVANT l’encaissement.', 'Choisir une facture non normalisée, ou corriger celle-ci par un avoir.');
+  }
   return VerdictTiers.ok({
     'facture': facture,
     'lignes': [
@@ -497,7 +501,7 @@ EcrituresTiers ecrituresFactureTiers(FicheTiers f, {required CpdComptesAib compt
     if (tva > 0) {...b, 'compte': compteTva ?? '443000', 'compteLibelle': 'État — TVA facturée', 'libelle': 'TVA — ${_s(f['numero'])}', 'debit': 0, 'credit': tva},
     if (aib > 0) {...b, 'compte': comptes.retenu, 'compteLibelle': 'AIB retenu (dette envers l’État)', 'libelle': 'AIB collecté — ${_s(f['numero'])}', 'debit': 0, 'credit': aib},
   ];
-  return _equilibre(e) ? EcrituresTiers(e) : const EcrituresTiers([], nonPassee: 'desequilibre', motif: 'La pièce ne s’équilibre pas (RG-10) : aucune écriture n’est passée.');
+  return _equilibre(e) ? EcrituresTiers(e) : const EcrituresTiers([], nonPassee: 'desequilibre', motif: 'La pièce ne s’équilibre pas : aucune écriture n’est passée.');
 }
 
 /// La contre-passation d'un AVOIR (partiel ou total) de [montant] sur la pièce [f] : chaque composante (hors taxes, TVA, AIB) se répartit au prorata CUMULÉ, de sorte que la somme des
@@ -526,7 +530,7 @@ EcrituresTiers ecrituresAvoirFactureTiers(FicheTiers f, {required num montant, r
     if (a > 0) {...b, 'compte': comptes.retenu, 'compteLibelle': 'AIB retenu (dette envers l’État)', 'libelle': 'AIB annulé — avoir $numeroAvoir', 'debit': a, 'credit': 0},
     {...b, 'compte': compteClients ?? '411000', 'compteLibelle': 'Clients', 'libelle': 'Créance réduite — avoir $numeroAvoir', 'debit': 0, 'credit': ht + tva + a},
   ];
-  return _equilibre(e) ? EcrituresTiers(e) : const EcrituresTiers([], nonPassee: 'desequilibre', motif: 'L’avoir ne s’équilibre pas (RG-10) : aucune écriture n’est passée.');
+  return _equilibre(e) ? EcrituresTiers(e) : const EcrituresTiers([], nonPassee: 'desequilibre', motif: 'L’avoir ne s’équilibre pas : aucune écriture n’est passée.');
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------

@@ -20,15 +20,42 @@ import 'normalisation.dart' show refusRetransmission;
 
 num _n(Object? v) => v is num ? v : (num.tryParse('${v ?? ''}') ?? 0);
 
-/// La collection des avoirs des factures à une entreprise. À part de `avoirs` (caisse) : elle porte un acheteur et ne part jamais vers un téléphone ; la SÉRIE de numéros
-/// (`caisse.avoirs`) reste unique, calculée sur les deux collections.
-const String colAvoirsTiers = 'avoirsTiers';
+/// La collection des avoirs : UNE SEULE (BE 12, 23/11/2026). L'avoir d'une facture à un tiers y est écrit avec le type [typeAvoirFactureTiers] ; le registre MECeF des avoirs la lit, sans second
+/// registre. Les avoirs de tiers, nominatifs (IFU et nom d'une entreprise), ne partent JAMAIS vers un téléphone : la collection `avoirs` entière n'y va plus (le téléphone n'en lit aucun). La série
+/// de numéros (`caisse.avoirs`) reste unique.
+const String colAvoirsTiers = 'avoirs';
+
+/// L'ancienne collection à part (v33) : lue et migrée vers `avoirs` à l'ouverture du poste (une pièce émise ne se réécrit jamais : l'avoir est copié, l'ancienne fiche archivée, RG-14).
+const String colAvoirsTiersAncienne = 'avoirsTiers';
 
 /// Le type porté par l'avoir d'une facture à une entreprise.
 const String typeAvoirFactureTiers = 'avoir_tiers_payeur';
 
 /// L'unique ligne d'une facture à une entreprise, telle que la normalisation et l'avoir la lisent (identifiant stable `L001`, jamais saisie : le montant est la part du relevé).
 List<Map<String, Object?>> lignesFactureTiers(Map<String, Object?> f) {
+  // Une pièce née des LIGNES des patients (BE 4) porte ses prestations : une ligne par prestation, désignée avec son patient, pour la pièce imprimée et la normalisation.
+  if (f['origine'] == 'lignes' && f['lignes'] is List && (f['lignes'] as List).isNotEmpty) {
+    var rang = 0;
+    return [
+      for (final l0 in (f['lignes'] as List))
+        () {
+          final l = (l0 as Map).cast<String, Object?>();
+          rang++;
+          final montant = _n(l['montant']);
+          return <String, Object?>{
+            'id': 'L${rang.toString().padLeft(3, '0')}',
+            'designation': '${l['designation']} — ${l['patientNom'] ?? ''} (${l['factureNumero'] ?? ''})',
+            'quantite': 1,
+            'prixUnitaire': montant,
+            'montantBrut': montant,
+            'montant': montant,
+            'remise': 0,
+            'partAssureur': 0,
+            'partPersonnel': 0,
+          };
+        }()
+    ];
+  }
   final montant = _n(f['montantTTC']);
   return [
     {
@@ -43,6 +70,16 @@ List<Map<String, Object?>> lignesFactureTiers(Map<String, Object?> f) {
       'partPersonnel': 0,
     }
   ];
+}
+
+/// L'UNIQUE ligne que porte un AVOIR sur une pièce : celle de la pièce à une ligne, sinon une ligne de prise en charge qui dit le nombre de patients (l'avoir contre-passe un MONTANT de la pièce,
+/// plafonné au cumul, jamais une prestation choisie).
+Map<String, Object?> ligneAvoirFactureTiers(Map<String, Object?> f) {
+  final l = lignesFactureTiers(f);
+  if (l.length == 1) return l.first;
+  final n = (f['patients'] is List) ? (f['patients'] as List).length : l.length;
+  final montant = _n(f['montantTTC']);
+  return {'id': 'L001', 'designation': 'Prise en charge des soins ($n patient${n > 1 ? 's' : ''}, ${l.length} prestations)', 'quantite': 1, 'prixUnitaire': montant, 'montantBrut': montant, 'montant': montant, 'remise': 0, 'partAssureur': 0, 'partPersonnel': 0};
 }
 
 /// Ce qui reste à contre-passer sur la pièce : son montant moins les avoirs déjà portés (jamais négatif).
@@ -105,7 +142,7 @@ VerdictAvoirTiers emettreAvoirFactureTiers({
   }
   final reste = resteAvoirableFactureTiers(facture);
   final voulu = montant ?? reste;
-  final ligne = lignesFactureTiers(facture).first;
+  final ligne = ligneAvoirFactureTiers(facture);
   final nommee = {...ligne, 'montant': voulu, 'prixUnitaire': voulu, 'montantBrut': voulu};
   final AvoirEmis e;
   try {

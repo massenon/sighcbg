@@ -226,13 +226,23 @@ void main() {
       expect(depotFactureTiersOuvert([{...d, 'etat': valDepotAppliquee}], 'avoir', 'FTP00001'), isNull);
       expect(depotFactureTiersOuvert([{...d, 'etat': valDepotRefusee}], 'avoir', 'FTP00001')!['etat'], valDepotRefusee);
     });
-    test('la mère refuse l\'écriture d\'un poste sur les deux collections ; elle seule applique ; les autres collections ne sont pas concernées', () {
-      for (final c in facturesTiersCollectionsSync) {
-        expect(refusEcritureFactureTiers(c, mere: false)!.code, 'emission_reservee_mere');
+    test("la mère refuse l'écriture d'un poste sur la pièce née du RELEVÉ et l'ancienne collection d'avoirs ; elle accepte celle d'un poste sur la pièce née des LIGNES, les tiers, règlements et lettrages", () {
+      // Pièce née du relevé de M9 (origine absente ou `releve`) : réservée à la mère, qui tient la normalisation.
+      for (final c in [colFacturesTiers, colAvoirsTiersAncienne]) {
+        expect(refusEcritureFactureTiers(c, mere: false)!.code, 'emission_reservee_mere', reason: c);
+        expect(refusEcritureFactureTiers(c, mere: false, champs: {'origine': 'releve'})!.code, 'emission_reservee_mere', reason: c);
         expect(refusEcritureFactureTiers(c, mere: true), isNull);
       }
+      // BE 8 : la pièce née des lignes s'écrit sur le poste émetteur (numéro provisoire) ; seul le numéro MECeF du boîtier lui est refusé.
+      expect(refusEcritureFactureTiers(colFacturesTiers, mere: false, champs: {'origine': 'lignes', 'numero': 'FT-2026-PROV-PF1-0001'}), isNull);
+      expect(refusEcritureFactureTiers(colFacturesTiers, mere: false, champs: {'montantAvoirs': 5}, actuelle: {'origine': 'lignes'}), isNull);
+      expect(refusEcritureFactureTiers(colFacturesTiers, mere: false, champs: {'numeroMecef': 'FAUX'}, actuelle: {'origine': 'lignes'})!.code, 'emission_reservee_mere');
+      for (final c in [colTiersPayeurs, colReglementsTiers, colLettragesTiers]) {
+        expect(refusEcritureFactureTiers(c, mere: false), isNull, reason: c);
+      }
       expect(refusEcritureFactureTiers('factures', mere: false), isNull);
-      expect(facturesTiersCollectionsSync, ['facturesTiers', 'avoirsTiers']);
+      expect(facturesTiersCollectionsSync, ['facturesTiers', 'tiersPayeurs', 'reglementsTiers', 'lettragesTiers', 'avoirsTiers']);
+      expect(colAvoirsTiers, 'avoirs', reason: "BE 12 : une seule collection d'avoirs");
     });
   });
 

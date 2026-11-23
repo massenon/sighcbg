@@ -163,6 +163,7 @@ VerdictFactureTiers emettreFactureTiersPayeur({
   return VerdictFactureTiers.ok({
     'numero': numero,
     'type': typeFactureTiersPayeur,
+    'origine': 'releve',
     'statut': 'actif',
     'date': _iso(date),
     'acheteurIfu': ifu,
@@ -194,6 +195,13 @@ VerdictFactureTiers emettreFactureTiersPayeur({
 }
 
 /// La phrase du rattachement, pour l'écran et la pièce : d'où vient le montant.
-String rattachementFactureTiers(Map<String, Object?> f) =>
-    'Part prise en charge de « ${f['souscripteur']} » au relevé de M9 (${f['compagnie'] ?? f['compagnieCode']}, ${f['periodeLabel'] ?? f['periode']}, du ${f['debut']} au ${f['fin']}) : '
-    '${_montant((f['montantReleve'] as num?) ?? 0)} F sur ${f['nbFilles']} facture(s) patient (${((f['piecesFilles'] as List?) ?? const []).join(', ')}).';
+String rattachementFactureTiers(Map<String, Object?> f) {
+  if (f['origine'] == 'lignes') {
+    final lignes = ((f['lignes'] as List?) ?? const []);
+    final patients = ((f['patients'] as List?) ?? const []);
+    return 'Prise en charge par « ${f['tiersNom'] ?? f['acheteurNom']} » (${f['tiersCode'] ?? ''}) de ${lignes.length} prestation(s) de ${patients.length} patient(s), '
+        'soit ${_montant((f['base'] as num?) ?? (f['montantTTC'] as num?) ?? 0)} F, sur les factures ${((f['piecesFilles'] as List?) ?? const []).join(', ')}.';
+  }
+  return 'Part prise en charge de « ${f['souscripteur']} » au relevé de M9 (${f['compagnie'] ?? f['compagnieCode']}, ${f['periodeLabel'] ?? f['periode']}, du ${f['debut']} au ${f['fin']}) : '
+      '${_montant((f['montantReleve'] as num?) ?? 0)} F sur ${f['nbFilles']} facture(s) patient (${((f['piecesFilles'] as List?) ?? const []).join(', ')}).';
+}

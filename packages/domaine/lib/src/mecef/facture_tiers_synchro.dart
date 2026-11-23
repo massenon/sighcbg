@@ -16,6 +16,7 @@ library;
 import '../droits/gestes_reserves.dart';
 import '../validation/validation.dart' show RefusValidation, valInstant;
 import '../validation/validation_deposee.dart';
+import '../comptabilite/tiers_payeurs.dart' show colTiersPayeurs, colReglementsTiers, colLettragesTiers, origineFactureTiersLignes;
 import 'facture_tiers_payeur.dart';
 import 'facture_tiers_suite.dart';
 import 'montants.dart' show validerAcheteurMecef;
@@ -24,7 +25,11 @@ import 'montants.dart' show validerAcheteurMecef;
 const String valGenreFactureTiers = 'facture_tiers';
 
 /// Les deux collections qui voyagent (famille A de la mère, jamais vers un téléphone).
-const List<String> facturesTiersCollectionsSync = [colFacturesTiers, colAvoirsTiers];
+const List<String> facturesTiersCollectionsSync = [colFacturesTiers, colTiersPayeurs, colReglementsTiers, colLettragesTiers, colAvoirsTiersAncienne];
+
+/// Les collections dont les fiches portent l'ÉTIQUETTE du poste dans leur identifiant (`F1-FTP00005`) : deux postes hors ligne ne forment jamais deux fiches du même identifiant, et un renvoi
+/// d'une fiche à une autre (un lettrage vers sa pièce) désigne la même fiche partout.
+const List<String> tiersCollectionsAPrefixe = [colFacturesTiers, colTiersPayeurs, colReglementsTiers, colLettragesTiers];
 
 /// Les trois demandes qu'un fileul peut déposer.
 const String factureTiersActionEmettre = 'emettre';
@@ -39,13 +44,33 @@ const Map<String, String> factureTiersLibellesActions = {
   factureTiersActionTransmettre: 'Transmission d’une facture à une entreprise au dispositif fiscal',
 };
 
-/// Le contrôle UNIQUE que la mère refait à l'écriture d'un poste sur ces deux collections : un refus nommé, ou `null` (la mère applique ; un poste qui n'est pas la mère est refusé).
-/// [mere] : l'écriture vient de la mère elle-même. Miroir exact au banc Node (`mere.js`, `refusFactureTiersEcriture`).
-({String code, String motif, String geste})? refusEcritureFactureTiers(String collection, {required bool mere}) {
+/// Le contrôle UNIQUE que la mère refait à l'écriture d'un poste sur ces collections : un refus nommé, ou `null`. [mere] : l'écriture vient de la mère elle-même. Miroir exact au banc Node
+/// (`mere.js`, `refusFactureTiersEcriture`).
+///
+/// Deux circuits : la pièce née du RELEVÉ de M9 (collection `facturesTiers`, origine `releve` ou absente) reste réservée à la mère, qui tient la normalisation (un fileul y dépose une demande) ;
+/// la pièce née des LIGNES des patients (origine `lignes`, BE 4 et BE 8 du 23/11/2026) s'écrit sur le poste émetteur (la caisse facture le tiers AVANT l'encaissement, hors ligne), avec un numéro
+/// provisoire que la mère remplace par le rang définitif ; seul le numéro MECeF, que le boîtier de la mère pose, lui est refusé. Les fiches de tiers, règlements et lettrages s'écrivent sur tout
+/// poste ; l'ancienne collection `avoirsTiers` (migrée vers `avoirs`) n'est plus écrite que par la mère.
+({String code, String motif, String geste})? refusEcritureFactureTiers(String collection, {required bool mere, Map<String, Object?>? champs, Map<String, Object?>? actuelle}) {
   if (mere || !facturesTiersCollectionsSync.contains(collection)) return null;
+  const libres = [colTiersPayeurs, colReglementsTiers, colLettragesTiers];
+  if (libres.contains(collection)) return null;
+  if (collection == colFacturesTiers) {
+    final origine = champs?['origine'] ?? actuelle?['origine'];
+    if (origine == origineFactureTiersLignes) {
+      if (champs != null && champs['numeroMecef'] != null && '${champs['numeroMecef']}'.isNotEmpty && champs['numeroMecef'] != actuelle?['numeroMecef']) {
+        return (
+          code: 'emission_reservee_mere',
+          motif: 'Le numéro MECeF d’une facture à un tiers est posé par le boîtier de la mère : un poste ne le certifie pas.',
+          geste: 'Laisser la mère transmettre la pièce au dispositif fiscal.'
+        );
+      }
+      return null;
+    }
+  }
   return (
     code: 'emission_reservee_mere',
-    motif: 'Une facture à une entreprise et son avoir ne s’écrivent que sur le poste mère : elle seule tient la numérotation et la normalisation fiscale.',
+    motif: 'Une facture à une entreprise née du relevé de M9 ne s’écrit que sur le poste mère : elle seule tient la numérotation et la normalisation fiscale.',
     geste: 'Déposer une demande (« Émettre une facture à une entreprise ») : la mère l’applique sous votre rôle.'
   );
 }
