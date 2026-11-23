@@ -52,6 +52,29 @@ Détail de chaque sujet dans `docs/modifications/`.
 
 - **Vidage du jeu de démonstration** (`vidage-jeu-demonstration.md`) : les 12 prestataires externes fictifs sont archivés (archivage) ou effacés (suppression physique) via la donnée `cfbFichesDuJeuConservees` ; 11 collections d'activité créées à l'usage entrent dans l'archivage et le vidage (`cfbActiviteHorsJeu`) ; « Régénérer le jeu » REMET les données de test (le dit désormais) ; la suppression physique du poste exige le nom de la clinique, un second profil et le motif, après une sauvegarde ; celle de la mère garde la configuration, efface archives, journal technique et scans. *Testé ; non vérifié à l'écran ni sur une mère réelle.*
 
-## En cours
+## 21/11/2026 (suite 2) : travaux fusionnés
 
-Prix provisoires du jeu et validation en lot (agent encore au travail), manuel administrateur avec captures, essai réel mère et fileul.
+Détail de chaque sujet dans `docs/modifications/`.
+
+- **Prix provisoires** (`prix-provisoires-et-validation-en-lot.md`, décision `docs/prd/DECISIONS-2026-11-21-VALIDATION-EN-LOT.md`) : le jeu livré n'a plus aucun prix ; « Valider les prix provisoires » (validation en lot, motif, une version et une ligne de journal par prix, refus nommé par ligne).
+- **Textes « draft »** (`inventaire-draft.md`) : « (draf1 §23) » retiré ; cliquet `draft_non_affiche_test.dart`. Libellé « Validation de la paie » au ruban RH (adaptation `adapterManifesteJson`).
+- **Modèles de rapports** (`rap-telechargement-modeles.md`) : chaque modèle se télécharge en PDF (papier à en-tête, emplacement choisi) ; l'enregistrement en PDF de l'aperçu n'avale plus ses erreurs.
+- **Validation de l'AIB** (`aib-validation-statuts.md`) : cadre « Où en est la validation », « Arrêter ce taux », « Valider cette version » dans les onglets base, IFU, comptes ; messages d'absence de droit. La cause chez la Direction : ancienne version installée sans le droit donné à l'administrateur.
+- **Vidage du jeu de démonstration** (`vidage-jeu-demonstration.md`, `vidage-jeu-suites.md`) : prestataires, produits, fournisseurs, souscripteurs, ambulances fictifs archivés / effacés ; 11 collections d'activité hors jeu ajoutées au vidage ; suppression physique depuis la MÈRE seulement (refus nommé sur un fileul), sauvegarde CHIFFRÉE `.sghx` relue avant d'agir, le fileul purge à l'annonce de la mère ; « Régénérer » remet le jeu livré (message clarifié). Banc de synchronisation : `IMPORT-IMP1` (dart introuvable sous Windows) et `SYNC-R5` (délais sous charge) corrigés : 715/715.
+- **Services, spécialités, recherche** (`services-specialites-recherche.md`) : une seule source de services (`ServicesClinique`, 15 écrans), sans doublon ; une spécialité créée devient un service et prépare sa prestation de consultation « à valider » ; recherche globale : « fournisseurs » et « prescripteurs » retrouvés ; champs de recherche ajoutés à 4 listes ; cadre bleu à clé retiré de 4 écrans de mot de passe.
+- **Tri de la suite complète** (`triage-suite-complete.md`) : verrous de fichiers Windows, chemins et CRLF, droits de « Tarifs de consultation » trop larges (corrigé), dérivation des droits, écarts voulus déclarés. Restent 9 échecs d'impression propres à Windows, identiques sur la v34 d'origine.
+- **Régime de TVA et régime d'imposition** : « Régime de TVA » = liste « Assujetti à la TVA » / « Exonéré de TVA » (exonéré par défaut) ; nouveau champ « Régime d'imposition » (réel normal, réel simplifié, synthétique : liste à confirmer avec la DGI et l'expert-comptable). Bandeaux de « Activité des modules » et « Paramètres fiscaux » supprimés. Libellé « Les certificats et attestations que la clinique délivre » (sans nombre). Type de pièce sans prix : « à valider » (plus « 0 FCFA »).
+- **Écoute réseau de la mère** : le service de la mère n'écoutait que `127.0.0.1` ; réglage `ecouteReseau` (ouvert au réseau local par défaut dans le poste, `SIGH_ECOUTE=local` pour le restreindre) ; test `mere_ecoute_reseau_test.dart`. Le port 9000 doit être autorisé dans le pare-feu Windows de la mère.
+- **Décisions du 21/11/2026** : `docs/prd/DECISIONS-2026-11-21.md` (toutes les décisions validées ; question 65 de l'assistant : lecture des lits pour l'aide-soignante, ambulancier refusé).
+- **Tests** : PHPUnit 254, rbac 22, relais web 37, `sync_dart` 185, domaine 5 204+, banc de synchronisation 715/715 ; poste : suite complète à relancer sur l'ensemble final. `phpunit.xml` fixe `APP_URL`.
+
+## 23/11/2026 : manuel administrateur
+
+- Trois chapitres générés par les tests d'écran et par un vrai relais de démonstration : Poste mère et installation (119 captures, 124 figures), Configuration clinique (179 captures, 75 écrans du domaine Système), Relais web (50 captures réelles, script `tools/manuel/capturer-relais.mjs`). Tests de couverture : un écran sans capture fait échouer le test.
+- Assemblage final en cours : sommaire sur une page agrandie avec numéros de page, police agrandie, mentions « non vérifié » et bloc « 99 / 100 » retirés, contrôle automatique `tools/manuel/controle-manuel.mjs`, captures à refaire (régimes fiscaux, modules, types de pièces) et à ajouter (validation d'une fiche d'aide, envois SMS, courriel, relais).
+
+## En attente
+
+- **Questions de la Direction** : aucune ouverte (décisions du 21/11/2026 validées). Libellés « Assujetti / Exonéré » et liste des régimes d'imposition : à faire confirmer par l'expert-comptable.
+- **Validations en attente (à faire aux écrans, avec auteur, date et motif)** : barème de l'AIB (1 % et 3 % non arrêtés ; 5 % arrêté au 07/09/2026), comptes de l'AIB (4492, 4478, 891, 401000 « à confirmer par l'expert-comptable »), taux fiscaux (CNSS, VPS, barème de l'ITS, TVA), type de versement 521000 (Banque) et opérateurs MTN / Moov / Celtiis (valeurs d'attente), tarifs : tous à poser puisque le jeu n'a plus de prix.
+- **Reste à faire** : suite complète du poste sur l'ensemble final, reconstruction de l'installateur, essai réel mère et fileul sur deux ordinateurs, manuel final.
