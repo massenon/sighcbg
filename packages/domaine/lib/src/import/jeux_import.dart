@@ -366,6 +366,8 @@ String _referenceMouvement(List<_V> fiches) {
 final JeuImport jeuPersonnel = JeuImport(
   id: 'personnel',
   restreint: true,
+  // Décision du 23/11/2026 (P 4) : le personnel VOYAGE dans la demande d'un fileul, sous le droit paie de l'auteur (relu par la mère) ; les autres jeux restreints gardent leur règle.
+  voyageSiDroitPaie: true,
   octetsMaxDefaut: octetsMaxImportCourt,
   ecran: 'imp-personnel',
   libelle: 'Importation du personnel',

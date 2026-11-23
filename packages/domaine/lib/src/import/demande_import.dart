@@ -21,9 +21,13 @@
 /// (`apps/poste/test/grand_stock_mesure_test.dart` à l'arbre d'avant) et levé : identité commune, valeur de DÉPART des compteurs ([champDepartCompteurs]), fiche PROPRE AU POSTE tant que la
 /// mère n'a pas confirmé ([ficheLocaleAuPoste]), rejeu SANS EFFET ([appliquerDemande]).
 ///
-/// UN JEU RESTREINT (patients, personnel, soldes, courriers, stock vivant, comptage d'inventaire) ne passe JAMAIS par une demande : ses lignes ne voyagent pas dans une fiche partagée
-///. Le Personnel (identité et salaire) reste réservé à la mère : l'administrateur et la DAF le gèrent au module RH, au poste de la mère. La mère le REDIT à chaque demande :
-/// une demande forgée par un fileul falsifié est refusée en le nommant.
+/// UN JEU RESTREINT (patients, soldes, courriers, stock vivant, comptage d'inventaire) ne passe JAMAIS par une demande : ses lignes ne voyagent pas dans une fiche partagée. La mère le REDIT à
+/// chaque demande : une demande forgée par un fileul falsifié est refusée en le nommant (`JEU_RESTREINT`).
+///
+/// UNE SEULE EXCEPTION, voulue par la Direction (23/11/2026, « validations une à une », P 4, qui remplace « jeu restreint jamais en demande » POUR LE PERSONNEL SEULEMENT) : le PERSONNEL (fiches des
+/// agents, salaire de base compris) VOYAGE dans la demande d'un fileul, à la condition que l'AUTEUR détienne le droit paie (`DROIT_PAIE_REQUIS`, jugé par le fileul avant toute écriture, puis RELU
+/// par la mère, rien d'écrit sinon). Le drapeau est [JeuImport.voyageSiDroitPaie], jamais un nom de jeu en dur ici. Les lignes ne sont lisibles que de la mère et du poste auteur (la collection des
+/// demandes ne se synchronise qu'entre eux : jamais un autre fileul, jamais un téléphone ; le relais ne voit que du chiffré) et le verdict les efface ; le journal d'audit ne porte ni ligne ni montant.
 ///
 /// Les lignes du fichier voyagent dans la demande EN CLAIR (la mère doit pouvoir rejouer) jusqu'au verdict, qui les EFFACE : elles sont lues, entre le dépôt et le verdict, par la mère et par
 /// les postes qui reçoivent le journal des demandes (famille A) ; jamais par un téléphone, et le relais ne voit que du chiffré.
@@ -96,10 +100,10 @@ class RegimeDemandesImport {
   final Set<String> collectionsDeLaMere;
 
   /// Le jeu passe-t-il par une demande sur un fileul rattaché ? Non restreint, et une collection cible que la mère seule écrit.
-  bool exigeLaMere(JeuImport j) => !j.restreint && j.cibles.any(collectionsDeLaMere.contains);
+  bool exigeLaMere(JeuImport j) => (!j.restreint || j.voyageSiDroitPaie) && j.cibles.any(collectionsDeLaMere.contains);
 
   /// Un jeu RESTREINT qui écrit de la configuration ne s'importe qu'au poste de la mère : le fileul le dit au lieu de proposer un envoi.
-  bool reserveALaMere(JeuImport j) => j.reserveMere || (j.restreint && j.cibles.any(collectionsDeLaMere.contains));
+  bool reserveALaMere(JeuImport j) => j.reserveMere || (j.restreint && !j.voyageSiDroitPaie && j.cibles.any(collectionsDeLaMere.contains));
 }
 
 /// P 4 (Direction, 23/11/2026) : les lignes d'un jeu qui porte de la PAIE (une colonne réservée au droit paie : le salaire de base du personnel) ne voyagent dans une demande QUE si l'AUTEUR détient le droit
@@ -263,7 +267,7 @@ Map<String, Object?> composerDemandeImport({
   String? identiteLot,
 }) {
   assert(analyse.accepte && analyse.aEcrire > 0, 'une demande ne part que d\'un fichier vérifié');
-  assert(!jeu.restreint, 'un jeu restreint ne passe jamais par une demande');
+  assert(!jeu.restreint || jeu.voyageSiDroitPaie, 'un jeu restreint ne passe jamais par une demande (seul le personnel voyage, sous le droit paie)');
   return {
     'id': id,
     'statut': 'actif',
@@ -419,7 +423,7 @@ VerdictDemandeImport traiterDemandeImport(
   }
   final sansPaie = refusDroitPaieDemande(j, port.profil);
   if (sansPaie != null) return VerdictDemandeImport.refusee(sansPaie.code, sansPaie.motif, sansPaie.geste);
-  if (j.restreint) {
+  if (j.restreint && !j.voyageSiDroitPaie) {
     return VerdictDemandeImport.refusee('JEU_RESTREINT', 'le jeu « ${j.libelle} » porte des données restreintes : il ne passe jamais par une demande', 'Importez ce jeu au poste de la mère, par un profil qui en détient le droit.');
   }
   if (!regime.exigeLaMere(j)) {
@@ -488,7 +492,8 @@ VerdictDemandeImport traiterDemandeImport(
         premier?.code ?? 'ANALYSE_REFUSEE',
         premier == null
             ? 'le fichier ne passe plus l’analyse à la mère'
-            : 'rejoué à la mère, le fichier est refusé${premier.n > 0 ? ' (ligne ${premier.n}, ${premier.colonne})' : ''} : ${premier.motif}',
+            // Un jeu restreint (le personnel : rémunération) ne cite jamais une valeur de cellule hors de la ligne : le motif du constat peut la porter, il reste donc au poste qui l'a lu.
+            : 'rejoué à la mère, le fichier est refusé${premier.n > 0 ? ' (ligne ${premier.n}, ${premier.colonne})' : ''} : ${j.restreint ? 'code ${premier.code}' : premier.motif}',
         premier?.geste ?? 'Corrigez le fichier puis refaites la demande.',
         lot: lot == null ? null : '${lot['reference']}');
   }
