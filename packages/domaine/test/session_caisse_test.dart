@@ -240,7 +240,7 @@ void main() {
       final debit = r.ecritures.fold<num>(0, (a, e) => a + (e['debit'] as num));
       final credit = r.ecritures.fold<num>(0, (a, e) => a + (e['credit'] as num));
       expect(debit, credit);
-      expect(r.ecritures.first['compte'], '411000');
+      expect(r.ecritures.first['compte'], compteCreditPatientGraine, reason: 'option A : l’avoir non remboursé est un crédit patient (4191), non un 411');
       expect(r.ecritures.last['compte'], '571000');
       // Le bon est soldé : second remboursement refusé ; partiel autorisé jusqu'au reste.
       expect(rembourser(mouvements: [r.mouvement!]).refus!.code, codeBonDejaRembourse);

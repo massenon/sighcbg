@@ -437,6 +437,8 @@ class _EtatModaleAvoir extends State<_ModaleAvoir> {
         avoirs: avoirs.actives,
         // (d) L'avoir débite le compte de produit (706) ou le compte de rabais/avoir que le comptable a réglé aux paramètres de caisse.
         compteProduit: SessionCaissePoste.comptes(m, c.aujourdhui).produitAvoir,
+        // OPTION A (Direction, 23/11/2026) : un avoir non remboursé en espèces est une dette envers le patient (crédit patient, 4191), jamais une créance 411 que le logiciel n'a pas écrite.
+        compteCreance: SessionCaissePoste.comptes(m, c.aujourdhui).creditPatient,
       );
     } on RefusAvoir catch (e) {
       ToastsSigh.afficher(widget.ecran, 'Avoir refusé.',

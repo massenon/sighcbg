@@ -68,8 +68,8 @@ void main() {
     });
   });
 
-  group('crédit patient : trop-perçu 571 / 4191, restitution 4191 / 571, imputation 4191 / 411', () {
-    test('de bout en bout : conserver un trop-perçu, l’imputer sur une pièce (jamais 706), en restituer une partie', () {
+  group('crédit patient : trop-perçu 571 / 4191, restitution 4191 / 571, imputation 4191 / 706 (option A)', () {
+    test('de bout en bout : conserver un trop-perçu, l’imputer sur une pièce (débit 4191 / crédit 706), en restituer une partie', () {
       final m = jeu(plus: {'avoirs': <Map<String, Object?>>[]});
       final o = ouvrir(m);
       // Le patient laisse 3 000 de trop : le caissier le laisse au crédit (choix tracé).
@@ -82,14 +82,15 @@ void main() {
       expect(ecr.any((e) => e['compte'] == comptePrestations), isFalse, reason: 'un trop-perçu n’est pas un produit');
       // Les espèces de la session portent le trop-perçu.
       expect(totauxSession(m.collection(colSessionsCaisse).parId(o['id'])!, mouvements: m.collection(colMouvementsCaisse).toutes).theorique, 23000);
-      // Imputation sur la pièce F1 (2 000) : débit 4191 / crédit 411, aucun 706, aucune espèce.
+      // Imputation sur la pièce F1 (2 000) : débit 4191 / crédit 706 (option A), aucune espèce, aucun 411.
       encaisserFacture(m, 'F1', lignes: ['L1'], versements: [const VersementSaisi(montant: 2000, type: codeTypeCreditPatient)], maintenant: auj);
       expect(SessionCaissePoste.creditDuPatient(m, 'P1'), 1000);
       ecr = m.collection('ecritures').toutes;
-      final imput = ecr.where((e) => '${e['origine']}'.contains('imputation du crédit patient')).toList();
+      final imput = ecr.where((e) => '${e['libelle']}'.contains('Crédit patient (imputé)')).toList();
       expect(som(imput.where((e) => e['compte'] == compteCreditPatientGraine), 'debit'), 2000);
-      expect(som(imput.where((e) => e['compte'] == compteClientsPatients), 'credit'), 2000);
-      expect(imput.any((e) => e['compte'] == comptePrestations), isFalse, reason: 'le produit ne se double jamais');
+      expect(som(imput.where((e) => e['compte'] == comptePrestations), 'credit'), 2000, reason: 'le produit est constaté à l’imputation, une seule fois');
+      expect(imput.any((e) => e['compte'] == compteClientsPatients), isFalse, reason: 'aucun 411');
+      expect(imput.any((e) => e['compte'] == compteCaisse), isFalse, reason: 'aucun mouvement d’espèces');
       expect(som(ecr, 'debit'), som(ecr, 'credit'), reason: 'RG-10');
       // Restitution du solde : bon rattaché au trop-perçu, validé par un autre agent financier, payé en espèces : débit 4191 / crédit 571.
       final tpId = '${tp.mouvement!['id']}';

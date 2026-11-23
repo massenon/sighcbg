@@ -366,19 +366,20 @@ void main() {
     });
   });
 
-  group('(d) facture payée remboursée sur avoir validé : débit 706 puis débit 411', () {
-    test('l’avoir débite le compte produit réglé (706 par défaut, ou un compte de rabais), le remboursement solde le 411', () {
+  group('(d) facture payée remboursée sur avoir validé : débit 706 / crédit 4191, puis débit 4191 / crédit 571 (option A, sans 411)', () {
+    test('l’avoir débite le compte produit réglé (706 par défaut, ou un compte de rabais) et crédite le crédit patient, le remboursement solde le 4191', () {
       final facture = {'id': 'F1', 'numero': 'FN-1', 'patientId': 'P1', 'patient': 'Patient Test', 'montantTTC': 6000, 'montantAvoirs': 0, 'statut': 'soldee'};
       final lignes = [
         {'id': 'L1', 'montant': 6000}
       ];
       AvoirEmis emettre({String compte = '706000'}) =>
           emettreAvoir(facture: facture, idAvoir: 'AV1', lignes: lignes, motif: 'retour', jour: '2026-11-23', utilisateur: 'u', compteProduit: compte);
-      final a = emettre();
+      final a = emettreAvoir(facture: facture, idAvoir: 'AV1', lignes: lignes, motif: 'retour', jour: '2026-11-23', utilisateur: 'u', compteCreance: compteCreditPatientGraine);
       expect(a.ecritures.first['compte'], '706000');
       expect(a.ecritures.first['debit'], 6000);
-      expect(a.ecritures.last['compte'], '411000');
+      expect(a.ecritures.last['compte'], compteCreditPatientGraine);
       expect(a.ecritures.last['credit'], 6000);
+      expect(emettre().ecritures.last['compte'], '411000', reason: 'le défaut reste le 411 (pièce à créance constatée : facture à une entreprise)');
       expect(emettre(compte: '709000').ecritures.first['compte'], '709000');
     });
   });

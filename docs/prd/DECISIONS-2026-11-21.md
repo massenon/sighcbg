@@ -157,6 +157,7 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | BK 12 | Écart de caisse | Le COMPTABLE peut éditer et valider l'écart (excédent ou manquant) ; écriture équilibrée |
 | BK 13-15 | Remboursements | Bon de retour ou avoir préalablement validé (`valider_remboursement` : pharmacien, DAF, comptable) ; référence obligatoire au reçu d'origine, cumul jamais supérieur ; file « Remboursements à effectuer » à l'ouverture |
 | Consommable | Catégorie de garantie | CRÉER une catégorie « Consommable » distincte : pas de contrôle d'allergie, péremption suivie seulement s'il existe une date, taux de couverture réglé séparément dans les conventions des assureurs |
+| Crédit patient (23/11/2026) | Écritures | OPTION A, imputation Dr 4191 / Cr 706, la Direction le 23/11/2026 ; remplace la version 4191/411 ; option B (produit constaté à la facturation) écartée pour l'instant. Annulation Dr 706 / Cr 4191 ; avoir non remboursé en espèces Dr 706 / Cr 4191 puis remboursement Dr 4191 / Cr 571 (aucun 411 pour un patient) |
 
 ## Validations une à une du 23/11/2026 (nuit)
 

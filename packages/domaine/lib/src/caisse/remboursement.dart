@@ -79,6 +79,7 @@ OperationEnregistree enregistrerOperation({
   String utilisateur = '',
   String? horodatage,
   bool mecefActif = true,
+  String compteCreance = '411000',
 }) {
   bool vide(String k) => '${saisie[k] ?? ''}'.trim().isEmpty;
   if (['factureId', 'nature', 'date', 'montant', 'motif', 'autorisePar']
@@ -135,6 +136,7 @@ OperationEnregistree enregistrerOperation({
         mecefActif: mecefActif,
         facturesMere: facturesMere,
         avoirs: avoirs,
+        compteCreance: compteCreance,
       );
     } on RefusAvoir catch (r) {
       throw RefusOperation(r.motif);

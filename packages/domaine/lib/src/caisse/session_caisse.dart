@@ -13,7 +13,7 @@
 ///  * CLÔTURE ([cloturerSession]) : comptage par billetage, écart = réel − théorique (motif obligatoire s'il n'est pas nul), BROUILLARD par mode et par catégorie ([brouillardDeSession]), statut
 ///    EN_ATTENTE_VALIDATION ; la VALIDATION ([validerCloture]) est un geste réservé qui la passe à CLOTUREE.
 ///  * REMBOURSEMENT : un décaissement qui exige un BON validé (`bonsRetour`, [proposerBon] puis [validerBon] par le pharmacien ou le comptable), lié à un AVOIR et donc à son REÇU d'origine : un
-///    même avoir ne se rembourse jamais deux fois (cumul plafonné, [codeBonDepasseAvoir]). L'écriture est équilibrée (RG-10) : débit 411 (la créance que l'avoir avait réduite), crédit caisse.
+///    même avoir ne se rembourse jamais deux fois (cumul plafonné, [codeBonDepasseAvoir]). L'écriture est équilibrée (RG-10) : débit 4191 (le crédit patient que l'avoir avait créé), crédit caisse.
 ///  * RELIQUAT PATIENT : le crédit d'un patient est l'avoir non remboursé en espèces, rattaché à son DOSSIER ([creditPatientDisponible]), jamais au caissier.
 ///  * ALIMENTATION depuis le coffre : mouvement interne, écriture équilibrée (débit caisse, crédit compte du coffre réglé aux paramètres).
 ///  * LIQUIDITÉ ([alerteLiquidite]) : alerte quand les espèces attendues ne couvrent pas les remboursements en attente.
@@ -762,7 +762,7 @@ List<Map<String, Object?>> _ecrituresMouvement(String numero, String jour, Strin
 }
 
 /// REMBOURSE un bon validé (décaissement d'espèces) dans la session OUVERTE du caissier : le montant ne dépasse ni ce qu'il reste du bon, ni les espèces que la session détient.
-/// Écriture : débit 411 (créance réduite par l'avoir), crédit caisse.
+/// Écriture : débit 4191 (le crédit patient, que l'avoir non remboursé a créé ; OPTION A, Direction 23/11/2026 : aucun 411 n'est écrit pour un patient), crédit caisse.
 ResultatMouvement rembourserBon({
   required Map<String, Object?> bon,
   required Map<String, Object?>? session,
@@ -775,7 +775,7 @@ ResultatMouvement rembourserBon({
   required String id,
   required String maintenant,
   num? montant,
-  String comptePatients = compteClientsPatients,
+  String? comptePatients,
   ComptesCaisse comptes = const ComptesCaisse(),
 }) {
   if (session == null || session['statut'] != statutSessionOuverte || '${session['utilisateur']}' != utilisateur) {
@@ -821,9 +821,9 @@ ResultatMouvement rembourserBon({
     'dateHeure': maintenant,
     'statut': 'actif',
   };
-  // (c) le remboursement d'un CRÉDIT (trop-perçu conservé) solde le compte du crédit (4191) ; (d) celui d'une facture payée sur avoir validé solde la créance que l'avoir a réduite (411).
-  final surCredit = bon['source'] == 'credit';
-  final ecr = _ecrituresMouvement(numero, jour, 'Remboursement ${bon['avoirReference'] ?? bon['tropPercuNumero'] ?? ''} — reçu ${bon['factureNumero'] ?? ''} (${bon['motif'] ?? ''})', surCredit ? comptes.creditPatient : comptePatients, compteCaisse, m, pieceId: id);
+  // (c) le remboursement d'un CRÉDIT (trop-perçu conservé) et (d) celui d'une facture payée sur avoir validé soldent le même compte : le crédit patient (4191), que le trop-perçu (Dr 571 / Cr 4191)
+  // ou l'avoir (Dr 706 / Cr 4191) a créé. Net de l'avoir : débit 706 / crédit 571, sans 411 (OPTION A). Un avoir émis AVANT cette décision (crédité au 411) se reclasse à la main.
+  final ecr = _ecrituresMouvement(numero, jour, 'Remboursement ${bon['avoirReference'] ?? bon['tropPercuNumero'] ?? ''} — reçu ${bon['factureNumero'] ?? ''} (${bon['motif'] ?? ''})', (comptePatients ?? '').trim().isEmpty ? comptes.creditPatient : comptePatients!.trim(), compteCaisse, m, pieceId: id);
   return ResultatMouvement(mouvement: mouvement, ecritures: ecr);
 }
 
