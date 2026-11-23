@@ -174,7 +174,7 @@ void main() {
       expect(m.collection('fournisseurs').toutes.length, avant);
     });
 
-    cas('un code DÉJÀ pris est accepté : aucun contrôle d\'unicité (écart de la maquette, porté et signalé)',
+    cas('un code DÉJÀ pris par un autre fournisseur reçoit le sigle suivant libre (SOBAPS-1) : collision signalée, jamais deux fois le même code (23/11/2026)',
         (t) async {
       final m = magasin();
       await ouvrir(t, m, 'm7-fournisseurs');
@@ -182,9 +182,8 @@ void main() {
       await saisir(t, 'code', 'SOBAPS');
       await saisir(t, 'nom', 'Doublon SoBAPS');
       await toucher(t, find.widgetWithText(BoutonSigh, 'Créer'));
-      expect(
-          m.collection('fournisseurs').actives.where((x) => x['code'] == 'SOBAPS').length,
-          2);
+      expect(m.collection('fournisseurs').actives.where((x) => x['code'] == 'SOBAPS').length, 1);
+      expect(m.collection('fournisseurs').actives.where((x) => x['code'] == 'SOBAPS-1').length, 1);
     });
 
     cas('« Modifier » : la modale est préremplie par la fiche ; le délai et l\'habilitation changent',

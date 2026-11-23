@@ -156,7 +156,7 @@ void main() {
       for (final e in v.where((e) => donnees.manifeste.ecran(e)!.module == 'M9')) {
         expect(mat.peutEditer(r, e), isTrue, reason: 'M9 est son module : $e');
       }
-      expect(v.where((e) => donnees.manifeste.ecran(e)!.module == 'M9'), hasLength(10));
+      expect(v.where((e) => donnees.manifeste.ecran(e)!.module == 'M9'), hasLength(11));
       for (final e in v.where((e) => donnees.manifeste.ecran(e)!.module == 'M8')) {
         expect(mat.peutEditer(r, e), isFalse, reason: 'la facturation se lit seulement : $e');
       }

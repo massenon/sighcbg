@@ -128,7 +128,7 @@ void main() {
     await toucherM14(t, find.byTooltip('Proposer un changement').first);
     expect(find.widgetWithText(BoutonSigh, 'Enregistrer'), findsOneWidget);
     expect(find.widgetWithText(BoutonSigh, 'Valider'), findsNothing, reason: 'commande ABSENTE sans le geste, jamais grisée');
-    expect(find.textContaining('est réservé à'), findsWidgets, reason: 'la modale dit à qui revient la décision, lu de la matrice');
+    // Écart voulu du 23/11/2026 (Direction) : la note qui disait à qui revient la décision est retirée de la modale ; le droit reste évalué (commande « Valider » absente sans le geste).
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Annuler'));
     m.collection('rbac').mettreAJour('RBAC-TEST', {'droitsGestes': {gesteDeciderPrix: true}});
     await toucherM14(t, find.byTooltip('Proposer un changement').first);

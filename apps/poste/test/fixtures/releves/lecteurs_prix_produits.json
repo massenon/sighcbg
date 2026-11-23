@@ -79,6 +79,10 @@
   "lectures": 2,
   "ecritures": 0
  },
+ "lib/modules/fiches/fiches.dart": {
+  "lectures": 2,
+  "ecritures": 0
+ },
  "lib/modules/m2/cs_commun.dart": {
   "lectures": 1,
   "ecritures": 0

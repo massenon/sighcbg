@@ -38,7 +38,8 @@ void main() {
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Créer'));
     final f = m.collection('naturesFacture').toutes.first;
     expect(f['libelle'], 'Soins externes test');
-    expect(f['code'], 'SOIN');
+    // Écart voulu du 23/11/2026 (Direction) : un sigle déjà pris par un autre élément reçoit le suivant libre (SOIN-1), l'utilisateur en est informé.
+    expect(f['code'], 'SOIN-1');
     expect(f['ordre'], 15);
     expect(f['source'], 'Décision de la Direction');
     expect(find.text('Nature créé.'), findsOneWidget);
