@@ -1,0 +1,37 @@
+# Caisse par sessions (vacations) : analyse de l'existant puis implémentation (23/11/2026)
+
+Branche `tr-cse`. Décisions de la Direction du 23/11/2026 (« Caisse : sessions de caisse », « reliquats et remboursements », « règles métier », AM, AG). Cette note est écrite AVANT le code : la première partie constate, la seconde dit ce qui a été fait.
+
+## A. Analyse : règle décrite / existe déjà ? / écart
+
+| Règle décrite | Existe déjà ? (où) | Écart |
+|---|---|---|
+| 1. Ouverture de caisse obligatoire, fond déclaré en espèces | Non. L'écran « Caisse » (`m8/caisse.dart`, `m8-caisse`) prend une « Journée de caisse » (date) et édite un arrêté par mode (`arrete`), sans ouverture ni fond. | Tout : session, fond, ouverture horodatée. |
+| 1. Billetage par coupure, coupures du franc CFA lues d'un référentiel en base | Non. Aucun référentiel de coupures (aucune occurrence « coupure », « billetage » hors paie/RH). | Référentiel `coupuresCaisse` (valeur, nature billet/pièce, ordre, archivable, graine avec défaut), jamais en dur dans une règle. |
+| 1. Comparaison au solde de clôture de la session précédente (ou montant fixe réglé) | Non. | Règle domaine + paramètre versionné `caisse.fondFixe` (vide = on compare à la clôture précédente). |
+| 1. Une seule session active par caissier et par poste | Non. Le poste est connu (`postes`, étiquette de poste du magasin), pas de notion de session. | Refus nommé `SESSION_DEJA_OUVERTE`. |
+| 1. Facturation/encaissement verrouillés sans session OUVERTE | Non. `encaisserFacture` (`donnees/parcours_caisse.dart`) et l'écran de règlement n'exigent rien. | Verrou : refus nommé `SESSION_CAISSE_REQUISE` au domaine et à l'encaissement ; commandes absentes (pas grisées) à l'écran avec message nommé. |
+| 2. Modèle SessionCaisse (id, utilisateur, poste, ouverture/fermeture, montants, statut) | Non. | Collection `sessionsCaisse` (famille comme `versements`). |
+| 2. Montant théorique = ouverture + espèces encaissées − décaissements espèces + alimentations | Partiel. `etatCaisseParModalite` (`caisse/etat_caisse_rapprochement.dart`) totalise par modalité sur un jour ou une période, contre-passations déduites ; `repartitionParType` idem. | Le calcul PAR SESSION (pas par jour), plus décaissements et alimentations. |
+| 2. Chaque reçu, paiement ou remboursement porte l'id de session | Non. Un versement (`versements`, ligne de journal) porte facture, type, modalité, référence, caissier, date ; pas de session. | Champ `sessionId` posé automatiquement à l'écriture du versement (`parcours_caisse.dart`), sur la facture/le reçu aussi. |
+| 3. Clôture : comptage, écart | Non (l'arrêté de caisse compare déjà un « théorique » au comptage dans `m8/operations.dart` ~l.282 pour les opérations, sans session ni billetage). | Comptage par billetage, écart nommé, motif obligatoire quand écart. |
+| 3. Brouillard par mode et par catégorie (médicaments, consommables, actes) | Partiel. Par mode : oui (arrêté, état par modalité). Par catégorie : la catégorie existe sur la ligne de facture (`categorieLigne`, nature `medicament`/`acte`/…) mais aucun état ne la croise avec le mode. | Fonction de domaine `brouillardDeSession` (mode × catégorie), impression. Le libellé « consommables » dépend d'une nature de ligne que le jeu n'a pas : voir limites. |
+| 3. Statuts OUVERTE / EN_ATTENTE_VALIDATION / CLOTUREE, validation par un rôle autorisé (geste réservé) | Non pour la caisse. Le mécanisme de geste réservé existe (`droits/gestes_reserves.dart`, `DroitsGestes`, fiche RBAC). | Gestes `caisse_session` (ouvrir/clôturer sa session, caissier) et `caisse_valider_cloture` (comptable, DAF, administrateur). |
+| 4. Reliquat de caisse (fond laissé au tiroir, report) | Non (« Reliquats » de `m8/reliquats.dart` = règlements différés / créances, autre sens). | Le fond laissé à la clôture est le solde de clôture comparé à l'ouverture suivante. |
+| 4. Reliquat PATIENT (avoir/crédit rattaché au dossier) | Partiel. `emettreAvoir` (`caisse/avoir.dart`) contre-passe une facture (collection `avoirs`, rattachée à la facture et au patient), canal unique (B10, E12). Aucun crédit utilisable sur la prochaine pièce. | Crédit patient (`creditsPatient`) : naît d'un trop-perçu / d'un avoir, rattaché au patient (jamais au caissier), imputable sur une pièce sans mouvement d'espèces ou remboursable. |
+| 4. Remboursement (décaissement) avec bon validé et reçu d'origine obligatoire (anti double remboursement) | Partiel. `enregistrerOperation` (`caisse/remboursement.dart`, `m8-remboursements`) : nature « Remboursement » exige motif et `autorisePar`, montant > 0, mais ni bon d'avoir/retour validé, ni référence obligatoire au reçu, ni garde de plafond contre un double remboursement hors avoir. | Bon de retour/avoir (`bonsRetour`) à valider (pharmacien, comptable) ; remboursement qui référence reçu d'origine + bon validé, cumul ≤ reçu ; refus nommés. |
+| 4. File « Remboursements à effectuer » à l'ouverture | Non. | Liste des bons validés non remboursés, montrée à l'ouverture. |
+| 4. Alimentation de caisse depuis le coffre | Non. Plan comptable : 571 caisse (`avoir.dart` l'utilise), pas de compte de coffre/virement interne posé par un geste. | Mouvement interne `mouvementsCaisse`, écriture équilibrée (RG-10) caisse contre compte de coffre réglable. |
+| 4. Alerte de liquidité | Non. | Règle : espèces théoriques de la session < remboursements en attente (+ seuil réglable) : message nommé `LIQUIDITE_FAIBLE`. |
+| 5. Stock disponible en temps réel, alerte au seuil | Oui. `stock/delivrance.dart` (`AlerteStock`, `alerterStock`), refus `RG03_STOCK` à la composition (`ligneSaisie`). | Rien. |
+| 5. Sortie FEFO | Oui. RG-05 dans la délivrance (`stock/delivrance*.dart`). | Rien. |
+| 5. Circuit de retour avec réintégration contrôlée et avoir tracé en caisse | Partiel. Avoir (`avoirs`, contre-passation 706/571 ou 411, brouillon) existe ; la réintégration de stock après retour n'est pas liée à un bon de retour. | Le bon de retour (ci-dessus) porte la décision de réintégrer ; la réintégration elle-même reste au circuit de stock existant (non refaite). |
+| 5. Part assurance / reste à charge | Oui. `emission.dart`, `prise_en_charge.dart` (RG-09, taux par catégorie). | Rien. |
+| 5. Remises exceptionnelles avec autorisation | Partiel. La ligne porte `remisePct`/`motifRemise` (`ligneSaisie`) ; `enregistrerOperation` exige `autorisePar` pour les opérations. Pas de seuil de remise qui impose une autorisation. | À décider (seuil non fourni par la Direction : rien inventé). |
+| 5. Journalisation (utilisateur, horodatage, motif) | Oui. `Magasin.journaliser` (RG-12) sur facture, encaissement, valorisation, contre-passation, rapprochement. | Les nouveaux gestes journalisent de même. |
+| AM : article sans prix refusé à la composition | Partiel. Caisse manuelle : `refusPrixADefinir` (16/11, code `PRIX_A_DEFINIR`) est déjà appelé avant `ligneSaisie` dans `m8/facturation.dart`. Ordonnance du médecin : `cs_moteur.dart` crée encore une ligne « prix à valoriser » (décision locale du 16/11), encaissée plus tard (`valorisation.dart`). | Code nommé `ARTICLE_SANS_PRIX` à la composition ; la ligne « à valoriser » n'est plus créée. Voir B. |
+| AG : écritures d'inventaire en clôture par le RBAC | Oui. Geste `cloture_inventaire` (`gestes_reserves.dart`, défaut comptable et DAF), lu par `cpcGardeEcritures` ; la fiche de rôle l'accorde à l'administrateur. | Un test explicite (administrateur accordé par fiche) est ajouté. |
+
+## B. Implémentation
+
+Voir la section « Réalisé » ci-dessous, complétée au fil des commits.
