@@ -92,7 +92,67 @@ void _conserverLesGeneriques(Contexte ctx) {
     {'id': 'BAI04', 'statut': 'actif', 'situation': 'tiers_personne_physique', 'taux': 3, 'statutArret': 'non_arrete', 'arrete': false, 'aValider': true, 'source': 'Décision de la Direction de Baguidi (compléments du 16/11/2026, section 7 « Fiscal ») : barème de la retenue sur la facture d’un tiers. Proposition à valider : la valeur ne vient que de la décision, texte réglementaire à produire.', 'motif': 'Taux de 3 % (tiers personne physique) semé d’après la décision du 16/11/2026 : à confirmer (motif obligatoire, geste réservé « Confirmer un taux fiscal »).'},
     {'id': 'BAI05', 'statut': 'actif', 'situation': 'tiers_personne_morale', 'taux': 5, 'statutArret': 'non_arrete', 'arrete': false, 'aValider': true, 'source': 'Décision de la Direction de Baguidi (compléments du 16/11/2026, section 7 « Fiscal ») : barème de la retenue sur la facture d’un tiers. Proposition à valider : la valeur ne vient que de la décision, texte réglementaire à produire.', 'motif': 'Taux de 5 % (tiers personne morale) semé d’après la décision du 16/11/2026 : à confirmer (motif obligatoire, geste réservé « Confirmer un taux fiscal »).'},
   ]);
+  _rouvrirLePharmacien(ctx);
   ctx.note('socle : ${collectionsGeneriques.length} collections génériques recopiées du jeu de référence');
+}
+
+/// LE RÔLE PHARMACIEN, ROUVERT (décision de la Direction du 23/11/2026). La matrice engendrée (`rbac.json`) l'a extrait ARCHIVÉ : on ne la modifie pas, c'est la fiche de rôle
+/// (`RBAC03`, datée, motivée) et la fiche de base (`rolesBase`) du jeu qui le rouvrent. Périmètre : pharmacie et stock (M6, tout), lecture seule des dossiers utiles à la dispensation (patients,
+/// profil, antécédents et allergies, ordonnances et prescriptions), écran des bons de retour (ouvert par le geste `caisse_valider_bon_retour`, d'origine pharmacien et comptable). Ni la caisse
+/// (M8), ni la comptabilité (M12), ni MECeF, ni les droits fiscaux : aucun de ces modules n'est ouvert et aucun geste fiscal ne lui est accordé. Ce sont des CASES de la fiche, pas du code :
+/// la clinique les change dans « Rôles et permissions ». Ces deux collections font partie des essentielles : un build SANS jeu les garde.
+void _rouvrirLePharmacien(Contexte ctx) {
+  const lectureSeule = {'voir': true, 'editer': false, 'annuler': false};
+  const ferme = {'voir': false};
+  final fiche = <String, Object?>{
+    'id': 'RBAC03',
+    'role': 'pharmacien',
+    'libelleOrigine': 'Pharmacien',
+    'statut': 'actif',
+    'droits': {
+      'M1': lectureSeule,
+      'M6': {'voir': true, 'editer': true, 'annuler': true},
+      'RAP': lectureSeule,
+    },
+    'droitsEcrans': {
+      'dash-pharmacien': {'voir': true, 'editer': true, 'annuler': false},
+      'm1-patients': lectureSeule,
+      'm1-patient-profil': lectureSeule,
+      'm1-antecedents': lectureSeule,
+      'm2-ordonnances': lectureSeule,
+      'm2-prescriptions': lectureSeule,
+      for (final e in const [
+        'm1-externe', 'm1-pieces', 'm1-constantes', 'm1-reference', 'm1-contre-reference', 'm1-documents', 'm1-numerisation',
+        'm1-dossier-medical', 'm1-dossier-etendu', 'm1-patient-nouveau', 'm1-certificats-externes',
+      ])
+        e: ferme,
+    },
+    'definiLe': '2026-11-23',
+    'definiPar': 'Direction',
+    'motif': 'Rôle rouvert sur décision de la Direction du 23/11/2026 (il avait été rouvert le 06/11/2026 avec tous les modules M1 à M10). Périmètre : pharmacie et stock (M6), lecture seule des '
+        'dossiers utiles à la dispensation (patients, antécédents et allergies, ordonnances et prescriptions) et validation des bons de retour. Ni la caisse, ni la comptabilité, ni les droits fiscaux. '
+        'Réouverture d’un rôle archivé : rien n’avait été supprimé. Les cases se règlent dans « Rôles et permissions ».',
+  };
+  ctx.remplacer('rbac', [for (final f in ctx.fiches('rbac')) f['role'] == 'pharmacien' ? fiche : f]);
+  // La fiche de base : actif (plus de drapeau d'archivage), avec le périmètre ci-dessus ; `modulesOrigine` garde ce que la maquette lui donnait.
+  ctx.remplacer('rolesBase', [
+    for (final f in ctx.fiches('rolesBase'))
+      if (f['id'] == 'pharmacien')
+        {
+          ...f,
+          'archive': false,
+          'modules': {
+            for (final e in (f['modules'] as Map).entries)
+              e.key: switch ('${e.key}') {
+                'M1' || 'RAP' => const [1, 0, 0],
+                'M6' => const [1, 1, 1],
+                _ => e.value,
+              },
+          },
+        }
+      else
+        f,
+  ]);
 }
 
 // --- Plan comptable (J9) -----------------------------------------------------------------------------------------------------------------------
