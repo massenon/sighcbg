@@ -131,6 +131,8 @@ Les captures d'écran envoyées avec les demandes du 21 et du 23/11/2026 sont co
 - **Messages à supprimer** : « La prestation est créée sans prix en vigueur… » et « Deux états, visibles : Enregistrer dépose une proposition… ».
 - **Décisions BG 1 à 16, AU 1, AU 3, fournisseur SMS** : consignées dans `docs/prd/DECISIONS-2026-11-21.md`.
 
+- **Décisions BE (factures à un tiers) et BF (équipe du Surveillant)** consignées dans `docs/prd/DECISIONS-2026-11-21.md`. Points à lever avant de coder : BE 6 contre D4 (écriture d'AIB), valeur par défaut du réglage BE 2, masquage des champs de paie au niveau du domaine (BF 1).
+
 ## En attente
 
 - **Questions de la Direction** : aucune ouverte (décisions du 21/11/2026 validées). Libellés « Assujetti / Exonéré » et liste des régimes d'imposition : à faire confirmer par l'expert-comptable.

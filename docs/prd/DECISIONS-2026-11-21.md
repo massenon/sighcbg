@@ -44,3 +44,20 @@ Source : consignes écrites de la Direction à la session de travail. **Elles fo
 | SMS | Premier fournisseur de la recette sur site | Twilio |
 | Recherche | Résultats de la recherche globale | Toute recherche (patient, personnel, fournisseur, compagnie d'assurance, facture, médicament, acte, certificat/attestation, résultat de laboratoire) atterrit sur la FICHE de l'élément, avec ses historiques ; fiches à créer si absentes |
 | Notification | Son d'alerte | Accompagné d'une modale de notification, même écran verrouillé ; à la reprise, la modale s'affiche d'elle-même |
+
+## Décisions du 23/11/2026 (factures à un tiers, équipe du Surveillant)
+
+| Réf. | Sujet | Décision de la Direction |
+|---|---|---|
+| BE 1 | Droits des factures à un tiers | `emettre_facture_tiers` : administrateur, caissier, Directrice Administrative, comptable ; `corriger_facture_tiers` (avoir, lettrage) : administrateur, comptable, DAF. Le caissier propose et émet, il ne décide jamais de l'AIB. Gardé ainsi. |
+| BE 2 | Montant dû et AIB | RÉGLAGE SYSTÈME à deux modes (net à payer = base + AIB, comme le moteur MECeF ; ou AIB soustrait du montant versé) : la clinique active celui qu'elle veut. Défaut d'attente à confirmer. |
+| BE 4 | Patients par pièce | PLUSIEURS patients par pièce autorisés (facture mensuelle d'une entreprise) ; une prestation reste pour un seul tiers. |
+| BE 6 | Écritures comptables de la facture à un tiers | Faire les écritures MAINTENANT (clients, produit, AIB) ; l'avoir de la facture à un tiers suit la même voie. À vérifier contre D4 (aucune écriture d'AIB subi). |
+| BE 7 | Créance d'un tiers | Net moins lettrages, par tiers, tranches de la balance âgée en base (30 et 90 jours), échéance = date de la pièce + délai du tiers (sans délai : « non calculable ») ; un trop-perçu reste non lettré. Gardé. |
+| BE 8 | Numéro FT-AAAA-nnnn | Rang PROVISOIRE attribué par le poste émetteur, puis rang DÉFINITIF donné par la mère. |
+| BE 9 | Tiers de type assureur / factures mensuelles m9-* | FAIRE CONVERGER les deux circuits. |
+| BE 11 | Caisse et part d'un tiers | Le tiers est facturé AVANT l'encaissement ; la caisse n'encaisse que la part du patient. |
+| BE 12 | Avoirs | UNE SEULE collection d'avoirs (le registre MECeF `mecef-avoirs` la lit). |
+| BF 1 | Équipe du Surveillant | Il OUVRE LA FICHE COMPLÈTE de l'agent, avec les champs de paie (salaire, CNSS, assurance, primes) masqués côté domaine. |
+| BF 2 | Rattachement | Le Surveillant peut avoir PLUSIEURS services ; son équipe = les agents de ces services, sans lui-même ; sans fiche de personnel : refus nommé. |
+| BF 3 | Droits du Surveillant | Ouvrir la fiche d'équipe, régler le planning personnalisé de son équipe ET le régime individuel ; valeurs d'attente : administrateur et DAF seulement. |
