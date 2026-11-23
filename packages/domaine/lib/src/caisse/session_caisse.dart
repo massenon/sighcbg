@@ -61,6 +61,7 @@ const String codeBonAvoirRequis = 'BON_AVOIR_REQUIS';
 const String codeBonMotifInconnu = 'BON_MOTIF_INCONNU';
 const String codeBonMontantInvalide = 'BON_MONTANT_INVALIDE';
 const String codeBonDepasseAvoir = 'BON_DEPASSE_AVOIR';
+const String codeBonDepasseCredit = 'BON_DEPASSE_CREDIT';
 const String codeBonAvoirDejaRembourse = 'BON_AVOIR_DEJA_REMBOURSE';
 const String codeBonGesteReserve = 'BON_GESTE_RESERVE';
 const String codeBonNonPropose = 'BON_NON_PROPOSE';
@@ -373,8 +374,8 @@ const Map<String, String> libellesCategoriesBrouillard = {
 /// La catégorie de brouillard d'une ligne de facture : sa nature (`medicament`, `consommable`), sinon « actes et prestations ».
 String categorieBrouillard(Map<String, Object?> ligne) {
   final nature = '${ligne['nature'] ?? ''}';
+  if (nature == 'consommable' || '${ligne['categorie'] ?? ''}' == 'consommable') return 'consommables';
   if (nature == 'medicament' || '${ligne['categorie'] ?? ''}' == 'medicament' || '${ligne['categorie'] ?? ''}' == 'vitamine') return 'medicaments';
-  if (nature == 'consommable') return 'consommables';
   return 'actes';
 }
 
@@ -546,6 +547,7 @@ ResultatBon proposerBon({
   required String utilisateur,
   required String maintenant,
   String observations = '',
+  num? creditDisponible,
 }) {
   if (avoir == null || avoir['statut'] == 'archive') {
     return _rb(codeBonAvoirRequis, 'Un remboursement se rattache à un avoir, donc au reçu d’origine : aucun avoir désigné.', geste: 'Émettre l’avoir (Remboursements › Facture avoir), puis proposer le bon.');
@@ -565,6 +567,9 @@ ResultatBon proposerBon({
   final reste = _n(avoir['montant']) - (engage > rembourse ? engage : rembourse);
   if (montant > reste) {
     return _rb(codeBonDepasseAvoir, 'Le bon (${_fcfa(montant)}) dépasse ce que l’avoir ${avoir['reference']} laisse à rembourser (${_fcfa(reste < 0 ? 0 : reste)}) : pas de double remboursement.', geste: 'Réduire le montant.');
+  }
+  if (creditDisponible != null && montant > creditDisponible) {
+    return _rb(codeBonDepasseCredit, 'Le bon (${_fcfa(montant)}) dépasse le crédit disponible du patient (${_fcfa(creditDisponible < 0 ? 0 : creditDisponible)}) : une partie en a été imputée sur une pièce ou promise à un autre bon.', geste: 'Réduire le montant.');
   }
   return ResultatBon(fiche: {
     'id': id,
@@ -772,15 +777,32 @@ RefusSession? alerteLiquidite({required num especes, required num remboursements
       geste: 'Alimenter la caisse depuis le coffre.');
 }
 
-/// Le CRÉDIT d'un patient (reliquat patient) : les avoirs sans remboursement en espèces à l'émission, moins ce que des mouvements de caisse en ont déjà remboursé. Rattaché au PATIENT.
-num creditPatientDisponible(String patientId, Iterable<Map<String, Object?>> avoirs, Iterable<Map<String, Object?>> mouvements) {
+/// Le CRÉDIT d'un patient (reliquat patient) : les avoirs sans remboursement en espèces à l'émission, moins ce que des mouvements de caisse en ont déjà remboursé, moins ce qu'une imputation
+/// sur une pièce en a consommé ([versements] : les versements « Crédit patient », contre-passations déduites). Rattaché au PATIENT, jamais au caissier.
+///
+/// Avec [bons], les bons PROPOSÉS ou VALIDÉS réservent leur montant (un crédit déjà promis en remboursement ne s'impute pas une seconde fois) ; sans eux, seuls les mouvements versés comptent.
+num creditPatientDisponible(String patientId, Iterable<Map<String, Object?>> avoirs, Iterable<Map<String, Object?>> mouvements, {Iterable<Map<String, Object?>>? versements, Iterable<Map<String, Object?>>? bons}) {
   num credit = 0;
   for (final a in avoirs) {
     if (a['statut'] == 'archive' || '${a['patientId']}' != patientId || a['remboursement'] == 'especes') continue;
     credit += _n(a['montant']);
   }
+  final bonsRetenus = <String>{};
+  if (bons != null) {
+    for (final b in bons) {
+      if ('${b['patientId']}' != patientId || b['statut'] == 'archive' || (b['statut'] != statutBonPropose && b['statut'] != statutBonValide)) continue;
+      bonsRetenus.add('${b['id']}');
+      credit -= _n(b['montant']);
+    }
+  }
   for (final x in mouvements) {
-    if (x['sens'] == sensRemboursement && '${x['patientId']}' == patientId && x['statut'] != 'archive') credit -= _n(x['montant']);
+    if (x['sens'] == sensRemboursement && '${x['patientId']}' == patientId && x['statut'] != 'archive' && !bonsRetenus.contains('${x['bonId']}')) credit -= _n(x['montant']);
+  }
+  if (versements != null) {
+    final annules = {for (final v in versements) if (v['sens'] == sensContrepassation) '${v['annule']}'};
+    for (final v in versements) {
+      if ('${v['type']}' == 'credit_patient' && '${v['patientId']}' == patientId && v['sens'] != sensContrepassation && v['statut'] != 'archive' && !annules.contains('${v['id']}')) credit -= _n(v['montant']);
+    }
   }
   return credit;
 }

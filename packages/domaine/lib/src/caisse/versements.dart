@@ -41,6 +41,9 @@ const String sensContrepassation = 'contrepassation';
 const String modeMixte = 'mixte';
 
 // Refus nommés.
+/// Le type de versement « Crédit patient » (imputation d'un avoir sur une pièce) : intégré, il consomme le crédit du patient au compte client (411), sans mouvement d'espèces.
+const String codeTypeCreditPatient = 'credit_patient';
+const String compteCreditPatient = '411000';
 const String codeVersementsVides = 'VERSEMENTS_VIDES';
 const String codeVersementMontant = 'VERSEMENT_MONTANT_INVALIDE';
 const String codeVersementTypeInconnu = 'VERSEMENT_TYPE_INCONNU';
@@ -485,9 +488,21 @@ ResultatVersements reglerParVersements(
   Iterable<Map<String, Object?>> typesFiches = const [],
   Iterable<Map<String, Object?>> modalitesFiches = const [],
   String? lotId,
+  num? creditPatient,
 }) {
   if (saisis.isEmpty) return _refus(codeVersementsVides, 'Aucun versement saisi : ajouter au moins un versement (montant et type).');
   final types = {for (final t in typesVersementEnService(typesFiches)) t.code: t};
+  // LE CRÉDIT PATIENT (Direction, 23/11/2026, nuit) : un règlement qui consomme le crédit du patient (avoir non remboursé), sans mouvement d'espèces. Offert seulement quand l'appelant connaît le
+  // solde ([creditPatient]) ; plafonné à ce solde ; l'écriture est celle de tout versement (débit du compte du type : ici le 411 où le crédit est dû, crédit des produits).
+  final credit = saisis.where((s) => s.type == codeTypeCreditPatient).fold<num>(0, (a, s) => a + s.montant);
+  if (credit > 0) {
+    if (creditPatient == null) return _refus('CREDIT_PATIENT_INDISPONIBLE', 'Le règlement par crédit patient n’est pas offert ici : le solde du crédit du patient n’est pas connu.');
+    if (credit > creditPatient) {
+      return _refus('CREDIT_PATIENT_INSUFFISANT', 'Le crédit du patient (${money(creditPatient < 0 ? 0 : creditPatient)}) ne couvre pas ${money(credit)} : une imputation ne dépasse jamais le solde de l’avoir.');
+    }
+    if (_faux(facture['patientId'])) return _refus('CREDIT_PATIENT_INDISPONIBLE', 'Un client libre n’a pas de dossier : aucun crédit à imputer.');
+    types[codeTypeCreditPatient] = const TypeVersement(code: codeTypeCreditPatient, libelle: 'Crédit patient (avoir imputé)', compte: compteCreditPatient, referenceExigee: false);
+  }
   final toutesModalites = modalitesVersementEnService(modalitesFiches);
   final vus = <String>{};
   for (final (i, s) in saisis.indexed) {
@@ -590,6 +605,7 @@ ResultatVersements reglerParVersements(
       'lot': lot,
       'rang': i + 1,
       'lignes': r.lignesReglees,
+      if (s.type == codeTypeCreditPatient) 'imputationCredit': true,
       'statut': 'actif',
     });
     // L'écriture de CE versement : débit du compte du type, crédit des produits ; la créance de l'assureur n'entre qu'au premier versement de la facture (les écritures déjà

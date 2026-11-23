@@ -27,6 +27,18 @@ class SessionCaissePoste {
 
   static List<d.Coupure> coupures(Magasin m) => d.coupuresEnService(m.collection(d.colCoupuresCaisse).toutes);
 
+  /// Le SEUIL de remise exceptionnelle EN VIGUEUR (PROPOSITION de 10 % tant que la Direction ne l'a pas arrêté : défaut du paramètre `caisse.seuilRemisePct`).
+  static num seuilRemise(Magasin m, DateTime date) => d.seuilRemiseDe(serviceParametres(m, auteur: () => 'lecture').valeur(d.cleCaisseSeuilRemisePct, d.parametreDateIso(date)));
+
+  /// Le SOLDE du crédit d'un patient (avoirs non remboursés en espèces, moins remboursements, bons promis et imputations), rattaché au DOSSIER du patient. Patient inconnu : 0.
+  static num creditDuPatient(Magasin m, String patientId) => patientId.isEmpty
+      ? 0
+      : d.soldeCredit(patientId,
+          avoirs: m.collection('avoirs').actives,
+          bons: m.collection(d.colBonsRetour).toutes,
+          mouvements: m.collection(d.colMouvementsCaisse).toutes,
+          versements: m.collection(d.colVersements).toutes);
+
   static int fondFixe(Magasin m, DateTime date) => seuilClinique(m, 'caisse.fondDeCaisseFixe', date);
   static int reserveLiquidite(Magasin m, DateTime date) => seuilClinique(m, 'caisse.reserveLiquidite', date);
   static String compteCoffre(Magasin m, DateTime date) => '${serviceParametres(m, auteur: () => 'lecture').valeur('caisse.compteCoffre', d.parametreDateIso(date)) ?? ''}'.trim();
@@ -108,6 +120,8 @@ class SessionCaissePoste {
       utilisateur: m.utilisateur,
       maintenant: maintenant.toIso8601String(),
       observations: observations,
+      // Un bon ne dépasse pas ce qui reste du crédit du patient (une partie a pu être imputée sur une pièce ou promise à un autre bon).
+      creditDisponible: '${m.collection('avoirs').parId(avoirId)?['patientId'] ?? ''}'.isEmpty ? null : creditDuPatient(m, '${m.collection('avoirs').parId(avoirId)!['patientId']}'),
     );
     if (!r.ok) return r;
     final ins = m.collection(d.colBonsRetour).inserer(_sansId(r.fiche!), prefixe: 'BRT');
@@ -169,6 +183,89 @@ class SessionCaissePoste {
     );
     if (!r.ok) return r;
     return _ecrire(m, r, 'Alimentation de caisse', 'Mouvement de caisse');
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // LES COUPURES (référentiel `coupuresCaisse`) : créer, modifier, archiver (annulable), sous le geste `caisse_parametres`
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+
+  /// Un poste neuf n'a aucune fiche : les valeurs d'attente servent au billetage sans être modifiables. Avant toute modification, elles sont ENREGISTRÉES (mêmes identifiants), pour que la clinique
+  /// les règle. Idempotent.
+  static void enregistrerCoupuresAttente(Magasin m) {
+    final col = m.collection(d.colCoupuresCaisse);
+    if (col.toutes.isNotEmpty) return;
+    for (final f in d.coupuresCaisseSemence()) {
+      col.inserer(f);
+    }
+  }
+
+  /// CRÉE une coupure. Rend le refus nommé, ou `null`.
+  static d.RefusSession? creerCoupure(Magasin m, {required String role, required Object? valeur, required String nature, String libelle = ''}) {
+    final col = m.collection(d.colCoupuresCaisse);
+    final refus = d.refusCoupure(gestes: _gestes(m), role: role, valeur: valeur, nature: nature, existantes: col.toutes);
+    if (refus != null) return refus;
+    enregistrerCoupuresAttente(m);
+    final ordre = col.toutes.length + 1;
+    final ins = col.inserer(d.ficheCoupure(valeur: valeur, nature: nature, ordre: ordre, libelle: libelle), prefixe: 'CP');
+    m.journaliser('Création d’une coupure', 'M8', 'Coupure de caisse', '${ins.fiche['libelle']}', null, {'valeur': ins.fiche['valeur'], 'nature': nature});
+    return null;
+  }
+
+  /// MODIFIE une coupure (valeur, nature, libellé) : la valeur d'une coupure déjà comptée reste gelée sur ses billetages passés.
+  static d.RefusSession? modifierCoupure(Magasin m, String id, {required String role, required Object? valeur, required String nature, String libelle = ''}) {
+    final col = m.collection(d.colCoupuresCaisse);
+    final refus = d.refusCoupure(gestes: _gestes(m), role: role, valeur: valeur, nature: nature, existantes: col.toutes, idExclu: id);
+    if (refus != null) return refus;
+    enregistrerCoupuresAttente(m);
+    final v = d.nombreOuZero(valeur).toInt();
+    col.mettreAJour(id, {'valeur': v, 'nature': nature, 'libelle': libelle.trim().isEmpty ? '${d.naturesCoupure[nature]} de $v' : libelle.trim(), 'aConfirmer': false, 'source': 'Saisie par la clinique (Paramètres de caisse).'});
+    m.journaliser('Modification d’une coupure', 'M8', 'Coupure de caisse', id, null, {'valeur': v, 'nature': nature});
+    return null;
+  }
+
+  /// ARCHIVE une coupure (RG-14, annulable : [restaurerCoupure]). Jamais la dernière en service.
+  static d.RefusSession? archiverCoupure(Magasin m, String id, {required String role}) {
+    final col = m.collection(d.colCoupuresCaisse);
+    final refus = d.refusArchivageCoupure(gestes: _gestes(m), role: role, existantes: col.toutes, id: id);
+    if (refus != null) return refus;
+    enregistrerCoupuresAttente(m);
+    col.archiver(id);
+    m.journaliser('Archivage d’une coupure', 'M8', 'Coupure de caisse', id, null, null);
+    return null;
+  }
+
+  static d.RefusSession? restaurerCoupure(Magasin m, String id, {required String role}) {
+    final refus = d.refusParametresCaisse(_gestes(m), role);
+    if (refus != null) return refus;
+    final col = m.collection(d.colCoupuresCaisse);
+    final f = col.parId(id);
+    if (f != null) {
+      final doublon = d.refusCoupure(gestes: _gestes(m), role: role, valeur: f['valeur'], nature: '${f['nature']}', existantes: col.toutes, idExclu: id);
+      if (doublon != null) return doublon;
+    }
+    col.restaurer(id);
+    m.journaliser('Restauration d’une coupure', 'M8', 'Coupure de caisse', id, null, null);
+    return null;
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // LA REMISE EXCEPTIONNELLE
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+
+  /// Les utilisateurs actifs dont le rôle détient le geste « Autoriser une remise exceptionnelle » : ceux dont l'autorisation vaut (nom affiché, rôle).
+  static List<({String nom, String role})> autorisateursRemise(Magasin m) {
+    final g = _gestes(m);
+    return [
+      for (final u in m.collection('utilisateurs').actives)
+        if (u['actif'] != false && '${u['role'] ?? ''}'.isNotEmpty && g.peut('${u['role']}', d.gesteCaisseAutoriserRemise)) (nom: '${u['nomComplet'] ?? u['identifiant'] ?? u['id']}', role: '${u['role']}')
+    ];
+  }
+
+  /// Le contrôle d'une remise à l'ÉMISSION : refus nommé, ou `null`. [autorisePar] est le nom d'un autorisateur (voir [autorisateursRemise]).
+  static d.RefusSession? controlerRemise(Magasin m, {required String role, required num brut, required num remises, required DateTime date, String autorisePar = ''}) {
+    final auto = autorisePar.isEmpty ? null : autorisateursRemise(m).where((a) => a.nom == autorisePar).firstOrNull;
+    return d.refusRemiseExceptionnelle(
+        brut: brut, remises: remises, seuilPct: seuilRemise(m, date), role: role, gestes: _gestes(m), autorisePar: autorisePar, roleAutorisateur: auto?.role ?? '');
   }
 
   /// Les espèces que la session ouverte détient, et l'alerte de liquidité contre les remboursements en attente.

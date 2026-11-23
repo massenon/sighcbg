@@ -55,6 +55,8 @@ class DonneesNavigation {
     ecranRapprochementMobileMoney: 'm8-recettes',
     ecranSessionsCaisse: 'm8-caisse',
     ecranRemboursementsCaisse: 'm8-caisse',
+    ecranCreditsPatients: 'm8-caisse',
+    ecranParametresCaisse: 'm8-caisse',
     ecranElementsMedicaux: 'm1-antecedents',
     'm8-facture-fiche': 'm8-factures',
     'm7-facture-fournisseur-fiche': 'm7-factures-fournisseurs',
@@ -86,6 +88,21 @@ class DonneesNavigation {
   static const String ecranSessionsCaisse = 'm8-sessions-caisse';
   static const String ecranRemboursementsCaisse = 'm8-remboursements-caisse';
 
+  /// « Crédits patients » (réponses de la Direction du 23/11/2026, nuit) : les reliquats DES PATIENTS (trop-perçu, avoir utilisable plus tard), rattachés au dossier du patient, jamais au caissier : solde,
+  /// historique, remboursement (bon validé) et imputation sur la prochaine pièce. À ne pas confondre avec « Reliquats » (`m8-reliquats`), le RESTE DÛ d'une facture. Droits de lecture : ceux de « Caisse ».
+  static const String ecranCreditsPatients = 'm8-credits-patients';
+
+  /// « Paramètres de caisse » : compte du coffre, fond de caisse fixe, coupures du franc CFA, réserve de liquidité, seuil de remise exceptionnelle. Écran RÉSERVÉ au geste `caisse_parametres`
+  /// (administrateur et DAF d'origine ; la fiche de rôle accorde ou retire) : [adapterMatrice] ne l'ouvre qu'à ses détenteurs.
+  static const String ecranParametresCaisse = 'm8-parametres-caisse';
+
+  /// Les écrans OUVERTS PAR UN GESTE RÉSERVÉ (écran → geste) : le rôle qui détient le geste lit l'écran même si son profil n'ouvre pas la caisse (le pharmacien qui valide les bons de retour ne touche pas
+  /// au reste de la caisse : il n'a que cet écran, en lecture, et le geste de validation).
+  static const Map<String, String> ecransOuvertsParGeste = {ecranRemboursementsCaisse: gesteCaisseValiderBonRetour};
+
+  /// Les écrans RÉSERVÉS à un geste (écran → geste) : seuls ses détenteurs les ouvrent, quel que soit le droit de l'écran modèle.
+  static const Map<String, String> ecransReservesAGeste = {ecranParametresCaisse: gesteCaisseParametres};
+
   /// « Éléments médicaux » (Direction, 23/11/2026) : l'écran des référentiels d'allergies et d'antécédents, ajouté à la rangée « Patients & Dossier médical » (domaine Soins) juste après
   /// « Antécédents & allergies » dont il reçoit les droits (lecture, écriture, archivage) : un écran voisin du même module, sans entrée dans `rbac.json`.
   static const String ecranElementsMedicaux = 'm1-elements-medicaux';
@@ -103,6 +120,8 @@ class DonneesNavigation {
     ecranRapprochementMobileMoney: (label: 'Rapprochement Mobile Money', icone: 'clipboard-check', apres: ecranEtatCaisseModalite),
     ecranSessionsCaisse: (label: 'Sessions de caisse', icone: 'clock', apres: 'm8-caisse'),
     ecranRemboursementsCaisse: (label: 'Bons de retour et remboursements', icone: 'hand-coins', apres: ecranSessionsCaisse),
+    ecranCreditsPatients: (label: 'Crédits patients (avoirs à rendre)', icone: 'wallet', apres: ecranRemboursementsCaisse),
+    ecranParametresCaisse: (label: 'Paramètres de caisse', icone: 'settings-2', apres: ecranCreditsPatients),
     ecranElementsMedicaux: (label: 'Éléments médicaux', icone: 'list-checks', apres: null),
     ecranSynchronisationMere: (label: 'Synchronisation', icone: 'refresh-cw', apres: null),
     ecranSynchronisationFileul: (label: 'Synchronisation', icone: 'refresh-cw', apres: null),
@@ -150,7 +169,20 @@ class DonneesNavigation {
   }
 
   /// La matrice avec les droits des écrans ajoutés : ceux de leur modèle, rôle par rôle (la matrice reçue est celle EN FORCE, décisions à chaud comprises).
-  static MatriceDroits adapterMatrice(MatriceDroits m) => m.avecDroitsDerives(ecransAjoutes);
+  ///
+  /// [gestes] : les gestes réservés EN FORCE (fiches de rôle comprises). Les écrans de [ecransOuvertsParGeste] s'ouvrent en lecture à leurs détenteurs ; ceux de [ecransReservesAGeste] ne s'ouvrent qu'à eux.
+  /// Sans [gestes], les droits d'ORIGINE (aucune fiche) : le rôle archivé n'ouvre rien.
+  static MatriceDroits adapterMatrice(MatriceDroits m, {DroitsGestes? gestes}) {
+    var r = m.avecDroitsDerives(ecransAjoutes);
+    final g = gestes ?? DroitsGestes(fiches: const [], estArchive: r.estArchive);
+    for (final e in ecransOuvertsParGeste.entries) {
+      r = r.avecLectureAccordee(e.key, [for (final role in r.roles) if (g.peut(role, e.value)) role]);
+    }
+    for (final e in ecransReservesAGeste.entries) {
+      r = r.avecEcranReserveAuxRoles(e.key, [for (final role in r.roles) if (g.peut(role, e.value)) role]);
+    }
+    return r;
+  }
 
   /// Rubriques de la recherche globale et actions rapides de la barre supérieure (engendrées depuis `nav.js`).
   final ReferentielBarre barre;
@@ -216,7 +248,8 @@ class DonneesNavigation {
             rbac: rbac, modulesActifs: modules, referenceRbac: referenceRbac ?? const [], referenceModules: referenceModules ?? const []));
     // LES ÉCRANS AJOUTÉS AU MANIFESTE (opérateurs GSM) suivent leur écran modèle sous la matrice EN FORCE : dérivés APRÈS la superposition, comme les spécialités.
     // Sans superposition, la matrice engendrée est déjà adaptée au chargement : on la rend telle quelle (pas de recalcul).
-    final base = identical(surposee, this) ? this : surposee.avecMatrice(adapterMatrice(surposee.matrice));
+    final gestesEnForce = DroitsGestes(fiches: m.collection('rbac').actives, estArchive: surposee.matrice.estArchive);
+    final base = identical(surposee, this) ? (rbac.isEmpty ? this : avecMatrice(adapterMatrice(matrice, gestes: gestesEnForce))) : surposee.avecMatrice(adapterMatrice(surposee.matrice, gestes: gestesEnForce));
     // LES SPÉCIALITÉS s'ajoutent APRÈS la superposition : leurs écrans copient les droits que la matrice EN FORCE donne à leur écran modèle, donc une
     // décision saisie dans m14-roles ou cfg-modules les suit sans qu'on les nomme.
     final avecSpec = base.avecSpecialites(m.collection('specialites').actives);

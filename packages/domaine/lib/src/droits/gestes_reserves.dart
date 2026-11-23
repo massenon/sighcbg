@@ -146,6 +146,14 @@ const String gesteCaisseValiderCloture = 'caisse_valider_cloture';
 /// VALIDER UN BON DE RETOUR OU D'AVOIR : sans bon validé, aucun remboursement n'est payé en caisse. Origine : le Pharmacien et le Comptable (chef comptable) ; une fiche de rôle accorde ou retire.
 const String gesteCaisseValiderBonRetour = 'caisse_valider_bon_retour';
 
+/// RÉGLER LES PARAMÈTRES DE CAISSE (Direction, 23/11/2026 nuit) : le compte du coffre, le fond de caisse fixe, la réserve de liquidité, le seuil de remise exceptionnelle et les coupures du franc CFA.
+/// Origine : l'administrateur et la Directrice Administrative d'origine ; une fiche de rôle accorde ou retire.
+const String gesteCaisseParametres = 'caisse_parametres';
+
+/// AUTORISER UNE REMISE EXCEPTIONNELLE : une remise qui dépasse le seuil réglé (`caisse.seuilRemisePct`) ne s'émet qu'avec l'autorisation d'un rôle qui détient ce geste (refus nommé sans).
+/// Origine PROPOSÉE, à valider par la Direction : la Directrice Administrative et l'administrateur ; une fiche de rôle accorde ou retire.
+const String gesteCaisseAutoriserRemise = 'caisse_autoriser_remise';
+
 /// LA PHARMACIE ET LA CAISSE NE SONT PAS UN RÔLE (Direction de Baguidi, 16/11/2026) : aujourd'hui la Caissière-Dispensatrice tient les deux et le rôle pharmacien reste ouvert, mais une
 /// clinique peut séparer un pharmacien de la caisse. Aucune décision de droit n'y suppose donc « pharmacie = caissier » : encaisser et délivrer sont des droits d'ÉCRAN de la matrice
 /// (`m8-caisse`, `m6-dispensation`), et ce qui n'était pas un droit d'écran (le routage des alertes, la retransmission MECeF) est un geste réservé ci-dessous, dont l'origine
@@ -575,6 +583,20 @@ const List<GesteReserve> gestesReserves = [
       ecran: 'm8-remboursements-caisse',
       rolesDefaut: ['pharmacien', 'comptable'],
       aide: 'Valider (ou refuser, avec motif) le bon qui autorise un remboursement en espèces sur retour de médicament, erreur de facturation ou prise en charge tardive. Sans bon validé, la caisse ne rembourse pas. Origine : le Pharmacien et le Comptable.'),
+  GesteReserve(
+      id: gesteCaisseParametres,
+      libelle: 'Régler les paramètres de caisse',
+      module: 'M8',
+      ecran: 'm8-parametres-caisse',
+      rolesDefaut: ['admin', 'da'],
+      aide: 'Le compte du coffre (alimentation de caisse), le fond de caisse fixe, la réserve de liquidité, le seuil de remise exceptionnelle et les coupures du franc CFA (créer, modifier, archiver). Les montants se règlent par une version datée. Origine : l’administrateur et la Directrice Administrative ; une fiche de rôle accorde ou retire.'),
+  GesteReserve(
+      id: gesteCaisseAutoriserRemise,
+      libelle: 'Autoriser une remise exceptionnelle (au-delà du seuil)',
+      module: 'M8',
+      ecran: 'm8-facturation',
+      rolesDefaut: ['admin', 'da'],
+      aide: 'Une remise qui dépasse le seuil réglé aux paramètres de caisse (proposition de 10 % de la pièce, à valider par la Direction) ne s’émet qu’avec l’autorisation d’un rôle qui détient ce geste ; sans lui, la facturation refuse en le disant. Origine proposée, à valider : la Directrice Administrative et l’administrateur.'),
   GesteReserve(
       id: gesteAlertesCaisse,
       libelle: 'Recevoir les notifications du poste de caisse',

@@ -16,10 +16,10 @@ void main() {
     await t.pump(const Duration(milliseconds: 500));
   }
 
-  casM14('ouverture : 14 natures, trois indicateurs, en-têtes de la maquette, Nouveau présent', (t) async {
+  casM14('ouverture : 15 natures (dont la graine « Consommables » du 23/11/2026), trois indicateurs, en-têtes de la maquette, Nouveau présent', (t) async {
     final m = magasinM14();
     await ouvrirM14(t, m, 'cfg-natures-facture');
-    expect(m.collection('naturesFacture').actives.length, 14);
+    expect(m.collection('naturesFacture').actives.length, 15);
     expect(find.text('Natures disponibles'), findsOneWidget);
     expect(find.text('Secteurs couverts'), findsOneWidget);
     expect(find.text('Natures archivées'), findsOneWidget);
@@ -30,7 +30,7 @@ void main() {
     expect(find.text('Restaurables depuis la corbeille'), findsOneWidget);
   });
 
-  casM14('création sans code : quatre lettres du libellé en majuscules, rang 15, toast nommé, annulation = archivage', (t) async {
+  casM14('création sans code : quatre lettres du libellé en majuscules, rang 16, toast nommé, annulation = archivage', (t) async {
     final m = magasinM14();
     await ouvrirM14(t, m, 'cfg-natures-facture');
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Nouveau'));
@@ -40,13 +40,13 @@ void main() {
     expect(f['libelle'], 'Soins externes test');
     // Écart voulu du 23/11/2026 (Direction) : un sigle déjà pris par un autre élément reçoit le suivant libre (SOIN-1), l'utilisateur en est informé.
     expect(f['code'], 'SOIN-1');
-    expect(f['ordre'], 15);
+    expect(f['ordre'], 16);
     expect(f['source'], 'Décision de la Direction');
     expect(find.text('Nature créé.'), findsOneWidget);
     // Annuler la création archive la fiche (RG-14) : rien n'est supprimé.
     await toucherM14(t, find.text('Annuler').last);
     expect(m.collection('naturesFacture').toutes.first['statut'], 'archive');
-    expect(m.collection('naturesFacture').toutes.length, 15);
+    expect(m.collection('naturesFacture').toutes.length, 16);
   });
 
   casM14('champ obligatoire vide : refus nommé, rien n’est écrit', (t) async {
@@ -56,7 +56,7 @@ void main() {
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Créer'));
     expect(find.text('Le formulaire comporte des erreurs.'), findsOneWidget);
     expect(find.text('Ce champ est obligatoire.'), findsOneWidget);
-    expect(m.collection('naturesFacture').toutes.length, 14);
+    expect(m.collection('naturesFacture').toutes.length, 15);
   });
 
   casM14('modification : la fiche est corrigée, le code déjà attribué ne change pas', (t) async {
@@ -84,7 +84,7 @@ void main() {
     await t.tap(find.widgetWithText(BoutonSigh, 'Archiver').last);
     await t.pump(const Duration(milliseconds: 400));
     expect(m.collection('naturesFacture').archivees.length, 1);
-    expect(m.collection('naturesFacture').toutes.length, 14);
+    expect(m.collection('naturesFacture').toutes.length, 15);
   });
 
   casM14('droits : en lecture seule, Nouveau, Modifier et Archiver sont ABSENTS (jamais grisés) et le bandeau le dit', (t) async {

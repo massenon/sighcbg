@@ -39,6 +39,8 @@ String categorieLigne(String nature, String? designation, {String? secteur}) {
   final d = designation ?? '';
   if (nature == 'analyse') return 'analyse';
   if (nature == 'hospitalisation') return 'hospitalisation';
+  // Un CONSOMMABLE (23/11/2026) garde la catégorie de garantie qu'il avait quand il se vendait sous « médicament » : la ventilation du brouillard change, pas la prise en charge (à valider par la Direction).
+  if (nature == 'consommable') return 'medicament';
   if (nature == 'medicament') {
     return RegExp('vitamin|fortifiant', caseSensitive: false).hasMatch(d)
         ? 'vitamine'

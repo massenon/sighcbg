@@ -6,6 +6,7 @@ import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
 import '../../donnees/parcours_caisse.dart';
 import '../../donnees/reglages_clinique_poste.dart';
+import '../../donnees/session_caisse_poste.dart';
 import '../../donnees/tarifs_poste.dart';
 import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
@@ -466,6 +467,7 @@ class _EcranCaisseState extends State<EcranCaisse> {
     final sv = SaisieVersements(
         magasin: c.magasin,
         aRepartir: () => lignes.isEmpty ? n(fac['reliquat']) : totalCoche(),
+        creditPatient: SessionCaissePoste.creditDuPatient(c.magasin, '${fac['patientId'] ?? ''}'),
         toast: (titre, detail) => ToastsSigh.afficher(ctx, titre, type: TypeToast.erreur, detail: detail));
     afficherModale<void>(ctx,
         titre: 'Encaisser ${tache['reference']}',

@@ -6,6 +6,7 @@ import '../../core/icones.dart';
 import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
 import '../../donnees/parcours_caisse.dart';
+import '../../donnees/session_caisse_poste.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
@@ -244,6 +245,7 @@ class _EcranPaiementsState extends State<EcranPaiements> {
     final sv = SaisieVersements(
         magasin: cx.magasin,
         aRepartir: montantSaisi,
+        creditPatient: SessionCaissePoste.creditDuPatient(cx.magasin, '${f['patientId'] ?? ''}'),
         toast: (titre, detail) => ToastsSigh.afficher(ctx, titre, type: TypeToast.erreur, detail: detail));
     form.addListener(() => sv.version.value++);
     afficherModale<void>(ctx,

@@ -33,6 +33,8 @@ void main() {
       gesteRapprocherMobileMoney,
       // Caisse par sessions (Direction, 23/11/2026) : tenir sa caisse, valider une clôture, valider un bon de retour.
       gesteCaisseSession, gesteCaisseValiderCloture, gesteCaisseValiderBonRetour,
+      // Suites de la caisse (réponses du 23/11/2026, nuit) : les paramètres de caisse et l'autorisation d'une remise exceptionnelle.
+      gesteCaisseParametres, gesteCaisseAutoriserRemise,
       // Pharmacie et caisse séparables (Direction de Baguidi, 16/11/2026) : le routage des alertes et la retransmission MECeF ne sont plus des listes de rôles en dur.
       gesteAlertesCaisse, gesteAlertesStock, gesteAlertesSeuilStock, gesteAlertesPeremption, gesteAlertesMecefRejet, gesteMecefRetransmettre, gesteMecefRetransmettreSansLimite,
       // Aucune liste de rôles en dur (compléments du 16/11/2026) : une décision métier, un geste.

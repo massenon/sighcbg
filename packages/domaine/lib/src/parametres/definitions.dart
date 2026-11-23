@@ -24,7 +24,7 @@ import '../acces/acc_support.dart' show accEditeurAuteurSemence, accEditeurEmail
 import '../mecef/mode.dart' show mecefModeleBoitierDefaut;
 import '../sauvegarde/sauvegarde_horssite.dart';
 import '../qualite/qual_points_collecte.dart' show qualClePointsCollecte, qualPointsCollecteSemence;
-import '../droits/gestes_reserves.dart' show gesteReglerParametresClinique, gesteReglageImprimanteCaisse, gesteReglageSms, gesteReglerLimiteExport, gestePtaRegler, gesteFiscalConfirmer, gesteFactureTiersEmettre;
+import '../droits/gestes_reserves.dart' show gesteReglerParametresClinique, gesteReglageImprimanteCaisse, gesteReglageSms, gesteReglerLimiteExport, gestePtaRegler, gesteFiscalConfirmer, gesteFactureTiersEmettre, gesteCaisseParametres;
 import '../mecef/facture_tiers_payeur.dart' show factureTiersCleSignataires;
 import '../comptabilite/tiers_payeurs.dart' show cleTiersModeMontantDu, tiersModes, tiersModeBasePlusAib, tiersModeAibSoustrait, cleTiersBalanceBorne1, cleTiersBalanceBorne2;
 import '../sauvegarde/maj_regles.dart' show cleMajSauvegardeMaxHeures, cleMajValiditeAutorisationHeures;
@@ -1081,6 +1081,7 @@ final List<DefinitionParametre> definitionsParametres = [
     source: 'Décision de la Direction de Baguidi du 23/11/2026 (caisse par sessions) : « le système compare au solde de clôture de la session précédente (ou à un montant fixe réglé) » ; le montant fixe n’est pas arrêté.',
     branche: true,
     appliquePar: 'Ouverture de caisse (m8)',
+    geste: gesteCaisseParametres,
   ),
   DefinitionParametre(
     cle: 'caisse.reserveLiquidite',
@@ -1094,6 +1095,7 @@ final List<DefinitionParametre> definitionsParametres = [
     source: 'Décision de la Direction de Baguidi du 23/11/2026 (alerte de liquidité) ; aucun montant n’est arrêté.',
     branche: true,
     appliquePar: 'Remboursements à effectuer (m8)',
+    geste: gesteCaisseParametres,
   ),
   DefinitionParametre(
     cle: 'caisse.compteCoffre',
@@ -1105,6 +1107,23 @@ final List<DefinitionParametre> definitionsParametres = [
     source: 'Décision de la Direction de Baguidi du 23/11/2026 (alimentation de caisse depuis le coffre) ; le compte du coffre n’est pas arrêté.',
     branche: true,
     appliquePar: 'Alimentation de caisse (m8)',
+    geste: gesteCaisseParametres,
+  ),
+  // LE SEUIL DE REMISE EXCEPTIONNELLE (Direction, 23/11/2026 nuit : « une proposition est posée ») : au-delà de ce pourcentage de la pièce, une remise exige l'autorisation d'un rôle qui détient le geste
+  // `caisse_autoriser_remise`. PROPOSITION, jamais présentée comme arrêtée : 10 % est la valeur proposée, à valider par la Direction.
+  DefinitionParametre(
+    cle: 'caisse.seuilRemisePct',
+    famille: 'caisse',
+    type: TypeParametre.nombre,
+    defaut: 10,
+    min: 0,
+    max: 100,
+    libelle: 'Seuil de remise exceptionnelle (% de la pièce) — proposition à valider',
+    aide: 'Au-delà de ce pourcentage du brut de la pièce, une remise exige l’autorisation d’un rôle qui détient le geste « Autoriser une remise exceptionnelle ». PROPOSITION de 10 %, non arrêtée : la Direction la valide ou la remplace par une nouvelle version datée. 0 : toute remise exige une autorisation.',
+    source: 'Proposition posée à la demande de la Direction (réponses du 23/11/2026, nuit) : le seuil n’est pas arrêté, il est « à valider ».',
+    branche: true,
+    appliquePar: 'Facturation (m8)',
+    geste: gesteCaisseParametres,
   ),
   DefinitionParametre(
     cle: 'assurances.fenetreHistoriqueJours',
@@ -2831,6 +2850,12 @@ final List<DefinitionParametre> definitionsParametres = [
 
 /// La clé du réglage « encaisser le reste d'une facture qui a une ligne sans prix » (Non par défaut).
 const String cleEncaisserResteSansPrix = 'caisse.encaisserResteLigneSansPrix';
+
+/// Les clés des paramètres de caisse (écran « Paramètres de caisse », geste `caisse_parametres`).
+const String cleCaisseFondFixe = 'caisse.fondDeCaisseFixe';
+const String cleCaisseReserveLiquidite = 'caisse.reserveLiquidite';
+const String cleCaisseCompteCoffre = 'caisse.compteCoffre';
+const String cleCaisseSeuilRemisePct = 'caisse.seuilRemisePct';
 
 /// La valeur lue du réglage : seul un `true` explicite rouvre l'encaissement ligne par ligne ; toute autre valeur (absente, illisible) garde le défaut, rien ne s'encaisse.
 bool encaisserResteSansPrixDe(Object? valeur) => valeur == true;
