@@ -198,6 +198,7 @@ const cfbEssentielles = <String>[
   'naturesFacture',
   'typesVersement',
   'modalitesVersement',
+  'coupuresCaisse',
   'centresCouts',
   'secteurs',
   'postes',
@@ -291,6 +292,10 @@ const cfbActiviteHorsJeu = <String>[
   'propositionsPlanning',
   // Le rapprochement Mobile Money (23/11/2026) : naît vide, aucun fichier de jeu ; le vidage et l'archivage du jeu de démonstration le voient.
   'rapprochementsVersement',
+  // La caisse par sessions (23/11/2026) : sessions, mouvements (remboursements, alimentations) et bons de retour naissent vides, sans fichier de jeu.
+  'sessionsCaisse',
+  'mouvementsCaisse',
+  'bonsRetour',
   // Les éléments de référence (23/11/2026) : allergies, antécédents, natures de visite ; naissent de l'amorçage de l'écran « Éléments médicaux » ou d'une saisie libre, aucun fichier de jeu.
   'elementsReference',
   'sortiesAvisMedical',
@@ -413,6 +418,10 @@ const cfbLibellesCollections = <String, (String, String)>{
   'modalitesVersement': ('CFG', 'Modalités de versement'),
   'versements': ('M8', 'Versements'),
   'rapprochementsVersement': ('M8', 'Rapprochements Mobile Money'),
+  'sessionsCaisse': ('M8', 'Sessions de caisse'),
+  'mouvementsCaisse': ('M8', 'Mouvements de caisse'),
+  'bonsRetour': ('M8', 'Bons de retour'),
+  'coupuresCaisse': ('CFG', 'Coupures de caisse'),
   'elementsReference': ('M1', 'Éléments de référence (allergies, antécédents, natures de visite)'),
   'notifications': ('M14', 'Notifications'),
   'objectifsPilotage': ('M12', 'Objectifs et seuils du pilotage'),
