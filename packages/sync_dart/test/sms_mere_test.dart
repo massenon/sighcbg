@@ -268,8 +268,9 @@ void main() {
       await fiche('rendezvous', 'R1b', {'id': 'R1b', 'patientId': 'P-OUI', 'date': '2026-11-19T14:00', 'statut': 'planifiee'});
       await auto.executerAutomatiques();
       expect(depots(), hasLength(1), reason: 'deux rendez-vous le même jour : un seul SMS');
-      // même jour : le tour n'est plus dû
-      expect(await auto.executerAutomatiques(), {'du': false});
+      // même jour : le tour est rejoué (aucune restriction d'heure, 23/11/2026), il ne redépose rien
+      expect((await auto.executerAutomatiques())['deposes'], {smsOccasionRappelRdv: 0, smsOccasionAnniversaire: 0});
+      expect(depots(), hasLength(1));
       // le « dernier jour » est effacé (panne, restauration) : la trace retient l'envoi
       await m.base.poserMeta(PasserelleSms.cleAutoJour, '');
       final b = await auto.executerAutomatiques();
@@ -283,17 +284,22 @@ void main() {
       expect(ids, hasLength(1));
     });
 
-    test('l’heure d’exécution se règle : avant l’heure rien ne part, passé l’heure oui', () async {
+    test('aucune restriction d’heure : même un ancien réglage « 17 h » ne retient rien, et un rendez-vous pris tard reçoit son rappel de la veille tout de suite', () async {
       await reglage(cleSmsRappelRdvActif, true);
       await reglage(cleSmsHeureExecution, 17);
       await patients();
       await modeles();
       await m.pont.sms.regler({'actif': true});
+      horloge = DateTime(2026, 11, 18, 6, 0);
       await fiche('rendezvous', 'R1', {'id': 'R1', 'patientId': 'P-OUI', 'date': '2026-11-19T09:00', 'statut': 'planifiee'});
-      expect(await auto.executerAutomatiques(), {'du': false});
-      horloge = DateTime(2026, 11, 18, 17, 1);
       await auto.executerAutomatiques();
-      expect(depots(), hasLength(1));
+      expect(depots(), hasLength(1), reason: 'avant 17 h : le réglage d’heure n’a plus d’effet');
+      // un tour déjà passé dans la journée, puis un rendez-vous pris à 22 h pour le lendemain : rappel immédiat
+      horloge = DateTime(2026, 11, 18, 22, 0);
+      await fiche('patients', 'P-OUI2', {'id': 'P-OUI2', 'nom': 'ESSAID', 'prenom': 'Yao', 'telephone': '0100000004', 'consentementSms': true});
+      await fiche('rendezvous', 'R2', {'id': 'R2', 'patientId': 'P-OUI2', 'date': '2026-11-19T10:00', 'statut': 'planifiee'});
+      await auto.executerAutomatiques();
+      expect(depots(), hasLength(2), reason: 'pris tard : rappel à la première occasion d’envoi');
     });
 
     test('le délai de rappel se règle : 48 h vise les rendez-vous d’après-demain', () async {

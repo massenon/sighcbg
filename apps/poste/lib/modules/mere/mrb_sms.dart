@@ -375,7 +375,7 @@ class _CarteAutomatiques extends StatelessWidget {
       titre: 'Envois automatiques',
       child: Column(key: const Key('sms:automatiques'), crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text(
-            'Le rappel la veille d’un rendez-vous et les vœux d’anniversaire partent UNE fois par jour, à l’heure réglée, pour les seuls patients qui ont accepté les SMS : '
+            'Le rappel la veille d’un rendez-vous et les vœux d’anniversaire partent à tout moment, sans restriction d’heure (un rendez-vous pris tard reçoit son rappel à la première occasion), pour les seuls patients qui ont accepté les SMS : '
             'un SMS par patient et par occasion, le jour, l’heure et la clinique, aucune donnée de santé. Fermés par défaut ; ils se règlent aux Paramètres, famille « SMS automatiques ».',
             style: TextStyle(fontSize: 12, color: JetonsShell.slate500)),
         const SizedBox(height: 8),
@@ -385,7 +385,6 @@ class _CarteAutomatiques extends StatelessWidget {
           Wrap(spacing: 8, runSpacing: 6, children: [
             BadgeSigh('Rappel de rendez-vous : ${etat(r['rappel_rdv_actif'])}', ton: r['rappel_rdv_actif'] == true ? TonSigh.succes : TonSigh.neutre),
             BadgeSigh('Vœux d’anniversaire : ${etat(r['voeux_anniversaire_actif'])}', ton: r['voeux_anniversaire_actif'] == true ? TonSigh.succes : TonSigh.neutre),
-            BadgeSigh('Heure : ${r['heure']} h'),
             BadgeSigh('Délai de rappel : ${r['delai_rappel_heures']} h'),
           ]),
           const SizedBox(height: 8),

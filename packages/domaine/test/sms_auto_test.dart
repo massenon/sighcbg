@@ -105,12 +105,12 @@ void main() {
       expect(libellesFamillesParametres['sms'], isNotEmpty);
     });
 
-    test('le tour du jour : une fois, à partir de l’heure, rattrapé si la mère était éteinte, jamais deux fois', () {
+    test('le tour est dû à toute heure dès qu’un envoi est ouvert (23/11/2026 : aucune restriction d’heure), jamais sans envoi ouvert', () {
       final r = reglageOuvert;
-      expect(smsAutoEstDu(DateTime(2026, 11, 18, 8, 59), r, null), isFalse);
-      expect(smsAutoEstDu(DateTime(2026, 11, 18, 9), r, null), isTrue);
-      expect(smsAutoEstDu(DateTime(2026, 11, 18, 22), r, '2026-11-17'), isTrue, reason: 'rattrapage');
-      expect(smsAutoEstDu(DateTime(2026, 11, 18, 22), r, '2026-11-18'), isFalse);
+      for (final h in [0, 5, 8, 9, 18, 19, 23]) {
+        expect(smsAutoEstDu(DateTime(2026, 11, 18, h, 30), r, null), isTrue, reason: 'à $h h');
+        expect(smsAutoEstDu(DateTime(2026, 11, 18, h, 30), r, '2026-11-18'), isTrue, reason: 'même jour : rejouable, la trace évite le doublon ($h h)');
+      }
       expect(smsAutoEstDu(DateTime(2026, 11, 18, 12), const SmsAutoReglage(rappelRdvActif: false, voeuxAnniversaireActif: false, heure: 9, delaiRappelHeures: 24), null), isFalse);
     });
   });

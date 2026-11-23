@@ -195,8 +195,8 @@ class PasserelleSms {
   /// (idempotent). L'identifiant ne dit rien du patient (empreinte de la clé).
   static String identifiantAuto(String cle) => 'sms-a-${c.sha256.convert(utf8.encode(cle)).toString().substring(0, 24)}';
 
-  /// UN TOUR D'ENVOIS AUTOMATIQUES : le rappel la veille d'un rendez-vous et les vœux d'anniversaire. Une fois par jour, à l'heure réglée (`sms.heureExecution`), jamais en dur ;
-  /// rattrapé si la mère était éteinte. Rien ne part passerelle fermée, relais absent ou injoignable (le tour reste dû et sera repris), ni au-delà du plafond du relais ; un patient
+  /// UN TOUR D'ENVOIS AUTOMATIQUES : le rappel la veille d'un rendez-vous et les vœux d'anniversaire. À TOUT MOMENT, sans restriction d'heure (Direction, 23/11/2026) : le tour est rejoué
+  /// à chaque battement tant qu'un envoi est ouvert, la trace évitant tout doublon ; un rendez-vous pris tard reçoit son rappel à la première occasion. Rien ne part passerelle fermée, relais absent ou injoignable (le tour reste dû et sera repris), ni au-delà du plafond du relais ; un patient
   /// sans consentement, sans téléphone ou sans modèle neutre est écarté en NOMMANT le refus dans le bilan. UN envoi par patient et par occasion (trace). Le bilan ne porte que des compteurs.
   /// Rend le bilan du tour, ou `{'du': false}` quand il n'y a rien à faire.
   Future<Map<String, Object?>> executerAutomatiques() async {
@@ -285,11 +285,23 @@ class PasserelleSms {
       'refus': refus,
       'plafondAtteint': plafond,
     };
+    // Le tour se rejoue à chaque battement : un tour qui ne dépose rien et ne dit rien de nouveau n'écrase pas le bilan et n'ajoute rien au journal.
+    final precedent = await mere.base.meta(cleAutoBilan);
+    Map<String, Object?>? ancien;
+    try {
+      ancien = precedent == null || precedent.isEmpty ? null : (jsonDecode(precedent) as Map).cast<String, Object?>();
+    } catch (_) {}
+    final rienDeNeuf = deposes.values.every((v) => v == 0) &&
+        ancien != null &&
+        ancien['jour'] == aujourdhui &&
+        ancien['candidats'] == candidats.length &&
+        enJson(ancien['refus']) == enJson(refus);
     await mere.verrou.executer(() async {
       await mere.base.poserMeta(cleAutoTraces, enJson(traces));
-      await mere.base.poserMeta(cleAutoBilan, enJson(bilan));
+      if (!rienDeNeuf) await mere.base.poserMeta(cleAutoBilan, enJson(bilan));
       await mere.base.poserMeta(cleAutoJour, aujourdhui);
     });
+    if (rienDeNeuf) return {'du': true, ...bilan};
     mere.evenementAsync('info', 'sms',
         'Envois automatiques du $aujourdhui : ${deposes.values.fold<int>(0, (a, b) => a + b)} déposé(s), ${refus.values.fold<int>(0, (a, b) => a + b)} écarté(s) (${refus.entries.map((e) => '${e.key} ${e.value}').join(', ')})');
     return {'du': true, ...bilan};

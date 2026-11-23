@@ -31,6 +31,7 @@ import 'choix_exercice.dart';
 import 'fenetre_poste.dart';
 import 'menus_barre.dart';
 import 'modal_notifications.dart';
+import 'file_modale_alertes.dart';
 import 'son_alertes.dart';
 import '../core/service_installation.dart';
 import '../modules/auth/ins_modale.dart';
@@ -120,12 +121,19 @@ class _CoquePosteState extends State<CoquePoste> {
     final m = widget.magasin ?? _magasinVide;
     if (_centreNotif == null || !identical(_centreSur, m)) {
       _son?.arreter();
+      _file?.removeListener(_surFileAlertes);
       _centreNotif?.dispose();
       _centreSur = m;
       _centreNotif = CentreNotifications(
           magasin: m, donnees: () => _nav, role: () => _role, horloge: _maintenant, audioDisponible: () => CfbAudio.disponible());
       // La sonorisation : le son est un canal, il écoute le centre et sonne pour toute alerte nouvelle non acquittée.
-      _son = SonAlertes(_centreNotif!, horloge: _maintenant)..demarrer();
+      // La modale de notification accompagne le son (Direction, 23/11/2026) : la file reçoit ce que le service vient de sonner.
+      _file = FileModaleAlertes(_centreNotif!, horloge: _maintenant)..poserVerrou(_session?.etat == EtatSession.verrouillee);
+      _son = SonAlertes(_centreNotif!, horloge: _maintenant, surNouvelles: _file!.annoncer)..demarrer();
+      // Ce qui attend déjà à l'ouverture du poste est dit par « À votre arrivée » et par la cloche : seule une alerte NOUVELLE ouvre la modale.
+      _file!
+        ..reinitialiser()
+        ..addListener(_surFileAlertes);
     }
     return _centreNotif!;
   }
@@ -238,6 +246,7 @@ class _CoquePosteState extends State<CoquePoste> {
     _service?.removeListener(_majInstallation);
     _installationEnCours.dispose();
     _son?.arreter();
+    _file?.removeListener(_surFileAlertes);
     _centreNotif?.dispose();
     super.dispose();
   }
@@ -356,6 +365,32 @@ class _CoquePosteState extends State<CoquePoste> {
 
   // --- L'assistant de première installation : la pastille de la barre, et la modale qui s'ouvre seule sur le tableau de bord de l'administrateur. ---
   SonAlertes? _son;
+  FileModaleAlertes? _file;
+  bool _modaleAlertesOuverte = false;
+
+  /// La file d'alertes a changé (alerte sonnée, déverrouillage) : s'il y a quelque chose à montrer et qu'aucune modale d'alerte n'est ouverte, on l'ouvre.
+  /// Elle s'ouvre aussi sous l'écran verrouillé (texte neutre) ; jamais sur la connexion (personne n'est connecté) ni sur un écran autonome.
+  void _surFileAlertes() {
+    final f = _file;
+    if (f == null || !f.aMontrer || _modaleAlertesOuverte || !mounted) return;
+    final s = _session;
+    if (s != null && s.etat == EtatSession.deconnectee) return;
+    if (_autonome != null && s?.etat != EtatSession.verrouillee) return;
+    if (f.nonLues.isEmpty) {
+      f.marquerMontree();
+      return;
+    }
+    f.marquerMontree();
+    _modaleAlertesOuverte = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        _modaleAlertesOuverte = false;
+        return;
+      }
+      ouvrirModaleAlertes(context, file: f, aller: (e) => _allerDepuisBarre(e)).whenComplete(() => _modaleAlertesOuverte = false);
+    });
+  }
+
   late final ValueNotifier<bool> _installationEnCours = ValueNotifier<bool>(false);
 
   ServiceInstallation? get _service => widget.magasin == null ? null : ServiceInstallation.de(widget.magasin!);
@@ -456,9 +491,12 @@ class _CoquePosteState extends State<CoquePoste> {
       // L'écran autonome ne cède la place QU'À L'INSTANT où la session se ferme : toute autre notification de la session (minuteur, horloge) le laissait
       // revenir à la connexion, si bien que « Rejoindre une clinique existante » s'ouvrait puis disparaissait aussitôt.
       if (s.etat == EtatSession.deconnectee && _etatVu != EtatSession.deconnectee) _autonome = null;
+      // Une nouvelle personne connectée repart d'une file vide (jamais les alertes de la précédente) ; le verrou bascule la modale d'alerte du détail au texte neutre.
+      if (s.etat == EtatSession.connectee && !identical(_compteVu, s.compte)) _file?.reinitialiser();
       _etatVu = s.etat;
       _compteVu = s.compte;
     });
+    _file?.poserVerrou(s.etat == EtatSession.verrouillee);
     _suivreInstallation();
     // À la CONNEXION, le centre de notifications s'ouvre de lui-même sur le tableau de bord du poste : ce qui attend l'agent, routé par son rôle. Tant que
     // l'assistant d'installation est en cours, c'est SA modale qui s'ouvre à la place (les alertes restent à la cloche).

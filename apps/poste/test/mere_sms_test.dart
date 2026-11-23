@@ -267,7 +267,7 @@ void main() {
     expect(find.byKey(const Key('sms:automatiques')), findsOneWidget);
     expect(find.text('Rappel de rendez-vous : OUVERT'), findsOneWidget);
     expect(find.text('Vœux d’anniversaire : FERMÉ'), findsOneWidget);
-    expect(find.text('Heure : 9 h'), findsOneWidget);
+    expect(find.text('Heure : 9 h'), findsNothing, reason: '23/11/2026 : plus de restriction d’heure');
     expect(find.text('Délai de rappel : 24 h'), findsOneWidget);
     expect(t.widget<Text>(find.byKey(const Key('sms:dernier-tour'))).data, allOf(contains('3 SMS déposé(s) sur 5'), contains('2 consentement non renseigné')));
   });

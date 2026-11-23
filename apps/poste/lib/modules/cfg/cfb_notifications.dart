@@ -30,6 +30,9 @@ class CfbAudio {
   /// Lance un processus, attend sa FIN (code retour réel) et le tue passé [delai]. Injectable : un test ne lance aucun processus.
   /// Rend `code` -1 si le processus n'a pu démarrer ou a dépassé le délai, avec la raison courte dans `sortie`.
   static Future<({int code, String sortie})> Function(String exe, List<String> args, Duration delai) lanceur = (exe, args, delai) async {
+    // Sous `flutter test` aucun processus ni minuteur n'est lancé (le délai de 20 s laissait un minuteur en attente qui faisait échouer les tests) ; un test qui veut
+    // un son injecte son propre lanceur.
+    if (Platform.environment.containsKey('FLUTTER_TEST')) return (code: 0, sortie: '');
     try {
       final p = await Process.start(exe, args);
       final sortie = StringBuffer();

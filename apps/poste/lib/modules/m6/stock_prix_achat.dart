@@ -84,10 +84,7 @@ void modaleChangerPrixAchat(BuildContext ctx, ContexteEcran c, Map<String, Objec
             'Prix d’achat en vigueur aujourd’hui : ${px.absent ? 'non renseigné (à valoriser)' : money(px.achat, avecDevise: false)}${px.absent ? '' : ' (version ${px.version})'}. '
             '${med ? 'Le prix de vente d’un médicament est son prix d’achat, il suit sans marge. ' : ''}'
             'Une proposition ne change rien tant qu’un profil qui décide ($qui) n’a pas répondu Oui ; les pièces déjà émises gardent leur prix.'),
-        const SizedBox(height: 12),
-        NoteSigh(
-            'Deux états, visibles : « Enregistrer » dépose une proposition (à valider : rien ne change) ; ${peutValider ? '« Valider » la met en vigueur à sa date d’effet, en un geste tracé avec votre rôle.' : '« Valider » est réservé aux profils qui décident ($qui) : leur décision suit votre proposition.'}',
-            icone: LucideIcons.gitCompare),
+        // 23/11/2026 : la note « Deux états, visibles… » est retirée (texte seul ; le circuit Enregistrer / Valider est inchangé).
         // LIGNE SANS PRIX (16/11/2026, §7) : des pièces attendent ce prix d'achat ; il se lit à LEUR date, l'écran dit quelle date d'effet les débloque.
         if (guidePiecesEnAttenteDePrix(piecesEnAttenteDePrix(c.magasin.collection('factures').actives, produitId: produit['id']), jour) case final g?) ...[
           const SizedBox(height: 12),
