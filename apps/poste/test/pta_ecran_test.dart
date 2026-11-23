@@ -27,7 +27,7 @@ Future<void> motif(WidgetTester t, String texte, String bouton) async {
   await t.pump(const Duration(milliseconds: 400));
 }
 
-/// Un plan EN EXÉCUTION de l'exercice [annee], avec une action dont la dernière période cochée finit le 30/09 (en retard au 30/10 au-delà de 15 jours).
+/// Un plan EN EXÉCUTION de l'exercice [annee], avec une action dont la dernière période cochée finit le 30/09 (en retard au 30/10 dès le lendemain, tolérance par défaut 0 jour).
 void semerPlanEnExecution(dynamic m, int annee) {
   // L'action d'abord : la garde du moteur refuse d'AJOUTER une action à un plan déjà adopté.
   m.collection(ptaCollectionActions).inserer({
@@ -112,9 +112,9 @@ void main() {
     await t.tap(find.widgetWithText(BoutonSigh, 'Créer'));
     await t.pump(const Duration(milliseconds: 400));
     final a = m.collection(ptaCollectionActions).toutes.singleWhere((x) => x['exercice'] == 2026);
-    expect([a['reference'], a['exercice'], a['planVersion'], a['etat'], a['debut'], a['fin']], ['PTA-2026-001', 2026, 1, 'planifiee', '2026-01-01', '2026-12-31']);
-    expect(find.byKey(const Key('pta:barre:PTA-2026-001:T1')), findsOneWidget);
-    expect((t.widget<Container>(find.byKey(const Key('pta:barre:PTA-2026-001:T2'))).decoration as BoxDecoration).color, isNot(equals(null)));
+    expect([a['reference'], a['exercice'], a['planVersion'], a['etat'], a['debut'], a['fin']], ['PA-2026-001', 2026, 1, 'planifiee', '2026-01-01', '2026-12-31']);
+    expect(find.byKey(const Key('pta:barre:PA-2026-001:T1')), findsOneWidget);
+    expect((t.widget<Container>(find.byKey(const Key('pta:barre:PA-2026-001:T2'))).decoration as BoxDecoration).color, isNot(equals(null)));
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Soumettre à l’adoption'));
     expect(m.collection(ptaCollectionPlans).toutes.single['etat'], 'soumis');
     expect(find.widgetWithText(BoutonSigh, 'Adopter le plan'), findsNothing, reason: 'l’agent administratif n’a pas le geste « adopter » : la commande est absente, pas grisée');
@@ -135,7 +135,7 @@ void main() {
     await t.pump(const Duration(seconds: 10));
   });
 
-  testWidgets('une action en retard au-delà du SEUIL réglé (15 jours d’attente) : pastille, compte, filtre « en retard »', (t) async {
+  testWidgets('une action en retard au-delà du SEUIL réglé (0 jour d’attente) : pastille, compte, filtre « en retard »', (t) async {
     final m = magasinM14();
     semerPlanEnExecution(m, 2026);
     await ouvrirM14(t, m, 'm13-plan-annuel', role: 'da');
@@ -169,7 +169,7 @@ void main() {
     semerPlanEnExecution(m, 2026);
     await ouvrirM14(t, m, 'm13-plan-annuel', role: 'da');
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Imprimer le plan'));
-    expect(find.text('Exercice 2026 — PTA-2026-V1'), findsWidgets);
+    expect(find.text('Exercice 2026 — PA-2026-V1'), findsWidgets);
     expect(find.text('Objectif spécifique'), findsWidgets);
     expect(find.text('Financement'), findsWidgets);
     expect(t.getSize(find.byKey(const Key('impression:a4')).first).width, greaterThan(t.getSize(find.byKey(const Key('impression:a4')).first).height * 0.9),
@@ -197,7 +197,7 @@ void main() {
     expect(plans.single['etat'], 'brouillon', reason: 'plan de 2027 créé en brouillon');
     final copies = m.collection(ptaCollectionActions).actives.where((a) => a['exercice'] == 2027).toList();
     expect(copies.single['reconduiteDe'], 'PTA-2026-001');
-    expect(copies.single['reference'], 'PTA-2027-001');
+    expect(copies.single['reference'], 'PA-2027-001');
     expect(copies.single['calendrier'], isNull, reason: 'les dates repartent de zéro');
     expect(m.collection(ptaCollectionActions).actives.firstWhere((a) => a['exercice'] == 2026)['etat'], 'en_cours', reason: 'l’origine n’est pas touchée');
     expect(m.collection('audit').toutes.any((j) => '${j['action']}'.contains('Reconduction du plan de travail annuel')), isTrue, reason: 'journalisé');

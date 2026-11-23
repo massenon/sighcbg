@@ -43,8 +43,10 @@ void main() {
       expect(ptaDecoupageDe('decennie'), definitionDeParametre(ptaCleDecoupage)!.defaut);
       expect(ptaSeuilDe(-3), definitionDeParametre(ptaCleSeuilRetard)!.defaut);
       expect(ptaSeuilDe('12'), 12);
+      expect([ptaSeuilDe(91), ptaSeuilDe(90), ptaSeuilDe(0), ptaSeuilDe('x')], [0, 90, 0, 0], reason: 'bornes 0 à 90 (AY) : hors bornes, le défaut 0');
+      expect([definitionDeParametre(ptaCleSeuilRetard)!.min, definitionDeParametre(ptaCleSeuilRetard)!.max], [0, 90]);
       expect(definitionDeParametre(ptaCleDecoupage)!.source, contains('à valider'));
-      expect(definitionDeParametre(ptaCleSeuilRetard)!.source, contains('à valider'));
+      expect(definitionDeParametre(ptaCleSeuilRetard)!.source, contains('Décision de la Direction du 23/11/2026'));
       expect(gesteDuReglage(ptaCleDecoupage), gestePtaRegler, reason: 'réglable depuis n’importe quel poste, sous le geste');
       expect(gesteDuReglage(ptaCleSeuilRetard), gestePtaRegler);
     });
@@ -82,7 +84,7 @@ void main() {
         expect([f['aValider'], f['source'], f['mention']], [true, 'Modèle proposé le 16/11/2026, à valider', 'Proposition à valider par la Direction'], reason: '${f['code']}');
       }
       expect(definitionDeParametre(ptaCleDecoupage)!.defaut, 'trimestre');
-      expect(definitionDeParametre(ptaCleSeuilRetard)!.defaut, 15);
+      expect(definitionDeParametre(ptaCleSeuilRetard)!.defaut, 0);
       expect(gesteReserve(gestePtaAdopter)!.rolesDefaut, ['direction', 'da']);
     });
 
@@ -118,24 +120,24 @@ void main() {
 
   group('action : numérotation, avancement, retard, budget', () {
     test('référence en série ANNUELLE construite depuis l’exercice, lue sur les fiches existantes (archivées comprises)', () {
-      expect(ptaReferenceSuivante(2031, const []), 'PTA-2031-001');
+      expect(ptaReferenceSuivante(2031, const []), 'PA-2031-001');
       final l = [
         {'exercice': 2031, 'reference': 'PTA-2031-004', 'statut': 'archive'},
         {'exercice': 2030, 'reference': 'PTA-2030-009'},
       ];
-      expect(ptaReferenceSuivante(2031, l), 'PTA-2031-005');
-      expect(ptaReferenceSuivante(2032, l), 'PTA-2032-001');
+      expect(ptaReferenceSuivante(2031, l), 'PA-2031-005');
+      expect(ptaReferenceSuivante(2032, l), 'PA-2032-001');
     });
 
     test('le PRÉFIXE de la numérotation est un réglage ; le changer ne redonne jamais un rang déjà attribué dans l’exercice', () {
-      expect(definitionDeParametre(ptaClePrefixe)!.defaut, 'PTA');
+      expect(definitionDeParametre(ptaClePrefixe)!.defaut, 'PA');
       expect(gesteDuReglage(ptaClePrefixe), gestePtaRegler);
       final l = [
         {'exercice': 2031, 'reference': 'PTA-2031-007'}
       ];
       expect(ptaReferenceSuivante(2031, l, prefixe: ptaPrefixeDe('plan')), 'PLAN-2031-008');
-      expect(ptaPrefixeDe('  '), 'PTA', reason: 'illisible : le défaut du registre');
-      expect(ptaPrefixeDe('pt a'), 'PTA');
+      expect(ptaPrefixeDe('  '), 'PA', reason: 'illisible : le défaut du registre');
+      expect(ptaPrefixeDe('pt a'), 'PA');
     });
 
     test('CALENDRIER : périodes cochées écrites par leurs bornes ; le retard se compte depuis la fin de la DERNIÈRE période cochée', () {
@@ -218,7 +220,7 @@ void main() {
 
     test('création : version 1 en brouillon, refus nommé si l’exercice a déjà son plan ou s’il est clos', () {
       final c = ptaCreerPlan(annee: 2031, plans: const [], acteur: 'A', maintenant: auj);
-      expect([c.creation!['reference'], c.creation!['etat'], c.creation!['version']], ['PTA-2031-V1', 'brouillon', 1]);
+      expect([c.creation!['reference'], c.creation!['etat'], c.creation!['version']], ['PA-2031-V1', 'brouillon', 1]);
       expect(ptaCreerPlan(annee: 2031, plans: [c.creation!], acteur: 'A', maintenant: auj).refus!.code, 'PLAN_EXISTE');
       expect(ptaCreerPlan(annee: 2031, plans: const [], acteur: 'A', maintenant: auj, etatExercice: 'clos').refus!.code, 'EXERCICE_CLOS');
     });
@@ -285,7 +287,7 @@ void main() {
       expect(ptaReviser(annee: 2031, plans: [{...v1, 'etat': 'brouillon'}], actions: a1, acteur: 'A', motif: 'm', maintenant: auj).refus!.code, 'PAS_EN_VIGUEUR');
       expect(ptaReviser(annee: 2031, plans: [v1], actions: a1, acteur: 'A', motif: '', maintenant: auj).refus!.code, 'MOTIF_OBLIGATOIRE');
       final r = ptaReviser(annee: 2031, plans: [v1], actions: a1, acteur: 'Rédacteur', motif: 'Budget révisé en juin', maintenant: auj);
-      expect([r.plan!['version'], r.plan!['etat'], r.plan!['reviseDe'], r.plan!['reference']], [2, 'brouillon', 1, 'PTA-2031-V2']);
+      expect([r.plan!['version'], r.plan!['etat'], r.plan!['reviseDe'], r.plan!['reference']], [2, 'brouillon', 1, 'PA-2031-V2']);
       expect(r.actions.single['planVersion'], 2);
       expect(r.actions.single['reference'], 'PTA-2031-001', reason: 'une action révisée garde sa référence');
       expect(r.actions.single.containsKey('id'), isFalse);
@@ -323,12 +325,12 @@ void main() {
       expect([r.planACreer!['exercice'], r.planACreer!['version']], [2032, 1]);
       expect(r.actions.map((x) => x['reconduiteDe']), ['PTA-2031-003', 'PTA-2031-004'], reason: 'ni les réalisées ni les abandonnées : lues au référentiel des états');
       final c0 = r.actions.first;
-      expect([c0['exercice'], c0['planVersion'], c0['reference'], c0['etat'], c0['reconduiteDeExercice'], c0['reconduitePar']], [2032, 1, 'PTA-2032-001', 'planifiee', 2031, 'Rédacteur']);
+      expect([c0['exercice'], c0['planVersion'], c0['reference'], c0['etat'], c0['reconduiteDeExercice'], c0['reconduitePar']], [2032, 1, 'PA-2032-001', 'planifiee', 2031, 'Rédacteur']);
       for (final k in ['realiseValeur', 'debut', 'fin', 'calendrier', 'budgetReference']) {
         expect(c0.containsKey(k), isFalse, reason: '$k repart de zéro');
       }
       expect(c0['action'], 'Action 003', reason: 'le programme est reporté');
-      expect(r.actions[1]['reference'], 'PTA-2032-002', reason: 'série annuelle de l’exercice suivant');
+      expect(r.actions[1]['reference'], 'PA-2032-002', reason: 'série annuelle de l’exercice suivant');
       // Relancer : rien n’est recopié deux fois (même si une copie a été archivée depuis).
       final appliquees = [for (final (i, x) in r.actions.indexed) {...x, 'id': 'N$i', if (i == 1) 'statut': 'archive'}];
       final p2 = {...r.planACreer!, 'id': 'P2032'};
@@ -339,7 +341,7 @@ void main() {
       final plus = ptaReconduire(annee: 2031, plans: [v1, p2], actions: [...src, ...appliquees, a('005', 'planifiee')], etats: etats, acteur: 'A', maintenant: auj);
       expect(plus.actions.map((x) => x['reconduiteDe']), ['PTA-2031-005']);
       expect(plus.planACreer, isNull);
-      expect(plus.actions.single['reference'], 'PTA-2032-003', reason: 'ne redonne jamais un rang déjà attribué');
+      expect(plus.actions.single['reference'], 'PA-2032-003', reason: 'ne redonne jamais un rang déjà attribué');
       // L'origine n'est jamais touchée ; le sens est unique (l'exercice 2032 ne se reconduit pas vers 2031).
       expect(src.first['etat'], 'realisee');
       expect(ptaReconduire(annee: 2032, plans: [v1, p2], actions: [...appliquees], etats: etats, acteur: 'A', maintenant: auj).actions.every((x) => x['exercice'] == 2033), isTrue);
