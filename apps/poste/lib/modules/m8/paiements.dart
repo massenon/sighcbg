@@ -12,6 +12,7 @@ import '../../shell/gestes_ecran.dart';
 import 'annonce_normalisation.dart';
 import 'commun.dart';
 import 'factures.dart';
+import 'factures_tiers.dart';
 import 'impression.dart';
 import 'saisie_versements.dart';
 
@@ -258,6 +259,12 @@ class _EcranPaiementsState extends State<EcranPaiements> {
               ]),
               const SizedBox(height: 12),
               FormulaireSigh(controleur: form),
+              // BE 11 (23/11/2026) : le tiers est facturé AVANT l'encaissement ; la caisse n'encaisse que la part restante du patient.
+              if (n(f['partTiers']) > 0)
+                Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: NoteSigh('Part facturée à un tiers : ${money(f['partTiers'])} (${((f['piecesTiers'] as List?) ?? const []).join(', ')}). Le patient ne règle que sa part : ${money(f['partPatient'])}.',
+                        key: const Key('caisse:part-tiers'), icone: LucideIcons.building2)),
               const SizedBox(height: 12),
               sv.construire(),
               const SizedBox(height: 12),
@@ -269,6 +276,13 @@ class _EcranPaiementsState extends State<EcranPaiements> {
                   libelle: 'Annuler',
                   variante: VarianteBouton.secondaire,
                   onPressed: fermer),
+              if (gestePeutEcran(cx, gesteEmettreFactureTiers) && f['numeroMecef'] == null && n(f['montantPaye']) == 0)
+                BoutonSigh(
+                    key: const Key('caisse:facturer-tiers'),
+                    libelle: 'Facturer un tiers',
+                    icone: LucideIcons.building2,
+                    variante: VarianteBouton.secondaire,
+                    onPressed: () => ouvrirNouvelleFactureTiers(ctx, cx, facturePatient: f)),
               BoutonSigh(
                   libelle: 'Valider l’encaissement',
                   icone: LucideIcons.check,

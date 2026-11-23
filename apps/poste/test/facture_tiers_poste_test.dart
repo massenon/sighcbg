@@ -55,7 +55,7 @@ void main() {
 
   cas('sans le geste réservé, la commande est ABSENTE et la note nomme le geste (l\'administrateur n\'a pas le geste d\'origine)', (t) async {
     final m = monde();
-    await ouvrirOnglet(t, m, role: 'admin');
+    await ouvrirOnglet(t, m, role: 'direction');
     expect(find.byKey(const Key('tiers:reserve')), findsOneWidget);
     expect(find.byKey(const Key('tiers:emettre')), findsNothing, reason: 'absente, jamais grisée');
     expect(m.collection(colFacturesTiers).toutes, isEmpty);
@@ -125,7 +125,8 @@ void main() {
         periodeLibelle: 'Mensuelle',
         depuis: '2026-07-17',
         ligne: l);
-    expect(emettre('caissier', lignes.first).refus!.code, 'TIERS_PAYEUR_RESERVE');
+    expect(emettre('caissier', lignes.first).refus!.code, 'AIB_DECISION_RESERVEE', reason: 'BE 1 : le caissier émet, il ne décide jamais de l’AIB');
+    expect(emettre('medecin', lignes.first).refus!.code, 'TIERS_PAYEUR_RESERVE');
     expect(m.collection(colFacturesTiers).toutes, isEmpty, reason: 'un refus n\'écrit rien');
     final ok = emettre('comptable', lignes.first);
     expect(ok.ok, isTrue, reason: '${ok.refus?.code} ${ok.refus?.motif}');

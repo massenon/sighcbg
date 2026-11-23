@@ -111,17 +111,21 @@ void main() {
       expect(familles[c], 'A', reason: '$c : fiche d\'identité commune, la mère complète certification et cumul');
     }
     expect(collectionsActivite, containsAll(facturesTiersCollectionsSync));
-    expect(collectionsDeLaMereSeule, containsAll(facturesTiersCollectionsSync), reason: 'le pont d\'un fileul ne les envoie pas : seule la mère écrit');
-    expect(collectionsFacturesTiersJamaisMobile, containsAll(facturesTiersCollectionsSync));
+    // BE 8 : la pièce née des lignes, les tiers, règlements et lettrages s'écrivent sur le poste émetteur : le pont d'un fileul les ENVOIE. Seule l'ancienne collection d'avoirs reste à la mère.
+    expect(collectionsDeLaMereSeule, contains(colAvoirsTiersAncienne));
+    expect(collectionsDeLaMereSeule, isNot(contains(colFacturesTiers)));
+    expect(collectionsDeLaMereSeule, isNot(contains(colTiersPayeurs)));
+    expect(collectionsFacturesTiersJamaisMobile, containsAll([...facturesTiersCollectionsSync, 'avoirs']), reason: 'BE 12 : l\'avoir d\'un tiers est dans `avoirs`, qui ne part plus vers un téléphone');
     final dart = File('../../packages/sync_dart/lib/src/mere.dart').readAsStringSync();
     expect(dart, contains('...collectionsFacturesTiersJamaisMobile'));
     expect(dart, contains('refusEcritureFactureTiers('), reason: 'la mère refait le contrôle');
     final js = File('../../packages/sync/banc/mere.js').readAsStringSync();
     expect(js, contains("facturesTiers: 'A', avoirsTiers: 'A'"));
     final jamais = RegExp(r'const MOBILE_JAMAIS = \[([^\]]*)\]').firstMatch(js)!.group(1)!;
-    for (final c in facturesTiersCollectionsSync) {
+    for (final c in [...facturesTiersCollectionsSync, 'avoirs']) {
       expect(jamais, contains("'$c'"));
     }
+    expect(js, contains('tiersNumeroDefinitifDe'), reason: 'BE 8 : le rang définitif est donné par la mère, au banc aussi');
     expect(js, contains('emission_reservee_mere'), reason: 'miroir du refus dans le banc Node');
   });
 
@@ -137,12 +141,29 @@ void main() {
     final piece = {'numero': 'FT-2031-00001', 'type': 'tiers_payeur', 'montantTTC': 12000, 'statutMecef': 'en_attente'};
     expect(code(await op(fileul, 'creer', colFacturesTiers, 'FTP1', piece)), 'emission_reservee_mere');
     expect(code(await op(mobile, 'creer', colFacturesTiers, 'FTP1', piece)), 'emission_reservee_mere');
-    expect(code(await op(fileul, 'creer', colAvoirsTiers, 'AVT1', {'reference': 'AV-2031-0001', 'montant': 1})), 'emission_reservee_mere');
+    expect(code(await op(fileul, 'creer', colAvoirsTiersAncienne, 'AVT1', {'reference': 'AV-2031-0001', 'montant': 1})), 'emission_reservee_mere');
     expect(code(await op(laMere, 'creer', colFacturesTiers, 'FTP1', piece)), isNull);
     expect(code(await op(fileul, 'modifier', colFacturesTiers, 'FTP1', {'statutMecef': 'valide', 'numeroMecef': 'FAUX'})), 'emission_reservee_mere');
-    expect(code(await op(fileul, 'modifier', colFacturesTiers, 'FTP1', {'montantAvoirs': 12000})), 'emission_reservee_mere');
+    expect(code(await op(fileul, 'modifier', colFacturesTiers, 'FTP1', {'montantAvoirs': 12000})), 'emission_reservee_mere', reason: 'une pièce née du relevé reste à la mère');
     expect(code(await op(laMere, 'modifier', colFacturesTiers, 'FTP1', {'statutMecef': 'valide', 'numeroMecef': 'CC300-1'})), isNull, reason: 'la certification est écrite par la mère');
     expect((await mere.lire(colFacturesTiers, 'FTP1'))!.data['numeroMecef'], 'CC300-1');
+    // BE 8 : la pièce née des LIGNES s'écrit sur le poste émetteur, sous un numéro PROVISOIRE ; la mère lui donne le rang DÉFINITIF (après le dernier rang définitif, le sien compris), jamais le même deux fois.
+    final lignes = {'type': 'tiers_payeur', 'origine': 'lignes', 'statut': 'actif', 'tiersCode': 'TP-001', 'acheteurIfu': '1201555000123', 'acheteurNom': 'Entreprise fictive SARL', 'date': '2031-03-10', 'base': 12000, 'montantTTC': 12000, 'montantDu': 12000, 'lignes': <Object?>[]};
+    final r1 = await op(fileul, 'creer', colFacturesTiers, 'F1-FTP1', {...lignes, 'numero': 'FT-2031-PROV-F1-0001'});
+    expect(code(r1), isNull);
+    expect([r1['numero'], r1['champNumero']], ['FT-2031-00002', 'numero'], reason: 'la mère avait déjà FT-2031-00001 (sa pièce du relevé)');
+    expect((await mere.lire(colFacturesTiers, 'F1-FTP1'))!.data['numero'], 'FT-2031-00002');
+    final r2 = await op(Appareil('F2', 'fileul'), 'creer', colFacturesTiers, 'F2-FTP1', {...lignes, 'numero': 'FT-2031-PROV-F2-0001'});
+    expect(r2['numero'], 'FT-2031-00003', reason: 'deux postes hors ligne ne forment jamais le même numéro définitif');
+    // Une pièce émise ne se réécrit pas : montant et tiers figés, numéro définitif posé, jamais de certification par un poste ; le cumul d'avoirs, lui, est écrit.
+    expect(code(await op(fileul, 'modifier', colFacturesTiers, 'F1-FTP1', {'base': 1})), 'FACTURE_TIERS_FIGEE');
+    expect(code(await op(fileul, 'modifier', colFacturesTiers, 'F1-FTP1', {'numero': 'FT-2031-PROV-F1-0001'})), 'FACTURE_TIERS_NUMERO_FIGE');
+    expect(code(await op(fileul, 'modifier', colFacturesTiers, 'F1-FTP1', {'numeroMecef': 'FAUX'})), 'emission_reservee_mere');
+    expect(code(await op(fileul, 'modifier', colFacturesTiers, 'F1-FTP1', {'montantAvoirs': 5000})), isNull);
+    // Tiers, règlements et lettrages : tout poste les écrit.
+    for (final c in [colTiersPayeurs, colReglementsTiers, colLettragesTiers]) {
+      expect(code(await op(fileul, 'creer', c, 'F1-X1', {'code': 'TP-001', 'montant': 1})), isNull, reason: c);
+    }
     // La demande, elle, est une fiche ordinaire de `validationsDeposees` : acceptée d'un fileul.
     expect(code(await op(fileul, 'creer', valCollectionDepots, 'VDP-1', {'genre': valGenreFactureTiers, 'action': 'emettre', 'etat': 'deposee'})), isNull);
   });
@@ -171,7 +192,8 @@ void main() {
       ..exigerCompteInscrit = false;
 
     // 1. Refus nommés DÈS LE POSTE, rien de déposé : geste, IFU, avecReleve.
-    expect(s1.deposerFactureTiers(factureTiersActionEmettre, emission(), role: 'caissier', acteur: 'Agent Fileul').refus!.code, 'TIERS_PAYEUR_RESERVE');
+    expect(s1.deposerFactureTiers(factureTiersActionEmettre, emission(), role: 'medecin', acteur: 'Agent Fileul').refus!.code, 'TIERS_PAYEUR_RESERVE');
+    expect(s1.deposerFactureTiers(factureTiersActionEmettre, emission(), role: 'caissier', acteur: 'Agent Fileul').refus!.code, 'AIB_DECISION_RESERVEE', reason: 'BE 1 : le caissier ne décide jamais de l’AIB');
     expect(s1.deposerFactureTiers(factureTiersActionEmettre, emission(ifuAcheteur: ''), role: 'comptable', acteur: 'Agent Fileul').refus!.code, 'IFU_ACHETEUR_REQUIS');
     expect(f1.collection(valCollectionDepots).toutes, isEmpty);
 
@@ -241,7 +263,7 @@ void main() {
     });
     await tour();
     expect(sm.traiter(), 1);
-    expect(deposee(mm, 'VDP-FRAUDE')!['resultatCode'], 'TIERS_PAYEUR_RESERVE');
+    expect(deposee(mm, 'VDP-FRAUDE')!['resultatCode'], 'AIB_DECISION_RESERVEE');
     expect(mm.collection(colFacturesTiers).toutes, hasLength(1));
 
     // 5. F2 : l'AVOIR d'une pièce émise ailleurs : ligne nommée, plafond cumulé, contre-passation équilibrée à la mère, cumul porté par la pièce, avoir lu partout.
@@ -257,7 +279,7 @@ void main() {
     expect(avoir['reference'], matches(RegExp(r'^AV-2031-\d{4}$')));
     expect(mm.collection(colFacturesTiers).toutes.single['montantAvoirs'], 6000);
     final ecr = [for (final e in mm.collection('ecritures').toutes) if (e['pieceNumero'] == avoir['reference']) e];
-    expect(ecr, hasLength(2));
+    expect(ecr, hasLength(3));
     expect(ecr.fold<num>(0, (s, e) => s + (e['debit'] as num)), ecr.fold<num>(0, (s, e) => s + (e['credit'] as num)), reason: 'RG-10');
     await tour();
     for (final m in [f1, f2]) {

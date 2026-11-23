@@ -109,16 +109,18 @@ void main() {
 
   group('les refus NOMMÉS, dans l\'ordre, et rien d\'écrit', () {
     test('sans le geste réservé : TIERS_PAYEUR_RESERVE (le caissier, le médecin) ; le comptable et la DAF d\'origine, une fiche de rôle règle', () {
-      for (final r in ['caissier', 'medecin', 'admin', '']) {
+      for (final r in ['medecin', '']) {
         expect(emettre(role: r).refus!.code, 'TIERS_PAYEUR_RESERVE', reason: r);
       }
+      expect(emettre(role: 'caissier').refus!.code, 'AIB_DECISION_RESERVEE', reason: 'BE 1 : le caissier émet, il ne décide jamais de l’AIB');
+      expect(emettre(role: 'admin').ok, isTrue);
       expect(emettre(role: 'da').ok, isTrue);
       final retire = DroitsGestes(fiches: [
         {'role': 'comptable', 'droitsGestes': {gesteFactureTiersEmettre: false}},
         {'role': 'caissier', 'droitsGestes': {gesteFactureTiersEmettre: true}},
       ]);
       expect(emettre(role: 'comptable', gestes: retire).refus!.code, 'TIERS_PAYEUR_RESERVE');
-      expect(emettre(role: 'caissier', gestes: retire).ok, isTrue);
+      expect(emettre(role: 'caissier', gestes: retire).refus!.code, 'AIB_DECISION_RESERVEE', reason: 'le geste d’émission ne donne pas l’AIB');
     });
 
     test('un fileul n\'émet pas (la mère tient la numérotation) : FILEUL_LECTURE_SEULE', () {
@@ -168,10 +170,14 @@ void main() {
     });
   });
 
-  test('le geste est réservé au comptable et à la DAF d\'origine, rattaché à l\'écran de la facture mère', () {
-    final g = gesteReserve(gesteFactureTiersEmettre)!;
-    expect(g.rolesDefaut, ['comptable', 'da']);
-    expect(g.ecran, 'm9-facture-mere');
-    expect(DroitsGestes(fiches: const []).rolesAvec(gesteFactureTiersEmettre, const ['admin', 'da', 'direction', 'comptable', 'caissier', 'stock']), ['da', 'comptable']);
+  test('BE 1 : émettre = administrateur, caissier, DAF, comptable ; corriger = administrateur, comptable, DAF ; le module M9 porte les deux', () {
+    final g = gesteReserve(gesteEmettreFactureTiers)!;
+    expect(g.id, 'emettre_facture_tiers');
+    expect(g.module, 'M9');
+    const tous = ['admin', 'da', 'direction', 'comptable', 'caissier', 'stock'];
+    expect(DroitsGestes(fiches: const []).rolesAvec(gesteEmettreFactureTiers, tous), ['admin', 'da', 'comptable', 'caissier']);
+    expect(gesteReserve(gesteCorrigerFactureTiers)!.id, 'corriger_facture_tiers');
+    expect(DroitsGestes(fiches: const []).rolesAvec(gesteCorrigerFactureTiers, tous), ['admin', 'da', 'comptable']);
+    expect(DroitsGestes(fiches: const []).peut('caissier', gesteAibTenir), isFalse, reason: 'le caissier ne décide jamais de l’AIB');
   });
 }

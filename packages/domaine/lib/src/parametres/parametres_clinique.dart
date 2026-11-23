@@ -94,6 +94,19 @@ int joursArticlesImmobilesA(Iterable<Map<String, Object?>> fichesParametres, Str
   return (borne1: balanceAgeeAssureurBorne1Semee, borne2: balanceAgeeAssureurBorne2Semee);
 }
 
+/// Le mode du montant dû par un tiers EN VIGUEUR à [date] (`tiers.modeMontantDu`, BE 2) : la version datée qui s'applique, sinon « base + AIB » (valeur d'attente, à valider).
+String tiersModeMontantDuA(Iterable<Map<String, Object?>> fichesParametres, String date) {
+  final v = _valeurA(fichesParametres, 'tiers.modeMontantDu', date);
+  return v == 'aib_soustrait' ? 'aib_soustrait' : 'base_plus_aib';
+}
+
+/// Les deux bornes de la balance âgée des TIERS EN VIGUEUR à [date] (30, 90 semées, BE 7). Une paire incohérente retombe sur les valeurs semées ENSEMBLE.
+({int borne1, int borne2}) bornesBalanceAgeeTiersA(Iterable<Map<String, Object?>> fichesParametres, String date) {
+  final a = _entier(_valeurA(fichesParametres, 'tiers.balanceAgeeBorne1Jours', date)), b = _entier(_valeurA(fichesParametres, 'tiers.balanceAgeeBorne2Jours', date));
+  if (a != null && b != null && a >= 1 && b <= 730 && a < b) return (borne1: a, borne2: b);
+  return (borne1: seuilSeme('tiers.balanceAgeeBorne1Jours'), borne2: seuilSeme('tiers.balanceAgeeBorne2Jours'));
+}
+
 /// Les quatre tranches de la balance âgée des patients pour ces bornes, dans l'ordre, sous la forme (libellé, ancienneté minimale exclue, ancienneté maximale incluse) ; la dernière est ouverte.
 /// Le milieu est celui de l'assistant historique : « 0 à 30 », « 31 à 60 », « 61 à 90 », « plus de 90 » avec les bornes semées (60 = la médiane des deux bornes, jamais lue d'un réglage).
 List<({String libelle, int min, int? max})> tranchesBalanceAgeePatient(int borne1, int borne2) {

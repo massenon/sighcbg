@@ -3,8 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:sigh_domaine/sigh_domaine.dart' show colFichesAide, colVersements, champCauseCompteur, champDepartCompteurs, champEnAttenteMere, assCouverturesEnConflit, champSerieDemande, ficheLocaleAuPoste, collectionsCircuitAchat, fusionnerCircuitAchat, fusionnerPlanTravail, ptaCollectionPlans, planningCollectionsSync, fusionnerPlanningRh, planningAffectationsEnDoublon, facturesTiersCollectionsSync;
-
+import 'package:sigh_domaine/sigh_domaine.dart' show colFichesAide, colVersements, champCauseCompteur, champDepartCompteurs, champEnAttenteMere, assCouverturesEnConflit, champSerieDemande, ficheLocaleAuPoste, collectionsCircuitAchat, fusionnerCircuitAchat, fusionnerPlanTravail, ptaCollectionPlans, planningCollectionsSync, fusionnerPlanningRh, planningAffectationsEnDoublon, facturesTiersCollectionsSync, colAvoirsTiersAncienne, tiersCollectionsAPrefixe, colFacturesTiers, origineFactureTiersLignes;
 import '../donnees/magasin.dart';
 import 'fusion_activite.dart';
 import 'reservation_stock.dart';
@@ -125,8 +124,7 @@ const Set<String> collectionsActivite = {
 const Set<String> collectionsAjoutSeul = {'lecturesOcr'};
 
 /// Les référentiels d'ACTIVITÉ que la mère seule écrit (famille R de la mère) : un fileul les reçoit, il ne les envoie pas.
-const Set<String> collectionsDeLaMereSeule = {'produits', 'instantanesStock', ...facturesTiersCollectionsSync};
-
+const Set<String> collectionsDeLaMereSeule = {'produits', 'instantanesStock', colAvoirsTiersAncienne};
 /// Le registre des VARIATIONS de compteur dans le journal (stock des produits, quantité restante des lots).
 const String collectionDeltas = 'deltasCompteurs';
 
@@ -362,7 +360,7 @@ class PontActivite {
         // d'origine. Préfixée de l'étiquette du poste, la fiche du fileul et celle que la mère réécrit seraient DEUX fiches (mesuré : lots, mouvements et articles comptés deux fois).
         // Même règle pour un référentiel d'activité que la mère seule écrit (le catalogue des produits) : la configuration le publie sous son identifiant, le pont sous son identité de synchronisation ;
         // préfixée, elle faisait de chaque article créé après le jeu d'origine DEUX fiches chez un fileul (mesuré avec un import de la mère).
-        final identiteCommune = ((planningCollectionsSync.contains(c) || c == colFichesAide || c == colVersements) && '${f['id']}'.startsWith('$etiquette-')) || magasin.idsOrigine(c).contains('${f['id']}') || '${f[champSerieDemande] ?? ''}'.isNotEmpty || collectionsDeLaMereSeule.contains(c) || collectionsAjoutSeul.contains(c);
+        final identiteCommune = ((planningCollectionsSync.contains(c) || c == colFichesAide || c == colVersements || tiersCollectionsAPrefixe.contains(c)) && '${f['id']}'.startsWith('$etiquette-')) || magasin.idsOrigine(c).contains('${f['id']}') || '${f[champSerieDemande] ?? ''}'.isNotEmpty || collectionsDeLaMereSeule.contains(c) || collectionsAjoutSeul.contains(c);
         f['idSync'] = identiteCommune ? '${f['id']}' : '$etiquette-${f['id']}';
       }
     }
@@ -379,6 +377,8 @@ class PontActivite {
         if ('${f['id'] ?? ''}'.isEmpty) continue;
         // LOT IMP-E : une fiche que la mère n'a pas confirmée (ou a refusée) est PROPRE À CE POSTE, et un mouvement qui s'appuie sur un article propre à ce poste aussi : aucun autre poste
         // ne voit un stock que la mère n'a pas accepté.
+        // BE 8 (23/11/2026) : un poste n'ENVOIE que les pièces nées des lignes (il les a émises) ; la pièce née du relevé de M9 est celle de la mère : un fileul la reçoit, il ne la renvoie jamais (refus nommé sinon).
+        if (reservesAuMere && c == colFacturesTiers && f['origine'] != origineFactureTiersLignes) continue;
         if (_proprePoste(c, f)) continue;
 
         final cle = _cleSync(c, f);

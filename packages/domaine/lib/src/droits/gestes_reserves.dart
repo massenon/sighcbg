@@ -351,7 +351,13 @@ const String gesteClotureInventaire = 'cloture_inventaire';
 /// ÉMETTRE UNE FACTURE À UNE ENTREPRISE QUI PREND EN CHARGE UN PATIENT (Direction de Baguidi, 17/11/2026, point 2) : une vente normalisée distincte de la facture du patient, avec l'IFU et le
 /// nom de l'acheteur, la situation d'AIB CHOISIE par le comptable (jamais présumée). Le geste est le plus proche de la comptabilité : il s'exerce sur le relevé de M9 et décide de l'AIB, ce que ne
 /// fait pas la caisse (qui encaisse la facture du patient, sans acheteur ni AIB). Origine PROPOSÉE (à valider par la Direction) : le Comptable et la DAF ; une fiche de rôle l'accorde ou le retire.
-const String gesteFactureTiersEmettre = 'facture_tiers_emettre';
+const String gesteEmettreFactureTiers = 'emettre_facture_tiers';
+
+/// L'ancien nom Dart du même geste (la facture à une entreprise née du relevé de M9 et celle née des lignes d'un patient n'ont plus qu'UN geste d'émission, BE 1 du 23/11/2026).
+const String gesteFactureTiersEmettre = gesteEmettreFactureTiers;
+
+/// CORRIGER UNE FACTURE À UN TIERS (avoir, lettrage, délettrage) : BE 1 du 23/11/2026, administrateur, comptable et Directrice Administrative. Le caissier émet, il ne corrige pas.
+const String gesteCorrigerFactureTiers = 'corriger_facture_tiers';
 
 /// EXPORTER LA BASE COMPLÈTE en un fichier portable chiffré par la clé de la clinique (Direction de Baguidi, 17/11/2026, décision 12 : mise à jour du logiciel et changement de machine).
 /// Sur la MÈRE comme sur un FILEUL. Origine : l'administrateur et la Directrice Administrative ; une fiche de rôle l'accorde ou le retire. Le droit n'ouvre pas l'écran (« Régler écran par écran »).
@@ -757,12 +763,19 @@ const List<GesteReserve> gestesReserves = [
       rolesDefaut: ['comptable', 'da', 'admin'],
       aide: 'Le bouton « Confirmer » des taux fiscaux (CNSS, VPS, barème de l’ITS, TVA…) ET l’arrêt d’une version du barème de l’AIB (écrans « Validations de l’AIB » et « Acompte sur impôt (AIB) ») : un seul droit, plus de double porte. Motif obligatoire, auteur et date tracés ; rien n’est écrasé, la confirmation s’ajoute à une date d’effet. Origine PROPOSÉE, à valider par la Direction : le Comptable et la DAF.'),
   GesteReserve(
-      id: gesteFactureTiersEmettre,
-      libelle: 'Émettre une facture à une entreprise (tiers payeur)',
+      id: gesteEmettreFactureTiers,
+      libelle: 'Émettre une facture à un tiers payeur',
       module: 'M9',
-      ecran: 'm9-facture-mere',
-      rolesDefaut: ['comptable', 'da'],
-      aide: 'La facture normalisée adressée à une entreprise qui prend un patient en charge : IFU et nom de l’acheteur, situation d’AIB choisie par le comptable. Elle naît d’une ligne du relevé de M9 (jamais saisie à la main) et ne remplace pas la facture du patient, qui reste sans acheteur ni AIB. Origine PROPOSÉE, à valider par la Direction : le Comptable et la DAF.'),
+      ecran: '',
+      rolesDefaut: ['admin', 'caissier', 'da', 'comptable'],
+      aide: 'Tenir la fiche d’un tiers payeur, proposer et émettre sa facture (une ou plusieurs prestations, un ou plusieurs patients, jamais une prestation pour deux tiers), enregistrer un règlement reçu. Le caissier propose et émet : il ne décide jamais de l’AIB (geste « aib_tenir »). Décision de la Direction du 23/11/2026 (BE 1) : administrateur, caissier, Directrice Administrative et comptable.'),
+  GesteReserve(
+      id: gesteCorrigerFactureTiers,
+      libelle: 'Corriger une facture à un tiers payeur (avoir, lettrage)',
+      module: 'M9',
+      ecran: '',
+      rolesDefaut: ['admin', 'comptable', 'da'],
+      aide: 'Émettre l’avoir d’une facture à un tiers payeur, lettrer un règlement sur ses factures, défaire un lettrage (motif obligatoire). Décision de la Direction du 23/11/2026 (BE 1) : administrateur, comptable et Directrice Administrative.'),
   GesteReserve(
       id: gesteClotureInventaire,
       libelle: 'Passer des écritures d’inventaire pendant la clôture',

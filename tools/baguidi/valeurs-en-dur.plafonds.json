@@ -15,6 +15,10 @@
       }
     },
     "D": {
+      "packages/domaine/lib/src/comptabilite/tiers_payeurs.dart": {
+        "plafond": 1,
+        "motif": "STRUCTUREL, justifié le 23/11/2026 (lot factures à un tiers) : `tiersTypes` (entreprise, assureur, convention) est le vocabulaire du MODÈLE de la fiche d'un tiers payeur, comme le type d'un fournisseur ; le type `assureur` converge avec la facture mère de M9 (BE 9) et ne désigne aucune clinique, aucun taux ni aucun tarif. Les modes du montant dû, eux, sont un choix de paramètre daté en base."
+      },
       "apps/poste/lib/modules/cfg/cfb_numerotation.dart": {
         "plafond": 1,
         "motif": "STRUCTUREL, justifié site par site (lot « famille D », 18/11/2026) : `_fiscales` : les trois séquences de pièces FISCALES (factures, proformas, avoirs) dont le format est protégé — la logique de l'écran les lit pour refuser la modification d'un format déjà employé ; ce sont des identifiants de séquence du registre de numérotation (`Numerotation`), jamais du vocabulaire de clinique."

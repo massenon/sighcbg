@@ -1,4 +1,3 @@
-# Décisions de la Direction du 21/11/2026
 
 Source : consignes écrites de la Direction à la session de travail. **Elles font foi.**
 
@@ -60,11 +59,13 @@ Source : consignes écrites de la Direction à la session de travail. **Elles fo
 | BE 12 | Avoirs | UNE SEULE collection d'avoirs (le registre MECeF `mecef-avoirs` la lit). |
 | BF 1 | Équipe du Surveillant | Il OUVRE LA FICHE COMPLÈTE de l'agent, avec les champs de paie (salaire, CNSS, assurance, primes) masqués côté domaine. |
 | BF 2 | Rattachement | Le Surveillant peut avoir PLUSIEURS services ; son équipe = les agents de ces services, sans lui-même ; sans fiche de personnel : refus nommé. |
-| BF 3 | Droits du Surveillant | Ouvrir la fiche d'équipe, régler le planning personnalisé de son équipe ET le régime individuel ; valeurs d'attente : administrateur et DAF seulement. |
+| BF 3 | Droits du Surveillant | Ouvrir la fiche d'équipe, régler le planning personnalisé de son équipe ET le régime individuel ; valeurs d'attente : administrateur et DAF seulement. |
+
+**Statut du portage de BE (23/11/2026, branche `tr-tie`) :** fait dans cette réplique (domaine, poste, synchronisation, droits, écran `m8-factures-tiers`, caisse, convergence avec M9) ; voir `docs/modifications/factures-tiers-23-11.md` pour le détail, les limites et les sept décisions encore à prendre (dont D4 pour le mode « AIB soustrait »).
 
 ## Décisions du 23/11/2026 reprises du projet d'origine (plan annuel AY, planning individuel AW, suite de BF)
 
-Ces décisions viennent du flux de décisions du projet d'origine (la réplique les reprend à l'identique). Les fonctions correspondantes (plan annuel d'actions, planning personnalisé, équipe du Surveillant, factures à un tiers) ne sont PAS dans ce dépôt à ce jour : rien n'est codé ici, les décisions sont consignées pour le jour où elles seront portées. **Mise à jour du 23/11/2026 (branche `tr-pln`) : le planning personnalisé, l'équipe du Surveillant (BF 1 à 7) et les décisions AW sont PORTÉS** ; voir `docs/modifications/planning-equipe-surveillant-23-11.md`.
+Ces décisions viennent du flux de décisions du projet d'origine (la réplique les reprend à l'identique). Les fonctions correspondantes (plan annuel d'actions, planning personnalisé, équipe du Surveillant, factures à un tiers) ne sont PAS dans ce dépôt à ce jour : rien n'est codé ici, les décisions sont consignées pour le jour où elles seront portées.
 
 | Réf. | Sujet | Décision |
 |---|---|---|
@@ -88,100 +89,3 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | AW | Semaine lue en boucle, mois non | Accepté |
 | AW | Valeurs d'attente du jeu de démonstration | Les quatre valeurs de tous les agents marquées « valeur d'attente » ; un agent créé sans valeur n'en porte aucune ; la confirmation exige un motif |
 | AW | Synchronisation | Le planning personnalisé voyage entre postes ; les régimes individuels voyagent aussi (lot à part) |
-
-## Décisions du 23/11/2026 reprises du projet d'origine (MECeF et imprimante AX, satisfaction AV, inventaire AP, paramètres AO, identité AN, imagerie AM, clôture AG, import AF)
-
-| Réf. | Sujet | Décision |
-|---|---|---|
-| AX | Imprimante de caisse | Droit propre de la fiche RBAC (administrateur, Directrice Administrative) ; liaison inconnue à constater (USB ou Ethernet) puis à régler ; un réglage ne s'insère pas dans le passé (date d'effet aujourd'hui ou à venir) |
-| AX | État de la caisse | Vente encaissée = montant payé positif, comptée tant que sa facture n'est pas normalisée ; avoirs en attente à part ; montant inconnu = total « Non calculable » |
-| AX | Mode démonstration MECeF | On peut l'activer et le désactiver ; désactivé, il n'est plus proposé |
-| AV | Collecte de satisfaction en ligne | ACTIVÉE dès qu'un lien existe |
-| AV | Taux | Satisfaction = notes 4 ou 5 sur les notes valides ; recommandation = « Oui » ou « Plutôt oui » ; taux de réponse « non calculable » tant que les passages à l'accueil ne sont pas comptés |
-| AV | Limites techniques | 10 réponses par adresse par 10 minutes, enveloppe 16 Kio, commentaire de 1 000 caractères, 200 liens ouverts au plus |
-| AV | Sept points de collecte | Accueil, consultation, laboratoire, pharmacie, maternité, hospitalisation, sortie, réglés en base ; appréciation du personnel par catégorie à porter |
-| AV | Navigateurs anciens | La page exige WebCrypto X25519 et le dit sinon, sans repli |
-| AV | Révocation d'un lien | Réponse refusée (`lien_revoque`) si reçue un jour après la révocation, acceptée le jour même |
-| AV | Priorité hors lot | 1) modération des commentaires (puis kiosque hors ligne, langues, alertes SMS) |
-| AP | Inventaire | La case d'une ligne part VIDE (un article non compté reste « non compté ») ; validation avec articles non comptés non bloquante, dite au résumé et au registre |
-| AO | `regler_parametres_clinique` | Administrateur, DAF, COMPTABLE et DIRECTION ; bornes : préavis 1–730 jours, première tranche 1–365, seconde plus grande et au plus 730 ; les états lisent le préavis à la date du jour ; balance âgée des patients : tranches DISTINCTES de celles des assureurs |
-| AN | Identité commune par le contenu | Même budget, bien ou couverture écrit sur deux postes = une fiche ; montants différents : première valeur gardée, conflit nommé |
-| AN | Numéros BG-AAAA-NNN et IM-NNN | Attribués par la MÈRE ; lot de traduction des références au passage du pont à faire |
-| AM | Imagerie | Examen absent du catalogue : refusé (`EXAMEN_INCONNU`) ; examen du catalogue sans tarif : se prescrit ; article sans prix refusé à la composition en caisse manuelle et pharmacie |
-| AG | Circuit de clôture annuelle | Droit `regler_circuit_cloture` : administrateur, DAF, comptable, Direction ; la mère seule écrit, version datée motivée |
-| AG | Comptable | Un comptable PEUT démarrer et clôturer seul |
-| AG | Écritures d'inventaire en clôture | Réglage à liste propre (défaut comptable et administrateur) |
-| AG | Exercice suivant | S'ouvre à partir de décembre (réglable) ; le serveur alerte, le poste ouvre |
-| AG | Postes appairés | Saisie manuelle d'inventaire acceptée en clôture (rôle de l'auteur contrôlé sur son poste) |
-| AG | Réglages « administrateur et DAF » (fichiers, lecture des scans, MECeF) | Un droit PAR RÉGLAGE |
-| AG | Ouverture « inconnue » | Un exercice précédent clos sans à-nouveau affiche « Inconnu », jamais zéro |
-| AF | Référentiel produits importé par un fileul | Peut venir du fileul ; la mère valide EN BLOC (pas un par un) |
-| AF | Collection `catalogueTarifs` | À retirer dans un lot propre |
-| AF | Changement de jour sans tâche de minuit | Projection à l'ouverture d'un écran |
-| AF | Première analyse d'un article sans prestation de prix | Garder le poste ainsi (l'accepte) |
-| Portage | Fonctions du projet d'origine | PORTER dans cette réplique : factures à un tiers (BE), planning personnalisé et équipe du Surveillant (AW, BF), plan annuel (AY), puis les réglages ci-dessus ; ordre : factures à un tiers, planning/Surveillant, plan annuel |
-
-## Décisions du 23/11/2026 reprises du projet d'origine (AC, AD, AB, W, U, T, S, R, AE, AF)
-
-| Réf. | Sujet | Décision |
-|---|---|---|
-| AF | Prix d'achat du référentiel produits importé par un fileul | Peut venir du fileul ; la mère valide EN BLOC (déjà noté) |
-| AC | Seuils d'acceptation de l'assistant déterministe (vraies questions) | Bonne intention ≥ 90 %, mauvaise intention répondue ≤ 2 %, zéro réponse inventée, 100 % des écritures et avis médicaux refusés |
-| AC | Dernière visite d'un patient | La plus récente des dates de consultation, d'admission et de facture |
-| AC | Stock à une date passée | Lancer un LOT d'INSTANTANÉ DATÉ du stock (d'ici là : « non calculable » `NON_CALCULABLE_HISTORIQUE`) |
-| AC | Paie dans l'assistant | Aucune intention de paie en version 1 (`INTENTION_INCONNUE`) |
-| AC | Questions réelles | Cinq par rôle (réception, caisse, pharmacie, stock, comptabilité, laboratoire, Direction) avec fautes et abréviations, en plus des cent de l'annexe |
-| AD | Une demande par ligne pour les prix | La demande d'import vérifiée est rejouée ligne à ligne par la mère sous le rôle de l'auteur |
-| AD | Le « Oui » d'un fileul | Vaut proposition, même de la Direction (la décision revient à la DAF ou à la Direction sur la mère) ; la Direction peut aussi VALIDER À DISTANCE par une décision signée appliquée par la mère (à confirmer) |
-| AD | Garanties | Écrites chez le fileul ET demandées, versions lues à la date de la pièce |
-| AD | Facture sous une couverture | Tenir un HORODATAGE DE CRÉATION sur les factures |
-| AD | Courriers | Gardé tel quel (droits d'origine de l'administration) |
-| AD | Budget d'un exercice clos | L'écran « Budgets » refuse aussi la saisie manuelle |
-| AB | Stock détail initial et bon de transfert | C'est le GESTIONNAIRE DE STOCK qui les fait (depuis son poste, y compris un fileul), synchronisés vers la mère et les autres fileuls (exception à « réservé à la mère » : contrôle contre le double comptage au rejeu) |
-| AB | Régularisation d'un comptage importé | L'import crée une feuille « à régulariser » sans toucher au stock ; la régularisation est un geste humain (droit d'éditer « Inventaires ») |
-| AB | Fiche de consultation de la vue unifiée | Lecture = le DOSSIER de consultation qui renvoie à l'écran « Fiche de consultation » |
-| AB | Remplacement d'un fichier | L'ancienne pièce est RETIRÉE, l'historique est listé, pas de lecture de l'ancienne version |
-| W 1 | « Le même fichier » | Identité de CONTENU normalisé (SHA-256 du jeu et de ses lignes) |
-| W 2-7 | Idempotence des imports | Fichier presque identique = autre lot (`DOUBLON_MAGASIN`) ; identité retenue tant que des fiches du lot existent ; même fichier du même fileul : permis si le lot précédent est défait sinon `LOT_DEJA_IMPORTE` ; refus de la mère rejoué à l'analyse ; adoption sous une autre série avec rebase ; identifiants de fiches `IMP` + 20 premiers caractères de l'identité (suffixe T<n>) |
-| AE | Grille imprimée | Comparaison de STRUCTURE (pas pixel à pixel) |
-| U 1 | Conservation de l'historique de synchronisation | 90 jours (bornes 30 et 365) |
-| U 2 | Intervalle entre deux relevés | 10 minutes (bornes 1 et 60) |
-| U 3 | Fileul « en retard » / « silencieux » | 30 minutes / 240 minutes, ou plus de 500 opérations de retard de journal |
-| U 4 | Mère « en retard » / « silencieuse » | 2 minutes / 5 minutes ; l'alerte de battement lit le réglage en base |
-| U 5 | Mobile « en retard » / « silencieux » | 12 h / 48 h |
-| U 6 | Boîte qui grossit | 200 enveloppes non relevées |
-| U 7-8 | Publication des fileuls | La mère publie leur état ; nom du poste = étiquette d'appairage (40 caractères, jamais un identifiant de dossier), avec consigne |
-| U 9 | Version du protocole | La mère PUBLIE un numéro de version |
-| U 10 | Accès du panneau du relais | Réservé aux comptes `superadmin` |
-| U 11 | Fileul « jamais vu » | Alerte après 1 jour sans premier contact (corrigé le 23/11/2026 : 3 jours était trop) |
-| U 12 | Écran « Synchronisation » | À PORTER AU POSTE (la mère a déjà les compteurs) |
-| T | Lecture OCR | ACTIVÉE d'office dès qu'un moteur est installé ; moteur LOCAL installé avec le poste ; texte conservé sans limite ; relance par qui peut écrire sur l'écran de la pièce ; texte lu d'une zone 2 voyage vers tous les fileuls (seul l'affichage est de zone) ; trois scans d'essai (dossier propre au poste, hors dépôt) |
-| S | Fichiers | Même clé que le magasin (une seule clé à sauvegarder) ; pas de transit par le relais en ligne ; PDF ouvert dans l'application du système depuis une copie temporaire en clair (effacée après dix minutes) ; rôle de la zone déclaré par le poste ; le poste mère et son service partagent le dossier des fichiers |
-| R 1 | Grand Stock importé par un fileul | Le gestionnaire de stock peut créer et importer le stock initial (c'est son rôle) ; synchronisation automatique vers les autres postes (à rapprocher de AB ci-dessus) |
-| R 2, 8, 9 | Sorties sur lot en attente, deux fileuls, annulation | Sortie déjà faite sur lot refusé : article chez le fileul seul, « Refusée par la mère », restitution partielle ; même inventaire adopté, cellule qui change refusée `DOUBLON_MAGASIN` ; annulation permise tant que la mère n'a pas statué, refusée après (`MOUVEMENT_POSTERIEUR` pour le Grand Stock) |
-
-## Confirmations du 23/11/2026 (soir)
-
-| Sujet | Décision |
-|---|---|
-| Stock initial par un fileul (AB, R 1) | CONFIRMÉ : le gestionnaire de stock crée et importe le stock initial depuis son poste, synchronisé automatiquement vers la mère et les autres fileuls ; contrôle contre le double comptage au rejeu du journal ; R 2 reste valable (sortie sur lot refusé : « Refusée par la mère », article chez le fileul seul) |
-| Validation à distance par la Direction (AD) | CONFIRMÉ : décision signée appliquée par la mère |
-| Moteur OCR (T) | TESSERACT, embarqué dans l'installateur, activé d'office |
-| Écran « Synchronisation » (U 12) | Au poste, côté MÈRE comme côté FILEUL |
-| Version du protocole (U 9) | La mère la publie : OUI |
-| Alerte d'un fileul « jamais vu » (U 11) | UN JOUR (et non trois) |
-| Instantané daté du stock (AC), horodatage de création des factures (AD) | À faire |
-| Retrait de `catalogueTarifs` (AF) | EN SUSPENS : la Direction demande pourquoi le retirer ; rien n'est retiré tant qu'elle n'a pas tranché |
-
-## Décisions du 23/11/2026 (suite : Q, P, S, R, arbitrages, caisse par sessions)
-
-| Réf. | Sujet | Décision |
-|---|---|---|
-| Q | Seuils d'alerte de variation du laboratoire | Jugés au seuil validé en vigueur à la date de la VALIDATION BIOLOGIQUE (jamais en arrière) ; seuil relatif non évalué si la valeur précédente est nulle (seul l'absolu l'est) ; l'alerte se voit du médecin au comparatif ; les seuils ne sont pas au centre « Validations en attente » (geste propre Enregistré puis Validé, motif obligatoire) |
-| P | Import de résultats par un fileul | La mère confirme seulement si elle écrit EXACTEMENT les mêmes lignes (`RESULTAT_DIFFERENT`) ; fiche utilisée par un acte émis non archivée si la mère refuse ; annulation du lot chez le fileul permise tant que la mère n'a pas statué ; jeu restreint de configuration : ÉTENDRE AU PERSONNEL (les lignes voyagent dans la demande : droit paie exigé de l'auteur, refus nommé sinon) |
-| S, R | Fichiers, Grand Stock | Confirmés (voir tableaux précédents) |
-| AM | Article sans prix | REFUSÉ À LA COMPOSITION (remplace la décision locale du 16/11 « prix à valoriser ») |
-| AG | Écritures d'inventaire en clôture | Piloté par le RBAC : défaut comptable et DAF, l'administrateur peut l'ajouter par la fiche de rôle |
-| Caisse | Sessions de caisse (vacations) | À IMPLÉMENTER après analyse de l'existant : ouverture obligatoire avec fond de caisse et billetage, comparaison au solde de clôture précédent, une seule session active par caissier et poste, facturation/encaissement verrouillés sans session OUVERTE, rattachement de chaque reçu à la session, clôture avec montant théorique / réel / écart et brouillard de caisse par mode et par catégorie, statuts OUVERTE / EN_ATTENTE_VALIDATION / CLOTUREE |
-| Caisse | Reliquats et remboursements | Reliquat de caisse (report de fond), reliquat patient (avoir) rattaché au dossier du patient et non au caissier, remboursement avec bon d'avoir ou de retour validé et lien obligatoire avec le reçu d'origine, alimentation de caisse (mouvement interne), file « Remboursements à effectuer » à l'ouverture, alerte de liquidité |
-| Règles métier | Stock, audit, retours, remises | Disponibilité vérifiée en temps réel avec alerte au seuil minimal ; sortie FEFO ; circuit de retour avec réintégration contrôlée et avoir tracé en caisse ; calcul de la part assurance et du reste à charge, remises exceptionnelles soumises à autorisation ; journalisation (utilisateur, horodatage, motif) de chaque facture, encaissement, annulation, modification de stock |

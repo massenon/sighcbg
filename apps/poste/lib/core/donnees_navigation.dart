@@ -51,6 +51,7 @@ class DonneesNavigation {
   static const Map<String, String> ecransAjoutes = {
     ecranOperateursGsm: 'cfg-natures-facture',
     ecranEtatCaisseModalite: 'm8-recettes',
+    ecranFacturesTiers: 'm8-factures',
     ecranRapprochementMobileMoney: 'm8-recettes',
     ecranElementsMedicaux: 'm1-antecedents',
     'm8-facture-fiche': 'm8-factures',
@@ -71,6 +72,10 @@ class DonneesNavigation {
   /// « État de caisse par modalité » et « Rapprochement Mobile Money » (Direction, 23/11/2026) : deux écrans de la rangée « Facturation & Caisse » (domaine Finances), absents de la maquette, ajoutés par
   /// [adapterManifeste] juste après « Recettes par période » (dont ils reçoivent les droits de lecture). Écrire un rapprochement relève du geste réservé `rapprocher_mobile_money`.
   static const String ecranEtatCaisseModalite = 'm8-etat-caisse-modalite';
+
+  /// « Factures à un tiers » (Direction, 23/11/2026, BE 1 à BE 12) : l'écran des pièces adressées à un tiers payeur, de ses règlements, lettrages et créances. Absent de la maquette, ajouté à la rangée
+  /// « Facturation & Caisse » juste après « Factures » dont il reçoit les droits de lecture ; écrire dessus relève des gestes réservés `emettre_facture_tiers` et `corriger_facture_tiers`.
+  static const String ecranFacturesTiers = 'm8-factures-tiers';
   static const String ecranRapprochementMobileMoney = 'm8-rapprochement-mm';
 
   /// « Éléments médicaux » (Direction, 23/11/2026) : l'écran des référentiels d'allergies et d'antécédents, ajouté à la rangée « Patients & Dossier médical » (domaine Soins) juste après
@@ -86,6 +91,7 @@ class DonneesNavigation {
   static const Map<String, ({String label, String icone, String? apres})> _fichesAjoutees = {
     ecranOperateursGsm: (label: 'Opérateurs GSM (Mobile Money)', icone: 'smartphone', apres: null),
     ecranEtatCaisseModalite: (label: 'État de caisse par modalité', icone: 'calculator', apres: null),
+    ecranFacturesTiers: (label: 'Factures à un tiers', icone: 'building-2', apres: null),
     ecranRapprochementMobileMoney: (label: 'Rapprochement Mobile Money', icone: 'clipboard-check', apres: ecranEtatCaisseModalite),
     ecranElementsMedicaux: (label: 'Éléments médicaux', icone: 'list-checks', apres: null),
     ecranSynchronisationMere: (label: 'Synchronisation', icone: 'refresh-cw', apres: null),

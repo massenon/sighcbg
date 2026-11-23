@@ -107,6 +107,12 @@ VerdictFactureTiers emettreFactureTiersPayeur({
     return non('TIERS_PAYEUR_RESERVE', 'Émettre une facture à une entreprise est un geste réservé (« Émettre une facture à une entreprise ») que votre rôle ne détient pas.',
         'Demander au comptable ou à la DAF, ou faire accorder le geste au rôle dans « Rôles et permissions › Gestes réservés ».');
   }
+  // BE 1 (Direction, 23/11/2026) : le caissier émet, il ne décide JAMAIS de l'AIB. Choisir la situation de l'acheteur est le geste de l'AIB (`aib_tenir`) : sans lui, la pièce se propose en
+  // brouillon (nouvelle pièce, lignes d'un patient) et un détenteur du geste décide ; ici, où la situation se choisit à l'émission, le refus est nommé.
+  if (!(gestes ?? gestesOrigine()).peut(role, gesteAibTenir)) {
+    return non('AIB_DECISION_RESERVEE', 'Choisir la situation d’AIB de l’acheteur est un geste réservé (« Tenir l’AIB ») que votre rôle ne détient pas : le caissier émet, il ne décide jamais de l’AIB.',
+        'Proposer la facture en brouillon (le comptable décide de l’AIB), ou demander la décision à un rôle qui détient le geste.');
+  }
   if (ligne == null || ligne.factures.isEmpty) {
     return non('RELEVE_VIDE', 'Aucune ligne du relevé de M9 ne correspond : le souscripteur n’a aucune facture patient prise en charge sur la période.',
         'Choisir la compagnie, la période et le souscripteur dans le relevé ; la pièce ne se saisit pas à la main.');
@@ -157,6 +163,7 @@ VerdictFactureTiers emettreFactureTiersPayeur({
   return VerdictFactureTiers.ok({
     'numero': numero,
     'type': typeFactureTiersPayeur,
+    'origine': 'releve',
     'statut': 'actif',
     'date': _iso(date),
     'acheteurIfu': ifu,
@@ -188,6 +195,13 @@ VerdictFactureTiers emettreFactureTiersPayeur({
 }
 
 /// La phrase du rattachement, pour l'écran et la pièce : d'où vient le montant.
-String rattachementFactureTiers(Map<String, Object?> f) =>
-    'Part prise en charge de « ${f['souscripteur']} » au relevé de M9 (${f['compagnie'] ?? f['compagnieCode']}, ${f['periodeLabel'] ?? f['periode']}, du ${f['debut']} au ${f['fin']}) : '
-    '${_montant((f['montantReleve'] as num?) ?? 0)} F sur ${f['nbFilles']} facture(s) patient (${((f['piecesFilles'] as List?) ?? const []).join(', ')}).';
+String rattachementFactureTiers(Map<String, Object?> f) {
+  if (f['origine'] == 'lignes') {
+    final lignes = ((f['lignes'] as List?) ?? const []);
+    final patients = ((f['patients'] as List?) ?? const []);
+    return 'Prise en charge par « ${f['tiersNom'] ?? f['acheteurNom']} » (${f['tiersCode'] ?? ''}) de ${lignes.length} prestation(s) de ${patients.length} patient(s), '
+        'soit ${_montant((f['base'] as num?) ?? (f['montantTTC'] as num?) ?? 0)} F, sur les factures ${((f['piecesFilles'] as List?) ?? const []).join(', ')}.';
+  }
+  return 'Part prise en charge de « ${f['souscripteur']} » au relevé de M9 (${f['compagnie'] ?? f['compagnieCode']}, ${f['periodeLabel'] ?? f['periode']}, du ${f['debut']} au ${f['fin']}) : '
+      '${_montant((f['montantReleve'] as num?) ?? 0)} F sur ${f['nbFilles']} facture(s) patient (${((f['piecesFilles'] as List?) ?? const []).join(', ')}).';
+}

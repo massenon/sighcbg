@@ -13,7 +13,9 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'annonce_normalisation.dart';
 import 'commun.dart';
+import '../../shell/gestes_ecran.dart';
 import 'factures.dart';
+import 'factures_tiers.dart';
 import 'impression.dart';
 import 'saisie_versements.dart';
 
@@ -718,6 +720,10 @@ class _EcranCaisseState extends State<EcranCaisse> {
                           ]),
                         ),
                         const SizedBox(height: 12),
+                        // BE 11 (23/11/2026) : le tiers est facturé AVANT l'encaissement ; la caisse n'encaisse que la part restante du patient (la pièce du tiers a réduit `partPatient`).
+                        if (n(fac['partTiers']) > 0)
+                          NoteSigh('Part facturée à un tiers : ${money(fac['partTiers'])} (${((fac['piecesTiers'] as List?) ?? const []).join(', ')}). Le patient ne règle que sa part : ${money(fac['partPatient'])}.',
+                              key: const Key('caisse:part-tiers'), icone: LucideIcons.building2),
                         sv.construire(),
                         const SizedBox(height: 12),
                         // Facture d'un PATIENT : normalisée sans acheteur ni AIB (Direction de Baguidi, 16/11/2026, E3770) — plus de fenêtre « Facture normalisée ».
@@ -738,6 +744,14 @@ class _EcranCaisseState extends State<EcranCaisse> {
                       choisies.addAll([for (final l in lignes) '${l['id']}']);
                       version.value++;
                     }),
+              // Facturer un tiers (entreprise, assureur, convention) AVANT d'encaisser : le geste d'émission l'autorise (le caissier émet, il ne décide jamais de l'AIB).
+              if (gestePeutEcran(c, gesteEmettreFactureTiers) && fac['numeroMecef'] == null && n(fac['montantPaye']) == 0)
+                BoutonSigh(
+                    key: const Key('caisse:facturer-tiers'),
+                    libelle: 'Facturer un tiers',
+                    icone: LucideIcons.building2,
+                    variante: VarianteBouton.secondaire,
+                    onPressed: () => ouvrirNouvelleFactureTiers(ctx, c, facturePatient: fac)),
               BoutonSigh(
                   libelle: 'Valider l’encaissement',
                   icone: LucideIcons.check,

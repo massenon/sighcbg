@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:sigh_domaine/sigh_domaine.dart' show collectionInstantanesStock;
 import 'package:sigh_domaine/sigh_domaine.dart' as dom show metaMigree;
+import 'package:sigh_domaine/sigh_domaine.dart' as d show colAvoirsTiersAncienne, typeAvoirFactureTiers, tiersCollectionsAPrefixe;
+import 'tiers_poste.dart';
 import 'package:sigh_domaine/sigh_domaine.dart' show ServicesClinique, cfbMotifArchivageJeuDemo;
 import 'package:sigh_domaine/sigh_domaine.dart' as vers show colModalitesVersement, colTypesVersement, migrerTypesOperateurs, motifArchivageTypeOperateur, MigrationTypesOperateurs;
 import 'package:sigh_domaine/sigh_domaine.dart' show Agent, ElementsReference, colElementsReference, colVersements, gardeVersement, colRapprochementsVersement, gardeRapprochement, DocumentsFiscaux, colDocumentsFiscaux, gardeFicheAide, AssMigrationGaranties, RapportMigrationConstantes, assGardeGarantie, assFactureSousGrille, assMigrerGaranties, hosMigrerConstantes, cpaDoublonsDuPlan, cpcGardeArchives, cpcGardeClotures, cpcGardeEcritures, cpcGardeJournalReserve, gardePresenceValideeRh, gardeRegimeIndividuelRh, gardePlanningPersonnaliseRh, gardeSeuil, tarChampsPrixLecture, tarGardeLecture, tarGardeProduitRg02, tarGardeVersion, cpcGardeBudgets, ptaCollectionActions, ptaCollectionPlans, ptaGardeAction, ptaGardePlan, planningCollectionsSync, DroitsGestes, ContenuDonnees, migrerDonnees, schemaCleMeta;
@@ -537,6 +539,9 @@ class Magasin {
     // Les fiches d'aide de l'assistant (17/11/2026) : rédigées et validées à l'écran de la configuration.
     'fichesAide': 'CFG',
     'avoirsTiers': 'M9',
+    'tiersPayeurs': 'M9',
+    'reglementsTiers': 'M9',
+    'lettragesTiers': 'M9',
     'dispensations': 'M6',
     'emplacements': 'M6',
     'inventaires': 'M6',
@@ -733,6 +738,21 @@ class Magasin {
         col.archiver(d.$1);
       }
     }
+    // BE 12 (Direction, 23/11/2026) : « UNE SEULE collection d'avoirs ». Un poste qui porte encore l'ancienne collection `avoirsTiers` (v33) la verse dans `avoirs` à l'ouverture : chaque avoir est COPIÉ
+    // (même identifiant, type `avoir_tiers_payeur`), l'ancienne fiche est ARCHIVÉE (RG-14, jamais supprimée), le journal le dit. Idempotente (un avoir déjà copié n'est pas recopié) et déterministe : la mère
+    // et chaque fileul aboutissent au même état sans que la migration voyage.
+    if (neuve && nom == 'avoirs' && (_jeux[d.colAvoirsTiersAncienne]?.isNotEmpty ?? false)) {
+      final anciens = collection(d.colAvoirsTiersAncienne);
+      var n = 0;
+      for (final f in anciens.actives) {
+        if (col.parId(f['id']) == null) {
+          col.ajouterSansJournal({...f, 'type': f['type'] ?? d.typeAvoirFactureTiers, 'migreDe': d.colAvoirsTiersAncienne}, notifier: false);
+          n++;
+        }
+        anciens.archiver(f['id']);
+      }
+      if (n > 0) journaliser('Migration', 'M9', 'Avoir', 'avoirsTiers vers avoirs', null, {'avoirsVerses': n, 'motif': 'Une seule collection d’avoirs (BE 12, 23/11/2026) ; l’ancienne est archivée.'});
+    }
     // T13 : MIGRATION D'UN POSTE DÉJÀ PEUPLÉ. Chaque garantie qui ne porte pas de rang devient la version 1 de sa série, « depuis l'ouverture » : sa date d'effet RESTE vide (une date que personne n'a
     // saisie ne s'invente pas), aucun taux ni plafond ne change. Faite une fois à la création de la collection, idempotente et déterministe : la mère et chaque fileul aboutissent au même état
     // sans que la migration voyage (aucune opération n'est émise : `appliquerDistante` ne passe pas ici).
@@ -799,7 +819,13 @@ class Magasin {
         // Un rapprochement Mobile Money est lui aussi une ligne de journal (23/11/2026) : ajout seul, jamais modifié ni archivé.
         if (nom == colRapprochementsVersement) c.garder(gardeRapprochement);
         // Les fiches d'aide (17/11/2026) portent, comme le planning, l'étiquette du poste dans leur identifiant.
-        if (planningCollectionsSync.contains(nom) || nom == 'fichesAide' || nom == colVersements || nom == colRapprochementsVersement) c.prefixePoste = () => etiquettePoste;
+        if (planningCollectionsSync.contains(nom) || nom == 'fichesAide' || nom == colVersements || nom == colRapprochementsVersement || d.tiersCollectionsAPrefixe.contains(nom)) c.prefixePoste = () => etiquettePoste;
+        // LES FACTURES À UN TIERS (23/11/2026) : une pièce émise née des lignes ne se réécrit jamais ; une version de tiers, un règlement reçu et un lettrage non plus (nouvelle version datée, avoir, délettrage motivé).
+        if (nom == 'facturesTiers') c.garder((op, f) => gardeFactureTiersLignes(this, op, f));
+        if (nom == 'tiersPayeurs') c.garder((op, f) => gardeFigeeTiers(this, nom, op, f, const ['code', 'version', 'dateEffet', 'nom', 'ifu', 'type', 'delaiPaiementJours']));
+        if (nom == 'reglementsTiers') c.garder((op, f) => gardeFigeeTiers(this, nom, op, f, const ['numero', 'tiersCode', 'date', 'montant', 'mode', 'referencePaiement']));
+        if (nom == 'lettragesTiers') c.garder((op, f) => gardeFigeeTiers(this, nom, op, f, const ['reglementId', 'factureTiersId', 'tiersCode', 'montant']));
+
         if (_persistance != null) c.addListener(() => _marquerSale(nom));
         // `S.garder('ecritures', …)` de la maquette : la lecture seule d'un exercice clos est tenue AU MOTEUR, sur la collection — masquer un bouton ne
         // protège rien. La garde relit les exercices À CHAQUE écriture (une clôture validée ferme aussitôt).

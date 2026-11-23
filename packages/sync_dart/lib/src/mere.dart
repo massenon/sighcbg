@@ -10,7 +10,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:sigh_domaine/sigh_domaine.dart'
-    show DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, seuilEntierA;
+    show DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, seuilEntierA;
 
 import 'commun.dart';
 import 'depot.dart';
@@ -126,6 +126,9 @@ const familleDeBase = <String, String>{
   // `refusEcritureFactureTiers` du domaine, appliqué dans `traiter`) et dépose une demande (`validationsDeposees`, genre `facture_tiers`). Jamais vers un téléphone
   // (`collectionsFacturesTiersJamaisMobile`). Elles ne sont PAS de la configuration : la mise en production les archive comme toute pièce d'activité.
   'facturesTiers': 'A', 'avoirsTiers': 'A',
+  // 23/11/2026 (BE 4, BE 7, BE 8, BE 12) : la fiche du tiers (versions datées), le règlement reçu et le lettrage voyagent comme la pièce (famille A, identité commune : l'identifiant porte l'étiquette du poste) ; l'avoir d'un
+  // tiers est dans la collection UNIQUE `avoirs`. La pièce née des LIGNES s'écrit sur le poste émetteur (rang PROVISOIRE) : la mère lui donne son rang DÉFINITIF à la création (`tiersNumeroDefinitifDe`).
+  'tiersPayeurs': 'A', 'reglementsTiers': 'A', 'lettragesTiers': 'A',
   // LES FICHES D'AIDE DE L'ASSISTANT (Direction de Baguidi, 17/11/2026) : écrites depuis n'importe quel poste (fiches descriptives, champ à champ, dans les deux sens). La VALIDATION ne s'écrit que
   // par la mère (elle seule vérifie le geste réservé et que l'auteur n'est pas le validateur) : un fileul la DÉPOSE (`validationsDeposees`, genre `fiche_aide_valider`, 18/11/2026) et la mère l'applique ;
   // une fiche validée ne se réécrit pas : `refusEcritureFicheAide` du domaine, appliqué dans `traiter`.
@@ -174,7 +177,9 @@ final Set<String> collectionsPlanningJamaisMobile = {...planningCollectionsSync}
 /// AW (23/11/2026) : le modèle de planning personnalisé d'un agent (équipe du Surveillant) ne part jamais vers un téléphone : aucun écran du mobile ne le lit.
 const Set<String> collectionsPlanningPersoJamaisMobile = {'planningsPersonnalises'};
 /// 17/11/2026 : la facture à une entreprise et son avoir portent l'IFU et le nom d'une entreprise et le souscripteur qu'elle prend en charge : nominatif (RG-13), jamais vers un téléphone.
-final Set<String> collectionsFacturesTiersJamaisMobile = {...facturesTiersCollectionsSync};
+final Set<String> collectionsFacturesTiersJamaisMobile = {...facturesTiersCollectionsSync, 'avoirs'};
+/// 23/11/2026 (BE 12) : l'avoir d'une facture à un tiers est écrit dans la collection UNIQUE `avoirs` et porte l'IFU et le nom d'une entreprise (nominatif, RG-13) ; aucun écran du téléphone ne lit un avoir : la
+/// collection `avoirs` entière ne part plus vers un téléphone.
 /// 17/11/2026 : les fiches d'aide de l'assistant (aucun écran du mobile ne les lit) et les documents fiscaux déposés (liasse, classeur : donnée financière, réservée aux profils comptables, RG-13)
 /// ne partent JAMAIS vers un téléphone.
 const Set<String> collectionsDocumentsJamaisMobile = {colFichesAide, colDocumentsFiscaux};
@@ -620,8 +625,13 @@ class Mere {
 
     // LA FACTURE À UNE ENTREPRISE (17/11/2026) : la mère seule l'écrit. Un poste (fileul, mobile) est refusé en nommant le geste : il dépose une demande, la mère l'applique sous son rôle. La règle est
     // celle du domaine, jamais recopiée.
-    final reserveFt = refusEcritureFactureTiers(collection, mere: app.role == 'mere');
+    final reserveFt = refusEcritureFactureTiers(collection, mere: app.role == 'mere', champs: champsOp, actuelle: f?.data);
     if (reserveFt != null) return refus(reserveFt.code, reserveFt.motif, reserveFt.geste);
+    // BE 8 : une pièce émise née des lignes ne se réécrit jamais (montants, tiers, lignes figés) ; son numéro ne change que de provisoire à définitif, une fois. La mère refait le contrôle du poste.
+    if (collection == 'facturesTiers' && type == 'modifier' && f != null) {
+      final r = tiersRefusRejeu(f.data, {...f.data, ...champsOp});
+      if (r != null) return refus(r['code']!, r['motif']!, r['geste']!);
+    }
 
     // L0 : une version de paramètre est une fiche IMMUABLE. La mère REFAIT le contrôle du poste (même fonction, domaine) : version croissante, type, date d'effet,
     // valeur déjà utilisée par une pièce (usages relevés des postes), téléphone interdit pour un paramètre réservé. Un refus est nommé, jamais avalé.
@@ -717,6 +727,19 @@ class Mere {
         final dup = await base.select("SELECT 1 FROM fiches WHERE collection='patients' AND ${base.champJson('data', 'code')}=?", ['${champs['code']}']);
         if (dup.isNotEmpty) return refus('doublon_numero', 'Code patient déjà attribué : ${champs['code']}', 'Demander une nouvelle plage');
       }
+      // BE 8 (23/11/2026) : la MÈRE attribue le rang DÉFINITIF d'une facture à un tiers créée sur un poste (numéro provisoire `FT-AAAA-PROV-…`) ; un numéro définitif ne se réécrit jamais.
+      String? champNumero;
+      if (collection == 'facturesTiers' && tiersNumeroProvisoire(champs['numero'])) {
+        final refs = <Object?>[
+          for (final r in await base.select("SELECT data FROM fiches WHERE collection='facturesTiers'")) (jsonDecode(r['data'] as String) as Map)['numero']
+        ];
+        final def = tiersNumeroDefinitifDe('${champs['numero']}', refs);
+        if (def != null) {
+          champs['numero'] = def;
+          numero = def;
+          champNumero = 'numero';
+        }
+      }
       String? doublon;
       if (collection == 'patients' && champs['nom'] != null && '${champs['nom']}'.isNotEmpty && champs['naissance'] != null && '${champs['naissance']}'.isNotEmpty) {
         final nomK = '${champs['nom']}'.trim().toLowerCase();
@@ -734,7 +757,7 @@ class Mere {
         await base.exec('INSERT INTO conflits(collection,fiche,champ,a,b,appareil) VALUES(?,?,?,?,?,?)',
             [collection, ficheId, 'doublon_possible', enJson(doublon), enJson(ficheId), app.uuid]);
       }
-      return {'id': id, 'statut': 'acceptee', 'seq': seq, 'numero': ?numero, 'doublon_possible': ?doublon};
+      return {'id': id, 'statut': 'acceptee', 'seq': seq, 'numero': ?numero, 'champNumero': ?champNumero, 'doublon_possible': ?doublon};
     }
     if (f == null) return refus('fiche_inconnue', 'Fiche inconnue : $ficheId', 'Rafraîchir le poste');
     if (type == 'archiver' || type == 'restaurer') {
