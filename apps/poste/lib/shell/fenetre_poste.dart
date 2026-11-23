@@ -61,9 +61,8 @@ class FenetreSysteme with WindowListener implements FenetrePoste {
   Future<void> demarrerPleinEcran() async {
     try {
       // Appelée APRÈS la première image dessinée (voir `main`). Le plein écran « logiciel » (fenêtre sans bordure redimensionnée) laissait, sur la version publiée, une surface de
-      // dessin BLANCHE (constaté le 23/11/2026) : on MAXIMISE la fenêtre par le système (décision du 02/11/2026), ce qui redessine ; F11 et la barre supérieure basculent ensuite.
+      // dessin BLANCHE (constaté le 23/11/2026) : la taille de la fenêtre (zone de travail de l'écran) est posée par le lanceur Windows (`flutter_window.cpp`), ce qui redessine ; F11 et la barre supérieure basculent ensuite.
       await windowManager.show();
-      await windowManager.maximize();
       await windowManager.focus();
       _etat.value = await windowManager.isFullScreen();
     } catch (e) {

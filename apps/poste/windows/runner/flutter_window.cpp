@@ -34,7 +34,7 @@ bool FlutterWindow::OnCreate() {
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     this->Show();
     // Constaté le 23/11/2026 sur la version publiée : la surface de dessin reste BLANCHE tant que la fenêtre n'a pas reçu un redimensionnement.
-    // Un minuteur maximise la fenêtre une fois (voir WM_TIMER).
+    // Un minuteur provoque ce redimensionnement d'un pixel, une fois (voir WM_TIMER).
     SetTimer(this->GetHandle(), kMinuteurRedessin, 600, nullptr);
   });
 
@@ -72,8 +72,13 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     case WM_TIMER:
       if (wparam == kMinuteurRedessin) {
         KillTimer(hwnd, kMinuteurRedessin);
-        // La fenêtre se MAXIMISE par le système (décision du 02/11/2026 : le poste se lance maximisé) ; ce redimensionnement redessine la surface.
-        ShowWindow(hwnd, SW_MAXIMIZE);
+        // Redimensionnement d'UN pixel, invisible, qui redessine la surface (la fenêtre est déjà à la taille de la zone de travail : voir main.cpp).
+        RECT r;
+        GetWindowRect(hwnd, &r);
+        const int w = r.right - r.left;
+        const int h = r.bottom - r.top;
+        SetWindowPos(hwnd, nullptr, r.left, r.top, w - 1, h, SWP_NOZORDER | SWP_NOACTIVATE);
+        SetWindowPos(hwnd, nullptr, r.left, r.top, w, h, SWP_NOZORDER | SWP_NOACTIVATE);
         return 0;
       }
       break;

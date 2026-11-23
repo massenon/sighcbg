@@ -147,9 +147,12 @@ class SceneAcces extends StatelessWidget {
       ])));
 
   /// Le panneau de saisie, blanc (la carte elle-même est la scène ; aucun second cadre).
-  Widget _carte(bool large) => Container(
+  Widget _carte(bool large, [double hauteurMin = 0]) => Container(
       color: Colors.white,
-      padding: EdgeInsets.all(large ? 40 : 24),
+      // Le bloc de saisie est CENTRÉ (haut/bas et gauche/droite) dans le panneau blanc, avec de la marge de tous les côtés (Direction, 23/11/2026).
+      constraints: BoxConstraints(minHeight: hauteurMin),
+      alignment: Alignment.center,
+      padding: EdgeInsets.all(large ? 64 : 32),
       child: Center(
           child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 448),
@@ -232,11 +235,11 @@ class SceneAcces extends StatelessWidget {
                             LayoutBuilder(
                                 builder: (context, k) => ConstrainedBox(
                                     // La scène occupe toute la hauteur de la fenêtre (moins la marge et les deux liserés), 640 au moins.
-                                    constraints: BoxConstraints(minHeight: c.maxHeight - 22 > 640 ? c.maxHeight - 22 : 640),
+                                    constraints: BoxConstraints(minHeight: c.maxHeight - 70 > 640 ? c.maxHeight - 70 : 640),
                                     child: Stack(children: [
                                       // Le panneau (55 %) remplit la hauteur que la saisie donne à la scène.
                                       Positioned(left: 0, top: 0, bottom: 0, width: k.maxWidth * 0.55, child: _panneau()),
-                                      Padding(padding: EdgeInsets.only(left: k.maxWidth * 0.55), child: _carte(true)),
+                                      Padding(padding: EdgeInsets.only(left: k.maxWidth * 0.55), child: _carte(true, c.maxHeight - 70 > 640 ? c.maxHeight - 70 : 640)),
                                     ])))
                           else ...[
                             _panneauReduit(),
@@ -247,8 +250,8 @@ class SceneAcces extends StatelessWidget {
                     child: ConstrainedBox(
                         constraints: BoxConstraints(minHeight: c.maxHeight),
                         child: Center(
-                            // Marge réduite à 8 px et plus de largeur plafonnée : la scène remplit la fenêtre (plein écran).
-                            child: Padding(padding: const EdgeInsets.all(8), child: scene))));
+                            // Marge de 32 px (réduite à 8 px le 21/11, jugée trop faible le 23/11) et pas de largeur plafonnée : la scène remplit la fenêtre.
+                            child: Padding(padding: const EdgeInsets.all(32), child: scene))));
               }),
             ])));
   }

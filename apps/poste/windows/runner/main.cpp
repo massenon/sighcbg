@@ -25,8 +25,20 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 
   FlutterWindow window(project);
-  Win32Window::Point origin(10, 10);
+  // La fenêtre naît à la taille de la ZONE DE TRAVAIL de l'écran (le poste se lance « maximisé », décision du 02/11/2026) : pas de saut de taille visible au démarrage.
+  Win32Window::Point origin(0, 0);
   Win32Window::Size size(1280, 720);
+  {
+    POINT depart = {10, 10};
+    HMONITOR ecran = MonitorFromPoint(depart, MONITOR_DEFAULTTONEAREST);
+    MONITORINFO info = {sizeof(MONITORINFO)};
+    if (GetMonitorInfo(ecran, &info)) {
+      const double echelle = FlutterDesktopGetDpiForMonitor(ecran) / 96.0;
+      origin = Win32Window::Point(static_cast<unsigned int>(info.rcWork.left / echelle), static_cast<unsigned int>(info.rcWork.top / echelle));
+      size = Win32Window::Size(static_cast<unsigned int>((info.rcWork.right - info.rcWork.left) / echelle),
+                               static_cast<unsigned int>((info.rcWork.bottom - info.rcWork.top) / echelle));
+    }
+  }
   if (!window.Create(L"sigh_poste", origin, size)) {
     return EXIT_FAILURE;
   }
