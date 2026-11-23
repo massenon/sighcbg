@@ -366,7 +366,7 @@ class _EtatMereReseau extends MrcEtatEcran<EcranMereReseau> {
                 style: const TextStyle(fontFamily: 'Consolas', fontSize: 12, color: JetonsShell.slate700)),
             const SizedBox(height: 8),
             const MrcMotif(
-                'Exemple Windows à adapter, jamais exécuté par le logiciel. Sans effet tant que le service n’écoute que sur la boucle locale. Sous Linux, ouvrir le même port avec le pare-feu du système.'),
+                'Exemple Windows à adapter, jamais exécuté par le logiciel. Sans effet si le service est restreint à cette machine (variable de build SIGH_ECOUTE=local). Sous Linux, ouvrir le même port avec le pare-feu du système.'),
           ])),
       const SizedBox(height: 16),
       const NoteSigh(

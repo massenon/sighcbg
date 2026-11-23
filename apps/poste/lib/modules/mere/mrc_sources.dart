@@ -84,7 +84,12 @@ abstract class MrcSources {
 /// Les sources réelles : le client du service de la mère, le contrôleur du poste (mode, activation, service) et le magasin du poste. Rien ici n'est
 /// inventé : ce qu'aucune de ces sources ne fournit reste « non disponible » (voir [MrcSources]).
 class MrcSourcesReelles extends MrcSources {
-  MrcSourcesReelles({this.client, this.controleur, required this.magasin, DateTime Function()? horloge}) : _horloge = horloge;
+  MrcSourcesReelles({this.client, this.controleur, required this.magasin, DateTime Function()? horloge, bool? ecouteReseau})
+      : _horloge = horloge,
+        ecouteReseau = ecouteReseau ?? const String.fromEnvironment('SIGH_ECOUTE', defaultValue: 'reseau') != 'local';
+
+  /// Même réglage que le démarrage de la mère (`SIGH_ECOUTE`, `reseau` par défaut) : l'écran dit ce que le service fait.
+  final bool ecouteReseau;
   final ClientMere? client;
   final ControleurPoste? controleur;
   final Magasin magasin;
@@ -120,7 +125,7 @@ class MrcSourcesReelles extends MrcSources {
   /// Constat du code du moteur (`Mere.demarrer` lie le service à `InternetAddress.loopbackIPv4`) : un test démarre le vrai service et vérifie qu'une
   /// adresse du réseau local ne le joint pas.
   @override
-  MrcValeur<String> adresseEcoute() => const MrcValeur.de('127.0.0.1 (boucle locale)');
+  MrcValeur<String> adresseEcoute() => MrcValeur.de(ecouteReseau ? '0.0.0.0 (tout le réseau local)' : '127.0.0.1 (boucle locale)');
 
   @override
   MrcValeur<String> certificatTls() => const MrcValeur.de('aucun : le service sert en HTTP, sans TLS');
