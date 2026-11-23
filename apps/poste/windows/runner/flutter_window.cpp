@@ -9,6 +9,10 @@ FlutterWindow::FlutterWindow(const flutter::DartProject& project)
 
 FlutterWindow::~FlutterWindow() {}
 
+namespace {
+constexpr UINT_PTR kMinuteurRedessin = 0x5160;
+}  // namespace
+
 bool FlutterWindow::OnCreate() {
   if (!Win32Window::OnCreate()) {
     return false;
@@ -29,6 +33,9 @@ bool FlutterWindow::OnCreate() {
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     this->Show();
+    // Constaté le 23/11/2026 sur la version publiée : la surface de dessin reste BLANCHE tant que la fenêtre n'a pas reçu un redimensionnement.
+    // Un minuteur maximise la fenêtre une fois (voir WM_TIMER).
+    SetTimer(this->GetHandle(), kMinuteurRedessin, 600, nullptr);
   });
 
   // Flutter can complete the first frame before the "show window" callback is
@@ -62,6 +69,14 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   }
 
   switch (message) {
+    case WM_TIMER:
+      if (wparam == kMinuteurRedessin) {
+        KillTimer(hwnd, kMinuteurRedessin);
+        // La fenêtre se MAXIMISE par le système (décision du 02/11/2026 : le poste se lance maximisé) ; ce redimensionnement redessine la surface.
+        ShowWindow(hwnd, SW_MAXIMIZE);
+        return 0;
+      }
+      break;
     case WM_FONTCHANGE:
       flutter_controller_->engine()->ReloadSystemFonts();
       break;

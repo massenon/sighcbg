@@ -138,11 +138,13 @@ Future<void> main() async {
   // La fenêtre pilotable : un poste sans fenêtre native n'empêche pas le démarrage. Le poste se lance MAXIMISÉ (Direction, 02/11/2026 ; le plein écran du 01/11 reste à la demande) ; si la
   // plateforme refuse, le repli est nommé et la coque le dit au premier affichage. F11 et la barre supérieure basculent ensuite.
   FenetreSysteme? fenetre;
+  Future<void> Function()? pleinEcranApresPremiereImage;
   try {
     await windowManager.ensureInitialized();
     fenetre = FenetreSysteme();
     if (pleinEcranAuDemarrage != 'non') {
-      await fenetre.demarrerPleinEcran();
+      // Le plein écran n'est demandé qu'APRÈS la première image dessinée (voir `demarrerPleinEcran`).
+      pleinEcranApresPremiereImage = fenetre.demarrerPleinEcran;
     } else {
       await windowManager.waitUntilReadyToShow(WindowOptions(title: IdentiteClinique.logiciel), () async {
         await windowManager.maximize();
@@ -574,6 +576,8 @@ Future<void> main() async {
   } on FormatException catch (e) {
     debugPrint('mode pair non démarré : ${e.message}');
   }
+  final apresPremiereImage = pleinEcranApresPremiereImage;
+  if (apresPremiereImage != null) unawaited(WidgetsBinding.instance.waitUntilFirstFrameRasterized.then((_) => apresPremiereImage()));
   runApp(SighPoste(
       controleur: controleur,
       donnees: navigation,

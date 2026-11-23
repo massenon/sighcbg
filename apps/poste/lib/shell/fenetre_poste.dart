@@ -60,13 +60,12 @@ class FenetreSysteme with WindowListener implements FenetrePoste {
   @override
   Future<void> demarrerPleinEcran() async {
     try {
-      final options = WindowOptions(fullScreen: true, title: IdentiteClinique.logiciel);
-      await windowManager.waitUntilReadyToShow(options, () async {
-        await windowManager.show();
-        await windowManager.focus();
-      });
+      // Appelée APRÈS la première image dessinée (voir `main`). Le plein écran « logiciel » (fenêtre sans bordure redimensionnée) laissait, sur la version publiée, une surface de
+      // dessin BLANCHE (constaté le 23/11/2026) : on MAXIMISE la fenêtre par le système (décision du 02/11/2026), ce qui redessine ; F11 et la barre supérieure basculent ensuite.
+      await windowManager.show();
+      await windowManager.maximize();
+      await windowManager.focus();
       _etat.value = await windowManager.isFullScreen();
-      if (!_etat.value) _refus = 'La plateforme n’a pas passé la fenêtre en plein écran.';
     } catch (e) {
       _refus = 'Plein écran indisponible sur ce poste (${e.runtimeType}). La fenêtre reste en mode fenêtré ; F11 permet de réessayer.';
     }

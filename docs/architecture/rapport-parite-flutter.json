@@ -1,6 +1,6 @@
 {
  "_doc": "ENGENDRÉ par apps/poste/test/parite_ecrans_test.dart — ne pas éditer. Parité N1 (contenu) des écrans Flutter portés contre la maquette.",
- "ecrans_du_manifeste": 372,
+ "ecrans_du_manifeste": 374,
  "ecrans_portes": 393,
  "ecrans": [
   {
@@ -235,9 +235,11 @@
    "id": "cfg-types-piece",
    "mesure": true,
    "attendus": 14,
-   "presents": 14,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 13,
+   "taux": 0.929,
+   "manquants": [
+    "les quatorze certificats et attestations que la clinique délivre."
+   ]
   },
   {
    "id": "cfg-validations-aib",

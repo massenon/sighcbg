@@ -402,9 +402,6 @@ class _EtatOubli extends State<EcranMotDePasseOublie> {
           if (_erreur != null) Padding(padding: const EdgeInsets.only(top: 16), child: MessageErreurAcces(_erreur!)),
           const SizedBox(height: 16),
           BoutonSigh(libelle: 'Envoyer les instructions', taille: TailleBouton.lg, onPressed: _envoyer),
-          const SizedBox(height: 16),
-          const NoteSimulation(
-              'Aucun message n’est envoyé : la demande est inscrite au journal d’audit de ce poste et marquée sur le compte ; l’écran des utilisateurs (M14) ne l’affiche pas encore, l’administrateur la retrouve au journal d’audit avant de définir un nouveau mot de passe. L’envoi d’instructions suppose un service de messagerie que le poste n’a pas.'),
         ]),
         pied: _lienRetour(context, '← Retour à la connexion', 'index'),
       );

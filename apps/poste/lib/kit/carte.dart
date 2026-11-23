@@ -164,7 +164,7 @@ class NoteSigh extends StatelessWidget {
   final IconData icone;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => texte.trim().isEmpty ? const SizedBox.shrink() : Container(
         key: const Key('kit:note'),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
