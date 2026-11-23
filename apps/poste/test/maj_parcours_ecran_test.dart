@@ -37,7 +37,7 @@ void main() {
     bool peut(String g) => DroitsGestes(fiches: m.collection('rbac').actives).peut(role, g);
     final base = ServiceBasePortable(magasin: m, dossierDonnees: tmp.path, role: () => 'fileul', cleClinique: () async => cle, peut: peut)..installer();
     final prep = ServiceMiseAJour(magasin: m, dossierDonnees: tmp.path, base: base, role: () => 'fileul', peut: peut, versionCourante: '0.1.0')..installer();
-    ParcoursMiseAJour(magasin: m, dossierDonnees: tmp.path, base: base, prep: prep, role: () => 'fileul', peut: peut, ageMaxHeures: () => 24, retourArriereMinutes: () => 30)..installer();
+    ParcoursMiseAJour(magasin: m, dossierDonnees: tmp.path, base: base, prep: prep, role: () => 'fileul', peut: peut, ageMaxHeures: () => 24, retourArriereMinutes: () => 30, arretMaxMinutes: () => 45)..installer();
     return m;
   }
 
@@ -71,6 +71,8 @@ void main() {
     final m = await installer('admin');
     await monter(t, m, 'admin');
     expect(find.byKey(const Key('maj2:fenetre')), findsOneWidget);
+    expect(find.byKey(const Key('maj2:arret')), findsOneWidget);
+    expect(find.textContaining('Arrêt prévu : au plus 45 minutes ; fenêtre conseillée : la nuit'), findsOneWidget);
     expect(find.textContaining('la nuit'), findsWidgets);
     for (final k in ['maj2:copie', 'maj2:export', 'maj2:retour', 'maj2:cle']) {
       expect(find.byKey(Key(k)), findsOneWidget, reason: k);
@@ -140,6 +142,8 @@ void main() {
       final mig = MigrationExplicite(persistance: p, dossierDonnees: tmp.path, ageMaxHeures: () => 24, copieEstExport: false, chaine: chaineAvecM002(), horloge: () => maintenant);
       await ecran(t, mig);
       expect(find.textContaining('MIGRATION_A_LANCER'), findsOneWidget);
+      expect(find.byKey(const Key('migration:arret')), findsOneWidget);
+      expect(find.textContaining('Arrêt prévu : au plus ${majArretMaxDefaut} minutes ; fenêtre conseillée : la nuit'), findsOneWidget);
       expect(find.byKey(const Key('migration:avant:COPIE_ABSENTE')), findsOneWidget);
       expect(t.widget<ElevatedButton>(find.byKey(const Key('migration:lancer'))).onPressed, isNull);
       expect(t.widget<ElevatedButton>(find.byKey(const Key('migration:copie'))).onPressed, isNull, reason: 'sans le secret, rien ne part');

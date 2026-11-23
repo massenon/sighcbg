@@ -1,5 +1,5 @@
 // LE RÔLE PHARMACIEN ROUVERT (décision de la Direction du 23/11/2026) : actif dans la matrice en force et dans les rôles de base, avec le périmètre pharmacie et stock (M6), la lecture des dossiers
-// utiles à la dispensation, l'écran des bons de retour et le geste de validation ; SANS la caisse ni les droits fiscaux. La réouverture est de la CONFIGURATION (fiche de rôle RBAC03 et fiche de base
+// utiles à la dispensation, l'écran des bons de retour et le geste de validation ; il ENCAISSE aussi les ventes de la pharmacie (facturation et paiements, dans SA session de caisse), SANS la caisse générale ni les droits fiscaux. La réouverture est de la CONFIGURATION (fiche de rôle RBAC03 et fiche de base
 // `rolesBase`, collections essentielles) : elle tient aussi dans un build SANS jeu (`SIGH_JEU=aucun`).
 import 'dart:convert';
 import 'dart:io';
@@ -10,6 +10,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
+import 'package:sigh_poste/donnees/parcours_caisse.dart';
 import 'package:sigh_poste/donnees/session_caisse_poste.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
@@ -95,27 +96,32 @@ void verifierPerimetre(DonneesNavigation dn, DroitsGestes g) {
   for (final e in ['m1-dossier-medical', 'm1-dossier-etendu', 'm1-documents']) {
     expect(mat.peutVoir('pharmacien', e), isFalse, reason: e);
   }
-  // L'écran des bons de retour (ouvert par le geste), en lecture ; jamais la caisse ni le reste de la finance.
+  // La caisse de la pharmacie (23/11/2026, nuit) : facturation et paiements ouverts, et « Sessions de caisse » (ouvert par le geste « Tenir sa caisse ») pour clôturer SA session.
+  for (final e in ['m8-facturation', 'm8-paiements']) {
+    expect(mat.peutVoir('pharmacien', e), isTrue, reason: e);
+    expect(mat.peutEditer('pharmacien', e), isTrue, reason: '$e (écriture)');
+  }
+  expect(mat.peutVoir('pharmacien', 'm8-factures'), isFalse, reason: 'le registre des factures (dont les factures à un tiers) reste fermé');
+  expect(mat.peutVoir('pharmacien', DonneesNavigation.ecranSessionsCaisse), isTrue);
+  // L'écran des bons de retour (ouvert par le geste), en lecture ; jamais la caisse générale ni le reste de la finance.
   expect(mat.peutVoir('pharmacien', DonneesNavigation.ecranRemboursementsCaisse), isTrue);
   expect(mat.peutEditer('pharmacien', DonneesNavigation.ecranRemboursementsCaisse), isFalse);
   for (final e in [
     'm8-caisse',
-    'm8-facturation',
-    'm8-paiements',
     'm8-recettes',
-    DonneesNavigation.ecranSessionsCaisse,
     DonneesNavigation.ecranCreditsPatients,
     DonneesNavigation.ecranParametresCaisse,
     DonneesNavigation.ecranFacturesTiers,
     DonneesNavigation.ecranRapprochementMobileMoney,
     'm12-plan-comptable',
   ]) {
-    expect(mat.peutVoir('pharmacien', e), isFalse, reason: '$e : ni la caisse ni les droits fiscaux');
+    expect(mat.peutVoir('pharmacien', e), isFalse, reason: '$e : ni la caisse générale ni les droits fiscaux');
   }
   expect(mat.peutVoir('pharmacien', 'dash-pharmacien'), isTrue, reason: 'son accueil');
-  // Les gestes : il valide un bon de retour ; aucun geste de caisse ni fiscal.
+  // Les gestes : il valide un bon de retour et tient SA caisse ; ni valider une clôture, ni régler la caisse, ni geste fiscal.
   expect(g.peut('pharmacien', gesteCaisseValiderBonRetour), isTrue);
-  for (final geste in [gesteCaisseSession, gesteCaisseValiderCloture, gesteCaisseParametres, gesteMecefRetransmettre]) {
+  expect(g.peut('pharmacien', gesteCaisseSession), isTrue, reason: 'décision de la fiche, pas du code');
+  for (final geste in [gesteCaisseValiderCloture, gesteCaisseParametres, gesteMecefRetransmettre]) {
     expect(g.peut('pharmacien', geste), isFalse, reason: geste);
   }
 }
@@ -138,7 +144,6 @@ void main() {
       final base = lire('$jeuDossier/rolesBase.json').firstWhere((x) => x['id'] == 'pharmacien');
       expect(base['archive'], isFalse);
       expect(base['modules'], containsPair('M6', [1, 1, 1]));
-      expect(base['modules'], containsPair('M8', [0, 0, 0]));
       expect(base['modules'], containsPair('M12', [0, 0, 0]));
       expect(base['modules'], containsPair('MECEF', [0, 0, 0]));
       expect(base['modulesOrigine'], isNotNull, reason: 'l\'origine reste lisible');
@@ -152,15 +157,49 @@ void main() {
       expect(donnees.matrice.estArchive('pharmacien'), isTrue);
     });
 
-    test('le pharmacien valide un bon (le caissier non) ; il ne tient pas la caisse', () {
+    test('le pharmacien valide un bon (le caissier non)', () {
       final m = magasin(lire('$jeuDossier/rbac.json'));
       expect(SessionCaissePoste.validerBon(m, bon(), role: 'caissier', maintenant: auj).refus!.code, 'BON_GESTE_RESERVE');
       final r = SessionCaissePoste.validerBon(m, m.collection('bonsRetour').parId('B1')!, role: 'pharmacien', maintenant: auj);
       expect(r.ok, isTrue, reason: '${r.refus}');
       expect(m.collection('bonsRetour').parId('B1')!['statut'], 'VALIDE');
-      // Il n'ouvre pas de session de caisse (geste réservé « tenir sa caisse »).
-      final o = SessionCaissePoste.ouvrir(m, role: 'pharmacien', billetage: const {}, maintenant: auj);
-      expect(o.ok, isFalse);
+    });
+
+    test('CAISSE PHARMACIE : le pharmacien ouvre sa session, encaisse une vente de pharmacie ; sans session, refus nommé ; aucun accès fiscal', () {
+      final m = magasin(lire('$jeuDossier/rbac.json'));
+      m.collection('factures').ajouterSansJournal({
+        'id': 'F2',
+        'numero': 'FN-2026-00002',
+        'patient': 'PATIENT-TEST B.',
+        'patientId': 'P2',
+        'date': '2026-11-23',
+        'type': 'Pharmacie',
+        'montantTTC': 3000,
+        'partAssurance': 0,
+        'partPatient': 3000,
+        'montantPaye': 0,
+        'reliquat': 3000,
+        'statutPaiement': 'impayee',
+        'lignes': [
+          {'id': 'L1', 'categorie': 'medicament', 'nature': 'medicament', 'designation': 'Paracétamol 500 mg', 'quantite': 3, 'prixUnitaire': 1000, 'partPatient': 3000, 'statutPaiement': 'du'},
+        ],
+      });
+      // Sans session : l'encaissement est refusé en nommant SESSION_CAISSE_REQUISE, rien n'est écrit (BK 4).
+      expect(() => encaisserFacture(m, 'F2', lignes: ['L1'], versements: [const VersementSaisi(montant: 3000, type: 'especes')], maintenant: auj),
+          throwsA(isA<RefusCaisse>().having((e) => e.code, 'code', codeSessionRequise)));
+      expect(m.collection(colVersements).toutes, isEmpty);
+      // Il ouvre SA session (geste de sa fiche), puis encaisse : le versement porte sa session.
+      final coupures = coupuresEnService(const []);
+      final o = SessionCaissePoste.ouvrir(m, role: 'pharmacien', billetage: {coupures.firstWhere((c) => c.valeur == 10000).id: 2}, maintenant: auj);
+      expect(o.ok, isTrue, reason: '${o.refus}');
+      final r = encaisserFacture(m, 'F2', lignes: ['L1'], versements: [const VersementSaisi(montant: 3000, type: 'especes')], maintenant: auj);
+      expect(r.versements.single['sessionId'], o.fiche!['id']);
+      expect(m.collection('factures').parId('F2')!['montantPaye'], 3000);
+      // Aucun accès fiscal : il ne valide pas une clôture et ne retransmet rien.
+      final g = DroitsGestes(fiches: m.collection('rbac').actives);
+      expect(g.peut('pharmacien', gesteCaisseValiderCloture), isFalse);
+      expect(g.peut('pharmacien', gesteMecefRetransmettre), isFalse);
+      expect(g.peut('pharmacien', gesteCaisseParametres), isFalse);
     });
   });
 
@@ -198,13 +237,21 @@ void main() {
       await t.pump(const Duration(seconds: 10));
     });
 
-    testWidgets('le pharmacien n\'ouvre pas la caisse : aucune commande d\'encaissement ni d\'ouverture de session', (t) async {
+    testWidgets('le pharmacien n\'a pas la caisse générale (état de caisse journalier)', (t) async {
       final m = magasin(lire('$jeuDossier/rbac.json'));
+      expect(donnees.aChaud(m).matrice.peutVoir('pharmacien', 'm8-caisse'), isFalse);
       await ouvrirEcran(t, m, 'm8-caisse');
       expect(find.byKey(const Key('bons:valider:B1')), findsNothing);
-      expect(find.textContaining('Ouvrir ma caisse'), findsNothing);
       expect(find.textContaining('Encaisser'), findsNothing);
-      expect(donnees.aChaud(m).matrice.peutVoir('pharmacien', 'm8-caisse'), isFalse);
+      await t.pump(const Duration(seconds: 10));
+    });
+
+    testWidgets('au guichet de la pharmacie : sans session, le message nommé et « Ouvrir ma caisse » ; aucune commande d\'encaissement', (t) async {
+      final m = magasin(lire('$jeuDossier/rbac.json'));
+      await ouvrirEcran(t, m, 'm8-paiements');
+      expect(find.byKey(const Key('caisse:verrouillee')), findsOneWidget);
+      expect(find.textContaining('SESSION_CAISSE_REQUISE'), findsOneWidget);
+      expect(find.byKey(const Key('caisse:ouvrir')), findsOneWidget, reason: 'il détient le geste « Tenir sa caisse » par sa fiche');
       await t.pump(const Duration(seconds: 10));
     });
   });

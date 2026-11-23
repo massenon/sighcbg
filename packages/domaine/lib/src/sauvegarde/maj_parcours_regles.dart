@@ -15,6 +15,7 @@ import 'maj_regles.dart';
 import 'sauvegarde_horssite.dart' show RefusSauvegarde;
 
 const String cleMajRetourArriereMinutes = 'maj.retourArriereMinutes';
+const String cleMajArretMaxMinutes = 'maj.arretMaxMinutes';
 const String cleMajEcartVersionTolere = 'maj.ecartVersionTolere';
 const String cleMajEcartVersionDeploiement = 'maj.ecartVersionDeploiement';
 
@@ -22,6 +23,9 @@ const String cleMajEcartVersionDeploiement = 'maj.ecartVersionDeploiement';
 int get majRetourArriereDefaut => seuilSeme(cleMajRetourArriereMinutes);
 int get majRetourArriereMin => definitionDeParametre(cleMajRetourArriereMinutes)!.min!;
 int get majRetourArriereMax => definitionDeParametre(cleMajRetourArriereMinutes)!.max!;
+int get majArretMaxDefaut => seuilSeme(cleMajArretMaxMinutes);
+int get majArretMaxMin => definitionDeParametre(cleMajArretMaxMinutes)!.min!;
+int get majArretMaxMax => definitionDeParametre(cleMajArretMaxMinutes)!.max!;
 int get majEcartVersionDefaut => seuilSeme(cleMajEcartVersionTolere);
 int get majEcartVersionMin => definitionDeParametre(cleMajEcartVersionTolere)!.min!;
 int get majEcartVersionMax => definitionDeParametre(cleMajEcartVersionTolere)!.max!;
@@ -32,9 +36,20 @@ RefusSauvegarde _r(String code, String motif, String geste, [Map<String, Object?
 /// Le libellé du bouton qui répare une copie absente ou trop ancienne.
 const String majBoutonFaireCopie = 'Faire une copie maintenant';
 
-/// L'INDICATION de la fenêtre de mise à jour (BG 8) : à l'écran seulement, jamais une contrainte technique. L'arrêt maximal toléré n'est pas donné par la Direction : il n'est pas inventé.
-const String majIndicationFenetre =
-    'Faire la mise à jour la nuit, hors des heures de soins. Cette indication n’est pas une contrainte : le logiciel ne l’impose pas. L’arrêt maximal toléré reste à donner par la Direction.';
+/// L'INDICATION de la fenêtre de mise à jour (BG 8) : à l'écran seulement, jamais une contrainte technique.
+const String majIndicationFenetre = 'Faire la mise à jour la nuit, hors des heures de soins. Cette indication n’est pas une contrainte : le logiciel ne l’impose pas.';
+
+/// L'ARRÊT MAXIMAL TOLÉRÉ, dit AVANT de lancer (réglage `maj.arretMaxMinutes`, valeur « à valider » par la Direction).
+String majTexteArretPrevu(int minutes) => 'Arrêt prévu : au plus $minutes minutes ; fenêtre conseillée : la nuit. (Durée réglable, à valider par la Direction.)';
+
+/// La durée MESURÉE d'une opération d'arrêt (migration, retour arrière) contre l'arrêt maximal toléré. Un dépassement n'est pas un refus : alerte nommée `ARRET_TROP_LONG`, écrite au
+/// journal et dite à l'écran.
+RefusSauvegarde? majAlerteArret({required Duration duree, required int minutesMax, String operation = 'La mise à jour'}) {
+  if (duree <= Duration(minutes: minutesMax)) return null;
+  final minutes = duree.inMinutes;
+  return _r('ARRET_TROP_LONG', '$operation a duré $minutes minute(s) ; l’arrêt maximal toléré est de $minutesMax minute(s)',
+      'Relever l’arrêt maximal toléré (réglage « Arrêt maximal toléré pour une mise à jour ») si la clinique l’accepte, ou préparer la prochaine mise à jour pour qu’elle soit plus courte.', {'minutes': minutes, 'minutesMax': minutesMax});
+}
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // 1. La copie vérifiée récente

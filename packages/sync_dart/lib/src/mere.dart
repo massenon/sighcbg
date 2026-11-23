@@ -10,7 +10,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:sigh_domaine/sigh_domaine.dart'
-    show DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, seuilEntierA, DroitsGestes, gesteValiderADistance, gesteConsulterTableauMobile, decisionSigneeDeposeeControler, decisionSigneeNormaliserDepot, decisionRefusPublicationSuspendue;
+    show DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, mereCleSauvegardeScansMinutes, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, seuilEntierA, DroitsGestes, gesteValiderADistance, gesteConsulterTableauMobile, decisionSigneeDeposeeControler, decisionSigneeNormaliserDepot, decisionRefusPublicationSuspendue;
 
 import 'commun.dart';
 import 'depot.dart';
@@ -389,6 +389,9 @@ class Mere {
   late final PontPair pair = PontPair(this);
   HttpServer? _serveur;
   Timer? _sauvegardeur;
+  Timer? _sauvegardeurScans;
+  bool _scansEnCours = false;
+  bool _destinationScansAbsente = false;
 
   /// Le dossier des scans, ouvert à la création quand [ConfigMere.dossierFichiers] est posé.
   StockFichiers? stockFichiers;
@@ -1518,6 +1521,50 @@ class Mere {
     return _fichiersErr(() => s.sauvegarder(dest));
   }
 
+  /// LA COPIE LOCALE DES SCANS, à la période du réglage `fichiers.periodeSauvegardeMinutes` (60 par défaut) : incrémentale (seuls les fichiers nouveaux ou changés) et VÉRIFIÉE (chaque
+  /// fichier relu et comparé à son empreinte). Une destination qui disparaît (disque débranché, dossier effacé) lève l'alerte `DESTINATION_SCANS_ABSENTE` une fois, puis
+  /// `DESTINATION_SCANS_RETROUVEE` ; elle n'est pas recréée en silence quand son dossier PARENT a disparu. Rend `null` si ce n'est pas l'heure, ou si le service est fermé.
+  Future<Map<String, Object?>?> copierScansSiDu({bool force = false}) async {
+    final s = stockFichiers;
+    if (s == null || _scansEnCours) return null;
+    final periodeMs = await verrou.executer(() => seuilMere(base, mereCleSauvegardeScansMinutes, DateTime.fromMillisecondsSinceEpoch(maintenantMs()))) * 60 * 1000;
+    if (!force && maintenantMs() - await verrou.executer(() => base.metaInt('derniere_copie_scans')) < periodeMs) return null;
+    _scansEnCours = true;
+    try {
+      final dest = '${cfg.dossierSauvegardes}${Platform.pathSeparator}scans';
+      final parent = Directory(cfg.dossierSauvegardes);
+      if (!parent.existsSync() && cfg.dossierSauvegardes.isNotEmpty && !_peutCreer(parent)) {
+        if (!_destinationScansAbsente) evenementAsync('alerte', 'sauvegarde', 'DESTINATION_SCANS_ABSENTE : le dossier de sauvegarde des scans (${cfg.dossierSauvegardes}) a disparu ; la copie des scans est suspendue. Rebrancher le disque ou rétablir le dossier.');
+        _destinationScansAbsente = true;
+        return {'code': 'DESTINATION_SCANS_ABSENTE', 'destination': dest};
+      }
+      if (_destinationScansAbsente) evenementAsync('info', 'sauvegarde', 'DESTINATION_SCANS_RETROUVEE : la copie des scans reprend.');
+      _destinationScansAbsente = false;
+      final r = dernierRapportScans = _sauvegarderScans();
+      await verrou.executer(() => base.poserMeta('derniere_copie_scans', maintenantMs()));
+      if (r != null) {
+        final anomalies = (r['alteres'] as List).length + (r['manquants'] as List).length;
+        evenementAsync(anomalies == 0 ? 'info' : 'alerte', 'sauvegarde', 'Copie des scans : ${r['copies']} copié(s), ${r['inchanges']} inchangé(s), $anomalies anomalie(s) (${r['destination']})');
+      }
+      return r;
+    } catch (e) {
+      evenementAsync('erreur', 'sauvegarde', 'Copie des scans impossible : $e');
+      return {'code': 'COPIE_SCANS_IMPOSSIBLE', 'motif': '$e'};
+    } finally {
+      _scansEnCours = false;
+    }
+  }
+
+  /// Le dossier parent peut-il être créé ? (un disque débranché : non). Un dossier simplement absent d'un disque présent se recrée.
+  bool _peutCreer(Directory d) {
+    try {
+      d.createSync(recursive: true);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Lot BAK : les routes d'administration de la copie hors site, HORS verrou (elles travaillent sur le réseau et le disque ; seules les lectures et écritures de la base prennent le verrou).
   Future<Object?> routeHorsSite(String cle, HttpRequest req, Map<String, Object?> b, Map<String, String> q) async {
     adminOk(req);
@@ -1625,6 +1672,8 @@ class Mere {
         evenementAsync('erreur', 'sauvegarde', 'Sauvegarde quotidienne impossible : $e');
       }
     });
+    // Copie locale des scans : on regarde chaque minute si la période réglée est écoulée (la copie est incrémentale : elle ne coûte presque rien tant que rien ne change).
+    _sauvegardeurScans = Timer.periodic(const Duration(minutes: 1), (_) => unawaited(copierScansSiDu()));
     _serveur!.listen((req) async {
       final b = await corpsJson(req);
       final q = req.uri.queryParameters;
@@ -1684,6 +1733,7 @@ class Mere {
   Future<void> arreter() async {
     horsSite.arreter();
     _sauvegardeur?.cancel();
+    _sauvegardeurScans?.cancel();
     await _serveur?.close(force: true);
     await base.fermer();
   }

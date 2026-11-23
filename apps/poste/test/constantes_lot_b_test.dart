@@ -113,7 +113,8 @@ void main() {
       final rap = m.migrationConstantes!;
       expect([rap.tensionsScindees, rap.tensionsIllisibles, rap.diuresesConverties], [3, 1, 1]);
       expect(p.meta['formeConstantes'], Magasin.formeConstantes);
-      final trace = (p.meta['migrations'] as List).single as Map;
+      expect((p.meta['migrations'] as List).length, 2, reason: 'M001 (constantes) puis M002 (champs nuls) : schéma 0 → 2');
+      final trace = (p.meta['migrations'] as List).first as Map;
       expect(trace['nom'], 'constantes-lot-b');
       expect(trace['tensionsIllisibles'], 1);
       // Le disque porte la forme migrée.
@@ -131,7 +132,7 @@ void main() {
       final m3 = poste();
       await m3.brancherPersistance(p, delai: Duration.zero);
       expect(m3.collection('constantes').toutes[0]['diurese'], 1500);
-      expect((p.meta['migrations'] as List).length, 1);
+      expect((p.meta['migrations'] as List).length, 2, reason: 'rejouer au redémarrage n’ajoute rien');
     });
 
     test('un poste NEUF (rien d’écrit) n’a rien à convertir : la marque est posée, aucune migration consignée', () async {

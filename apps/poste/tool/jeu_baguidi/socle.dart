@@ -116,6 +116,10 @@ void _rouvrirLePharmacien(Contexte ctx) {
     },
     'droitsEcrans': {
       'dash-pharmacien': {'voir': true, 'editer': true, 'annuler': false},
+      // LA CAISSE DE LA PHARMACIE (Direction, 23/11/2026, nuit) : il encaisse aussi les ventes de la pharmacie. Il ouvre la facturation et les paiements (écrans verrouillés par la session de caisse, BK 4)
+      // et tient SA caisse (geste `caisse_session`, ci-dessous). Reste fermé : l'état de caisse général, les recettes, les crédits patients, les paramètres de caisse, les factures à un tiers, le rapprochement Mobile Money.
+      'm8-facturation': {'voir': true, 'editer': true, 'annuler': false},
+      'm8-paiements': {'voir': true, 'editer': true, 'annuler': false},
       'm1-patients': lectureSeule,
       'm1-patient-profil': lectureSeule,
       'm1-antecedents': lectureSeule,
@@ -127,10 +131,12 @@ void _rouvrirLePharmacien(Contexte ctx) {
       ])
         e: ferme,
     },
+    // Les gestes réservés de la fiche : tenir sa caisse (ouvrir et clôturer sa session). Jamais valider une clôture, régler la caisse, retransmettre MECeF : ils restent refusés.
+    'droitsGestes': {d.gesteCaisseSession: true},
     'definiLe': '2026-11-23',
     'definiPar': 'Direction',
     'motif': 'Rôle rouvert sur décision de la Direction du 23/11/2026 (il avait été rouvert le 06/11/2026 avec tous les modules M1 à M10). Périmètre : pharmacie et stock (M6), lecture seule des '
-        'dossiers utiles à la dispensation (patients, antécédents et allergies, ordonnances et prescriptions) et validation des bons de retour. Ni la caisse, ni la comptabilité, ni les droits fiscaux. '
+        'dossiers utiles à la dispensation (patients, antécédents et allergies, ordonnances et prescriptions) et validation des bons de retour. Il encaisse aussi les ventes de la pharmacie, dans sa propre session de caisse (sans session, refus nommé) ; ni la caisse générale, ni la comptabilité, ni les droits fiscaux. '
         'Réouverture d’un rôle archivé : rien n’avait été supprimé. Les cases se règlent dans « Rôles et permissions ».',
   };
   ctx.remplacer('rbac', [for (final f in ctx.fiches('rbac')) f['role'] == 'pharmacien' ? fiche : f]);
@@ -141,6 +147,12 @@ void _rouvrirLePharmacien(Contexte ctx) {
         {
           ...f,
           'archive': false,
+          // Les écrans que sa fiche ouvre, plus les pages communes à tout rôle actif (accueil, authentification, erreurs, aide, assistant) : sans elles l'assistant et l'aide lui seraient fermés.
+          'ecrans': {
+            for (final e in (fiche['droitsEcrans'] as Map).entries)
+              if ((e.value as Map)['voir'] == true) '${e.key}': [1, (e.value as Map)['editer'] == true ? 1 : 0, (e.value as Map)['annuler'] == true ? 1 : 0],
+            for (final e in const ['index', 'auth-forgot', 'auth-reset', 'auth-2fa', 'auth-lock', 'error-404', 'error-403', 'plan-du-site', 'aide-apropos', 'contact-editeur', 'sup-assistant', 'enquete-publique', 'parametres-hub']) e: const [1, 1, 1],
+          },
           'modules': {
             for (final e in (f['modules'] as Map).entries)
               e.key: switch ('${e.key}') {

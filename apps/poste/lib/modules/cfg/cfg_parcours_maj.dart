@@ -105,6 +105,8 @@ class _EtatCarteParcours extends State<CarteParcoursMaj> {
         const SizedBox(height: 8),
         const NoteSigh(majIndicationFenetre, key: Key('maj2:fenetre'), ton: TonSigh.info, icone: LucideIcons.moon),
         const SizedBox(height: 8),
+        NoteSigh(majTexteArretPrevu(e.arretMaxMinutes), key: const Key('maj2:arret'), ton: TonSigh.attention, icone: LucideIcons.timer),
+        const SizedBox(height: 8),
         Text('Format des données de ce poste : ${e.schemaMagasin} (le logiciel écrit le format ${e.schemaCible}). Copie et export de moins de ${e.ageMaxHeures} heure(s) exigés (réglage « Ancienneté maximale de la copie vérifiée »).',
             key: const Key('maj2:formats'), style: const TextStyle(fontSize: 13)),
         const SizedBox(height: 8),
@@ -180,7 +182,7 @@ class _EtatCarteParcours extends State<CarteParcoursMaj> {
           NoteSigh(
               _retour == null
                   ? 'Une restauration attend la bascule (dossier neuf : ${e.retourEnAttente}).'
-                  : 'Copie restaurée dans un dossier neuf en ${_retour!.verdict.minutes} minute(s) (visé : moins de ${_retour!.verdict.minutesVisees}). ${_retour!.verdict.alerte?.motif ?? ''}',
+                  : 'Copie restaurée dans un dossier neuf en ${_retour!.verdict.minutes} minute(s) (visé : moins de ${_retour!.verdict.minutesVisees}). ${_retour!.verdict.alerte?.motif ?? ''} ${_retour!.alerteArret == null ? '' : '${_retour!.alerteArret!.code} : ${_retour!.alerteArret!.motif}.'}',
               key: const Key('maj2:retour-fait'),
               ton: _retour?.verdict.dansLeDelai == false ? TonSigh.attention : TonSigh.info,
               icone: LucideIcons.rotateCcw),
@@ -292,6 +294,7 @@ class _EtatMigrationDemarrage extends State<EcranMigrationDemarrage> {
                           SelectableText('${widget.refus.code} : ${widget.refus.motif}\n\n${widget.refus.geste}', key: const Key('migration:refus')),
                           const SizedBox(height: 8),
                           const Text(majIndicationFenetre, style: TextStyle(fontSize: 13)),
+                          Text(majTexteArretPrevu(widget.migration.arretMaxMinutes?.call() ?? majArretMaxDefaut), key: const Key('migration:arret'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 12),
                           if (widget.migration.interrompue)
                             const Text('Une migration a été interrompue : elle reprend au dernier pas terminé, sans rejouer les pas faits.', key: Key('migration:reprise')),
@@ -319,9 +322,10 @@ class _EtatMigrationDemarrage extends State<EcranMigrationDemarrage> {
                                           final r = await widget.migration.migrer(aLeDroit: _autorise);
                                           await widget.surMere?.call(r.schemaApres);
                                           _fini = r.controleOk;
+                                          final alerte = r.alerteArret == null ? '' : ' ${r.alerteArret!.code} : ${r.alerteArret!.motif}.';
                                           _message = r.controleOk
-                                              ? 'Migration terminée : format ${r.schemaApres}, contrôle conforme (aucune fiche perdue). Fermer puis relancer le logiciel.'
-                                              : 'Contrôle EN ÉCART : ${r.ecarts}. Ne pas continuer : utiliser le retour arrière (restaurer la copie vérifiée).';
+                                              ? 'Migration terminée en ${r.duree.inSeconds} s : format ${r.schemaApres}, contrôle conforme (aucune fiche perdue).$alerte Fermer puis relancer le logiciel.'
+                                              : 'Contrôle EN ÉCART : ${r.ecarts}. Ne pas continuer : utiliser le retour arrière (restaurer la copie vérifiée).$alerte';
                                         }),
                                 child: const Text('Lancer la migration')),
                           ]),

@@ -17,7 +17,7 @@ import 'sauvegarde_horssite.dart' show RefusSauvegarde;
 
 /// LE numéro de schéma des données que ce logiciel écrit. À incrémenter quand la FORME des données change (nouvelle migration en fin de [migrationsDonnees]) : jamais
 /// recopié ailleurs (le poste, la mère, l'export portable et l'écran de mise à jour le lisent ici).
-const int schemaDonneesCourant = 1;
+const int schemaDonneesCourant = 2;
 
 /// La clé de la méta où le numéro de schéma est écrit (magasin du poste : `_meta` ; mère : table `meta`).
 const String schemaCleMeta = 'schema';
@@ -86,6 +86,38 @@ SortieMigration _migrerConstantes(ContenuDonnees c, ContexteMigration ctx) {
   });
 }
 
+// MIGRATION n° 2 (Direction, 23/11/2026, BG 6 : « champs nuls retirés, noms archivés ») : non destructive, idempotente, noms seulement au journal.
+/// Les clés qu'on ne retire jamais d'une fiche, même à `null` (l'identité de la fiche).
+const Set<String> m002ClesProtegees = {'id'};
+
+SortieMigration _m002(ContenuDonnees c, ContexteMigration ctx) {
+  final modifiees = <String, List<Map<String, Object?>>>{};
+  final noms = <String, List<String>>{};
+  var retires = 0;
+  for (final e in c.collections.entries) {
+    var change = false;
+    final nomsCollection = <String>{};
+    final fiches = <Map<String, Object?>>[];
+    for (final f in e.value) {
+      final g = Map<String, Object?>.from(f);
+      for (final k in f.keys.toList()) {
+        if (f[k] == null && !m002ClesProtegees.contains(k)) {
+          g.remove(k);
+          nomsCollection.add(k);
+          retires++;
+          change = true;
+        }
+      }
+      fiches.add(g);
+    }
+    if (change) {
+      modifiees[e.key] = fiches;
+      noms[e.key] = nomsCollection.toList()..sort();
+    }
+  }
+  return SortieMigration(modifiees, {'champsRetires': retires, 'nomsArchives': noms});
+}
+
 /// LA CHAÎNE. On n'ajoute qu'EN FIN, avec le numéro suivant, et on incrémente [schemaDonneesCourant] du même geste ; on ne réécrit jamais une migration déjà livrée.
 final List<MigrationDonnees> migrationsDonnees = [
   MigrationDonnees(
@@ -93,6 +125,11 @@ final List<MigrationDonnees> migrationsDonnees = [
       nom: 'constantes-lot-b',
       libelle: 'Constantes : tension en deux nombres (cmHg), diurèse d’accueil en millilitres',
       appliquer: _migrerConstantes),
+  MigrationDonnees(
+      numero: 2,
+      nom: 'champs-nuls-retires',
+      libelle: 'Champs nuls retirés des fiches, leurs noms archivés au journal (non destructive)',
+      appliquer: _m002),
 ];
 
 /// La marque de l'ancienne forme (`formeConstantes`, avant la chaîne) qui équivaut au schéma 1.
