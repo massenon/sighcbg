@@ -267,7 +267,7 @@ class DonneesNavigation {
   ///  2. « Importation de données » (IMP) n'est plus une rangée à vingt-six écrans du domaine Système : c'est UN LIEN du domaine Administration, qui ouvre la page
   ///     d'accueil du module (`hub-imp`) ; les écrans d'import restent atteignables depuis cette page.
   /// Idempotent : un manifeste déjà adapté ressort inchangé.
-  static Map<String, Object?> adapterManifesteJson(Map<String, Object?> j) {
+  static Map<String, Object?> adapterManifesteJson(Map<String, Object?> j, {String nomRubanServicesCliniques = nomRubanServicesCliniquesParDefaut}) {
     const ancien = 'Financier', nouveau = 'Finances';
     Object? renomme(Object? v) => v == ancien ? nouveau : v;
     Map<String, Object?> copie(Object? m) => {...(m as Map).cast<String, Object?>()};
@@ -326,8 +326,38 @@ class DonneesNavigation {
         if (porteConsult || portePrix) m['ecrans'] = [...((m['ecrans'] as List?) ?? const []), idEcranTarifsConsultation];
       }
     }
+    // 4. Nouveau ruban (nom : [nomRubanServicesCliniquesParDefaut], Direction, 23/11/2026) : Hospitalisation (M3), Maternité, Naissances & Décès (M4) et Laboratoire (M5) quittent le ruban « Soins » pour un ruban à part. Seul le
+    //    RATTACHEMENT change (domaine des rangées et des écrans) : identifiants d'écrans, modules, rôles et collections restent ceux de la maquette, les droits aussi (ils se résolvent par écran).
+    //    Idempotent : une fois déplacées, les rangées ne sont plus du domaine « Soins ».
+    final deplacees = <Object?>{
+      for (final m in modules)
+        if (m['domaine'] == domaineSourceServicesCliniques && modulesServicesCliniques.contains(m['code']) && m['secondaire'] != true && m['alias'] != true) m['code']
+    };
+    if (deplacees.isNotEmpty) {
+      for (final m in modules) {
+        if (m['domaine'] == domaineSourceServicesCliniques && deplacees.contains(m['code']) && m['secondaire'] != true && m['alias'] != true) m['domaine'] = nomRubanServicesCliniques;
+      }
+      for (final e in ecrans) {
+        if (e['domaine'] == domaineSourceServicesCliniques && deplacees.contains(e['module'])) e['domaine'] = nomRubanServicesCliniques;
+      }
+      if (!domaines.any((d) => d['nom'] == nomRubanServicesCliniques)) {
+        final i = domaines.indexWhere((d) => d['nom'] == domaineSourceServicesCliniques);
+        domaines.insert(i >= 0 ? i + 1 : domaines.length, {'nom': nomRubanServicesCliniques, 'icone': iconeRubanServicesCliniques});
+      }
+    }
     return {...j, 'domaines': domaines, 'modules': modules, 'ecrans': ecrans};
   }
+
+  /// LE NOM DU NOUVEAU RUBAN (Direction, 23/11/2026) : UN SEUL réglage, lu ICI et nulle part ailleurs (les tests, le plan du site, le fil d'Ariane et la matrice des droits le relisent du manifeste adapté).
+  /// Pour renommer le ruban, changer cette valeur : rien d'autre n'écrit le nom. Valeur retenue par la Direction le 23/11/2026 (proposition initiale : « Services cliniques »), modifiable.
+  static const nomRubanServicesCliniquesParDefaut = 'Hospitalisation';
+
+  /// Icône du ruban (nom du jeu d'icônes) et domaine d'où les trois modules sont déplacés.
+  static const iconeRubanServicesCliniques = 'heart-pulse';
+  static const domaineSourceServicesCliniques = 'Soins';
+
+  /// Les modules (identifiants techniques, inchangés) dont la rangée principale passe au nouveau ruban : Hospitalisation, Maternité, Naissances & Décès, Laboratoire.
+  static const modulesServicesCliniques = {'M3', 'M4', 'M5'};
 
   /// Tranche de portage (1 à 6) d'un écran, ou `null`.
   int? tranche(String id) => (_parite[id]?['tranche'] as num?)?.toInt();

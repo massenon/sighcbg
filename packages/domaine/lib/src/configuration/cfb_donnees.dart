@@ -250,6 +250,13 @@ const cfbEssentielles = <String>[
   'audit',
 ];
 
+/// L'ORGANISATION DE LA CLINIQUE que le vidage du jeu de démonstration ne touche JAMAIS (Direction, 23/11/2026) : les spécialités (et, avec elles, le méga-menu « Spécialités » et les services proposés
+/// partout), les chambres et les lits sont de la CONFIGURATION de l'établissement, pas du jeu. Classées « activité » jusqu'au 23/11/2026, elles étaient archivées ou effacées avec lui : la Direction voyait
+/// le menu se vider. (`secteurs`, `naturesFacture`, les paramètres, les modules actifs et les droits sont déjà dans [cfbEssentielles].) Liste À PART, et non ajoutée aux essentielles : celles-ci
+/// définissent aussi ce que la mère DIFFUSE (famille R, « la mère seule écrit ») ; changer la propagation des spécialités n'est pas l'objet de cette correction. Une spécialité n'a pas de fiche fictive.
+/// Poste : `cfbCollectionsConservees`. Mère : elle ne détient pas `specialites` (collection inconnue du moteur) et garde déjà `chambres` (essentielles du moteur).
+const cfbConfigurationOrganisation = <String>['specialites', 'chambres', 'lits'];
+
 /// Les collections CONSERVÉES (essentielles) dont certaines FICHES sont du jeu de démonstration : collection -> champ qui vaut `true` sur une fiche fictive.
 /// Les prestataires externes voyagent comme de la configuration (décision du 14/11/2026), mais les douze vacataires « fictifs de démonstration » du jeu livré
 /// n'ont rien à faire dans une clinique en service (Direction, 21/11/2026) : l'archivage du jeu les ARCHIVE (RG-14), la suppression physique les EFFACE.

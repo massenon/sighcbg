@@ -6,6 +6,7 @@ import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../m14/commun_m14.dart' show rangeesManifeste;
 import 'cfa_commun.dart';
 import 'cfb_commun.dart';
 
@@ -70,7 +71,7 @@ class _Corps extends StatelessWidget {
 
   CollectionMagasin get _col => c.magasin.collection('modulesActifs');
 
-  List<Fiche> get _rangees => c.magasin.collection('modulesManifeste').toutes;
+  List<Fiche> get _rangees => rangeesManifeste(c.magasin);
 
   // --- les gestes -------------------------------------------------------------------------------------------------------------------------
 

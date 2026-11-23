@@ -91,8 +91,8 @@ void main() {
       expect(roles.length, greaterThanOrEqualTo(16));
       for (final role in roles) {
         expect(nav.matrice.estArchive(role), isFalse, reason: '$role n\'est plus archivé');
-        // « Tarifs de consultation » (écran ajouté, 21/11/2026) : ses droits sont DÉRIVÉS de la matrice (lecture de « Consultations » et de « Tarifs et prix »), non calculés du manifeste.
-        for (final e in manifeste.tousLesEcrans.where((e) => !e.hub && e.id != DonneesNavigation.idEcranTarifsConsultation)) {
+        // « Tarifs de consultation » (écran ajouté, 21/11/2026) : ses droits sont DÉRIVÉS de la matrice (lecture de « Consultations » et de « Tarifs et prix »), non calculés du manifeste. Idem pour les écrans ajoutés par le logiciel ([DonneesNavigation.ecransAjoutes] : opérateurs GSM, état de caisse, rapprochement Mobile Money) : droits dérivés de leur écran modèle.
+        for (final e in manifeste.tousLesEcrans.where((e) => !e.hub && e.id != DonneesNavigation.idEcranTarifsConsultation && !DonneesNavigation.ecransAjoutes.containsKey(e.id))) {
           expect(nav.matrice.droit(role, e.id), o.droit(role, e.id), reason: '$role / ${e.id} : inventaire différent de la matrice d\'origine');
           if (rolesRouverts.contains(role) || ecransRouverts.contains(e.id)) continue;
           expect(nav.matrice.droit(role, e.id), donnees.matrice.droit(role, e.id), reason: '$role / ${e.id} : l\'ouverture ne change aucune autre case');
@@ -155,15 +155,16 @@ void main() {
     await t.pump(const Duration(seconds: 10));
   });
 
-  testWidgets('RUBAN : l\'administrateur retrouve le domaine Soins avec la banque de sang et les donneurs', (t) async {
+  testWidgets('RUBAN : l\'administrateur retrouve le ruban des services cliniques avec la banque de sang et les donneurs', (t) async {
     await monter(t, jeu());
-    for (final d in ['Accueil', 'Soins', 'Logistique', 'Finances', 'RH', 'Administration', 'Système', 'Pilotage']) {
+    for (final d in ['Accueil', 'Soins', DonneesNavigation.nomRubanServicesCliniquesParDefaut, 'Logistique', 'Finances', 'RH', 'Administration', 'Système', 'Pilotage']) {
       expect(find.byKey(Key('domaine-$d')), findsOneWidget, reason: d);
     }
-    await t.tap(find.byKey(const Key('domaine-Soins')));
+    // Depuis le 23/11/2026 (Direction), le laboratoire a son ruban : « Hospitalisation » (le nom est un réglage, lu dans DonneesNavigation).
+    await t.tap(find.byKey(Key('domaine-${DonneesNavigation.nomRubanServicesCliniquesParDefaut}')));
     await t.pump();
     if (find.byKey(const Key('panneau-ruban')).evaluate().isEmpty) {
-      await t.tap(find.byKey(const Key('domaine-Soins')));
+      await t.tap(find.byKey(Key('domaine-${DonneesNavigation.nomRubanServicesCliniquesParDefaut}')));
       await t.pump();
     }
     expect(find.byKey(const Key('pastille-m5-banque-sang')), findsOneWidget);

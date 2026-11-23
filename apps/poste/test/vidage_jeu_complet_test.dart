@@ -18,7 +18,7 @@ import 'm14_aide.dart';
 /// jeu LIVRÉ (`assets/donnees/jeu`).
 Magasin livre() => Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
 
-Set<String> conservees() => {...cfbEssentielles, ...cfbCollectionsTechniques};
+Set<String> conservees() => cfbCollectionsConservees();
 
 /// Une sauvegarde CHIFFRÉE valide (fichier .sghx du poste, relue) de [m] : ce que la suppression physique exige avant d'agir.
 Future<String> sauvegardeChiffree(Magasin m) async {
@@ -76,7 +76,7 @@ void main() {
         reelles[n] = '${m.collection(n).inserer({'statut': 'actif', 'nom': 'Réel $n', 'libelle': 'Réel $n', 'designation': 'Réel $n', 'code': 'REEL-$n'}).fiche['id']}';
       }
       fictifsDuJeu = fictives.values.fold(0, (a, n) => a + n) + 12;
-      referentielsAvant = {for (final n in cfbEssentielles) if (!{'audit', 'utilisateurs', 'installationClinique', ...referentielsAFictifs}.contains(n)) n: m.collection(n).toutes.length};
+      referentielsAvant = {for (final n in cfbCollectionsConservees()) if (!{'audit', 'utilisateurs', 'installationClinique', ...referentielsAFictifs}.contains(n)) n: m.collection(n).toutes.length};
       fichesDuJeu = activite().fold(0, (a, n) => a + m.collection(n).toutes.length);
     });
 

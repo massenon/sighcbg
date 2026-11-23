@@ -3,6 +3,7 @@ import 'package:test/test.dart';
 
 /// Les classements du vidage du jeu de démonstration sont une DONNÉE du dictionnaire (Direction, 21/11/2026), pas du code d'écran.
 void main() {
+  _organisation();
   test('les collections conservées qui portent des fiches du jeu sont bien essentielles (sinon la donnée ne servirait à rien)', () {
     for (final n in cfbFichesDuJeuConservees.keys) {
       expect(cfbEssentielles, contains(n));
@@ -55,5 +56,19 @@ void main() {
     for (final n in cfbActiviteHorsJeu) {
       expect(cfbEssentielles, isNot(contains(n)), reason: n);
     }
+  });
+}
+
+void _organisation() {
+  test('l\'organisation de la clinique (spécialités, chambres, lits) est conservée : jamais une collection d\'activité hors jeu', () {
+    expect(cfbConfigurationOrganisation, containsAll(['specialites', 'chambres', 'lits']));
+    expect(cfbConfigurationOrganisation.toSet().length, cfbConfigurationOrganisation.length);
+    for (final n in cfbConfigurationOrganisation) {
+      expect(cfbActiviteHorsJeu, isNot(contains(n)), reason: n);
+    }
+    // Un plan de vidage qui la conserve ne la vide pas ; sans elle, il l'aurait vidée (le défaut du 23/11/2026).
+    final tailles = {'specialites': 14, 'patients': 10};
+    expect(cfbPlanVidage(tailles, {...cfbEssentielles, ...cfbConfigurationOrganisation}).collections, ['patients']);
+    expect(cfbPlanVidage(tailles, {...cfbEssentielles}).collections, containsAll(['specialites', 'patients']));
   });
 }

@@ -15,7 +15,7 @@ String instantane(Magasin m, Iterable<String> noms) => jsonEncode({for (final n 
 
 List<String> activite(Magasin m) => [
       for (final n in cfbNomsCollections())
-        if (!{...cfbEssentielles, ...cfbCollectionsTechniques}.contains(n)) n
+        if (!cfbCollectionsConservees().contains(n)) n
     ];
 
 void main() {
@@ -40,7 +40,7 @@ void main() {
     late String codePatient, rangFacture, numeroEcriture;
     late int paiementsAvant;
     late Map<String, int> fictifsAvant;
-    final conservees = {...cfbEssentielles, ...cfbCollectionsTechniques};
+    final conservees = cfbCollectionsConservees();
     final auj = DateTime(2026, 11, 9);
 
     setUpAll(() {
