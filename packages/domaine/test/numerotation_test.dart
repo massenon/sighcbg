@@ -38,6 +38,8 @@ const Map<String, (String base, String attendu)> ancien = {
   'bloc.cra': ('', 'CRA-2026-0012'),
   'bloc.cro': ('', 'CRO-0012'),
   'bloc.checklists': ('', 'CKL-0012'),
+  'bloc.interventions': ('', 'INT-2026-0012'),
+  'bloc.consentements': ('', 'CSE-2026-0012'),
   'maternite.partogrammes': ('', 'PARTO-0012'),
   'maternite.accouchements': ('', 'ACC-0012'),
   'maternite.naissances': ('', 'NAI-0012'),

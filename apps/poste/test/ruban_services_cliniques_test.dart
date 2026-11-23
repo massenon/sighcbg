@@ -73,7 +73,9 @@ void main() {
     expect(apres.rangees.firstWhere((r) => r.domaine == nom && r.label == 'Spécialités').ecrans, ['m2-specialites']);
     expect(labels['M3'], containsAll(['Admissions', 'Plan des lits', 'Feuille de température', 'Score de Glasgow', 'Sortie contre avis médical']));
     expect(labels['M4'], containsAll(['Partogramme', 'Registre des naissances', 'Registre des décès']));
-    expect(labels['M3']!.length, 20);
+    // 23/11/2026 : + « Programmation du bloc », « Dossier opératoire » et « Mon service » (modules hospitaliers courants) : 20 écrans de la maquette + 3 écrans de la cible.
+    expect(labels['M3']!.length, 23);
+    expect(labels['M3'], containsAll(['Programmation du bloc', 'Dossier opératoire', 'Mon service (poste de soins)']));
     expect(labels['M4']!.length, 14);
     // Le Laboratoire (M5) reste dans « Soins » avec TOUS ses écrans (catalogue, banque de sang, donneurs…).
     expect(labels.containsKey('M5'), isFalse);

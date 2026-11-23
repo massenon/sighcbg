@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:sigh_domaine/sigh_domaine.dart' show colFichesAide, colVersements, champCauseCompteur, champDepartCompteurs, champEnAttenteMere, assCouverturesEnConflit, champSerieDemande, ficheLocaleAuPoste, collectionsCircuitAchat, fusionnerCircuitAchat, fusionnerPlanTravail, ptaCollectionPlans, planningCollectionsSync, fusionnerPlanningRh, planningAffectationsEnDoublon, facturesTiersCollectionsSync, colAvoirsTiersAncienne, tiersCollectionsAPrefixe, colFacturesTiers, origineFactureTiersLignes;
+import 'package:sigh_domaine/sigh_domaine.dart' show blocCollectionsAPrefixe, colFichesAide, colVersements, champCauseCompteur, champDepartCompteurs, champEnAttenteMere, assCouverturesEnConflit, champSerieDemande, ficheLocaleAuPoste, collectionsCircuitAchat, fusionnerCircuitAchat, fusionnerPlanTravail, ptaCollectionPlans, planningCollectionsSync, fusionnerPlanningRh, planningAffectationsEnDoublon, facturesTiersCollectionsSync, colAvoirsTiersAncienne, tiersCollectionsAPrefixe, colFacturesTiers, origineFactureTiersLignes;
 import '../donnees/magasin.dart';
 import 'fusion_activite.dart';
 import 'reservation_stock.dart';
@@ -71,6 +71,11 @@ const Set<String> collectionsActivite = {
   'sessionsCaisse',
   'bonsRetour',
   'mouvementsCaisse',
+  // LA PROGRAMMATION DU BLOC (23/11/2026) : salles, textes de consentement, interventions et consentements signés (famille A de la mère) ; jamais vers un téléphone.
+  'sallesBloc',
+  'interventionsBloc',
+  'consentementsBloc',
+  'textesConsentementBloc',
   // LES ÉLÉMENTS DE RÉFÉRENCE (23/11/2026) : allergies, antécédents, natures de visite ajoutés par saisie libre ou par l'écran « Éléments médicaux » (famille A, fiches descriptives).
   'elementsReference',
   'mouvements',
@@ -364,7 +369,7 @@ class PontActivite {
         // d'origine. Préfixée de l'étiquette du poste, la fiche du fileul et celle que la mère réécrit seraient DEUX fiches (mesuré : lots, mouvements et articles comptés deux fois).
         // Même règle pour un référentiel d'activité que la mère seule écrit (le catalogue des produits) : la configuration le publie sous son identifiant, le pont sous son identité de synchronisation ;
         // préfixée, elle faisait de chaque article créé après le jeu d'origine DEUX fiches chez un fileul (mesuré avec un import de la mère).
-        final identiteCommune = ((planningCollectionsSync.contains(c) || c == colFichesAide || c == colVersements || tiersCollectionsAPrefixe.contains(c) || c == 'sessionsCaisse' || c == 'mouvementsCaisse' || c == 'bonsRetour') && '${f['id']}'.startsWith('$etiquette-')) || magasin.idsOrigine(c).contains('${f['id']}') || '${f[champSerieDemande] ?? ''}'.isNotEmpty || collectionsDeLaMereSeule.contains(c) || collectionsAjoutSeul.contains(c);
+        final identiteCommune = ((planningCollectionsSync.contains(c) || c == colFichesAide || c == colVersements || tiersCollectionsAPrefixe.contains(c) || blocCollectionsAPrefixe.contains(c) || c == 'sessionsCaisse' || c == 'mouvementsCaisse' || c == 'bonsRetour') && '${f['id']}'.startsWith('$etiquette-')) || magasin.idsOrigine(c).contains('${f['id']}') || '${f[champSerieDemande] ?? ''}'.isNotEmpty || collectionsDeLaMereSeule.contains(c) || collectionsAjoutSeul.contains(c);
         f['idSync'] = identiteCommune ? '${f['id']}' : '$etiquette-${f['id']}';
       }
     }

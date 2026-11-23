@@ -59,6 +59,9 @@ class DonneesNavigation {
     ecranCreditsPatients: 'm8-caisse',
     ecranParametresCaisse: 'm8-caisse',
     ecranElementsMedicaux: 'm1-antecedents',
+    ecranBlocProgrammation: 'm3-cpa',
+    ecranBlocDossier: 'm3-cpa',
+    ecranPosteSoins: 'm3-soins',
     'm8-facture-fiche': 'm8-factures',
     'm7-facture-fournisseur-fiche': 'm7-factures-fournisseurs',
     'm7-fournisseur-fiche': 'm7-fournisseurs',
@@ -108,6 +111,17 @@ class DonneesNavigation {
   /// « Antécédents & allergies » dont il reçoit les droits (lecture, écriture, archivage) : un écran voisin du même module, sans entrée dans `rbac.json`.
   static const String ecranElementsMedicaux = 'm1-elements-medicaux';
 
+  /// « Programmation du bloc » et « Dossier opératoire » (Direction, 23/11/2026, modules hospitaliers courants) : la programmation des interventions (salles, créneaux, équipes, occupation, textes de consentement) et le
+  /// dossier unifié pré, per et post d'une intervention (consentement électronique signé, CPA, check-listes, comptes rendus). Deux écrans du module M3 (ruban « Hospitalisation »), absents de la maquette, rangés
+  /// autour de la consultation pré-anesthésique dont ils reçoivent les droits (lecture, écriture, archivage). Programmer, annuler et faire signer relèvent de gestes réservés (`bloc_programmer`, `bloc_annuler`,
+  /// `bloc_signer_consentement`).
+  static const String ecranBlocProgrammation = 'm3-bloc-programmation';
+  static const String ecranBlocDossier = 'm3-bloc-dossier';
+
+  /// « Mon service » (Direction, 23/11/2026) : le poste de soins infirmiers par service, vue unique des patients du service, de leurs dernières constantes, des soins dus, des ordres à exécuter et des
+  /// traitements à administrer. Il LIT la feuille de soins, les administrations, le plan des lits et les ordres existants (aucune donnée dupliquée) ; il reçoit les droits de la feuille de soins.
+  static const String ecranPosteSoins = 'm3-poste-soins';
+
   /// « Synchronisation » (Direction, 23/11/2026, décision U 12) : la santé de la synchronisation au poste, côté MÈRE (rangée de « Supervision » du module MERE, mêmes droits : administrateur et DAF)
   /// et côté FILEUL (rangée « Ce poste » de la configuration clinique, mêmes droits). Absents de la maquette, ajoutés par [adapterManifeste] ; le manifeste engendré n'est pas modifié.
   static const String ecranSynchronisationMere = 'mere-synchronisation';
@@ -124,6 +138,9 @@ class DonneesNavigation {
     ecranCreditsPatients: (label: 'Crédits patients (avoirs à rendre)', icone: 'wallet', apres: ecranRemboursementsCaisse),
     ecranParametresCaisse: (label: 'Paramètres de caisse', icone: 'settings-2', apres: ecranCreditsPatients),
     ecranElementsMedicaux: (label: 'Éléments médicaux', icone: 'list-checks', apres: null),
+    ecranBlocProgrammation: (label: 'Programmation du bloc', icone: 'calendar-clock', apres: 'm3-administrations'),
+    ecranBlocDossier: (label: 'Dossier opératoire', icone: 'folder-open', apres: 'm3-bloc-checklist'),
+    ecranPosteSoins: (label: 'Mon service (poste de soins)', icone: 'clipboard-list', apres: 'm3-admissions'),
     ecranSynchronisationMere: (label: 'Synchronisation', icone: 'refresh-cw', apres: null),
     ecranSynchronisationFileul: (label: 'Synchronisation', icone: 'refresh-cw', apres: null),
     'm8-facture-fiche': (label: 'Fiche facture', icone: 'receipt-text', apres: null),

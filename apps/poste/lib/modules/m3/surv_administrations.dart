@@ -67,7 +67,8 @@ class EcranAdministrations extends StatelessWidget with EcranMaquette {
     return res;
   }
 
-  void _administrer(BuildContext ecran, ContexteEcran c, Fiche r) {
+  /// Public et statique (23/11/2026) : le poste de soins par service (`m3-poste-soins`) administre par CE dialogue, avec les mêmes refus nommés, sans le recopier.
+  static void dialogueAdministrer(BuildContext ecran, ContexteEcran c, Fiche r) {
     final ctl = ControleurFormulaire([
       ChampDef(
           nom: 'executantId',
@@ -194,7 +195,7 @@ class EcranAdministrations extends StatelessWidget with EcranMaquette {
                               libelle: 'Administrer',
                               icone: LucideIcons.check,
                               taille: TailleBouton.sm,
-                              onPressed: () => _administrer(context, c, r)),
+                              onPressed: () => dialogueAdministrer(context, c, r)),
                       ],
                     )),
             OngletDef(

@@ -51,6 +51,8 @@ const List<SerieNumerotation> seriesNumerotationSemence = [
   SerieNumerotation(code: 'bloc.cra', libelle: 'Comptes rendus d’anesthésie (CRA)', module: 'M3', prefixe: 'CRA', annee: anneeLongue, largeur: 4, remiseAnnuelle: true, note: _n),
   SerieNumerotation(code: 'bloc.cro', libelle: 'Comptes rendus opératoires (CRO)', module: 'M3', prefixe: 'CRO', largeur: 4, note: _n),
   SerieNumerotation(code: 'bloc.checklists', libelle: 'Check-listes du bloc', module: 'M3', prefixe: 'CKL', largeur: 4, note: _n),
+  SerieNumerotation(code: 'bloc.interventions', libelle: 'Interventions programmées au bloc', module: 'M3', prefixe: 'INT', annee: anneeLongue, largeur: 4, remiseAnnuelle: true, note: _n),
+  SerieNumerotation(code: 'bloc.consentements', libelle: 'Consentements éclairés du bloc', module: 'M3', prefixe: 'CSE', annee: anneeLongue, largeur: 4, remiseAnnuelle: true, note: _n),
   // M4 Maternité
   SerieNumerotation(code: 'maternite.partogrammes', libelle: 'Partogrammes', module: 'M4', prefixe: 'PARTO', largeur: 4, note: _n),
   SerieNumerotation(code: 'maternite.accouchements', libelle: 'Accouchements', module: 'M4', prefixe: 'ACC', largeur: 4, note: _n),

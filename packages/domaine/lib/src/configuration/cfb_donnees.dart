@@ -256,7 +256,8 @@ const cfbEssentielles = <String>[
 /// le menu se vider. (`secteurs`, `naturesFacture`, les paramètres, les modules actifs et les droits sont déjà dans [cfbEssentielles].) Liste À PART, et non ajoutée aux essentielles : celles-ci
 /// définissent aussi ce que la mère DIFFUSE (famille R, « la mère seule écrit ») ; changer la propagation des spécialités n'est pas l'objet de cette correction. Une spécialité n'a pas de fiche fictive.
 /// Poste : `cfbCollectionsConservees`. Mère : elle ne détient pas `specialites` (collection inconnue du moteur) et garde déjà `chambres` (essentielles du moteur).
-const cfbConfigurationOrganisation = <String>['specialites', 'chambres', 'lits'];
+// 23/11/2026 : les salles d'opération et les textes de consentement du bloc sont, eux aussi, de l'organisation de l'établissement (jamais vidés avec le jeu de démonstration).
+const cfbConfigurationOrganisation = <String>['specialites', 'chambres', 'lits', 'sallesBloc', 'textesConsentementBloc'];
 
 /// Les collections CONSERVÉES (essentielles) dont certaines FICHES sont du jeu de démonstration : collection -> champ qui vaut `true` sur une fiche fictive.
 /// Les prestataires externes voyagent comme de la configuration (décision du 14/11/2026), mais les douze vacataires « fictifs de démonstration » du jeu livré
@@ -298,6 +299,10 @@ const cfbActiviteHorsJeu = <String>[
   'sessionsCaisse',
   'mouvementsCaisse',
   'bonsRetour',
+  // La programmation du bloc (23/11/2026) : les interventions et les consentements signés sont de l'ACTIVITÉ ; ils naissent vides, aucun fichier de jeu ; le vidage et l'archivage du jeu de démonstration les voient.
+  // Les salles d'opération et les textes de consentement sont de la configuration de l'établissement : voir [cfbConfigurationOrganisation].
+  'interventionsBloc',
+  'consentementsBloc',
   // Les éléments de référence (23/11/2026) : allergies, antécédents, natures de visite ; naissent de l'amorçage de l'écran « Éléments médicaux » ou d'une saisie libre, aucun fichier de jeu.
   'elementsReference',
   'sortiesAvisMedical',
@@ -350,6 +355,10 @@ const cfbLibellesCollections = <String, (String, String)>{
   'certificats': ('CFG', 'Certificats médicaux'),
   'chambres': ('—', 'chambres'),
   'checklistsBloc': ('M3', 'Check-listes du bloc'),
+  'sallesBloc': ('M3', 'Salles d’opération'),
+  'interventionsBloc': ('M3', 'Interventions programmées au bloc'),
+  'consentementsBloc': ('M3', 'Consentements éclairés du bloc'),
+  'textesConsentementBloc': ('M3', 'Textes de consentement du bloc'),
   'clichesImagerie': ('M2', 'Clichés d’échographie'),
   'commandes': ('M7', 'Commandes'),
   'comptagesInventaire': ('M6', 'Comptages d’inventaire importés'),
