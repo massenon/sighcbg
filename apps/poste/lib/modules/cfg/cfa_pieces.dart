@@ -42,7 +42,7 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
     final catalogue = c.magasin.collection('versionsTarif');
     final pieces = c.magasin.collection('pieces');
     return ListenableBuilder(
-        listenable: Listenable.merge([col, catalogue, pieces]),
+        listenable: Listenable.merge([col, catalogue, pieces, c.magasin.collection('rbac')]),
         builder: (ctx, _) {
           final rows = col.actives;
           // Un sigle est en COLLISION quand plusieurs pièces actives le portent : l'état se CALCULE à chaque affichage (modifier un sigle le retire de lui-même), il n'est plus un drapeau stocké.
@@ -63,8 +63,9 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
               messageVide: 'Aucun type de pièce enregistré.',
               nomExport: 'types-piece',
               actions: [
-                // Réservé à qui peut écrire sur l'écran (ABSENT sinon, jamais grisé) ; absent aussi quand il n'y a plus de collision.
-                if (c.droit.editer && enCollision.isNotEmpty)
+                // Réservé à qui peut écrire sur l'écran ET détient le GESTE réservé `sigles_resoudre_collisions` (Direction, 23/11/2026 : droit distinct, réglé à la fiche de rôle) :
+                // ABSENT sinon, jamais grisé ; absent aussi quand il n'y a plus de collision.
+                if (c.droit.editer && enCollision.isNotEmpty && _peutResoudre(c))
                   BoutonSigh(
                       key: const Key('cfa:resoudre-collisions'),
                       libelle: 'Résoudre les collisions',
@@ -149,9 +150,21 @@ const _champSens = 'direction';
 bool _typeUtilise(Iterable<Fiche> pieces, Fiche t) =>
     pieces.any((p) => (p['typeId'] != null && p['typeId'] == t['id']) || (cfaSigle(p['sigle']) == cfaSigle(t['sigle']) && '${p['libelle']}' == '${t['libelle']}'));
 
+/// Le geste réservé `sigles_resoudre_collisions` dans la matrice en force du poste (fiches de droits, rôle archivé, activité fermée).
+bool _peutResoudre(ContexteEcran c) {
+  final mat = c.donnees?.matrice;
+  return DroitsGestes(fiches: c.magasin.collection('rbac').actives, estArchive: mat?.estArchive, ecranActif: mat?.ecranActif).peut(c.role, gesteSiglesResoudreCollisions);
+}
+
 /// « Résoudre les collisions » : le plan vient de la règle du domaine ([sigleResoudre]) ; les types NON utilisés reçoivent le sigle suivant libre (CMA-1…), les types
 /// déjà utilisés par des pièces délivrées gardent le leur et l'utilisateur en est informé. Une confirmation d'abord, un journal par sigle, annulable ; jamais de renumérotation d'une pièce.
 Future<void> _resoudreCollisions(BuildContext ctx, ContexteEcran c, CollectionMagasin col, CollectionMagasin pieces) async {
+  // Seconde porte : le geste est relu au moment d'agir (la fiche de droits a pu changer pendant que l'écran était ouvert) ; refus nommé, rien n'est écrit.
+  if (!_peutResoudre(c)) {
+    ToastsSigh.afficher(ctx, 'Résoudre les collisions de sigles est réservé.',
+        type: TypeToast.erreur, detail: 'GESTE_RESERVE : ce droit s’attribue au rôle à la fiche de droits (« Résoudre les collisions de sigles »).');
+    return;
+  }
   final plan = sigleResoudre(actifs: col.actives, tous: col.toutes, estUtilise: (t) => _typeUtilise(pieces.toutes, t));
   final gardes = plan.conserves.isEmpty ? '' : ' Déjà utilisés par des pièces délivrées, ces types gardent leur sigle partagé : ${plan.conserves.map((x) => '« ${x.libelle} » (${x.sigle})').join(', ')}.';
   if (plan.changements.isEmpty) {

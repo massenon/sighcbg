@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/kit/kit.dart';
 
 import 'aide_polices.dart';
@@ -83,6 +84,23 @@ void main() {
     expect(m.collection('typesPiece').parId(apt['id'])!['sigle'], 'CMA', reason: 'utilisé : jamais renuméroté');
     expect(m.collection('typesPiece').parId(acc['id'])!['sigle'], 'CMA-1');
     await t.pump(const Duration(seconds: 15));
+  });
+
+  casM14('geste réservé DISTINCT (23/11/2026) : l’administrateur qui écrit sur l’écran mais dont la fiche de droits retire `sigles_resoudre_collisions` ne voit PAS le bouton ; la création reste ouverte', (t) async {
+    final m = magasinM14();
+    m.collection('rbac').inserer({'id': 'RBAC-SIGLES', 'role': 'admin', 'statut': 'actif', 'droitsGestes': {'sigles_resoudre_collisions': false}});
+    await ouvrirM14(t, m, 'cfg-types-piece');
+    expect(find.widgetWithText(BoutonSigh, 'Nouveau type de pièce'), findsOneWidget, reason: 'le droit d’écrire sur l’écran demeure');
+    expect(find.widgetWithText(BoutonSigh, 'Résoudre les collisions'), findsNothing);
+    expect(find.text('collision'), findsNWidgets(4), reason: 'la pastille reste');
+  });
+
+  casM14('geste réservé : à l’origine, la Direction et l’administrateur le détiennent (réattribuable à la fiche de rôle)', (t) async {
+    final g = DroitsGestes(fiches: const []);
+    expect(g.peut('admin', gesteSiglesResoudreCollisions), isTrue);
+    expect(g.peut('direction', gesteSiglesResoudreCollisions), isTrue);
+    expect(g.peut('comptable', gesteSiglesResoudreCollisions), isFalse);
+    expect(DroitsGestes(fiches: [{'role': 'comptable', 'droitsGestes': {'sigles_resoudre_collisions': true}}]).peut('comptable', gesteSiglesResoudreCollisions), isTrue);
   });
 
   casM14('droits : en lecture seule, « Résoudre les collisions » est ABSENT', (t) async {
