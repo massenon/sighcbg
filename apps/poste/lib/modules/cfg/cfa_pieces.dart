@@ -9,8 +9,8 @@ import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
-import '../m1/commun_m1.dart' show dateFrM1;
-import '../m1/pieces.dart' show EcranPieces, typesPiece;
+import '../m1/commun_m1.dart' show convertirSaisie, dateFrM1;
+import '../m1/pieces.dart' show EcranPieces, trameDuType, typesPiece;
 import 'cfa_commun.dart';
 import 'cft_tarifs.dart' show ouvrirPrixPrestation;
 
@@ -103,6 +103,9 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
               // Le PRIX ne se saisit plus dans la modale du type (il bloquait quand l'acte n'existait pas au catalogue) : « Tarifer » / « Modifier le prix » ouvre la modale de prix de « Tarifs et prix »
               // (création de la prestation comprise), et rattache le type à sa prestation.
               actionsLigneSup: (ctx2, r) => [
+                // LE MODÈLE DE TEXTE (23/11/2026) : réservé à qui écrit l'écran ET détient le geste `certificat_modeles_regler` ; ABSENT sinon (jamais grisé), absent aussi pour un type sans trame.
+                if (c.droit.editer && _peutRegler(c, gesteCertificatModelesRegler) && trameDuType(c.magasin, '${r['id']}') != null)
+                  BoutonIcone(key: Key('cfa:modele:${r['id']}'), icone: LucideIcons.fileText, libelle: 'Modèle de texte', onPressed: () => _modeleTexte(ctx2, c, r)),
                 BoutonIcone(
                     key: Key('cfa:prix-type:${r['id']}'),
                     icone: LucideIcons.tag,
@@ -128,6 +131,7 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
                         ton: TonSigh.attention,
                         icone: LucideIcons.triangleAlert),
                   ],
+                  if (trameDuType(c.magasin, '${r['id']}') != null) ..._detailModele(c, '${r['id']}'),
                   if (examens != null) ...[
                     const SizedBox(height: 16),
                     NoteSigh(
@@ -150,10 +154,99 @@ const _champSens = 'direction';
 bool _typeUtilise(Iterable<Fiche> pieces, Fiche t) =>
     pieces.any((p) => (p['typeId'] != null && p['typeId'] == t['id']) || (cfaSigle(p['sigle']) == cfaSigle(t['sigle']) && '${p['libelle']}' == '${t['libelle']}'));
 
-/// Le geste réservé `sigles_resoudre_collisions` dans la matrice en force du poste (fiches de droits, rôle archivé, activité fermée).
-bool _peutResoudre(ContexteEcran c) {
+/// Le geste réservé [geste] dans la matrice en force du poste (fiches de droits, rôle archivé, activité fermée).
+bool _peutRegler(ContexteEcran c, String geste) {
   final mat = c.donnees?.matrice;
-  return DroitsGestes(fiches: c.magasin.collection('rbac').actives, estArchive: mat?.estArchive, ecranActif: mat?.ecranActif).peut(c.role, gesteSiglesResoudreCollisions);
+  return DroitsGestes(fiches: c.magasin.collection('rbac').actives, estArchive: mat?.estArchive, ecranActif: mat?.ecranActif).peut(c.role, geste);
+}
+
+/// Le geste réservé `sigles_resoudre_collisions`.
+bool _peutResoudre(ContexteEcran c) => _peutRegler(c, gesteSiglesResoudreCollisions);
+
+/// Le modèle de texte en vigueur d'un type à trame, et son historique : version, date d'effet, auteur, motif. Lecture seule : chaque version est figée.
+List<Widget> _detailModele(ContexteEcran c, String typeId) {
+  final tr = trameDuType(c.magasin, typeId);
+  if (tr == null) return const [];
+  final versions = c.magasin.collection(colModelesCertificat).actives.where((v) => '${v['trame']}' == tr).toList()
+    ..sort((a, b) => '${b['dateEffet']}'.compareTo('${a['dateEffet']}'));
+  final jour = iso(c.aujourdhui);
+  final n = patVersionModele(tr, versions, jour);
+  return [
+    const SizedBox(height: 16),
+    DescListeSigh([
+      ('Modèle de texte', n == 0 ? 'Version d’origine (graine du logiciel)' : 'Version $n'),
+      ('Texte en vigueur', patCorpsModele(tr, versions, jour) ?? '—'),
+      if (versions.isNotEmpty) ('Historique', [for (final v in versions) 'v${v['version']} depuis le ${dateFrM1(v['dateEffet'])} — ${v['auteur']} — ${v['motif']}'].join('\n')),
+    ]),
+    const SizedBox(height: 8),
+    const NoteSigh('Un modèle modifié ne change jamais un certificat déjà délivré : le texte est copié sur la pièce à la délivrance.', icone: LucideIcons.lock),
+  ];
+}
+
+/// « Modèle de texte » : poser une NOUVELLE VERSION datée du texte type d'un certificat (motif obligatoire, date d'effet aujourd'hui ou future). Une version ne se réécrit pas ; elle ne touche aucun
+/// certificat déjà délivré. Le geste est relu au moment d'agir ; refus nommé sinon.
+void _modeleTexte(BuildContext ctx, ContexteEcran c, Fiche type) {
+  void refuser(String code, String motif, String geste) =>
+      ToastsSigh.afficher(ctx, 'Modèle refusé.', type: TypeToast.erreur, detail: '$code — $motif $geste', duree: const Duration(seconds: 10));
+  final tr = trameDuType(c.magasin, '${type['id']}');
+  if (tr == null) return;
+  if (!c.droit.editer || !_peutRegler(c, gesteCertificatModelesRegler)) {
+    refuser('GESTE_RESERVE', 'Régler les modèles de texte des certificats est réservé.', 'Ce droit s’attribue au rôle à la fiche de droits (« Régler les modèles de texte des certificats »).');
+    return;
+  }
+  final col = c.magasin.collection(colModelesCertificat);
+  final jours = iso(c.aujourdhui);
+  final jetons = patJetonsModele(tr).map((j) => '{$j}').join(' ');
+  final defs = <ChampDef>[
+    ChampDef(
+        nom: 'corps',
+        libelle: 'Texte du modèle',
+        type: TypeChamp.textarea,
+        lignes: 7,
+        col: ColChamp.plein,
+        requis: true,
+        aide: 'Jetons à conserver : $jetons. Le texte ne s’applique qu’aux certificats délivrés à partir de la date d’effet.'),
+    const ChampDef(nom: 'dateEffet', libelle: 'Date d’effet', type: TypeChamp.date, requis: true, aide: 'Aujourd’hui ou une date future.'),
+    const ChampDef(nom: 'motif', libelle: 'Motif de la modification', type: TypeChamp.textarea, lignes: 2, col: ColChamp.plein, requis: true),
+  ];
+  final ctl = ControleurFormulaire(defs, {'corps': patCorpsModele(tr, col.actives, jours) ?? '', 'dateEffet': jours, 'motif': ''});
+  afficherModale<void>(ctx,
+      titre: 'Modèle de texte — ${type['libelle']}',
+      sousTitre: 'Nouvelle version datée : l’ancienne est conservée, aucun certificat délivré n’est modifié.',
+      taille: TailleModale.lg,
+      corps: FormulaireSigh(controleur: ctl),
+      pied: (fermer) => [
+            BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+            BoutonSigh(
+                libelle: 'Enregistrer la version',
+                icone: LucideIcons.save,
+                onPressed: () {
+                  final brut = ctl.valider();
+                  if (brut == null) {
+                    ToastsSigh.afficher(ctx, 'Le formulaire comporte des erreurs.', type: TypeToast.erreur);
+                    return;
+                  }
+                  final s = convertirSaisie(defs, brut);
+                  if (!_peutRegler(c, gesteCertificatModelesRegler)) {
+                    refuser('GESTE_RESERVE', 'Le droit a été retiré à ce rôle.', 'Demander à la Direction de le rétablir (fiche de droits).');
+                    return;
+                  }
+                  final refus = patRefusModele(tr, corps: '${s['corps'] ?? ''}', motif: '${s['motif'] ?? ''}', dateEffet: '${s['dateEffet'] ?? ''}', aujourdhui: iso(c.aujourdhui));
+                  if (refus != null) {
+                    refuser(refus.code, refus.motif, refus.geste);
+                    return;
+                  }
+                  final fiche = patFicheModele(tr, col.toutes,
+                      corps: '${s['corps']}', motif: '${s['motif']}', dateEffet: '${s['dateEffet']}', par: acteur(c).nom, le: c.magasin.horloge().toUtc().toIso8601String());
+                  fermer();
+                  final r = col.inserer(fiche, prefixe: 'MCE');
+                  ToastsSigh.afficher(ctx, 'Version ${fiche['version']} du modèle enregistrée.',
+                      type: TypeToast.succes,
+                      detail: 'En vigueur à partir du ${dateFrM1(fiche['dateEffet'])}. Les certificats déjà délivrés ne changent pas.',
+                      annuler: r.annuler,
+                      messageAnnulation: 'Version archivée.');
+                }),
+          ]);
 }
 
 /// « Résoudre les collisions » : le plan vient de la règle du domaine ([sigleResoudre]) ; les types NON utilisés reçoivent le sigle suivant libre (CMA-1…), les types

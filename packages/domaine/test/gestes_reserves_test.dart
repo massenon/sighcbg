@@ -46,7 +46,7 @@ void main() {
       gesteSiglesResoudreCollisions, gesteImagerieExecuter,
       gesteRubriquesChirurgicales, gesteAchatsRegistre, gestePtaAdopter, gestePtaRegler, gesteAlertesPtaRetard,
       gesteBaseExporter, gesteBaseImporter, gesteMajLeverBlocage, gesteLancerMiseAJour, gesteRepriseEmettre,
-      gesteDocumentsFiscauxImporter, gesteFichesAideValider,
+      gesteDocumentsFiscauxImporter, gesteFichesAideValider, gesteCertificatRediger, gesteCertificatModelesRegler,
     ]);
     expect(gestesReserves.map((x) => x.id).toSet().length, gestesReserves.length, reason: 'un identifiant par geste');
     expect(DroitsGestes(fiches: const []).rolesAvec(gesteValiderAchats, const ['admin', 'da', 'direction', 'stock', 'comptable']), ['da'], reason: 'valider les achats : la DAF seule d\'origine, pas l\'administrateur');

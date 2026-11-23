@@ -425,6 +425,8 @@ void main() {
     final c = contexte(m, role, 'm1-pieces');
     expect(EcranPieces.champs(c, null).any((d) => d.nom == 'contenu'), isFalse);
     decider(m, role, {'notes_consultation': true});
+    expect(EcranPieces.champs(contexte(m, role, 'm1-pieces'), null).any((d) => d.nom == 'contenu'), isFalse, reason: 'lire le texte médical ne suffit pas : il faut aussi le geste `certificat_rediger_texte` (23/11/2026)');
+    ServiceDroits.de(m).decider(role: role, valeurs: {'droitsGestes': {gesteCertificatRediger: true}}, journal: 'Geste réservé', motif: 'Décision de la Direction', auteurRole: 'admin');
     expect(EcranPieces.champs(contexte(m, role, 'm1-pieces'), null).any((d) => d.nom == 'contenu'), isTrue, reason: 'relu à chaque appel');
   });
 

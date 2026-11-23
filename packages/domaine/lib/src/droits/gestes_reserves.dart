@@ -450,6 +450,14 @@ const String gesteDocumentsFiscauxImporter = 'documents_fiscaux_importer';
 /// professionnel (la check-liste du bloc) exige en plus le geste du professionnel concerné (`valider_ref_bloc`) et son nom et sa date. Origine PROPOSÉE (à valider par la Direction) : la Direction, la DAF et l'administrateur (élargi le 21/11/2026) ; jamais l'auteur de la fiche.
 const String gesteFichesAideValider = 'fiches_aide_valider';
 
+/// RÉDIGER OU CORRIGER LE TEXTE D'UN CERTIFICAT MÉDICAL (Direction, 23/11/2026) : le texte est un renseignement médical, geste DISTINCT du droit d'écrire sur l'écran « Certificats & attestations ». Sans lui, les champs de texte et la
+/// commande « Corriger » sont ABSENTS ; un certificat à trame ne peut pas être délivré (refus `CERTIFICAT_TEXTE_RESERVE`). Origine PROPOSÉE (à valider par la Direction) : le Directeur Médical, le médecin et le chirurgien.
+const String gesteCertificatRediger = 'certificat_rediger_texte';
+
+/// RÉGLER LES MODÈLES DE TEXTE DES CERTIFICATS (Direction, 23/11/2026) : poser une nouvelle version datée (motif, auteur) du texte type d'un certificat à « Types de pièces certifiantes ». Une version ne se réécrit pas et ne change
+/// jamais un certificat déjà délivré. Origine PROPOSÉE (à valider par la Direction) : le Directeur Médical et la Direction.
+const String gesteCertificatModelesRegler = 'certificat_modeles_regler';
+
 /// Le référentiel des gestes réservés. Une donnée du domaine : le code l'interroge, il ne recopie jamais ses identifiants ni ses rôles d'origine.
 const List<GesteReserve> gestesReserves = [
   GesteReserve(
@@ -1183,6 +1191,20 @@ const List<GesteReserve> gestesReserves = [
       ecran: 'cfg-fiches-aide',
       rolesDefaut: ['direction', 'da', 'admin'],
       aide: 'Rendre une procédure ou une définition citable par l’assistant : validateur nommé et date, jamais par l’auteur de la fiche. Une fiche qui engage un professionnel (check-liste du bloc) exige en plus le geste de ce professionnel, son nom et la date. Depuis un poste rattaché, la validation est transmise à la mère, qui la rejoue sous votre rôle. Origine PROPOSÉE, à valider par la Direction : la Direction et la DAF.'),
+  GesteReserve(
+      id: gesteCertificatRediger,
+      libelle: 'Rédiger ou corriger le texte d’un certificat médical',
+      module: 'M1',
+      ecran: 'm1-pieces',
+      rolesDefaut: ['dm', 'medecin', 'chirurgien'],
+      aide: 'Saisir le texte (mentions de la trame, texte libre) d’un certificat médical à la délivrance, ou le corriger par un NOUVEAU certificat qui référence l’ancien (archivé avec son motif). Un certificat délivré ne se réécrit jamais. Origine proposée, à valider par la Direction : le Directeur Médical, le médecin et le chirurgien.'),
+  GesteReserve(
+      id: gesteCertificatModelesRegler,
+      libelle: 'Régler les modèles de texte des certificats',
+      module: 'CFG',
+      ecran: 'cfg-types-piece',
+      rolesDefaut: ['dm', 'direction'],
+      aide: 'Poser une nouvelle version datée (motif, auteur) du texte type d’un certificat. Une version ne se réécrit pas ; elle ne change jamais un certificat déjà délivré. Origine proposée, à valider par la Direction : le Directeur Médical et la Direction.'),
 ];
 
 GesteReserve? gesteReserve(String id) {
