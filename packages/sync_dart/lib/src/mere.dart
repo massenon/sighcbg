@@ -10,7 +10,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:sigh_domaine/sigh_domaine.dart'
-    show DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, seuilEntierA;
+    show DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, seuilEntierA, DroitsGestes, gesteValiderADistance, gesteConsulterTableauMobile, decisionSigneeDeposeeControler, decisionSigneeNormaliserDepot, decisionRefusPublicationSuspendue;
 
 import 'commun.dart';
 import 'depot.dart';
@@ -191,9 +191,13 @@ const _deriveMaxMs = 2 * 60 * 1000;
 const autorise = <String, Set<String>>{
   'reception': {'patients', 'rendezvous', 'constantes', 'orientations'},
   'soignant': {'patients', 'constantes', 'notes', 'rendezvous', 'prescriptions', 'cpn', 'cpon', 'surveillances'},
-  // Le téléphone de la Direction (23/11/2026) CONSULTE : il n'écrit aucune collection. La validation d'un référentiel se pose au poste (geste réservé).
-  mobProfilDirection: <String>{},
+  // Le téléphone de la Direction (23/11/2026) CONSULTE ; la seule chose qu'il dépose est une DÉCISION SIGNÉE de validation (collection `validationsDeposees`, genre `referentiel_signe`) que la mère
+  // contrôle à l'arrivée (`refusDecisionMobile` : rôle fixé à l'appairage, empreinte, geste réservé dans sa matrice, publication ouverte) puis applique sous le rôle de l'auteur. Aucune autre collection.
+  mobProfilDirection: <String>{valCollectionValidationsDeposees},
 };
+
+/// La collection des décisions déposées (celle des validations déposées par un fileul) : un téléphone de la Direction n'y dépose que des décisions signées.
+const String valCollectionValidationsDeposees = 'validationsDeposees';
 
 /// La prescription d'un mobile est une pièce ÉMISE : la mère REFAIT le contrôle d'habilitation (un bouton absent sur le téléphone ne protège rien).
 /// La règle est celle du domaine (`PR.peutPrescrire` de la maquette, vecteurs de `mobile.json`), jamais recopiée ici. La fonction est celle que la
@@ -865,6 +869,28 @@ class Mere {
     return List.generate(8, (_) => alphabet[r.nextInt(alphabet.length)]).join();
   }
 
+  /// LA VALIDATION DEPUIS LE TÉLÉPHONE DE LA DIRECTION (23/11/2026) : la mère CONTRÔLE la décision signée à l'arrivée, chez elle. Refus nommé (`PUBLICATION_SUSPENDUE`, `EMPREINTE_INVALIDE`,
+  /// `VALIDATION_A_DISTANCE_RESERVEE`…) et RIEN n'est écrit ; sinon `null`, et le dépôt est écrit sous le rôle FIXÉ à l'appairage, sans aucun champ de verdict venu du téléphone. Le droit réservé est lu dans
+  /// la matrice de la mère (fiches `rbac`), à chaque dépôt : le retirer coupe la validation sans réappairage. Le canal suit l'interrupteur de publication.
+  Future<Map<String, Object?>?> refusDecisionMobile(Map op, Appareil app) async {
+    Map<String, Object?> refus(String code, String motif, String geste) => {'id': op['id'], 'statut': 'refusee', 'code': code, 'motif': motif, 'geste': geste};
+    if (op['type'] != 'creer') {
+      return refus('droit_refuse', 'Un téléphone de la Direction ne fait que déposer une décision signée (une création).', 'Déposer une nouvelle décision signée');
+    }
+    if (!await pont.indicateurs.publicationOuverte()) {
+      final r = decisionRefusPublicationSuspendue;
+      return refus(r.code, r.motif, r.geste);
+    }
+    final fonction = app.fonction ?? '';
+    final rbac = [for (final r in await base.select("SELECT data FROM fiches WHERE collection='rbac' AND archive=0")) (jsonDecode(r['data'] as String) as Map).cast<String, Object?>()];
+    final gestes = DroitsGestes(fiches: rbac);
+    final champs = ((op['champs'] ?? {}) as Map).cast<String, Object?>();
+    final r = decisionSigneeDeposeeControler(champs, fonctionAppairee: fonction, peutADistance: gestes.peut(fonction, gesteValiderADistance) && gestes.peut(fonction, gesteConsulterTableauMobile));
+    if (r != null) return refus(r.code, r.motif, r.geste);
+    op['champs'] = decisionSigneeNormaliserDepot(champs, fonctionAppairee: fonction);
+    return null;
+  }
+
   /// E1559 : une pièce du soignant ne se rattache qu'à un dossier DE SA TOURNÉE (le lot que la mère lui a déposé) : un patient hors lot est refusé en le disant.
   Future<Map<String, Object?>?> refusHorsLot(Map op, Appareil app) async {
     final champs = ((op['champs'] ?? {}) as Map).cast<String, Object?>();
@@ -894,6 +920,9 @@ class Mere {
             'id': op['id'], 'statut': 'refusee', 'code': 'droit_refuse',
             'motif': 'Le profil « ${app.profil} » ne couvre pas la collection ${op['collection']}.', 'geste': 'Utiliser un poste',
           };
+        } else if (app.role == 'mobile' && app.profil == mobProfilDirection) {
+          // La décision signée du téléphone de la Direction : contrôlée ICI (refus nommé, rien d'écrit), puis écrite comme dépôt que la mère applique.
+          r = (await refusDecisionMobile(op, app)) ?? await traiter(op, app);
         } else if (app.role == 'mobile' && app.profil == 'soignant' && const ['notes', 'prescriptions'].contains(op['collection']) && op['type'] == 'creer' && await refusHorsLot(op, app) != null) {
           r = (await refusHorsLot(op, app))!;
         } else if (app.role == 'mobile' && app.profil == 'soignant' && const ['notes', 'prescriptions'].contains(op['collection']) && op['type'] == 'creer' && refusFonctionMobile(op, app) != null) {

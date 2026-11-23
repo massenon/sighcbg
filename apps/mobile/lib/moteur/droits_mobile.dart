@@ -52,6 +52,9 @@ class SuiviDroits extends ValueNotifier<EtatDroits> {
   /// Écrire dans l'écran du téléphone (commande d'écriture) ? Évalué à l'instant de l'appel.
   bool peutEditer(String ecran) => value.matrice.peutEditer(value.role, ecran);
 
+  /// Le rôle de l'agent détient-il ce GESTE RÉSERVÉ (fiches `rbac` en force) ? Évalué à l'instant de l'appel : la commande d'un geste retiré disparaît à chaud.
+  bool peutGeste(String geste) => value.matrice.peutGeste(value.role, geste);
+
   /// Refait le contrôle à un GESTE : refus nommé si le droit a été retiré depuis l'affichage.
   void exiger(String ecran, {bool ecriture = true}) {
     if (ecriture ? !peutEditer(ecran) : !peutVoir(ecran)) throw mobRefusDroitRetire(ecran, ecriture: ecriture);

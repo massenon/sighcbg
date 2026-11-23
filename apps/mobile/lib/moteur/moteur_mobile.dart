@@ -1,7 +1,21 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show GraineDroits, RefusMobile, mobDecoderTableauDirection, mobProfilDirection, mobRoleDroits, mobValiderTableauDirection;
+import 'package:sigh_domaine/sigh_domaine.dart'
+    show
+        DecisionMobile,
+        EtatDecisionMobile,
+        GraineDroits,
+        RefusMobile,
+        decisionMobileLire,
+        decisionSigneeDeposerMobile,
+        gesteValiderADistance,
+        mobDecoderTableauDirection,
+        mobProfilDirection,
+        mobRefusPublicationSuspendue,
+        mobRoleDroits,
+        mobValiderTableauDirection,
+        valGenreReferentielSigne;
 import 'package:sigh_sync/sigh_sync.dart';
 
 import 'droits_mobile.dart';
@@ -126,6 +140,15 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDire
 
   @override
   ValueListenable<TableauRecu?> get tableauDirection => _tableau;
+
+  final ValueNotifier<DateTime?> _suspendue = ValueNotifier(null);
+  final ValueNotifier<Map<String, DecisionMobile>> _decisions = ValueNotifier(const {});
+
+  @override
+  ValueListenable<DateTime?> get publicationSuspendue => _suspendue;
+
+  @override
+  ValueListenable<Map<String, DecisionMobile>> get decisions => _decisions;
   ProfilMobile? _profil;
 
   /// [graine] : les droits d'origine du logiciel (hors ligne, avant la première synchronisation) ; ceux de la mère les remplacent dès qu'ils arrivent.
@@ -186,7 +209,10 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDire
       final (_, c) = await _m.commande('GET /etat', const {}, const {});
       final j = (c! as Map).cast<String, Object?>();
       await _lireDroits((j['droits_maj_le'] as num?)?.toInt() ?? 0);
-      if (_profil == ProfilMobile.direction) await _lireTableau();
+      if (_profil == ProfilMobile.direction) {
+        await _lireTableau();
+        await _lireDecisions((j['resultats'] as List?) ?? const []);
+      }
       _etat.value = EtatMobile(
         appaire: _profil != null,
         enAttenteClinique: _profil == null && (_m.base.meta('jeton') ?? '').isNotEmpty,
@@ -221,6 +247,9 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDire
   Future<void> _lireTableau() async {
     final (_, c) = await _m.commande('GET /tableau', const {}, const {});
     final j = (c! as Map).cast<String, Object?>();
+    final suspendue = (j['suspendue_le'] as num?)?.toInt();
+    final dateSuspension = suspendue == null ? null : DateTime.fromMillisecondsSinceEpoch(suspendue);
+    if (_suspendue.value != dateSuspension) _suspendue.value = dateSuspension;
     final recu = (j['recu_le'] as num?)?.toInt() ?? 0;
     if (recu == _tableauLuLe) return;
     _tableauLuLe = recu;
@@ -235,6 +264,64 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDire
       avant: a is Map && mobValiderTableauDirection(a).isEmpty ? mobDecoderTableauDirection(a.cast<String, Object?>()) : null,
       recuLe: DateTime.fromMillisecondsSinceEpoch(recu),
     );
+  }
+
+  /// Les décisions signées de CE téléphone : les dépôts que la mère a rangés ou renvoyés (état « déposée » tant qu'elle n'a rien écrit, puis son verdict), et les dépôts qu'elle a REFUSÉS à l'arrivée
+  /// (refus nommé du résultat de l'opération : rien n'est écrit chez elle, donc aucune fiche ne revient). Le plus récent de chaque élément fait foi.
+  Future<void> _lireDecisions(List resultats) async {
+    final (_, c) = await _m.commande('GET /liste', const {}, {'collection': 'validationsDeposees'});
+    final parCle = <String, ({int le, DecisionMobile d})>{};
+    for (final x in (c! as List)) {
+      final data = (((x as Map)['data'] ?? const {}) as Map).cast<String, Object?>();
+      if (data['genre'] != valGenreReferentielSigne) continue;
+      final cle = '${data['famille']}|${data['cible']}';
+      final le = DateTime.tryParse('${data['demandeLe'] ?? ''}')?.millisecondsSinceEpoch ?? 0;
+      if (parCle[cle] == null || parCle[cle]!.le <= le) parCle[cle] = (le: le, d: decisionMobileLire(data));
+    }
+    for (final r in resultats) {
+      final res = (r as Map);
+      if (res['etat'] != 'refusee') continue;
+      final lien = (_m.base.meta('decision_op:${res['id']}') ?? '').split('|');
+      if (lien.length < 3) continue;
+      final cle = '${lien[0]}|${lien[1]}';
+      final le = int.tryParse(lien[2]) ?? 0;
+      if (parCle[cle] == null || parCle[cle]!.le <= le) {
+        parCle[cle] = (
+          le: le,
+          d: DecisionMobile(etat: EtatDecisionMobile.refusee, code: '${res['code'] ?? ''}', geste: '${res['geste'] ?? ''}', texte: 'Refusée par la mère (${res['code'] ?? 'refus'}) : ${res['motif'] ?? ''}')
+        );
+      }
+    }
+    final nouvelles = {for (final e in parCle.entries) e.key: e.value.d};
+    final anciennes = _decisions.value;
+    final identiques = anciennes.length == nouvelles.length && nouvelles.entries.every((e) => anciennes[e.key]?.texte == e.value.texte && anciennes[e.key]?.etat == e.value.etat);
+    if (!identiques) _decisions.value = nouvelles;
+  }
+
+  @override
+  Future<void> valider({required String famille, required String id, required String libelle, required String motif}) async {
+    if (_suspendue.value != null) throw mobRefusPublicationSuspendue;
+    final role = _droits.role;
+    final maintenant = DateTime.now().toUtc();
+    final depot = decisionSigneeDeposerMobile(
+      famille: famille,
+      id: id,
+      libelle: libelle,
+      auteur: _m.base.meta('agent') ?? '',
+      role: role ?? '',
+      maintenant: maintenant,
+      motif: motif,
+      // Le droit est refait AU GESTE, sur la matrice en force : une commande retirée depuis l'affichage est refusée ; la mère le refait chez elle.
+      peutADistance: _droits.peutGeste(gesteValiderADistance),
+      nouvelId: 'VDP-MOB-${(_m.uuid).replaceAll('-', '').substring(0, 6)}-${maintenant.millisecondsSinceEpoch.toRadixString(36)}',
+    );
+    if (!depot.ok) throw RefusMobile(depot.refus!.code, depot.refus!.motif, depot.refus!.geste ?? '');
+    final fiche = depot.fiche!;
+    final (statut, corps) = await _m.commande('POST /ecrire', {'type': 'creer', 'collection': 'validationsDeposees', 'fiche': fiche['id'], 'champs': fiche}, const {});
+    final c = corps is Map ? corps : const {};
+    if (statut >= 400) throw RefusMobile('${c['code'] ?? 'depot_refuse'}', '${c['motif'] ?? 'Le dépôt de la décision a été refusé.'}', '${c['geste'] ?? ''}');
+    _m.base.poserMeta('decision_op:${c['id']}', '$famille|$id|${maintenant.millisecondsSinceEpoch}');
+    await actualiser();
   }
 
   Future<List<FichePatient>> _liste() async {
@@ -295,6 +382,8 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDire
     _soignant = null;
     _droits.definirRole(null);
     _tableau.value = null;
+    _suspendue.value = null;
+    _decisions.value = const {};
     _tableauLuLe = -1;
     _etat.value = const EtatMobile();
   }

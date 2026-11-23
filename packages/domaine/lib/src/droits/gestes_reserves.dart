@@ -429,7 +429,7 @@ const List<GesteReserve> gestesReserves = [
       module: 'CFG',
       ecran: 'cfg-tarifs',
       rolesDefaut: ['direction'],
-      aide: 'Depuis un poste rattaché, un Oui vaut proposition ; ce droit permet en plus de déposer une décision signée (auteur, rôle, date, motif, empreinte) que la mère applique sous votre rôle, après avoir contrôlé ce droit chez elle. Origine : la Direction.'),
+      aide: 'Depuis un poste rattaché, un Oui vaut proposition ; ce droit permet en plus de déposer une décision signée (auteur, rôle, date, motif, empreinte) que la mère applique sous votre rôle, après avoir contrôlé ce droit chez elle. Il vaut aussi depuis le téléphone de la Direction (tableau « Validations en attente »). Origine : la Direction.'),
   GesteReserve(
       id: gesteDaterPrixPasse,
       libelle: 'Dater un prix dans le passé',
@@ -830,8 +830,8 @@ const List<GesteReserve> gestesReserves = [
       libelle: 'Consulter le tableau de bord et les validations sur un téléphone',
       module: '*',
       ecran: '',
-      rolesDefaut: ['direction', 'da'],
-      aide: 'Le téléphone reçoit de la mère, par le canal chiffré, des indicateurs agrégés sans aucun nom de patient et la liste des éléments à valider : il les consulte, il ne valide rien. Origine : la Direction et la DAF.'),
+      rolesDefaut: ['direction', 'da', 'dm', 'comptable'],
+      aide: 'Le téléphone reçoit de la mère, par le canal chiffré, des indicateurs agrégés et des ventilations sans aucun nom de patient (jamais un effectif inférieur à 5) et la liste des éléments à valider : il les consulte ; valider depuis le téléphone est le droit « Valider à distance ». Origine (proposition, la fiche de rôle règle) : la Direction, la DAF, le Directeur Médical et le Comptable, dont le profil porte déjà un tableau de bord décisionnel au poste.'),
   GesteReserve(
       id: gesteValidationsCentreElargi,
       libelle: 'Centre des validations élargi',

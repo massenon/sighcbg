@@ -143,6 +143,10 @@ export 'src/validation/validation.dart';
 export 'src/validation/validation_deposee.dart';
 // La décision signée (auteur, rôle, date, motif, empreinte) déposée par un poste rattaché et appliquée par la mère (décision AD, 23/11/2026).
 export 'src/validation/decision_signee.dart';
+// La même décision signée, déposée depuis le téléphone de la Direction et appliquée par la mère (23/11/2026).
+export 'src/validation/decision_signee_mobile.dart';
+// Les ventilations non nominatives du pilotage (petits effectifs masqués, RG-13), portées par le canal chiffré des téléphones (ADR-0007, amendement du 23/11/2026).
+export 'src/mere/ventilations_clinique.dart';
 // Un réglage de clinique posé sous un geste réservé, depuis n'importe quel poste (16/11/2026, §7).
 export 'src/validation/reglage_depose.dart';
 // Section AI (16/11/2026) : le compte signataire vérifié par la mère, et les décisions en attente de la mère (pastille, alerte au-delà du délai réglé).

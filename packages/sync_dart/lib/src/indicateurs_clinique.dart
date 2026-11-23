@@ -79,7 +79,14 @@ class PublicationIndicateurs {
   }
 
   /// Calcule l'instantané à partir des fiches que la mère détient. Rien n'est envoyé.
-  Future<Map<String, Object?>> instantane() async {
+  Future<Map<String, Object?>> instantane() async => ikCalculer(await _entree());
+
+  /// L'interrupteur « publier les indicateurs » est-il ouvert ? Il gouverne le flux EN CLAIR vers le relais ET le canal chiffré des téléphones de la Direction (23/11/2026) : coupé, plus d'instantané
+  /// ni de validation n'est diffusé à un téléphone.
+  Future<bool> publicationOuverte() async => await mere.base.metaInt(cleActif, ikPublierDefaut ? 1 : 0) == 1;
+
+  /// Ce que le calculateur lit : les fiches actives reçues par la mère et les postes connus.
+  Future<IkEntree> _entree() async {
     final jours = await joursPeremptionEnVigueur();
     final collections = <String, List<Map<String, Object?>>>{};
     List<IkAppareil> postes = [];
@@ -96,13 +103,13 @@ class PublicationIndicateurs {
           IkAppareil(identifiant: '${r['uuid']}', dernierContactMs: r['dernier_contact'] is num ? (r['dernier_contact'] as num).toInt() : 0)
       ];
     });
-    return ikCalculer(IkEntree(
+    return IkEntree(
       collections: collections,
       maintenant: DateTime.now(),
       appareils: postes,
       versionApplication: mere.cfg.versionApplication,
       joursPeremption: jours,
-    ));
+    );
   }
 
   /// Ce que la Direction voit aux Paramètres : réglages, dernier instantané réellement envoyé (contenu exact), dernière tentative et son erreur.
@@ -153,7 +160,7 @@ class PublicationIndicateurs {
   /// LE TÉLÉPHONE DE LA DIRECTION (23/11/2026) : la mère diffuse, par le canal des téléphones (enveloppe CHIFFRÉE de bout en bout, jamais en clair), le MÊME instantané d'agrégats non
   /// nominatifs que celui du relais, plus les éléments de référentiel à valider que le RÔLE du téléphone peut voir (`valReferentielsVisiblesPar`, lu dans les fiches `rbac` de la mère).
   /// Seuls les appareils de profil `direction` actifs, de fonction `direction` ou `da`, le reçoivent : le profil vient du code d'appairage, jamais du téléphone (RG-13).
-  /// L'interrupteur « publier au relais » ne gouverne que le flux EN CLAIR : ici rien ne sort du canal chiffré. Même intervalle que la publication. Un message non conforme ne part jamais.
+  /// L'interrupteur « publier » gouverne aussi ce canal (23/11/2026, Direction) : fermé, rien ne part (voir plus bas). Même intervalle que la publication. Un message non conforme ne part jamais.
   Future<int> diffuserTableauDirection({bool forcer = false}) async {
     // Les droits de la clinique (fiches `rbac` de la mère) : relus à CHAQUE diffusion. Un rôle qui perd le geste de consultation cesse de recevoir, sans réappairage.
     var rbac = <Map<String, Object?>>[];
@@ -168,13 +175,36 @@ class PublicationIndicateurs {
     final gestes = DroitsGestes(fiches: rbac);
     final cibles = [for (final c in candidats) if (gestes.peut(c.fonction, gesteConsulterTableauMobile)) c];
     if (cibles.isEmpty) return 0;
+    // LE CANAL SUIT L'INTERRUPTEUR (23/11/2026) : publication coupée, plus aucun instantané ni validation n'est diffusé. Chaque téléphone reçoit UNE FOIS la notice « publication suspendue » (il retire alors
+    // ce qu'il détenait et le dit à l'écran) ; à la réouverture le tableau repart au tour suivant. Rend le nombre de notices envoyées.
+    if (!await publicationOuverte()) {
+      var k = 0;
+      for (final c in cibles) {
+        if (await mere.base.metaInt('tableau_suspendu:${c.uuid}') == 1) continue;
+        await mere.verrou.executer(() async {
+          await mere.pont.publier(c.uuid, {'type': 'publication_suspendue', 'genere_le': maintenantMs()});
+          await mere.base.poserMeta('tableau_suspendu:${c.uuid}', 1);
+          await mere.base.poserMeta('tableau_direction:${c.uuid}', 0);
+        });
+        k++;
+      }
+      return k;
+    }
     final iv = await mere.base.metaInt(cleIntervalle, ikIntervalleDefautSecondes);
     final dues = <({String uuid, String fonction})>[];
     for (final c in cibles) {
       if (forcer || maintenantMs() - await mere.base.metaInt('tableau_direction:${c.uuid}') >= iv * 1000) dues.add(c);
     }
     if (dues.isEmpty) return 0;
-    final inst = await instantane();
+    final entree = await _entree();
+    final inst = ikCalculer(entree);
+    // Les ventilations non nominatives (ADR-0007, amendement du 23/11/2026) : petits effectifs masqués (RG13_PETIT_EFFECTIF) ; non conformes, elles ne partent pas (le reste du message part).
+    var vent = ventCalculer(entree);
+    final defautsVent = ventValider(vent);
+    if (defautsVent.isNotEmpty) {
+      await mere.verrou.executer(() => mere.base.poserMeta(cleErreur, 'Ventilations non conformes, non envoyées : ${defautsVent.take(3).join(' ; ')}'));
+      vent = const {};
+    }
     final defautsInst = ikValider(inst);
     if (defautsInst.isNotEmpty) {
       await mere.verrou.executer(() => mere.base.poserMeta(cleErreur, 'Tableau de la Direction non conforme, rien envoyé : ${defautsInst.take(3).join(' ; ')}'));
@@ -200,7 +230,7 @@ class PublicationIndicateurs {
           if (a.enAttente) libelles['${cf.famille}|${a.id}'] = a.libelle;
         }
       }
-      final msg = mobConstruireTableauDirection(instantane: inst, comptes: comptes, libellesElements: libelles, maintenant: maintenant);
+      final msg = mobConstruireTableauDirection(instantane: inst, comptes: comptes, libellesElements: libelles, maintenant: maintenant, ventilations: vent.isEmpty ? null : vent);
       final defauts = mobValiderTableauDirection(msg);
       if (defauts.isNotEmpty) {
         await mere.verrou.executer(() => mere.base.poserMeta(cleErreur, 'Tableau de la Direction non conforme, rien envoyé : ${defauts.take(3).join(' ; ')}'));
@@ -209,6 +239,7 @@ class PublicationIndicateurs {
       await mere.verrou.executer(() async {
         await mere.pont.publier(c.uuid, {'type': 'tableau_direction', 'tableau': msg});
         await mere.base.poserMeta('tableau_direction:${c.uuid}', maintenantMs());
+        await mere.base.poserMeta('tableau_suspendu:${c.uuid}', 0);
       });
       n++;
     }

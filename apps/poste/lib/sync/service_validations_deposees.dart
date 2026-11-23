@@ -1009,7 +1009,10 @@ class ServiceValidationsDeposees {
       final attente = [for (final d in depots.toutes) if (d['etat'] == valDepotDeposee && d['statut'] != 'archive') d]
         ..sort((a, b) => '${a['demandeLe']}${a['id']}'.compareTo('${b['demandeLe']}${b['id']}'));
       for (final d in attente) {
-        final refusCompte = _refusCompte(d);
+        // Une décision signée venue d'un TÉLÉPHONE de la Direction (23/11/2026) n'a pas de compte de poste : la mère l'a déjà contrôlée à l'arrivée (rôle fixé à l'appairage, empreinte, geste), et
+        // la contrôle encore ici ci-dessous avec SA matrice ; l'identité du rôle est celle du code d'appairage.
+        final signe = d['genre'] == valGenreReferentielSigne;
+        final refusCompte = signe ? null : _refusCompte(d);
         if (refusCompte != null) {
           _refuserDepot(d, refusCompte);
           if (d['genre'] == valGenrePlanningRh) _archiverPoseOrpheline(d);
@@ -1048,7 +1051,15 @@ class ServiceValidationsDeposees {
           if (_appliquerLiasse(d)) n++;
           continue;
         }
-        final a = valAppliquerDepot(d, lire: _lire, libelles: _libelles, maintenant: _maintenant);
+        final roleSigne = '${d['demandeRole'] ?? ''}';
+        final a = signe
+            ? valAppliquerDepotSigne(d,
+                lire: _lire,
+                libelles: _libelles,
+                maintenant: _maintenant,
+                gestes: gestes,
+                peutADistance: gestes.peut(roleSigne, gesteValiderADistance) && gestes.peut(roleSigne, gesteConsulterTableauMobile))
+            : valAppliquerDepot(d, lire: _lire, libelles: _libelles, maintenant: _maintenant);
         if (a == null) continue;
         var etat = a.etat, code = a.code, motif = a.motif, geste = a.geste;
         final v = a.validation;
@@ -1061,7 +1072,13 @@ class ServiceValidationsDeposees {
               col.mettreAJour(v.collection == valCollectionValidations ? 'VRF-${v.id}' : '${v.id}', v.patch, journaliser: false);
             }
             final j = v.journal!;
-            magasin.journaliser(j.action, j.module, j.entite, j.reference, j.avant, {...j.apres, 'déposée par': d['demandePar'], 'appliquée par': auteurMere(), 'dépôt': d['id']});
+            magasin.journaliser(j.action, j.module, j.entite, j.reference, j.avant, {
+              ...j.apres,
+              'déposée par': d['demandePar'],
+              'appliquée par': auteurMere(),
+              'dépôt': d['id'],
+              if (signe) 'décision signée à distance': 'depuis le téléphone de la Direction, rôle ${d['signeeRole']}, empreinte ${'${d['signeeEmpreinte']}'.substring(0, 16)}, motif : ${d['signeeMotif']}'
+            });
           } on EcritureRefusee catch (e) {
             etat = valDepotRefusee;
             code = 'ECRITURE_REFUSEE';

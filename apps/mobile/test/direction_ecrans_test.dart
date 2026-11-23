@@ -25,6 +25,25 @@ class FauxMoteurDirection implements MoteurMobile, ExtensionsDirection {
   @override
   final ValueNotifier<TableauRecu?> tableauDirection;
   @override
+  final ValueNotifier<DateTime?> publicationSuspendue = ValueNotifier(null);
+  @override
+  final ValueNotifier<Map<String, DecisionMobile>> decisions = ValueNotifier(const {});
+
+  /// Les dépôts que le téléphone a faits (le moteur réel les écrit en file ; la mère les contrôle).
+  final List<Fiche> deposes = [];
+
+  /// Même composition que le moteur réel : le droit est refait au geste, le motif est obligatoire, la publication suspendue refuse.
+  @override
+  Future<void> valider({required String famille, required String id, required String libelle, required String motif}) async {
+    if (publicationSuspendue.value != null) throw mobRefusPublicationSuspendue;
+    final v = decisionSigneeDeposerMobile(
+        famille: famille, id: id, libelle: libelle, auteur: 'Dr Directeur', role: droits.role ?? '', maintenant: maintenant, motif: motif, peutADistance: droits.peutGeste(gesteValiderADistance), nouvelId: 'VDP-MOB-${deposes.length}');
+    if (!v.ok) throw RefusMobile(v.refus!.code, v.refus!.motif, v.refus!.geste ?? '');
+    deposes.add(v.fiche!);
+    decisions.value = {...decisions.value, '$famille|$id': decisionMobileLire(v.fiche)};
+  }
+
+  @override
   ProfilMobile? get profil => ProfilMobile.direction;
   @override
   ServiceSoignant? get soignant => null;
@@ -49,7 +68,8 @@ CompteFamille compte(String id, String libelle, List<String> ids) => CompteFamil
 Map<String, Object?> instantane([Map<String, Object?> surcharge = const {}]) =>
     {...(jsonDecode(File('../../packages/schema/indicateurs-clinique.exemple.json').readAsStringSync()) as Map).cast<String, Object?>(), ...surcharge};
 
-MobTableauDirection message(DateTime le, {Map<String, Object?> inst = const {}, List<CompteFamille>? comptes}) => mobDecoderTableauDirection(mobConstruireTableauDirection(
+MobTableauDirection message(DateTime le, {Map<String, Object?> inst = const {}, List<CompteFamille>? comptes, Map<String, Object?>? ventilations}) => mobDecoderTableauDirection(mobConstruireTableauDirection(
+    ventilations: ventilations,
     instantane: instantane(inst),
     comptes: comptes ??
         [
@@ -59,9 +79,9 @@ MobTableauDirection message(DateTime le, {Map<String, Object?> inst = const {}, 
     libellesElements: {'actes|ACT1': 'Consultation spécialisée', 'actes|ACT2': 'Pansement', 'enquetes|ENQ1': 'Satisfaction des patients'},
     maintenant: le));
 
-TableauRecu recu({DateTime? le, Map<String, Object?> inst = const {}, TableauRecu? precedent, List<CompteFamille>? comptes}) {
+TableauRecu recu({DateTime? le, Map<String, Object?> inst = const {}, TableauRecu? precedent, List<CompteFamille>? comptes, Map<String, Object?>? ventilations}) {
   // L'écran juge la fraîcheur à l'heure du téléphone : l'instantané par défaut a 12 minutes à l'instant du test.
-  final t = message(le ?? DateTime.now().toUtc().subtract(const Duration(minutes: 12)), inst: inst, comptes: comptes);
+  final t = message(le ?? DateTime.now().toUtc().subtract(const Duration(minutes: 12)), inst: inst, comptes: comptes, ventilations: ventilations);
   return TableauRecu(tableau: t, avant: precedent?.tableau, recuLe: maintenant);
 }
 
@@ -125,8 +145,8 @@ void main() {
     expect(tester(t, 'valeur-occupation'), 'non disponible');
   });
 
-  testWidgets('les validations : liste en lecture seule, renvoi « à valider au poste » nommé, AUCUNE commande de validation', (t) async {
-    await ouvrir(t);
+  testWidgets('les validations SANS le geste réservé (la DAF) : liste en lecture seule, renvoi « à valider au poste » nommé, AUCUNE commande de validation', (t) async {
+    await ouvrir(t, fonction: 'da');
     await t.ensureVisible(find.byKey(const Key('onglet-validations')));
     await t.tap(find.byKey(const Key('onglet-validations')));
     await t.pumpAndSettle();
@@ -185,6 +205,182 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('tableau-absent')), findsNothing);
     expect(find.byKey(const Key('valeur-facture')), findsOneWidget);
+  });
+
+  Map<String, Object?> ventilationsDemo() => {
+        'seuil': 5,
+        'recettes': {
+          'j7': {
+            'modes': [
+              {'code': 'especes', 'nb': 8, 'montant': 12000},
+              {'code': 'autres', 'nb': null, 'montant': null}
+            ],
+            'categories': [
+              {'code': 'consultation', 'nb': 6, 'montant': 9000}
+            ]
+          },
+          'j30': {
+            'modes': [
+              {'code': 'especes', 'nb': 20, 'montant': 50000}
+            ],
+            'categories': <Object?>[]
+          }
+        },
+        'frequentation': {
+          'j7': [
+            {'code': 'cardiologie', 'nb': 7}
+          ],
+          'j30': [
+            {'code': 'cardiologie', 'nb': 25},
+            {'code': 'autres', 'nb': null}
+          ]
+        },
+        'creances': [
+          {'code': 't0_30', 'nb': 6, 'montant': 30000},
+          {'code': 't31_60', 'nb': null, 'montant': null}
+        ],
+        'stocks_critiques': [
+          {'code': 'medicament', 'sous_seuil': 6, 'proches_peremption': null, 'perimes': 5}
+        ],
+      };
+
+  Future<void> aller(WidgetTester t, String onglet) async {
+    await t.ensureVisible(find.byKey(Key('onglet-$onglet')));
+    await t.tap(find.byKey(Key('onglet-$onglet')));
+    await t.pumpAndSettle();
+  }
+
+  group('ventilations non nominatives (ADR-0007 amendé)', () {
+    test('l\'exemple de test est conforme au schéma fermé', () => expect(ventValider(ventilationsDemo()), isEmpty));
+
+    testWidgets('le tableau de bord montre les recettes et les créances ; une ligne masquée le dit, jamais un zéro ni un effectif < 5', (t) async {
+      await ouvrir(t, tableau: recu(ventilations: ventilationsDemo()));
+      expect(find.byKey(const Key('ventilation-recettes-modes')), findsOneWidget);
+      expect(find.textContaining('masqué : effectif inférieur à 5'), findsWidgets);
+      expect(find.byKey(const Key('note-petits-effectifs')), findsOneWidget);
+      expect(find.textContaining('RG13_PETIT_EFFECTIF'), findsOneWidget);
+      // 30 jours par défaut : espèces 20 ; la bascule à 7 jours montre 8, et la ligne regroupée masquée.
+      expect(tester(t, 'mode-especes-valeur').replaceAll(' ', ' ').replaceAll(' ', ' '), '50 000 FCFA · 20');
+      await t.tap(find.text('7 jours'));
+      await t.pumpAndSettle();
+      expect(tester(t, 'mode-especes-valeur').replaceAll(' ', ' ').replaceAll(' ', ' '), '12 000 FCFA · 8');
+      expect(tester(t, 'mode-autres-valeur'), 'masqué : effectif inférieur à 5');
+      expect(find.byKey(const Key('ventilation-creances')), findsOneWidget);
+      expect(tester(t, 'tranche-t31_60-valeur'), 'masqué : effectif inférieur à 5');
+    });
+
+    testWidgets('Pilotage & analyse montre la fréquentation par service et les stocks critiques (comptes), les comptes masqués dits', (t) async {
+      await ouvrir(t, tableau: recu(ventilations: ventilationsDemo()));
+      await aller(t, 'pilotage');
+      expect(find.byKey(const Key('ventilation-frequentation')), findsOneWidget);
+      expect(tester(t, 'service-cardiologie-valeur'), '25');
+      expect(tester(t, 'service-autres-valeur'), 'masqué : effectif inférieur à 5');
+      expect(tester(t, 'stock-medicament-valeur'), contains('Sous leur seuil : 6'));
+      expect(tester(t, 'stock-medicament-valeur'), contains('Proches de la péremption : masqué'));
+      expect(find.byKey(const Key('note-petits-effectifs')), findsOneWidget);
+    });
+
+    testWidgets('sans ventilations jointes par la mère, rien n\'est inventé', (t) async {
+      await ouvrir(t);
+      expect(find.byKey(const Key('ventilation-recettes-modes')), findsNothing);
+    });
+  });
+
+  group('valider depuis le téléphone par une décision signée', () {
+    Future<void> ouvrirFamille(WidgetTester t, String id) async {
+      await aller(t, 'validations');
+      await t.tap(find.byKey(Key('famille-$id')));
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('la Direction (geste réservé) a la commande ; la DAF et les rôles élargis ne l\'ont pas : elle est ABSENTE', (t) async {
+      await ouvrir(t);
+      await ouvrirFamille(t, 'actes');
+      expect(find.byKey(const Key('valider-actes-ACT1')), findsOneWidget);
+      expect(find.byKey(const Key('au-poste-actes')), findsNothing);
+      expect(tester(t, 'validations-total'), contains('décision signée'));
+      for (final role in ['da', 'comptable', 'dm']) {
+        await ouvrir(t, fonction: role);
+        await aller(t, 'validations');
+        await t.tap(find.byKey(const Key('famille-actes')));
+        await t.pumpAndSettle();
+        expect(find.byKey(const Key('valider-actes-ACT1')), findsNothing, reason: role);
+        expect(find.byKey(const Key('au-poste-actes')), findsOneWidget, reason: role);
+      }
+    });
+
+    testWidgets('sans motif : refus nommé MOTIF_REQUIS, rien n\'est déposé ; avec motif : « transmise à la mère, en attente », jamais « validé » avant l\'acquittement', (t) async {
+      final m = await ouvrir(t);
+      await ouvrirFamille(t, 'actes');
+      await t.tap(find.byKey(const Key('valider-actes-ACT1')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('signer-envoyer')));
+      await t.pumpAndSettle();
+      expect(find.descendant(of: find.byKey(const Key('refus-signature')), matching: find.text('MOTIF_REQUIS')), findsOneWidget);
+      expect(m.deposes, isEmpty);
+      await t.enterText(find.byKey(const Key('motif-validation')), 'Tarif conforme à la grille de la Direction.');
+      await t.tap(find.byKey(const Key('signer-envoyer')));
+      await t.pumpAndSettle();
+      expect(m.deposes, hasLength(1));
+      final d = m.deposes.single;
+      expect(d['genre'], valGenreReferentielSigne);
+      expect([d['famille'], d['cible'], d['signeeRole'], d['signeePar']], ['actes', 'ACT1', 'direction', 'Dr Directeur']);
+      expect('${d['signeeEmpreinte']}'.length, 64);
+      expect(tester(t, 'decision-actes-ACT1'), contains('Transmise à la mère, en attente'));
+      expect(find.textContaining('Validée'), findsNothing);
+      expect(find.byKey(const Key('valider-actes-ACT1')), findsNothing, reason: 'pas de second geste tant que la mère n\'a pas répondu');
+    });
+
+    testWidgets('l\'acquittement de la mère s\'affiche (appliquée) ; son refus se nomme et rouvre la commande', (t) async {
+      final m = await ouvrir(t);
+      await ouvrirFamille(t, 'actes');
+      m.decisions.value = {'actes|ACT1': decisionMobileLire({'etat': valDepotAppliquee})};
+      await t.pumpAndSettle();
+      expect(tester(t, 'decision-actes-ACT1'), contains('la mère a appliqué votre décision signée'));
+      m.decisions.value = {'actes|ACT2': decisionMobileLire({'etat': valDepotRefusee, 'resultatCode': 'EMPREINTE_INVALIDE', 'resultatMotif': 'altérée', 'resultatGeste': 'La signer de nouveau.'})};
+      await t.pumpAndSettle();
+      expect(find.descendant(of: find.byKey(const Key('decision-actes-ACT2')), matching: find.text('EMPREINTE_INVALIDE')), findsOneWidget);
+      expect(find.byKey(const Key('valider-actes-ACT2')), findsOneWidget);
+    });
+
+    testWidgets('la clinique retire le geste : la commande disparaît à chaud et « à valider au poste » revient ; refusé au geste aussi', (t) async {
+      final m = await ouvrir(t);
+      await ouvrirFamille(t, 'actes');
+      expect(find.byKey(const Key('valider-actes-ACT1')), findsOneWidget);
+      m.droits.appliquer(
+          rbac: [
+            ...m.droits.graine.rbacLivre,
+            {'id': 'RBAC-direction', 'role': 'direction', 'statut': 'actif', 'droitsGestes': {gesteValiderADistance: false}, 'definiLe': '2026-11-23'}
+          ],
+          modulesActifs: const [],
+          majLe: DateTime(2026, 11, 23, 22));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('valider-actes-ACT1')), findsNothing);
+      expect(find.byKey(const Key('au-poste-actes')), findsOneWidget);
+      await expectLater(m.valider(famille: 'actes', id: 'ACT1', libelle: 'x', motif: 'ok'), throwsA(isA<RefusMobile>().having((r) => r.code, 'code', 'VALIDATION_A_DISTANCE_RESERVEE')));
+      expect(m.deposes, isEmpty);
+    });
+
+    testWidgets('publication suspendue : les trois écrans le disent, plus aucun indicateur ni commande de validation, refus nommé au geste', (t) async {
+      final m = await ouvrir(t, tableau: recu(ventilations: ventilationsDemo()));
+      m.publicationSuspendue.value = DateTime.utc(2026, 11, 23, 20, 15);
+      await t.pumpAndSettle();
+      for (final onglet in ['tableau-de-bord', 'pilotage', 'validations']) {
+        await aller(t, onglet);
+        expect(find.byKey(const Key('publication-suspendue')), findsOneWidget, reason: onglet);
+        expect(find.text(mobRefusPublicationSuspendue.code), findsOneWidget, reason: onglet);
+        expect(find.textContaining('Publication suspendue'), findsWidgets, reason: onglet);
+        expect(find.byKey(const Key('valeur-facture')), findsNothing, reason: onglet);
+        expect(find.byKey(const Key('ventilation-recettes-modes')), findsNothing, reason: onglet);
+        expect(find.byType(FilledButton), findsNothing, reason: onglet);
+      }
+      await expectLater(m.valider(famille: 'actes', id: 'ACT1', libelle: 'x', motif: 'ok'), throwsA(isA<RefusMobile>().having((r) => r.code, 'code', 'PUBLICATION_SUSPENDUE')));
+      // La reprise rend les données.
+      m.publicationSuspendue.value = null;
+      await t.pumpAndSettle();
+      await aller(t, 'tableau-de-bord');
+      expect(find.byKey(const Key('valeur-facture')), findsOneWidget);
+    });
   });
 
   test('un rôle de soin ou la réception ne reçoit aucun écran de la Direction (RG-13)', () {

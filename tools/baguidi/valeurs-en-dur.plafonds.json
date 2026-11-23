@@ -5,6 +5,10 @@
     "H": {},
     "E": {},
     "C": {
+      "packages/domaine/lib/src/mere/ventilations_clinique.dart": {
+        "plafond": 1,
+        "motif": "RÈGLE DE CLOISONNEMENT ARRÊTÉE PAR LA DIRECTION (23/11/2026, « jamais un effectif < 5 affiché ou publié », RG-13) : `ventSeuilPetitEffectif` = 5 est un PLANCHER de confidentialité, pas un réglage métier : le validateur `ventValider` refuse tout message dont le seuil est plus bas ou dont un effectif est sous le seuil, à la mère comme au téléphone. Vecteur : `packages/domaine/test/ventilations_clinique_test.dart`."
+      },
       "packages/domaine/lib/src/rh/planning_perso.dart": {
         "plafond": 1,
         "motif": "BORNE DE SÉCURITÉ ARRÊTÉE PAR LA DIRECTION (AW, 23/11/2026) : une application de planning personnalisé dure au plus 366 jours (un an), refus nommé PERIODE_TROP_LONGUE ; ce n'est pas une valeur de clinique mais le plafond de la règle, décidé comme tel (aucun barème, aucun tarif)."
@@ -15,6 +19,10 @@
       }
     },
     "D": {
+      "packages/domaine/lib/src/mere/ventilations_clinique.dart": {
+        "plafond": 1,
+        "motif": "STRUCTUREL, justifié le 23/11/2026 (lot mobile de la Direction, ventilations non nominatives) : `_libelles` est la table de PRÉSENTATION des CODES de ventilation (mode de paiement, catégorie de prestation, tranche d'ancienneté, catégorie de produit) vers un libellé français, comme `valLibelleRole` ; ce n'est pas une règle métier, un code inconnu s'affiche en clair (`ventLibelle`) et le libellé ne voyage jamais (seuls les codes partent). Le seuil de petits effectifs (`ventSeuilPetitEffectif` = 5) est la règle de cloisonnement RG-13 voulue par la Direction (jamais un effectif inférieur à 5), plancher que le validateur impose : graine, pas un paramètre abaissable."
+      },
       "packages/domaine/lib/src/comptabilite/tiers_payeurs.dart": {
         "plafond": 1,
         "motif": "STRUCTUREL, justifié le 23/11/2026 (lot factures à un tiers) : `tiersTypes` (entreprise, assureur, convention) est le vocabulaire du MODÈLE de la fiche d'un tiers payeur, comme le type d'un fournisseur ; le type `assureur` converge avec la facture mère de M9 (BE 9) et ne désigne aucune clinique, aucun taux ni aucun tarif. Les modes du montant dû, eux, sont un choix de paramètre daté en base."
