@@ -33,7 +33,7 @@ void main() {
     await appareil('soin', 'soignant', 'medecin');
     await appareil('rec', 'reception', null);
     await appareil('revo', mobProfilDirection, 'direction', etat: 'revoque');
-    await appareil('autre', mobProfilDirection, 'comptable');
+    await appareil('autre', mobProfilDirection, 'medecin');
     expect(await m.pont.indicateurs.diffuserTableauDirection(), 1);
     expect(await sorties('dir'), hasLength(1));
     for (final u in ['soin', 'rec', 'revo', 'autre']) {
@@ -96,7 +96,7 @@ void main() {
   });
 
   test('un téléphone de la Direction n\'écrit aucune collection : la mère refuse en nommant', () {
-    expect(autorise[mobProfilDirection], isEmpty);
+    expect(autorise[mobProfilDirection], {'validationsDeposees'});
     expect(autorise.containsKey(mobProfilDirection), isTrue);
   });
 

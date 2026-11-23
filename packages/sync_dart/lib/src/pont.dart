@@ -11,7 +11,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cryptography/cryptography.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show Parametres, anneeDeSerie, lireCodePatient, mobPeutPrescrire, parCollectionParametres, synchroAssainirFileuls, synchroFileulPublie;
+import 'package:sigh_domaine/sigh_domaine.dart' show Parametres, mobProfilDirection, anneeDeSerie, lireCodePatient, mobPeutPrescrire, parCollectionParametres, synchroAssainirFileuls, synchroFileulPublie;
 
 import 'commun.dart';
 import 'depot.dart';
@@ -207,8 +207,12 @@ class Pont {
 
   /// Ce que la mère publie aux mobiles : les opérations des fiches de LEUR portée, plus les droits. Sous le verrou, sans réseau.
   Future<void> diffuser() => _sous(() async {
-        for (final a in await base.select("SELECT uuid FROM appareils WHERE role='mobile' AND etat='actif'")) {
+        final publicationOuverte = await indicateurs.publicationOuverte();
+        for (final a in await base.select("SELECT uuid, profil FROM appareils WHERE role='mobile' AND etat='actif'")) {
           final uuid = a['uuid'] as String;
+          // Le canal chiffré des téléphones de la Direction SUIT l'interrupteur de publication (23/11/2026) : coupé, rien ne leur est diffusé (ni droits, ni acquittement de validation) ;
+          // le curseur n'avance pas, tout part à la reprise. Les téléphones de soins ne sont pas concernés.
+          if (a['profil'] == mobProfilDirection && !publicationOuverte) continue;
           final brut = await base.meta('sortie_seq:$uuid');
           if (brut == null) continue;
           // L'instantané de CONFIGURATION (message `droits`) porte aussi les réglages de la LISTE BLANCHE (bornes de saisie du téléphone) : même message, même fusion côté téléphone,

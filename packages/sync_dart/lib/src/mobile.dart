@@ -206,6 +206,7 @@ class Mobile {
     for (final k in ['tableau_direction', 'tableau_direction_avant']) {
       base.poserMeta(k, '');
     }
+    base.poserMeta('publication_suspendue_le', 0);
     base.poserMeta('suspendu', 1);
     suspendu = true;
   }
@@ -283,6 +284,12 @@ class Mobile {
           alertes.add({'type': 'tableau_non_conforme'});
           break;
         }
+        // Un tableau postérieur à la notice « publication suspendue » est la REPRISE de la publication ; un tableau antérieur à la notice ne revient pas à l'écran.
+        final suspendueLe = base.metaInt('publication_suspendue_le');
+        if (suspendueLe > 0) {
+          if (((tableau as Map)['genere_le'] as int) <= suspendueLe) break;
+          base.poserMeta('publication_suspendue_le', 0);
+        }
         final actuel = base.meta('tableau_direction') ?? '';
         if (actuel.isNotEmpty) {
           final avant = (jsonDecode(actuel) as Map).cast<String, Object?>();
@@ -290,6 +297,18 @@ class Mobile {
           base.poserMeta('tableau_direction_avant', actuel);
         }
         base.poserMeta('tableau_direction', enJson(tableau));
+        base.poserMeta('tableau_direction_recu_le', maintenantMs());
+      case 'publication_suspendue':
+        // La clinique a coupé la publication (23/11/2026) : le téléphone retire ce qu'il détenait (instantané, ventilations, éléments à valider) et le dit à l'écran. La reprise est le prochain tableau.
+        final le = p['genere_le'];
+        if (le is! int || le <= 0) {
+          alertes.add({'type': 'publication_suspendue_non_conforme'});
+          break;
+        }
+        base.poserMeta('publication_suspendue_le', le);
+        for (final k in ['tableau_direction', 'tableau_direction_avant']) {
+          base.poserMeta(k, '');
+        }
         base.poserMeta('tableau_direction_recu_le', maintenantMs());
       case 'accuse':
         if (p['erreur'] == 'epoch_inconnue') {
@@ -413,6 +432,7 @@ class Mobile {
           'tableau': t.isEmpty ? null : jsonDecode(t),
           'avant': a.isEmpty ? null : jsonDecode(a),
           'recu_le': base.metaInt('tableau_direction_recu_le'),
+          'suspendue_le': base.metaInt('publication_suspendue_le') == 0 ? null : base.metaInt('publication_suspendue_le'),
         });
       case 'GET /etat':
         return (200, {

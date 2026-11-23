@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:sigh_domaine/sigh_domaine.dart'
     show
+        DecisionMobile,
+        EtatDecisionMobile,
         MobCarteIndicateur,
+        MobElementAValider,
+        MobFamilleAValider,
         MobTableauDirection,
+        RefusMobile,
+        gesteValiderADistance,
         mobCartesPilotage,
         mobCartesTableau,
         mobFormaterIndicateur,
@@ -10,6 +16,7 @@ import 'package:sigh_domaine/sigh_domaine.dart'
         mobLireIndicateur,
         mobLibellesEcransDirection,
         mobPhraseFraicheur,
+        mobRefusPublicationSuspendue,
         mobRefusTableauAbsent,
         mobRefusValidationAuPoste,
         mobVariationIndicateur;
@@ -18,6 +25,7 @@ import '../core/theme.dart';
 import '../moteur/moteur_mobile.dart';
 import 'commun.dart';
 import 'garde_droit.dart';
+import 'ventilations.dart';
 
 /// LE TÉLÉPHONE DE LA DIRECTION (23/11/2026) : tableau de bord, « Pilotage & analyse » et validations en LECTURE. Ce que ces écrans montrent est ce que la mère a diffusé par le canal
 /// chiffré (agrégats non nominatifs, jamais recalculés ici) ; chaque écran dit QUAND la mère l'a établi, et « non disponible » n'est jamais un zéro. Les droits viennent de la matrice,
@@ -34,18 +42,36 @@ class _ParTableau extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = moteur;
     if (m is! ExtensionsDirection) return const SizedBox.shrink();
-    return ValueListenableBuilder<TableauRecu?>(
-      valueListenable: (m as ExtensionsDirection).tableauDirection,
-      builder: (c, recu, _) {
-        if (recu == null) {
+    // Publication suspendue par la clinique : ni indicateur, ni ventilation, ni validation ; le téléphone le DIT (le canal chiffré suit l'interrupteur de publication).
+    return ValueListenableBuilder<DateTime?>(
+      valueListenable: (m as ExtensionsDirection).publicationSuspendue,
+      builder: (c, suspendue, _) {
+        if (suspendue != null) {
           return ListView(padding: const EdgeInsets.all(12), children: [
-            Container(key: const Key('tableau-absent'), child: CarteRefus(mobRefusTableauAbsent)),
+            Container(key: const Key('publication-suspendue'), child: CarteRefus(mobRefusPublicationSuspendue)),
+            Text('Suspendue depuis le ${_dateHeureFr(suspendue)}.', key: const Key('publication-suspendue-depuis'), style: Theme.of(c).textTheme.bodySmall),
           ]);
         }
-        return construire(c, recu);
+        return ValueListenableBuilder<TableauRecu?>(
+          valueListenable: (m as ExtensionsDirection).tableauDirection,
+          builder: (c, recu, _) {
+            if (recu == null) {
+              return ListView(padding: const EdgeInsets.all(12), children: [
+                Container(key: const Key('tableau-absent'), child: CarteRefus(mobRefusTableauAbsent)),
+              ]);
+            }
+            return construire(c, recu);
+          },
+        );
       },
     );
   }
+}
+
+String _dateHeureFr(DateTime d) {
+  final l = d.toLocal();
+  String d2(int n) => n.toString().padLeft(2, '0');
+  return '${d2(l.day)}/${d2(l.month)}/${l.year} à ${d2(l.hour)}h${d2(l.minute)}';
 }
 
 /// La date d'établissement, en toutes lettres : la donnée la plus fraîche que le téléphone détienne, qu'il soit en ligne ou non.
@@ -131,6 +157,7 @@ class TableauDeBord extends StatelessWidget {
                     key: const Key('indicateur-prochaine-echeance'),
                     child: ListTile(title: const Text('Prochaine échéance fiscale'), subtitle: Text(code == null || date == null ? 'non disponible' : '$code · ${_dateFr('$date')}')),
                   ),
+                  VentilationsFinance(ventilations: r.tableau.ventilations),
                 ]),
               ),
             ]);
@@ -186,6 +213,7 @@ class Pilotage extends StatelessWidget {
                           : '${postes.length} poste${postes.length > 1 ? 's' : ''}${plusAncien == null ? '' : ' · la synchronisation la plus ancienne date de ${mobPhraseFraicheur(plusAncien, maintenant()).replaceFirst('Établi le ', '')}'}'),
                     ),
                   ),
+                  VentilationsActivite(ventilations: r.tableau.ventilations),
                 ]),
               ),
             ]);
@@ -194,8 +222,9 @@ class Pilotage extends StatelessWidget {
       );
 }
 
-/// « Validations en attente » : la liste des éléments à valider que ce profil peut voir, en LECTURE. Valider est un geste réservé qui se pose au poste : la commande est ABSENTE
-/// du téléphone, et chaque famille renvoie « à valider au poste » (refus nommé).
+/// « Validations en attente » : la liste des éléments à valider que ce profil peut voir. Le détenteur du geste réservé « valider à distance » (Direction, selon la fiche de rôle) les VALIDE depuis son
+/// téléphone par une DÉCISION SIGNÉE (motif obligatoire) que la mère contrôle puis applique sous son rôle ; l'écran dit « transmise à la mère, en attente » jusqu'à son acquittement, jamais « validé »
+/// avant. Sans le geste, la commande est ABSENTE du téléphone et chaque famille renvoie « à valider au poste » (refus nommé). Le droit est relu à chaque affichage : retiré, la commande disparaît à chaud.
 class Validations extends StatelessWidget {
   const Validations({super.key, required this.moteur, this.horloge});
   final MoteurMobile moteur;
@@ -211,42 +240,155 @@ class Validations extends StatelessWidget {
         construire: (_) => _ParTableau(
           moteur: moteur,
           maintenant: maintenant,
-          construire: (c, r) {
-            final t = r.tableau;
-            return Column(children: [
-              BandeauFraicheur(tableau: t, maintenant: maintenant()),
-              Expanded(
-                child: ListView(key: const Key('validations'), padding: const EdgeInsets.all(12), children: [
-                  Text(
-                    t.totalAValider == 0
-                        ? 'Rien à valider pour votre profil.'
-                        : '${t.totalAValider} élément${t.totalAValider > 1 ? 's' : ''} à valider, lecture seule : la validation se pose au poste de la clinique.',
-                    key: const Key('validations-total'),
-                    style: Theme.of(c).textTheme.titleSmall,
-                  ),
-                  const SizedBox(height: 8),
-                  for (final f in t.validations)
-                    Card(
-                      key: Key('famille-${f.famille}'),
-                      child: ExpansionTile(
-                        title: Text(f.libelle),
-                        subtitle: Text('${f.enAttente} en attente · ${f.module}'),
-                        children: [
-                          for (final e in f.elements) ListTile(dense: true, key: Key('element-${f.famille}-${e.id}'), title: Text(e.libelle)),
-                          if (f.enAttente > f.elements.length) ListTile(dense: true, title: Text('… et ${f.enAttente - f.elements.length} autre(s), à voir au poste')),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                            child: Container(key: Key('au-poste-${f.famille}'), child: CarteRefus(mobRefusValidationAuPoste(f.libelle))),
-                          ),
-                        ],
+          construire: (c, r) => ValueListenableBuilder<EtatDroits>(
+            valueListenable: moteur.droits,
+            builder: (c, _, __) {
+              final t = r.tableau;
+              final ext = moteur as ExtensionsDirection;
+              // La commande n'existe que pour qui détient le geste réservé (matrice en force, évaluée à chaque affichage).
+              final peut = moteur.droits.peutGeste(gesteValiderADistance);
+              return ValueListenableBuilder<Map<String, DecisionMobile>>(
+                valueListenable: ext.decisions,
+                builder: (c, decisions, _) => Column(children: [
+                  BandeauFraicheur(tableau: t, maintenant: maintenant()),
+                  Expanded(
+                    child: ListView(key: const Key('validations'), padding: const EdgeInsets.all(12), children: [
+                      Text(
+                        t.totalAValider == 0
+                            ? 'Rien à valider pour votre profil.'
+                            : (peut
+                                ? '${t.totalAValider} élément${t.totalAValider > 1 ? 's' : ''} à valider : vous pouvez les valider ici par une décision signée (motif obligatoire), que la mère contrôle puis applique sous votre rôle.'
+                                : '${t.totalAValider} élément${t.totalAValider > 1 ? 's' : ''} à valider, lecture seule : la validation se pose au poste de la clinique.'),
+                        key: const Key('validations-total'),
+                        style: Theme.of(c).textTheme.titleSmall,
                       ),
-                    ),
-                  const SizedBox(height: 8),
-                  Text('Écran du poste : « ${mobLibellesEcransDirection['validations']} ».', style: Theme.of(c).textTheme.bodySmall),
+                      const SizedBox(height: 8),
+                      for (final f in t.validations)
+                        Card(
+                          key: Key('famille-${f.famille}'),
+                          child: ExpansionTile(
+                            title: Text(f.libelle),
+                            subtitle: Text('${f.enAttente} en attente · ${f.module}'),
+                            children: [
+                              for (final e in f.elements) _ElementAValider(ext: ext, famille: f, element: e, peut: peut, decision: decisions['${f.famille}|${e.id}']),
+                              if (f.enAttente > f.elements.length) ListTile(dense: true, title: Text('… et ${f.enAttente - f.elements.length} autre(s), à voir au poste')),
+                              if (!peut)
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                                  child: Container(key: Key('au-poste-${f.famille}'), child: CarteRefus(mobRefusValidationAuPoste(f.libelle))),
+                                ),
+                            ],
+                          ),
+                        ),
+                      const SizedBox(height: 8),
+                      Text('Écran du poste : « ${mobLibellesEcransDirection['validations']} ».', style: Theme.of(c).textTheme.bodySmall),
+                    ]),
+                  ),
                 ]),
-              ),
-            ]);
-          },
+              );
+            },
+          ),
         ),
+      );
+}
+
+/// Un élément à valider : son libellé, son état d'acquittement, et (pour le détenteur du geste) la commande « Valider (signé) ».
+class _ElementAValider extends StatelessWidget {
+  const _ElementAValider({required this.ext, required this.famille, required this.element, required this.peut, this.decision});
+  final ExtensionsDirection ext;
+  final MobFamilleAValider famille;
+  final MobElementAValider element;
+  final bool peut;
+  final DecisionMobile? decision;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = decision;
+    final refusee = d != null && d.etat == EtatDecisionMobile.refusee;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      ListTile(
+        dense: true,
+        key: Key('element-${famille.famille}-${element.id}'),
+        title: Text(element.libelle),
+        subtitle: d == null || refusee ? null : Text(d.texte, key: Key('decision-${famille.famille}-${element.id}')),
+        trailing: peut && (d == null || refusee)
+            ? FilledButton.tonal(
+                key: Key('valider-${famille.famille}-${element.id}'),
+                onPressed: () => _signer(context),
+                child: const Text('Valider (signé)'),
+              )
+            : null,
+      ),
+      if (refusee)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+          child: Container(key: Key('decision-${famille.famille}-${element.id}'), child: CarteRefus(RefusMobile(d.code ?? 'REFUS', d.texte, (d.geste ?? '').isEmpty ? 'Refaire la validation' : d.geste!))),
+        ),
+    ]);
+  }
+
+  Future<void> _signer(BuildContext context) => showDialog<void>(
+        context: context,
+        builder: (_) => _DialogueSignature(ext: ext, famille: famille, element: element),
+      );
+}
+
+/// Le motif (obligatoire) puis « Signer et envoyer » : la décision part sous le nom de l'agent appairé et le rôle fixé par la mère.
+class _DialogueSignature extends StatefulWidget {
+  const _DialogueSignature({required this.ext, required this.famille, required this.element});
+  final ExtensionsDirection ext;
+  final MobFamilleAValider famille;
+  final MobElementAValider element;
+
+  @override
+  State<_DialogueSignature> createState() => _EtatDialogueSignature();
+}
+
+class _EtatDialogueSignature extends State<_DialogueSignature> {
+  final _motif = TextEditingController();
+  RefusMobile? _refus;
+  bool _envoi = false;
+
+  @override
+  void dispose() {
+    _motif.dispose();
+    super.dispose();
+  }
+
+  Future<void> _envoyer() async {
+    setState(() {
+      _envoi = true;
+      _refus = null;
+    });
+    try {
+      await widget.ext.valider(famille: widget.famille.famille, id: widget.element.id, libelle: widget.element.libelle, motif: _motif.text);
+      if (mounted) Navigator.of(context).pop();
+    } on RefusMobile catch (r) {
+      if (mounted) {
+        setState(() {
+          _refus = r;
+          _envoi = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        key: const Key('dialogue-signature'),
+        title: Text('Valider « ${widget.element.libelle} »'),
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${widget.famille.libelle}. Votre décision est signée (auteur, rôle, date et heure, motif, empreinte) et envoyée à la mère, qui la contrôle chez elle avant de l’appliquer.',
+                style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: 8),
+            TextField(key: const Key('motif-validation'), controller: _motif, minLines: 2, maxLines: 4, decoration: const InputDecoration(labelText: 'Motif de la validation (obligatoire)')),
+            if (_refus != null) Container(key: const Key('refus-signature'), child: CarteRefus(_refus!)),
+          ]),
+        ),
+        actions: [
+          TextButton(key: const Key('annuler-signature'), onPressed: _envoi ? null : () => Navigator.of(context).pop(), child: const Text('Annuler')),
+          FilledButton(key: const Key('signer-envoyer'), onPressed: _envoi ? null : _envoyer, child: const Text('Signer et envoyer')),
+        ],
       );
 }

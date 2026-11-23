@@ -28,13 +28,22 @@ void main() {
     test('la fonction fixée par la mère donne le rôle de la matrice ; un autre rôle n\'en reçoit aucun', () {
       expect(mobRoleDroits(reception: false, fonction: 'direction'), 'direction');
       expect(mobRoleDroits(reception: false, fonction: 'da'), 'da');
-      expect(mobRoleDroits(reception: false, fonction: 'comptable'), isNull);
+      expect(mobRoleDroits(reception: false, fonction: 'caissier'), isNull);
+      // 23/11/2026 : le geste est élargi (proposition de la graine) au Directeur Médical et au Comptable, dont le profil a déjà un tableau de bord décisionnel au poste.
+      expect(mobRoleDroits(reception: false, fonction: 'comptable'), 'comptable');
+      expect(mobRoleDroits(reception: false, fonction: 'dm'), 'dm');
     });
 
-    test('Direction et DAF voient les trois écrans ; aucun rôle de soin, ni la réception, ne les voit (RG-13)', () {
-      for (final role in mobFonctionsDirection) {
+    test('Direction et DAF voient les trois écrans ; les rôles élargis ne voient que ce que leur matrice leur ouvre au poste ; aucun rôle de soin, ni la réception, ne les voit (RG-13)', () {
+      for (final role in ['direction', 'da']) {
         for (final e in mobEcransDirection.keys) {
           expect(matrice.peutVoir(role, e), isTrue, reason: '$role/$e');
+        }
+      }
+      expect(mobFonctionsDirection, containsAll(['direction', 'da', 'dm', 'comptable']));
+      for (final role in mobFonctionsDirection) {
+        for (final e in mobEcransDirection.entries) {
+          expect(matrice.peutVoir(role, e.key), matrice.matrice.droit(role, e.value).voir, reason: '$role/${e.key} suit l’écran du poste ${e.value}');
         }
       }
       for (final role in ['medecin', 'sage_femme', 'infirmier', 'aide_soignant', 'reception', 'caissier', 'stock']) {

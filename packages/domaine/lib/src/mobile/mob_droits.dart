@@ -16,6 +16,7 @@ import 'dart:convert' show JsonCodec;
 
 import '../droits/a_chaud.dart';
 import '../droits/donnees_sensibles.dart';
+import '../droits/gestes_reserves.dart' show DroitsGestes;
 import '../droits/matrice.dart';
 import '../navigation/manifeste.dart';
 import 'mob_direction.dart' show mobEcransDirection, mobFonctionsDirection, mobLibellesEcransDirection;
@@ -137,6 +138,11 @@ class MatriceMobile {
   /// Les droits sur les DONNÉES SENSIBLES du patient (`donnees_sensibles.dart`) : le MÊME calcul que le poste, sur les fiches que la mère a livrées. Évalué à
   /// chaque appel : une décision livrée par la synchronisation s'applique à la lecture suivante, sans réappairage.
   DroitsSensibles get donneesSensibles => DroitsSensibles(fiches: _fiches, peutVoirEcran: matrice.peutVoir);
+
+  /// Le rôle détient-il ce GESTE RÉSERVÉ (fiches `rbac` en force sur ce téléphone, rôle archivé et activité fermée compris) ? Un rôle inconnu (`null`) : non. Évalué à chaque appel : la commande
+  /// d'un geste que la clinique a retiré disparaît à chaud.
+  bool peutGeste(String? role, String geste) =>
+      role != null && DroitsGestes(fiches: _fiches, estArchive: matrice.estArchive, ecranActif: matrice.ecranActif).peut(role, geste);
 
   /// Le rôle peut-il lire la catégorie ? Un rôle inconnu (`null`) ne lit rien de sensible.
   bool peutLireSensible(String? role, String categorie) => role != null && donneesSensibles.peut(role, categorie);

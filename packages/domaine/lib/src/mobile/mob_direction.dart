@@ -9,13 +9,15 @@
 ///  * le schéma est FERMÉ et contrôlé aux deux bouts ([mobValiderTableauDirection]) : un champ en trop, une chaîne libre hors des libellés d'éléments, un type inattendu : refus ;
 ///  * une mesure non calculable vaut `null` et se dit « non disponible » : jamais zéro. La date de génération se montre toujours.
 ///
-/// La VALIDATION ne voyage pas du téléphone vers la mère (décision d'ingénierie du 23/11/2026) : c'est un geste réservé qui exige le rôle, le motif et les contrôles du poste ;
-/// le téléphone la CONSULTE et renvoie « à valider au poste » (refus nommé [mobRefusValidationAuPoste]).
+/// La VALIDATION (Direction, 23/11/2026, nuit) : le détenteur du geste réservé `valider_a_distance` la pose depuis son téléphone par une DÉCISION SIGNÉE déposée à la mère, qui la contrôle
+/// et l'applique sous son rôle (`decision_signee_mobile.dart`) ; sans ce geste la commande est ABSENTE et le téléphone renvoie « à valider au poste » (refus nommé
+/// [mobRefusValidationAuPoste]). Le canal SUIT l'interrupteur de publication : coupé, le téléphone dit [mobRefusPublicationSuspendue].
 library;
 
 import '../droits/gestes_reserves.dart' show gesteConsulterTableauMobile, gesteReserve;
 import '../format/format_fr.dart' show nombre;
 import '../mere/indicateurs_clinique.dart' show ikValider;
+import '../mere/ventilations_clinique.dart' show ventValider;
 import '../validation/validation.dart' show CompteFamille;
 import 'mob_regles.dart' show RefusMobile;
 
@@ -105,10 +107,13 @@ class MobFamilleAValider {
 
 /// Le message du téléphone de la Direction, décodé et vérifié.
 class MobTableauDirection {
-  const MobTableauDirection({required this.genereLe, required this.instantane, required this.validations});
+  const MobTableauDirection({required this.genereLe, required this.instantane, required this.validations, this.ventilations});
   final DateTime genereLe;
   final Map<String, Object?> instantane;
   final List<MobFamilleAValider> validations;
+
+  /// Les ventilations non nominatives (ADR-0007, amendement du 23/11/2026) ; `null` : la mère n'en a pas joint.
+  final Map<String, Object?>? ventilations;
 
   int get totalAValider => validations.fold(0, (s, f) => s + f.enAttente);
 }
@@ -120,12 +125,14 @@ Map<String, Object?> mobConstruireTableauDirection({
   required List<CompteFamille> comptes,
   required Map<String, String> libellesElements,
   required DateTime maintenant,
+  Map<String, Object?>? ventilations,
 }) {
   String rogne(String s) => s.length <= mobMaxLibelle ? s : '${s.substring(0, mobMaxLibelle - 1)}…';
   return {
     'schema': mobTableauVersion,
     'genere_le': maintenant.toUtc().millisecondsSinceEpoch,
     'instantane': instantane,
+    if (ventilations != null) 'ventilations': ventilations,
     'validations': [
       for (final c in comptes.where((c) => (c.enAttente ?? 0) > 0).take(mobMaxFamillesValidation))
         {
@@ -148,13 +155,14 @@ final RegExp _reModule = RegExp(r'^[A-Z0-9]{1,8}$');
 List<String> mobValiderTableauDirection(Object? m) {
   final d = <String>[];
   if (m is! Map) return ['message : objet attendu'];
-  const permis = {'schema', 'genere_le', 'instantane', 'validations'};
+  const permis = {'schema', 'genere_le', 'instantane', 'validations', 'ventilations'};
   for (final k in m.keys) {
     if (!permis.contains(k)) d.add('$k : champ inattendu');
   }
   if (m['schema'] != mobTableauVersion) d.add('schema : version inconnue');
   if (m['genere_le'] is! int || (m['genere_le'] as int) < 0) d.add('genere_le : horodatage entier attendu');
   d.addAll(ikValider(m['instantane']).map((x) => 'instantane.$x'));
+  if (m['ventilations'] != null) d.addAll(ventValider(m['ventilations']));
   final v = m['validations'];
   if (v is! List) {
     d.add('validations : liste attendue');
@@ -199,6 +207,7 @@ List<String> mobValiderTableauDirection(Object? m) {
 MobTableauDirection mobDecoderTableauDirection(Map<String, Object?> m) => MobTableauDirection(
       genereLe: DateTime.fromMillisecondsSinceEpoch(m['genere_le'] as int, isUtc: true),
       instantane: (m['instantane'] as Map).cast<String, Object?>(),
+      ventilations: m['ventilations'] is Map ? (m['ventilations'] as Map).cast<String, Object?>() : null,
       validations: [
         for (final f in (m['validations'] as List).cast<Map>())
           MobFamilleAValider(
@@ -260,6 +269,13 @@ RefusMobile mobRefusValidationAuPoste(String libelleFamille) => RefusMobile(
     'VALIDATION_AU_POSTE',
     'La validation de « $libelleFamille » est un geste réservé qui se pose au poste de la clinique : le téléphone la consulte sans la poser.',
     'La valider au poste, à l’écran « ${mobLibellesEcransDirection['validations']} »');
+
+/// Le refus d'un téléphone dont la publication est suspendue par la clinique : le canal chiffré des téléphones SUIT l'interrupteur de publication (Direction, 23/11/2026). Plus d'instantané ni de
+/// validations tant qu'elle est coupée ; la donnée déjà reçue est retirée de l'écran.
+const RefusMobile mobRefusPublicationSuspendue = RefusMobile(
+    'PUBLICATION_SUSPENDUE',
+    'Publication suspendue : la clinique a coupé la publication vers les téléphones. Aucun indicateur ni aucune validation n’est diffusé tant qu’elle l’est.',
+    'Attendre la reprise de la publication, ou consulter le poste de la clinique');
 
 /// Le refus d'un téléphone qui n'a encore rien reçu de la mère.
 const RefusMobile mobRefusTableauAbsent = RefusMobile(
