@@ -137,6 +137,8 @@ Les captures d'écran envoyées avec les demandes du 21 et du 23/11/2026 sont co
 
 - **Portage décidé (OUI) des fonctions du projet d'origine** : factures à un tiers, planning personnalisé, équipe du Surveillant, plan annuel, puis réglages AX/AV/AG/AF/AO/AN/AP/AM ; décisions consignées dans `docs/prd/DECISIONS-2026-11-21.md`. « Corriger les limites » de la recherche vers les fiches : demandé (allergies liées, documents du fournisseur, fiches prescripteur/analyse/compte, journal d'audit sur patient et agent, annulation d'un certificat depuis sa fiche).
 
+- **Décisions AC, AD, AB, W, U, T, S, R, AE, AF** consignées dans `docs/prd/DECISIONS-2026-11-21.md` (points à rapprocher : AB/R 1 stock initial par le gestionnaire de stock sur un fileul contre « réservé à la mère » ; AD validation à distance par la Direction).
+
 ## En attente
 
 - **Questions de la Direction** : aucune ouverte (décisions du 21/11/2026 validées). Libellés « Assujetti / Exonéré » et liste des régimes d'imposition : à faire confirmer par l'expert-comptable.

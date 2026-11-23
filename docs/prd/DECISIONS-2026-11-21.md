@@ -120,3 +120,42 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | AF | Changement de jour sans tâche de minuit | Projection à l'ouverture d'un écran |
 | AF | Première analyse d'un article sans prestation de prix | Garder le poste ainsi (l'accepte) |
 | Portage | Fonctions du projet d'origine | PORTER dans cette réplique : factures à un tiers (BE), planning personnalisé et équipe du Surveillant (AW, BF), plan annuel (AY), puis les réglages ci-dessus ; ordre : factures à un tiers, planning/Surveillant, plan annuel |
+
+## Décisions du 23/11/2026 reprises du projet d'origine (AC, AD, AB, W, U, T, S, R, AE, AF)
+
+| Réf. | Sujet | Décision |
+|---|---|---|
+| AF | Prix d'achat du référentiel produits importé par un fileul | Peut venir du fileul ; la mère valide EN BLOC (déjà noté) |
+| AC | Seuils d'acceptation de l'assistant déterministe (vraies questions) | Bonne intention ≥ 90 %, mauvaise intention répondue ≤ 2 %, zéro réponse inventée, 100 % des écritures et avis médicaux refusés |
+| AC | Dernière visite d'un patient | La plus récente des dates de consultation, d'admission et de facture |
+| AC | Stock à une date passée | Lancer un LOT d'INSTANTANÉ DATÉ du stock (d'ici là : « non calculable » `NON_CALCULABLE_HISTORIQUE`) |
+| AC | Paie dans l'assistant | Aucune intention de paie en version 1 (`INTENTION_INCONNUE`) |
+| AC | Questions réelles | Cinq par rôle (réception, caisse, pharmacie, stock, comptabilité, laboratoire, Direction) avec fautes et abréviations, en plus des cent de l'annexe |
+| AD | Une demande par ligne pour les prix | La demande d'import vérifiée est rejouée ligne à ligne par la mère sous le rôle de l'auteur |
+| AD | Le « Oui » d'un fileul | Vaut proposition, même de la Direction (la décision revient à la DAF ou à la Direction sur la mère) ; la Direction peut aussi VALIDER À DISTANCE par une décision signée appliquée par la mère (à confirmer) |
+| AD | Garanties | Écrites chez le fileul ET demandées, versions lues à la date de la pièce |
+| AD | Facture sous une couverture | Tenir un HORODATAGE DE CRÉATION sur les factures |
+| AD | Courriers | Gardé tel quel (droits d'origine de l'administration) |
+| AD | Budget d'un exercice clos | L'écran « Budgets » refuse aussi la saisie manuelle |
+| AB | Stock détail initial et bon de transfert | C'est le GESTIONNAIRE DE STOCK qui les fait (depuis son poste, y compris un fileul), synchronisés vers la mère et les autres fileuls (exception à « réservé à la mère » : contrôle contre le double comptage au rejeu) |
+| AB | Régularisation d'un comptage importé | L'import crée une feuille « à régulariser » sans toucher au stock ; la régularisation est un geste humain (droit d'éditer « Inventaires ») |
+| AB | Fiche de consultation de la vue unifiée | Lecture = le DOSSIER de consultation qui renvoie à l'écran « Fiche de consultation » |
+| AB | Remplacement d'un fichier | L'ancienne pièce est RETIRÉE, l'historique est listé, pas de lecture de l'ancienne version |
+| W 1 | « Le même fichier » | Identité de CONTENU normalisé (SHA-256 du jeu et de ses lignes) |
+| W 2-7 | Idempotence des imports | Fichier presque identique = autre lot (`DOUBLON_MAGASIN`) ; identité retenue tant que des fiches du lot existent ; même fichier du même fileul : permis si le lot précédent est défait sinon `LOT_DEJA_IMPORTE` ; refus de la mère rejoué à l'analyse ; adoption sous une autre série avec rebase ; identifiants de fiches `IMP` + 20 premiers caractères de l'identité (suffixe T<n>) |
+| AE | Grille imprimée | Comparaison de STRUCTURE (pas pixel à pixel) |
+| U 1 | Conservation de l'historique de synchronisation | 90 jours (bornes 30 et 365) |
+| U 2 | Intervalle entre deux relevés | 10 minutes (bornes 1 et 60) |
+| U 3 | Fileul « en retard » / « silencieux » | 30 minutes / 240 minutes, ou plus de 500 opérations de retard de journal |
+| U 4 | Mère « en retard » / « silencieuse » | 2 minutes / 5 minutes ; l'alerte de battement lit le réglage en base |
+| U 5 | Mobile « en retard » / « silencieux » | 12 h / 48 h |
+| U 6 | Boîte qui grossit | 200 enveloppes non relevées |
+| U 7-8 | Publication des fileuls | La mère publie leur état ; nom du poste = étiquette d'appairage (40 caractères, jamais un identifiant de dossier), avec consigne |
+| U 9 | Version du protocole | La mère PUBLIE un numéro de version |
+| U 10 | Accès du panneau du relais | Réservé aux comptes `superadmin` |
+| U 11 | Fileul « jamais vu » | Alerte après 3 jours sans premier contact |
+| U 12 | Écran « Synchronisation » | À PORTER AU POSTE (la mère a déjà les compteurs) |
+| T | Lecture OCR | ACTIVÉE d'office dès qu'un moteur est installé ; moteur LOCAL installé avec le poste ; texte conservé sans limite ; relance par qui peut écrire sur l'écran de la pièce ; texte lu d'une zone 2 voyage vers tous les fileuls (seul l'affichage est de zone) ; trois scans d'essai (dossier propre au poste, hors dépôt) |
+| S | Fichiers | Même clé que le magasin (une seule clé à sauvegarder) ; pas de transit par le relais en ligne ; PDF ouvert dans l'application du système depuis une copie temporaire en clair (effacée après dix minutes) ; rôle de la zone déclaré par le poste ; le poste mère et son service partagent le dossier des fichiers |
+| R 1 | Grand Stock importé par un fileul | Le gestionnaire de stock peut créer et importer le stock initial (c'est son rôle) ; synchronisation automatique vers les autres postes (à rapprocher de AB ci-dessus) |
+| R 2, 8, 9 | Sorties sur lot en attente, deux fileuls, annulation | Sortie déjà faite sur lot refusé : article chez le fileul seul, « Refusée par la mère », restitution partielle ; même inventaire adopté, cellule qui change refusée `DOUBLON_MAGASIN` ; annulation permise tant que la mère n'a pas statué, refusée après (`MOUVEMENT_POSTERIEUR` pour le Grand Stock) |
