@@ -332,6 +332,16 @@ Map<String, Object?> rhaConfirmerValeur({
 List<String> rhaLibellesEnAttente(RhaFiche f, [List<(String, String)> paires = rhaAttentePersonnel]) =>
     [for (final c in rhaValeursEnAttente(f, paires)) rhaLibellesAttente[c] ?? c];
 
+/// LES CHOSES À RENSEIGNER (Direction, 23/11/2026, BF) : pour chaque agent ACTIF, les valeurs d'attente (catégorie, numéro CNSS, date d'embauche, salaire) qui MANQUENT
+/// (champ vide, quel que soit le drapeau) : un agent sans catégorie ni CNSS reste « à renseigner » ET il est listé ici, pour la notification du centre. Une valeur
+/// présente mais encore provisoire n'y figure pas (elle se CONFIRME, ce n'est pas une saisie manquante). Fonction pure : rend `[(agent, [libellés])]`, dans l'ordre des fiches ;
+/// l'agent qui n'a rien à renseigner n'y est pas. Archivé : exclu (RG-14, il n'est plus au personnel).
+List<({RhaFiche agent, List<String> manques})> rhaChosesARenseigner(Iterable<RhaFiche> agents, [List<(String, String)> paires = rhaAttentePersonnel]) => [
+      for (final a in agents)
+        if (a['statut'] != 'archive' && a['statutArchive'] != true)
+          if ([for (final (champ, _) in paires) if (_videAttente(a[champ])) rhaLibellesAttente[champ] ?? champ] case final m when m.isNotEmpty) (agent: a, manques: m),
+    ];
+
 /// Le portrait de l'agent : les deux premières initiales (`C.initials`).
 String rhaInitiales(Object? s) => '$s'
     .trim()
