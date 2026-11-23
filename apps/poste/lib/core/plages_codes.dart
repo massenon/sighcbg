@@ -119,7 +119,8 @@ class PlagesCodes {
 /// LES NUMÉROS DE BONS NE SE CHEVAUCHENT JAMAIS ENTRE POSTES (Direction, 16/11/2026) : même mécanisme que les codes de dossier (plages reçues de la mère, un carnet PAR SÉRIE : `besoins`,
 /// `commandes`), mêmes règles. Deux fileuls hors ligne qui exprimaient chacun « le plus grand rang + 1 » produisaient deux `BEB-2026-0004` : avec une plage, chacun tire dans la sienne.
 /// Plage épuisée hors ligne : une référence PROVISOIRE (`BEB-2026-PROV-…`), unique par poste et par instant, qui ne ressemble à aucun numéro de série et que personne ne confondra ;
-/// elle n'est PAS renumérotée par la mère (un bon n'est pas une pièce certifiante ; la renuméroter romprait le lien avec le papier déjà remis au service). Les plages vivent dans la
+/// pour une COMMANDE, la mère lui donne son rang DÉFINITIF à la création (Direction, 23/11/2026, BB 1-3 : elle numérote aussi par le service ; `commandeReferenceDefinitive`, unique par construction) ;
+/// un bon de besoins garde sa référence provisoire (un bon n'est pas une pièce certifiante). Les plages vivent dans la
 /// même collection locale que celles des dossiers, distinguées par le champ `nom`.
 class PlagesNumeros {
   PlagesNumeros._(this.magasin);

@@ -364,7 +364,7 @@ void _vacationsAValider(Magasin m) {
 /// Une facture à une entreprise FICTIVE (société de démonstration, IFU d'exemple) déjà émise et « en attente de certification » : le jeu livré n'a aucune ligne de relevé à réclamer.
 void _semerFactureEntreprise(Magasin m) {
   m.collection('facturesTiers').inserer({
-    'numero': 'FT-2026-00001',
+    'numero': 'FT-2026-0001',
     'type': 'tiers_payeur',
     'statut': 'actif',
     'date': '2026-11-16',

@@ -126,11 +126,11 @@ void main() {
     final id2 = emettre(f2, 'F2-FAC2');
     await tour();
     final n1 = (await mere.lire(d.colFacturesTiers, id1))!.data['numero'], n2 = (await mere.lire(d.colFacturesTiers, id2))!.data['numero'];
-    expect({n1, n2}, {'FT-2031-00001', 'FT-2031-00002'}, reason: 'la mère donne deux rangs DÉFINITIFS distincts');
+    expect({n1, n2}, {'FT-2031-0001', 'FT-2031-0002'}, reason: 'la mère donne deux rangs DÉFINITIFS distincts');
     // Chaque poste lit les DEUX pièces sous leur numéro définitif, y compris celui qui l'avait émise provisoirement.
     for (final m in [f1, f2, mm]) {
       final numeros = {for (final f in m.collection(d.colFacturesTiers).toutes) '${f['numero']}'};
-      expect(numeros, {'FT-2031-00001', 'FT-2031-00002'}, reason: 'plus aucun numéro provisoire');
+      expect(numeros, {'FT-2031-0001', 'FT-2031-0002'}, reason: 'plus aucun numéro provisoire');
     }
     expect(f1.collection(d.colFacturesTiers).parId(id1)!['numero'], n1);
 

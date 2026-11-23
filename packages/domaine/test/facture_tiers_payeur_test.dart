@@ -72,7 +72,7 @@ void main() {
       final v0 = emettre();
       expect(v0.ok, isTrue, reason: '${v0.refus?.code} ${v0.refus?.motif}');
       final f = v0.fiche!;
-      expect(f['numero'], 'FT-2026-00001');
+      expect(f['numero'], 'FT-2026-0001');
       expect(f['type'], typeFactureTiersPayeur);
       expect([f['acheteurIfu'], f['acheteurNom']], [ifu, 'GIZ Bénin SARL']);
       expect([f['aibSituation'], f['aibTaux']], ['ifu_inactif_ou_absent', 5], reason: 'la situation est celle que le comptable a choisie, le taux celui du barème arrêté');
@@ -87,15 +87,15 @@ void main() {
 
     test('le numéro suit le plus grand rang porté, archives comprises (une fiche archivée au milieu ne redonne jamais un numéro)', () {
       final tiers = [
-        {'numero': 'FT-2026-00001', 'statut': 'actif', 'piecesFilles': ['AUTRE-1']},
-        {'numero': 'FT-2026-00006', 'statut': 'archive', 'piecesFilles': ['AUTRE-2']},
+        {'numero': 'FT-2026-0001', 'statut': 'actif', 'piecesFilles': ['AUTRE-1']},
+        {'numero': 'FT-2026-0006', 'statut': 'archive', 'piecesFilles': ['AUTRE-2']},
       ];
-      expect(emettre(tiers: tiers).fiche!['numero'], 'FT-2026-00007');
+      expect(emettre(tiers: tiers).fiche!['numero'], 'FT-2026-0007');
       // L'année suivante, la série repart à 1.
       final v1 = emettreFactureTiersPayeur(
           role: 'comptable', acheteurIfu: ifu, acheteurNom: 'GIZ', situationChoisie: 'ifu_inactif_ou_absent', compagnieCode: 'NSIA', compagnieNom: 'NSIA ASSURANCE', periode: 'mois',
           periodeLibelle: 'Mensuelle', depuis: '2026-10-17', ligne: giz(), facturesTiers: tiers, date: DateTime(2027, 1, 5), situations: situations, versions: bareme, auteur: 'T');
-      expect(v1.fiche!['numero'], 'FT-2027-00001');
+      expect(v1.fiche!['numero'], 'FT-2027-0001');
     });
 
     test('la facture du PATIENT reste sans acheteur ni AIB : le moteur de la caisse n\'est pas touché par cette pièce', () {
@@ -135,10 +135,10 @@ void main() {
 
     test('une facture patient déjà réclamée par une autre facture à une entreprise, ou par une facture mère émise : FILLE_DEJA_FACTUREE, la pièce est nommée', () {
       final r1 = emettre(tiers: [
-        {'numero': 'FT-2026-00002', 'statut': 'actif', 'piecesFilles': ['FP-2026-00002']}
+        {'numero': 'FT-2026-0002', 'statut': 'actif', 'piecesFilles': ['FP-2026-00002']}
       ]).refus!;
       expect(r1.code, 'FILLE_DEJA_FACTUREE');
-      expect(r1.motif, allOf(contains('FP-2026-00002'), contains('FT-2026-00002')));
+      expect(r1.motif, allOf(contains('FP-2026-00002'), contains('FT-2026-0002')));
       final r2 = emettre(meres: [
         {'numero': 'FM-2026-0004', 'statut': 'actif', 'piecesFilles': ['FP-2026-00001']}
       ]).refus!;
@@ -146,7 +146,7 @@ void main() {
       expect(r2.motif, contains('FM-2026-0004'));
       // Une pièce ARCHIVÉE ne réclame plus rien (RG-14 : elle a été retirée).
       expect(emettre(tiers: [
-        {'numero': 'FT-2026-00002', 'statut': 'archive', 'piecesFilles': ['FP-2026-00002']}
+        {'numero': 'FT-2026-0002', 'statut': 'archive', 'piecesFilles': ['FP-2026-00002']}
       ]).ok, isTrue);
     });
 

@@ -264,6 +264,7 @@ Future<void> main() async {
   // LA REPRISE DES PRIX (lot T6) : un poste qui avait enregistré ses actes avant le référentiel de prix le garde, le prix facturé hier devient la version 1. Seule la MÈRE
   // (ou un poste autonome) reconstruit les collections de lecture ; un fileul les reçoit avec la configuration.
   TarifsPoste.reprendre(magasin, fileul: params.rejoint && params.mode != ModePoste.mere);
+  ServiceInstallation.de(magasin).modeFileul = params.mode == ModePoste.fileul;
   // LE PRIX D'ACHAT DES PRODUITS (circuit des produits) : chaque article actif reçoit sa version 1 (« reprise », sans date inventée) ; la fiche suit ensuite la version en vigueur. La mère seule écrit.
   if (!(params.rejoint && params.mode != ModePoste.mere)) {
     TarifsPoste.assurerProduits(magasin);

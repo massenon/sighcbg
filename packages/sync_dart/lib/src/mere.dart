@@ -10,7 +10,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:sigh_domaine/sigh_domaine.dart'
-    show DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, seuilEntierA;
+    show DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, seuilEntierA;
 
 import 'commun.dart';
 import 'depot.dart';
@@ -742,6 +742,26 @@ class Mere {
           numero = def;
           champNumero = 'numero';
         }
+      }
+      // BB 1-3 (23/11/2026) : la MÈRE numérote aussi les commandes par le service. Une commande créée avec une référence PROVISOIRE (plage épuisée hors ligne, `BC-AAAA-PROV-…`) reçoit son rang
+      // DÉFINITIF ici : tiré du carnet `commandes` de la mère (jamais dans une plage déjà allouée à un poste), au-dessus du plus grand rang déjà écrit. Unique par construction : plus de simple marquage.
+      if (collection == 'commandes' && commandeReferenceProvisoire(champs['reference'])) {
+        final an = commandeAnneeProvisoire(champs['reference'])!;
+        final refs = <Object?>[
+          for (final r in await base.select("SELECT data FROM fiches WHERE collection='commandes'")) (jsonDecode(r['data'] as String) as Map)['reference']
+        ];
+        final cle = 'next_plage_commandes_$an';
+        var debut = await base.metaInt(cle);
+        if (debut < 1) {
+          debut = debutProchainePlage([for (final r in await base.select('SELECT appareil, nom, debut, fin, annee FROM plages')) PlageNumeros.depuis(r)!], nom: 'commandes', annee: an);
+        }
+        final mini = commandeRangMinimalDefinitif(an, refs);
+        if (mini > debut) debut = mini;
+        await base.poserMeta(cle, debut + 1);
+        final def = commandeReferenceDefinitive(an, debut);
+        champs['reference'] = def;
+        numero = def;
+        champNumero = 'reference';
       }
       String? doublon;
       if (collection == 'patients' && champs['nom'] != null && '${champs['nom']}'.isNotEmpty && champs['naissance'] != null && '${champs['naissance']}'.isNotEmpty) {

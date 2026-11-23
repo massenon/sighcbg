@@ -138,7 +138,7 @@ void main() {
         mere.traiter({'id': 'op${n++}', 'type': type, 'collection': c, 'fiche': fiche, 'champs': champs, 'hlc': 1000 + n, 'vu': <String, Object?>{}}, a);
     String? code(Map<String, Object?> r) => r['statut'] == 'refusee' ? '${r['code']}' : null;
     final fileul = Appareil('F1', 'fileul'), laMere = Appareil('mere', 'mere'), mobile = Appareil('T1', 'mobile', 'soignant', 'infirmier');
-    final piece = {'numero': 'FT-2031-00001', 'type': 'tiers_payeur', 'montantTTC': 12000, 'statutMecef': 'en_attente'};
+    final piece = {'numero': 'FT-2031-0001', 'type': 'tiers_payeur', 'montantTTC': 12000, 'statutMecef': 'en_attente'};
     expect(code(await op(fileul, 'creer', colFacturesTiers, 'FTP1', piece)), 'emission_reservee_mere');
     expect(code(await op(mobile, 'creer', colFacturesTiers, 'FTP1', piece)), 'emission_reservee_mere');
     expect(code(await op(fileul, 'creer', colAvoirsTiersAncienne, 'AVT1', {'reference': 'AV-2031-0001', 'montant': 1})), 'emission_reservee_mere');
@@ -151,10 +151,10 @@ void main() {
     final lignes = {'type': 'tiers_payeur', 'origine': 'lignes', 'statut': 'actif', 'tiersCode': 'TP-001', 'acheteurIfu': '1201555000123', 'acheteurNom': 'Entreprise fictive SARL', 'date': '2031-03-10', 'base': 12000, 'montantTTC': 12000, 'montantDu': 12000, 'lignes': <Object?>[]};
     final r1 = await op(fileul, 'creer', colFacturesTiers, 'F1-FTP1', {...lignes, 'numero': 'FT-2031-PROV-F1-0001'});
     expect(code(r1), isNull);
-    expect([r1['numero'], r1['champNumero']], ['FT-2031-00002', 'numero'], reason: 'la mère avait déjà FT-2031-00001 (sa pièce du relevé)');
-    expect((await mere.lire(colFacturesTiers, 'F1-FTP1'))!.data['numero'], 'FT-2031-00002');
+    expect([r1['numero'], r1['champNumero']], ['FT-2031-0002', 'numero'], reason: 'la mère avait déjà FT-2031-0001 (sa pièce du relevé)');
+    expect((await mere.lire(colFacturesTiers, 'F1-FTP1'))!.data['numero'], 'FT-2031-0002');
     final r2 = await op(Appareil('F2', 'fileul'), 'creer', colFacturesTiers, 'F2-FTP1', {...lignes, 'numero': 'FT-2031-PROV-F2-0001'});
-    expect(r2['numero'], 'FT-2031-00003', reason: 'deux postes hors ligne ne forment jamais le même numéro définitif');
+    expect(r2['numero'], 'FT-2031-0003', reason: 'deux postes hors ligne ne forment jamais le même numéro définitif');
     // Une pièce émise ne se réécrit pas : montant et tiers figés, numéro définitif posé, jamais de certification par un poste ; le cumul d'avoirs, lui, est écrit.
     expect(code(await op(fileul, 'modifier', colFacturesTiers, 'F1-FTP1', {'base': 1})), 'FACTURE_TIERS_FIGEE');
     expect(code(await op(fileul, 'modifier', colFacturesTiers, 'F1-FTP1', {'numero': 'FT-2031-PROV-F1-0001'})), 'FACTURE_TIERS_NUMERO_FIGE');
@@ -207,26 +207,26 @@ void main() {
     expect(mm.collection(valCollectionDepots).toutes.single['genre'], valGenreFactureTiers);
     expect(sm.traiter(), 1);
     final piece = mm.collection(colFacturesTiers).toutes.single;
-    expect(piece['numero'], 'FT-2031-00001');
+    expect(piece['numero'], 'FT-2031-0001');
     expect([piece['acheteurIfu'], piece['acheteurNom'], piece['aibSituation'], piece['aibTaux']], [ifu, 'Entreprise fictive SARL', 'prestation_service', 5]);
     expect(piece['montantTTC'], 16000, reason: 'la part prise en charge de la ligne du avecReleve, rejouée par la mère avec SES factures');
     expect(piece['emisePar'], 'Agent Fileul', reason: 'la mère signe sous le nom de l\'auteur du geste');
     expect(piece['demandeDepotId'], deposee(mm, dep.fiche!['id'])!['id'], reason: 'la pièce porte la trace de la demande qui l\'a fait naître');
     expect(piece['statutMecef'], 'en_attente', reason: 'aucun appareil : le circuit MECeF le dit, aucun numéro fabriqué');
     expect(mm.collection(valCollectionDepots).toutes.single['etat'], valDepotAppliquee);
-    expect(mm.collection(valCollectionDepots).toutes.single['resultatReference'], 'FT-2031-00001');
+    expect(mm.collection(valCollectionDepots).toutes.single['resultatReference'], 'FT-2031-0001');
     expect(mm.collection('audit').toutes.any((x) => x['action'] == 'Facture à une entreprise émise'), isTrue, reason: 'RG-12');
     await tour();
     for (final m in [f1, f2]) {
       final v = m.collection(colFacturesTiers).toutes.single;
-      expect([v['numero'], v['montantTTC'], v['acheteurNom']], ['FT-2031-00001', 16000, 'Entreprise fictive SARL'], reason: 'la pièce de la mère est LUE par les deux fileuls');
+      expect([v['numero'], v['montantTTC'], v['acheteurNom']], ['FT-2031-0001', 16000, 'Entreprise fictive SARL'], reason: 'la pièce de la mère est LUE par les deux fileuls');
     }
     expect(f1.collection(valCollectionDepots).toutes.single['etat'], valDepotAppliquee);
     expect(s1.depotFactureTiersAttendu(factureTiersActionEmettre, 'AFR|mois|Employeur Alpha'), isNull, reason: 'appliquée : plus rien à dire, la pièce parle');
     expect(s1.reconcilier(), 1);
     final notif = f1.collection('notifications').toutes.single;
     expect(notif['libelle'], 'Demande appliquée par la mère');
-    expect(notif['detail'], contains('FT-2031-00001'));
+    expect(notif['detail'], contains('FT-2031-0001'));
     expect(sm.traiter(), 0, reason: 'un dépôt traité n\'est jamais rejoué');
 
     // F2 travaille un peu plus tard : le dernier dépôt d'une cible se lit à la date du geste.
@@ -275,7 +275,7 @@ void main() {
     await tour();
     expect(sm.traiter(), 1);
     final avoir = mm.collection(colAvoirsTiers).toutes.single;
-    expect([avoir['montant'], avoir['factureNumero'], avoir['emisPar']], [6000, 'FT-2031-00001', 'Autre Agent']);
+    expect([avoir['montant'], avoir['factureNumero'], avoir['emisPar']], [6000, 'FT-2031-0001', 'Autre Agent']);
     expect(avoir['reference'], matches(RegExp(r'^AV-2031-\d{4}$')));
     expect(mm.collection(colFacturesTiers).toutes.single['montantAvoirs'], 6000);
     final ecr = [for (final e in mm.collection('ecritures').toutes) if (e['pieceNumero'] == avoir['reference']) e];
@@ -326,6 +326,6 @@ void main() {
       expect(p.motifsRefus, isEmpty, reason: 'aucune écriture refusée par la mère : ${p.motifsRefus}');
     }
     // Les deux collections n'ont jamais voyagé d'un fileul vers la mère : tout vient de la mère.
-    expect(f1.collection(colFacturesTiers).toutes.single['numero'], 'FT-2031-00001');
+    expect(f1.collection(colFacturesTiers).toutes.single['numero'], 'FT-2031-0001');
   });
 }

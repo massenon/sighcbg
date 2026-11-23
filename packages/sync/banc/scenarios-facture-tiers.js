@@ -21,7 +21,7 @@ module.exports = ({ monde, verifier, attendre, dormir, titre }) => ({
     const admin = async (collection, fiche, champs) => (await m.mere.admin('POST', '/admin/referentiel', { collection, fiche, champs })).json;
     const chez = async (f, c, id) => { const l = (await f.liste(c)).find((x) => x.id === id); return l && l.data; };
     const chezMere = async (c, id) => { const r = (await m.mere.admin('GET', '/admin/fiche?collection=' + c + '&id=' + encodeURIComponent(id))).json; return r && !r.absente ? r.data : undefined; };
-    const piece = { numero: 'FT-2031-00001', type: 'tiers_payeur', statut: 'actif', acheteurIfu: '1201555000123', acheteurNom: 'Entreprise Fictive SARL', montantTTC: 24000, aibTaux: 5, aibMontant: 1200, statutMecef: 'en_attente', piecesFilles: ['FP-1', 'FP-2'] };
+    const piece = { numero: 'FT-2031-0001', type: 'tiers_payeur', statut: 'actif', acheteurIfu: '1201555000123', acheteurNom: 'Entreprise Fictive SARL', montantTTC: 24000, aibTaux: 5, aibMontant: 1200, statutMecef: 'en_attente', piecesFilles: ['FP-1', 'FP-2'] };
 
     /* 1. L'émission reste à la mère : un fileul n'écrit ni la facture ni l'avoir. */
     await f1.ecrire({ type: 'creer', collection: 'facturesTiers', fiche: 'FTP00001', champs: piece });
@@ -45,7 +45,7 @@ module.exports = ({ monde, verifier, attendre, dormir, titre }) => ({
     await admin('facturesTiers', 'FTP00001', { statutMecef: 'valide', numeroMecef: 'CC300-000042', codeRetour: 'OK-200', dateTransmission: '2031-03-10T10:00:00Z' });
     verifier('la certification de la mère (NIM, statut) rejoint les deux fileuls ; le montant ne bouge pas',
       await attendre(async () => { const a = await chez(f1, 'facturesTiers', 'FTP00001'), b = await chez(f2, 'facturesTiers', 'FTP00001'); return !!a && !!b && a.statutMecef === 'valide' && b.numeroMecef === 'CC300-000042' && a.montantTTC === 24000; }, 20000));
-    await admin('avoirsTiers', 'AVT00001', { reference: 'AV-2031-0001', factureId: 'FTP00001', factureNumero: 'FT-2031-00001', montant: 10000, type: 'avoir_tiers_payeur', statut: 'actif' });
+    await admin('avoirsTiers', 'AVT00001', { reference: 'AV-2031-0001', factureId: 'FTP00001', factureNumero: 'FT-2031-0001', montant: 10000, type: 'avoir_tiers_payeur', statut: 'actif' });
     await admin('facturesTiers', 'FTP00001', { montantAvoirs: 10000, avoirIds: ['AVT00001'] });
     verifier('l\'avoir émis par la mère et le cumul que la pièce porte arrivent aux deux fileuls',
       await attendre(async () => !!(await chez(f1, 'avoirsTiers', 'AVT00001')) && ((await chez(f2, 'facturesTiers', 'FTP00001')) || {}).montantAvoirs === 10000, 20000));
@@ -100,7 +100,7 @@ module.exports = ({ monde, verifier, attendre, dormir, titre }) => ({
     await f1.ecrire({ type: 'creer', collection: 'facturesTiers', fiche: 'F1-FTP00001', champs: piece('F1') });
     await f2.ecrire({ type: 'creer', collection: 'facturesTiers', fiche: 'F2-FTP00001', champs: piece('F2') });
     verifier('la mère accepte les deux pièces des fileuls (origine « lignes ») et leur donne deux rangs DÉFINITIFS distincts',
-      await attendre(async () => { const a = await chezMere('facturesTiers', 'F1-FTP00001'), b = await chezMere('facturesTiers', 'F2-FTP00001'); return !!a && !!b && !String(a.numero).includes('PROV') && !String(b.numero).includes('PROV') && a.numero !== b.numero && /^FT-2031-\d{5}$/.test(a.numero) && /^FT-2031-\d{5}$/.test(b.numero); }, 20000));
+      await attendre(async () => { const a = await chezMere('facturesTiers', 'F1-FTP00001'), b = await chezMere('facturesTiers', 'F2-FTP00001'); return !!a && !!b && !String(a.numero).includes('PROV') && !String(b.numero).includes('PROV') && a.numero !== b.numero && /^FT-2031-\d{4}$/.test(a.numero) && /^FT-2031-\d{4}$/.test(b.numero); }, 20000));
     const n1 = (await chezMere('facturesTiers', 'F1-FTP00001')).numero;
     verifier('le fileul auteur lit son numéro DÉFINITIF (plus de provisoire), l\'autre poste aussi',
       await attendre(async () => ((await chez(f1, 'facturesTiers', 'F1-FTP00001')) || {}).numero === n1 && ((await chez(f2, 'facturesTiers', 'F1-FTP00001')) || {}).numero === n1, 20000));

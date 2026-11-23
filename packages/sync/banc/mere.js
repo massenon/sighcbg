@@ -131,7 +131,7 @@ function refusFactureTiersEcriture(collection, mere, champs, actuelle) {
   }
   return ['emission_reservee_mere', 'Une facture à une entreprise née du relevé de M9 ne s’écrit que sur le poste mère : elle seule tient la numérotation et la normalisation fiscale.', 'Déposer une demande (« Émettre une facture à une entreprise ») : la mère l’applique sous votre rôle.'];
 }
-/* Miroir de `packages/domaine/lib/src/comptabilite/tiers_payeurs.dart` (`tiersNumeroProvisoire`, `tiersNumeroDefinitifDe`, `tiersRefusRejeu`). Le format du rang définitif est celui de la série `caisse.factures-tiers` (préfixe FT, année, 5 chiffres). */
+/* Miroir de `packages/domaine/lib/src/comptabilite/tiers_payeurs.dart` (`tiersNumeroProvisoire`, `tiersNumeroDefinitifDe`, `tiersRefusRejeu`). Le format du rang définitif est celui de la série `caisse.factures-tiers` (préfixe FT, année, 4 chiffres). */
 const TIERS_CHAMPS_FIGES = ['tiersCode', 'tiersVersionId', 'tiersVersion', 'tiersNom', 'acheteurIfu', 'acheteurNom', 'tiersAdresse', 'delaiPaiementJours', 'date', 'lignes', 'base', 'montantHT', 'tva', 'montantTTC', 'aibDecision', 'aibTaux', 'aibMontant', 'netAPayer', 'montantDu', 'modeMontantDu', 'partPatientRestante', 'sourcesCle', 'patients'];
 const tiersNumeroProvisoire = (n) => /^[A-Z]+-\d{4}-PROV-/.test(String(n == null ? '' : n));
 function tiersNumeroDefinitifDe(provisoire, numeros) {
@@ -139,7 +139,7 @@ function tiersNumeroDefinitifDe(provisoire, numeros) {
   if (!m) return null;
   let max = 0;
   for (const n of numeros) { const d = new RegExp('^' + m[1] + '-' + m[2] + '-(\\d+)$').exec(String(n == null ? '' : n)); if (d && +d[1] > max) max = +d[1]; }
-  return m[1] + '-' + m[2] + '-' + String(max + 1).padStart(5, '0');
+  return m[1] + '-' + m[2] + '-' + String(max + 1).padStart(4, '0');
 }
 function tiersRefusRejeu(avant, apres) {
   if (!avant || avant.statut !== 'actif' || avant.origine !== 'lignes') return null;
@@ -583,6 +583,22 @@ function traiter(op, app) {
       const refs = db.prepare("SELECT data FROM fiches WHERE collection='facturesTiers'").all().map((r) => JSON.parse(r.data).numero);
       const def = tiersNumeroDefinitifDe(champs.numero, refs);
       if (def) { champs.numero = def; numero = def; champNumero = 'numero'; }
+    }
+    /* BB 1-3 : la mère numérote aussi les commandes par le service (miroir de mere.dart) : la référence provisoire `BC-AAAA-PROV-…` reçoit un rang DÉFINITIF tiré du carnet `commandes` de la mère. */
+    if (op.collection === 'commandes') {
+      const pm = /^[A-Z]+-(\d{4})-PROV-/.exec(String(champs.reference == null ? '' : champs.reference));
+      if (pm) {
+        const an = +pm[1];
+        const pref = String(champs.reference).split('-')[0];
+        let max = 0;
+        for (const r of db.prepare("SELECT data FROM fiches WHERE collection='commandes'").all()) { const d = new RegExp('^[A-Z]+-' + an + '-(\\d+)$').exec(String(JSON.parse(r.data).reference || '')); if (d && +d[1] > max) max = +d[1]; }
+        const cle = `next_plage_commandes_${an}`;
+        let debut = +meta(cle) || 0;
+        if (debut < 1) debut = +db.prepare('SELECT COALESCE(MAX(fin),0) AS f FROM plages WHERE nom=? AND annee=?').get('commandes', an).f + 1;
+        debut = Math.max(1, debut, max + 1);
+        setMeta(cle, debut + 1);
+        champs.reference = pref + '-' + an + '-' + String(debut).padStart(4, '0'); numero = champs.reference; champNumero = 'reference';
+      }
     }
     let doublon = null;
     if (op.collection === 'patients' && champs.nom && champs.naissance) {

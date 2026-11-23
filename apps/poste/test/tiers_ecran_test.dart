@@ -91,8 +91,8 @@ void main() {
     await toucher(t, find.byKey(Key('ftiers:emettre:${f['id']}')));
     await t.pump(const Duration(milliseconds: 400));
     final e = m.collection(d.colFacturesTiers).parId(f['id'])!;
-    expect([e['statut'], e['numero'], e['montantDu'], e['ecritureStatut']], ['actif', 'FT-2026-00001', 26250, 'passee']);
-    expect(find.text('FT-2026-00001'), findsWidgets);
+    expect([e['statut'], e['numero'], e['montantDu'], e['ecritureStatut']], ['actif', 'FT-2026-0001', 26250, 'passee']);
+    expect(find.text('FT-2026-0001'), findsWidgets);
     expect(find.byKey(Key('ftiers:avoir:${f['id']}')), findsNothing, reason: 'corriger : pas le caissier');
   });
 

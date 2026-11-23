@@ -342,6 +342,40 @@ num blocSoldePatient(Iterable<BlocFiche> facturesActives, Object? patientId) {
   );
 }
 
+/// LA PART D'UN TIERS À LA SORTIE (Direction, 23/11/2026). La pièce du tiers (facture à un tiers) réduit la part du patient (`partPatient`, `reliquat`) et porte la part du tiers (`partTiers`) : le
+/// solde de RG-06 ([blocSoldePatient]) ne compte donc QUE ce que le patient doit, et la part du tiers ne bloque pas la sortie, elle est versée en créance du tiers par sa pièce. RG-06 n'est pas
+/// contournée : un reliquat du patient exige toujours l'apurement ou la dérogation motivée. Ce qui est refusé : une part de tiers ANNONCÉE sans pièce de tiers (`partTiers` > 0 sans numéro dans
+/// `piecesTiers`, ou numéro d'une pièce qui n'est pas émise) : la créance du tiers n'existerait nulle part. [piecesEmises] : les numéros des factures à un tiers émises (non archivées) ; `null` : ne pas les
+/// recouper (seule la présence d'un numéro est exigée).
+({num creanceTiers, List<String> sansPiece}) blocPartTiersPatient(Iterable<BlocFiche> facturesActives, Object? patientId, {Set<String>? piecesEmises}) {
+  num creance = 0;
+  final sans = <String>[];
+  for (final f in facturesActives) {
+    if (f['patientId'] != patientId) continue;
+    final part = nombreOuZero(f['partTiers']);
+    if (part <= 0) continue;
+    final pieces = [for (final p in (f['piecesTiers'] as List? ?? const [])) _s(p)].where((p) => p.isNotEmpty);
+    final valides = piecesEmises == null ? pieces : pieces.where(piecesEmises.contains);
+    if (valides.isEmpty) {
+      sans.add(_s(f['numero']).isEmpty ? _s(f['id']) : _s(f['numero']));
+    } else {
+      creance += part;
+    }
+  }
+  return (creanceTiers: creance, sansPiece: sans);
+}
+
+/// Refus NOMMÉ de la sortie quand une part de tiers est annoncée sans pièce de tiers ; `null` sinon (la part d'un tiers pourvu de sa pièce ne bloque rien). À appeler EN PLUS de [blocRefusSortie].
+({String code, String motif, String geste})? blocRefusSortiePartTiers(Iterable<BlocFiche> facturesActives, Object? patientId, {Set<String>? piecesEmises}) {
+  final r = blocPartTiersPatient(facturesActives, patientId, piecesEmises: piecesEmises);
+  if (r.sansPiece.isEmpty) return null;
+  return (
+    code: 'SORTIE_PART_TIERS_SANS_PIECE',
+    motif: 'Une part à la charge d’un tiers est annoncée sur ${r.sansPiece.length > 1 ? 'les factures' : 'la facture'} ${r.sansPiece.join(', ')} sans pièce de tiers émise : sa créance n’existerait nulle part.',
+    geste: 'Émettre la facture à un tiers (écran « Factures à un tiers ») avant la sortie, ou rétablir la part du patient par un avoir total.',
+  );
+}
+
 /// RG-07 d'abord (les trois signatures), puis RG-06 (solde non apuré → dérogation motivée, non blanche).
 BlocRefus? blocRefusSortie(Map<String, Object?> v, num solde) {
   if (!_vrai(v['sigPatient']) || !_vrai(v['sigInfirmier']) || !_vrai(v['constatGardien'])) {
