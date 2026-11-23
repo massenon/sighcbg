@@ -464,7 +464,7 @@ void _journalSmsExpire(Magasin _) {
 
 /// Une facture FICTIVE de 8 000 FCFA (patient de démonstration, deux analyses, aucune assurance) et sa tâche d'encaissement : l'écran « Encaisser » à plusieurs versements (exemple de la Direction :
 /// 5 000 Mobile Money puis 3 000 espèces). Le numéro appartient à une série d'exemple, hors de celles du jeu.
-void _factureAVersements(Magasin m, {String id = 'FAC-DEMO-V1', String numero = 'FC-2026-09001', String code = 'CBG/9001/26'}) {
+void factureAVersements(Magasin m, {String id = 'FAC-DEMO-V1', String numero = 'FC-2026-09001', String code = 'CBG/9001/26'}) {
   m.collection('factures').inserer({
     'id': id,
     'numero': numero,
@@ -502,7 +502,7 @@ void _factureAVersements(Magasin m, {String id = 'FAC-DEMO-V1', String numero = 
 
 /// La même facture, DÉJÀ réglée en deux versements (5 000 Mobile Money — MTN — puis 3 000 espèces) : le reçu détaillé et l'annulation d'un règlement.
 void _factureReglee(Magasin m) {
-  _factureAVersements(m, id: 'FAC-DEMO-V2', numero: 'FC-2026-09002', code: 'CBG/9002/26');
+  factureAVersements(m, id: 'FAC-DEMO-V2', numero: 'FC-2026-09002', code: 'CBG/9002/26');
   encaisserFacture(m, 'FAC-DEMO-V2',
       lignes: ['FAC-DEMO-V2-L1', 'FAC-DEMO-V2-L2'],
       versements: const [
@@ -678,10 +678,10 @@ final _captures = <_Cap>[
   _Cap('217-admission-nouvelle', 'm3-admissions', role: 'medecin', taille: Size(1440, 1100), gestes: [toucherBouton('Nouveau')]),
   _Cap('218-accouchement-nouvel', 'm4-accouchements', role: 'medecin', taille: Size(1440, 1100), gestes: [toucherBouton('Nouveau')]),
   _Cap('208-factures-demonstration', 'm8-factures', taille: Size(1440, 1000)),
-  _Cap('219-versement-premier', 'm8-caisse', role: 'caissier', taille: Size(1440, 1400), preparer: _factureAVersements, gestes: [toucherIconeN('Encaisser', 0), ..._premierVersement]),
-  _Cap('220-versements-deux', 'm8-caisse', role: 'caissier', taille: Size(1440, 1400), preparer: _factureAVersements, gestes: [toucherIconeN('Encaisser', 0), ..._premierVersement, choisir('versement_type', 'Espèces'), toucherBouton('Ajouter un versement')]),
-  _Cap('221-versements-valides', 'm8-caisse', role: 'caissier', taille: Size(1440, 1400), preparer: _factureAVersements, gestes: [toucherIconeN('Encaisser', 0), ..._premierVersement, choisir('versement_type', 'Espèces'), toucherBouton('Ajouter un versement'), toucherBouton('Valider l’encaissement'), attendre(4)]),
-  _Cap('222-versement-refuse', 'm8-caisse', role: 'caissier', taille: Size(1440, 1400), preparer: _factureAVersements, gestes: [toucherIconeN('Encaisser', 0), choisir('versement_type', 'Mobile Money'), choisir('versement_modalite_mobile_money', 'MTN'), champ('versement_montant', '5000'), toucherBouton('Ajouter un versement')]),
+  _Cap('219-versement-premier', 'm8-caisse', role: 'caissier', taille: Size(1440, 1400), preparer: factureAVersements, gestes: [toucherIconeN('Encaisser', 0), ..._premierVersement]),
+  _Cap('220-versements-deux', 'm8-caisse', role: 'caissier', taille: Size(1440, 1400), preparer: factureAVersements, gestes: [toucherIconeN('Encaisser', 0), ..._premierVersement, choisir('versement_type', 'Espèces'), toucherBouton('Ajouter un versement')]),
+  _Cap('221-versements-valides', 'm8-caisse', role: 'caissier', taille: Size(1440, 1400), preparer: factureAVersements, gestes: [toucherIconeN('Encaisser', 0), ..._premierVersement, choisir('versement_type', 'Espèces'), toucherBouton('Ajouter un versement'), toucherBouton('Valider l’encaissement'), attendre(4)]),
+  _Cap('222-versement-refuse', 'm8-caisse', role: 'caissier', taille: Size(1440, 1400), preparer: factureAVersements, gestes: [toucherIconeN('Encaisser', 0), choisir('versement_type', 'Mobile Money'), choisir('versement_modalite_mobile_money', 'MTN'), champ('versement_montant', '5000'), toucherBouton('Ajouter un versement')]),
   _Cap('223-recu-versements', 'm8-caisse', role: 'caissier', taille: Size(1440, 1500), preparer: _factureReglee, gestes: [toucherIconeN('Réimprimer le reçu détaillé', 0)]),
   _Cap('224-paiements-historique', 'm8-paiements', role: 'comptable', taille: Size(1440, 1000), preparer: _factureReglee, gestes: [toucherTexte('Historique des règlements')]),
   _Cap('225-reglement-annuler', 'm8-paiements', role: 'comptable', taille: Size(1440, 1000), preparer: _factureReglee, gestes: [toucherTexte('Historique des règlements'), toucherIconeN('Annuler un règlement', 0), champ('motif', 'Mode de paiement saisi par erreur')]),

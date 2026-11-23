@@ -160,3 +160,17 @@ Les 71 figures de l'ancien manuel (captures « admin-NN » et images `images/bru
 | Paragraphe des tests « exécutés pour cette édition » (annexe A, 5 164 tests…) et mode d'emploi de l'ancien générateur | Chiffres périmés ; le générateur est désormais `docs/manuels/generer.mjs` (annexe K.5). |
 | Les étiquettes « CAPTURE RÉELLE », « Poste de démonstration », « DONNÉES DE DÉMONSTRATION » sous chaque figure et les encadrés d'avis de chaque chapitre | Dit une seule fois dans « À lire d'abord » ; les légendes restent lisibles. |
 
+
+## Mise à jour du 23/11/2026 (caisse et verrou de session)
+
+Code fusionné : écrans « État de caisse par modalité » (`m8-etat-caisse-modalite`) et « Rapprochement Mobile Money » (`m8-rapprochement-mm`), geste `rapprocher_mobile_money`, plafond `VERSEMENT_SUPERIEUR_AU_DU`, verrou de session (paramètre `securite.echecsDeverrouillageAvantDeconnexion`, 10 d'origine).
+
+| Nouveau contenu | Emplacement | Captures (`cfg-NN`, test `capture_manuel_config_test.dart`) |
+|---|---|---|
+| Plafond des versements, refus `VERSEMENT_SUPERIEUR_AU_DU` et `VERSEMENT_MONTANT_INVALIDE`, référence Mobile Money toujours exigée | chapitre 3, section 3.31 | 192 |
+| État de caisse par modalité (période, cartes, tableau, hors jour, lecture seule) | 3.31 | 187 |
+| Rapprochement Mobile Money : relevé collé, concordance référence et montant, refus nommés (tableau), geste réservé, lecture seule, limites d'usage | 3.31 | 188 à 191 |
+| Verrou de session : écran verrouillé, mot de passe erroné, déconnexion au dixième échec, journal, réglage du nombre d'échecs | chapitre 4, section 4.9 | 193, 194, 195 |
+| Régime d'imposition validé : plus aucune mention « à confirmer » (texte du manuel, aide de l'écran, commentaire du domaine) | chapitre 3, section 3.19 | recapture de 79 à 83 et 186 |
+
+Le sommaire, les figures et les renvois se renumérotent seuls ; le contrôle `controle-manuel.mjs` lit les trois inventaires (aucune capture nouvelle n'y est exigée, les deux écrans de caisse sont hors des inventaires M1 à M3).

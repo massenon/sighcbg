@@ -119,7 +119,7 @@ class _EtatFiscalite extends State<EcranFiscalite> {
           libelle: 'Régime d’imposition',
           type: TypeChamp.select,
           col: ColChamp.tiers,
-          aide: 'Le régime sous lequel l’impôt sur le bénéfice est établi (distinct de la TVA) : à confirmer avec l’expert-comptable.',
+          aide: 'Le régime sous lequel l’impôt sur le bénéfice est établi (distinct de la TVA).',
           options: [for (final r in regimesImpositionSemence) OptionChamp(r.id, r.libelle)]),
     ], {
       'nom': i.nom,

@@ -1399,6 +1399,95 @@
   </ul>
 </div>
 
+<h2 id="cfg-caisse-rapprochement">3.31 Caisse : plafond des versements, état de caisse par modalité et rapprochement Mobile Money</h2>
+<p class="chapo">Trois outils de la caisse, situés dans <span class="ch">Finances ➔ Facturation &amp; Caisse</span> : le <b>plafond des versements</b> (on ne peut pas encaisser plus que ce qui est dû), l’<b>état de caisse par modalité</b> (combien chaque mode de paiement a rapporté) et le <b>rapprochement Mobile Money</b> (vérifier chaque versement Mobile Money contre le relevé de l’opérateur). Les modalités elles-mêmes (espèces, TPE, Mobile Money et ses opérateurs) se règlent à l’écran « Natures de facture » (3.15).</p>
+<h3 id="cfg-versement-plafond">Le plafond : « versement supérieur au dû »</h3>
+<p>À la caisse, une facture se règle en un ou plusieurs versements. Le total des versements doit être <b>exactement</b> égal au montant des prestations cochées. Si l’on saisit un montant plus grand que le reste à répartir, le logiciel refuse avec le message <code>VERSEMENT_SUPERIEUR_AU_DU</code>. Un montant qui n’est pas un nombre entier de francs (par exemple 1 500,5) est refusé avec <code>VERSEMENT_MONTANT_INVALIDE</code>. Pour un versement par Mobile Money, la <b>référence de la transaction est toujours obligatoire</b>, même si la fiche du type ne l’exige pas.</p>
+<ol class="etapes">
+  <li>À la caisse, cliquer sur <b>Encaisser</b> sur la ligne de la facture.</li>
+  <li>Choisir le <b>Type de versement</b> et saisir le <b>Montant du versement</b> (repère 1).</li>
+  <li>Cliquer sur <b>Ajouter un versement</b> (repère 2).</li>
+  <li>Si le montant dépasse le reste à répartir, un message rouge nomme le refus (<code>VERSEMENT_SUPERIEUR_AU_DU</code>) ; rien n’est ajouté. Corriger le montant : le « reste à répartir » se recalcule à chaque versement ajouté.</li>
+</ol>
+<figure class="capture" data-capture="captures/cfg-192-versement-superieur-au-du" data-recadrage="0,0,1440,1100" data-cibles='[{"cle": "kit:champ:versement_montant", "de": "haut", "long": 60, "num": 1}, {"bouton": "Ajouter un versement", "de": "bas", "long": 60, "num": 2}]'>
+  <figcaption>La caisse refuse un versement de 9 000 FCFA sur une facture de 8 000 FCFA : « Versement non ajouté », <b>VERSEMENT_SUPERIEUR_AU_DU</b>.</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">1</span>Le montant saisi : 9 000, alors que le reste à répartir est de 8 000.</li>
+  <li><span class="num-rouge">2</span>Ajouter le versement : c’est ici que le refus est donné.</li>
+</ul>
+<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li><code>VERSEMENT_SUPERIEUR_AU_DU</code> ➔ ressaisir un montant au plus égal au reste à répartir. Pour rendre la monnaie, ne pas saisir le billet remis : saisir seulement la somme due.</li><li><code>VERSEMENT_MONTANT_INVALIDE</code> ➔ n’écrire que des chiffres entiers, en francs.</li><li><code>VERSEMENTS_ECART_LIGNES</code> ➔ les versements n’atteignent pas encore le montant à encaisser : ajouter le versement manquant.</li></ul></div>
+<h3 id="cfg-etat-caisse">État de caisse par modalité</h3>
+<p>Cet écran dit, pour un jour ou une période, <b>combien a été encaissé par modalité</b> : espèces, TPE, Mobile Money (détaillé par opérateur). Il lit le journal des versements : chaque versement compte dans sa modalité ; une contre-passation (annulation d’un règlement) se déduit de la modalité du versement annulé, <b>le jour où elle est écrite</b> ; le total général est la somme des lignes. Un versement <b>« hors jour »</b> (une contre-passation qui annule un versement d’un autre jour) est repéré à part, jamais corrigé en silence. L’écran est en <b>lecture seule</b> : il n’a aucun bouton d’écriture.</p>
+<ol class="etapes">
+  <li>Ouvrir <span class="ch">Finances ➔ Facturation &amp; Caisse ➔ État de caisse par modalité</span>.</li>
+  <li>Choisir la période : <b>Du</b> (la date) et, pour une période, <b>Au</b> ; laissé vide, « Au » signifie le seul jour choisi (repère 1).</li>
+  <li>Lire les quatre cartes : <b>Total encaissé (net)</b>, <b>Versements</b> (leur nombre), <b>Contre-passations déduites</b> et <b>Hors jour</b> (repère 2).</li>
+  <li>Lire le tableau <b>Encaissements par modalité</b> : pour chaque modalité, le nombre de versements, le montant encaissé, le montant contre-passé et le net ; la dernière ligne est le <b>total général</b> (repère 3).</li>
+  <li>S’il y en a, lire <b>Versements hors jour</b> : chaque ligne dit quel versement est concerné et pourquoi (repère 4).</li>
+</ol>
+<figure class="capture" data-capture="captures/cfg-187-etat-caisse-modalite" data-recadrage="0,160,1440,960" data-cibles='[{"rect": [45, 338, 1100, 62], "de": "bas", "long": 60, "num": 1}, {"rect": [24, 498, 1392, 106], "de": "bas", "long": 60, "num": 2}, {"rect": [24, 620, 1392, 250], "de": "haut", "long": 60, "num": 3}, {"rect": [24, 914, 1392, 140], "de": "haut", "long": 60, "num": 4}]'>
+  <figcaption>L’état de caisse du 16/11/2026 : 14 000 FCFA encaissés, 3 000 contre-passés, 11 000 FCFA nets ; un versement hors jour.</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">1</span>La période : « Du » et « Au ».</li>
+  <li><span class="num-rouge">2</span>Les quatre cartes de synthèse.</li>
+  <li><span class="num-rouge">3</span>Le tableau par modalité, avec le total général.</li>
+  <li><span class="num-rouge">4</span>Le versement hors jour, expliqué.</li>
+</ul>
+<div class="encadre info"><span class="titre">À savoir</span><p>L’état lit le journal des versements : une facture réglée <b>avant</b> l’introduction des versements n’y figure pas ; l’écran « Recettes par période » la couvre.</p></div>
+<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Le total est à zéro ➔ aucune modalité n’a encaissé à cette date : vérifier la date « Du » (au format jj/mm/aaaa).</li><li>L’écran n’apparaît pas au menu ➔ votre rôle n’a pas le droit de lire « Recettes par période » (les deux écrans partagent ce droit).</li></ul></div>
+<h3 id="cfg-rapprochement-mm">Rapprochement Mobile Money</h3>
+<p>Le rapprochement confronte les versements Mobile Money saisis à la caisse au <b>relevé de l’opérateur</b>, par <b>référence ET par montant</b>. Quand les deux concordent, le versement passe à l’état <b>rapproché</b> : il porte la date, l’auteur et le rôle de celui qui a rapproché (une ligne du journal d’audit est écrite, RG-12). Le rapprochement ne modifie jamais le versement. Le relevé est <b>collé</b> dans l’écran (une ligne par transaction, « référence ; montant ») : le logiciel ne le lit pas chez l’opérateur ; les références sont comparées sans tenir compte des majuscules.</p>
+<p>Le droit de rapprocher est le <b>geste réservé <code>rapprocher_mobile_money</code></b> : d’origine, le comptable, la DAF et l’administrateur système l’ont ; la fiche d’un rôle (Rôles &amp; permissions) l’accorde ou le retire (annexe B.3). Sans ce geste, la zone de saisie du relevé est <b>absente</b> (elle n’est pas grisée) et l’écran se lit seulement.</p>
+<ol class="etapes">
+  <li>Ouvrir <span class="ch">Finances ➔ Facturation &amp; Caisse ➔ Rapprochement Mobile Money</span>. Les cartes disent combien de versements restent <b>À rapprocher</b> et combien sont déjà <b>Rapprochés</b> ; le tableau « Versements Mobile Money à rapprocher » les liste.</li>
+  <li>Dans la zone <b>Relevé de l’opérateur</b> (repère 1), coller le relevé, une ligne par transaction : la référence, un point-virgule, le montant en francs (par exemple <code>MP26.1234 ; 5000</code>).</li>
+  <li>Cliquer sur <b>Rapprocher</b> (repère 2).</li>
+  <li>Lire le <b>Résultat du relevé</b> (repère 3) : une ligne par ligne du relevé. Une ligne qui concorde est « rapprochée » ; une ligne en écart donne un refus nommé et <b>n’écrit rien</b>. Une ligne en écart n’empêche pas les lignes qui concordent d’être rapprochées.</li>
+  <li>Le versement rapproché quitte le tableau « à rapprocher » et apparaît dans <b>Versements rapprochés</b>, avec la date et l’auteur (repère 4).</li>
+</ol>
+<figure class="capture" data-capture="captures/cfg-188-rapprochement-liste" data-recadrage="0,0,1440,1100" data-cibles='[{"cle": "kit:champ:releve", "de": "haut", "long": 50, "num": 1}, {"cle": "rapprochement:lancer", "de": "bas", "long": 50, "num": 2}]'>
+  <figcaption>L’écran avant la saisie : les versements Mobile Money à rapprocher, et la zone du relevé.</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">1</span>La zone où l’on colle le relevé de l’opérateur.</li>
+  <li><span class="num-rouge">2</span>Rapprocher : lance la comparaison.</li>
+</ul>
+<figure class="capture" data-capture="captures/cfg-189-rapprochement-releve" data-recadrage="0,0,1440,1100" data-cibles='[{"cle": "kit:champ:releve", "de": "haut", "long": 50, "num": 1}, {"cle": "rapprochement:lancer", "de": "bas", "long": 50, "num": 2}]'>
+  <figcaption>Le relevé collé : quatre lignes, dont trois qui ne concordent pas.</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">1</span>Le relevé de l’opérateur, une ligne par transaction.</li>
+  <li><span class="num-rouge">2</span>Rapprocher.</li>
+</ul>
+<figure class="capture" data-capture="captures/cfg-190-rapprochement-resultat" data-recadrage="0,0,1440,1500" data-cibles='[{"rect": [25, 773, 1394, 262], "de": "haut", "long": 60, "num": 3}, {"rect": [25, 1052, 1394, 183], "de": "haut", "long": 60, "num": 4}]'>
+  <figcaption>Après « Rapprocher » : une ligne rapprochée, trois écarts nommés.</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">1</span>(repère 3) Le résultat du relevé : ligne 1 rapprochée ; lignes 2, 3 et 4 en écart, chacune avec son refus nommé.</li>
+  <li><span class="num-rouge">2</span>(repère 4) Le tableau des versements restant à rapprocher : celui de la ligne 2 y reste.</li>
+</ul>
+<h4>Les refus du rapprochement</h4>
+<table class="tableau">
+<thead><tr><th style="width:38%">Refus</th><th>Ce que cela veut dire, et quoi faire</th></tr></thead>
+<tbody>
+<tr><td><code>RAPPROCHEMENT_REFERENCE_INCONNUE</code></td><td>Aucun versement Mobile Money en vigueur ne porte cette référence. Vérifier la référence ; si le versement n’a pas été saisi à la caisse, il doit l’être, sinon il reste un écart à expliquer.</td></tr>
+<tr><td><code>RAPPROCHEMENT_MONTANT_DIFFERENT</code></td><td>La référence existe mais le montant du relevé n’est pas celui du versement. Vérifier le relevé ; si le versement est faux, annuler le règlement (contre-passation) et le ressaisir.</td></tr>
+<tr><td><code>RAPPROCHEMENT_DEJA_FAIT</code></td><td>Ce versement est déjà rapproché. Rien à faire.</td></tr>
+<tr><td><code>RAPPROCHEMENT_DOUBLON_RELEVE</code></td><td>La même référence figure deux fois dans le relevé collé : une transaction ne se rapproche qu’une fois. Retirer la ligne en double.</td></tr>
+<tr><td><code>RAPPROCHEMENT_DOUBLON_VERSEMENTS</code></td><td>Deux versements en vigueur portent la même référence : corriger à la caisse avant de rapprocher.</td></tr>
+<tr><td><code>RAPPROCHEMENT_REFERENCE_VIDE</code>, <code>RAPPROCHEMENT_MONTANT_INVALIDE</code></td><td>Une ligne du relevé n’a pas de référence, ou son montant n’est pas un entier en francs. Corriger la ligne.</td></tr>
+<tr><td><code>RAPPROCHEMENT_GESTE_RESERVE</code></td><td>Votre rôle n’a pas le geste « rapprocher Mobile Money » : demander à l’administrateur ou à la DAF de l’accorder dans Rôles &amp; permissions.</td></tr>
+</tbody>
+</table>
+<figure class="capture" data-capture="captures/cfg-191-rapprochement-lecture-seule" data-recadrage="0,200,1440,500" data-cibles='[{"cle": "rapprochement:lecture-seule", "de": "haut", "long": 50, "num": 1}]'>
+  <figcaption>Sans le geste réservé : la saisie du relevé est absente, l’écran se lit seulement.</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">1</span>La note « lecture seule » remplace la zone de saisie.</li>
+</ul>
+<div class="encadre attention"><span class="titre">Limites d’usage</span><ul><li><b>Un rapprochement ne s’annule pas</b> : le journal est en ajout seul. Avant de cliquer, vérifier les lignes du relevé.</li><li>Le relevé est collé à la main : le logiciel ne lit rien chez l’opérateur.</li><li>Un versement d’une facture réglée avant l’introduction des versements n’est pas dans cette liste.</li></ul></div>
 <h1 id="cfg-securite" class="chap"><span class="no">4.</span> Sécurité &amp; Utilisateurs</h1>
 <p class="chapo">La rangée <b>Sécurité &amp; Utilisateurs</b> (huit écrans) du ruban Système : les comptes, la politique de sécurité, les rôles et leurs droits, le journal d’audit, les sauvegardes. Ces écrans sont décrits plus en détail dans les sections « Comptes et rôles » et « Journal d’audit et sécurité » ; on donne ici une capture de chacun et ce qu’il faut y retenir.</p>
 <h2 id="cfg-utilisateurs">4.1 Utilisateurs</h2>
@@ -1494,6 +1583,43 @@
 <figure class="capture" data-capture="captures/cfg-142-taches-planifiees" data-recadrage="0,0,1440,1100" data-cibles='[]'>
 <figcaption>Tâches planifiées.</figcaption>
 </figure>
+<h2 id="cfg-verrou-session">4.9 Le verrou de session : écran verrouillé et déconnexion après 10 échecs</h2>
+<p class="chapo">Quand un agent s’éloigne de son poste, le logiciel <b>verrouille la session</b> au bout de quinze minutes d’inactivité (réglage de 1 à 120 minutes, voir 4.2). La session est suspendue, pas fermée : le travail en cours est retrouvé au déverrouillage. Depuis le 23/11/2026, un écran verrouillé ne se laisse plus forcer à l’infini : après <b>10 mots de passe erronés</b>, l’utilisateur est <b>déconnecté complètement</b> et doit se reconnecter avec son identifiant.</p>
+<ol class="etapes">
+  <li>Au bout du délai d’inactivité, l’écran <b>Session verrouillée</b> remplace l’écran de travail. Il rappelle le compte de l’agent et le fait que la session est suspendue.</li>
+  <li>L’agent saisit <b>son</b> mot de passe (l’œil l’affiche ou le masque) et clique sur <b>Déverrouiller</b> (repère 2) : il retrouve l’écran où il travaillait.</li>
+  <li>Si le mot de passe est faux, le message « Identifiant ou mot de passe incorrect. » s’affiche (repère 1) et l’écran reste verrouillé. Les tentatives sont comptées.</li>
+  <li>Au <b>dixième</b> mot de passe erroné, le poste ramène à l’écran <b>Connexion</b> (repère 3) : la session est fermée, il faut saisir l’identifiant et le mot de passe. Cette déconnexion est écrite au journal d’audit (« Déconnexion après échecs au verrou », avec le compte et le nombre d’échecs).</li>
+  <li>Le lien <b>Se connecter avec un autre compte</b>, sur l’écran verrouillé, produit le même retour à la connexion sans attendre.</li>
+</ol>
+<figure class="capture" data-capture="captures/cfg-193-verrou-mot-de-passe-faux" data-recadrage="700,0,740,640" data-cibles='[{"cle": "acces:erreur", "de": "gauche", "long": 70, "num": 1}, {"bouton": "Déverrouiller", "de": "gauche", "long": 70, "num": 2}]'>
+  <figcaption>L’écran verrouillé après un premier mot de passe erroné.</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">1</span>Le message « Identifiant ou mot de passe incorrect. » : l’écran reste verrouillé.</li>
+  <li><span class="num-rouge">2</span>Déverrouiller : vérifie le mot de passe du compte.</li>
+</ul>
+<figure class="capture" data-capture="captures/cfg-194-verrou-dix-echecs" data-recadrage="700,0,740,560" data-cibles='[{"cle": "acces:identifiant", "de": "gauche", "long": 70, "num": 3}]'>
+  <figcaption>Après le dixième mot de passe erroné : retour à l’écran Connexion, la session est fermée.</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">1</span>(repère 3) L’écran Connexion : saisir de nouveau l’identifiant puis le mot de passe.</li>
+</ul>
+<h3 id="cfg-verrou-reglage">Régler le nombre d’échecs</h3>
+<p>Le nombre de mots de passe erronés tolérés au verrou est un <b>paramètre daté</b> : <code>securite.echecsDeverrouillageAvantDeconnexion</code>, <b>10</b> d’origine (décision de la Direction du 23/11/2026), de 1 à 100. Il se règle sur la mère, comme tout paramètre (voir 3.26).</p>
+<ol class="etapes">
+  <li>Sur la mère, ouvrir <span class="ch">Système ➔ Configuration Clinique ➔ Paramètres système</span>, onglet <b>Paramètres</b>.</li>
+  <li>Repérer la carte <b>Mots de passe erronés au verrou avant déconnexion complète</b> : la valeur en vigueur, sa clé, son origine.</li>
+  <li>Cliquer sur <b>Régler à partir d’une date</b> (repère 1), saisir la nouvelle valeur (un entier de 1 à 100), la date d’effet et le motif, puis <b>Enregistrer</b>.</li>
+  <li>La valeur change à la date choisie ; l’ancienne reste lisible dans l’historique. Les postes la reçoivent par la synchronisation.</li>
+</ol>
+<figure class="capture" data-capture="captures/cfg-195-parametre-verrou" data-recadrage="0,0,1440,480" data-cibles='[{"bouton": "Régler à partir d’une date", "n": 0, "de": "haut", "long": 60, "num": 1}]'>
+  <figcaption>La carte du paramètre : valeur en vigueur 10, défaut 10, bouton « Régler à partir d’une date ».</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">1</span>Régler à partir d’une date : nouvelle version datée du paramètre.</li>
+</ul>
+<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Un agent a été déconnecté et ne retrouve plus son écran ➔ c’est voulu : il se reconnecte ; le travail enregistré est intact, seule la saisie non validée est perdue.</li><li>Le bouton « Régler à partir d’une date » est absent ➔ le poste n’est pas la mère : ouvrir l’écran sur la mère.</li><li>Un compte est <b>bloqué</b> (trop d’échecs à la <b>connexion</b>, et non au verrou) ➔ le débloquer à « Sécurité des utilisateurs » (4.2).</li></ul></div>
 <h1 id="cfg-import" class="chap"><span class="no">5.</span> Importation de données</h1>
 <p class="chapo">Le module <b>Importation de données (IMP)</b> reprend les données existantes de la clinique (répertoire papier, catalogue, fournisseurs, plan comptable…) <b>sans ressaisie</b>. Il n’est plus dessiné au ruban : on l’ouvre par le lien « Importation de données IMP » du domaine Administration, ou par la page de cartes « Paramètres système ».</p>
 <h2 id="cfg-import-accueil">5.1 Jeux d’import et historique des lots</h2>

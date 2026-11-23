@@ -20,10 +20,12 @@ import 'package:sigh_poste/modules/auth/acc_session.dart';
 import 'package:sigh_poste/donnees/base_portable_poste.dart';
 import 'package:sigh_poste/donnees/cle_clinique_poste.dart';
 import 'package:sigh_poste/donnees/maj_poste.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show DroitsGestes, epRoleFileul, colFichesAide;
+import 'package:sigh_domaine/sigh_domaine.dart' show AccCompte, Agent, DroitsGestes, epRoleFileul, colFichesAide;
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
+import 'package:sigh_poste/core/identifiants.dart' show ServiceIdentifiants;
+import 'package:sigh_poste/modules/auth/acc_session.dart';
 import 'package:sigh_poste/sync/config_pair.dart';
 import 'package:sigh_poste/sync/config_smtp.dart';
 import 'package:sigh_poste/shell/coque.dart';
@@ -32,7 +34,7 @@ import 'activation_test.dart' show FauxService;
 import 'aide_polices.dart';
 import 'aide_prix.dart' show semerPrix;
 import 'capture_manuel_test.dart'
-    show anonymiser, attendre, defilerVers, saisir, toucherBouton, toucherCle, toucherClePrefixe, toucherIcone, toucherIconeN;
+    show anonymiser, attendre, choisir, defilerVers, saisir, toucherBouton, toucherCle, toucherClePrefixe, toucherIcone, toucherIconeN, factureAVersements;
 import 'controle_noms_manuel_test.dart' show nomsReels, trouves;
 import 'm14_aide.dart' as a show saisir, choisirM14, toucherM14, cocher;
 
@@ -53,7 +55,7 @@ const _taille = Size(1440, 900);
 typedef Geste = Future<void> Function(WidgetTester t);
 
 class Cap {
-  const Cap(this.nom, this.ecran, {this.role = 'admin', this.gestes = const [], this.taille = _taille, this.preparer, this.aussi = const [], this.poste = false, this.connexion = false, this.mere = false});
+  const Cap(this.nom, this.ecran, {this.role = 'admin', this.gestes = const [], this.taille = _taille, this.preparer, this.aussi = const [], this.poste = false, this.connexion = false, this.mere = false, this.sessionPour});
   final String nom;
   final String ecran;
   final String role;
@@ -73,7 +75,10 @@ class Cap {
   /// Écran servi par le poste MÈRE (les réglages datés ne s'écrivent que sur la mère).
   final bool mere;
 
-  Cap avecNom(String n) => Cap(n, ecran, role: role, gestes: gestes, taille: taille, preparer: preparer, aussi: aussi, poste: poste, connexion: connexion, mere: mere);
+  /// Session fabriquée pour la capture (écran verrouillé d'un compte qui a un mot de passe).
+  final SessionPoste Function(Magasin m)? sessionPour;
+
+  Cap avecNom(String n) => Cap(n, ecran, role: role, gestes: gestes, taille: taille, preparer: preparer, aussi: aussi, poste: poste, connexion: connexion, mere: mere, sessionPour: sessionPour);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -201,6 +206,7 @@ List<Cap> _brutes() => [
       ..._fisc(),
       ..._sys(),
       ..._validationEtEnvois(),
+      ..._caisseEtVerrou(),
     ];
 
 
@@ -292,6 +298,78 @@ List<Cap> _validationEtEnvois() => [
       Cap('smtp-test-envoye', 'cfg-smtp', taille: Size(1440, 2100), gestes: [_smtpRemplir(envoyer: true)]),
       Cap('fiscalite-regimes-choisis', 'cfg-fiscalite', taille: _grand, gestes: [liste('regimeTva', 'Exonéré de TVA'), liste('regimeImposition', 'Régime du réel simplifié'), vers('Dénomination sociale')]),
     ];
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Caisse du 23/11/2026 : plafond des versements, état de caisse par modalité, rapprochement Mobile Money ; verrou de session (10 échecs, déconnexion complète).
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+Map<String, Object?> _vers(String id, num montant, String type, {String? op, String ref = '', String sens = 'versement', String? annule, String jour = '2026-11-16'}) => {
+      'id': id,
+      'numero': 'VRS-2026-0000$id',
+      'factureId': 'F-$id',
+      'factureNumero': 'FN-2026-0000$id',
+      'sens': sens,
+      if (annule != null) 'annule': annule,
+      'montant': montant,
+      'type': type,
+      'typeLibelle': type == 'especes' ? 'Espèces' : 'Mobile Money',
+      if (op != null) 'modaliteLibelle': op,
+      if (ref.isNotEmpty) 'reference': ref,
+      'date': jour,
+      'dateHeure': '${jour}T09:00:00.000',
+      'statut': 'actif',
+    };
+
+void _versementsDuJour(Magasin m) {
+  for (final v in [
+    _vers('1', 5000, 'mobile_money', op: 'MTN', ref: 'MP26.1234'),
+    _vers('2', 3000, 'mobile_money', op: 'Moov', ref: 'MV-77'),
+    _vers('3', 4000, 'especes'),
+    _vers('4', 2000, 'mobile_money', op: 'MTN', ref: 'ANNULEE-9'),
+    _vers('5', 2000, 'mobile_money', op: 'MTN', ref: 'ANNULEE-9', sens: 'contrepassation', annule: '4'),
+    _vers('6', 1000, 'especes', jour: '2026-11-15'),
+    _vers('7', 1000, 'especes', sens: 'contrepassation', annule: '6'),
+  ]) {
+    m.collection('versements').inserer(v);
+  }
+}
+
+const _releve = 'MP26.1234 ; 5000\nMV-77 ; 2500\nINCONNUE ; 100\nmp26.1234 ; 5000';
+
+/// Compte de démonstration muni d'un mot de passe, écran verrouillé : la session est rendue à la capture par [_sessionVerrou].
+SessionPoste? _sessionVerrou;
+Future<void> _comptePourVerrou(Magasin m) async {
+  final u = m.collection('utilisateurs').actives.firstWhere((x) => '${x['identifiant']}'.isNotEmpty);
+  await ServiceIdentifiants.de(m).definir('${u['id']}', 'Secret-demo-2026', par: 'capture', doitChanger: false, maintenant: _le);
+  _sessionVerrou = SessionPoste(
+      exigeConnexion: true,
+      horloge: () => _le,
+      compte: AccCompte(identifiant: '${u['identifiant']}', nom: 'AGENT01 Démo', role: 'reception', agent: Agent(utilisateurId: '${u['id']}', nom: 'AGENT01 Démo', role: 'reception')));
+}
+
+Geste _verrouEtEchecs(int n) => (t) async {
+      _sessionVerrou!.verrouillerMaintenant('aide-apropos');
+      await _pomper(t, 4);
+      for (var i = 1; i <= n; i++) {
+        await t.enterText(find.byKey(const Key('acces:motdepasse')), 'mauvais-$i');
+        await t.pump();
+        await t.tap(find.widgetWithText(BoutonSigh, 'Déverrouiller').first);
+        for (var k = 0; k < 8; k++) {
+          await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+          await t.pump(const Duration(milliseconds: 60));
+        }
+      }
+    };
+
+List<Cap> _caisseEtVerrou() => [
+      Cap('etat-caisse-modalite', 'm8-etat-caisse-modalite', role: 'comptable', taille: Size(1440, 1300), preparer: _versementsDuJour),
+      Cap('rapprochement-liste', 'm8-rapprochement-mm', role: 'comptable', taille: Size(1440, 1300), preparer: _versementsDuJour),
+      Cap('rapprochement-releve', 'm8-rapprochement-mm', role: 'comptable', taille: Size(1440, 1500), preparer: _versementsDuJour, gestes: [champ('releve', _releve)]),
+      Cap('rapprochement-resultat', 'm8-rapprochement-mm', role: 'comptable', taille: Size(1440, 1900), preparer: _versementsDuJour, gestes: [champ('releve', _releve), clique('rapprochement:lancer'), attendre(4)]),
+      Cap('rapprochement-lecture-seule', 'm8-rapprochement-mm', role: 'caissier', taille: Size(1440, 1100), preparer: _versementsDuJour),
+      Cap('versement-superieur-au-du', 'm8-caisse', role: 'caissier', taille: Size(1440, 1400), preparer: factureAVersements, gestes: [toucherIconeN('Encaisser', 0), choisir('versement_type', 'Espèces'), champ('versement_montant', '9000'), toucherBouton('Ajouter un versement')]),
+      Cap('verrou-mot-de-passe-faux', 'aide-apropos', taille: Size(1440, 900), preparer: _comptePourVerrou, sessionPour: (m) => _sessionVerrou!, gestes: [_verrouEtEchecs(1)]),
+      Cap('verrou-dix-echecs', 'aide-apropos', taille: Size(1440, 900), preparer: _comptePourVerrou, sessionPour: (m) => _sessionVerrou!, gestes: [_verrouEtEchecs(10)]),
+      Cap('parametre-verrou', 'cfg-systeme', mere: true, taille: Size(1440, 3800), gestes: [onglet('parametres'), vers('Mots de passe erronés au verrou avant déconnexion complète')]),
+    ];
 // @@BLOCS
 /// Les services d'export, de mise à jour et de clé que le poste branche au démarrage : sur un dossier de données d'exemple.
 Future<void> _servicesBase(Magasin m) async {
@@ -356,7 +434,7 @@ void main() {
                   : null,
               ecranInitial: c.ecran,
               magasin: m,
-              session: c.connexion ? SessionPoste(exigeConnexion: true, horloge: () => _le) : null,
+              session: c.sessionPour != null ? c.sessionPour!(m) : (c.connexion ? SessionPoste(exigeConnexion: true, horloge: () => _le) : null),
               horloge: () => _le)));
       await _pomper(t, 6);
       for (final g in c.gestes) {
