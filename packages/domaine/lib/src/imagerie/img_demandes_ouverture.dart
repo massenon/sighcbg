@@ -20,8 +20,11 @@ import '../numerotation/numerotation.dart';
 /// Refus NOMMÉ : [message] s'affiche tel quel. En cas de refus de tarif, les demandes déjà créées sont rendues [archivees] : la maquette les
 /// écrit puis les archive (le numéro de série qu'elles ont consommé ne se réutilise pas).
 class RefusImagerie implements Exception {
-  const RefusImagerie(this.message, [this.archivees = const []]);
+  const RefusImagerie(this.message, [this.archivees = const [], this.code]);
   final String message;
+
+  /// Le code nommé d'un refus (`EXAMEN_INCONNU`…) ; `null` pour les refus historiques, qui se lisent à leur message.
+  final String? code;
   final List<FicheImg> archivees;
   @override
   String toString() => message;
@@ -103,6 +106,14 @@ OuvertureImagerie ouvrirDemandeImagerie({
 }) {
   if (examens.isEmpty) {
     throw const RefusImagerie('Cocher au moins un examen d’imagerie.');
+  }
+  // Décision AM (23/11/2026) : un examen ABSENT du catalogue est refusé en le nommant ; un examen du catalogue sans tarif reste une affaire de facturation (voir plus bas).
+  final inconnus = [
+    for (final code in examens)
+      if (!catalogue.any((x) => x['statut'] != 'archive' && x['code'] == code)) code
+  ];
+  if (inconnus.isNotEmpty) {
+    throw RefusImagerie('EXAMEN_INCONNU : examen absent du catalogue d’imagerie : ${inconnus.join(', ')}. Choisir un examen du catalogue (ou l’y ajouter, par la configuration).', const [], 'EXAMEN_INCONNU');
   }
   final d = DateTime.parse(date).toLocal();
 

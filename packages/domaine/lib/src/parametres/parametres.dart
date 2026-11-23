@@ -66,6 +66,7 @@ class DefinitionParametre {
     this.geste,
     this.min,
     this.max,
+    this.bornesStrictes = false,
   });
   final String cle;
   final String famille;
@@ -92,6 +93,10 @@ class DefinitionParametre {
   /// Les bornes acceptées d'un seuil entier ([seuilEntierA]) : hors bornes, la valeur lue retombe sur le défaut semé. `null` : pas de borne propre.
   final int? min;
   final int? max;
+
+  /// Vrai : l'ÉCRITURE d'une nouvelle version hors de [min]..[max] est REFUSÉE en le nommant (`hors_bornes`), au lieu de s'enregistrer et de retomber sur le défaut à la lecture
+  /// (paramètres de clinique, décision AO du 23/11/2026).
+  final bool bornesStrictes;
 
   /// Le GESTE RÉSERVÉ qui règle ce paramètre (identifiant de `gestesReserves`), quand le seul droit d'éditer l'écran des paramètres ne suffit pas (la limite d'export,
   /// Direction du 16/11/2026). `null` : le droit d'éditer l'écran suffit.
@@ -332,6 +337,13 @@ class Parametres {
   }) {
     if (definition == null) {
       return ResultatParametre.refuse(_r('parametre_inconnu', 'Aucune définition pour ce paramètre.', 'Déclarer le paramètre dans le registre des paramètres'));
+    }
+    if (definition.bornesStrictes && (definition.min != null || definition.max != null)) {
+      final n = valeur is num ? valeur : num.tryParse('${valeur ?? ''}');
+      if (n == null || n != n.truncate() || (definition.min != null && n < definition.min!) || (definition.max != null && n > definition.max!)) {
+        return ResultatParametre.refuse(_r('hors_bornes', 'La valeur de « ${definition.cle} » doit être un entier de ${definition.min ?? '…'} à ${definition.max ?? '…'} (reçu « ${valeur ?? ''} »).',
+            'Saisir un entier dans les bornes'));
+      }
     }
     final version = versions.where((v) => v.cle == definition.cle).fold<int>(0, (m, v) => v.version > m ? v.version : m) + 1;
     final fiche = Parametre(

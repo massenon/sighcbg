@@ -23,7 +23,8 @@ import '../mecef/imprimante_caisse.dart' show cleImprimanteModele, cleImprimante
 import '../acces/acc_support.dart' show accEditeurAuteurSemence, accEditeurEmailsSemence, accEditeurTelephoneSemence, accEditeurHorairesSemence, accEditeurVersionSemence;
 import '../mecef/mode.dart' show mecefModeleBoitierDefaut;
 import '../sauvegarde/sauvegarde_horssite.dart';
-import '../droits/gestes_reserves.dart' show gesteReglageSms, gesteReglerLimiteExport, gestePtaRegler, gesteFiscalConfirmer, gesteFactureTiersEmettre;
+import '../qualite/qual_points_collecte.dart' show qualClePointsCollecte, qualPointsCollecteSemence;
+import '../droits/gestes_reserves.dart' show gesteReglerParametresClinique, gesteReglageImprimanteCaisse, gesteReglageSms, gesteReglerLimiteExport, gestePtaRegler, gesteFiscalConfirmer, gesteFactureTiersEmettre;
 import '../mecef/facture_tiers_payeur.dart' show factureTiersCleSignataires;
 import '../sauvegarde/maj_regles.dart' show cleMajSauvegardeMaxHeures, cleMajValiditeAutorisationHeures;
 import '../administration/pta.dart' show ptaCleDecoupage, ptaClePrefixe, ptaCleSeuilRetard, ptaCleSignataires;
@@ -85,6 +86,7 @@ final List<DefinitionParametre> definitionsParametres = [
     aide: 'Oui : le boîtier MECeF est AUSSI l\'imprimante de caisse (ticket 80 mm) — une machine, deux fonctions. Le modèle et l\'interface de l\'imprimante sont alors ceux du boîtier (réglage « Modèle du boîtier MECeF »), sans ressaisie. Non : la clinique renseigne une imprimante distincte ci-dessous.',
     source: 'Décision de la Direction de Baguidi du 17/11/2026 (docs/prd/DECISIONS-16-11-ASSISTANT-AI-AK.md, §11) : le boîtier ELTRADE CC300 est à la fois le MECeF et l\'imprimante de caisse (ticket 80 mm) ; largeur du papier à valider',
     branche: true,
+    geste: gesteReglageImprimanteCaisse,
     appliquePar: 'Configuration fiscale (affiché) et ticket de caisse',
   ),
   DefinitionParametre(
@@ -96,6 +98,7 @@ final List<DefinitionParametre> definitionsParametres = [
     aide: 'Le modèle de l\'imprimante du ticket de caisse, quand elle n\'est PAS le boîtier MECeF (réglage « intégrée au boîtier » décoché) ; sinon le modèle du boîtier fait foi. Aucun autre modèle n\'est fourni pour Baguidi : à renseigner par la clinique. Il décrit l\'appareil, il ne branche aucun pilote d\'impression.',
     source: 'Décision de la Direction de Baguidi du 16/11/2026 (docs/prd/DECISIONS-16-11-ASSISTANT-AI-AK.md, §8) : aucun modèle fourni, valeur à renseigner, à valider',
     branche: true,
+    geste: gesteReglageImprimanteCaisse,
     appliquePar: 'Configuration fiscale (affiché)',
   ),
   DefinitionParametre(
@@ -107,6 +110,7 @@ final List<DefinitionParametre> definitionsParametres = [
     aide: 'La largeur du rouleau, de 40 à 120 mm : l\'aperçu et le PDF du ticket de caisse la prennent. Hors de ces bornes, le ticket garde 80 mm et l\'écran le dit.',
     source: 'Gabarit du ticket de caisse de la maquette (rouleau 80 mm, P.ticket) ; décision de la Direction de Baguidi du 16/11/2026 : valeur d\'attente, à valider par la clinique',
     branche: true,
+    geste: gesteReglageImprimanteCaisse,
     appliquePar: 'Ticket de caisse 80 mm (aperçu et PDF)',
   ),
   DefinitionParametre(
@@ -118,6 +122,7 @@ final List<DefinitionParametre> definitionsParametres = [
     aide: 'Comment l\'imprimante est reliée au poste (par exemple USB, série, réseau), telle que la clinique la décrit. Aucune n\'est fournie pour Baguidi : à renseigner. Aucun pilote n\'est branché.',
     source: 'Décision de la Direction de Baguidi du 16/11/2026 (docs/prd/DECISIONS-16-11-ASSISTANT-AI-AK.md, §8) : aucune interface fournie, valeur à renseigner, à valider',
     branche: true,
+    geste: gesteReglageImprimanteCaisse,
     appliquePar: 'Configuration fiscale (affiché)',
   ),
   DefinitionParametre(
@@ -525,10 +530,14 @@ final List<DefinitionParametre> definitionsParametres = [
     famille: 'stock',
     type: TypeParametre.entier,
     defaut: 90,
+    min: 1,
+    max: 730,
     libelle: 'Préavis de péremption (jours)',
     aide: 'Un lot est « à péremption proche » quand sa date tombe dans ce nombre de jours. Entier de 1 à 730 ; une valeur hors bornes retombe sur 90. Se règle par une NOUVELLE VERSION datée (jamais écrasée) ; lu par les lots, les alertes, les tableaux de bord et l\'assistant.',
     source: 'Décision de la Direction du 15/11/2026 (Q10, DECISIONS-Q1-42) : 90 jours semés, versionné par date',
     branche: true,
+    geste: gesteReglerParametresClinique,
+    bornesStrictes: true,
     appliquePar: 'Lot AST-2 (péremption, assistant)',
   ),
   // Relecture des 100 questions d'agents (Direction, 16/11/2026) : la durée sans sortie qui fait d'un article un « article immobile » était un littéral de l'assistant (30 jours).
@@ -537,10 +546,14 @@ final List<DefinitionParametre> definitionsParametres = [
     famille: 'stock',
     type: TypeParametre.entier,
     defaut: 30,
+    min: 1,
+    max: 730,
     libelle: 'Articles immobiles : durée sans sortie (jours)',
     aide: 'Un article en stock est « immobile » (ne tourne plus) quand il n\'a eu aucune sortie depuis ce nombre de jours. Entier de 1 à 730 ; une valeur hors bornes retombe sur 30. Lu par l\'assistant quand la question ne dit pas la durée ; versionné par date. Valeur d\'attente, à valider.',
     source: 'Décision de la Direction du 16/11/2026 (relecture des questions d\'agents, DECISIONS-16-11) : 30 jours d\'attente, à valider',
     branche: true,
+    geste: gesteReglerParametresClinique,
+    bornesStrictes: true,
     appliquePar: 'Lot assistant (articles immobiles)',
   ),
   // Q14 : les bornes de la balance âgée des patients (30 et 90 jours) sont un réglage de clinique, plus un littéral d'écran ni d'assistant.
@@ -549,10 +562,14 @@ final List<DefinitionParametre> definitionsParametres = [
     famille: 'comptabilite',
     type: TypeParametre.entier,
     defaut: 30,
+    min: 1,
+    max: 365,
     libelle: 'Balance âgée des patients : première borne (jours)',
     aide: 'Les impayés patients sont rangés en quatre tranches : jusqu\'à la première borne, jusqu\'à la seconde, au-delà de la seconde. Entier de 1 à 365, strictement inférieur à la seconde borne ; sinon les valeurs semées (30 et 90) s\'appliquent. À valider par la Direction.',
     source: 'Décision de la Direction du 15/11/2026 (Q14, DECISIONS-Q1-42) : 30 et 90 jours semés — valeur d\'attente, à valider',
     branche: true,
+    geste: gesteReglerParametresClinique,
+    bornesStrictes: true,
     appliquePar: 'Lot AST-2 (balance âgée patients, assistant)',
   ),
   DefinitionParametre(
@@ -560,11 +577,27 @@ final List<DefinitionParametre> definitionsParametres = [
     famille: 'comptabilite',
     type: TypeParametre.entier,
     defaut: 90,
+    min: 2,
+    max: 730,
     libelle: 'Balance âgée des patients : seconde borne (jours)',
     aide: 'Voir la première borne. Entier de 2 à 730, strictement supérieur à la première borne. À valider par la Direction.',
     source: 'Décision de la Direction du 15/11/2026 (Q14, DECISIONS-Q1-42) : 30 et 90 jours semés — valeur d\'attente, à valider',
     branche: true,
+    geste: gesteReglerParametresClinique,
+    bornesStrictes: true,
     appliquePar: 'Lot AST-2 (balance âgée patients, assistant)',
+  ),
+  // Décision AV du 23/11/2026 : les points de collecte de la satisfaction sont réglés en base. Le réglage s'enregistre ; l'écran de collecte ne le lit pas encore (branche: false).
+  DefinitionParametre(
+    cle: qualClePointsCollecte,
+    famille: 'qualite',
+    type: TypeParametre.texte,
+    defaut: qualPointsCollecteSemence,
+    libelle: 'Satisfaction : points de collecte',
+    aide: 'Sept points d\'origine (accueil, consultation, laboratoire, pharmacie, maternité, hospitalisation, sortie), écrits « identifiant:libellé » et séparés par des points-virgules. Une valeur illisible retombe sur ces sept points. Se règle par une nouvelle version datée.',
+    source: 'Décision de la Direction du 23/11/2026 (AV, reprise du projet d\'origine) : sept points, réglés en base',
+    branche: false,
+    appliquePar: 'Collecte de satisfaction (à brancher)',
   ),
   DefinitionParametre(
     cle: 'assistant.retentionJours',
@@ -2547,6 +2580,8 @@ final List<DefinitionParametre> definitionsParametres = [
     aide: 'Les créances sur les compagnies sont rangées en trois tranches : jusqu\'à la première borne, jusqu\'à la seconde, au-delà. Entier de 1 à 365, strictement inférieur à la seconde borne ; sinon les valeurs d\'attente (30 et 90) s\'appliquent ensemble. Les libellés des tranches s\'écrivent À PARTIR de ces bornes. À valider par la Direction.',
     source: _attente,
     branche: true,
+    geste: gesteReglerParametresClinique,
+    bornesStrictes: true,
     appliquePar: 'Balance âgée des assureurs (M9) et assistant',
   ),
   DefinitionParametre(
@@ -2560,6 +2595,8 @@ final List<DefinitionParametre> definitionsParametres = [
     aide: 'Voir la première borne. Entier de 2 à 730, strictement supérieur à la première borne. À valider par la Direction.',
     source: _attente,
     branche: true,
+    geste: gesteReglerParametresClinique,
+    bornesStrictes: true,
     appliquePar: 'Balance âgée des assureurs (M9) et assistant',
   ),
   DefinitionParametre(

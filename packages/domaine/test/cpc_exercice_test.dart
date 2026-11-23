@@ -249,8 +249,8 @@ void main() {
       CpcValidation val(List<F> e, int a, String motif, String role, String acteur) =>
           cpcValiderCloture(e, tout, a, motif: motif, acteur: acteur, role: role, maintenant: maintenant, toutesEcritures: tout);
       // Q1 (17/11/2026) : le refus de rôle n'est plus celui de la maquette (« Direction ou Directrice ») : le circuit est un geste réservé de la fiche de rôle.
-      expect(val(enC, 2026, 'Conforme', 'comptable', 'KALOU Avolutu').motif, contains('circuit de clôture'));
-      expect(carte(cl['validerDemandeur'])['motif'], val(enC, 2026, 'Conforme', 'da', 'KALOU Avolutu').motif);
+      expect(val(enC, 2026, 'Conforme', 'caissier', 'KALOU Avolutu').motif, contains('circuit de clôture'));
+      expect(carte(cl['validerDemandeur'])['motif'], val(enC, 2026, 'Conforme', 'da', 'KALOU Avolutu').motif.toString().split(' Seul un rôle').first);
       expect(carte(cl['validerSansMotif'])['motif'], val(enC, 2026, '', 'da', 'BICHIASI Cezoune Sichovian').motif);
       expect(carte(cl['validerInconnue'])['motif'], val(enC, 2030, 'Conforme', 'da', 'BICHIASI Cezoune Sichovian').motif);
       final r = val(enC, 2026, 'Exercice 2026 conforme', 'da', 'BICHIASI Cezoune Sichovian');
@@ -308,8 +308,9 @@ void main() {
       expect(ok.patch!['etat'], 'en_cloture');
       expect(ok.patch!['demandePar'], 'Comptable Sonde');
       expect(cpcDemarrerCloture(ouvert, journal, 2030, acteur: 'Caissier', role: 'caissier', maintenant: maintenant).motif, contains('réservé aux rôles'));
-      expect(cpcDemarrerCloture(ouvert, journal, 2030, acteur: 'Comptable', role: 'comptable', maintenant: maintenant).motif, contains('Un comptable seul'), reason: 'Q2 : un comptable seul ne démarre pas');
-      expect(cpcDemarrerCloture(ouvert, journal, 2030, acteur: 'Comptable', role: 'comptable', maintenant: maintenant, autorise: true).ok, isTrue, reason: 'sauf si la fiche de rôle lui accorde le droit');
+      // Décision AG du 23/11/2026 (écart daté avec Q2 du 17/11) : le comptable fait partie du circuit, il démarre ; un rôle sans le droit, ou dont la fiche le retire, non.
+      expect(cpcDemarrerCloture(ouvert, journal, 2030, acteur: 'Comptable', role: 'comptable', maintenant: maintenant).ok, isTrue, reason: 'AG : le comptable démarre');
+      expect(cpcDemarrerCloture(ouvert, journal, 2030, acteur: 'Comptable', role: 'comptable', maintenant: maintenant, autorise: false).motif, contains('réservé aux rôles'), reason: 'sauf si la fiche de rôle lui retire le droit');
       expect(cpcDemarrerCloture(enCloture(), journal, 2030, acteur: 'X', role: 'da', maintenant: maintenant).motif, contains('déjà en clôture'));
       expect(cpcDemarrerCloture([{...ouvert.first, 'source': 'liasse', 'etat': 'clos'}], journal, 2030, acteur: 'X', role: 'da', maintenant: maintenant).motif, contains('liasse'));
     });
@@ -342,9 +343,14 @@ void main() {
         cpcValiderCloture(exo, ecr, 2030, motif: motif, acteur: acteur, role: role, maintenant: maintenant, toutesEcritures: ecr);
 
     test('clôturer : refus nommés (rôle, motif, même personne, exercice pas en clôture, contrôles bloquants)', () {
-      expect(cloturer(enCloture(), journal, role: 'comptable').motif, contains('circuit de clôture'));
+      expect(cloturer(enCloture(), journal, role: 'caissier').motif, contains('circuit de clôture'));
       expect(cloturer(enCloture(), journal, motif: '').motif, contains('motif'));
       expect(cloturer(enCloture(), journal, acteur: 'Comptable Sonde').motif, contains('autre personne'));
+      // AG (23/11/2026) : un comptable peut démarrer ET clôturer seul ; la DAF, sans ce droit, reste soumise à la séparation des personnes.
+      expect(cloturer(enCloture(), journal, acteur: 'Comptable Sonde', role: 'comptable').ok, isTrue, reason: 'AG : le comptable clôture seul');
+      expect(cloturer(enCloture(), journal, acteur: 'Comptable Sonde', role: 'comptable').ok, isTrue);
+      expect(cpcValiderCloture(enCloture(), journal, 2030, motif: 'Clôture de la sonde', acteur: 'Comptable Sonde', role: 'comptable', maintenant: maintenant, toutesEcritures: journal, seul: false).motif,
+          contains('autre personne'), reason: 'la fiche de rôle retire le droit « clôturer seul » : la séparation revient');
       expect(cloturer(ouvert, journal).motif, contains('n’est pas en clôture'));
       final brouillon = [...journal, l('S30-B', '2030-06-01', '706000', 0, 5, statut: 'brouillon')];
       expect(cloturer(enCloture(), brouillon).motif, contains('Contrôles bloquants en échec'));
@@ -411,8 +417,9 @@ void main() {
       ];
       CpcReouverture rouvrir({String role = 'da', String motif = 'Erreur de caisse découverte', List<F>? exo}) =>
           cpcRouvrirExercice(exo ?? clos, apres, 2030, motif: motif, acteur: 'Comptable Sonde', role: role, maintenant: maintenant, toutesEcritures: apres);
-      expect(rouvrir(role: 'comptable').motif, contains('réservée aux rôles'));
-      expect(rouvrir(role: 'comptable').ok, isFalse, reason: 'Q1 : le comptable seul ne rouvre plus d\'office');
+      expect(rouvrir(role: 'caissier').motif, contains('réservée aux rôles'));
+      expect(rouvrir(role: 'caissier').ok, isFalse, reason: 'sans le droit du circuit, on ne rouvre pas');
+      expect(rouvrir(role: 'comptable').ok, isTrue, reason: 'AG (23/11/2026) : le comptable détient le droit du circuit');
       expect(rouvrir(motif: 'trop bref').motif, contains('dix caractères'));
       expect(rouvrir(motif: 'dix carac.').ok, true, reason: 'dix caractères exactement passent');
       expect(rouvrir(exo: [{...clos.first, 'source': 'liasse'}, clos.last]).motif, contains('liasse'));

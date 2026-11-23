@@ -354,6 +354,28 @@ void main() {
       expect(m.collection('mouvements').actives.where((x) => x['type'] == 'inventaire').length, regulAvant);
     });
 
+    cas('AP (23/11/2026) : la case de chaque ligne part VIDE ; la validation avec des articles non comptés ne bloque pas, les dit, et ne régularise que ce qui est compté', (t) async {
+      final m = magasin();
+      await ouvrir(t, m, 'm6-inventaire');
+      await toucher(t, find.widgetWithText(BoutonSigh, 'Lancer un inventaire'));
+      await choisir(t, 'magasin', 'Stock détail (pharmacie d’urgence)');
+      await toucher(t, find.widgetWithText(BoutonSigh, 'Ouvrir la feuille de saisie'));
+      await t.pump(const Duration(milliseconds: 400));
+      final cible = ciblesInventaire(m.collection('produits').actives, 'Tous les articles');
+      final p = cible.first;
+      expect(t.widget<TextField>(find.byKey(Key('inv:${p['code']}'))).controller!.text, isEmpty, reason: 'la case part vide : jamais le stock théorique recopié');
+      expect(find.byKey(const Key('inv:note-non-comptes')), findsOneWidget);
+      final theo = n(p['stockDetail']);
+      await t.enterText(find.byKey(Key('inv:${p['code']}')), '${theo.toInt() + 2}');
+      await t.pump(const Duration(milliseconds: 200));
+      await toucher(t, find.widgetWithText(BoutonSigh, 'Valider l’inventaire').last);
+      final inv = m.collection('inventaires').actives.single;
+      expect(inv['nbNonComptes'], cible.length - 1, reason: 'tout article dont la case est restée vide est « non compté »');
+      expect(inv['nbEcarts'], 1);
+      expect(m.collection('produits').parId(cible.last['id'])!['stockDetail'], n(cible.last['stockDetail']), reason: 'un article non compté ne se régularise jamais');
+      await t.pump(const Duration(seconds: 15));
+    });
+
     cas('ouverte à froid, la feuille prend les valeurs de la maquette (magasin gros, tous les articles) ; sans le droit, elle n\'écrit pas', (t) async {
       final m = magasin();
       await ouvrir(t, m, 'm6-inventaire-feuille');

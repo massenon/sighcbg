@@ -191,8 +191,21 @@ class QualSatisfaction {
       required this.globale,
       required this.recommandent,
       required this.avecCommentaire,
-      required this.commentaires});
+      required this.commentaires,
+      this.notesValides = 0,
+      this.notesSatisfaites = 0});
   final int reponses;
+
+  /// Décision AV (23/11/2026) : les notes VALIDES (entières de 1 à 5, toutes questions de type note) et, parmi elles, les notes 4 ou 5.
+  final int notesValides;
+  final int notesSatisfaites;
+
+  /// Taux de SATISFACTION = notes 4 ou 5 sur les notes valides ; « Non calculable » sans aucune note valide (jamais 0 %).
+  String get tauxSatisfaction => notesValides == 0 ? 'Non calculable' : pourcent(notesSatisfaites / notesValides * 100);
+
+  /// Taux de RÉPONSE : « non calculable » tant que les passages à l'accueil ne sont pas comptés (le dénominateur n'existe pas). Jamais un pourcentage inventé.
+  String get tauxReponse => 'Non calculable';
+  static const String noteTauxReponse = 'Le taux de réponse n’est pas calculable : les passages à l’accueil ne sont pas comptés.';
 
   /// (code, libellé, moyenne ou `null`) pour chaque question de type note.
   final List<({String code, String libelle, double? moyenne})> notes;
@@ -247,7 +260,19 @@ QualSatisfaction qualSatisfaction(QualFiche enquete, Iterable<QualFiche> reponse
     }
   }
   final tries = trierPar(commentaires, (c) => c.date).reversed.take(8).toList();
+  var valides = 0, satisfaites = 0;
+  for (final q in questions) {
+    if (q['type'] != 'note') continue;
+    for (final v in _notes(reps, '${q['code']}')) {
+      if (v >= 1 && v <= 5 && v == v.truncateToDouble()) {
+        valides++;
+        if (v >= 4) satisfaites++;
+      }
+    }
+  }
   return QualSatisfaction(
+      notesValides: valides,
+      notesSatisfaites: satisfaites,
       reponses: reps.length,
       notes: notes,
       globale: globale,

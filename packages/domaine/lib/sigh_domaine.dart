@@ -65,6 +65,7 @@ export 'src/mecef/facture_tiers_synchro.dart';
 export 'src/mecef/mode.dart';
 export 'src/mecef/facture_patient.dart';
 export 'src/mecef/imprimante_caisse.dart';
+export 'src/mecef/etat_caisse_mecef.dart';
 export 'src/achats/pv_reception.dart';
 export 'src/achats/fournisseurs_m7.dart';
 export 'src/achats/factures_fournisseurs.dart';
@@ -132,6 +133,7 @@ export 'src/numerotation/numerotation_versions.dart';
 export 'src/numerotation/plages.dart';
 export 'src/qualite/qual_enquetes.dart';
 export 'src/qualite/qual_en_ligne.dart';
+export 'src/qualite/qual_points_collecte.dart';
 export 'src/qualite/qual_validations.dart';
 export 'src/qualite/qual_ged.dart';
 // Moteur de validation commun des référentiels (Direction, 07/11/2026) : registre des 14 familles, compte lu, geste unitaire, remise à valider.

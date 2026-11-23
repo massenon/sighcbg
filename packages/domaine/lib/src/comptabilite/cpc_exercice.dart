@@ -19,7 +19,7 @@ import 'dart:convert';
 
 import '../format/format_fr.dart';
 import '../format/js.dart';
-import '../droits/gestes_reserves.dart' show DroitsGestes, gesteCircuitCloture, gesteClotureInventaire, gesteReserve, gestesOrigine;
+import '../droits/gestes_reserves.dart' show DroitsGestes, gesteCircuitCloture, gesteClotureInventaire, gesteClotureSeul, gesteReserve, gestesOrigine;
 import 'cpa_ecritures.dart' show cpaAnnee, cpaRefusJournalReserve;
 import 'cpa_referentiels.dart';
 import 'documents_fiscaux.dart';
@@ -36,7 +36,10 @@ const List<String> cpcLettrables = ['40', '41', '42', '43', '44', '47'];
 /// sans lui (un test nu), l'ORIGINE du geste s'applique. Le droit ne dispense jamais de la séparation des personnes : celui qui a démarré la clôture ne la clôture pas.
 bool cpcPeutCircuit(String role, {bool? autorise}) => autorise ?? (gesteReserve(gesteCircuitCloture)?.rolesDefaut.contains(role) ?? false);
 
-const String _roles = 'rôles qui détiennent le droit « circuit de clôture » de la fiche de rôle (d’origine : l’administrateur et la Directrice Administrative)';
+/// Peut-on démarrer ET clôturer SEUL (AG, 23/11/2026) ? Le droit [gesteClotureSeul] lève la séparation des personnes ; [seul] vient de la matrice (`gestePeutEcran`), sans lui l'ORIGINE du geste s'applique.
+bool cpcPeutClotureSeul(String role, {bool? seul}) => seul ?? (gesteReserve(gesteClotureSeul)?.rolesDefaut.contains(role) ?? false);
+
+const String _roles = 'rôles qui détiennent le droit « circuit de clôture » de la fiche de rôle (d’origine : l’administrateur, la Directrice Administrative, le comptable et la Direction)';
 
 /// La liasse déposée EN FORCE, lue de la base ([DocumentsFiscaux]) ; structure vide si aucune n'est importée.
 Map<String, Object?> get cpcLiasse => DocumentsFiscaux.liasse;
@@ -655,7 +658,7 @@ CpcDemande cpcDemarrerCloture(Iterable<CpaFiche> exercices, Iterable<CpaFiche> a
   if (etat == 'clos') return CpcDemande.refus('Exercice $annee déjà clôturé : le rouvrir (circuit de clôture, motif obligatoire) pour le corriger.');
   if (etat == 'en_cloture') return CpcDemande.refus('L’exercice $annee est déjà en clôture.');
   if (!cpcPeutCircuit(role, autorise: autorise)) {
-    return const CpcDemande.refus('Démarrer la clôture est réservé aux $_roles. Un comptable seul ne démarre pas la clôture.');
+    return const CpcDemande.refus('Démarrer la clôture est réservé aux $_roles.');
   }
   final pre = cpcPreCloture(actives, annee, exercices: exercices, enAttente: enAttente);
   return CpcDemande.ok(pre, {
@@ -729,21 +732,22 @@ CpcValidation cpcValiderCloture(Iterable<CpaFiche> exercices, Iterable<CpaFiche>
     Iterable<CpaFiche> toutesEcritures = const [],
     Iterable<CpaFiche> comptesResultat = const [],
     int enAttente = 0,
-    bool? autorise}) {
+    bool? autorise,
+    bool? seul}) {
   final x = cpcExercice(exercices, annee);
   if (x == null || cpcEtatExercice(exercices, annee) != 'en_cloture') {
     return CpcValidation.refus('L’exercice $annee n’est pas en clôture : démarrer la clôture d’abord.');
   }
   if (!cpcPeutCircuit(role, autorise: autorise)) {
-    return const CpcValidation.refus('La clôture définitive est prononcée par les $_roles, et jamais par la personne qui a démarré la clôture.');
+    return const CpcValidation.refus('La clôture définitive est prononcée par les $_roles ; sans le droit « démarrer et clôturer seul », jamais par la personne qui a démarré la clôture.');
   }
   if (motif.trim().length < 3) return const CpcValidation.refus('Un motif est obligatoire pour clôturer un exercice.');
   // A1 : l'identifiant décide quand les DEUX côtés en portent un ; une demande antérieure (sans identifiant) retombe sur le nom.
   final demandeurId = x['demandeParId'];
   final memePersonne = (demandeurId != null && acteurId != null) ? demandeurId == acteurId : x['demandePar'] == acteur;
-  if (memePersonne) {
+  if (memePersonne && !cpcPeutClotureSeul(role, seul: seul)) {
     return CpcValidation.refus(
-        'Signer n’est pas saisir : la clôture définitive doit venir d’une autre personne que celle qui a démarré la clôture (${x['demandePar']}).');
+        'Signer n’est pas saisir : la clôture définitive doit venir d’une autre personne que celle qui a démarré la clôture (${x['demandePar']}). Seul un rôle qui détient le droit « démarrer et clôturer seul » peut faire les deux.');
   }
   final pre = cpcPreCloture(actives, annee, exercices: exercices, enAttente: enAttente);
   if (pre.bloquants.isNotEmpty) {

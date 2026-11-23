@@ -54,6 +54,18 @@ class EcranSatisfaction extends StatelessWidget with EcranMaquette {
                   icone: LucideIcons.star,
                   ton: (s.globale ?? 0) >= 4 ? TonSigh.succes : TonSigh.attention),
               KpiSigh(
+                  libelle: 'Taux de satisfaction (notes 4 ou 5)',
+                  valeur: s.tauxSatisfaction,
+                  icone: LucideIcons.smile,
+                  indice: 'sur les notes valides',
+                  ton: TonSigh.succes),
+              KpiSigh(
+                  libelle: 'Taux de réponse',
+                  valeur: s.tauxReponse,
+                  icone: LucideIcons.circleHelp,
+                  indice: 'passages à l’accueil non comptés',
+                  ton: TonSigh.neutre),
+              KpiSigh(
                   libelle: 'Recommanderaient la clinique',
                   valeur: s.recommandation,
                   icone: LucideIcons.thumbsUp,

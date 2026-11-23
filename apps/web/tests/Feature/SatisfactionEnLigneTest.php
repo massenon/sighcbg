@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -169,6 +170,9 @@ class SatisfactionEnLigneTest extends TestCase
             $pages[] = $p->getStatusCode().'|'.$p->getContent();
             $m = $this->getJson('/satisfaction/'.$j.'/modele');
             $modeles[] = $m->getStatusCode().'|'.$m->getContent();
+            if ($j === 'revoquerevoquerevoquerev') {
+                continue; // décision AV : un lien révoqué accepte encore, le jour même, la réponse d'un patient qui avait la page ouverte (voir le test de révocation)
+            }
             $d = $this->deposer($this->enveloppeFactice(), $j);
             $depots[] = $d->getStatusCode().'|'.$d->getContent();
         }
@@ -261,9 +265,36 @@ class SatisfactionEnLigneTest extends TestCase
         $this->deposer($this->enveloppeFactice())->assertStatus(202);
         $this->mere('/mere/satisfaction/revoquer', ['jeton_hash' => hash('sha256', self::JETON)])->assertOk();
         $this->get('/satisfaction/'.self::JETON)->assertStatus(404);
-        $this->deposer($this->enveloppeFactice())->assertStatus(404);
-        $this->assertCount(1, $this->mere('/mere/satisfaction/relever', [])->json('enveloppes'));
+        $this->getJson('/satisfaction/'.self::JETON.'/modele')->assertStatus(404);
+        // Décision AV (23/11/2026) : le jour même de la révocation, la réponse d'un patient qui avait déjà la page est ACCEPTÉE ; un jour plus tard, elle est refusée (`lien_revoque`).
+        $this->deposer($this->enveloppeFactice())->assertStatus(202);
+        $this->assertCount(2, $this->mere('/mere/satisfaction/relever', [])->json('enveloppes'));
         $this->mere('/mere/satisfaction/publier', $this->publication())->assertStatus(409)->assertJson(['code' => 'lien_revoque']);
+        Carbon::setTestNow(now('Africa/Porto-Novo')->addDay());
+        try {
+            $this->deposer($this->enveloppeFactice())->assertStatus(410)->assertJson(['code' => 'lien_revoque']);
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    public function test_au_plus_deux_cents_liens_ouverts_un_lien_revoque_libere_une_place(): void
+    {
+        config(['satisfaction.liens_ouverts_max' => 2]);
+        $this->mere('/mere/satisfaction/publier', $this->publication(['jeton_hash' => hash('sha256', 'premierpremierpremier1'), 'ref' => 'JET-1']))->assertOk();
+        $this->mere('/mere/satisfaction/publier', $this->publication(['jeton_hash' => hash('sha256', 'deuxiemedeuxiemedeux2'), 'ref' => 'JET-2']))->assertOk();
+        $this->mere('/mere/satisfaction/publier', $this->publication(['jeton_hash' => hash('sha256', 'troisiemetroisieme333'), 'ref' => 'JET-3']))->assertStatus(429)->assertJson(['code' => 'liens_ouverts_max']);
+        $this->mere('/mere/satisfaction/publier', $this->publication(['jeton_hash' => hash('sha256', 'premierpremierpremier1'), 'ref' => 'JET-1']))->assertOk();
+        $this->mere('/mere/satisfaction/revoquer', ['jeton_hash' => hash('sha256', 'premierpremierpremier1')])->assertOk();
+        $this->mere('/mere/satisfaction/publier', $this->publication(['jeton_hash' => hash('sha256', 'troisiemetroisieme333'), 'ref' => 'JET-3']))->assertOk();
+    }
+
+    public function test_le_debit_des_depots_est_dix_par_adresse_et_par_fenetre_de_dix_minutes(): void
+    {
+        $this->assertSame(10, config('satisfaction.debit_depot_par_fenetre'));
+        $this->assertSame(10, config('satisfaction.fenetre_depot_minutes'));
+        $this->assertSame(200, config('satisfaction.liens_ouverts_max'));
+        $this->assertSame(16384, config('satisfaction.enveloppe_octets_max'));
     }
 
     public function test_le_controleur_ne_contient_aucun_chiffrement_ni_cle(): void
