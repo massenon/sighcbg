@@ -134,6 +134,12 @@ bool jourTravailleRh(RegimeRhResolu r, String dateIso) {
             'Un régime de remplacement remplace TOUT le régime de la catégorie : il porte au moins ses vacations (rien n’est hérité de la catégorie).',
             'Choisir le régime adopté, ou renseigner les vacations du régime individuel.'));
       }
+      // AW (23/11/2026) : le mode « remplace » exige les vacations ET le repos ; cycle, honoraire et périodicité non dits restent « non défini » (rien n'est hérité ni inventé).
+      if (!_renseigne(retenus['repos'] ?? adopte?['repos'])) {
+        return non(const RefusRh('REMPLACEMENT_INCOMPLET',
+            'Un régime de remplacement remplace TOUT le régime de la catégorie : il porte ses vacations ET son repos (« aucun » se dit, il ne se déduit pas).',
+            'Choisir le repos du régime individuel (24 h, 48 h ou aucun), ou un régime adopté qui le porte.'));
+      }
       if (libelle.isNotEmpty) retenus['libelle'] = libelle;
     }
   }
