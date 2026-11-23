@@ -150,6 +150,71 @@ class PublicationIndicateurs {
     }
   }
 
+  /// LE TÉLÉPHONE DE LA DIRECTION (23/11/2026) : la mère diffuse, par le canal des téléphones (enveloppe CHIFFRÉE de bout en bout, jamais en clair), le MÊME instantané d'agrégats non
+  /// nominatifs que celui du relais, plus les éléments de référentiel à valider que le RÔLE du téléphone peut voir (`valReferentielsVisiblesPar`, lu dans les fiches `rbac` de la mère).
+  /// Seuls les appareils de profil `direction` actifs, de fonction `direction` ou `da`, le reçoivent : le profil vient du code d'appairage, jamais du téléphone (RG-13).
+  /// L'interrupteur « publier au relais » ne gouverne que le flux EN CLAIR : ici rien ne sort du canal chiffré. Même intervalle que la publication. Un message non conforme ne part jamais.
+  Future<int> diffuserTableauDirection({bool forcer = false}) async {
+    // Les droits de la clinique (fiches `rbac` de la mère) : relus à CHAQUE diffusion. Un rôle qui perd le geste de consultation cesse de recevoir, sans réappairage.
+    var rbac = <Map<String, Object?>>[];
+    var candidats = <({String uuid, String fonction})>[];
+    await mere.verrou.executer(() async {
+      rbac = [for (final r in await mere.base.select("SELECT data FROM fiches WHERE collection='rbac' AND archive=0")) (jsonDecode(r['data'] as String) as Map).cast<String, Object?>()];
+      candidats = [
+        for (final r in await mere.base.select("SELECT uuid, fonction FROM appareils WHERE role='mobile' AND etat='actif' AND profil=?", [mobProfilDirection]))
+          (uuid: '${r['uuid']}', fonction: '${r['fonction'] ?? ''}')
+      ];
+    });
+    final gestes = DroitsGestes(fiches: rbac);
+    final cibles = [for (final c in candidats) if (gestes.peut(c.fonction, gesteConsulterTableauMobile)) c];
+    if (cibles.isEmpty) return 0;
+    final iv = await mere.base.metaInt(cleIntervalle, ikIntervalleDefautSecondes);
+    final dues = <({String uuid, String fonction})>[];
+    for (final c in cibles) {
+      if (forcer || maintenantMs() - await mere.base.metaInt('tableau_direction:${c.uuid}') >= iv * 1000) dues.add(c);
+    }
+    if (dues.isEmpty) return 0;
+    final inst = await instantane();
+    final defautsInst = ikValider(inst);
+    if (defautsInst.isNotEmpty) {
+      await mere.verrou.executer(() => mere.base.poserMeta(cleErreur, 'Tableau de la Direction non conforme, rien envoyé : ${defautsInst.take(3).join(' ; ')}'));
+      return 0;
+    }
+    // Les collections des familles de validation et les droits : lus d'un coup, sous le verrou (aucun réseau).
+    final lues = <String, List<Map<String, Object?>>>{};
+    await mere.verrou.executer(() async {
+      for (final nom in valCollectionsLues()) {
+        lues[nom] = [for (final r in await mere.base.select('SELECT data FROM fiches WHERE collection=? AND archive=0', [nom])) (jsonDecode(r['data'] as String) as Map).cast<String, Object?>()];
+      }
+    });
+    List<Map<String, Object?>> lire(String nom) => lues[nom] ?? const [];
+    final maintenant = DateTime.now();
+    var n = 0;
+    for (final c in dues) {
+      final comptes = valReferentielsVisiblesPar(c.fonction, lire, const {}, gestes: gestes);
+      final libelles = <String, String>{};
+      for (final cf in comptes.where((x) => (x.enAttente ?? 0) > 0)) {
+        final f = valFamille(cf.famille);
+        if (f == null) continue;
+        for (final a in valArtefactsDe(f, lire)) {
+          if (a.enAttente) libelles['${cf.famille}|${a.id}'] = a.libelle;
+        }
+      }
+      final msg = mobConstruireTableauDirection(instantane: inst, comptes: comptes, libellesElements: libelles, maintenant: maintenant);
+      final defauts = mobValiderTableauDirection(msg);
+      if (defauts.isNotEmpty) {
+        await mere.verrou.executer(() => mere.base.poserMeta(cleErreur, 'Tableau de la Direction non conforme, rien envoyé : ${defauts.take(3).join(' ; ')}'));
+        continue;
+      }
+      await mere.verrou.executer(() async {
+        await mere.pont.publier(c.uuid, {'type': 'tableau_direction', 'tableau': msg});
+        await mere.base.poserMeta('tableau_direction:${c.uuid}', maintenantMs());
+      });
+      n++;
+    }
+    return n;
+  }
+
   /// Un tour de boucle (toutes les quelques secondes) : publie si l'interrupteur est ouvert ET que l'intervalle est écoulé.
   Future<void> tour() async {
     if (await mere.base.metaInt(cleActif, ikPublierDefaut ? 1 : 0) != 1) return;

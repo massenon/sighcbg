@@ -10,6 +10,7 @@
 /// un acteur nommé (RG-12).
 library;
 
+import 'mob_direction.dart' show mobLibelleProfilDirection, mobProfilDirection;
 import '../consultation/ag_commun.dart' show agIsoLocal;
 import '../format/format_fr.dart' show dateFR, heure;
 import '../maternite/mat_regles.dart' show matCarte;
@@ -87,7 +88,7 @@ List<String> mobEcransDuProfil(String profil) => [for (final e in _l(_m(_donnees
 
 bool mobEcranOuvertAuProfil(String profil, String ecran) => mobEcransDuProfil(profil).contains(ecran);
 
-String mobLibelleProfil(String profil) => '${_m(_m(_donnees['profils'])[profil])['label']}';
+String mobLibelleProfil(String profil) => profil == mobProfilDirection ? mobLibelleProfilDirection : '${_m(_m(_donnees['profils'])[profil])['label']}';
 
 /// Le profil du simulateur qui accueille le lot (écran « Lot de tournée » : les profils cliniques seulement).
 String mobAccueilDuProfil(String profil) => '${_m(_m(_donnees['profils'])[profil])['accueil']}';

@@ -18,6 +18,7 @@ import '../droits/a_chaud.dart';
 import '../droits/donnees_sensibles.dart';
 import '../droits/matrice.dart';
 import '../navigation/manifeste.dart';
+import 'mob_direction.dart' show mobEcransDirection, mobFonctionsDirection, mobLibellesEcransDirection;
 import 'mob_regles.dart' show RefusMobile, mobLibelleEcran;
 
 typedef MobFicheDroits = Map<String, Object?>;
@@ -38,6 +39,8 @@ const mobEcransManifeste = <String, String>{
   'orientation': 'm2-file-attente',
   // L'agenda du jour de la tournée : l'agenda de l'accueil.
   'agenda': 'm2-agenda',
+  // Le téléphone de la Direction (23/11/2026) : tableau de bord, pilotage et validations, reliés à l'écran du poste qui tient la même donnée.
+  ...mobEcransDirection,
 };
 
 /// Les écrans du téléphone que la matrice NE gouverne pas : l'appairage, le verrou, la synchronisation, les refus à traiter, le lot et les réglages sont
@@ -53,6 +56,9 @@ String? mobRoleDroits({required bool reception, String fonction = ''}) {
     'sage_femme' => 'sage_femme',
     'infirmier' => 'infirmier',
     'aide_soignant' => 'aide_soignant',
+    // Direction (23/11/2026) : la fonction du téléphone de la Direction est le rôle de la matrice (identifiant technique), fixé par la mère à l'appairage ;
+    // elle ne porte un rôle que si ce rôle détient d'origine le geste réservé de consultation (`consulter_tableau_mobile`).
+    _ when mobFonctionsDirection.contains(fonction) => fonction,
     _ => null,
   };
 }
@@ -165,7 +171,7 @@ const _json = JsonCodec();
 /// Le refus d'un geste ou d'un écran dont le droit a été retiré par la clinique : il se NOMME (code, motif, geste), il ne s'ouvre pas à moitié. Refait à CHAQUE
 /// geste : une commande absente de l'écran ne protège rien, et un droit retiré pendant que l'écran était ouvert doit refuser le geste suivant.
 RefusMobile mobRefusDroitRetire(String ecranMobile, {required bool ecriture}) {
-  final nom = ecranMobile == 'agenda' ? 'Agenda du jour' : mobLibelleEcran(ecranMobile);
+  final nom = ecranMobile == 'agenda' ? 'Agenda du jour' : (mobLibellesEcransDirection[ecranMobile] ?? mobLibelleEcran(ecranMobile));
   return RefusMobile(
       'DROIT_RETIRE',
       ecriture ? 'Les droits de votre profil ne permettent plus d’écrire dans « $nom » : la clinique les a modifiés.' : 'Les droits de votre profil ne permettent plus de voir « $nom » : la clinique les a modifiés.',

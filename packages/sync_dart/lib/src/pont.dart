@@ -432,6 +432,8 @@ class Pont {
     tour(copie.tour, 500);
     // Indicateurs agrégés non nominatifs (ADR-0007) : interrupteur OUVERT par défaut (10/11/2026), fermable ; le tour ne fait rien quand la Direction l'a fermé ou sans relais configuré.
     tour(indicateurs.tour, 5000);
+    // Téléphones de la Direction (23/11/2026) : le tableau de bord part par le canal chiffré des téléphones, à l'intervalle des indicateurs.
+    tour(indicateurs.diffuserTableauDirection, 5000);
     // Satisfaction en ligne : rien sans relais configuré ; publication à chaque tour, relève au plus chaque minute.
     tour(satisfaction.tour, 5000);
     tour(sms.tour, 5000);

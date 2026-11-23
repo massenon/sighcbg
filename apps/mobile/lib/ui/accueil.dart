@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show mobEcranOuvertAuProfil, mobLibelleEcran, mobProfilDe;
+import 'package:sigh_domaine/sigh_domaine.dart' show mobEcranOuvertAuProfil, mobLibelleEcran, mobLibellesEcransDirection, mobProfilDe, mobProfilDirection;
 
 import '../moteur/moteur_mobile.dart';
 import 'a_traiter.dart';
 import 'agenda.dart';
+import 'direction.dart';
 import 'lot.dart';
 import 'reglages.dart';
 import 'reception.dart';
@@ -49,7 +50,7 @@ class Accueil extends StatelessWidget {
   final VoidCallback? apresReinitialisation;
 
   /// Le profil du simulateur de ce téléphone (`soignant`, `medecin`, `sagefemme`, `reception`).
-  String get _profil => mobProfilDe(reception: moteur.profil != ProfilMobile.soignant, fonction: moteur.soignant?.session.fonction ?? '');
+  String get _profil => moteur.profil == ProfilMobile.direction ? mobProfilDirection : mobProfilDe(reception: moteur.profil != ProfilMobile.soignant, fonction: moteur.soignant?.session.fonction ?? '');
   String get _agent => moteur.soignant?.session.agent ?? (moteur is ExtensionsMobile ? (moteur as ExtensionsMobile).agent : '');
 
   /// Réglages pour tous les profils ; lot de tournée pour ceux dont le simulateur l'ouvre (la commande est ABSENTE de la réception de secours).
@@ -70,6 +71,45 @@ class Accueil extends StatelessWidget {
         ),
       ];
 
+  /// Le téléphone de la Direction : trois écrans de LECTURE, chacun suivant un droit de la matrice (un onglet dont le droit est retiré disparaît). Aucune commande d'écriture.
+  Widget _direction(BuildContext context, Widget bandeau) {
+    final droits = moteur.droits;
+    final onglets = <(Key, String, Widget)>[
+      if (droits.peutVoir('tableau-de-bord')) (const Key('onglet-tableau-de-bord'), mobLibellesEcransDirection['tableau-de-bord']!, TableauDeBord(moteur: moteur)),
+      if (droits.peutVoir('pilotage')) (const Key('onglet-pilotage'), mobLibellesEcransDirection['pilotage']!, Pilotage(moteur: moteur)),
+      if (droits.peutVoir('validations')) (const Key('onglet-validations'), mobLibellesEcransDirection['validations']!, Validations(moteur: moteur)),
+    ];
+    if (onglets.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Direction'), actions: _actions(context)),
+        body: Column(children: [
+          bandeau,
+          const Expanded(
+              child: Center(
+                  child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text('Aucun écran n’est ouvert à votre profil sur ce téléphone : les droits de la clinique ne le permettent pas. Demandez à l’administrateur de les modifier, ils se mettront à jour à la prochaine synchronisation.',
+                          key: Key('aucun-ecran'), textAlign: TextAlign.center)))),
+        ]),
+      );
+    }
+    return DefaultTabController(
+      key: ValueKey(onglets.map((o) => o.$2).join('|')),
+      length: onglets.length,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Direction'),
+          actions: _actions(context),
+          bottom: onglets.length < 2 ? null : TabBar(isScrollable: true, tabs: [for (final o in onglets) Tab(key: o.$1, text: o.$2)]),
+        ),
+        body: Column(children: [
+          bandeau,
+          Expanded(child: TabBarView(children: [for (final o in onglets) o.$3])),
+        ]),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // L'accueil relit la matrice à CHAQUE décision de la mère : un onglet dont le droit de voir est retiré disparaît, sans redémarrer l'application.
@@ -82,6 +122,7 @@ class Accueil extends StatelessWidget {
     final bandeau = ValueListenableBuilder<EtatMobile>(
         valueListenable: moteur.etat,
         builder: (_, e, __) => BandeauEtat(etat: e, ouvrirATraiter: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ATraiter(moteur: moteur)))));
+    if (moteur.profil == ProfilMobile.direction) return _direction(context, bandeau);
     if (!soignant || moteur.soignant == null) {
       return Scaffold(
         appBar: AppBar(title: Text(soignant ? 'Ma tournée' : 'Réception de secours'), actions: _actions(context)),
