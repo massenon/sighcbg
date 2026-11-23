@@ -204,7 +204,9 @@ class ActivationMere {
     if (relais.isEmpty || Uri.tryParse(relais)?.hasScheme != true || !_hoteValide(Uri.tryParse(relais)?.host ?? ''))
       throw ActivationRefusee('relais_invalide',
           'Adresse du relais invalide (ex. sighcbg.exemple.bj).');
-    final refusMere = refusAdresseDeLaMere(Uri.parse(relais), await adressesLocales(), portMere: portMere);
+    // Les adresses de ce poste ne sont lues que si l'adresse saisie porte le port de la mère (aucun accès réseau pour une adresse ordinaire).
+    final adresseSaisie = Uri.parse(relais);
+    final refusMere = adresseSaisie.hasPort && adresseSaisie.port == portMere ? refusAdresseDeLaMere(adresseSaisie, await adressesLocales(), portMere: portMere) : null;
     if (refusMere != null) throw refusMere;
     if (secretMere.trim().isEmpty)
       throw ActivationRefusee(

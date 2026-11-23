@@ -121,7 +121,9 @@ void main() {
         }
         await ouvrir(t, m, id);
         final p = mesurer(t, id);
-        expect(p.manquants, isEmpty, reason: '$id : ${p.presents}/${p.attendus}');
+        // Écart voulu du 23/11/2026 (Direction) : le cadre « Ce que la validation écrit » quitte l'écran de la feuille d'inventaire.
+        final manquants = [for (final x in p.manquants) if (!(id == 'm6-inventaire-feuille' && x == 'ce que la validation écrit')) x];
+        expect(manquants, isEmpty, reason: '$id : ${p.presents}/${p.attendus}');
       });
     }
 

@@ -175,7 +175,7 @@ class EcranCertificats extends StatelessWidget with EcranMaquette {
   String get description => 'Génération, numérotation et archivage des certificats délivrés par la clinique.';
   @override
   String get regle =>
-      'Un seul registre : les types sont ceux de « Types de pièces certifiantes », les pièces délivrées celles de « Certificats & attestations » (Soins › Patients & Dossier médical), numérotées par leur sigle, tarifées par la grille et passées par la caisse. Cet écran les lit ; la délivrance, la réédition et l’annulation motivée (RG-14 — une pièce délivrée s’annule par archivage, elle ne s’efface pas) se font au registre.';
+      'Un seul registre : les types sont ceux de « Types de pièces certifiantes », les pièces délivrées celles de « Certificats & attestations » (Soins › Patients & Dossier médical), numérotées par leur sigle, tarifées par la grille et passées par la caisse. Cet écran les lit ; la délivrance, la réédition et l’annulation motivée (rien ne se supprime : une pièce délivrée s’annule par archivage, elle ne s’efface pas) se font au registre.';
 
   @override
   List<Widget> actionsEntete(BuildContext context) {

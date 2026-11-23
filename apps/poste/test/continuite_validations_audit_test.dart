@@ -14,7 +14,7 @@ import 'aide_grand_stock.dart';
 String classe(String c) => collectionsConfiguration().contains(c) ? 'R' : (collectionsActivite.contains(c) ? 'A' : 'L');
 
 void main() {
-  test('les quinze familles de référentiels à valider sont TOUTES de classe R : toutes passent par le dépôt (aucune ne reste « réglée sur la mère »)', () {
+  test('les quatorze familles de référentiels à valider sont TOUTES de classe R : toutes passent par le dépôt (aucune ne reste « réglée sur la mère »)', () {
     for (final f in valFamilles) {
       final cols = f.mode == 'fiche' ? [valCollectionValidations] : f.collections;
       for (final c in cols) {
@@ -22,7 +22,7 @@ void main() {
       }
       expect(valVoyageDeLaMere(f), isTrue, reason: f.id);
     }
-    expect(valFamilles.length, 15);
+    expect(valFamilles.length, 14, reason: 'la famille « jeux d’importation » est retirée (Direction, 23/11/2026 : plus de validation manuelle des jeux d’import)');
     expect(classe(valCollectionDepots), 'A', reason: 'le dépôt voyage du fileul à la mère par le pont d\'activité');
   });
 

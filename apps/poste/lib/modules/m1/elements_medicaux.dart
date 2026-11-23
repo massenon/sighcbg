@@ -61,7 +61,7 @@ class EcranElementsMedicaux extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Ces listes sont proposées, jamais imposées : à l’ouverture d’un dossier, une allergie ou un antécédent absent de la liste se saisit librement et s’ajoute ici pour les saisies suivantes. Un élément archivé n’est plus proposé mais reste lisible sur les dossiers qui le portent (RG-14). Modifier un libellé ne réécrit pas les dossiers déjà saisis. Un doublon est refusé.';
+      'Ces listes sont proposées, jamais imposées : à l’ouverture d’un dossier, une allergie ou un antécédent absent de la liste se saisit librement et s’ajoute ici pour les saisies suivantes. Un élément archivé n’est plus proposé mais reste lisible sur les dossiers qui le portent. Modifier un libellé ne réécrit pas les dossiers déjà saisis. Un doublon est refusé.';
 
   @override
   State<EcranElementsMedicaux> createState() => _EtatElementsMedicaux();

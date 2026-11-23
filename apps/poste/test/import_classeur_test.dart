@@ -104,6 +104,10 @@ void main() {
         // Patients : on retire du modèle de la maquette le code et le groupe sanguin (colonnes, lignes d'instructions, liste).
         List<List<String>> relu(int feuille) {
           var lignes = [for (final l in maquette[feuille].lignes) sansQueue(l)];
+          // Écart voulu (23/11/2026) : le jeu « catalogue des analyses » est « supporté » (plus de proposition à valider : la Direction retire la validation manuelle des jeux d'import).
+          if (j.id == 'analyses') {
+            lignes = [for (final l in lignes) [for (final x in l) x.startsWith('Statut du jeu : PROPOSITION') ? 'Statut du jeu : supporté.' : x]];
+          }
           if (j.id != 'patients') return lignes;
           if (feuille == 0) {
             final garde = [for (var i = 0; i < lignes.first.length; i++) if (!_retiresPatients.contains(lignes.first[i])) i];
