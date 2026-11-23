@@ -109,7 +109,8 @@ Détail de chaque sujet dans `docs/modifications/`.
 | Visite de médecine du travail : entreprise et nature de visite hors liste | Fait ; la nature ajoutée reçoit un acte et un tarif « à valider » (décision OUI, `tr-cad`). |
 | Ouvrir un dossier patient : allergies et quartier non bloquants ; CRUD des antécédents et allergies | Fait (écran « Éléments médicaux »). |
 | Types de certificats « repos », « initial », « guérison » ; terme de grossesse branché | Décision OUI, confiée à `tr-cad`. |
-| Incohérence « Certificats médicaux » / « Certificats & attestations » | Une seule source (registre unique), l'ancien registre reste lisible. |
+| Incohérence « Certificats médicaux » / « Certificats & attestations » | Une seule source (registre unique), l'ancien registre reste lisible. Libellés encore au nombre de trois : nom commun à trancher par la Direction (manifeste engendré). |
+| Le texte des certificats est-il éditable, et non éditable pour certains rôles ? (audit 23/11) | Trous corrigés : pièce délivrée figée (« Modifier » absent, garde du moteur `CERTIFICAT_FIGE`), correction = nouveau certificat qui référence l'ancien (archivé, motif), texte réservé au geste `certificat_rediger_texte`, modèles de texte versionnés par date sous `certificat_modeles_regler`. Détail : `docs/modifications/certificats-texte-audit-23-11.md`. |
 | Nouveau ruban « Hospitalisation » (Spécialités, Médecine du travail, Hospitalisation, Maternité-naissances-décès ; Laboratoire reste dans Soins), droits d'affichage | Fait, droits prouvés par rôle ; pas de ligne propre au ruban dans « Rôles & permissions » (décision de la Direction). |
 | Le vidage du jeu efface les spécialités et le méga-menu | Corrigé : spécialités, chambres et lits sont de la configuration conservée. |
 | Cartes : deux lignes de description, hauteurs égales, KPI uniformes, écran d'importation en cartes, retrait du suffixe « IMP » | Fait (test visuel du KPI à corriger : en cours). |

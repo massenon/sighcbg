@@ -81,10 +81,11 @@ List<String> patChampsTrame(String trameId) => cfaTypeCertificat(trameId)?.champ
 }
 
 /// Le corps de la pièce : la trame [trameId] composée avec le [praticien], le [patient] et les [valeurs] saisies ; [complement] (texte libre) est ajouté après.
-String patComposerContenu(String trameId, Map<String, Object?> valeurs, {required String praticien, required String patient, String complement = ''}) {
+String patComposerContenu(String trameId, Map<String, Object?> valeurs, {required String praticien, required String patient, String complement = '', String? modele}) {
   final t = cfaTypeCertificat(trameId);
   if (t == null) return complement.trim();
-  final corps = cfaComposerCertificat(t.trame, {...valeurs, 'praticien': praticien, 'patient': patient});
+  // [modele] : le texte de la version du modèle en vigueur à la date de délivrance (`patCorpsModele`) ; absent, la graine du code.
+  final corps = cfaComposerCertificat(modele ?? t.trame,{...valeurs, 'praticien': praticien, 'patient': patient});
   final suite = complement.trim();
   return suite.isEmpty ? corps : '$corps\n$suite';
 }

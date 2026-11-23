@@ -14,6 +14,14 @@ import 'commun_m1.dart';
 
 String _t(Object? v, [String vide = '—']) => patVrai(v) ? '$v' : vide;
 
+/// Le profil peut-il RÉDIGER le texte d'un certificat médical ? Le geste réservé `certificat_rediger_texte` (matrice en force : fiche de rôle, rôle archivé, activité fermée) ET la lecture des
+/// renseignements médicaux (`notes_consultation`) : jamais un nom de rôle. Relu à chaque appel.
+bool peutRedigerTexteCertificat(ContexteEcran c) {
+  final mat = c.donnees?.matrice;
+  return DroitsGestes(fiches: c.magasin.collection('rbac').actives, estArchive: mat?.estArchive, ecranActif: mat?.ecranActif).peut(c.role, gesteCertificatRediger) &&
+      AccesSensible.de(c).peut('notes_consultation');
+}
+
 /// Les types de pièce : la collection `typesPiece` si le jeu la porte, sinon les quatorze du référentiel du domaine (extraits du magasin de la
 /// maquette — le jeu du poste ne porte pas encore cette collection).
 List<PatTypePiece> typesPiece(Magasin m) {
@@ -63,6 +71,108 @@ int amorcerTypesCertificatsDirection(Magasin m) {
 
 /// La ligne de GRILLE d'un type de pièce, au prix du RÉFÉRENTIEL en vigueur à [date] (la date de délivrance : le prix d'une pièce est celui de sa date).
 Fiche? _tarif(Magasin m, String? code, DateTime date) => code == null ? null : TarifsPoste.entreeGrille(m, code, aujourdhui: date, date: date);
+
+/// « Corriger (nouveau certificat) » : une pièce délivrée ne se réécrit pas. La correction délivre un NOUVEAU certificat (numéro neuf, texte, signataire, date et destinataire corrigés) qui référence
+/// l'ancien ; l'ancien est ARCHIVÉ avec le motif (RG-14, annulable), jamais supprimé. La pièce de caisse reste celle de l'ancienne : rien n'est refacturé. Réservé au geste
+/// `certificat_rediger_texte` (relu au moment d'agir) : refus nommé sinon.
+void corrigerPiece(BuildContext ctx, ContexteEcran c, Fiche ancienne) {
+  void refuser(String code, String motif, String geste) =>
+      ToastsSigh.afficher(ctx, 'Correction refusée.', type: TypeToast.erreur, detail: '$code — $motif $geste', duree: const Duration(seconds: 10));
+  if (!c.droit.editer || !peutRedigerTexteCertificat(c)) {
+    refuser(codeCertificatTexteReserve, 'Corriger le texte d’un certificat est réservé.', 'Demander à la Direction d’accorder « Rédiger le texte d’un certificat » à ce rôle (fiche de droits).');
+    return;
+  }
+  final m = c.magasin;
+  final medecins = [
+    for (final a in m.collection('personnel').actives)
+      if (a['fonction'] == 'medecin') OptionChamp('${a['nomComplet']}', '${a['nomComplet']} — ${a['poste']}')
+  ];
+  final defs = <ChampDef>[
+    const ChampDef.section('Certificat corrigé'),
+    const ChampDef(
+        nom: 'contenu',
+        libelle: 'Texte du certificat corrigé',
+        type: TypeChamp.textarea,
+        lignes: 6,
+        col: ColChamp.plein,
+        requis: true,
+        aide: 'Le texte complet tel qu’il sera imprimé sur le nouveau certificat.'),
+    ChampDef(nom: 'medecin', libelle: 'Médecin signataire', type: TypeChamp.select, requis: true, options: medecins),
+    const ChampDef(nom: 'dateDelivrance', libelle: 'Date de délivrance', type: TypeChamp.date, requis: true),
+    const ChampDef(nom: 'remisA', libelle: 'Remis à', aide: 'L’intéressé lui-même, ou la personne nommément désignée.'),
+    const ChampDef(
+        nom: 'motif',
+        libelle: 'Motif de la correction',
+        type: TypeChamp.textarea,
+        lignes: 2,
+        col: ColChamp.plein,
+        requis: true,
+        aide: 'Consigné avec l’ancien certificat, archivé et conservé.'),
+  ];
+  final ctl = ControleurFormulaire(defs, {
+    'contenu': '${ancienne['contenu'] ?? ''}',
+    'medecin': '${ancienne['medecin'] ?? ''}',
+    'dateDelivrance': iso(c.aujourdhui),
+    'remisA': '${ancienne['remisA'] ?? ''}',
+    'motif': '',
+  });
+  afficherModale<void>(ctx,
+      titre: 'Corriger — nouveau certificat',
+      sousTitre: '${ancienne['reference']} : l’ancien certificat est archivé avec le motif, le nouveau le référence.',
+      taille: TailleModale.lg,
+      corps: FormulaireSigh(controleur: ctl),
+      pied: (fermer) => [
+            BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+            BoutonSigh(
+                libelle: 'Délivrer le certificat corrigé',
+                icone: LucideIcons.save,
+                onPressed: () {
+                  final brut = ctl.valider();
+                  if (brut == null) {
+                    ToastsSigh.afficher(ctx, 'Le formulaire comporte des erreurs.', type: TypeToast.erreur);
+                    return;
+                  }
+                  final s = convertirSaisie(defs, brut);
+                  // La pièce relue au moment d'agir : elle a pu être archivée ou remplacée depuis l'ouverture du formulaire.
+                  final courante = m.collection('pieces').parId(ancienne['id']) ?? ancienne;
+                  final refus = patRefusCorrection(courante, motif: '${s['motif'] ?? ''}', contenu: '${s['contenu'] ?? ''}');
+                  if (refus != null) {
+                    ToastsSigh.afficher(ctx, 'Correction refusée.', type: TypeToast.erreur, detail: '${refus.code} — ${refus.motif} ${refus.geste}', duree: const Duration(seconds: 10));
+                    return;
+                  }
+                  final types = typesPiece(m).where((x) => x.id == courante['typeId']);
+                  if (types.isEmpty) {
+                    refuser('TYPE_PIECE_INCONNU', 'Le type de cette pièce n’existe plus.', 'Délivrer une nouvelle pièce d’un type existant.');
+                    return;
+                  }
+                  final col = m.collection('pieces');
+                  final nu = patNumeroter(types.first, col.toutes, c.aujourdhui.year);
+                  final fiche = patFicheCorrection(courante,
+                      contenu: '${s['contenu']}',
+                      medecin: '${s['medecin'] ?? ''}',
+                      dateDelivrance: '${s['dateDelivrance'] ?? iso(c.aujourdhui)}',
+                      remisA: '${s['remisA'] ?? ''}',
+                      motif: '${s['motif']}',
+                      numero: nu.numero,
+                      annee: nu.annee,
+                      reference: nu.reference);
+                  fermer();
+                  final ins = col.inserer({'statut': 'actif', ...fiche}, prefixe: 'PCE');
+                  final motif = 'Remplacé par ${nu.reference} : ${'${s['motif']}'.trim()}';
+                  final restaurer = col.archiver(courante['id']);
+                  col.mettreAJour(courante['id'], {'_motifArchivage': motif, 'remplaceePar': ins.fiche['id'], 'remplaceeParReference': nu.reference});
+                  ToastsSigh.afficher(ctx, 'Certificat corrigé : ${nu.reference}.',
+                      type: TypeToast.succes,
+                      detail: 'L’ancien certificat ${courante['reference']} est archivé et conservé.',
+                      annuler: () {
+                        ins.annuler();
+                        restaurer();
+                        col.mettreAJour(courante['id'], {'remplaceePar': null, 'remplaceeParReference': null});
+                      },
+                      messageAnnulation: 'Correction annulée — l’ancien certificat est rétabli.');
+                }),
+          ]);
+}
 
 class EcranPieces extends StatelessWidget with EcranMaquette {
   const EcranPieces({super.key});
@@ -123,7 +233,8 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
       ChampDef(nom: 'medecin', libelle: 'Médecin signataire', type: TypeChamp.select, requis: true, options: medecins),
       const ChampDef(nom: 'dateDelivrance', libelle: 'Date de délivrance', type: TypeChamp.date, requis: true),
       // Le corps d'un certificat est un renseignement médical (catégorie « notes et dossier de consultation ») : on ne le saisit ni ne le réécrit sans le droit de le lire.
-      if (AccesSensible.de(c).peut('notes_consultation')) ...[
+      // (23/11/2026) Le texte se RÉDIGE avec le geste réservé `certificat_rediger_texte` : sans lui, ces champs sont ABSENTS. Une pièce délivrée ne se modifie plus (`modifiable: false`, garde du moteur).
+      if (peutRedigerTexteCertificat(c)) ...[
         if (!edition) ..._champsTrames(c),
         ChampDef(
             nom: 'contenu',
@@ -180,7 +291,10 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
   static String? _refuser(ContexteEcran c, Map<String, Object?> s, Fiche? e) {
     if (e != null) return null;
     final tr = trameDuType(c.magasin, '${s['typeId'] ?? ''}');
-    if (tr != null && AccesSensible.de(c).peut('notes_consultation')) {
+    // Seconde porte : même sans champ à l'écran (formulaire ouvert avant un retrait de droit), un certificat à trame ne se délivre pas sans le geste de rédaction. Refus nommé, rien n'est écrit.
+    final reserve = patRefusTexteReserve(tr, peutRediger: peutRedigerTexteCertificat(c));
+    if (reserve != null) return '${reserve.code} — ${reserve.motif} ${reserve.geste}';
+    if (tr != null) {
       final r = patRefusTrame(tr, {for (final k in patChampsTrame(tr)) k: s['trame_$k']}, termeMax: seuilClinique(c.magasin, cfaCleTermeMaxCertificat, c.aujourdhui));
       if (r != null) return '${r.code} — ${r.motif} ${r.geste}';
     }
@@ -245,8 +359,15 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
         valeursTrame[k] = out.remove('trame_$k');
       }
       if (valeursTrame.values.any((v) => '${v ?? ''}'.trim().isNotEmpty)) {
+        // Le texte du MODÈLE en vigueur au jour de la délivrance (version datée, sinon la graine du code) est COPIÉ dans le contenu de la pièce : un modèle modifié plus tard ne la touche jamais.
+        final jour = '${s['dateDelivrance'] ?? iso(c.aujourdhui)}';
+        final versions = m.collection(colModelesCertificat).actives;
         out['contenu'] = patComposerContenu(trame, valeursTrame,
-            praticien: '${s['medecin'] ?? ''}', patient: '${pt['nom']} ${pt['prenom']}', complement: '${s['contenu'] ?? ''}');
+            praticien: '${s['medecin'] ?? ''}',
+            patient: '${pt['nom']} ${pt['prenom']}',
+            complement: '${s['contenu'] ?? ''}',
+            modele: patCorpsModele(trame, versions, jour));
+        out['modeleVersion'] = patVersionModele(trame, versions, jour);
       }
     }
     return {
@@ -325,7 +446,16 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
                 etat: _imprimer,
                 documentLigne: piece,
                 titreDetail: (x) => '${x['libelle']}',
+                // UNE PIÈCE DÉLIVRÉE EST FIGÉE (23/11/2026) : « Modifier » n'existe pas (absent, pas grisé) ; la garde du moteur (`patGardePiece`) refuse aussi toute réécriture par une autre voie.
+                // On corrige par un NOUVEAU certificat qui référence l'ancien : commande réservée au geste `certificat_rediger_texte` ET au droit d'écrire l'écran.
+                modifiable: false,
                 actionsSup: (ctx, r) => [
+                  if (!archive && c.droit.editer && peutRedigerTexteCertificat(c))
+                    BoutonIcone(
+                        key: Key('piece-corriger:${r['id']}'),
+                        icone: LucideIcons.fileBadge,
+                        libelle: 'Corriger (nouveau certificat)',
+                        onPressed: () => corrigerPiece(ctx, c, r)),
                   if (st(r).code == 'a_encaisser')
                     BoutonIcone(
                         icone: LucideIcons.coins,
@@ -353,6 +483,14 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
                     ]),
                     const SizedBox(height: 12),
                     NoteSigh(s.detail.isEmpty ? '—' : s.detail, ton: tonDe(s.ton), icone: LucideIcons.coins),
+                    const SizedBox(height: 8),
+                    NoteSigh(
+                        patVrai(x['corrige'])
+                            ? 'Texte figé. Ce certificat remplace ${x['corrigeReference']} (motif : ${_t(x['motifCorrection'])}), archivé et conservé.'
+                            : (patVrai(x['remplaceePar'])
+                                ? 'Texte figé. Pièce remplacée par ${_t(x['remplaceeParReference'])} : conservée, archivée (RG-14).'
+                                : 'Texte figé : une pièce délivrée ne se réécrit pas. Une erreur se corrige par un nouveau certificat qui référence celui-ci.'),
+                        icone: LucideIcons.lock),
                     if (!acces.peut('notes_consultation'))
                       sectionM1('Mentions portées', const MentionReservee('notes_consultation'))
                     else if (patVrai(x['contenu']))

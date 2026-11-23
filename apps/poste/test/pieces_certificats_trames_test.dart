@@ -16,7 +16,8 @@ void main() {
   tearDown(ToastsSigh.viderPourTests);
 
   Future<ControleurFormulaire> ouvrirDelivrance(WidgetTester t, Magasin m) async {
-    await ouvrirM14(t, m, 'm1-pieces');
+    // Le texte d'un certificat se rédige avec le geste `certificat_rediger_texte` (23/11/2026) : le médecin le détient d'origine.
+    await ouvrirM14(t, m, 'm1-pieces', role: 'medecin');
     await toucherM14(t, find.text('Délivrer une pièce').last);
     return t.widget<FormulaireSigh>(find.byType(FormulaireSigh).last).controleur;
   }

@@ -12,7 +12,7 @@ import 'package:sigh_domaine/sigh_domaine.dart' show ServicesClinique, cfbMotifA
 import 'package:sigh_domaine/sigh_domaine.dart' as vers show colModalitesVersement, colTypesVersement, migrerTypesOperateurs, motifArchivageTypeOperateur, MigrationTypesOperateurs;
 import 'package:sigh_domaine/sigh_domaine.dart' show Agent, ElementsReference, colElementsReference, colVersements, gardeVersement, colRapprochementsVersement, gardeRapprochement, DocumentsFiscaux, colDocumentsFiscaux, gardeFicheAide, AssMigrationGaranties, RapportMigrationConstantes, assGardeGarantie, assFactureSousGrille, assMigrerGaranties, hosMigrerConstantes, cpaDoublonsDuPlan, cpcGardeArchives, cpcGardeClotures, cpcGardeEcritures, cpcGardeJournalReserve, gardePresenceValideeRh, gardeRegimeIndividuelRh, gardePlanningPersonnaliseRh, gardeSeuil, tarChampsPrixLecture, tarGardeLecture, tarGardeProduitRg02, tarGardeVersion, cpcGardeBudgets, ptaCollectionActions, ptaCollectionPlans, ptaGardeAction, ptaGardePlan, planningCollectionsSync, DroitsGestes, ContenuDonnees, migrerDonnees, schemaCleMeta, ErreurSchemaDonnees, refusMigrationALancer, blocGardeConsentement, blocGardeTexteConsentement, blocGardeIntervention;
 
-import 'package:sigh_domaine/sigh_domaine.dart' show colMouvementsCaisse, gardeMouvementCaisse, colSessionsCaisse, colBonsRetour;
+import 'package:sigh_domaine/sigh_domaine.dart' show colMouvementsCaisse, gardeMouvementCaisse, colSessionsCaisse, colBonsRetour, colModelesCertificat, patGardePiece, patGardeModele;
 
 import 'persistance.dart';
 
@@ -595,6 +595,7 @@ class Magasin {
     'documentsFiscaux': 'M12',
     'fichesReference': 'M1',
     'pieces': 'M1',
+    'modelesCertificat': 'CFG',
     'secteurs': 'CFG',
     'postes': 'CFG',
     'analyses': 'M5',
@@ -830,6 +831,10 @@ class Magasin {
         // Une facture porte l'horodatage de sa création (23/11/2026, décision AD) : posé à l'insertion, jamais modifié ensuite. Le poste compare cet instant à celui d'un lot d'import au lieu de supposer.
         // Un instantané du stock est FIGÉ : il ne se réécrit jamais (23/11/2026, décision AC) ; l'archivage (RG-14) reste permis.
         if (nom == collectionInstantanesStock) c.garder((op, f) => op == 'modifier' ? 'INSTANTANE_FIGE : un instantané du stock est figé, il ne se modifie pas. Geste : attendre l’instantané du jour suivant.' : null);
+        // LE TEXTE D'UN CERTIFICAT (23/11/2026) : une pièce délivrée ne se réécrit pas (texte, signataire, date, destinataire : on corrige par un nouveau certificat qui la référence) et une
+        // version de modèle de texte ne se réécrit pas non plus (nouvelle version datée, avec motif). Tenu AU MOTEUR : masquer un bouton ne protège rien ; la réception d'une fiche de la mère ne passe pas par les gardes.
+        if (nom == 'pieces') c.garder((op, f) => patGardePiece(op, f, c.parId(f['id'])));
+        if (nom == colModelesCertificat) c.garder((op, f) => patGardeModele(op, f, c.parId(f['id'])));
         if (nom == 'factures') {
           c.horlogeCreation = () => horloge();
           c.garder((op, f) => gardeHorodatageCreation(op, f, c.parId(f['id'])));
