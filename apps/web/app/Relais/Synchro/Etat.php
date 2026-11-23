@@ -145,7 +145,15 @@ class Etat
                     $etat = self::EN_RETARD;
                 }
             }
+            // « Jamais vu » : le relais ne connaît pas la date d'appairage ; il compte à partir de son PREMIER relevé de ce poste (décision U 11, un jour par défaut). Un contact connu l'efface.
+            $jamaisVuDepuis = null;
+            if ($contact === null) {
+                $premier = DB::table('relais_synchro_historique')->where('nature', 'fileul')->where('ref', (string) ($f['poste'] ?? ''))->min('quand');
+                $jamaisVuDepuis = $premier === null ? null : max(0, $maintenant - (int) $premier);
+            }
             $out[] = [
+                'jamais_vu_depuis' => $jamaisVuDepuis,
+                'jamais_vu_alerte' => ! $mereMuette && $jamaisVuDepuis !== null && $jamaisVuDepuis > $r['fileul_jamais_vu_jours'] * 86400000,
                 'poste' => (string) ($f['poste'] ?? ''), 'dernier_contact' => $contact, 'age' => $age, 'retard_journal' => $retard,
                 'conflits' => isset($f['conflitsOuverts']) && is_int($f['conflitsOuverts']) ? $f['conflitsOuverts'] : null,
                 'demandes' => isset($f['demandesImportEnAttente']) && is_int($f['demandesImportEnAttente']) ? $f['demandesImportEnAttente'] : null,
@@ -184,7 +192,7 @@ class Etat
     /**
      * Ce que la surveillance compte : fileuls silencieux (contact connu, au-delà du seuil, la mère publiant), mobiles actifs silencieux, boîtes qui dépassent le seuil.
      *
-     * @return array{fileuls_silencieux: int, mobiles_silencieux: int, boites: int}
+     * @return array{fileuls_silencieux: int, fileuls_jamais_vus: int, mobiles_silencieux: int, boites: int}
      */
     public static function resume(?int $maintenant = null): array
     {
@@ -194,6 +202,7 @@ class Etat
 
         return [
             'fileuls_silencieux' => count(array_filter($fileuls, fn ($f) => $f['etat'] === self::SILENCIEUX)),
+            'fileuls_jamais_vus' => count(array_filter($fileuls, fn ($f) => $f['jamais_vu_alerte'])),
             'mobiles_silencieux' => count(array_filter($mobiles, fn ($m) => $m['etat'] === self::SILENCIEUX)),
             'boites' => count(array_filter($mobiles, fn ($m) => $m['attente'] > $r['boite_enveloppes_max'])),
         ];

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Relais\Synchro\Historique;
 use App\Relais\Synchro\ListeBlanche;
+use App\Relais\Synchro\Reglages;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
@@ -263,7 +264,7 @@ class RelaisController extends Controller
         if (is_array($actuelle) && ($actuelle['uuid'] ?? null) !== $uuid) {
             $bt = $this->meta('battement');
             $age = $bt ? $maintenant - (int) $bt : null;
-            $silencieuse = $age === null || $age > (int) config('relais.seuil_battement_ms');
+            $silencieuse = $age === null || $age > Reglages::seuilBattementMs();
             if (! $remplacer) {
                 $this->refus(409, 'mere_deja_active', 'Une mère est déjà active : « '.($actuelle['etiquette'] ?? '?').' » depuis le '.date('d/m/Y H:i', (int) (($actuelle['depuis'] ?? 0) / 1000)).'. Il ne peut y avoir qu\'un seul poste mère par clinique.');
             }
@@ -378,7 +379,7 @@ class RelaisController extends Controller
 
         return response()->json([
             'age_battement_ms' => $age,
-            'alerte_battement' => $age === null || $age > (int) config('relais.seuil_battement_ms'),
+            'alerte_battement' => $age === null || $age > Reglages::seuilBattementMs(),
             'indicateurs' => (object) $ind,
             'nb_enveloppes' => DB::table('relais_enveloppes')->count(),
         ]);

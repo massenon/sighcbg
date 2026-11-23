@@ -4,6 +4,7 @@ namespace App\Livewire\Panneau;
 
 use App\Relais\Format;
 use App\Relais\Surveillance;
+use App\Relais\Synchro\Reglages;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -19,7 +20,7 @@ class Tableau extends Component
     {
         Surveillance::evaluer();
         $age = Surveillance::ageBattement();
-        $seuil = (int) config('relais.seuil_battement_ms');
+        $seuil = Reglages::seuilBattementMs();
         $ind = json_decode((string) DB::table('relais_meta')->where('k', 'indicateurs')->value('v'), true) ?: [];
         $parSens = DB::table('relais_enveloppes')->selectRaw('dir, COUNT(*) as n, SUM(taille) as taille')->groupBy('dir')->get()->keyBy('dir');
 

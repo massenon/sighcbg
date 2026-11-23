@@ -25,7 +25,7 @@
                     <tr wire:key="fileul-{{ $loop->index }}">
                         <td>{{ $f['poste'] }}</td>
                         <td><span class="puce {{ \App\Relais\Synchro\Etat::ton($f['etat']) }}">{{ \App\Relais\Synchro\Etat::libelle($f['etat']) }}</span></td>
-                        <td>{{ $f['dernier_contact'] === null ? 'jamais vu' : \App\Relais\Format::depuis($f['dernier_contact']) }}</td>
+                        <td>{{ $f['dernier_contact'] === null ? 'jamais vu' : \App\Relais\Format::depuis($f['dernier_contact']) }}@if($f['jamais_vu_alerte']) <span class="puce alerte">alerte : jamais vu depuis plus de {{ $reglages['fileul_jamais_vu_jours'] }} jour(s)</span>@endif</td>
                         <td class="num">{{ $f['retard_journal'] === null ? 'non publié' : $f['retard_journal'] }}</td>
                         <td class="num">{{ $f['conflits'] === null ? 'non publié' : $f['conflits'] }}</td>
                         <td class="num">{{ $f['demandes'] === null ? 'non publié' : $f['demandes'] }}</td>

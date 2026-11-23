@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Relais\Synchro\Reglages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
@@ -18,7 +20,7 @@ class RelaisTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['relais.secret_mere' => self::SECRET, 'relais.seuil_battement_ms' => 1000, 'relais.banc' => false]);
+        config(['relais.secret_mere' => self::SECRET, 'relais.banc' => false]);
     }
 
     private function mere(): array
@@ -160,7 +162,11 @@ class RelaisTest extends TestCase
         $this->getJson('/admin/etat', $this->mere())->assertOk()->assertJson(['alerte_battement' => true]); // jamais vue
         $this->postJson('/mere/battement', [], $this->mere())->assertOk();
         $this->getJson('/admin/etat', $this->mere())->assertJson(['alerte_battement' => false]);
-        usleep(1300 * 1000); // seuil de 1000 ms
+        // Le seuil est le RÉGLAGE en base (« mère silencieuse », 5 minutes par défaut) : une mère qui a battu il y a 3 minutes est vivante…
+        DB::table('relais_meta')->where('k', 'battement')->update(['v' => (string) ((int) (microtime(true) * 1000) - 180000)]);
+        $this->getJson('/admin/etat', $this->mere())->assertJson(['alerte_battement' => false]);
+        // … jusqu'à ce que la Direction ramène le seuil à 2 minutes.
+        $this->assertSame([], Reglages::poser(['mere_en_retard_min' => 1, 'mere_silencieuse_min' => 2], 'test'));
         $this->getJson('/admin/etat', $this->mere())->assertJson(['alerte_battement' => true]);
     }
 

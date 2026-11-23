@@ -42,7 +42,7 @@ class Parametres extends Component
         return view('livewire.panneau.parametres', [
             'secretDefini' => (string) config('relais.secret_mere') !== '',
             'banc' => (bool) config('relais.banc'),
-            'seuil' => round((int) config('relais.seuil_battement_ms') / 60000, 1),
+            'seuil' => round(Reglages::seuilBattementMs() / 60000, 1),
             'retention' => (int) config('relais.retention_audit_jours'),
             'disque' => (int) config('relais.seuil_disque_pct'),
             'reglagesSynchro' => Reglages::DEFAUTS,

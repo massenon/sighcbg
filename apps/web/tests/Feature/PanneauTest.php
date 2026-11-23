@@ -49,7 +49,6 @@ class PanneauTest extends TestCase
 
     public function test_le_tableau_de_bord_montre_l_alerte_battement_et_les_indicateurs_sans_aucun_contenu(): void
     {
-        config(['relais.seuil_battement_ms' => 1000]);
         DB::table('relais_meta')->insert([
             ['k' => 'battement', 'v' => (string) ((int) (microtime(true) * 1000) - 600000)],
             ['k' => 'indicateurs', 'v' => json_encode(['patients_actifs' => 42, 'retard_replication' => 3])],
@@ -63,7 +62,6 @@ class PanneauTest extends TestCase
 
     public function test_la_mere_vivante_est_en_ligne(): void
     {
-        config(['relais.seuil_battement_ms' => 60000]);
         DB::table('relais_meta')->insert(['k' => 'battement', 'v' => (string) (int) (microtime(true) * 1000)]);
         Livewire::actingAs($this->superadmin())->test(Tableau::class)->assertSee('En ligne');
     }
