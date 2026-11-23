@@ -23,7 +23,7 @@ import '../mecef/imprimante_caisse.dart' show cleImprimanteModele, cleImprimante
 import '../acces/acc_support.dart' show accEditeurAuteurSemence, accEditeurEmailsSemence, accEditeurTelephoneSemence, accEditeurHorairesSemence, accEditeurVersionSemence;
 import '../mecef/mode.dart' show mecefModeleBoitierDefaut;
 import '../sauvegarde/sauvegarde_horssite.dart';
-import '../droits/gestes_reserves.dart' show gesteReglageSms, gesteReglerLimiteExport, gestePtaRegler, gesteFiscalConfirmer, gesteFactureTiersEmettre;
+import '../droits/gestes_reserves.dart' show gesteReglageImprimanteCaisse, gesteReglageSms, gesteReglerLimiteExport, gestePtaRegler, gesteFiscalConfirmer, gesteFactureTiersEmettre;
 import '../mecef/facture_tiers_payeur.dart' show factureTiersCleSignataires;
 import '../sauvegarde/maj_regles.dart' show cleMajSauvegardeMaxHeures, cleMajValiditeAutorisationHeures;
 import '../administration/pta.dart' show ptaCleDecoupage, ptaClePrefixe, ptaCleSeuilRetard, ptaCleSignataires;
@@ -85,6 +85,7 @@ final List<DefinitionParametre> definitionsParametres = [
     aide: 'Oui : le boîtier MECeF est AUSSI l\'imprimante de caisse (ticket 80 mm) — une machine, deux fonctions. Le modèle et l\'interface de l\'imprimante sont alors ceux du boîtier (réglage « Modèle du boîtier MECeF »), sans ressaisie. Non : la clinique renseigne une imprimante distincte ci-dessous.',
     source: 'Décision de la Direction de Baguidi du 17/11/2026 (docs/prd/DECISIONS-16-11-ASSISTANT-AI-AK.md, §11) : le boîtier ELTRADE CC300 est à la fois le MECeF et l\'imprimante de caisse (ticket 80 mm) ; largeur du papier à valider',
     branche: true,
+    geste: gesteReglageImprimanteCaisse,
     appliquePar: 'Configuration fiscale (affiché) et ticket de caisse',
   ),
   DefinitionParametre(
@@ -96,6 +97,7 @@ final List<DefinitionParametre> definitionsParametres = [
     aide: 'Le modèle de l\'imprimante du ticket de caisse, quand elle n\'est PAS le boîtier MECeF (réglage « intégrée au boîtier » décoché) ; sinon le modèle du boîtier fait foi. Aucun autre modèle n\'est fourni pour Baguidi : à renseigner par la clinique. Il décrit l\'appareil, il ne branche aucun pilote d\'impression.',
     source: 'Décision de la Direction de Baguidi du 16/11/2026 (docs/prd/DECISIONS-16-11-ASSISTANT-AI-AK.md, §8) : aucun modèle fourni, valeur à renseigner, à valider',
     branche: true,
+    geste: gesteReglageImprimanteCaisse,
     appliquePar: 'Configuration fiscale (affiché)',
   ),
   DefinitionParametre(
@@ -107,6 +109,7 @@ final List<DefinitionParametre> definitionsParametres = [
     aide: 'La largeur du rouleau, de 40 à 120 mm : l\'aperçu et le PDF du ticket de caisse la prennent. Hors de ces bornes, le ticket garde 80 mm et l\'écran le dit.',
     source: 'Gabarit du ticket de caisse de la maquette (rouleau 80 mm, P.ticket) ; décision de la Direction de Baguidi du 16/11/2026 : valeur d\'attente, à valider par la clinique',
     branche: true,
+    geste: gesteReglageImprimanteCaisse,
     appliquePar: 'Ticket de caisse 80 mm (aperçu et PDF)',
   ),
   DefinitionParametre(
@@ -118,6 +121,7 @@ final List<DefinitionParametre> definitionsParametres = [
     aide: 'Comment l\'imprimante est reliée au poste (par exemple USB, série, réseau), telle que la clinique la décrit. Aucune n\'est fournie pour Baguidi : à renseigner. Aucun pilote n\'est branché.',
     source: 'Décision de la Direction de Baguidi du 16/11/2026 (docs/prd/DECISIONS-16-11-ASSISTANT-AI-AK.md, §8) : aucune interface fournie, valeur à renseigner, à valider',
     branche: true,
+    geste: gesteReglageImprimanteCaisse,
     appliquePar: 'Configuration fiscale (affiché)',
   ),
   DefinitionParametre(

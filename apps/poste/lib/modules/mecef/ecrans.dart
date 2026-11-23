@@ -27,6 +27,31 @@ import 'commun.dart';
 class EcranMecefTableauDeBord extends StatelessWidget with EcranMaquette {
   const EcranMecefTableauDeBord({super.key});
 
+  /// L'ÉTAT DE LA CAISSE (décision AX, 23/11/2026) : les ventes encaissées pas encore normalisées, les avoirs en attente À PART ; un montant inconnu rend « Non calculable », jamais zéro.
+  Widget _carteEtatCaisse(ContexteEcran c) {
+    final e = etatCaisseMecef([
+      for (final f in c.magasin.collection('factures').actives) PieceCaisseMecef.depuisJson(f),
+    ], [
+      for (final a in c.magasin.collection('avoirs').actives) AvoirCaisseMecef.depuisJson(a),
+    ]);
+    String montant(num? v, int nb) => nb == 0 ? money(0) : (v == null ? 'Non calculable' : money(v));
+    return CarteSigh(
+        key: const Key('mecef:etat-caisse'),
+        titre: 'État de la caisse',
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          DescListeSigh([
+            ('Ventes encaissées non normalisées', '${e.ventes}'),
+            ('Montant encaissé non normalisé', montant(e.ventesMontant, e.ventes)),
+            ('Avoirs en attente de certification (à part)', '${e.avoirs}'),
+            ('Montant des avoirs en attente', montant(e.avoirsMontant, e.avoirs)),
+          ]),
+          if ((e.ventes > 0 && e.ventesMontant == null) || (e.avoirs > 0 && e.avoirsMontant == null)) ...[
+            const SizedBox(height: 12),
+            const NoteSigh('Non calculable : au moins une pièce n’a pas de montant connu. Le total n’est pas zéro, il n’est pas affirmé.', ton: TonSigh.attention, icone: LucideIcons.circleHelp),
+          ],
+        ]));
+  }
+
   @override
   String get titre => 'Tableau de bord fiscal — MECeF';
 
@@ -148,6 +173,8 @@ class EcranMecefTableauDeBord extends StatelessWidget with EcranMaquette {
                     ton: TonSigh.neutre,
                     indice: heure(auj)),
               ]),
+              const SizedBox(height: 16),
+              _carteEtatCaisse(c),
               const SizedBox(height: 16),
               deux(
                 CarteSigh(
@@ -1275,7 +1302,8 @@ class _EtatConfig extends State<EcranMecefConfig> {
   Widget _carteImprimante(ContexteEcran c) {
     final mag = c.magasin;
     final fileul = ServiceInstallation.de(mag).rattache;
-    final peut = !fileul && c.droit.editer && gestePeutEcran(c, gesteReglageMecef);
+    // AX (23/11/2026) : l'imprimante de caisse a son DROIT PROPRE, distinct de la configuration MECeF.
+    final peut = !fileul && c.droit.editer && gestePeutEcran(c, gesteReglageImprimanteCaisse);
     final service = serviceParametres(mag, auteur: () => acteur(c).nom, horloge: () => c.aujourdhui);
     return ListenableBuilder(
         listenable: mag.collection(parCollectionParametres),
@@ -1332,7 +1360,7 @@ class _EtatConfig extends State<EcranMecefConfig> {
                 if (fileul)
                   const NoteSigh(ApplicateurConfiguration.motifGarde, icone: LucideIcons.lock)
                 else if (!peut)
-                  const NoteSigh('L’imprimante se règle par les rôles qui détiennent le droit « configuration MECeF ».', icone: LucideIcons.lock)
+                  const NoteSigh('L’imprimante se règle par les rôles qui détiennent le droit « Régler l’imprimante de caisse » (d’origine : l’administrateur et la Directrice Administrative).', icone: LucideIcons.lock)
                 else ...[
                   FormulaireSigh(controleur: _imprimante!),
                   const SizedBox(height: 8),

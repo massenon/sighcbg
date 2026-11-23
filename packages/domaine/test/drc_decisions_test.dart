@@ -19,6 +19,13 @@ void main() {
     for (final g in [gesteReglageFichiers, gesteReglageOcr, gesteReglageMecef]) {
       expect(d.rolesAvec(g, const ['admin', 'da', 'direction', 'comptable', 'caissier']), ['admin', 'da'], reason: g);
     }
+    // AX (23/11/2026) : l'imprimante de caisse a un droit PROPRE, distinct de la configuration MECeF
+    expect(d.rolesAvec(gesteReglageImprimanteCaisse, const ['admin', 'da', 'direction', 'comptable', 'caissier']), ['admin', 'da']);
+    final sansImprimante = DroitsGestes(fiches: [
+      {'role': 'da', 'droitsGestes': {gesteReglageImprimanteCaisse: false}}
+    ]);
+    expect(sansImprimante.peut('da', gesteReglageImprimanteCaisse), isFalse);
+    expect(sansImprimante.peut('da', gesteReglageMecef), isTrue, reason: 'retirer l'un ne touche pas l'autre');
     // AG (23/11/2026) : le circuit de clôture va aussi au comptable et à la Direction ; « clôturer seul » au comptable seul
     expect(d.rolesAvec(gesteCircuitCloture, const ['admin', 'da', 'direction', 'comptable', 'caissier']), ['admin', 'da', 'direction', 'comptable']);
     expect(d.rolesAvec(gesteClotureSeul, const ['admin', 'da', 'direction', 'comptable', 'caissier']), ['comptable']);

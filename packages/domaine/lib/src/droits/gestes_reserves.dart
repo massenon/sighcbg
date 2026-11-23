@@ -97,6 +97,11 @@ const String gesteReglageOcr = 'reglage_ocr';
 /// Régler la CONFIGURATION MECeF (mode de certification, boîtier ou e-MECeF) : un droit par réglage (Q5), administrateur et Directrice Administrative d'origine. Se règle sur la poste mère.
 const String gesteReglageMecef = 'reglage_mecef';
 
+/// Régler l'IMPRIMANTE DE CAISSE (modèle, largeur du papier, interface, imprimante intégrée au boîtier) : un droit PROPRE (décision AX de la Direction, 23/11/2026), distinct de la configuration MECeF
+/// (mode, modèle du boîtier). Origine : l'administrateur et la Directrice Administrative. Un réglage prend effet aujourd'hui, jamais dans le passé (des tickets sont déjà imprimés) ; la liaison
+/// inconnue se CONSTATE d'abord à l'arrière de l'appareil (USB ou Ethernet), puis se règle. Se règle sur la poste mère.
+const String gesteReglageImprimanteCaisse = 'reglage_imprimante_caisse';
+
 /// VALIDER LES ACHATS (RG-04, Direction de Baguidi du 16/11/2026, qui remplace le réglage de clinique `achats.rolesValidateurs` de la v20) : arbitrer un bon d'expression de besoins (accorder,
 /// rejeter, demander un complément) et valider une commande de stock avant sa transmission au fournisseur. Origine : la Directrice Administrative SEULE (RG-04) ; la Direction l'étend à un autre
 /// rôle dans « Rôles et permissions › Gestes réservés », décision tracée. L'administrateur système ne l'a PAS d'origine. Depuis un poste rattaché, le geste se DÉPOSE et la mère le rejoue sous
@@ -467,6 +472,13 @@ const List<GesteReserve> gestesReserves = [
       ecran: 'mecef-config',
       rolesDefaut: ['admin', 'da'],
       aide: 'Le mode de certification des factures (boîtier ou e-MECeF), le modèle du boîtier et l’imprimante de caisse (modèle, largeur du papier, interface). Se règle sur le poste mère. Origine : l’administrateur et la Directrice Administrative.'),
+  GesteReserve(
+      id: gesteReglageImprimanteCaisse,
+      libelle: 'Régler l’imprimante de caisse',
+      module: 'MECEF',
+      ecran: 'mecef-config',
+      rolesDefaut: ['admin', 'da'],
+      aide: 'Modèle, largeur du papier, interface et « imprimante intégrée au boîtier » (écran « Configuration fiscale »). Droit propre, distinct de la configuration MECeF (décision AX du 23/11/2026). Un réglage prend effet aujourd’hui, jamais dans le passé. Se règle sur le poste mère. Origine : l’administrateur et la Directrice Administrative.'),
   GesteReserve(
       id: gesteReglageEncaissementSansPrix,
       libelle: 'Régler l’encaissement d’une facture qui a une ligne sans prix',
