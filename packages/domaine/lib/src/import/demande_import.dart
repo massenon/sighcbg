@@ -102,6 +102,17 @@ class RegimeDemandesImport {
   bool reserveALaMere(JeuImport j) => j.reserveMere || (j.restreint && j.cibles.any(collectionsDeLaMere.contains));
 }
 
+/// P 4 (Direction, 23/11/2026) : les lignes d'un jeu qui porte de la PAIE (une colonne réservée au droit paie : le salaire de base du personnel) ne voyagent dans une demande QUE si l'AUTEUR détient le droit
+/// paie (le droit de la matrice, jamais un nom de rôle). Sinon : refus nommé `DROIT_PAIE_REQUIS`, rien n'est écrit ni déposé. Le fileul le juge avant d'écrire ; la MÈRE le revérifie, sur le profil de
+/// l'auteur relu chez elle, avant tout autre refus. `null` quand le jeu ne porte pas de paie ou que l'auteur a le droit.
+({String code, String motif, String geste})? refusDroitPaieDemande(JeuImport j, ProfilImport profil) => j.colonnesReservees.isEmpty || profil.aLeDroitPaie
+    ? null
+    : (
+        code: 'DROIT_PAIE_REQUIS',
+        motif: 'le jeu « ${j.libelle} » porte des données de paie : ses lignes ne voyagent dans une demande que si l’auteur détient le droit paie',
+        geste: 'Demander à l’administrateur d’attribuer le droit paie au rôle de l’auteur (fiche de droits du rôle), ou faire l’import par un profil qui l’a, au poste de la mère.'
+      );
+
 /// Les identifiants d'une demande portent l'étiquette du poste : deux postes ne se rencontrent jamais.
 String identifiantDemandeImport(String etiquette, DateTime maintenant, int rang) => 'DIM$etiquette${maintenant.microsecondsSinceEpoch.toRadixString(36)}$rang';
 
@@ -304,6 +315,8 @@ ImportDirectEtDemande importerDirectEtDemander({
   required String poste,
   Map<String, Set<String>> compteurs = const {},
 }) {
+  final sansPaie = refusDroitPaieDemande(jeu, port.profil);
+  if (sansPaie != null) return ImportDirectEtDemande.refuse(ResultatImport.refus(sansPaie.code, sansPaie.motif, sansPaie.geste));
   if (!regime.exigeLaMere(jeu)) {
     return ImportDirectEtDemande.refuse(ResultatImport.refus(
         'JEU_NON_DEMANDABLE', 'le jeu « ${jeu.libelle} » ne passe pas par une demande à la mère', 'Importez-le par la voie ordinaire du poste, ou au poste de la mère s’il est réservé.'));
@@ -382,7 +395,7 @@ class VerdictDemandeImport {
 /// Ce que la MÈRE fait d'une demande. [port] porte le profil de l'AUTEUR (son rôle, lu de la matrice EN FORCE à la mère : elle ne lui prête pas ses propres droits), son nom, et les données
 /// de la mère. Ne rien faire d'une demande déjà traitée est l'affaire de l'appelant (`etat != en_attente`), mais la règle est redite ici : un verdict n'est jamais écrit deux fois.
 ///
-/// Refus nommés, dans l'ordre : `DEMANDE_DEJA_TRAITEE` ; `JEU_INCONNU` ; `JEU_RESTREINT` ; `JEU_NON_DEMANDABLE` ; `DROIT_IMPORT_REFUSE` (le rôle de l'auteur ne détient plus le droit, relu
+/// Refus nommés, dans l'ordre : `DEMANDE_DEJA_TRAITEE` ; `JEU_INCONNU` ; `DROIT_PAIE_REQUIS` (le jeu porte de la paie et l'auteur n'a pas le droit paie, P 4) ; `JEU_RESTREINT` ; `JEU_NON_DEMANDABLE` ; `DROIT_IMPORT_REFUSE` (le rôle de l'auteur ne détient plus le droit, relu
 /// ICI) ; `FICHIER_TROP_GROS` ; le code du premier refus de l'analyse REJOUÉE (`DOUBLON_MAGASIN`, quand un autre poste a créé la même fiche entre-temps…) ; `RESULTAT_DIFFERENT` (la
 /// mère n'écrirait pas les mêmes lignes que le fileul) ; `ECRITURE_REFUSEE`.
 ///
@@ -404,6 +417,8 @@ VerdictDemandeImport traiterDemandeImport(
   if (j == null) {
     return VerdictDemandeImport.refusee('JEU_INCONNU', 'le jeu « ${demande['jeu']} » n’existe pas à la mère', 'Refaire la demande depuis la page du jeu, avec une version à jour du poste.');
   }
+  final sansPaie = refusDroitPaieDemande(j, port.profil);
+  if (sansPaie != null) return VerdictDemandeImport.refusee(sansPaie.code, sansPaie.motif, sansPaie.geste);
   if (j.restreint) {
     return VerdictDemandeImport.refusee('JEU_RESTREINT', 'le jeu « ${j.libelle} » porte des données restreintes : il ne passe jamais par une demande', 'Importez ce jeu au poste de la mère, par un profil qui en détient le droit.');
   }

@@ -39,6 +39,9 @@ OptionsImport optionsImport(ContexteEcran c, JeuImport j, {bool ignorerExistants
 /// déposée, ou `null` quand il n'y en a pas eu.
 ({ResultatImport resultat, String? demande}) appliquerImportPoste(ContexteEcran c, JeuImport j, AnalyseImport a) {
   final svc = ServiceDemandesImport.de(c.magasin);
+  // P 4 (23/11/2026) : sur un fileul, un jeu qui porte de la paie ne part (en demande) que sous le droit paie de l'AUTEUR : refus nommé, rien d'écrit.
+  final sansPaie = svc.estFileul && (svc.reserveALaMere(j) || svc.passeParUneDemande(j)) ? refusDroitPaieDemande(j, profilImportDe(c)) : null;
+  if (sansPaie != null) return (resultat: ResultatImport.refus(sansPaie.code, sansPaie.motif, sansPaie.geste), demande: null);
   if (svc.reserveALaMere(j)) {
     return (
       resultat: ResultatImport.refus(
