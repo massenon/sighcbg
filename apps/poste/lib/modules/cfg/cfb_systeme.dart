@@ -30,6 +30,10 @@ const _idBareme = 'baremeModifiable';
 /// `cfbEssentielles` du domaine, tenue par ses vecteurs, ne la porte pas encore : elle survit donc au vidage ici, comme les autres collections techniques. Elles survivent à tout vidage et ne figurent ni au « Contenu du jeu de données » ni à la corbeille.
 const cfbCollectionsTechniques = {'rolesBase', 'modulesManifeste', 'reglages', valCollectionValidations, parCollectionParametres, parCollectionUsages, ...tarCollectionsReferentiel, ...ptaReferentiels};
 
+/// Tout ce que le vidage du jeu de démonstration CONSERVE, par l'archivage comme par la suppression physique : les collections essentielles (paramétrage, référentiels, droits, modules…), l'ORGANISATION de la
+/// clinique ([cfbConfigurationOrganisation] : spécialités, chambres, lits ; Direction, 23/11/2026) et les collections techniques. Une seule fonction, lue par tous les gestes : aucune configuration n'est effacée.
+Set<String> cfbCollectionsConservees() => {...cfbEssentielles, ...cfbConfigurationOrganisation, ...cfbCollectionsTechniques};
+
 /// Les noms des collections du poste (celles de la maquette qu'il connaît).
 /// Le jeu livré plus les collections d'activité créées à l'usage ([cfbActiviteHorsJeu]) : toutes passent par l'archivage, la Corbeille et le vidage.
 List<String> cfbNomsCollections() => [for (final n in [...Magasin.collectionsDuJeu, ...cfbActiviteHorsJeu]) if (!cfbCollectionsTechniques.contains(n)) n];
@@ -76,7 +80,7 @@ CfbBilanArchivage cfbArchiverJeuDemo(Magasin m, {required String motifDuGeste}) 
   final refus = cfbRefusArchivage(autorisee: cfbReglage(m, _idReinit, false) == true, motif: motifDuGeste);
   if (refus != null) throw CfbRefusArchivage(refus);
   const motif = cfbMotifArchivageJeuDemo;
-  final conservees = {...cfbEssentielles, ...cfbCollectionsTechniques};
+  final conservees = cfbCollectionsConservees();
   final par = m.utilisateur;
   final le = m.horloge();
   final marques = cfbMarquesArchivage(motif: motif, par: par, le: le);
@@ -140,7 +144,7 @@ CfbBilanArchivage cfbArchiverJeuDemo(Magasin m, {required String motifDuGeste}) 
 /// `S.viderActivite(motif)` : vide les données d'ACTIVITÉ, garde l'essentiel (paramétrage, référentiels, comptes, droits, catalogues, journal), et le DIT au
 /// journal — l'entrée de vidage est la première du journal conservé (RG-12). Le calendrier fiscal, dérivé d'un document, revient aussitôt SANS règlement.
 CfbPlanVidage cfbViderActivite(Magasin m, String motif, {Map<String, Object?> trace = const {}}) {
-  final conservees = {...cfbEssentielles, ...cfbCollectionsTechniques};
+  final conservees = cfbCollectionsConservees();
   final plan = cfbPlanVidage({for (final n in cfbNomsCollections()) n: m.collection(n).toutes.length}, conservees);
   for (final n in plan.collections) {
     final col = m.collection(n);
@@ -298,7 +302,7 @@ CfbPlanVidage cfbSupprimerJeuPhysiquement(Magasin m,
 /// l'onglet « Jeux de test » et le bouton de l'onglet « Installation » : un seul chemin, un seul bilan. Rend le bilan, ou `null` si l'agent renonce.
 Future<CfbBilanArchivage?> cfbLancerArchivage(BuildContext ctx, ContexteEcran c) async {
   final m = c.magasin;
-  final conservees = {...cfbEssentielles, ...cfbCollectionsTechniques};
+  final conservees = cfbCollectionsConservees();
   final nb = [for (final n in cfbNomsCollections()) if (!conservees.contains(n) && m.collection(n).actives.isNotEmpty) n].length;
   final motif = await confirmerAvecMotif(ctx,
       titre: 'Archiver le jeu de démonstration ?',
@@ -1003,8 +1007,8 @@ class _EtatJeuxDeTest extends State<_JeuxDeTest> {
     final m = c.magasin;
     final noms = cfbNomsCollections();
     final tailles = {for (final n in noms) n: m.collection(n).toutes.length};
-    final plan = cfbPlanVidage(tailles, {...cfbEssentielles, ...cfbCollectionsTechniques});
-    final conservees = [for (final n in cfbEssentielles) if (tailles.containsKey(n)) n];
+    final plan = cfbPlanVidage(tailles, cfbCollectionsConservees());
+    final conservees = [for (final n in cfbCollectionsConservees()) if (tailles.containsKey(n) && !cfbCollectionsTechniques.contains(n)) n];
     final actives = {for (final n in plan.collections) n: m.collection(n).actives.length};
     // `echeancesFiscales` reste en service (ses paiements fictifs sont retirés, la fiche n'est pas archivée) : elle ne figure pas parmi les collections archivées.
     final aArchiver = [for (final e in actives.entries) if (e.value > 0 && e.key != 'echeancesFiscales') e.key];

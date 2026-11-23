@@ -29,7 +29,7 @@ final autreCle = List<int>.generate(32, (i) => (i * 13 + 1) % 256);
 const quatre = ['produits', 'fournisseurs', 'souscripteurs', 'ambulances'];
 
 int nbActivite(Magasin m) {
-  final conservees = {...cfbEssentielles, ...cfbCollectionsTechniques};
+  final conservees = cfbCollectionsConservees();
   return [for (final n in cfbNomsCollections()) if (!conservees.contains(n)) n].fold<int>(0, (a, n) => a + m.collection(n).toutes.length);
 }
 

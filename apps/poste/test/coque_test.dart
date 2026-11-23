@@ -62,6 +62,7 @@ void main() {
     for (final d in [
       'Accueil',
       'Soins',
+      DonneesNavigation.nomRubanServicesCliniquesParDefaut,
       'Logistique',
       'Finances',
       'RH',

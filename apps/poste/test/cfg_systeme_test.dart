@@ -191,7 +191,7 @@ void main() {
     final archivees = cfbNomsCollections().where((n) => !gardees.contains(n)).fold<int>(0, (a, n) => a + m.collection(n).archivees.length);
     expect(archivees, greaterThan(0));
     final comptesAvant = m.collection('utilisateurs').toutes.length;
-    final plan = cfbPlanVidage({for (final n in cfbNomsCollections()) n: m.collection(n).toutes.length}, {...cfbEssentielles, ...cfbCollectionsTechniques});
+    final plan = cfbPlanVidage({for (final n in cfbNomsCollections()) n: m.collection(n).toutes.length}, cfbCollectionsConservees());
     final fictifs = m.collection('prestataires').toutes.where((f) => f['fictif'] == true).length;
     // La sauvegarde qui précède la suppression est CHIFFRÉE (fichier .sghx du poste, clé de la clinique), écrite puis relue (Direction, 21/11/2026).
     final tmp = Directory.systemTemp.createTempSync('sigh-supp-ecran-');
