@@ -107,8 +107,6 @@ class KpiSigh extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(valeur,
                         key: const Key('kit:kpi-valeur'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                             color: JetonsShell.slate900,
                             fontSize: 24,
@@ -182,7 +180,7 @@ class RangeesEgalesSigh extends StatelessWidget {
         ],
       ])));
     }
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rangees);
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: rangees);
   }
 }
 
