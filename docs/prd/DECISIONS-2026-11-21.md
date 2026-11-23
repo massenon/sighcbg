@@ -60,7 +60,9 @@ Source : consignes écrites de la Direction à la session de travail. **Elles fo
 | BE 12 | Avoirs | UNE SEULE collection d'avoirs (le registre MECeF `mecef-avoirs` la lit). |
 | BF 1 | Équipe du Surveillant | Il OUVRE LA FICHE COMPLÈTE de l'agent, avec les champs de paie (salaire, CNSS, assurance, primes) masqués côté domaine. |
 | BF 2 | Rattachement | Le Surveillant peut avoir PLUSIEURS services ; son équipe = les agents de ces services, sans lui-même ; sans fiche de personnel : refus nommé. |
-| BF 3 | Droits du Surveillant | Ouvrir la fiche d'équipe, régler le planning personnalisé de son équipe ET le régime individuel ; valeurs d'attente : administrateur et DAF seulement. |
+| BF 3 | Droits du Surveillant | Ouvrir la fiche d'équipe, régler le planning personnalisé de son équipe ET le régime individuel ; valeurs d'attente : administrateur et DAF seulement. |
+
+**Statut du portage de BE (23/11/2026, branche `tr-tie`) :** fait dans cette réplique (domaine, poste, synchronisation, droits, écran `m8-factures-tiers`, caisse, convergence avec M9) ; voir `docs/modifications/factures-tiers-23-11.md` pour le détail, les limites et les sept décisions encore à prendre (dont D4 pour le mode « AIB soustrait »).
 
 ## Décisions du 23/11/2026 reprises du projet d'origine (plan annuel AY, planning individuel AW, suite de BF)
 
