@@ -23,6 +23,7 @@ import '../mecef/imprimante_caisse.dart' show cleImprimanteModele, cleImprimante
 import '../acces/acc_support.dart' show accEditeurAuteurSemence, accEditeurEmailsSemence, accEditeurTelephoneSemence, accEditeurHorairesSemence, accEditeurVersionSemence;
 import '../mecef/mode.dart' show mecefModeleBoitierDefaut;
 import '../sauvegarde/sauvegarde_horssite.dart';
+import '../qualite/qual_points_collecte.dart' show qualClePointsCollecte, qualPointsCollecteSemence;
 import '../droits/gestes_reserves.dart' show gesteReglerParametresClinique, gesteReglageImprimanteCaisse, gesteReglageSms, gesteReglerLimiteExport, gestePtaRegler, gesteFiscalConfirmer, gesteFactureTiersEmettre;
 import '../mecef/facture_tiers_payeur.dart' show factureTiersCleSignataires;
 import '../sauvegarde/maj_regles.dart' show cleMajSauvegardeMaxHeures, cleMajValiditeAutorisationHeures;
@@ -585,6 +586,18 @@ final List<DefinitionParametre> definitionsParametres = [
     geste: gesteReglerParametresClinique,
     bornesStrictes: true,
     appliquePar: 'Lot AST-2 (balance âgée patients, assistant)',
+  ),
+  // Décision AV du 23/11/2026 : les points de collecte de la satisfaction sont réglés en base. Le réglage s'enregistre ; l'écran de collecte ne le lit pas encore (branche: false).
+  DefinitionParametre(
+    cle: qualClePointsCollecte,
+    famille: 'qualite',
+    type: TypeParametre.texte,
+    defaut: qualPointsCollecteSemence,
+    libelle: 'Satisfaction : points de collecte',
+    aide: 'Sept points d\'origine (accueil, consultation, laboratoire, pharmacie, maternité, hospitalisation, sortie), écrits « identifiant:libellé » et séparés par des points-virgules. Une valeur illisible retombe sur ces sept points. Se règle par une nouvelle version datée.',
+    source: 'Décision de la Direction du 23/11/2026 (AV, reprise du projet d\'origine) : sept points, réglés en base',
+    branche: false,
+    appliquePar: 'Collecte de satisfaction (à brancher)',
   ),
   DefinitionParametre(
     cle: 'assistant.retentionJours',
