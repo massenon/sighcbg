@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:sigh_domaine/sigh_domaine.dart' show collectionInstantanesStock;
 import 'package:sigh_domaine/sigh_domaine.dart' as dom show metaMigree;
 import 'package:sigh_domaine/sigh_domaine.dart' show ServicesClinique, cfbMotifArchivageJeuDemo;
 import 'package:sigh_domaine/sigh_domaine.dart' as vers show colModalitesVersement, colTypesVersement, migrerTypesOperateurs, motifArchivageTypeOperateur, MigrationTypesOperateurs;
@@ -524,6 +525,7 @@ class Magasin {
     'modalitesVersement': 'CFG',
     'versements': 'M8',
     'rapprochementsVersement': 'M8',
+    'instantanesStock': 'M6',
     // Éléments de référence enrichissables (23/11/2026) : allergies, antécédents, natures de visite de médecine du travail (famille A : fiches descriptives).
     'elementsReference': 'M1',
     'actes': 'CFG',
@@ -788,6 +790,8 @@ class Magasin {
         // Un versement est une ligne de journal : jamais modifié, jamais archivé (la contre-passation est une autre ligne). Son identifiant porte l'étiquette du poste (deux postes, deux identités).
         if (nom == colVersements) c.garder(gardeVersement);
         // Une facture porte l'horodatage de sa création (23/11/2026, décision AD) : posé à l'insertion, jamais modifié ensuite. Le poste compare cet instant à celui d'un lot d'import au lieu de supposer.
+        // Un instantané du stock est FIGÉ : il ne se réécrit jamais (23/11/2026, décision AC) ; l'archivage (RG-14) reste permis.
+        if (nom == collectionInstantanesStock) c.garder((op, f) => op == 'modifier' ? 'INSTANTANE_FIGE : un instantané du stock est figé, il ne se modifie pas. Geste : attendre l’instantané du jour suivant.' : null);
         if (nom == 'factures') {
           c.horlogeCreation = () => horloge();
           c.garder((op, f) => gardeHorodatageCreation(op, f, c.parId(f['id'])));

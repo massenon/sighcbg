@@ -291,6 +291,8 @@ const cfbActiviteHorsJeu = <String>[
   'propositionsPlanning',
   // Le rapprochement Mobile Money (23/11/2026) : naît vide, aucun fichier de jeu ; le vidage et l'archivage du jeu de démonstration le voient.
   'rapprochementsVersement',
+  // Les instantanés datés du stock (23/11/2026) : naissent du lot du soir de la mère, aucun fichier de jeu ; le vidage et l'archivage du jeu de démonstration les voient.
+  'instantanesStock',
   // Les éléments de référence (23/11/2026) : allergies, antécédents, natures de visite ; naissent de l'amorçage de l'écran « Éléments médicaux » ou d'une saisie libre, aucun fichier de jeu.
   'elementsReference',
   'sortiesAvisMedical',
@@ -413,6 +415,7 @@ const cfbLibellesCollections = <String, (String, String)>{
   'modalitesVersement': ('CFG', 'Modalités de versement'),
   'versements': ('M8', 'Versements'),
   'rapprochementsVersement': ('M8', 'Rapprochements Mobile Money'),
+  'instantanesStock': ('M6', 'Instantanés datés du stock'),
   'elementsReference': ('M1', 'Éléments de référence (allergies, antécédents, natures de visite)'),
   'notifications': ('M14', 'Notifications'),
   'objectifsPilotage': ('M12', 'Objectifs et seuils du pilotage'),

@@ -34,6 +34,7 @@ import '../referentiels/regles.dart' show lireCodePatient, resultatRendu;
 import '../configuration/cfb_donnees.dart' show cfbGroupesArticles;
 import '../stock/points.dart' show familleDe, groupePrestation, secteursDesActes;
 import '../tableaux_de_bord/tba_regles.dart' show tbaModesPaiement;
+import '../stock/instantane_stock.dart';
 import '../stock/stock.dart' show etatStock, joursAvantPeremption, libelleCategorie, ordreFefo, seuilFixe, sousSeuil, valeurStock;
 import '../tarifs/tarifs.dart' show ReferentielTarifs;
 import 'ast_catalogue.dart' show refusAst;
@@ -766,9 +767,35 @@ ReponseAst _i07ALaDate(ContexteAst cx, Map<String, Object?> p, String date) {
   // Le droit est celui de l'ARTICLE (décision du 16/11/2026, Q45 : « droit à vérifier : m6-produits ») et non celui du registre des mouvements : la réponse est une QUANTITÉ à une date, de la même
   // nature que le stock d'aujourd'hui ; les mouvements ne servent qu'au calcul, aucun n'est cité. L'appelant a déjà vérifié le droit de lire l'article (écran du stock ou, pour le laboratoire, celui des réactifs).
   const src = [SourceAst('m6-produits', 'produits')];
+  // Décision AC du 23/11/2026 : l'INSTANTANÉ DATÉ que la mère fige chaque soir se lit en premier — le plus proche ANTÉRIEUR OU ÉGAL à la date, dont la date RÉELLE est dite. La reconstitution
+  // depuis les mouvements ne sert que pour une date qui précède le premier instantané.
+  final instantanes = cx.col(collectionInstantanesStock);
+  final inst = instantaneStockLePlusProche(instantanes, date);
+  if (inst != null) {
+    final s = stockDansInstantane(inst, '${p['id']}');
+    final jourReel = '${inst['date']}';
+    if (s == null || s.total == null) {
+      return ReponseAst(statut: 'non_calculable', code: 'NON_CALCULABLE', intention: 'I07', titre: '${p['designation']} — stock au ${_d(date)} : non calculable', lignes: [
+        'L’instantané du ${_d(jourReel)} (le plus proche avant cette date) ${s == null ? 'ne contient pas cet article (créé depuis ?)' : 'ne porte pas sa quantité'}.',
+        'Je ne donne ni zéro ni un chiffre approché. Le stock d’aujourd’hui reste lisible : ${p['stock'] ?? '—'}.',
+      ], sources: src);
+    }
+    final decale = jourReel != date;
+    return _rep('I07', '${p['designation']} — ${_q(s.total)} en stock au ${_d(jourReel)} (instantané)', [
+      decale
+          ? 'Instantané le plus proche AVANT le ${_d(date)} : celui du ${_d(jourReel)} (figé le ${_d(s.figeLe)}). Ce n’est pas l’état du ${_d(date)} lui-même : les mouvements des jours entre les deux n’y sont pas.'
+          : 'Instantané du ${_d(jourReel)} (figé le ${_d(s.figeLe)}) : l’état exact de cette fin de journée.',
+      s.gros != null && s.detail != null ? 'Magasin (gros) : ${_q(s.gros)} ; détail : ${_q(s.detail)}.' : 'Répartition gros / détail : non portée par cet instantané ; seul le total l’est.',
+      if (s.lots.isNotEmpty) 'Lots à l’instantané : ${s.lots.take(6).map((l) => '${l['numeroLot']} (${l['quantite'] == null ? 'non lu' : _q(l['quantite'] as num)})').join(', ')}${s.lots.length > 6 ? ' …' : ''}.',
+    ], src);
+  }
   final rec = reconstituerStockA([p], cx.col('mouvements'), date)['${p['id']}']!;
   if (!rec.fiable) {
+    final premier = instantaneStockPremierJour(instantanes);
     return ReponseAst(statut: 'non_calculable', code: 'NON_CALCULABLE', intention: 'I07', titre: '${p['designation']} — stock au ${_d(date)} : non calculable', lignes: [
+      premier == null
+          ? 'Aucun instantané du stock n’a encore été figé : le premier le sera à l’heure réglée du soir, à la mère.'
+          : 'Cette date précède le premier instantané du stock (${_d(premier)}).',
       'La reconstitution depuis les mouvements ne tient pas : ${rec.motifs.take(3).join(' ; ')}${rec.motifs.length > 3 ? ' …' : ''}.',
       'Je ne donne ni zéro ni un chiffre approché. Le stock d’aujourd’hui reste lisible : ${p['stock'] ?? '—'}.',
     ], sources: src);
