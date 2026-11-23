@@ -158,3 +158,28 @@ List<_Commande> commandesAReceptionner(Iterable<_Commande> actives) => [
     fournisseurs: {for (final c in a) '${c['fournisseur']}'}.length,
   );
 }
+
+// --------------------------------------------------------------------------------------------------------------------------------------------
+// LE RANG DÉFINITIF D'UNE COMMANDE (Direction, 23/11/2026, BB 1-3) : la MÈRE numérote aussi par le service
+// --------------------------------------------------------------------------------------------------------------------------------------------
+
+/// Une référence de commande PROVISOIRE (plage épuisée hors ligne) : la place du rang porte `PROV-…` (`BC-2026-PROV-K3F9`). Aucun numéro définitif ne lui ressemble.
+bool commandeReferenceProvisoire(Object? reference) => RegExp(r'^[A-Z]+-\d{4}-PROV-').hasMatch('${reference ?? ''}');
+
+/// L'année d'une référence provisoire (celle de la PIÈCE, jamais celle de la synchronisation) ; `null` si la référence n'est pas provisoire.
+int? commandeAnneeProvisoire(Object? reference) {
+  final m = RegExp(r'^[A-Z]+-(\d{4})-PROV-').firstMatch('${reference ?? ''}');
+  return m == null ? null : int.parse(m.group(1)!);
+}
+
+/// Le plus petit rang que la mère peut donner à une commande de l'année [annee] : le plus grand rang DÉFINITIF déjà écrit dans la série `achats.commandes` + 1. Le rang réellement donné est le plus
+/// grand de celui-ci et du compteur du carnet `commandes` de la mère (jamais un rang d'une plage déjà allouée à un poste) : le rang définitif est UNIQUE PAR CONSTRUCTION, aucun marquage de doublon.
+int commandeRangMinimalDefinitif(int annee, Iterable<Object?> references, {Object? date}) =>
+    rangMaximal('achats.commandes', date: date ?? '$annee', annee: annee, existants: [
+      for (final r in references)
+        if (!commandeReferenceProvisoire(r)) r
+    ]) +
+    1;
+
+/// La référence DÉFINITIVE de rang [rang] pour une commande de l'année [annee] (format de la version de la série en vigueur à [date]).
+String commandeReferenceDefinitive(int annee, int rang, {Object? date}) => numeroFormate('achats.commandes', date: date ?? '$annee', annee: annee, rang: rang);

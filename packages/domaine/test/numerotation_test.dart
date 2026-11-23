@@ -65,7 +65,7 @@ const Map<String, (String base, String attendu)> ancien = {
   'achats.pv-reactifs': ('', 'PV-REA-2026-0012'),
   'caisse.factures': ('', 'FN-2026-00012'),
   'caisse.proformas': ('', 'PRO-2026-00012'),
-  'caisse.factures-tiers': ('', 'FT-2026-00012'), // série créée le 17/11/2026 : la facture à une entreprise (tiers payeur)
+  'caisse.factures-tiers': ('', 'FT-2026-0012'), // série créée le 17/11/2026 : la facture à une entreprise (tiers payeur)
   'caisse.tiers-payeurs': ('', 'TP-012'), // série créée le 23/11/2026 : la fiche du tiers payeur
   'caisse.reglements-tiers': ('', 'RGT-2026-0012'), // série créée le 23/11/2026 : le règlement reçu d'un tiers payeur
   'caisse.avoirs': ('', 'AV-2026-0012'),

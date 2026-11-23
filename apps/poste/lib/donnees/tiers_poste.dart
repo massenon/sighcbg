@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:sigh_domaine/sigh_domaine.dart' as d;
 
+import '../core/service_installation.dart';
 import 'gestes_magasin.dart';
 import 'magasin.dart';
 import 'mecef_poste.dart';
@@ -37,8 +38,12 @@ class TiersPoste {
   bool get peutCorriger => role.isNotEmpty && _gestes.peut(role, d.gesteCorrigerFactureTiers);
   bool get peutDeciderAib => role.isNotEmpty && _gestes.peut(role, d.gesteAibTenir);
 
-  /// Ce poste est-il un FILEUL rattaché à une mère ? Il attribue alors un rang PROVISOIRE ; la mère (ou un poste seul) attribue le rang définitif.
+  /// Ce poste est-il un FILEUL rattaché à une mère ?
   bool get rattache => ServiceDroits.de(m).estFileul;
+
+  /// Ce poste n'attribue-t-il QUE des rangs PROVISOIRES ? Un fileul, rattaché OU PAS ENCORE (Direction, 23/11/2026) : le rang définitif n'est donné que par la mère, au rattachement
+  /// et à la synchronisation. Seuls la mère et le poste autonome (qui n'est pas un fileul) tiennent la numérotation définitive.
+  bool get rangProvisoireSeulement => rattache || ServiceInstallation.de(m).modeFileul;
 
   List<Map<String, Object?>> get _parametres => m.collection(d.parCollectionParametres).actives;
 
@@ -247,7 +252,7 @@ class TiersPoste {
     final mm = d.tiersMontantsEmission(f, mode: mode);
     if (!mm.ok) return _refus(mm.refus!);
     final autres = colFactures.toutes;
-    final numero = rattache
+    final numero = rangProvisoireSeulement
         ? d.tiersNumeroFactureProvisoire(date: f['date'], poste: m.etiquettePoste, pieces: autres)
         : d.tiersNumeroFactureDefinitif(date: f['date'], pieces: autres);
     final patch = <String, Object?>{

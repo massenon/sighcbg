@@ -27,7 +27,7 @@ class _Appareil implements AdaptateurMecef {
 
 F piece({String id = 'FTP00001', num ttc = 24000, num aibTaux = 5, String statutMecef = 'en_attente', num avoirs = 0, String statut = 'actif', List<String> filles = const ['FP-1', 'FP-2']}) => {
       'id': id,
-      'numero': 'FT-2026-00001',
+      'numero': 'FT-2026-0001',
       'type': typeFactureTiersPayeur,
       'statut': statut,
       'date': '2026-11-16',

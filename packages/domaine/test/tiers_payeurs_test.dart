@@ -158,10 +158,10 @@ void main() {
     });
 
     test('CONVERGENCE (BE 9) : une facture patient déjà réclamée par une facture du relevé de M9 ou une facture mère émise est refusée', () {
-      final releve = {'id': 'FTP9', 'numero': 'FT-2026-00009', 'type': typeFactureTiersPayeur, 'origine': 'releve', 'statut': 'actif', 'montantTTC': 5000, 'piecesFilles': ['FN-FAC1']};
+      final releve = {'id': 'FTP9', 'numero': 'FT-2026-0009', 'type': typeFactureTiersPayeur, 'origine': 'releve', 'statut': 'actif', 'montantTTC': 5000, 'piecesFilles': ['FN-FAC1']};
       final r = proposer(pieces: [releve]);
       expect(r.refus!.code, 'FILLE_DEJA_FACTUREE');
-      expect(r.refus!.motif, contains('FT-2026-00009'));
+      expect(r.refus!.motif, contains('FT-2026-0009'));
       final mere = {'id': 'FM1', 'numero': 'FM-2026-0001', 'statut': 'actif', 'piecesFilles': ['FN-FAC2']};
       expect(proposer(meres: [mere]).refus!.code, 'FILLE_DEJA_FACTUREE');
     });
@@ -185,26 +185,26 @@ void main() {
     });
 
     test('définitif : le plus grand rang définitif de l\'année + 1 ; les provisoires ne comptent pas ; une référence définitive ne se réécrit jamais', () {
-      expect(tiersNumeroFactureDefinitif(date: '2026-11-20', pieces: const []), 'FT-2026-00001');
+      expect(tiersNumeroFactureDefinitif(date: '2026-11-20', pieces: const []), 'FT-2026-0001');
       expect(tiersNumeroFactureDefinitif(date: '2026-11-20', pieces: [
-        {'numero': 'FT-2026-00004'},
-        {'numero': 'FT-2025-00099'},
+        {'numero': 'FT-2026-0004'},
+        {'numero': 'FT-2025-0099'},
         {'numero': 'FT-2026-PROV-PF1-0007'}
-      ]), 'FT-2026-00005');
-      expect(tiersNumeroDefinitifDe('FT-2026-PROV-PF1-0001', ['FT-2026-00001', 'FT-2026-00002']), 'FT-2026-00003');
-      expect(tiersNumeroDefinitifDe('FT-2026-00001', ['FT-2026-00001']), isNull);
+      ]), 'FT-2026-0005');
+      expect(tiersNumeroDefinitifDe('FT-2026-PROV-PF1-0001', ['FT-2026-0001', 'FT-2026-0002']), 'FT-2026-0003');
+      expect(tiersNumeroDefinitifDe('FT-2026-0001', ['FT-2026-0001']), isNull);
     });
 
     test('le rejeu : le numéro ne change que de provisoire à définitif de la même année, une seule fois', () {
       final avant = {...brouillon({'aibDecision': decision()}), 'statut': 'actif', 'origine': 'lignes', 'numero': 'FT-2026-PROV-PF1-0001'};
-      expect(tiersRefusRejeu(avant, {...avant, 'numero': 'FT-2026-00003'}), isNull);
-      expect(tiersRefusRejeu(avant, {...avant, 'numero': 'FT-2025-00003'})!['code'], 'FACTURE_TIERS_NUMERO_FIGE');
-      final def = {...avant, 'numero': 'FT-2026-00003'};
-      expect(tiersRefusRejeu(def, {...def, 'numero': 'FT-2026-00004'})!['code'], 'FACTURE_TIERS_NUMERO_FIGE');
+      expect(tiersRefusRejeu(avant, {...avant, 'numero': 'FT-2026-0003'}), isNull);
+      expect(tiersRefusRejeu(avant, {...avant, 'numero': 'FT-2025-0003'})!['code'], 'FACTURE_TIERS_NUMERO_FIGE');
+      final def = {...avant, 'numero': 'FT-2026-0003'};
+      expect(tiersRefusRejeu(def, {...def, 'numero': 'FT-2026-0004'})!['code'], 'FACTURE_TIERS_NUMERO_FIGE');
     });
 
     test('une pièce émise ne se réécrit jamais : montant, tiers, lignes figés ; les traces MECeF et les avoirs portés évoluent', () {
-      final avant = {...brouillon({'aibDecision': decision()}), 'statut': 'actif', 'origine': 'lignes', 'numero': 'FT-2026-00003'};
+      final avant = {...brouillon({'aibDecision': decision()}), 'statut': 'actif', 'origine': 'lignes', 'numero': 'FT-2026-0003'};
       expect(tiersRefusRejeu(avant, {...avant, 'base': 1})!['code'], 'FACTURE_TIERS_FIGEE');
       expect(tiersRefusRejeu(avant, {...avant, 'tiersCode': 'TP-002'})!['code'], 'FACTURE_TIERS_FIGEE');
       expect(tiersRefusRejeu(avant, {...avant, 'montantAvoirs': 100, 'statutMecef': 'valide', 'numeroMecef': 'N1'}), isNull);
@@ -244,7 +244,7 @@ void main() {
   group('BE 6 : les écritures de la facture et de l\'avoir, équilibrées (RG-10), D4 respectée', () {
     F emise(String mode, {bool avecAib = true}) {
       final b = brouillon({'aibDecision': decision(appliquer: avecAib)});
-      return {...b, ...tiersMontantsEmission(b, mode: mode).donnees!, 'statut': 'actif', 'numero': 'FT-2026-00001', 'id': 'FTP1', 'tiersNom': 'GIZ'};
+      return {...b, ...tiersMontantsEmission(b, mode: mode).donnees!, 'statut': 'actif', 'numero': 'FT-2026-0001', 'id': 'FTP1', 'tiersNom': 'GIZ'};
     }
 
     int deb(List<F> e) => e.fold<int>(0, (n, x) => n + (x['debit'] as int));
@@ -393,7 +393,7 @@ void main() {
     });
 
     test('les deux circuits alimentent la MÊME créance (BE 9) : une pièce née du relevé de M9, sans code de tiers, figure par son IFU', () {
-      final releve = {'id': 'R', 'numero': 'FT-2026-00001', 'type': typeFactureTiersPayeur, 'origine': 'releve', 'statut': 'actif', 'netAPayer': 18900, 'montantTTC': 18000, 'acheteurIfu': '1201555000123', 'acheteurNom': 'NSIA', 'date': '2026-11-01'};
+      final releve = {'id': 'R', 'numero': 'FT-2026-0001', 'type': typeFactureTiersPayeur, 'origine': 'releve', 'statut': 'actif', 'netAPayer': 18900, 'montantTTC': 18000, 'acheteurIfu': '1201555000123', 'acheteurNom': 'NSIA', 'date': '2026-11-01'};
       final b = tiersCreances(date: '2026-11-20', factures: [releve, piece('A', date: '2026-11-10')], lettrages: const [], reglements: const [], bornes: bornes);
       final codes = [for (final l in (b['lignes'] as List).cast<F>()) l['code']];
       expect(codes, containsAll(['ifu:1201555000123', 'TP-001']));

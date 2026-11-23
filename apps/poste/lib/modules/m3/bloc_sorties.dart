@@ -76,6 +76,12 @@ class EcranSorties extends StatelessWidget with EcranMaquette {
   static num solde(Magasin m, Fiche a) =>
       blocSoldePatient(m.collection('factures').actives, a['patientId']);
 
+  /// Les numéros des factures à un tiers ÉMISES et non archivées (la pièce du tiers qui verse la part du tiers en créance).
+  static Set<String> piecesTiersEmises(Magasin m) => {
+        for (final f in m.collection('facturesTiers').actives)
+          if (f['statut'] == statutFactureTiersEmise && '${f['numero'] ?? ''}'.isNotEmpty) '${f['numero']}'
+      };
+
   /// Le bon de sortie, avec la saisie courante (même incomplète).
   static void bonSortie(BuildContext ctx, Fiche a, Map<String, Object?> v) {
     final c = ContexteEcran.of(ctx);
@@ -194,7 +200,9 @@ class EcranSorties extends StatelessWidget with EcranMaquette {
                             type: TypeToast.erreur);
                         return;
                       }
-                      final refus = blocRefusSortie(v, s);
+                      // La part d'un tiers ne bloque pas la sortie (sa pièce la verse en créance) ; annoncée SANS pièce de tiers, elle est refusée par un refus nommé.
+                      final tiers = blocRefusSortiePartTiers(m.collection('factures').actives, a['patientId'], piecesEmises: piecesTiersEmises(m));
+                      final refus = blocRefusSortie(v, s) ?? (tiers == null ? null : BlocRefus('${tiers.motif} (${tiers.code})', tiers.geste));
                       if (refus != null) {
                         toastRefus(ctx, refus);
                         return;

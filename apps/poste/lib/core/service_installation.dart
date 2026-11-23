@@ -19,6 +19,9 @@ class ServiceInstallation extends ChangeNotifier {
 
   static ServiceInstallation de(Magasin m) => _services[m] ??= ServiceInstallation._(m);
 
+  /// Ce poste a été lancé en mode FILEUL (rattaché ou non). Posé par `main`. Un fileul jamais rattaché n'attribue aucun numéro de pièce définitif (rang provisoire seulement ; Direction, 23/11/2026).
+  bool modeFileul = false;
+
   StockageParametres? _stockage;
   ParametresPoste? _parametres;
   EtatInstallation _etat = EtatInstallation.vide;

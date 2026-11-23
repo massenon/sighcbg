@@ -91,7 +91,7 @@ void main() {
       expect(tp(m, 'comptable').deciderAib(p['id'], {'appliquer': true, 'situation': 'ifu_inactif_ou_absent'})['ok'], isTrue);
       final e = tp(m, 'caissier').emettre(p['id']);
       expect(e['ok'], isTrue, reason: '$e');
-      expect(e['numero'], 'FT-2026-00001');
+      expect(e['numero'], 'FT-2026-0001');
       expect(e['provisoire'], isFalse);
 
       final f = monde(fileul: true);
@@ -136,7 +136,7 @@ void main() {
       expect(ecr.any((x) => x['compte'] == comptes.subi), isFalse, reason: 'D4');
       expect(ecr.every((x) => x['statut'] == 'brouillon'), isTrue);
       expect(f['modeMontantDu'], d.tiersModeBasePlusAib);
-      expect(m.collection('audit').toutes.any((a) => a['action'] == 'Facture à un tiers : émission' && a['reference'] == 'FT-2026-00001'), isTrue, reason: 'RG-12');
+      expect(m.collection('audit').toutes.any((a) => a['action'] == 'Facture à un tiers : émission' && a['reference'] == 'FT-2026-0001'), isTrue, reason: 'RG-12');
     });
 
     test('mode AIB soustrait (réglage de clinique) : dû = base - AIB, AUCUNE écriture (AIB subi, D4), la pièce le dit ; sans AIB l\'écriture est passée', () {
