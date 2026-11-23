@@ -91,8 +91,6 @@ class _EtatOuverture extends State<EcranOuverture> {
                     valeur: (l) => n(l['solde']) < 0 ? m(-n(l['solde'])) : '',
                     somme: (l) => n(l['solde']) < 0 ? -n(l['solde']) : 0),
               ], lignes: lignes)),
-              const BlocTexte(
-                  'Seules les classes 1 à 5 sont reportées : un compte de charge ou de produit ne passe jamais à l’exercice suivant, il est soldé par le résultat. Les deux totaux doivent être égaux.'),
             ],
             signatures: [signComptable, const Signature('La Directrice de l’Administration et des Finances', qualite: PaiQualite.daf)]));
   }
@@ -197,10 +195,6 @@ class _EtatOuverture extends State<EcranOuverture> {
                 ColonneMini('Débit', (l) => n(l['solde']) > 0 ? m(l['solde']) : '', droite: true),
                 ColonneMini('Crédit', (l) => n(l['solde']) < 0 ? m(-n(l['solde'])) : '', droite: true),
               ], lignes: lignes)),
-          const SizedBox(height: 16),
-          const NoteSigh(
-              'Seules les classes 1 à 5 se reportent. Un compte de charge (classe 6) ou de produit (classe 7) ne passe jamais à l’exercice suivant : il est soldé par le résultat, qui s’inscrit au compte 13 du passif. Le reporter reviendrait à compter deux fois la même dépense.',
-              icone: LucideIcons.bookOpenCheck),
         ]);
       },
     );

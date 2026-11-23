@@ -24,7 +24,7 @@ class EcranPrimes extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Grille de la note $rhbNs132Reference, en vigueur depuis le ${dateFR(DateTime.parse(rhbNs132DateEffet))}. Les primes de garde et de permanence sont calculées automatiquement à partir du planning validé.';
+      'Les primes de garde et de permanence sont calculées automatiquement à partir du planning validé.';
 
   @override
   Widget build(BuildContext context) =>

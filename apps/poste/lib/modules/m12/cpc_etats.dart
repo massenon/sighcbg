@@ -218,11 +218,6 @@ class _EtatEtats extends State<EcranEtatsFinanciers> {
     return CarteSigh(
         titre: 'Écarts internes du document déposé — conservés, non arbitrés',
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const NoteSigh(
-              'Le formulaire déposé ne se recoupe pas partout. Ces écarts sont ceux du document remis à l’administration : les corriger ici ferait diverger le logiciel de ce que la clinique a réellement déposé — précisément ce qu’un contrôle vient comparer.',
-              ton: TonSigh.attention,
-              icone: LucideIcons.triangleAlert),
-          const SizedBox(height: 8),
           MiniTableauSigh(colonnes: [
             ColonneMini('Ligne', (x) => '${x['titre']}'),
             ColonneMini('Constat', (x) => '${x['constat']}'),

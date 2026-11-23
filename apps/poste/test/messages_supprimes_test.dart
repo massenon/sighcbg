@@ -35,6 +35,11 @@ const _supprimesLe23112026 = <String>[
   // C. demandes complémentaires du 23/11/2026 (catalogue tarifaire, nouvelle prestation)
   'La prestation est créée sans prix en vigueur',
   'Deux états, visibles : « Enregistrer » dépose une proposition',
+  // D. réponses de la Direction du 23/11/2026 (nuit) : trois notes proches des cadres retirés (texte seul, les règles restent)
+  'Le formulaire déposé ne se recoupe pas partout',
+  'Seules les classes 1 à 5 se reportent. Un compte de charge',
+  'Seules les classes 1 à 5 sont reportées : un compte de charge ou de produit ne passe jamais',
+  'Grille de la note ',
 ];
 
 void main() {
