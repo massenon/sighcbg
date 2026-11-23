@@ -5,8 +5,10 @@
 ///  * REMISE EXCEPTIONNELLE : au-delà du seuil réglé (`caisse.seuilRemisePct`, PROPOSITION de 10 % à valider), la remise exige l'autorisation d'un rôle qui détient le geste
 ///    `caisse_autoriser_remise` ; refus nommé sans ([refusRemiseExceptionnelle]).
 ///  * CRÉDIT PATIENT : le reliquat d'un patient (trop-perçu, avoir non remboursé) est un CRÉDIT rattaché à son dossier, jamais au caissier. Il se rembourse (bon validé) ou s'IMPUTE sur la
-///    prochaine pièce du patient : un versement de type [codeTypeCreditPatient], sans mouvement d'espèces, écriture équilibrée (débit 411 : le crédit est consommé, crédit 706 : la recette
-///    de la pièce), plafonné au solde du crédit ([creditPatientDisponible] en tient compte).
+///    prochaine pièce du patient : un versement de type [codeTypeCreditPatient], sans mouvement d'espèces, écriture équilibrée (débit 4191 : le crédit est consommé, crédit 411 : la créance
+///    sur le patient est soldée ; JAMAIS le 706, déjà constaté : l'imputer deux fois doublerait le chiffre d'affaires), plafonné au solde du crédit ([creditPatientDisponible] en tient compte).
+///    Écritures du crédit (BK, correction du 23/11/2026) : trop-perçu conservé = débit 571 / crédit 4191 ; imputation = débit 4191 / crédit 411 ; remboursement du crédit = débit 4191 / crédit 571 ;
+///    facture payée remboursée sur avoir validé = débit 706 (ou compte de rabais) / crédit 411, puis débit 411 / crédit 571. Les comptes viennent de [ComptesCaisse] (paramètres, graines « à valider »).
 ///  * NATURE « CONSOMMABLE » : la nature de ligne et la nature de facture « Consommables » (graine « à valider ») ventilent le brouillard de caisse.
 ///
 /// Ne confondre : le crédit patient (argent que la clinique DOIT au patient) et le « reliquat » d'une facture (reste dû par le patient) sont deux choses ; l'écran « Reliquats » garde le second sens.
@@ -15,6 +17,7 @@ library;
 import '../droits/gestes_reserves.dart' show DroitsGestes, gesteCaisseAutoriserRemise, gesteCaisseParametres;
 import '../format/js.dart';
 import '../parametres/definitions.dart' show cleCaisseSeuilRemisePct, definitionDeParametre;
+import 'comptes_caisse.dart';
 import 'encaissement.dart' show compteCaisse;
 import 'session_caisse.dart';
 import 'versements.dart';
@@ -165,10 +168,11 @@ String _pct(num v) => (v == v.roundToDouble() ? v.round().toString() : v.toStrin
 
 /// Le type de versement « Crédit patient » ([codeTypeCreditPatient], défini avec les versements) : intégré, il n'est pas un choix de la clinique mais une règle de comptabilité (le crédit est une
 /// dette envers le patient, au 411).
-const String codeCreditInsuffisant = 'CREDIT_PATIENT_INSUFFISANT';
+const String codeCreditInsuffisant = 'CREDIT_INSUFFISANT';
+const String codeCreditAutrePatient = 'CREDIT_AUTRE_PATIENT';
 const String codeCreditIndisponible = 'CREDIT_PATIENT_INDISPONIBLE';
 
-TypeVersement typeCreditPatient() => const TypeVersement(code: codeTypeCreditPatient, libelle: 'Crédit patient (avoir imputé)', compte: compteCreditPatient, referenceExigee: false);
+TypeVersement typeCreditPatient({ComptesCaisse comptes = const ComptesCaisse()}) => TypeVersement(code: codeTypeCreditPatient, libelle: 'Crédit patient (imputé)', compte: comptes.creditPatient, referenceExigee: false);
 
 /// Une ligne de l'historique du crédit d'un patient (le plus ancien d'abord).
 class LigneCredit {
@@ -185,9 +189,11 @@ class LigneCredit {
 }
 
 /// Les patients qui ont un crédit ou un historique de crédit : l'identifiant du patient.
-Set<String> patientsAvecCredit(Iterable<Map<String, Object?>> avoirs) => {
+Set<String> patientsAvecCredit(Iterable<Map<String, Object?>> avoirs, {Iterable<Map<String, Object?>> mouvements = const []}) => {
       for (final a in avoirs)
-        if (a['statut'] != 'archive' && a['remboursement'] != 'especes' && '${a['patientId'] ?? ''}'.isNotEmpty) '${a['patientId']}'
+        if (a['statut'] != 'archive' && a['remboursement'] != 'especes' && '${a['patientId'] ?? ''}'.isNotEmpty) '${a['patientId']}',
+      for (final x in mouvements)
+        if (x['sens'] == sensTropPercu && x['statut'] != 'archive' && '${x['patientId'] ?? ''}'.isNotEmpty) '${x['patientId']}',
     };
 
 Set<String> _imputationsAnnulees(Iterable<Map<String, Object?>> versements) => {for (final v in versements) if (v['sens'] == sensContrepassation) '${v['annule']}'};
@@ -214,6 +220,9 @@ List<LigneCredit> historiqueCredit(
     l.add(LigneCredit(date: '${a['date'] ?? ''}', nature: 'avoir', libelle: 'Avoir ${a['reference'] ?? ''} sur la facture ${a['factureNumero'] ?? ''}', montant: _n(a['montant']), reference: '${a['reference'] ?? ''}'));
   }
   for (final x in mouvements) {
+    if (x['sens'] == sensTropPercu && '${x['patientId']}' == patientId && x['statut'] != 'archive') {
+      l.add(LigneCredit(date: '${x['date'] ?? ''}', nature: 'trop_percu', libelle: 'Trop-perçu conservé${'${x['factureNumero'] ?? ''}'.isEmpty ? '' : ' (reçu ${x['factureNumero']})'}', montant: _n(x['montant']), reference: '${x['numero'] ?? ''}'));
+    }
     if (x['sens'] == sensRemboursement && '${x['patientId']}' == patientId && x['statut'] != 'archive') {
       l.add(LigneCredit(date: '${x['date'] ?? ''}', nature: 'remboursement', libelle: 'Remboursé en espèces (${x['motif'] ?? 'remboursement'})', montant: -_n(x['montant']), reference: '${x['numero'] ?? ''}'));
     }

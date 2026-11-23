@@ -181,7 +181,7 @@ void main() {
     ResultatVersements regler(List<VersementSaisi> v, {num? credit, Map<String, Object?>? f}) =>
         reglerParVersements(f ?? facture(), v, lignes: ['L1', 'L2'], aujourdhui: auj, maintenant: maint, utilisateur: 'c1', creditPatient: credit);
 
-    test('crédit + espèces règlent la pièce : aucun mouvement d’espèces pour la part imputée, écriture équilibrée au 411 contre les produits', () {
+    test('crédit + espèces règlent la pièce : aucun mouvement d’espèces pour la part imputée, débit 4191 contre crédit 411, JAMAIS le 706 pour la part imputée', () {
       final r = regler(const [VersementSaisi(montant: 6000, type: codeTypeCreditPatient), VersementSaisi(montant: 2000, type: 'especes')], credit: 6000);
       expect(r.refus, isNull);
       expect(r.encaissement!.facture['statutPaiement'], 'soldee');
@@ -192,10 +192,29 @@ void main() {
       double s(String compte, String sens) => r.ecritures.where((e) => '${e['compte']}' == compte).fold(0.0, (a, e) => a + (e[sens]! as num));
       expect(s(compteCreditPatient, 'debit'), 6000);
       expect(s(compteCaisse, 'debit'), 2000, reason: 'seule la part payée en espèces entre en caisse');
-      expect(s(comptePrestations, 'credit'), 8000);
+      expect(s(compteClientsPatients, 'credit'), 6000, reason: 'l’imputation solde la créance sur le patient (411)');
+      expect(s(comptePrestations, 'credit'), 2000, reason: 'le 706 n’est crédité que par l’encaissement en espèces : l’imputation ne le double pas');
       final debit = r.ecritures.fold<double>(0, (a, e) => a + (e['debit']! as num));
       final credite = r.ecritures.fold<double>(0, (a, e) => a + (e['credit']! as num));
       expect(debit, credite, reason: 'RG-10');
+    });
+
+    test('imputation : débit 4191 / crédit 411 seulement, aucun 706 ; le compte du crédit est lu du paramètre ; l’annulation rend le crédit (débit 411 / crédit 4191)', () {
+      final r = reglerParVersements(facture(), const [VersementSaisi(montant: 8000, type: codeTypeCreditPatient)],
+          lignes: ['L1', 'L2'], aujourdhui: auj, maintenant: maint, utilisateur: 'c1', creditPatient: 9000, comptes: const ComptesCaisse(creditPatient: '419900'));
+      expect(r.refus, isNull);
+      expect(r.ecritures.map((e) => e['compte']).toSet(), {'419900', compteClientsPatients});
+      expect(r.ecritures.first['debit'], 8000);
+      expect(r.ecritures.last['credit'], 8000);
+      expect(r.versements.single['compteTresorerie'], '419900');
+      final versement = {...r.versements.single, 'id': 'V1', 'statut': 'actif'};
+      final c = contrepasserReglement({...r.encaissement!.facture}, 'V1', [versement], motif: 'erreur de saisie', aujourdhui: auj, maintenant: maint, utilisateur: 'compta');
+      expect(c.ok, isTrue, reason: '${c.refus}');
+      expect(c.ecritures.first['compte'], compteClientsPatients);
+      expect(c.ecritures.first['debit'], 8000);
+      expect(c.ecritures.last['compte'], '419900');
+      expect(c.ecritures.last['credit'], 8000);
+      expect(c.ecritures.map((e) => e['compte']), isNot(contains(comptePrestations)));
     });
 
     test('le crédit couvre toute la pièce : aucune écriture au compte de la caisse', () {
@@ -205,7 +224,7 @@ void main() {
     });
 
     test('refus nommés : au-delà du solde, solde inconnu, client libre', () {
-      expect(regler(const [VersementSaisi(montant: 8000, type: codeTypeCreditPatient)], credit: 5000).refusCode, 'CREDIT_PATIENT_INSUFFISANT');
+      expect(regler(const [VersementSaisi(montant: 8000, type: codeTypeCreditPatient)], credit: 5000).refusCode, 'CREDIT_INSUFFISANT');
       expect(regler(const [VersementSaisi(montant: 8000, type: codeTypeCreditPatient)]).refusCode, 'CREDIT_PATIENT_INDISPONIBLE');
       expect(regler(const [VersementSaisi(montant: 8000, type: codeTypeCreditPatient)], credit: 9000, f: {...facture(), 'patientId': null}).refusCode, 'CREDIT_PATIENT_INDISPONIBLE');
     });

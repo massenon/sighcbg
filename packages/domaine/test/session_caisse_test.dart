@@ -54,7 +54,7 @@ void main() {
       final f = ouvrir().fiche!;
       expect(f['montantOuverture'], 25500);
       expect(f['statut'], statutSessionOuverte);
-      expect((f['numero'] as String).startsWith('SES-'), isTrue);
+      expect((f['numero'] as String).startsWith('SC-'), isTrue);
       expect(f['ecartOuverture'], isNull);
       expect(f['sourceAttenduOuverture'], 'aucun');
     });
@@ -260,16 +260,23 @@ void main() {
     });
 
     test('alimentation : mouvement interne, écriture équilibrée débit caisse crédit coffre ; compte du coffre non réglé refusé', () {
-      final r = alimenterCaisse(session: session, utilisateur: 'u1', role: 'caissier', gestes: gestes, mouvements: const [], id: 'A1', montant: 50000, compteCoffre: '571100', maintenant: '2026-11-23T09:00:00');
+      final r = alimenterCaisse(session: session, utilisateur: 'c1', role: 'comptable', gestes: gestes, mouvements: const [], id: 'A1', montant: 50000, compteCoffre: '571100', maintenant: '2026-11-23T09:00:00');
       expect(r.ok, isTrue);
+      expect(r.mouvement!['approuvePar'], 'c1', reason: 'mouvement tracé, signé par son auteur');
+      expect(r.mouvement!['caissier'], 'u1');
+      expect(alimenterCaisse(session: session, utilisateur: 'u1', role: 'caissier', gestes: gestes, mouvements: const [], id: 'A1', montant: 50000, compteCoffre: '571100', maintenant: 'x').refus!.code, codeSessionGesteReserve,
+          reason: 'le caissier n’approvisionne pas sa propre caisse sans le geste approvisionner_caisse');
+      for (final role in ['da', 'comptable']) {
+        expect(alimenterCaisse(session: session, utilisateur: 'x', role: role, gestes: gestes, mouvements: const [], id: 'A', montant: 1, compteCoffre: '571100', maintenant: 'x').ok, isTrue, reason: role);
+      }
       expect(r.mouvement!['sens'], sensAlimentation);
       expect(r.ecritures.first['compte'], '571000');
       expect(r.ecritures.first['debit'], 50000);
       expect(r.ecritures.last['compte'], '571100');
       expect(r.ecritures.last['credit'], 50000);
-      expect(alimenterCaisse(session: session, utilisateur: 'u1', role: 'caissier', gestes: gestes, mouvements: const [], id: 'A', montant: 100, compteCoffre: '', maintenant: 'x').refus!.code, codeAlimentationCompteCoffre);
-      expect(alimenterCaisse(session: session, utilisateur: 'u1', role: 'caissier', gestes: gestes, mouvements: const [], id: 'A', montant: -5, compteCoffre: '571100', maintenant: 'x').refus!.code, codeAlimentationMontant);
-      expect(alimenterCaisse(session: null, utilisateur: 'u1', role: 'caissier', gestes: gestes, mouvements: const [], id: 'A', montant: 5, compteCoffre: '571100', maintenant: 'x').refus!.code, codeSessionRequise);
+      expect(alimenterCaisse(session: session, utilisateur: 'c1', role: 'comptable', gestes: gestes, mouvements: const [], id: 'A', montant: 100, compteCoffre: '', maintenant: 'x').refus!.code, codeAlimentationCompteCoffre);
+      expect(alimenterCaisse(session: session, utilisateur: 'c1', role: 'comptable', gestes: gestes, mouvements: const [], id: 'A', montant: -5, compteCoffre: '571100', maintenant: 'x').refus!.code, codeAlimentationMontant);
+      expect(alimenterCaisse(session: null, utilisateur: 'c1', role: 'comptable', gestes: gestes, mouvements: const [], id: 'A', montant: 5, compteCoffre: '571100', maintenant: 'x').refus!.code, codeSessionRequise);
     });
 
     test('liquidité : alerte quand les espèces ne couvrent pas les remboursements en attente (et la réserve)', () {

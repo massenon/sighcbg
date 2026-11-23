@@ -39,6 +39,15 @@ class SessionCaissePoste {
           mouvements: m.collection(d.colMouvementsCaisse).toutes,
           versements: m.collection(d.colVersements).toutes);
 
+  /// Les COMPTES de la caisse (crédit patient 4191, attente d'écart 471, manquant 658, excédent 758, produit d'avoir 706) lus des paramètres à la date : jamais écrits dans une règle.
+  static d.ComptesCaisse comptes(Magasin m, DateTime date) {
+    final s = serviceParametres(m, auteur: () => 'lecture');
+    return d.ComptesCaisse.depuis((cle) => s.valeur(cle, d.parametreDateIso(date)));
+  }
+
+  /// Le réglage de clinique « plusieurs sessions par guichet » (non par défaut) : seul un `true` explicite le permet.
+  static bool plusieursParGuichet(Magasin m, DateTime date) => serviceParametres(m, auteur: () => 'lecture').valeur(d.cleCaissePlusieursSessionsParGuichet, d.parametreDateIso(date)) == true;
+
   static int fondFixe(Magasin m, DateTime date) => seuilClinique(m, 'caisse.fondDeCaisseFixe', date);
   static int reserveLiquidite(Magasin m, DateTime date) => seuilClinique(m, 'caisse.reserveLiquidite', date);
   static String compteCoffre(Magasin m, DateTime date) => '${serviceParametres(m, auteur: () => 'lecture').valeur('caisse.compteCoffre', d.parametreDateIso(date)) ?? ''}'.trim();
@@ -55,7 +64,8 @@ class SessionCaissePoste {
   static d.DroitsGestes _gestes(Magasin m) => gestesDuMagasin(m);
 
   /// OUVRE la caisse. Une session valide est écrite ; l'écart d'ouverture est dit par les alertes du résultat.
-  static d.ResultatSession ouvrir(Magasin m, {required String role, required Map<String, Object?> billetage, required DateTime maintenant, String motifEcart = ''}) {
+  static d.ResultatSession ouvrir(Magasin m,
+      {required String role, required Map<String, Object?> billetage, required DateTime maintenant, String motifEcart = '', String tiroir = '', bool rapide = false, String motifRapide = ''}) {
     final r = d.ouvrirSession(
       sessions: m.collection(d.colSessionsCaisse).toutes,
       id: '',
@@ -69,11 +79,15 @@ class SessionCaissePoste {
       maintenant: maintenant.toIso8601String(),
       fondFixe: fondFixe(m, maintenant),
       motifEcart: motifEcart,
+      plusieursParGuichet: plusieursParGuichet(m, maintenant),
+      tiroir: tiroir,
+      rapide: rapide,
+      motifRapide: motifRapide,
     );
     if (!r.ok) return r;
     final ins = m.collection(d.colSessionsCaisse).inserer(_sansId(r.fiche!), prefixe: 'SES');
-    m.journaliser('Ouverture de caisse', 'M8', 'Session de caisse', '${ins.fiche['numero']}', null,
-        {'fond': ins.fiche['montantOuverture'], 'attendu': ins.fiche['montantAttenduOuverture'], 'ecart': ins.fiche['ecartOuverture']});
+    m.journaliser(rapide ? 'Ouverture rapide de caisse' : 'Ouverture de caisse', 'M8', 'Session de caisse', '${ins.fiche['numero']}', null,
+        {'fond': ins.fiche['montantOuverture'], 'attendu': ins.fiche['montantAttenduOuverture'], 'ecart': ins.fiche['ecartOuverture'], if (rapide) 'motifRapide': motifRapide.trim(), if (tiroir.isNotEmpty) 'tiroir': tiroir});
     return d.ResultatSession(fiche: ins.fiche, alertes: r.alertes);
   }
 
@@ -91,9 +105,14 @@ class SessionCaissePoste {
       mouvements: m.collection(d.colMouvementsCaisse).toutes,
       typesFiches: m.collection(d.colTypesVersement).toutes,
       motifEcart: motifEcart,
+      comptes: comptes(m, maintenant),
     );
     if (!r.ok) return r;
     m.collection(d.colSessionsCaisse).mettreAJour(session['id'], {for (final e in r.fiche!.entries) if (e.key != 'id') e.key: e.value});
+    // L'écart repose au compte d'ATTENTE tant que le comptable ne l'a pas qualifié : écriture équilibrée en brouillon.
+    for (final e in r.ecritures) {
+      m.collection('ecritures').inserer(e, prefixe: 'ECR');
+    }
     m.journaliser('Clôture de caisse', 'M8', 'Session de caisse', '${session['numero']}', null,
         {'theorique': r.fiche!['montantTheorique'], 'reel': r.fiche!['montantReel'], 'ecart': r.fiche!['ecart'], if (r.fiche!['motifEcart'] != null) 'motif': r.fiche!['motifEcart']});
     return d.ResultatSession(fiche: m.collection(d.colSessionsCaisse).parId(session['id']), alertes: r.alertes);
@@ -101,7 +120,7 @@ class SessionCaissePoste {
 
   /// VALIDE la clôture : EN_ATTENTE_VALIDATION devient CLOTUREE.
   static d.ResultatSession validerCloture(Magasin m, Fiche session, {required String role, required DateTime maintenant, String observation = ''}) {
-    final r = d.validerCloture(session: session, utilisateur: m.utilisateur, role: role, gestes: _gestes(m), maintenant: maintenant.toIso8601String(), observation: observation);
+    final r = d.validerCloture(session: session, utilisateur: m.cleActeur, nomUtilisateur: m.utilisateur, role: role, gestes: _gestes(m), maintenant: maintenant.toIso8601String(), observation: observation);
     if (!r.ok) return r;
     m.collection(d.colSessionsCaisse).mettreAJour(session['id'], {for (final e in r.fiche!.entries) if (e.key != 'id') e.key: e.value});
     m.journaliser('Validation de clôture de caisse', 'M8', 'Session de caisse', '${session['numero']}', null, {'ecart': session['ecart']});
@@ -162,15 +181,99 @@ class SessionCaissePoste {
       id: '',
       maintenant: maintenant.toIso8601String(),
       montant: montant,
+      comptes: comptes(m, maintenant),
     );
     if (!r.ok) return r;
     return _ecrire(m, r, 'Remboursement en caisse', 'Mouvement de caisse');
   }
 
-  /// ALIMENTE la caisse depuis le coffre.
-  static d.ResultatMouvement alimenter(Magasin m, {required String role, required num montant, required DateTime maintenant, String motif = ''}) {
-    final r = d.alimenterCaisse(
+  /// CONSERVE un TROP-PERÇU comme crédit patient (débit 571 / crédit 4191), rattaché au dossier du patient, dans la session ouverte.
+  static d.ResultatMouvement conserverTropPercu(Magasin m, String patientId, {required String role, required num montant, required DateTime maintenant, String factureId = '', String motif = ''}) {
+    final p = m.collection('patients').parId(patientId);
+    final f = factureId.isEmpty ? null : m.collection('factures').parId(factureId);
+    final r = d.conserverTropPercu(
       session: ouverte(m),
+      utilisateur: m.cleActeur,
+      role: role,
+      gestes: _gestes(m),
+      mouvements: m.collection(d.colMouvementsCaisse).toutes,
+      id: '',
+      montant: montant,
+      patientId: patientId,
+      patient: p == null ? '' : '${p['nom'] ?? ''} ${p['prenom'] ?? ''}'.trim(),
+      patientCode: '${p?['code'] ?? ''}',
+      factureId: factureId,
+      factureNumero: '${f?['numero'] ?? ''}',
+      maintenant: maintenant.toIso8601String(),
+      comptes: comptes(m, maintenant),
+      motif: motif,
+    );
+    if (!r.ok) return r;
+    return _ecrire(m, r, 'Trop-perçu conservé en crédit patient', 'Mouvement de caisse');
+  }
+
+  /// RENDRE un trop-perçu en espèces : choix tracé, aucun crédit.
+  static d.ResultatMouvement rendreTropPercu(Magasin m, {required String role, required num montant, required DateTime maintenant, String factureId = '', String motif = ''}) {
+    final f = factureId.isEmpty ? null : m.collection('factures').parId(factureId);
+    final r = d.rendreTropPercu(
+      session: ouverte(m),
+      utilisateur: m.cleActeur,
+      role: role,
+      gestes: _gestes(m),
+      mouvements: m.collection(d.colMouvementsCaisse).toutes,
+      id: '',
+      montant: montant,
+      maintenant: maintenant.toIso8601String(),
+      factureNumero: '${f?['numero'] ?? ''}',
+      motif: motif,
+    );
+    if (!r.ok) return r;
+    return _ecrire(m, r, 'Trop-perçu rendu en espèces', 'Mouvement de caisse');
+  }
+
+  /// PROPOSE un bon de restitution d'un crédit (trop-perçu conservé).
+  static d.ResultatBon proposerBonCredit(Magasin m, String tropPercuId, {required num montant, required String motifCode, required DateTime maintenant, String observations = ''}) {
+    final tp = m.collection(d.colMouvementsCaisse).parId(tropPercuId);
+    final r = d.proposerBonCredit(
+      tropPercu: tp,
+      bons: m.collection(d.colBonsRetour).toutes,
+      id: '',
+      montant: montant,
+      motifCode: motifCode,
+      utilisateur: m.utilisateur,
+      maintenant: maintenant.toIso8601String(),
+      creditDisponible: tp == null ? 0 : creditDuPatient(m, '${tp['patientId'] ?? ''}'),
+      observations: observations,
+    );
+    if (!r.ok) return r;
+    final ins = m.collection(d.colBonsRetour).inserer(_sansId(r.fiche!), prefixe: 'BRT');
+    m.journaliser('Proposition de bon de restitution de crédit', 'M8', 'Bon de retour', '${ins.fiche['numero']}', null, {'trop_percu': ins.fiche['tropPercuNumero'], 'montant': montant, 'motif': ins.fiche['motif']});
+    return d.ResultatBon(fiche: ins.fiche);
+  }
+
+  /// QUALIFIE et VALIDE l'écart d'une session close (comptable) : manquant ou excédent, écriture de régularisation datée et motivée ; la session n'est pas réécrite.
+  static d.ResultatMouvement qualifierEcart(Magasin m, Fiche session, {required String role, required String qualification, required String motif, required DateTime maintenant}) {
+    final r = d.qualifierEcart(
+      session: session,
+      qualification: qualification,
+      motif: motif,
+      utilisateur: m.cleActeur,
+      role: role,
+      gestes: _gestes(m),
+      mouvements: m.collection(d.colMouvementsCaisse).toutes,
+      id: '',
+      maintenant: maintenant.toIso8601String(),
+      comptes: comptes(m, maintenant),
+    );
+    if (!r.ok) return r;
+    return _ecrire(m, r, 'Régularisation d’un écart de caisse', 'Mouvement de caisse');
+  }
+
+  /// APPROVISIONNE la caisse depuis le coffre (geste `approvisionner_caisse`) : la session visée est la session OUVERTE [session] d'un caissier (à défaut, la sienne) ; le mouvement porte
+  /// l'auteur qui le signe.
+  static d.ResultatMouvement alimenter(Magasin m, {required String role, required num montant, required DateTime maintenant, String motif = '', Fiche? session}) {
+    final r = d.alimenterCaisse(
+      session: session ?? ouverte(m),
       utilisateur: m.cleActeur,
       role: role,
       gestes: _gestes(m),

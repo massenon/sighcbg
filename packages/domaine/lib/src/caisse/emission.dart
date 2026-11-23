@@ -39,8 +39,9 @@ String categorieLigne(String nature, String? designation, {String? secteur}) {
   final d = designation ?? '';
   if (nature == 'analyse') return 'analyse';
   if (nature == 'hospitalisation') return 'hospitalisation';
-  // Un CONSOMMABLE (23/11/2026) garde la catégorie de garantie qu'il avait quand il se vendait sous « médicament » : la ventilation du brouillard change, pas la prise en charge (à valider par la Direction).
-  if (nature == 'consommable') return 'medicament';
+  // Un CONSOMMABLE a sa PROPRE catégorie de garantie (Direction, 23/11/2026 : « créer une catégorie Consommable distincte ») : son taux de couverture se règle séparément, par assureur,
+  // dans la convention (garantie de catégorie « consommable ») ; sans garantie saisie, il n'est pas couvert et la ligne le dit (« Aucune garantie pour la catégorie »).
+  if (nature == 'consommable') return 'consommable';
   if (nature == 'medicament') {
     return RegExp('vitamin|fortifiant', caseSensitive: false).hasMatch(d)
         ? 'vitamine'

@@ -182,7 +182,7 @@ void main() {
       await t.tap(find.byKey(const Key('coupures:enregistrer')));
       await t.pump(const Duration(milliseconds: 300));
       expect(m.collection(colCoupuresCaisse).toutes.where((c) => c['valeur'] == 1500), hasLength(1));
-      expect(m.collection(colCoupuresCaisse).toutes.length, 14);
+      expect(m.collection(colCoupuresCaisse).toutes.length, 13, reason: '12 coupures d’attente (BK 5 : 5 billets, 7 pièces) plus la coupure créée par le test');
       await t.pump(const Duration(seconds: 10));
     });
 
@@ -226,7 +226,7 @@ void main() {
       // Au-delà du solde : refus nommé, rien d'écrit.
       expect(
           () => encaisserFacture(m, 'F1', lignes: ['L1'], versements: [const VersementSaisi(montant: 2000, type: codeTypeCreditPatient)], maintenant: auj),
-          throwsA(isA<RefusCaisse>().having((e) => e.code, 'code', 'CREDIT_PATIENT_INSUFFISANT')));
+          throwsA(isA<RefusCaisse>().having((e) => e.code, 'code', 'CREDIT_INSUFFISANT')));
       expect(m.collection(colVersements).toutes, isEmpty);
       // 1 500 en crédit, 500 en espèces.
       final r = encaisserFacture(m, 'F1', lignes: ['L1'], versements: [const VersementSaisi(montant: 1500, type: codeTypeCreditPatient), const VersementSaisi(montant: 500, type: 'especes')], maintenant: auj);
@@ -304,7 +304,7 @@ void main() {
       SessionCaissePoste.validerBon(m, b.fiche!, role: 'comptable', maintenant: auj);
       // Alerte : 500 en caisse pour 1 500 de remboursements en attente ; le coffre n'est pas réglé : refus nommé qui dit où le régler.
       expect(SessionCaissePoste.liquidite(m, auj).alerte!.code, codeAlerteLiquiditeDeTest);
-      final sans = SessionCaissePoste.alimenter(m, role: 'caissier', montant: 5000, maintenant: auj);
+      final sans = SessionCaissePoste.alimenter(m, role: 'comptable', montant: 5000, maintenant: auj);
       expect(sans.refus!.code, codeAlimentationCompteCoffre);
       expect(sans.refus!.geste, contains('paramètres'));
       expect(m.collection(colMouvementsCaisse).toutes, isEmpty);
@@ -312,7 +312,8 @@ void main() {
       final ok = ServiceValidationsDeposees.de(m).reglerSousGeste(cleCaisseCompteCoffre, '572000', '2026-11-23', role: 'admin', acteur: 'A', estMere: true);
       expect(ok.refus, isNull, reason: '${ok.refus}');
       expect(SessionCaissePoste.compteCoffre(m, auj), '572000');
-      final r = SessionCaissePoste.alimenter(m, role: 'caissier', montant: 5000, maintenant: auj, motif: 'Fond de roulement');
+      final r = SessionCaissePoste.alimenter(m, role: 'comptable', montant: 5000, maintenant: auj, motif: 'Fond de roulement');
+      expect(r.mouvement!['approuvePar'], isNotEmpty, reason: 'mouvement signé par son auteur');
       expect(r.ok, isTrue, reason: '${r.refus}');
       final ecr = m.collection('ecritures').toutes;
       expect(ecr, hasLength(2));
@@ -324,17 +325,17 @@ void main() {
       expect(liq.especes, 5500);
       expect(liq.alerte, isNull);
       expect(m.collection(colMouvementsCaisse).toutes.single['sens'], sensAlimentation);
-      // Le rôle sans le geste « Tenir sa caisse » n'alimente pas.
-      expect(SessionCaissePoste.alimenter(m, role: 'comptable', montant: 100, maintenant: auj).refus!.code, codeSessionGesteReserve);
+      // Le rôle sans le geste « Approvisionner la caisse » n'alimente pas (le caissier non plus, d'origine).
+      expect(SessionCaissePoste.alimenter(m, role: 'caissier', montant: 100, maintenant: auj).refus!.code, codeSessionGesteReserve);
     });
 
-    testWidgets('l’écran : « Alimenter la caisse depuis le coffre » (caissier avec session) pose le mouvement et la ligne de journal', (t) async {
+    testWidgets('l’écran : « Approvisionner la caisse depuis le coffre » (comptable, session ouverte d’un caissier) pose le mouvement signé et la ligne de journal', (t) async {
       final m = jeu(plus: {
         'parametres': <Map<String, Object?>>[],
       });
       ServiceValidationsDeposees.de(m).reglerSousGeste(cleCaisseCompteCoffre, '572000', '2026-11-23', role: 'admin', acteur: 'A', estMere: true);
-      await ouvrirEcran(t, m, 'm8-remboursements-caisse', 'caissier');
-      // La session s'ouvre APRÈS l'ouverture de l'écran : la coque pose l'acteur de la session, la session est à son nom.
+      await ouvrirEcran(t, m, 'm8-remboursements-caisse', 'comptable');
+      // La session s'ouvre APRÈS l'ouverture de l'écran (celle du caissier) ; le comptable la choisit et l'approvisionne.
       SessionCaissePoste.ouvrir(m, role: 'caissier', billetage: fond(1), maintenant: auj);
       await t.pump(const Duration(milliseconds: 200));
       await t.ensureVisible(find.byKey(const Key('remboursements:alimenter')));

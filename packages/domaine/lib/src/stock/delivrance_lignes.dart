@@ -20,6 +20,7 @@
 /// Comme `delivrance.dart` : les fiches arrivent EN ARGUMENT, le moteur RENVOIE ce qu'il faut écrire ; il n'écrit rien lui-même.
 library;
 
+import '../caisse/parametres_caisse.dart' show produitEstConsommable;
 import '../caisse/valorisation.dart' show ligneAValoriser;
 import '../format/format_fr.dart';
 import '../format/js.dart';
@@ -280,6 +281,8 @@ class DelivranceLignes {
 /// LE LIEN PRODUIT ↔ ALLERGIE (Direction, 23/11/2026) : les « substances / allergènes concernés » d'un produit (`allergenes`, libellés du référentiel des allergies) qui figurent aussi parmi
 /// les allergies du patient (`allergies`). Comparaison sans casse ni accents ; une liste ou un texte séparé par virgule ou point-virgule. Vide : aucun conflit.
 List<String> allergenesEnConflit(Map<String, Object?>? produit, Map<String, Object?>? patient) {
+  // Un CONSOMMABLE (catégorie de produit conso_medical ou petit_materiel) n'a pas de contrôle d'allergie à la délivrance (Direction, 23/11/2026).
+  if (produit != null && produitEstConsommable(produit)) return const [];
   List<String> liste(Object? v) => v is List
       ? [for (final x in v) if ('$x'.trim().isNotEmpty) '$x'.trim()]
       : [for (final x in '${v ?? ''}'.split(RegExp(r'[,;]'))) if (x.trim().isNotEmpty) x.trim()];

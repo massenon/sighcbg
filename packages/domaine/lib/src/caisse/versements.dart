@@ -27,6 +27,7 @@ import '../format/js.dart';
 import '../mecef/montants.dart';
 import '../numerotation/numerotation.dart';
 import '../parametres/enumerations.dart';
+import 'comptes_caisse.dart';
 import 'encaissement.dart';
 
 const String colVersements = 'versements';
@@ -43,7 +44,7 @@ const String modeMixte = 'mixte';
 // Refus nommés.
 /// Le type de versement « Crédit patient » (imputation d'un avoir sur une pièce) : intégré, il consomme le crédit du patient au compte client (411), sans mouvement d'espèces.
 const String codeTypeCreditPatient = 'credit_patient';
-const String compteCreditPatient = '411000';
+const String compteCreditPatient = compteCreditPatientGraine;
 const String codeVersementsVides = 'VERSEMENTS_VIDES';
 const String codeVersementMontant = 'VERSEMENT_MONTANT_INVALIDE';
 const String codeVersementTypeInconnu = 'VERSEMENT_TYPE_INCONNU';
@@ -489,6 +490,8 @@ ResultatVersements reglerParVersements(
   Iterable<Map<String, Object?>> modalitesFiches = const [],
   String? lotId,
   num? creditPatient,
+  String? creditDuPatientId,
+  ComptesCaisse comptes = const ComptesCaisse(),
 }) {
   if (saisis.isEmpty) return _refus(codeVersementsVides, 'Aucun versement saisi : ajouter au moins un versement (montant et type).');
   final types = {for (final t in typesVersementEnService(typesFiches)) t.code: t};
@@ -498,10 +501,13 @@ ResultatVersements reglerParVersements(
   if (credit > 0) {
     if (creditPatient == null) return _refus('CREDIT_PATIENT_INDISPONIBLE', 'Le règlement par crédit patient n’est pas offert ici : le solde du crédit du patient n’est pas connu.');
     if (credit > creditPatient) {
-      return _refus('CREDIT_PATIENT_INSUFFISANT', 'Le crédit du patient (${money(creditPatient < 0 ? 0 : creditPatient)}) ne couvre pas ${money(credit)} : une imputation ne dépasse jamais le solde de l’avoir.');
+      return _refus('CREDIT_INSUFFISANT', 'Le crédit du patient (${money(creditPatient < 0 ? 0 : creditPatient)}) ne couvre pas ${money(credit)} : une imputation ne dépasse jamais le solde de l’avoir.');
+    }
+    if (creditDuPatientId != null && '${facture['patientId'] ?? ''}' != creditDuPatientId) {
+      return _refus('CREDIT_AUTRE_PATIENT', 'Ce crédit appartient à un autre patient (dossier $creditDuPatientId) : il ne règle que les pièces de son titulaire.');
     }
     if (_faux(facture['patientId'])) return _refus('CREDIT_PATIENT_INDISPONIBLE', 'Un client libre n’a pas de dossier : aucun crédit à imputer.');
-    types[codeTypeCreditPatient] = const TypeVersement(code: codeTypeCreditPatient, libelle: 'Crédit patient (avoir imputé)', compte: compteCreditPatient, referenceExigee: false);
+    types[codeTypeCreditPatient] = TypeVersement(code: codeTypeCreditPatient, libelle: 'Crédit patient (imputé)', compte: comptes.creditPatient, referenceExigee: false);
   }
   final toutesModalites = modalitesVersementEnService(modalitesFiches);
   final vus = <String>{};
@@ -537,7 +543,7 @@ ResultatVersements reglerParVersements(
     final du = toutes.where((l) => l['statutPaiement'] != 'paye' && vises.contains(l['id'])).fold<double>(0, (a, l) => a + _n(l['partPatient']));
     if (total - du > 0.5) {
       return _refus(codeVersementSuperieurAuDu,
-          'Les versements totalisent ${money(total)} : les prestations cochées ne valent que ${money(du)}. Un versement ne dépasse jamais le dû (trop-perçu refusé) — réduire les versements de ${money(total - du)}.');
+          'Les versements totalisent ${money(total)} : les prestations cochées ne valent que ${money(du)}. Un versement ne dépasse jamais le dû (trop-perçu refusé) — réduire les versements de ${money(total - du)}, ou garder l’excédent comme crédit patient (Crédits patients › Conserver un trop-perçu).');
     }
     if ((du - total).abs() > 0.5) {
       return _refus(
@@ -610,6 +616,26 @@ ResultatVersements reglerParVersements(
     });
     // L'écriture de CE versement : débit du compte du type, crédit des produits ; la créance de l'assureur n'entre qu'au premier versement de la facture (les écritures déjà
     // posées, y compris celles de ce geste, la portent).
+    if (s.type == codeTypeCreditPatient) {
+      // IMPUTATION DU CRÉDIT : le produit (706) est déjà constaté, il ne se double jamais. Le crédit patient (4191) est consommé, la créance sur le patient (411) est soldée ; aucun mouvement d'espèces.
+      final numeroPiece = numeroPieceCaisse(apres, aujourdhui, [...ecritures, ...posees]);
+      final baseImp = <String, Object?>{
+        'numero': numeroPiece,
+        'date': aujourdhui,
+        'journal': 'CAI',
+        'journalLibelle': 'Journal de caisse-dépenses',
+        'libelle': 'Imputation du crédit patient sur la facture $ref — ${facture['patient'] ?? ''}',
+        'pieceId': facture['id'],
+        'pieceNumero': facture['numero'],
+        'origine': 'Automatique — Caisse (imputation du crédit patient)',
+        'statut': 'brouillon',
+      };
+      posees.addAll([
+        {...baseImp, 'compte': t.compte, 'debit': s.montant.toDouble(), 'credit': 0.0},
+        {...baseImp, 'compte': compteClientsPatients, 'debit': 0.0, 'credit': s.montant.toDouble()},
+      ]);
+      continue;
+    }
     posees.addAll(ecritureEncaissementSur(apres, s.montant.toDouble(), aujourdhui, [...ecritures, ...posees],
         compteTresorerie: t.compte, complementLibelle: '${t.libelle}${mod == null ? '' : ' ${mod.libelle}'}'));
   }
@@ -699,8 +725,10 @@ ResultatContrepassation contrepasserReglement(
       'statut': 'brouillon',
     };
     final m = _n(v['montant']);
+    // L'annulation d'une IMPUTATION de crédit rend le crédit au patient : débit 411 (la créance renaît), crédit 4191 ; jamais le 706.
+    final imputation = v['imputationCredit'] == true;
     posees.addAll([
-      {...base, 'compte': comptePrestations, 'debit': m, 'credit': 0.0},
+      {...base, 'compte': imputation ? compteClientsPatients : comptePrestations, 'debit': m, 'credit': 0.0},
       {...base, 'compte': '${v['compteTresorerie'] ?? compteCaisse}', 'debit': 0.0, 'credit': m},
     ]);
   }
