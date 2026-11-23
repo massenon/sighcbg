@@ -58,7 +58,7 @@ class EcranDashboardAssurances extends StatelessWidget with EcranMaquette {
             children: [
               if (k.expirees > 0) ...[
                 NoteSigh(
-                    '${k.expirees} carte(s) d’assurance expirée(s). En application de la règle RG-09, la facturation de ces patients doit être intégrale tant que la carte n’est pas renouvelée.',
+                    '${k.expirees} carte(s) d’assurance expirée(s). La facturation de ces patients doit être intégrale tant que la carte n’est pas renouvelée.',
                     ton: TonSigh.danger,
                     icone: LucideIcons.shieldAlert),
                 const SizedBox(height: 16),

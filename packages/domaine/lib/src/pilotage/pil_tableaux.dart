@@ -358,7 +358,7 @@ PilVue pilAdmin({
   final echecs = audit.where((a) => a['succes'] == false).length;
   final v = PilVue(kpis: [
     PilKpi('Comptes utilisateurs', nombre(personnel.length), ton: 'navy'),
-    PilKpi('Actions journalisées', nombre(audit.length), indice: 'RG-12 — aucune action anonyme', ton: 'info'),
+    PilKpi('Actions journalisées', nombre(audit.length), indice: 'Aucune action anonyme', ton: 'info'),
     PilKpi('Tentatives infructueuses', nombre(echecs), ton: echecs > 0 ? 'attention' : 'succes'),
     // La maquette ÉCRIT « Aujourd'hui · 02h00 — automatique » : une constante, pas un état de sauvegarde (écart E1003).
     const PilKpi('Dernière sauvegarde', 'Aujourd’hui', indice: '02h00 — automatique', ton: 'succes'),

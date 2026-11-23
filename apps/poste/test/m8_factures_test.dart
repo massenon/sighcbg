@@ -80,7 +80,7 @@ void main() {
   });
 
   testWidgets(
-      'archiver est confirmé, visible et ANNULABLE ; la fiche reste au magasin (RG-14)',
+      'archiver est confirmé, visible et ANNULABLE ; la fiche reste au magasin',
       (t) async {
     final m = await magasin();
     await ouvrir(t, m);

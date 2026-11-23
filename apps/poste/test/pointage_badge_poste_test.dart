@@ -45,7 +45,7 @@ void main() {
       final pres = m.collection('presences').parId(a['presenceId'])!;
       expect([pres['employeId'], pres['date'], pres['heureArrivee'], pres['origine'], pres['badgeNumero'], pres['validationEtat'], pres['saisiPar']],
           ['EMPBDG', '2026-08-17', '08:00', 'badge', 'BDG-T0001-2026', 'a_valider', _nom('surveillant')]);
-      expect(compteRh('presences', pres), isFalse, reason: 'une présence à valider ne compte pas (RG-11)');
+      expect(compteRh('presences', pres), isFalse, reason: 'une présence à valider ne compte pas');
       t = DateTime(2026, 8, 17, 8, 3);
       final trop = p.pointer('BDG-T0001-2026');
       expect([trop['ok'], trop['code']], [false, 'POINTAGE_TROP_RAPPROCHE']);

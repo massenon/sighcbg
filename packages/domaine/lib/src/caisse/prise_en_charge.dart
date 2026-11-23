@@ -280,7 +280,7 @@ Repartition repartir({
       return avec({'motif': 'Patient non assuré'});
     if (!valide)
       return avec(
-          {'motif': 'Carte non valide à la date de facturation (RG-09)'});
+          {'motif': 'Carte non valide à la date de facturation'});
     if (sous == null)
       return avec({'motif': 'Assuré non rattaché à un souscripteur'});
     if (grille.isEmpty)

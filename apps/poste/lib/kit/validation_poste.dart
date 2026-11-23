@@ -354,7 +354,7 @@ class ValidationPoste {
             onPressed: () async {
               final ok = await confirmerSigh(ctx,
                   titre: 'Valider « ${e.libelle} »',
-                  message: 'La validation atteste que cet élément a été vérifié par un profil habilité (${e.profil}). Elle est journalisée (RG-12), '
+                  message: 'La validation atteste que cet élément a été vérifié par un profil habilité (${e.profil}). Elle est journalisée, '
                       'ne modifie aucune valeur, et toute modification ultérieure le remettra à valider.',
                   libelleOk: 'Valider');
               if (!ok || !ctx.mounted) return;

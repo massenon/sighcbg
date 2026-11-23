@@ -38,7 +38,7 @@ void main() {
     });
   });
 
-  group('lecture à la date de la pièce (RG-09)', () {
+  group('lecture à la date de la pièce', () {
     // S1 : la consultation généraliste passe de 80 % (plafond 5 000) à 50 % (plafond 3 000) le 01/07/2026 ; S2 reste telle quelle.
     List<F> avecVersion() {
       final g = garantiesJeu();

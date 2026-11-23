@@ -152,7 +152,7 @@ CpdAibSubiConstate cpdConstaterAibSubi({
   ];
   final d = lignes.fold<num>(0, (s, l) => s + (l['debit'] as num));
   final c = lignes.fold<num>(0, (s, l) => s + (l['credit'] as num));
-  if (d != c) throw RefusAibSubi('Écriture déséquilibrée (débit $d ≠ crédit $c) : AIB subi refusé (RG-10).');
+  if (d != c) throw RefusAibSubi('Écriture déséquilibrée (débit $d ≠ crédit $c) : AIB subi refusé.');
   return CpdAibSubiConstate(ecritures: lignes, fiche: {
     'montant': montant,
     'taux': taux,

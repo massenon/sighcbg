@@ -345,11 +345,11 @@ num blocSoldePatient(Iterable<BlocFiche> facturesActives, Object? patientId) {
 /// RG-07 d'abord (les trois signatures), puis RG-06 (solde non apuré → dérogation motivée, non blanche).
 BlocRefus? blocRefusSortie(Map<String, Object?> v, num solde) {
   if (!_vrai(v['sigPatient']) || !_vrai(v['sigInfirmier']) || !_vrai(v['constatGardien'])) {
-    return const BlocRefus('RG-07 — les trois signatures sont obligatoires.',
+    return const BlocRefus('Les trois signatures sont obligatoires.',
         'Patient, infirmier traitant et constat du gardien.');
   }
   if (solde > 0 && _s(v['derogation']).trim().isEmpty) {
-    return const BlocRefus('RG-06 — solde non apuré : une dérogation motivée est requise.',
+    return const BlocRefus('Solde non apuré : une dérogation motivée est requise.',
         'Encaisser le solde à la caisse ou saisir la dérogation de la Direction.');
   }
   return null;

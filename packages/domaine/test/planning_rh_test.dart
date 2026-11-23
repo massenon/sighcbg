@@ -278,7 +278,7 @@ void main() {
     });
   });
 
-  group('ce que chacun voit des propositions (RG-13)', () {
+  group('ce que chacun voit des propositions', () {
     for (final c in liste(j['visibles'])) {
       test('rôle ${c['role']}', () {
         final actives = liste(c['actives']);

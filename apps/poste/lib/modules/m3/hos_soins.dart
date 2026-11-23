@@ -29,7 +29,7 @@ class EcranSoins extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Chaque acte est rattaché à une admission et au soignant qui l’a exécuté (RG-12). Les actes figurent dans la fiche du patient. '
+      'Chaque acte est rattaché à une admission et au soignant qui l’a exécuté. Les actes figurent dans la fiche du patient. '
       'Un acte prescrit et non coché est réputé non fait : la validation enregistre l’heure d’exécution en regard de l’heure de prescription.';
 
   /// `PR.peutExecuterSoin()` : la capacité « exécuter les soins » de la FONCTION de l'agent (déduite du rôle tant que la coque n'expose pas la fonction).

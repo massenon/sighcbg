@@ -86,7 +86,7 @@ void main() {
     await t.pump(const Duration(seconds: 10));
   });
 
-  testWidgets('ACTIVITÉ ROUVERTE (fiches archivées, RG-14) : la coque SERT m5-banque-sang et m5-donneurs', (t) async {
+  testWidgets('ACTIVITÉ ROUVERTE (fiches archivées) : la coque SERT m5-banque-sang et m5-donneurs', (t) async {
     final m = jeu();
     rouvrir(m);
     await monter(t, m, ecran: 'm5-banque-sang');
@@ -155,7 +155,7 @@ void main() {
     await t.pump(const Duration(seconds: 10));
   });
 
-  testWidgets('RBAC À CHAUD : un rôle ARCHIVÉ n\'ouvre plus rien (RG-14), la restauration lui rend son ruban', (t) async {
+  testWidgets('RBAC À CHAUD : un rôle ARCHIVÉ n\'ouvre plus rien, la restauration lui rend son ruban', (t) async {
     final m = jeu();
     await monter(t, m, role: 'comptable');
     expect(find.byKey(const Key('domaine-Finances')), findsOneWidget);

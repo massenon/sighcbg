@@ -28,7 +28,7 @@ class EcranBibliothequeGed extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Bibliothèque de l’établissement — contrats, pièces fournisseurs, dossiers du personnel, procédures. Les documents du dossier patient vivent dans leur propre bibliothèque, sous le module M1. RG-14 — retirer une pièce l’archive, elle reste restaurable.';
+      'Bibliothèque de l’établissement — contrats, pièces fournisseurs, dossiers du personnel, procédures. Les documents du dossier patient vivent dans leur propre bibliothèque, sous le module M1. Retirer une pièce l’archive, elle reste restaurable.';
 
   @override
   Widget build(BuildContext context) {

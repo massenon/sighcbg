@@ -216,7 +216,7 @@ ResultatTarif<PropositionTarif> tarProposerProduit(ContexteTarif cx, DemandeProd
   final InstantaneTarif? sActuel = !creation ? h.instantane(p!, o.dateEffet ?? '') : null;
   if (med && vente != null && (absent || vente != achat)) {
     return non(RefusTarif('RG02_MARGE',
-        'RG-02 : un médicament se facture au prix d’achat, sans marge : son prix de vente (${_fcfa(vente)}) ne peut pas différer de son prix d’achat${absent ? ' (absent)' : ' (${_fcfa(achat)})'}.',
+        'Un médicament se facture au prix d’achat, sans marge : son prix de vente (${_fcfa(vente)}) ne peut pas différer de son prix d’achat${absent ? ' (absent)' : ' (${_fcfa(achat)})'}.',
         'Laisser le prix de vente vide : le prix de vente d’un médicament est son prix d’achat, il se dérive. Une exception se valide par la Direction.'));
   }
   if (!creation && (o.motif ?? '').trim().isEmpty) {
@@ -377,7 +377,7 @@ DemandeProduit tarDemandeCreationProduit(FicheTarif produit, {String? motif, Str
 /// MOTEUR, d'où que vienne l'écriture : masquer un champ ne protège rien. Rend le motif du refus (nommé) ou `null`. Le prix d'achat et le prix de vente de la fiche se règlent d'ailleurs
 /// à l'écran (`transformerProduit` aligne la vente sur l'achat d'un médicament) ; la garde tient quand l'écran ne le fait pas (import, outil, synchronisation d'un autre poste).
 const String tarMessageRg02 =
-    'RG-02 : un médicament se facture au prix d’achat, sans marge : son prix de vente ne peut pas être libre. Le prix de vente d’un médicament EST son prix d’achat ; une exception se valide par la Direction.';
+    'Un médicament se facture au prix d’achat, sans marge : son prix de vente ne peut pas être libre. Le prix de vente d’un médicament EST son prix d’achat ; une exception se valide par la Direction.';
 
 String? tarGardeProduitRg02(String operation, FicheTarif apres, FicheTarif? avant) {
   if (operation != 'inserer' && operation != 'modifier') return null;

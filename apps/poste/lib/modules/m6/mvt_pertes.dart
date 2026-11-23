@@ -28,7 +28,7 @@ class EcranPertes extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Une perte se déclare ici, mais elle s’enregistre comme un mouvement de stock — jamais dans un registre parallèle. RG-03 : chaque sortie porte son justificatif, le stock décroît, et la perte apparaît aussi bien ici qu’aux mouvements parce qu’elle n’existe qu’une fois. Elle est valorisée au CUMP et se répercute en comptabilité.';
+      'Une perte se déclare ici, mais elle s’enregistre comme un mouvement de stock — jamais dans un registre parallèle. Chaque sortie porte son justificatif, le stock décroît, et la perte apparaît aussi bien ici qu’aux mouvements parce qu’elle n’existe qu’une fois. Elle est valorisée au CUMP et se répercute en comptabilité.';
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +88,7 @@ class EcranPertes extends StatelessWidget with EcranMaquette {
                   valeur: valeur,
                   texte: (r) => m(valeur(r)),
                   rendu: (_, r) => Text(m(valeur(r)), style: const TextStyle(color: JetonsShell.danger600, fontSize: 14, fontWeight: FontWeight.w600))),
-              const ColonneTableau(cle: 'justificatif', libelle: 'Justificatif (RG-03)'),
+              const ColonneTableau(cle: 'justificatif', libelle: 'Justificatif'),
               const ColonneTableau(cle: 'utilisateur', libelle: 'Constaté par'),
             ],
             actions: [
@@ -167,7 +167,7 @@ class EcranPertes extends StatelessWidget with EcranMaquette {
           libelle: 'Justificatif',
           requis: true,
           col: ColChamp.plein,
-          aide: 'RG-03 — toute sortie porte son justificatif : n° de constat, procès-verbal, lot périmé.'),
+          aide: 'Toute sortie porte son justificatif : n° de constat, procès-verbal, lot périmé.'),
       const ChampDef(nom: 'constatePar', libelle: 'Constaté par', requis: true),
       const ChampDef(nom: 'observation', libelle: 'Circonstances', type: TypeChamp.textarea, lignes: 2, col: ColChamp.plein),
     ], {

@@ -47,7 +47,7 @@ class EcranGalerieClichesImagerie extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Un cliché se rattache à un patient et, si possible, à son compte rendu : une image orpheline ne se retrouve plus. Conservation locale, mêmes précautions de taille que les documents du dossier — au-delà de deux mégaoctets, le stockage du navigateur sature vite. L’archivage est logique (RG-14) : rien ne s’efface.';
+      'Un cliché se rattache à un patient et, si possible, à son compte rendu : une image orpheline ne se retrouve plus. Conservation locale, mêmes précautions de taille que les documents du dossier — au-delà de deux mégaoctets, le stockage du navigateur sature vite. L’archivage est logique : rien ne s’efface.';
 
   @override
   Widget build(BuildContext context) {
@@ -128,7 +128,7 @@ class EcranGalerieClichesImagerie extends StatelessWidget with EcranMaquette {
     final ok = await confirmerSigh(ctx,
         titre: 'Archiver ce cliché ?',
         message:
-            'Archivage logique (RG-14) : le cliché reste restaurable depuis la Corbeille.',
+            'Archivage logique : le cliché reste restaurable depuis la Corbeille.',
         libelleOk: 'Archiver',
         dangereux: true);
     if (!ok || !ctx.mounted) return;

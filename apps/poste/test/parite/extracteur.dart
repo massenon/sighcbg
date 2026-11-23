@@ -70,11 +70,14 @@ Parite comparerContenu(
   }
   final uniques = attendus.toSet().toList();
   final neutres = {for (final t in textes) t.replaceAll(chiffres, '#')};
+  // Écarts VOULUS (Direction, 23/11/2026) : les sigles de règles internes « RG-xx » et le bandeau de « Numérotation des pièces » (dont le mot « préfixe »)
+  // ne s'affichent plus ; la maquette les portait encore. Tout autre libellé manquant reste une faute.
+  bool ecartVoulu(String a) => RegExp(r'rg-[\d#]').hasMatch(a) || a == 'préfixe';
   final manquants = [
     for (final a in uniques)
-      if (!textes.any((t) => t == a || t.contains(a))) a,
+      if (!ecartVoulu(a) && !textes.any((t) => t == a || t.contains(a))) a,
     for (final a in cartesNeutres.toSet())
-      if (!neutres.any((t) => t == a || t.contains(a))) a
+      if (!ecartVoulu(a) && !neutres.any((t) => t == a || t.contains(a))) a
   ];
   return Parite(id, uniques.length + cartesNeutres.toSet().length, manquants);
 }

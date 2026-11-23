@@ -191,7 +191,7 @@ class EcranAssures extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'RG-09 — la prise en charge n’est appliquée que si la carte est valide au moment de la facturation. À défaut, la facturation est intégrale au patient.';
+      'La prise en charge n’est appliquée que si la carte est valide au moment de la facturation. À défaut, la facturation est intégrale au patient.';
 
   /// T13 : les changements de couverture d'un fichier (jeu RESTREINT : données de patients assurés, direct seul).
   @override
@@ -266,7 +266,7 @@ class EcranAssures extends StatelessWidget with EcranMaquette {
                               Text(
                                   ok
                                       ? 'Taux applicable : ${p['tauxPriseEnCharge']} % — expire le ${dateDe(p['carteExpiration'])}'
-                                      : 'Expirée depuis le ${dateDe(p['carteExpiration'])}. Facturation intégrale au patient (RG-09).',
+                                      : 'Expirée depuis le ${dateDe(p['carteExpiration'])}. Facturation intégrale au patient.',
                                   style: TextStyle(
                                       color: ok
                                           ? JetonsShell.success700
@@ -349,7 +349,7 @@ class EcranAssures extends StatelessWidget with EcranMaquette {
                 KpiSigh(
                     libelle: 'Cartes expirées',
                     valeur: nombre(expirees.length),
-                    indice: 'Facturation intégrale (RG-09)',
+                    indice: 'Facturation intégrale',
                     icone: LucideIcons.shieldAlert,
                     ton: TonSigh.danger),
                 KpiSigh(
@@ -499,7 +499,7 @@ class EcranAssures extends StatelessWidget with EcranMaquette {
                       texte: (p) => dateDe(p['carteExpiration'])),
                   ColonneTableau(
                       cle: 'validite',
-                      libelle: 'Validité (RG-09)',
+                      libelle: 'Validité',
                       valeur: (p) => valide(p) ? 'valide' : 'expiree',
                       texte: (p) => valide(p) ? 'Valide' : 'Expirée',
                       rendu: (_, p) {
@@ -572,7 +572,7 @@ class EcranAssures extends StatelessWidget with EcranMaquette {
               BlocTexte(
                   ok
                       ? 'La prise en charge est appliquée au taux ci-dessus pour les prestations réalisées jusqu’à la date d’expiration de la carte.'
-                      : 'La carte étant expirée, aucune prise en charge ne peut être appliquée : la facturation est intégrale au patient (règle RG-09).',
+                      : 'La carte étant expirée, aucune prise en charge ne peut être appliquée : la facturation est intégrale au patient.',
                   italique: true),
             ],
             signatures: const [Signature('Le Caissier'), signDaf]));

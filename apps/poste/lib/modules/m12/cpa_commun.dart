@@ -104,14 +104,14 @@ Widget noteEquilibre(num debit, num credit, {bool saisie = false}) {
   return ok
       ? NoteSigh(
           saisie
-              ? 'RG-10 respectée — l’écriture est équilibrée : débit = crédit = ${money(debit)}.'
-              : 'Écriture équilibrée : débit = crédit = ${money(debit)} (RG-10).',
+              ? 'L’écriture est équilibrée : débit = crédit = ${money(debit)}.'
+              : 'Écriture équilibrée : débit = crédit = ${money(debit)}.',
           ton: TonSigh.succes,
           icone: LucideIcons.scale)
       : NoteSigh(
           saisie
-              ? 'RG-10 — l’écriture n’est pas équilibrée : écart de ${money((debit - credit).abs())}. La validation est impossible tant que débit ≠ crédit.'
-              : 'Écart de ${money((debit - credit).abs())} entre débit et crédit (RG-10).',
+              ? 'L’écriture n’est pas équilibrée : écart de ${money((debit - credit).abs())}. La validation est impossible tant que débit ≠ crédit.'
+              : 'Écart de ${money((debit - credit).abs())} entre débit et crédit.',
           ton: TonSigh.danger,
           icone: LucideIcons.scale3d);
 }

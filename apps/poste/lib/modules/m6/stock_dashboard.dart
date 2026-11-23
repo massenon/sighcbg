@@ -51,7 +51,7 @@ class EcranDashboardStock extends StatelessWidget with EcranMaquette {
         final notes = <Widget>[
           if (critiques > 0)
             NoteSigh(
-                '$critiques produit(s) sous le seuil d’alerte — établir un bon de commande (validation DA requise, RG-04).',
+                '$critiques produit(s) sous le seuil d’alerte — établir un bon de commande (validation DA requise).',
                 ton: TonSigh.danger,
                 icone: LucideIcons.trendingDown),
           if (perimes > 0)

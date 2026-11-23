@@ -26,7 +26,7 @@ class _EcranAppairageState extends State<EcranAppairage> {
       return;
     }
     if (_agent.text.trim().isEmpty) {
-      setState(() => _erreur = 'Le nom de l’agent est obligatoire : aucune action anonyme (RG-12).');
+      setState(() => _erreur = 'Le nom de l’agent est obligatoire : aucune action anonyme.');
       return;
     }
     setState(() {

@@ -143,7 +143,7 @@ void main() {
       await converger(() => f1.m.collection('propositionsTarif').parId(forgee['id'])?['etat'] == 'refusee', 'la mère refuse la demande forgée');
       final verdict = f1.m.collection('propositionsTarif').parId(forgee['id'])!;
       expect(verdict['resultatCode'], 'RG02_MARGE');
-      expect('${verdict['resultatMotif']}', contains('RG-02'));
+      expect('${verdict['resultatMotif']}', contains('sans marge'));
       expect(TarifsPoste.lire(mm).versionsDe('${autre['code']}').length, 1, reason: 'le refus n\'écrit rien');
     } finally {
       applicateur.arreter();

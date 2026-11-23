@@ -38,7 +38,7 @@ ServiceDroits mere(Magasin m, {String auteur = 'DAF'}) {
 
 void main() {
   group('sur la mère (ou un poste isolé)', () {
-    test('une décision s’applique aussitôt, porte son motif, sa version et son horodatage, et se journalise avec l’ancien et le nouveau droit (RG-12)', () {
+    test('une décision s’applique aussitôt, porte son motif, sa version et son horodatage, et se journalise avec l’ancien et le nouveau droit', () {
       final m = poste();
       final s = mere(m);
       expect(peut(m, 'sage_femme', 'm9-assures'), isFalse);
@@ -92,7 +92,7 @@ void main() {
       expect(f['droits'], graine['droits']);
       expect(f['droitsEcrans'], graine['droitsEcrans']);
       expect(f['version'], 2, reason: 'une version de plus : ni retour en arrière silencieux ni remise à zéro');
-      expect(s.decisions.toutes, hasLength(2), reason: 'rien n’est supprimé (RG-14)');
+      expect(s.decisions.toutes, hasLength(2), reason: 'rien n’est supprimé');
       expect(peut(m, 'sage_femme', 'm4-cpn'), isTrue);
       // Le jeu d'origine n'a pas bougé.
       expect(s.graineDuRole('sage_femme')!['droits'], graine['droits']);

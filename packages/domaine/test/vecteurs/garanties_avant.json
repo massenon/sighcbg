@@ -1540,7 +1540,7 @@
      "taux": 0,
      "plafond": null,
      "garantie": null,
-     "motif": "Carte non valide à la date de facturation (RG-09)"
+     "motif": "Carte non valide à la date de facturation"
     },
     {
      "libelle": "Consultation généraliste",
@@ -1549,7 +1549,7 @@
      "taux": 0,
      "plafond": null,
      "garantie": null,
-     "motif": "Carte non valide à la date de facturation (RG-09)"
+     "motif": "Carte non valide à la date de facturation"
     },
     {
      "libelle": "Échographie pelvienne",
@@ -1558,7 +1558,7 @@
      "taux": 0,
      "plafond": null,
      "garantie": null,
-     "motif": "Carte non valide à la date de facturation (RG-09)"
+     "motif": "Carte non valide à la date de facturation"
     },
     {
      "libelle": "Journée d’hospitalisation",
@@ -1567,7 +1567,7 @@
      "taux": 0,
      "plafond": null,
      "garantie": null,
-     "motif": "Carte non valide à la date de facturation (RG-09)"
+     "motif": "Carte non valide à la date de facturation"
     }
    ]
   },
@@ -1588,7 +1588,7 @@
      "taux": 0,
      "plafond": null,
      "garantie": null,
-     "motif": "Carte non valide à la date de facturation (RG-09)"
+     "motif": "Carte non valide à la date de facturation"
     },
     {
      "libelle": "Amoxicilline",
@@ -1597,7 +1597,7 @@
      "taux": 0,
      "plafond": null,
      "garantie": null,
-     "motif": "Carte non valide à la date de facturation (RG-09)"
+     "motif": "Carte non valide à la date de facturation"
     },
     {
      "libelle": "Check-up et bilan de santé",
@@ -1606,7 +1606,7 @@
      "taux": 0,
      "plafond": null,
      "garantie": null,
-     "motif": "Carte non valide à la date de facturation (RG-09)"
+     "motif": "Carte non valide à la date de facturation"
     }
    ]
   },
@@ -1627,7 +1627,7 @@
      "taux": 0,
      "plafond": null,
      "garantie": null,
-     "motif": "Carte non valide à la date de facturation (RG-09)"
+     "motif": "Carte non valide à la date de facturation"
     },
     {
      "libelle": "Scanner",
@@ -1636,7 +1636,7 @@
      "taux": 0,
      "plafond": null,
      "garantie": null,
-     "motif": "Carte non valide à la date de facturation (RG-09)"
+     "motif": "Carte non valide à la date de facturation"
     },
     {
      "libelle": "Consultation généraliste",
@@ -1645,7 +1645,7 @@
      "taux": 0,
      "plafond": null,
      "garantie": null,
-     "motif": "Carte non valide à la date de facturation (RG-09)"
+     "motif": "Carte non valide à la date de facturation"
     },
     {
      "libelle": "Échographie pelvienne",
@@ -1654,7 +1654,7 @@
      "taux": 0,
      "plafond": null,
      "garantie": null,
-     "motif": "Carte non valide à la date de facturation (RG-09)"
+     "motif": "Carte non valide à la date de facturation"
     }
    ]
   },
@@ -1675,7 +1675,7 @@
      "taux": 0,
      "plafond": null,
      "garantie": null,
-     "motif": "Carte non valide à la date de facturation (RG-09)"
+     "motif": "Carte non valide à la date de facturation"
     },
     {
      "libelle": "Gants",
@@ -1684,7 +1684,7 @@
      "taux": 0,
      "plafond": null,
      "garantie": null,
-     "motif": "Carte non valide à la date de facturation (RG-09)"
+     "motif": "Carte non valide à la date de facturation"
     },
     {
      "libelle": "Amoxicilline",
@@ -1693,7 +1693,7 @@
      "taux": 0,
      "plafond": null,
      "garantie": null,
-     "motif": "Carte non valide à la date de facturation (RG-09)"
+     "motif": "Carte non valide à la date de facturation"
     }
    ]
   },
@@ -1714,7 +1714,7 @@
      "taux": 0,
      "plafond": null,
      "garantie": null,
-     "motif": "Carte non valide à la date de facturation (RG-09)"
+     "motif": "Carte non valide à la date de facturation"
     },
     {
      "libelle": "Consultation spécialiste",
@@ -1723,7 +1723,7 @@
      "taux": 0,
      "plafond": null,
      "garantie": null,
-     "motif": "Carte non valide à la date de facturation (RG-09)"
+     "motif": "Carte non valide à la date de facturation"
     },
     {
      "libelle": "Scanner",
@@ -1732,7 +1732,7 @@
      "taux": 0,
      "plafond": null,
      "garantie": null,
-     "motif": "Carte non valide à la date de facturation (RG-09)"
+     "motif": "Carte non valide à la date de facturation"
     },
     {
      "libelle": "Consultation généraliste",
@@ -1741,7 +1741,7 @@
      "taux": 0,
      "plafond": null,
      "garantie": null,
-     "motif": "Carte non valide à la date de facturation (RG-09)"
+     "motif": "Carte non valide à la date de facturation"
     }
    ]
   },

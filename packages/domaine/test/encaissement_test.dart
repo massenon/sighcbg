@@ -144,7 +144,7 @@ void main() {
         // RG-10, sur CHAQUE écriture produite.
         final d = r.ecritures.fold(0.0, (a, e) => a + (e['debit']! as num));
         final cr = r.ecritures.fold(0.0, (a, e) => a + (e['credit']! as num));
-        expect(d, cr, reason: '$raison : débit = crédit (RG-10)');
+        expect(d, cr, reason: '$raison : débit = crédit');
 
         facture = r.deja ? facture : r.facture;
       }

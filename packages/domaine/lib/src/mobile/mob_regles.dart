@@ -446,7 +446,7 @@ List<MobProduit> mobProduitsPrescriptibles(Iterable<MobFiche> produits) {
 
 /// Le message d'un stock insuffisant : celui du refus de la pharmacie à la maquette (code `STOCK_INSUFFISANT`, « Stock disponible : 4 ; demandé : 6 (RG-03). »).
 String mobMotifStock(String designation, num dispo, num demande) =>
-    'Stock insuffisant pour « $designation » : disponible : ${_nombre(dispo)} ; demandé : ${_nombre(demande)} (RG-03).';
+    'Stock insuffisant pour « $designation » : disponible : ${_nombre(dispo)} ; demandé : ${_nombre(demande)}.';
 
 /// Le geste du refus de stock, repris de la maquette.
 const mobGesteStock = 'Corriger la quantité ou demander un transfert du gros.';
@@ -638,7 +638,7 @@ const mobLibellesCouverture = {
 };
 
 /// Le texte qui accompagne une carte non valide : la facturation sera intégrale au patient.
-const mobExplicationCarteNonValide = 'La prise en charge ne s’applique pas : facturation intégrale au patient (RG-09).';
+const mobExplicationCarteNonValide = 'La prise en charge ne s’applique pas : facturation intégrale au patient.';
 
 MobCouverture mobCouvertureDe(MobFiche patient, DateTime maintenant) {
   if (!agVrai(patient['assureur'])) return MobCouverture.nonAssure;

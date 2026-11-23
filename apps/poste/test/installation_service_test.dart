@@ -121,7 +121,7 @@ void main() {
         expect(r.ok, isFalse);
         expect(r.message, accMessageSecoursRefus);
       }
-      expect(m.collection('tentativesConnexion').toutes.length, 3, reason: 'chaque essai faux est écrit (RG-12)');
+      expect(m.collection('tentativesConnexion').toutes.length, 3, reason: 'chaque essai faux est écrit');
     });
 
     test('cinq essais faux bloquent le chemin quinze minutes, même avec le bon code', () async {

@@ -354,7 +354,7 @@ class EcranSpecialiteConsultation extends StatelessWidget with EcranMaquette {
                       fermer();
                       final motif = await confirmerAvecMotif(ecran,
                           titre: 'Archiver cette consultation ?',
-                          message: 'Archivage logique (RG-14) : la consultation ne disparaît pas, elle quitte le dossier courant et l’opération est annulable.',
+                          message: 'Archivage logique : la consultation ne disparaît pas, elle quitte le dossier courant et l’opération est annulable.',
                           libelleOk: 'Archiver',
                           dangereux: true);
                       if (motif == null || !ecran.mounted) return;

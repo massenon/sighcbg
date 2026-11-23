@@ -952,7 +952,7 @@
     }
    ],
    "notes": [
-    "7 produit(s) sous le seuil d’alerte — établir un bon de commande (validation DA requise, RG-04).",
+    "7 produit(s) sous le seuil d’alerte — établir un bon de commande (validation DA requise).",
     "2 lot(s) périmé(s) — retour aux fournisseurs habilités (CAME, SoBAPS) et valorisation de la perte."
    ],
    "raccourcis": [
@@ -1195,7 +1195,7 @@
    "graphiques": [],
    "detail": {
     "PAR5": {
-     "texte": "PARACETAMOL 500 MG PAR5 Stock total 5 Boîte Valeur au CUMP 1 250 FCFA Fiche produit Lots (FEFO)2 Mouvements2 Code article PAR5 Désignation PARACETAMOL 500 MG Catégorie Médicaments Unité Boîte Prix d’achat 250 FCFA Prix de vente 250 FCFASans marge (RG-02) CUMP 250 FCFA Stock gros 3 Boîte Stock détail 2 Boîte Seuil d’alerte 5 Emplacement Rayon A — Casier 2 Fournisseur habituel CAME Imprimer Modifier Archiver",
+     "texte": "PARACETAMOL 500 MG PAR5 Stock total 5 Boîte Valeur au CUMP 1 250 FCFA Fiche produit Lots (FEFO)2 Mouvements2 Code article PAR5 Désignation PARACETAMOL 500 MG Catégorie Médicaments Unité Boîte Prix d’achat 250 FCFA Prix de vente 250 FCFASans marge CUMP 250 FCFA Stock gros 3 Boîte Stock détail 2 Boîte Seuil d’alerte 5 Emplacement Rayon A — Casier 2 Fournisseur habituel CAME Imprimer Modifier Archiver",
      "kpis": [
       {
        "libelle": "Stock total",
@@ -1477,7 +1477,7 @@
       "PRODUIT",
       "NATURE",
       "QUANTITÉ",
-      "JUSTIFICATIF (RG-03)"
+      "JUSTIFICATIF"
      ],
      "lignes": [
       [
@@ -1541,7 +1541,7 @@
      "PRODUIT",
      "NATURE",
      "QUANTITÉ",
-     "JUSTIFICATIF (RG-03)"
+     "JUSTIFICATIF"
     ],
     "lignes": [
      [
@@ -1597,7 +1597,7 @@
       "PRODUIT",
       "NATURE",
       "QUANTITÉ",
-      "JUSTIFICATIF (RG-03)"
+      "JUSTIFICATIF"
      ],
      "lignes": [
       [
@@ -1740,7 +1740,7 @@
       "PRODUIT",
       "NATURE",
       "QUANTITÉ",
-      "JUSTIFICATIF (RG-03)"
+      "JUSTIFICATIF"
      ],
      "lignes": [
       [
@@ -1783,7 +1783,7 @@
      "PRODUIT",
      "NATURE",
      "QUANTITÉ",
-     "JUSTIFICATIF (RG-03)"
+     "JUSTIFICATIF"
     ],
     "lignes": [
      [
@@ -1818,7 +1818,7 @@
       "PRODUIT",
       "NATURE",
       "QUANTITÉ",
-      "JUSTIFICATIF (RG-03)"
+      "JUSTIFICATIF"
      ],
      "lignes": [
       [
@@ -2635,7 +2635,7 @@
      "creee": null,
      "erreurs": [],
      "toasts": [
-      "RG-03 — le stock ne peut pas devenir négatif."
+      "Le stock ne peut pas devenir négatif."
      ]
     }
    },
@@ -2655,7 +2655,7 @@
      "creee": null,
      "erreurs": [],
      "toasts": [
-      "RG-03 — le stock ne peut pas devenir négatif."
+      "Le stock ne peut pas devenir négatif."
      ]
     }
    },
@@ -3143,7 +3143,7 @@
      "Produits en rupture de stock"
     ],
     "graphiques": [],
-    "texte": "Ruptures de stock 0 Sous le seuil d’alerte 0 Lots périmés 0 Péremption sous 90 j 0 Ruptures0 Sous le seuil0 Péremptions0 Produits en rupture de stock Colonnes Exporter Ouvrir les bons de besoins (M7) Aucune rupture de stock. Aucun enregistrement Le seuil d’alerte est paramétrable par article dans le référentiel produits. Le délai de préavis de péremption est de 90 jours et se règle dans la configuration du module (RG-05)."
+    "texte": "Ruptures de stock 0 Sous le seuil d’alerte 0 Lots périmés 0 Péremption sous 90 j 0 Ruptures0 Sous le seuil0 Péremptions0 Produits en rupture de stock Colonnes Exporter Ouvrir les bons de besoins (M7) Aucune rupture de stock. Aucun enregistrement Le seuil d’alerte est paramétrable par article dans le référentiel produits. Le délai de préavis de péremption est de 90 jours et se règle dans la configuration du module."
    },
    "lots": {
     "kpis": [

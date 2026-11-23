@@ -176,7 +176,7 @@ void main() {
       }
     });
 
-    test('la colonne « Validité (RG-09) » : Expirée / Expire dans N j / Valide', () {
+    test('la colonne « Validité » : Expirée / Expire dans N j / Valide', () {
       for (final l in lignesTable(e)) {
         final c = cellules(l);
         final p = assures.firstWhere((x) => x['code'] == c[0]);

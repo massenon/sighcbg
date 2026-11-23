@@ -192,7 +192,7 @@ void main() {
     expect(find.byTooltip('Marquer le soin fait'), findsNothing);
   });
 
-  cas('archivage d\'un acte : annulable (RG-14)', (t) async {
+  cas('archivage d\'un acte : annulable', (t) async {
     final m = magasinEssai();
     await ouvrir(t, m, 'm3-soins');
     final col = m.collection('soins');

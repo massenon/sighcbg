@@ -53,7 +53,7 @@ class EcranFacturation extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'RG-02 — les médicaments sont ajoutés au prix d’achat, sans marge. RG-09 — la prise en charge assurance n’est appliquée que si la carte est valide à la date de facturation.';
+      'Les médicaments sont ajoutés au prix d’achat, sans marge. La prise en charge assurance n’est appliquée que si la carte est valide à la date de facturation.';
 
   @override
   State<EcranFacturation> createState() => _EtatFacturation();
@@ -778,7 +778,7 @@ class _EtatFacturation extends State<EcranFacturation> {
           icone: LucideIcons.shieldCheck);
     }
     return NoteSigh(
-        'RG-09 — carte expirée le ${expiration == null ? '—' : dateFR(expiration)}. La prise en charge ne peut pas être appliquée : la facturation est intégrale au patient.',
+        'Carte expirée le ${expiration == null ? '—' : dateFR(expiration)}. La prise en charge ne peut pas être appliquée : la facturation est intégrale au patient.',
         ton: TonSigh.danger,
         icone: LucideIcons.shieldAlert);
   }
@@ -1017,9 +1017,9 @@ class _EtatFacturation extends State<EcranFacturation> {
   Widget _carteRappels() => const CarteSigh(
         titre: 'Rappels',
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          NoteSigh('RG-02 — médicaments au prix d’achat, sans marge.'),
+          NoteSigh('Médicaments au prix d’achat, sans marge.'),
           SizedBox(height: 8),
-          NoteSigh('RG-09 — prise en charge uniquement si la carte est valide.',
+          NoteSigh('Prise en charge uniquement si la carte est valide.',
               ton: TonSigh.attention, icone: LucideIcons.shieldAlert),
           SizedBox(height: 8),
           NoteSigh(

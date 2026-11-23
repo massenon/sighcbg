@@ -82,7 +82,7 @@ void main() {
       expect(seuilEntierA(f, k, '2026-12-01'), 14);
     });
 
-    test('une version archivée est ignorée (RG-14)', () {
+    test('une version archivée est ignorée', () {
       const k = 'achats.fenetreCircuitJours';
       final f = [
         {...version(k, 14, '2026-01-01'), 'statut': 'archive'}

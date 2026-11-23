@@ -32,7 +32,7 @@ void main() {
       expect(b.intervalle('constantes', 'temperature'), (min: 30, max: 45));
     });
 
-    test('un réglage reçu change la borne ; archivé (RG-14) ou daté du futur, il ne s\'applique pas', () async {
+    test('un réglage reçu change la borne ; archivé ou daté du futur, il ne s\'applique pas', () async {
       final recu = SourceMemoire({'parametres': [version('mobile.saisie.constantes.temperatureMax', 47)]});
       expect((await bornesDe(recu, horloge)).intervalle('constantes', 'temperature').max, 47);
       final archive = SourceMemoire({'parametres': [version('mobile.saisie.constantes.temperatureMax', 47, archive: true)]});

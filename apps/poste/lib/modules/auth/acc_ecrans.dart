@@ -25,7 +25,7 @@ import 'acc_session.dart';
 /// après trois échecs, chaque tentative est écrite dans `tentativesConnexion` (RG-12), la politique de mot de passe est appliquée. Ce que le poste ne fait
 /// pas encore, et que l'écran du double facteur dit : le second facteur (aucun secret partagé à comparer).
 const String noteConnexion =
-    'Après $accEchecsAvantVerrou tentatives infructueuses, le compte est verrouillé 15 minutes. Toute tentative, réussie ou refusée, est journalisée (RG-12).';
+    'Après $accEchecsAvantVerrou tentatives infructueuses, le compte est verrouillé 15 minutes. Toute tentative, réussie ou refusée, est journalisée.';
 
 /// La note de sécurité de la connexion : une information, non un avertissement de simulation.
 Widget _noteSecurite(String texte) => KeyedSubtree(key: const Key('acces:securite'), child: NoteSigh(texte, icone: LucideIcons.shieldCheck));

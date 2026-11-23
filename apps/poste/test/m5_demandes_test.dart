@@ -381,7 +381,7 @@ void main() {
       expect(find.text('Modification enregistrée.'), findsOneWidget);
     });
 
-    cas('archiver est annulable (RG-14) et le profil sans droit d\'annuler n\'a pas la commande', (t) async {
+    cas('archiver est annulable et le profil sans droit d\'annuler n\'a pas la commande', (t) async {
       final m = avecRegistre();
       await ouvrir(t, m, 'm5-demandes');
       await toucher(t, find.byTooltip('Archiver'));

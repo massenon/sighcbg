@@ -518,7 +518,7 @@ class _OngletProduits extends StatelessWidget {
 
     return cfaPile([
       const NoteSigh(
-          'Lecture seule. RG-02 : un médicament se facture au prix d’achat, sans marge. Son prix se modifie au référentiel des produits, avec le prix d’achat qui le fonde.',
+          'Lecture seule. Un médicament se facture au prix d’achat, sans marge. Son prix se modifie au référentiel des produits, avec le prix d’achat qui le fonde.',
           icone: LucideIcons.pill),
       if (peutOuvrir)
         Align(

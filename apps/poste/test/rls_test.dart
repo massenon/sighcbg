@@ -374,7 +374,7 @@ void main() {
       }
     });
 
-    testWidgets('un rôle sans droit sur le module RLS ne voit ni son domaine ni ses écrans (RG-13)', (t) async {
+    testWidgets('un rôle sans droit sur le module RLS ne voit ni son domaine ni ses écrans', (t) async {
       await ouvrir(t, 'rls-tableau', 'caissier');
       expect(textesVisibles(t), isNot(contains('relais en ligne')));
       expect(textesVisibles(t), isNot(contains('tableau de bord du relais')));

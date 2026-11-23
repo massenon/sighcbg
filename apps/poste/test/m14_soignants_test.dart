@@ -71,7 +71,7 @@ void main() {
     expect(m.collection('audit').toutes.any((a) => a['action'] == 'Création' && a['reference'] == s['id']), isTrue);
     await toucherM14(t, find.text('Annuler').last);
     expect(m.collection('soignants').actives.length, 15);
-    expect(m.collection('soignants').archivees.single['id'], s['id'], reason: 'RG-14 : la fiche est archivée, jamais supprimée');
+    expect(m.collection('soignants').archivees.single['id'], s['id'], reason: 'La fiche est archivée, jamais supprimée');
   });
 
   casM14('sans secteur d\'exercice : le formulaire est en erreur, rien n\'est écrit', (t) async {

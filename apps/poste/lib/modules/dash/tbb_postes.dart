@@ -196,7 +196,7 @@ class EcranDashSurveillant extends StatelessWidget with EcranMaquette {
                   ecran: 'm10-planning', detail: 'Garde 24 h, permanence 08h–18h, repos. Les incompatibilités sont bloquées.'),
               EtapeDef('Vérifier la charge par agent',
                   ecran: 'm10-stats-gardes', detail: 'Repos et congés exclus : sinon les plus reposés paraissent les plus chargés.'),
-              EtapeDef('Les primes suivent le planning validé', poste: 'Paie', detail: 'RG-11.'),
+              EtapeDef('Les primes suivent le planning validé', poste: 'Paie', detail: 'Les primes se calculent depuis le planning validé.'),
             ]),
             ParcoursDef('Superviser les soins', 'clipboard-check', action: 'Vérifier', detail: 'Contrôler l’exécution, sans exécuter.', [
               EtapeDef('Vérifier les documents de transfusion', ecran: 'm3-transfusion', detail: 'Activité 2 de votre description de poste.'),

@@ -151,7 +151,7 @@ class _EtatBalance extends State<EcranBalance> {
             KpiSigh(libelle: 'Total débit', valeur: money(td), icone: LucideIcons.arrowDownLeft, ton: TonSigh.attention),
             KpiSigh(libelle: 'Total crédit', valeur: money(tc), icone: LucideIcons.arrowUpRight, ton: TonSigh.succes),
             KpiSigh(
-                libelle: 'Équilibre (RG-10)',
+                libelle: 'Équilibre',
                 valeur: eq ? 'Équilibrée' : money((td - tc).abs()),
                 icone: eq ? LucideIcons.scale : LucideIcons.scale3d,
                 ton: eq ? TonSigh.succes : TonSigh.danger),
@@ -159,11 +159,11 @@ class _EtatBalance extends State<EcranBalance> {
           const SizedBox(height: 16),
           eq
               ? const NoteSigh(
-                  'La balance est équilibrée : le total des débits est égal au total des crédits (RG-10).',
+                  'La balance est équilibrée : le total des débits est égal au total des crédits.',
                   ton: TonSigh.succes,
                   icone: LucideIcons.scale)
               : NoteSigh(
-                  'Balance déséquilibrée — écart de ${money((td - tc).abs())}. Ce contrôle doit être régularisé avant toute clôture (RG-10).',
+                  'Balance déséquilibrée — écart de ${money((td - tc).abs())}. Ce contrôle doit être régularisé avant toute clôture.',
                   ton: TonSigh.danger,
                   icone: LucideIcons.scale3d),
           const SizedBox(height: 16),

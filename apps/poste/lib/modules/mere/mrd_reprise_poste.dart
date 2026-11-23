@@ -59,7 +59,7 @@ class EcranReprisePoste extends StatefulWidget with EcranMaquette {
   @override
   String get regle =>
       'Le code de reprise s’émet sur la mère, vaut le temps qu’elle annonce et ne sert qu’une fois. Il s’affiche une seule fois et n’est jamais écrit au journal : seuls le poste repris et l’échéance le sont. '
-      'Un poste ne se reprend qu’une fois ; l’ancien poste est révoqué, jamais effacé (RG-14).';
+      'Un poste ne se reprend qu’une fois ; l’ancien poste est révoqué, jamais effacé.';
   @override
   List<Widget> actionsEntete(BuildContext context) {
     final c = ContexteEcran.of(context);
@@ -134,7 +134,7 @@ class _EtatReprise extends State<EcranReprisePoste> {
         corps: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text(
               'Le code sera saisi sur le poste NEUF, à l’écran « Rejoindre une clinique ». À son appairage, la mère lui passe les plages de numéros de dossier et les baux de stock de l’ancien poste, '
-              'puis RÉVOQUE l’ancien poste (il reste au registre, RG-14). Si l’export de l’ancien poste a été importé sur le poste neuf, sa file de saisies part à la mère sans doublon.',
+              'puis RÉVOQUE l’ancien poste (il reste au registre). Si l’export de l’ancien poste a été importé sur le poste neuf, sa file de saisies part à la mère sans doublon.',
               key: Key('rep:explication')),
           const SizedBox(height: 12),
           const Text('Nom du poste neuf', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: JetonsShell.slate600)),

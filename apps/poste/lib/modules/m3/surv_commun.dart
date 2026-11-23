@@ -127,7 +127,7 @@ class RegistreFormulaire extends StatefulWidget {
     this.taillePage = 12,
     this.archivable = true,
     this.messageArchivage =
-        'Archivage logique (RG-14) : la donnée reste consultable et l’opération est annulable.',
+        'Archivage logique : la donnée reste consultable et l’opération est annulable.',
     this.actionsLigneSupp,
     this.piedFiche = false,
     this.apresCreation,

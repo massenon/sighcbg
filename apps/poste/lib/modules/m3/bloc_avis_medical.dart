@@ -33,7 +33,7 @@ class EcranSortieAvisMedical extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'RG-08 — toute sortie contre avis médical est motivée ; si la situation l’exige, l’avis du Procureur est consigné avant clôture du dossier.';
+      'Toute sortie contre avis médical est motivée ; si la situation l’exige, l’avis du Procureur est consigné avant clôture du dossier.';
 
   static List<ChampDef> champs(Magasin m, Fiche? record) {
     final options = [
@@ -129,7 +129,7 @@ class EcranSortieAvisMedical extends StatelessWidget with EcranMaquette {
     final ctl = ControleurFormulaire(defs, record != null ? valeursFormulaire(record) : {'dateSortie': iso(c.aujourdhui)});
     afficherModale<void>(ctx,
         titre: record != null ? 'Modifier la procédure' : 'Sortie contre avis médical',
-        sousTitre: 'RG-08 — motif obligatoire, avis du Procureur si la situation l’exige.',
+        sousTitre: 'Motif obligatoire, avis du Procureur si la situation l’exige.',
         taille: TailleModale.lg,
         corps: FormulaireSigh(controleur: ctl),
         pied: (fermer) => [

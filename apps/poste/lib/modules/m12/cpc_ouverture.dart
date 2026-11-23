@@ -29,7 +29,7 @@ class EcranOuverture extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Seules les classes 1 à 5 se reportent : un compte de charge ou de produit ne passe jamais à l’exercice suivant, il est soldé par le résultat, qui s’inscrit au compte 13 du passif. Le reporter reviendrait à compter deux fois la même dépense. Le report est refusé s’il ne s’équilibre pas (RG-10) : un à-nouveau boiteux propagerait le déséquilibre à toutes les années suivantes. La pièce naît en brouillon — la validation reste un geste humain.';
+      'Seules les classes 1 à 5 se reportent : un compte de charge ou de produit ne passe jamais à l’exercice suivant, il est soldé par le résultat, qui s’inscrit au compte 13 du passif. Le reporter reviendrait à compter deux fois la même dépense. Le report est refusé s’il ne s’équilibre pas : un à-nouveau boiteux propagerait le déséquilibre à toutes les années suivantes. La pièce naît en brouillon — la validation reste un geste humain.';
 
   @override
   State<EcranOuverture> createState() => _EtatOuverture();
@@ -96,7 +96,7 @@ class _EtatOuverture extends State<EcranOuverture> {
                     somme: (l) => n(l['solde']) < 0 ? -n(l['solde']) : 0),
               ], lignes: lignes)),
               const BlocTexte(
-                  'Seules les classes 1 à 5 sont reportées : un compte de charge ou de produit ne passe jamais à l’exercice suivant, il est soldé par le résultat. Les deux totaux doivent être égaux (RG-10).'),
+                  'Seules les classes 1 à 5 sont reportées : un compte de charge ou de produit ne passe jamais à l’exercice suivant, il est soldé par le résultat. Les deux totaux doivent être égaux.'),
             ],
             signatures: [signComptable, const Signature('La Directrice de l’Administration et des Finances', qualite: PaiQualite.daf)]));
   }
@@ -174,7 +174,7 @@ class _EtatOuverture extends State<EcranOuverture> {
                   ton: TonSigh.succes,
                   icone: LucideIcons.scale)
               : NoteSigh(
-                  'Le report NE S’ÉQUILIBRE PAS — écart de ${money(s.ecart)}. L’à-nouveau est refusé : un report boiteux propagerait le déséquilibre à toutes les années suivantes (RG-10). Vérifier les écritures de l’exercice $_a avant de reporter.',
+                  'Le report NE S’ÉQUILIBRE PAS — écart de ${money(s.ecart)}. L’à-nouveau est refusé : un report boiteux propagerait le déséquilibre à toutes les années suivantes. Vérifier les écritures de l’exercice $_a avant de reporter.',
                   ton: TonSigh.danger,
                   icone: LucideIcons.triangleAlert),
           if (_ecritures(c).any((x) => x['journal'] == 'AN' && x['compte'] == '130000')) ...[

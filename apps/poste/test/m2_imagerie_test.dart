@@ -281,7 +281,7 @@ void main() {
       expect(find.byTooltip('Rendre au prescripteur'), findsNothing);
     });
 
-    cas('Archiver demande un motif, archive (RG-14) et s\'annule', (t) async {
+    cas('Archiver demande un motif, archive et s\'annule', (t) async {
       final m = magasin();
       final avant = m.collection('resultatsImagerie').actives.length;
       await ouvrir(t, m, 'm2-imagerie-irm');

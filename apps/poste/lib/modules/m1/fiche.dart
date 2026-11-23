@@ -43,7 +43,7 @@ Widget statutAssuranceM1(FichePat p, bool valide) {
     Text(
         valide
             ? 'Expire le ${dateFrM1(p['carteExpiration'])}${patVrai(p['souscripteur']) ? ' · ${p['souscripteur']}' : ''}'
-            : 'Expirée le ${dateFrM1(p['carteExpiration'])} — facturation intégrale (RG-09)',
+            : 'Expirée le ${dateFrM1(p['carteExpiration'])} — facturation intégrale',
         style: TextStyle(color: valide ? JetonsShell.slate500 : JetonsShell.danger700, fontSize: 12, height: 16 / 12)),
   ]);
 }
@@ -312,14 +312,14 @@ class _FichePatientState extends State<FichePatient> {
                         ColonneMini('Date', (x) => dateFrM1(x['dateSortie'] ?? x['date'])),
                         ColonneMini('Diagnostic', (x) => _t(x['diagnosticEntree'] ?? x['motif'])),
                         ColonneMini('État à la sortie', (x) => _t(x['etatSortie'])),
-                        ColonneMini('Solde (RG-06)', (x) => '',
+                        ColonneMini('Solde', (x) => '',
                             rendu: (x) => patVrai(x['derogation'])
                                 ? const BadgeSigh('Dérogation', ton: TonSigh.attention)
                                 : const BadgeSigh('Apuré', ton: TonSigh.succes)),
                       ], _tri(sorties, 'dateSortie')),
                     if (sortiesAvis.isNotEmpty) ...[
                       const SizedBox(height: 12),
-                      const NoteSigh('Sortie contre avis médical — décharge signée, motif consigné (RG-08).',
+                      const NoteSigh('Sortie contre avis médical — décharge signée, motif consigné.',
                           ton: TonSigh.danger, icone: LucideIcons.triangleAlert),
                       mini([
                         ColonneMini('Date', (x) => dateFrM1(x['date'] ?? x['dateSortie'])),
@@ -536,7 +536,7 @@ class _FichePatientState extends State<FichePatient> {
                 ('Numéro de police', p['numeroPolice']),
                 ('Taux de prise en charge', '${p['tauxPriseEnCharge']} %'),
                 ('Expiration de la carte', dateFrM1(p['carteExpiration'])),
-                ('Validité (RG-09)',
+                ('Validité',
                     valide ? const BadgeSigh('Carte valide', ton: TonSigh.succes) : const BadgeSigh('Carte expirée', ton: TonSigh.danger)),
               ])
       ),
@@ -564,7 +564,7 @@ class _FichePatientState extends State<FichePatient> {
           final modif = patVrai(p['_modifieLe']) ? null : dernier('Modification', archi == null ? null : '${archi['dateHeure']}');
           final motif = patVrai(p['_motifArchivage']) ? p['_motifArchivage'] : (archi?['apres'] is Map ? (archi!['apres'] as Map)['motif'] : null);
           return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _jalon('Dossier créé', 'Code ${p['code']} attribué automatiquement (RG-01)', dateFrM1(p['dateCreation']), JetonsShell.success600),
+            _jalon('Dossier créé', 'Code ${p['code']} attribué automatiquement', dateFrM1(p['dateCreation']), JetonsShell.success600),
             if (patVrai(p['_modifieLe']))
               _jalon('Dossier modifié', 'Par ${p['_modifiePar']}', dateHeureM1(p['_modifieLe']), JetonsShell.info600)
             else if (modif != null)
@@ -631,7 +631,7 @@ class _FichePatientState extends State<FichePatient> {
       if (a.peut('couverture_assurance') && patVrai(p['assureur']) && !valide) ...[
         const SizedBox(height: 16),
         NoteSigh(
-            'Carte d’assurance expirée le ${dateFrM1(p['carteExpiration'])}. En application de la règle RG-09, la facturation est intégrale au patient tant que la carte n’est pas renouvelée.',
+            'Carte d’assurance expirée le ${dateFrM1(p['carteExpiration'])}. La facturation est intégrale au patient tant que la carte n’est pas renouvelée.',
             ton: TonSigh.danger,
             icone: LucideIcons.shieldAlert),
       ],

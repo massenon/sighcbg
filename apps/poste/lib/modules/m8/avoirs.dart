@@ -137,7 +137,7 @@ class EcranFactureAvoir extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Une pièce émise ne se modifie ni ne se supprime — depuis la phase 5, la caisse n’annule plus (matrice cible) : la correction passe par l’avoir, pièce numérotée qui nomme ses lignes, contre-passe la recette en brouillon (RG-10) et alimente le registre MECeF. Une facture consolidée dans une mère émise est figée : l’avoir est refusé en nommant la mère.';
+      'Une pièce émise ne se modifie ni ne se supprime — depuis la phase 5, la caisse n’annule plus (matrice cible) : la correction passe par l’avoir, pièce numérotée qui nomme ses lignes, contre-passe la recette en brouillon et alimente le registre MECeF. Une facture consolidée dans une mère émise est figée : l’avoir est refusé en nommant la mère.';
 
   @override
   Widget build(BuildContext context) {

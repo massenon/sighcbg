@@ -526,7 +526,7 @@ final List<DefinitionParametre> definitionsParametres = [
     type: TypeParametre.entier,
     defaut: 90,
     libelle: 'Préavis de péremption (jours)',
-    aide: 'Un lot est « à péremption proche » quand sa date tombe dans ce nombre de jours (RG-05). Entier de 1 à 730 ; une valeur hors bornes retombe sur 90. Se règle par une NOUVELLE VERSION datée (jamais écrasée) ; lu par les lots, les alertes, les tableaux de bord et l\'assistant.',
+    aide: 'Un lot est « à péremption proche » quand sa date tombe dans ce nombre de jours. Entier de 1 à 730 ; une valeur hors bornes retombe sur 90. Se règle par une NOUVELLE VERSION datée (jamais écrasée) ; lu par les lots, les alertes, les tableaux de bord et l\'assistant.',
     source: 'Décision de la Direction du 15/11/2026 (Q10, DECISIONS-Q1-42) : 90 jours semés, versionné par date',
     branche: true,
     appliquePar: 'Lot AST-2 (péremption, assistant)',

@@ -69,7 +69,7 @@ class AssArbitrageCouverture {
 /// récente que la gardée (elle n'aura jamais été en force : on garde sa fiche, on ne l'efface pas).
 AssArbitrageCouverture assArbitrerCouverture(_Fiche? patient, Iterable<_Fiche> couvertures, {required Object? cloreId, required String motif, required String jour, String? auteur}) {
   if (motif.trim().isEmpty) {
-    return const AssArbitrageCouverture.refus('MOTIF_REQUIS', 'le motif de l’arbitrage est obligatoire (RG-12) : on le relit quand une compagnie conteste', 'Dites pourquoi cette couverture est close.');
+    return const AssArbitrageCouverture.refus('MOTIF_REQUIS', 'le motif de l’arbitrage est obligatoire : on le relit quand une compagnie conteste', 'Dites pourquoi cette couverture est close.');
   }
   final propres = [for (final c in couvertures) if (c['statut'] != 'archive' && patient != null && c['patientId'] == patient['id']) c];
   final groupe = assCouverturesEnConflit(propres).firstOrNull;

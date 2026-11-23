@@ -110,7 +110,7 @@ void main() {
     final close = mm.collection('couverturesAssurance').parId(aClore['id'])!;
     expect(close['fin'], '2026-10-31');
     expect(close['arbitrePar'], 'LA DAF');
-    expect(close['statut'], 'actif', reason: 'RG-14 : la couverture close reste écrite, jamais supprimée ni archivée');
+    expect(close['statut'], 'actif', reason: 'La couverture close reste écrite, jamais supprimée ni archivée');
     expect(mm.collection('audit').toutes.any((x) => '${x['action']}'.contains('Arbitrage d’un conflit de couverture')), isTrue);
 
     // 5. L'arbitrage SE PROPAGE : les deux fileuls reçoivent la fin, l'alerte retombe partout, la lecture ne change pas pour le jour même.

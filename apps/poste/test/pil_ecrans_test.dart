@@ -366,7 +366,7 @@ void main() {
       expect(dso['valideLe'], isNull);
       expect(find.text('À valider'), findsNWidgets(8));
     });
-    casM14('sans le droit d’éditer, la commande « Modifier » est ABSENTE (RG-13) ; la consultation reste', (t) async {
+    casM14('sans le droit d’éditer, la commande « Modifier » est ABSENTE ; la consultation reste', (t) async {
       final m = magasinComplet();
       await ouvrirM14(t, m, 'm12-tableau-decisionnel', role: 'direction', donnees: donneesLectureSeule('direction', 'm12-tableau-decisionnel'));
       await toucherM14(t, find.text('Objectifs & seuils'));
@@ -438,11 +438,11 @@ void main() {
   });
 
   group('dash-admin', () {
-    casM14('les quatre indicateurs de la maquette ; la journalisation compte 400 actions (RG-12)', (t) async {
+    casM14('les quatre indicateurs de la maquette ; la journalisation compte 400 actions', (t) async {
       await ouvrirM14(t, magasinComplet(), 'dash-admin');
       expect(find.text('44'), findsWidgets);
       expect(find.text('400'), findsOneWidget);
-      expect(find.text('RG-12 — aucune action anonyme'), findsOneWidget);
+      expect(find.text('Aucune action anonyme'), findsOneWidget);
       expect(find.text('Aujourd’hui'), findsOneWidget);
     });
     casM14('une tentative de connexion refusée est le signal vu en premier ; sans tentative, la phrase le dit', (t) async {

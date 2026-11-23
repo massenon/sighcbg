@@ -81,7 +81,7 @@ void main() {
         final col = m.collection(n);
         expect(col.actives.where((f) => cfbEstFicheDuJeuConservee(n, f)), isEmpty, reason: '$n : aucune fictive en service');
         expect(col.actives.map((f) => f['id']), contains(reelles[n]), reason: '$n : la réelle reste');
-        expect(col.toutes.length, avantReferentiels[n], reason: '$n : archiver ne supprime rien (RG-14)');
+        expect(col.toutes.length, avantReferentiels[n], reason: '$n : archiver ne supprime rien');
       }
       expect(m.collection('mouvements').actives, isEmpty);
       expect(m.collection('mouvements').toutes.length, mvtAvant, reason: 'les mouvements sont archivés avec le produit fictif, pas supprimés');

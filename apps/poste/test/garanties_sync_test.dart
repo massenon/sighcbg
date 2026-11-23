@@ -217,7 +217,7 @@ void main() {
       final mobileOps = await recues('mobile', {'profil': 'soignant', 'fonction': 'infirmier'});
       expect(mobileOps, isNotEmpty, reason: 'le téléphone lit bien le journal : l\'absence est une EXCLUSION, pas un journal vide');
       expect(mobileOps, isNot(contains('garanties')), reason: 'les taux conventionnés ne partent jamais vers un téléphone');
-      expect(mobileOps, isNot(contains('couverturesAssurance')), reason: 'quelle compagnie couvre quel patient : donnée nominative (RG-13)');
+      expect(mobileOps, isNot(contains('couverturesAssurance')), reason: 'quelle compagnie couvre quel patient : donnée nominative');
     } finally {
       http0.close(force: true);
       svcM.arreter();

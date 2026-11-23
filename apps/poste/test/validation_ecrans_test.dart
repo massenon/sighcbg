@@ -153,7 +153,7 @@ void main() {
         expect(f['validePar'], isNotEmpty);
         expect(f['valideRole'], isNotEmpty);
         expect(col.actives.where((x) => x['aValider'] == true || x['tarifProvisoire'] == true).length, avantMarques - 1, reason: 'UN seul élément validé');
-        expect(m.collection('audit').toutes.length, avantJournal + 1, reason: 'UNE ligne de journal (RG-12)');
+        expect(m.collection('audit').toutes.length, avantJournal + 1, reason: 'UNE ligne de journal');
         final j = m.collection('audit').toutes.first;
         expect([j['action'], j['reference']], ['Validation', id]);
       });
@@ -210,7 +210,7 @@ void main() {
       await toucherM14(t, find.byTooltip('Modifier').first);
       await toucherM14(t, find.widgetWithText(BoutonSigh, 'Enregistrer'));
       expect(col.actives.where((f) => f['aValider'] == true), isEmpty, reason: 'aucune pathologie ne repasse « à valider »');
-      expect(m.collection('audit').toutes.length, avant + 1, reason: 'UNE ligne de journal (RG-12)');
+      expect(m.collection('audit').toutes.length, avant + 1, reason: 'UNE ligne de journal');
       final j = m.collection('audit').toutes.first;
       expect(j['action'], 'Modification');
       expect('${j['apres']}', contains('validé'));

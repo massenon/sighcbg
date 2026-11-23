@@ -461,7 +461,7 @@ class Stock {
     for (final l in (bon['lignes'] as List).cast<Map<String, Object?>>()) {
       final q = _n(l['quantiteAccordee']);
       final p = _produit(l['produitId']);
-      if (q > _n(p['stockGros'])) throw StateError('RG-03 : ${p['designation']} : ${p['stockGros']} au magasin, $q accordé(s).');
+      if (q > _n(p['stockGros'])) throw StateError('${p['designation']} : ${p['stockGros']} au magasin, $q accordé(s).');
       for (final (lot, qte) in _consommer(p['id'], q, jour)) {
         _mouvement(
             date: jour,
@@ -779,7 +779,7 @@ class Stock {
     final detail = _n(p['stockDetail']);
     try {
       caisse.ligne((produitId: '${p['id']}', designation: '${p['designation']}', nature: 'medicament', prixVente: _n(p['prixVente']), quantite: detail + 1, stockDetail: detail));
-      throw StateError('Le moteur aurait dû refuser (RG-03) : ${p['designation']}.');
+      throw StateError('Le moteur aurait dû refuser : ${p['designation']}.');
     } on d.RefusEmission catch (e) {
       if (e.code != 'RG03_STOCK') rethrow;
       refus++;

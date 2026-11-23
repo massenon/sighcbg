@@ -165,7 +165,7 @@ void main() {
       expect(find.textContaining('Les trois montants coïncident.'), findsOneWidget);
     });
 
-    cas('l’émission annulée archive la pièce (jamais supprimée, RG-14)', (t) async {
+    cas('l’émission annulée archive la pièce (jamais supprimée)', (t) async {
       final m = magasin();
       await ouvrir(t, m, 'm9-facture-mere');
       await toucher(t, find.text('Émettre la facture mère'));

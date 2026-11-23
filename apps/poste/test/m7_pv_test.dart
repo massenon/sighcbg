@@ -213,7 +213,7 @@ void main() {
     });
   }
 
-  cas('annuler après l\'établissement archive le PV (RG-14) : la fiche reste au magasin',
+  cas('annuler après l\'établissement archive le PV : la fiche reste au magasin',
       (t) async {
     final m = magasin();
     final c = liste(d['cas']).firstWhere((x) => x['sortie'] != null && (x['sortie'] as Map)['pv'] != null && x['nature'] == 'consommables');

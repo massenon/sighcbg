@@ -189,7 +189,7 @@ void main() {
       expect(cree['ageReferenceLe'], '2026-10-30');
       expect(cree['statut'], 'actif');
       expect(cree['dateCreation'], '2026-10-30');
-      expect(m.collection('audit').toutes, isNotEmpty, reason: 'RG-12 : la création est journalisée');
+      expect(m.collection('audit').toutes, isNotEmpty, reason: 'La création est journalisée');
     });
 
     cas('le consentement aux SMS (E5201) : trois états — non renseigné par défaut, jamais présumé ; coché, il est daté et signé', (t) async {
@@ -218,7 +218,7 @@ void main() {
       expect(avec['consentementSms'], isTrue);
       expect('${avec['consentementSmsPar']}', isNotEmpty);
       expect(DateTime.tryParse('${avec['consentementSmsLe']}'), isNotNull);
-      expect(m.collection('audit').toutes, isNotEmpty, reason: 'RG-12 : le consentement consigné à la création est journalisé avec le dossier');
+      expect(m.collection('audit').toutes, isNotEmpty, reason: 'Le consentement consigné à la création est journalisé avec le dossier');
     });
 
     cas('un champ obligatoire vide : rien n\'est écrit', (t) async {
@@ -570,7 +570,7 @@ void main() {
       expect(find.textContaining('PNG · 0 Ko'), findsOneWidget);
     });
 
-    cas('retirer un document : motif obligatoire, archivé (RG-14), annulable', (t) async {
+    cas('retirer un document : motif obligatoire, archivé, annulable', (t) async {
       final jeu = [for (final x in (d['jeu'] as List)) (x as Map).cast<String, Object?>()];
       final m = petit({'patients': [p('K1', 'CBG/1/26')], 'documentsPatient': jeu, 'audit': []});
       await ouvrir(t, m, 'm1-documents');

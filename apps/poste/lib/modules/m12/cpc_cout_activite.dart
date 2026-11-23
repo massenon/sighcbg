@@ -31,7 +31,7 @@ class EcranCoutActivite extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Le coût retenu est celui des consommables réellement sortis, valorisés au CUMP et rattachés par le justificatif de la sortie (RG-03). Le coût de personnel n’est PAS imputé : aucun document ne fournit de clé de répartition par séjour, et en inventer une donnerait un coût de revient qui a l’air d’un fait. Ce qui est affiché est donc une marge sur consommables, jamais un résultat.';
+      'Le coût retenu est celui des consommables réellement sortis, valorisés au CUMP et rattachés par le justificatif de la sortie. Le coût de personnel n’est PAS imputé : aucun document ne fournit de clé de répartition par séjour, et en inventer une donnerait un coût de revient qui a l’air d’un fait. Ce qui est affiché est donc une marge sur consommables, jamais un résultat.';
 
   @override
   List<Widget> actionsEntete(BuildContext context) => [

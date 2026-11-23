@@ -139,7 +139,7 @@ void main() {
     await choisir(t, 'assure', 'BIALI Buke');
     final t2 = textes(t);
     expect(t2, contains('NON VALIDE — expirée le 21/07/2026'));
-    expect(t2.where((x) => x == 'Carte non valide à la date de facturation (RG-09)').length, 5);
+    expect(t2.where((x) => x == 'Carte non valide à la date de facturation').length, 5);
     expect(t2, contains('0 FCFA'));
   });
 

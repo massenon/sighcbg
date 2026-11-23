@@ -724,7 +724,7 @@
     "intention": "I04"
    },
    "intentionDirection": "I04",
-   "decision": "Ouvrir les lits : l agent administratif lit l occupation des lits en LECTURE seule (à cadrer RG-13 : occupation, pas le dossier médical)"
+   "decision": "Ouvrir les lits : l agent administratif lit l occupation des lits en LECTURE seule (à cadrer occupation, pas le dossier médical)"
   },
   {
    "n": 61,
@@ -835,7 +835,7 @@
     "code": "LECTURE_NON_AUTORISEE"
    },
    "intentionDirection": "I19",
-   "decision": "Refus gardé (RG-13). Précision de la Direction : c est le médecin qui a reçu et examiné le patient qui donne les soins à faire à l aide-soignante ; l accueil peut voir le STATUT d un résultat (Oui, Non, En attente) sans jamais en voir le contenu"
+   "decision": "Refus gardé. Précision de la Direction : c est le médecin qui a reçu et examiné le patient qui donne les soins à faire à l aide-soignante ; l accueil peut voir le STATUT d un résultat (Oui, Non, En attente) sans jamais en voir le contenu"
   },
   {
    "n": 70,

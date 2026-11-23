@@ -309,7 +309,7 @@ void main() {
         {...v2, ...par['P2']!}
       ];
       expect(ptaPlanAdopteDe(apres, 2031)!['version'], 2);
-      expect(ptaPlansExercice(apres, 2031).length, 2, reason: 'RG-14 : l’ancienne version reste, consultable');
+      expect(ptaPlansExercice(apres, 2031).length, 2, reason: 'L’ancienne version reste, consultable');
     });
 
     test('RECONDUCTION : les actions ni réalisées ni abandonnées passent à l’exercice suivant (brouillon créé), avec leur lien d’origine, sans doublon ni retour en arrière', () {

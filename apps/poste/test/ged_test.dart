@@ -268,7 +268,7 @@ void main() {
       expect(find.text('Modifications enregistrées.'), findsOneWidget);
     });
 
-    cas('archiver (RG-14) : le document sort de la liste, reste restaurable, annulable', (t) async {
+    cas('archiver : le document sort de la liste, reste restaurable, annulable', (t) async {
       final m = magasinGed(docsDe(c0['entrees']));
       await ouvrir(t, m, 'ged-archives');
       final avant = m.collection('documents').actives.length;
@@ -276,7 +276,7 @@ void main() {
       await toucher(t, find.widgetWithText(BoutonSigh, 'Archiver').last);
       expect(m.collection('documents').actives.length, avant - 1);
       expect(m.collection('documents').archivees.length, 1);
-      expect(m.collection('documents').toutes.length, avant, reason: 'RG-14 : rien n’est supprimé');
+      expect(m.collection('documents').toutes.length, avant, reason: 'Rien n’est supprimé');
       await toucher(t, find.widgetWithText(BoutonSigh, 'Annuler').last);
       expect(m.collection('documents').actives.length, avant);
     });

@@ -287,7 +287,7 @@ class _EtatBadges extends State<EcranBadges> {
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           FormulaireSigh(controleur: ctl),
           const SizedBox(height: 12),
-          const NoteSigh('Un badge se retire, il ne se supprime pas (RG-14). Il basculera à l’onglet « Retirés » et sera refusé à la vérification, en nommant le motif.',
+          const NoteSigh('Un badge se retire, il ne se supprime pas. Il basculera à l’onglet « Retirés » et sera refusé à la vérification, en nommant le motif.',
               ton: TonSigh.attention, icone: LucideIcons.ban),
         ]),
         pied: (fermer) => [

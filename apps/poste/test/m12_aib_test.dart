@@ -63,7 +63,7 @@ void main() {
     expect(find.byKey(const Key('aib:valider:comptes')), findsOneWidget, reason: 'l\'écran des validations s\'ouvre sur l\'onglet des comptes');
   });
 
-  casM14('créer une VERSION DATÉE : « sans IFU actif » à 6 % arrêté, à compter du 01/01/2027 — le 5 % reste en vigueur avant (journalisé, RG-12)', (t) async {
+  casM14('créer une VERSION DATÉE : « sans IFU actif » à 6 % arrêté, à compter du 01/01/2027 — le 5 % reste en vigueur avant (journalisé)', (t) async {
     final m = magasinAib();
     // Arrêter une version est le geste « Confirmer un taux fiscal et arrêter un barème de l'AIB » (origine : le comptable et la DAF, point 6 du 17/11/2026).
     await ouvrirM14(t, m, 'm12-aib', role: 'comptable');
@@ -139,7 +139,7 @@ void main() {
     expect(m.collection('baremeAib').actives.length, 3);
   });
 
-  casM14('archiver : motif obligatoire, annulable, jamais supprimé (RG-14) ; la version archivée ne s\'applique plus', (t) async {
+  casM14('archiver : motif obligatoire, annulable, jamais supprimé ; la version archivée ne s\'applique plus', (t) async {
     final m = magasinAib();
     await ouvrirM14(t, m, 'm12-aib');
     await toucherM14(t, find.byTooltip('Archiver').first);

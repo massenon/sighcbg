@@ -151,7 +151,7 @@ Future<String?> confirmerArchivage(BuildContext ecran) async {
       titre: 'Archiver cet enregistrement ?',
       taille: TailleModale.sm,
       corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('Archivage logique (RG-14) : la donnée reste consultable et l’opération est annulable.',
+        const Text('Archivage logique : la donnée reste consultable et l’opération est annulable.',
             style: TextStyle(color: JetonsShell.slate600, fontSize: 14, height: 20 / 14)),
         const SizedBox(height: 12),
         const LibelleChamp('Motif (consigné dans le journal d’audit)'),

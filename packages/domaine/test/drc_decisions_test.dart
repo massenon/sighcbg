@@ -130,7 +130,7 @@ void main() {
   // mais le GESTE RÉSERVÉ `achats_valider` de la fiche RBAC : la Directrice Administrative SEULE d'origine (RG-04), étendu par décision tracée. Le POSTE porté sur la pièce reste un réglage.
   test('Q4 (remplacée le 16/11/2026) : valider les achats est un geste réservé, la DAF seule d\'origine ; la mère refait le contrôle avec SA matrice', () {
     final g = gesteReserve(gesteValiderAchats)!;
-    expect(g.rolesDefaut, ['da'], reason: 'RG-04 : la Directrice Administrative seule');
+    expect(g.rolesDefaut, ['da'], reason: 'La Directrice Administrative seule');
     expect(g.module, 'M7');
     final origine = DroitsGestes(fiches: const []);
     expect(origine.rolesAvec(gesteValiderAchats, const ['admin', 'da', 'direction', 'comptable', 'stock', 'caissier']), ['da'],

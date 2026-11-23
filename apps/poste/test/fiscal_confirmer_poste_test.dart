@@ -42,7 +42,7 @@ void main() {
     final f = m.collection(fcoCollection).actives.single;
     expect([f['objet'], f['cible'], f['confirmeRole'], f['motif']], [fcoObjetCnss, fcoCibleCnssTaux, 'comptable', 'Notification de la CNSS reçue']);
     expect(f['valeur'], {'tauxOuvrier': 3.6, 'tauxPatronal': 16.4, 'plafond': null});
-    expect(m.collection('audit').toutes.first['action'], startsWith('Confirmation fiscale'), reason: 'RG-12 : la confirmation est journalisée');
+    expect(m.collection('audit').toutes.first['action'], startsWith('Confirmation fiscale'), reason: 'La confirmation est journalisée');
     expect(find.textContaining('Confirmé par'), findsWidgets);
   });
 

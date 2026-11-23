@@ -160,7 +160,7 @@ void main() {
       expect(appliquer({...dep, 'genre': valGenreReferentiel}, fiche()), isNull);
     });
 
-    test('une fiche qui en remplace une autre : la remplacée est archivée avec un motif (RG-14), jamais supprimée', () {
+    test('une fiche qui en remplace une autre : la remplacée est archivée avec un motif, jamais supprimée', () {
       final nouvelle = fiche(id: 'FAI-F1-2', remplace: 'FAI-F1-1');
       final dep = deposer(nouvelle).fiche!;
       final a = appliquer(dep, nouvelle, remplacee: fiche())!;

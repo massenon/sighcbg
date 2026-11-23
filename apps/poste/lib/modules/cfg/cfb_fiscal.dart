@@ -287,10 +287,6 @@ class _EtatFiscalite extends State<EcranFiscalite> {
                 ColonneTableau(cle: 'note', libelle: 'Règle appliquée', rendu: (_, e) => Text('${e['note']}', style: const TextStyle(fontSize: 12, height: 16 / 12, color: JetonsShell.slate500))),
               ],
             ),
-            cfbNote(
-                'Impôt sur les sociétés. L’impôt de l’exercice se paie par anticipation : l’impôt de l’année précédente est divisé en quatre acomptes, versés les 10 mars, 10 juin, 10 septembre et 10 décembre. Le 30 avril de l’année suivante, la liquidation du solde ajuste à la hausse ou à la baisse, en même temps que le dépôt des états financiers.',
-                icone: LucideIcons.landmark),
-            cfaSource('${cfbCalendrierFiscal.first.source} : le calendrier de la CCIB et des acomptes d’impôt sur les sociétés a été confirmé par la Direction le 25/08/2026 (déclaration prévisionnelle de fin de mois, puis deux tranches de 50 % aux 10 mars et 10 juin pour la CCIB ; quatre acomptes aux 10 mars, 10 juin, 10 septembre et 10 décembre pour l’impôt sur les sociétés, liquidation du solde et dépôt des états financiers au 30 avril de l’année suivante).'),
           ]);
         });
   }
@@ -759,9 +755,6 @@ class _EtatComptabilite extends State<EcranComptabilite> {
             CarteSigh(
                 titre: 'Impôt sur les sociétés : quatre acomptes et une liquidation',
                 child: cfaPile([
-                  cfbNote(
-                      'L’impôt se paie par anticipation : l’impôt de l’exercice précédent est divisé en quatre acomptes égaux, versés au cours de l’exercice courant. Exemple donné par le comptable : un impôt de 2 000 000 FCFA en 2025 donne quatre acomptes de 500 000 FCFA en 2026.',
-                      icone: LucideIcons.landmark),
                   MiniTableauSigh(colonnes: [
                     ColonneMini('Acompte', (e) => '${e['libelle']}'),
                     ColonneMini('Échéance', _libelleEcheance),
@@ -820,13 +813,11 @@ class _EtatComptabilite extends State<EcranComptabilite> {
                   ('Report d’échéance', 'Une échéance tombant un samedi ou un dimanche est reportée au jour ouvrable suivant.'),
                   ('Déclaration préalable', '${nombre(cal.where((e) => e['declaration'] != null).length)} obligations exigent une déclaration avant paiement : elle est signalée à l’échéance.'),
                   ('Versions datées', 'Une obligation modifiée ou retirée garde sa version antérieure à l’historique ; les échéances payées ne bougent jamais.'),
-                  ('Équilibre des écritures', 'RG-10 : aucune écriture ne se valide si le débit ne balance pas le crédit.'),
+                  ('Équilibre des écritures', 'Aucune écriture ne se valide si le débit ne balance pas le crédit.'),
                   ('Continuité de l’exercice', 'Le logiciel ne se clôture pas en fin d’année : verrouiller une période empêche d’y saisir, pas d’y lire.'),
                   ('Valorisation des sorties', 'Paramétrable, prix de vente par défaut, conformément à l’annotation du 30/12/2024.'),
-                  ('Journalisation', 'RG-12 : chaque paiement validé, chaque version et chaque validation porte son auteur et sa date.'),
+                  ('Journalisation', 'Chaque paiement validé, chaque version et chaque validation porte son auteur et sa date.'),
                 ])),
-            cfaSource(
-                'Précisions du comptable de la clinique (réunion du 19 août 2026), complétées des arbitrages de la Direction des 20 et 25 août 2026 ; validation et versions datées : décision de la Direction du 06/11/2026.'),
           ]);
         });
   }

@@ -57,7 +57,7 @@ void main() {
         expect(lectures, isEmpty, reason: role);
       }
     });
-    test('les résultats d’un patient : refusés (RG-13) à tout rôle qui n’ouvre aucun écran du laboratoire — calculé dans la matrice, aucune valeur, aucun état', () {
+    test('les résultats d’un patient : refusés à tout rôle qui n’ouvre aucun écran du laboratoire — calculé dans la matrice, aucune valeur, aucun état', () {
       // Q69 (décision du 16/11/2026) : l'accueil lit le STATUT d'un résultat (Oui, En attente), jamais son contenu — par l'écran des patients adressés de l'extérieur (`m1-externe`). Les rôles qui l'ouvrent
       // ne sont plus REFUSÉS : ils reçoivent le statut seul (sondé dans assistant_decisions_reelles_test.dart) ; tous les autres, l'aide-soignante comprise, restent refusés.
       final sansLabo = [for (final role in roles) if (!matrice.peutVoir(role, 'm5-demandes') && !matrice.peutVoir(role, 'm5-resultats') && !matrice.peutVoir(role, 'm1-externe') && !matrice.peutVoir(role, 'm2-imagerie-demandes')) role];
@@ -272,7 +272,7 @@ void main() {
     test('I30 : balance équilibrée sur les écritures VALIDÉES, brouillons écartés et dits ; la collection `comptes` n’est jamais lue', () {
       final lectures = <String>[];
       final r = a.repondre('balance des comptes du mois', cx('comptable', lectures: lectures));
-      expect(tout(r), contains('balance équilibrée (RG-10)'));
+      expect(tout(r), contains('balance équilibrée'));
       expect(tout(r), contains('2 brouillon(s) écarté(s)'));
       expect(lectures, isNot(contains('comptes')));
       final dese = a.repondre('balance des comptes du mois', cx('comptable', en: {

@@ -129,7 +129,7 @@ void main() {
     expect(cl['clotureLe'], isNotNull);
     expect(cl['cloturePar'], 'BICHIASI Cezoune Sichovian');
     expect(cl['clotureMotif'], 'Poste laissé ouvert');
-    expect(cl['statut'], isNot('archive'), reason: 'rien n\'est archivé ni supprimé (RG-14)');
+    expect(cl['statut'], isNot('archive'), reason: 'rien n\'est archivé ni supprimé');
 
     // Se reconnecter ouvre une AUTRE session ; l'ancienne ne rouvre pas.
     maintenant = auj.add(const Duration(seconds: 4));
@@ -210,7 +210,7 @@ void main() {
     expect(refus.decision.accepte, isFalse);
     expect(refus.decision.issue, AccIssue.compteBloque);
     expect(refus.decision.message, accMessageCompteBloque);
-    expect(m.collection('tentativesConnexion').toutes.last['motif'], accMotifCompteBloque, reason: 'la tentative est écrite (RG-12)');
+    expect(m.collection('tentativesConnexion').toutes.last['motif'], accMotifCompteBloque, reason: 'la tentative est écrite');
 
     final deb = secDebloquerCompte(m.collection('utilisateurs').parId(id),
         acteur: const SecActeurCompte(identifiant: 'c.bichiasi', nom: 'BICHIASI Cezoune Sichovian'), politique: secPolitique(null), maintenant: auj);

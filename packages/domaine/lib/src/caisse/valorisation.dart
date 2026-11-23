@@ -76,7 +76,7 @@ String guidePrixALaDate(String? jourPiece, {required String ecran}) =>
 /// Le motif nommé du refus d'encaissement d'une ligne (sans montant inventé). [jourPiece] : AAAA-MM-JJ de la pièce (le prix se lit à cette date).
 String motifPrixAValoriser(Object? designation, {String? jourPiece}) =>
     '« ${designation ?? 'Article'} » n’a pas de prix d’achat en vigueur à la date de la pièce : la ligne porte « prix à valoriser » et ne s’encaisse pas encore. '
-    'Le prix d’achat se fixe au « Référentiel produits » (« Changer le prix d’achat », puis Oui à « Tarifs et prix ») ; la ligne s’encaisse ensuite au prix d’achat retenu (RG-02). '
+    'Le prix d’achat se fixe au « Référentiel produits » (« Changer le prix d’achat », puis Oui à « Tarifs et prix ») ; la ligne s’encaisse ensuite au prix d’achat retenu. '
     '${guidePrixALaDate(jourPiece, ecran: 'Référentiel produits')}';
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------

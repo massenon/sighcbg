@@ -35,7 +35,7 @@ class EcranDashInfirmier extends StatelessWidget with EcranMaquette {
             tbaAccesRapides(c, const [
               ('m3-feuille-temperature', 'thermometer', 'Feuille de température', 'Saisie des constantes'),
               ('m3-admissions', 'user-plus', 'Nouvelle admission', 'Affecter un lit'),
-              ('m3-sorties', 'door-open', 'Sortie d’hospitalisation', 'RG-06 / RG-07 — signatures'),
+              ('m3-sorties', 'door-open', 'Sortie d’hospitalisation', 'Solde apuré et signatures'),
               ('m4-accouchements', 'baby', 'Accouchement', 'Maternité et naissance'),
             ]),
             tbaCarte('Ce que vous faites ici — vos parcours', const ParcoursSigh(_parcours)),
@@ -92,8 +92,8 @@ const _parcours = [
     EtapeTba('Signaler tout incident immédiatement', poste: 'Médecin'),
   ]),
   ParcoursTba('Préparer une sortie', 'log-out', 'Sorties', 'Le séjour se termine.', [
-    EtapeTba('Vérifier le solde', ecran: 'm8-reliquats', detail: 'RG-06.'),
-    EtapeTba('Établir la fiche de sortie', ecran: 'm3-sorties', detail: 'RG-07 — trois signatures, dont le constat du gardien.'),
+    EtapeTba('Vérifier le solde', ecran: 'm8-reliquats', detail: 'La sortie suppose un solde apuré.'),
+    EtapeTba('Établir la fiche de sortie', ecran: 'm3-sorties', detail: 'Trois signatures, dont le constat du gardien.'),
     EtapeTba('Remettre le traitement de sortie', poste: 'Pharmacie'),
   ]),
 ];

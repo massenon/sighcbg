@@ -60,7 +60,7 @@ void main() {
     expect(f['clotureLe'], isNotNull);
     expect(f['cloturePar'], isNotEmpty);
     expect(f['cloturePropre'], false);
-    expect(f['statut'], 'actif', reason: 'rien n’est archivé ni supprimé (RG-14)');
+    expect(f['statut'], 'actif', reason: 'rien n’est archivé ni supprimé');
     expect(m.collection('sessionsUtilisateur').toutes.length, 12, reason: 'aucune fiche supprimée');
     // RG-12 : une entrée de journal, au nom de la collection du registre, avec l'état d'avant et d'après.
     expect(m.collection('audit').toutes.length, avant + 1);

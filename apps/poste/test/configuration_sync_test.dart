@@ -42,7 +42,7 @@ void main() {
   tearDown(() => ServiceIdentifiants.parametres = AccParametresHachage.production);
 
   group('publication par la mère', () {
-    test('seules les collections de configuration partent ; la rémunération reste sur la mère (RG-13)', () async {
+    test('seules les collections de configuration partent ; la rémunération reste sur la mère', () async {
       final envoye = <String, M>{};
       final p = PublicateurConfiguration(mere(), (c, f, champs) async => envoye['$c/$f'] = champs, delai: Duration.zero);
       final n = await p.pousser();
@@ -144,7 +144,7 @@ void main() {
       expect(m.collection('utilisateurs').parId('USR001')!['echecs'], 1, reason: 'le compteur d’échecs est local au poste');
     });
 
-    test('une fiche archivée sur la mère l’est sur le fileul (RG-14)', () async {
+    test('une fiche archivée sur la mère l’est sur le fileul', () async {
       final m = fileul();
       final a = appl(m, {
         'actes': [
@@ -225,7 +225,7 @@ void main() {
     }
   }, timeout: const Timeout(Duration(seconds: 120)));
 
-  test('un MOBILE reçoit la configuration de la clinique mais JAMAIS les hachés des mots de passe (RG-13) ; un fileul reçoit tout', () async {
+  test('un MOBILE reçoit la configuration de la clinique mais JAMAIS les hachés des mots de passe ; un fileul reçoit tout', () async {
     const port = 19434;
     final mere0 = await Mere.creer(ConfigMere(port: port, dbChemin: ':memory:', admin: 'secret-test', dossierSauvegardes: '/tmp/sigh-test-sauvegardes-cfg2'));
     await mere0.demarrer();
@@ -361,7 +361,7 @@ void main() {
       distant = {'parametresAib': {...decidee, 'statut': 'archive'}};
       final archive = ApplicateurConfiguration(mf, (c) async => [if (c == 'parametresAib') PieceSync('PAA-BASE-2', distant['parametresAib']!, archive: true)]);
       await archive.tirer();
-      expect(mf.collection('parametresAib').parId('PAA-BASE-2')!['statut'], 'archive', reason: 'l\'archivage (RG-14) passe');
+      expect(mf.collection('parametresAib').parId('PAA-BASE-2')!['statut'], 'archive', reason: 'l\'archivage passe');
       expect(mf.collection('parametresAib').parId('PAA-BASE-2')!['base'], 'facture');
     });
 

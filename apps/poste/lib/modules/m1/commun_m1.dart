@@ -226,7 +226,7 @@ class _RegistreM1State extends State<RegistreM1> {
     final motif = await confirmerAvecMotif(ctx,
         titre: widget.titreArchivage?.call(f) ?? 'Archiver cet enregistrement ?',
         message:
-            'Archivage logique (RG-14) : la donnée reste consultable et l’opération est annulable.',
+            'Archivage logique : la donnée reste consultable et l’opération est annulable.',
         libelleOk: widget.libelleArchiver,
         dangereux: true);
     if (motif == null || !ctx.mounted) return;

@@ -1128,7 +1128,7 @@ String? ptaGardeAction(String op, PtaFiche apres, PtaFiche? avant, Iterable<PtaF
   final ref = ptaReferencePlan(annee, v);
   if (!ptaEtatsPlanFiges.contains(etat)) return null;
   if (etat == ptaPlanCloture || etat == ptaPlanRemplace) {
-    return 'Le plan $ref est ${ptaLibelleEtatPlan(etat).toLowerCase()} : ses actions ne se modifient plus (RG-14, l’historique reste tel qu’il a été arrêté).';
+    return 'Le plan $ref est ${ptaLibelleEtatPlan(etat).toLowerCase()} : ses actions ne se modifient plus (l’historique reste tel qu’il a été arrêté).';
   }
   if (op == 'inserer') return 'Le plan $ref est adopté : une action ne s’y ajoute pas. Réviser le plan (nouvelle version) pour changer le programme.';
   if (op == 'archiver') return 'Le plan $ref est adopté : une action ne s’en retire pas. Réviser le plan, ou passer l’action à un état « abandonnée ».';
@@ -1148,7 +1148,7 @@ String? ptaGardePlan(String op, PtaFiche apres, PtaFiche? avant) {
   if (avant == null) return null;
   final ea = '${avant['etat']}', en = '${apres['etat']}';
   if (op == 'archiver' && ptaEtatsPlanFiges.contains(ea)) {
-    return 'Un plan adopté ne s’archive pas : il est l’historique de l’exercice (RG-14).';
+    return 'Un plan adopté ne s’archive pas : il est l’historique de l’exercice.';
   }
   if (op != 'modifier') return null;
   if ((ea == ptaPlanCloture || ea == ptaPlanRemplace) && en == ea) {

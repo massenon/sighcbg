@@ -66,7 +66,7 @@ void main() {
       expect((e.avoir['lignesAnnulees'] as List).single, containsPair('designation', 'Prise en charge des soins — GIZ Bénin (NSIA, Mensuelle)'));
       expect(e.ecritures, hasLength(2));
       final debit = e.ecritures.fold<num>(0, (a, x) => a + (x['debit'] as num)), credit = e.ecritures.fold<num>(0, (a, x) => a + (x['credit'] as num));
-      expect([debit, credit], [24000, 24000], reason: 'RG-10 : débit = crédit, CONSTRUIT');
+      expect([debit, credit], [24000, 24000], reason: 'Débit = crédit, CONSTRUIT');
       expect(e.ecritures.every((x) => x['statut'] == 'brouillon'), isTrue);
       expect(e.avoir.containsKey('statutMecef'), isTrue);
       expect(e.avoir['statutMecef'], 'sans_objet', reason: 'pièce non normalisée : rien à régulariser au dispositif fiscal');

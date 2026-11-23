@@ -252,7 +252,7 @@ ResultatConfirmationVersement confirmerParametreVersement({
   }
   if (fiche == null) return _refusConfirmation(codeConfirmationIntrouvable, 'Cette fiche n’existe pas (Paramètres de la caisse › Types et modalités de versement).', gesteVersementRegler);
   if (fiche['statut'] == 'archive') {
-    return _refusConfirmation(codeConfirmationArchivee, 'Cette fiche est archivée : la restaurer avant de la confirmer (l’archivage s’annule, RG-14).', gesteVersementRegler);
+    return _refusConfirmation(codeConfirmationArchivee, 'Cette fiche est archivée : la restaurer avant de la confirmer (l’archivage s’annule).', gesteVersementRegler);
   }
   if (fiche['aConfirmer'] != true) {
     return _refusConfirmation(codeConfirmationDeja, 'Cette fiche est déjà confirmée${fiche['confirmeLe'] == null ? '' : ' le ${fiche['confirmeLe']}'} : une confirmation ne se rejoue pas (l’historique des confirmations la garde).', gesteVersementRegler);
@@ -597,7 +597,7 @@ ResultatVersements reglerParVersements(
     posees.addAll(ecritureEncaissementSur(apres, s.montant.toDouble(), aujourdhui, [...ecritures, ...posees],
         compteTresorerie: t.compte, complementLibelle: '${t.libelle}${mod == null ? '' : ' ${mod.libelle}'}'));
   }
-  if (posees.length < saisis.length) return _refus('ECRITURE_DESEQUILIBREE', 'Une écriture de versement n’est pas équilibrée (RG-10) : rien n’est écrit.', r);
+  if (posees.length < saisis.length) return _refus('ECRITURE_DESEQUILIBREE', 'Une écriture de versement n’est pas équilibrée : rien n’est écrit.', r);
   return ResultatVersements(encaissement: ResultatEncaissement(facture: apres, deja: false, lignesReglees: r.lignesReglees, montantRegle: r.montantRegle, restantDu: r.restantDu, ecritures: posees, lignesRefusees: r.lignesRefusees), versements: fiches, ecritures: posees);
 }
 

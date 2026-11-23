@@ -63,7 +63,7 @@ void main() {
       }
     });
 
-    cas('« Nouveau » écrit la compagnie telle que la maquette l’écrit, et Annuler l’archive (RG-14)',
+    cas('« Nouveau » écrit la compagnie telle que la maquette l’écrit, et Annuler l’archive',
         (t) async {
       final m = magasin();
       await ouvrir(t, m, 'm9-compagnies');
@@ -149,7 +149,7 @@ void main() {
       await toucher(t, find.text('Vérifier la carte').first);
       await t.pumpAndSettle();
       expect(find.text('Carte expirée — prise en charge refusée'), findsOneWidget);
-      expect(find.textContaining('Facturation intégrale au patient (RG-09)'), findsOneWidget);
+      expect(find.textContaining('Facturation intégrale au patient'), findsOneWidget);
     });
 
     Future<void> changer(WidgetTester t, {int jour = 20, String police = 'NSIA/2026/9999'}) async {
@@ -229,7 +229,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('Attestation de prise en charge'), findsWidgets);
       expect(find.text('CARTE EXPIRÉE'), findsOneWidget);
-      expect(find.textContaining('règle RG-09'), findsOneWidget);
+      expect(find.textContaining('La carte étant expirée, aucune prise en charge'), findsOneWidget);
       expect(textes(t).where((x) => x.startsWith('Validité au 16/08/2026')), isNotEmpty);
     });
   });

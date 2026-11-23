@@ -195,7 +195,7 @@ void main() {
         .where((e) => e['action'] == 'Encaissement');
     expect(j, isNotEmpty);
     expect(j.first['utilisateur'], 'Caissier',
-        reason: 'RG-12 : aucune action anonyme');
+        reason: 'Aucune action anonyme');
   });
 
   test('refus nommé : facture introuvable', () {
@@ -206,7 +206,7 @@ void main() {
   });
 
   test(
-      'journal RG-12 : toute écriture du magasin est tracée, archivage compris',
+      'journal toute écriture du magasin est tracée, archivage compris',
       () {
     final m = jeu()..utilisateur = 'Comptable';
     m.collection('factures').archiver('F1');

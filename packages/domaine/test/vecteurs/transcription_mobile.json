@@ -724,7 +724,7 @@
  },
  "cas": [
   {
-   "nom": "médecin, patient non assuré : ordonnance, facture, tâches encaissement et dispensation, au PRIX D’ACHAT du catalogue (RG-02)",
+   "nom": "médecin, patient non assuré : ordonnance, facture, tâches encaissement et dispensation, au PRIX D’ACHAT du catalogue",
    "params": {
     "piece": {
      "id": "PIECE-1",
@@ -1233,7 +1233,7 @@
    }
   },
   {
-   "nom": "carte EXPIRÉE : facturation intégrale au patient (RG-09)",
+   "nom": "carte EXPIRÉE : facturation intégrale au patient",
    "params": {
     "piece": {
      "id": "PIECE-1",
@@ -3366,7 +3366,7 @@
    }
   },
   {
-   "nom": "stock insuffisant : refus nommé (RG-03), jamais un stock négatif",
+   "nom": "stock insuffisant : refus nommé, jamais un stock négatif",
    "params": {
     "piece": {
      "id": "PIECE-1",
@@ -3398,7 +3398,7 @@
    },
    "preparation": null,
    "sortie": {
-    "erreur": "Stock insuffisant pour « ACE MISO 200 µg 1 CP » : disponible : 2 ; demandé : 3 (RG-03).",
+    "erreur": "Stock insuffisant pour « ACE MISO 200 µg 1 CP » : disponible : 2 ; demandé : 3.",
     "code": "STOCK_INSUFFISANT",
     "geste": "Corriger la quantité ou demander un transfert du gros.",
     "retour": null,
@@ -3446,7 +3446,7 @@
    },
    "preparation": null,
    "sortie": {
-    "erreur": "Stock insuffisant pour « ACE MISO 200 µg 1 CP » : disponible : 2 ; demandé : 3 (RG-03).",
+    "erreur": "Stock insuffisant pour « ACE MISO 200 µg 1 CP » : disponible : 2 ; demandé : 3.",
     "code": "STOCK_INSUFFISANT",
     "geste": "Corriger la quantité ou demander un transfert du gros.",
     "retour": null,

@@ -192,7 +192,7 @@ String? refusAnnulationEncaissement(
   if (d.isEmpty) return null;
   final noms = d.map((l) => '« ${l.designation} »${_vrai(l.ligne['delivreMouvement']) ? ' (mouvement ${l.ligne['delivreMouvement']})' : ''}').join(', ');
   return 'Annulation refusée : ${d.length == 1 ? 'la ligne' : 'les lignes'} $noms ${d.length == 1 ? 'a' : 'ont'} déjà été délivrée${d.length == 1 ? '' : 's'} '
-      'au titre de l’ordonnance ${ordonnance['numero']} — le produit est sorti du stock (RG-03). L’encaissement ne s’annule plus : la correction passe par un avoir '
+      'au titre de l’ordonnance ${ordonnance['numero']} — le produit est sorti du stock. L’encaissement ne s’annule plus : la correction passe par un avoir '
       '(« Factures d’avoir »), et le retour du produit par un mouvement d’entrée justifié (« Mouvements de stock »).';
 }
 

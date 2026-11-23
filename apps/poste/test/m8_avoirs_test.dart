@@ -179,7 +179,7 @@ void main() {
     expect(apres['statutPaiement'], 'impayee');
     expect(apres['statutMecef'], 'rejete');
     expect(apres['annulee'], true);
-    expect(m.collection('factures').actives.any((x) => x['id'] == f['id']), isTrue, reason: 'RG-14 : jamais supprimée');
+    expect(m.collection('factures').actives.any((x) => x['id'] == f['id']), isTrue, reason: 'Jamais supprimée');
     await toucher(t, find.text('Annuler').last);
     expect(m.collection('remboursements').actives, isEmpty);
     expect(m.collection('factures').parId(f['id'])!['statutPaiement'], f['statutPaiement']);
@@ -251,7 +251,7 @@ void main() {
     expect(m.collection('remboursements').actives, isEmpty);
   });
 
-  cas('remboursements : le motif est obligatoire (RG-12), rien n\'est écrit sans lui', (t) async {
+  cas('remboursements : le motif est obligatoire, rien n\'est écrit sans lui', (t) async {
     final m = magasin();
     final f = cible(m);
     await ouvrir(t, m, 'm8-remboursements');

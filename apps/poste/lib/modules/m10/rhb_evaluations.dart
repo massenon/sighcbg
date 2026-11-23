@@ -680,7 +680,7 @@ class BlocBareme extends StatelessWidget {
     final motif = await confirmerAvecMotif(ctx,
         titre: 'Retirer le critère « ${b['label']} » ?',
         message:
-            'Ce critère cesse d’être évalué. Les évaluations déjà prononcées ne changent pas — les versions antérieures du barème restent consultables.\n\nConformément à RG-14, le critère est archivé et non supprimé. Un critère institué par note de service ne peut être retiré que par une note qui l’abroge.',
+            'Ce critère cesse d’être évalué. Les évaluations déjà prononcées ne changent pas — les versions antérieures du barème restent consultables.\n\nConformément aux règles de la clinique, le critère est archivé et non supprimé. Un critère institué par note de service ne peut être retiré que par une note qui l’abroge.',
         libelleOk: 'Retirer le critère',
         dangereux: true);
     if (motif == null || !ctx.mounted) return;
@@ -697,6 +697,6 @@ class BlocBareme extends StatelessWidget {
       'archivePar': acteur(c).nom,
     }, prefixe: 'HBA');
     final annuler = c.magasin.collection('baremeNS131').archiver(b['id']);
-    ToastsSigh.afficher(ctx, 'Critère retiré du barème.', type: TypeToast.succes, detail: 'Archivage logique (RG-14) — restaurable depuis la corbeille.', annuler: annuler);
+    ToastsSigh.afficher(ctx, 'Critère retiré du barème.', type: TypeToast.succes, detail: 'Archivage logique — restaurable depuis la corbeille.', annuler: annuler);
   }
 }

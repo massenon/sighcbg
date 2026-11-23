@@ -188,7 +188,7 @@ class _CarteIdentiteState extends State<_CarteIdentite> {
     const ChampDef.section('Dénomination'),
     const ChampDef(nom: 'nom', libelle: 'Dénomination sociale', requis: true, col: ColChamp.plein),
     const ChampDef(nom: 'nomCourt', libelle: 'Nom court (en-tête des pièces)', requis: true),
-    const ChampDef(nom: 'sigle', libelle: 'Sigle', requis: true, aide: 'Préfixe des codes et des numéros de pièces (CBG/12/26). Les codes déjà attribués ne changent pas (RG-01).'),
+    const ChampDef(nom: 'sigle', libelle: 'Sigle', requis: true, aide: 'Préfixe des codes et des numéros de pièces (CBG/12/26). Les codes déjà attribués ne changent pas.'),
     const ChampDef(nom: 'logo', libelle: 'Logo (chemin de la ressource)', aide: 'Un chemin de ressource, pas un fichier : le fichier se dépose dans « Ressources graphiques ».'),
     const ChampDef(nom: 'slogan', libelle: 'Devise ou slogan', col: ColChamp.plein),
     const ChampDef(nom: 'formulePolitesse', libelle: 'Formule de politesse (bas des factures)', col: ColChamp.plein, aide: 'Vide : aucune formule n’est imprimée.'),
@@ -391,7 +391,7 @@ class _CarteRessources extends StatelessWidget {
     final ok = await confirmerSigh(ctx,
         titre: 'Retirer « ${f['libelle']} » ?',
         message:
-            'La ressource est archivée, non supprimée (RG-14) : elle reste restaurable depuis la corbeille. Les états édités après ce retrait ne la reprendront plus.',
+            'La ressource est archivée, non supprimée : elle reste restaurable depuis la corbeille. Les états édités après ce retrait ne la reprendront plus.',
         libelleOk: 'Retirer',
         dangereux: true);
     if (!ok || !ctx.mounted) return;

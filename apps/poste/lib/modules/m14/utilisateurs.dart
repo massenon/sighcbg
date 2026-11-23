@@ -380,7 +380,7 @@ class EcranUtilisateurs extends StatelessWidget with EcranMaquette {
                   },
                 ])),
                 const BlocTexte(
-                    'L’utilisateur s’engage à ne pas communiquer ses identifiants et reconnaît que toute action réalisée sous son compte lui est imputable, conformément à la politique de sécurité de l’établissement (RG-12).',
+                    'L’utilisateur s’engage à ne pas communiquer ses identifiants et reconnaît que toute action réalisée sous son compte lui est imputable, conformément à la politique de sécurité de l’établissement.',
                     italique: true),
               ],
               signatures: [

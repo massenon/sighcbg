@@ -949,11 +949,11 @@ class _Regimes extends StatelessWidget {
     final motif = await confirmerAvecMotif(ctx,
         titre: 'Archiver le régime « ${regime['libelle']} » ?',
         message:
-            'Attention. ${nombre(n)} vacation(s) s’adossent à ce régime. Elles ne sont pas supprimées, mais aucune nouvelle affectation ne pourra s’en réclamer, et les fonctions concernées (${(regime['fonctions'] as List? ?? const []).length}) se retrouveront sans régime codifié tant qu’un autre ne les couvre pas.\n\nConformément à RG-14, l’archivage est logique : le régime reste consultable, restaurable depuis la corbeille, et jamais supprimé définitivement.',
+            'Attention. ${nombre(n)} vacation(s) s’adossent à ce régime. Elles ne sont pas supprimées, mais aucune nouvelle affectation ne pourra s’en réclamer, et les fonctions concernées (${(regime['fonctions'] as List? ?? const []).length}) se retrouveront sans régime codifié tant qu’un autre ne les couvre pas.\n\nConformément aux règles de la clinique, l’archivage est logique : le régime reste consultable, restaurable depuis la corbeille, et jamais supprimé définitivement.',
         libelleOk: 'Archiver le régime',
         dangereux: true);
     if (motif == null || !ctx.mounted) return;
     final annuler = c.magasin.collection('regimesTravail').archiver(regime['id']);
-    ToastsSigh.afficher(ctx, 'Régime archivé.', type: TypeToast.succes, detail: 'Restaurable depuis la corbeille (RG-14).', annuler: annuler);
+    ToastsSigh.afficher(ctx, 'Régime archivé.', type: TypeToast.succes, detail: 'Restaurable depuis la corbeille.', annuler: annuler);
   }
 }

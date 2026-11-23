@@ -32,7 +32,7 @@ class EcranOrdonnances extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Prescrire engage quatre services d’un seul geste : la demande d’analyse part au laboratoire, les médicaments sont annoncés à la pharmacie, la facture attend à la caisse. Rien n’est délivré ni prélevé avant l’encaissement. RG-02 — médicaments au prix d’achat, sans marge.';
+      'Prescrire engage quatre services d’un seul geste : la demande d’analyse part au laboratoire, les médicaments sont annoncés à la pharmacie, la facture attend à la caisse. Rien n’est délivré ni prélevé avant l’encaissement. Médicaments au prix d’achat, sans marge.';
 
   @override
   List<Widget> actionsEntete(BuildContext context) {
@@ -152,7 +152,7 @@ class _Registre extends StatelessWidget {
           r['statutDispensation'] == 'servie' || r['statutDispensation'] == 'partielle'
               ? '${mouvements.length} sortie(s) de stock — justificatif ${r['numero']}'
                   '${r['statutDispensation'] == 'partielle' ? ' ; chaque ligne réglée se délivre, les autres restent en attente' : ''}'
-              : 'La pharmacie ne sert que les lignes réglées à la caisse (RG-03)',
+              : 'La pharmacie ne sert que les lignes réglées à la caisse',
           vrai(r['dispenseLe']) ? texteDateCs(r['dispenseLe']) : '—',
           r['statutDispensation'] == 'servie' ? TonSigh.succes : TonSigh.attention
         ),
@@ -250,7 +250,7 @@ class _Registre extends StatelessWidget {
             valeur: money(k.valeur),
             icone: LucideIcons.coins,
             ton: TonSigh.succes,
-            indice: 'Au prix d’achat (RG-02)'),
+            indice: 'Au prix d’achat'),
       ]),
       const SizedBox(height: 16),
       TableauSigh(
@@ -384,7 +384,7 @@ class EcranOrdonnanceNouvelle extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'La prescription passe par le moteur du parcours : elle engendre l’ordonnance, les demandes d’analyses, la facture et les files d’attente des postes concernés. Les tâches d’aval naissent bloquées — l’encaissement seul les libère (RG-03).';
+      'La prescription passe par le moteur du parcours : elle engendre l’ordonnance, les demandes d’analyses, la facture et les files d’attente des postes concernés. Les tâches d’aval naissent bloquées — l’encaissement seul les libère.';
 
   @override
   List<Widget> actionsEntete(BuildContext context) {
@@ -569,7 +569,7 @@ class _EtatOrdonnanceNouvelle extends State<EcranOrdonnanceNouvelle> {
     if (!c.droit.editer) {
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const NoteSigh(
-            'Votre profil consulte les ordonnances sans en établir. La prescription appartient au médecin et à la sage-femme (RG-13).',
+            'Votre profil consulte les ordonnances sans en établir. La prescription appartient au médecin et à la sage-femme.',
             ton: TonSigh.attention,
             icone: LucideIcons.lock),
         const SizedBox(height: 12),
@@ -622,15 +622,15 @@ class _EtatOrdonnanceNouvelle extends State<EcranOrdonnanceNouvelle> {
             const CarteSigh(
                 titre: 'Rappels de facturation',
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  NoteSigh('RG-02 — les médicaments sont facturés au prix d’achat, sans marge.'),
+                  NoteSigh('Les médicaments sont facturés au prix d’achat, sans marge.'),
                   SizedBox(height: 12),
                   NoteSigh(
-                      'RG-03 — les tâches d’aval naissent bloquées : seul l’encaissement les libère, ligne par ligne.',
+                      'Les tâches d’aval naissent bloquées : seul l’encaissement les libère, ligne par ligne.',
                       ton: TonSigh.attention,
                       icone: LucideIcons.lock),
                   SizedBox(height: 12),
                   NoteSigh(
-                      'RG-09 — la prise en charge ne s’applique que si la carte est valide à la date de facturation.',
+                      'La prise en charge ne s’applique que si la carte est valide à la date de facturation.',
                       ton: TonSigh.attention,
                       icone: LucideIcons.shieldAlert),
                 ])),

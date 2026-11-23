@@ -603,7 +603,7 @@
     ],
     "notes": [
      "Exercice 2026 : calculé — arrêté au 30/10/2026 (410 ligne(s) d’écriture validée(s) retenue(s)) · Exercice au 31/12/2025 : déposé — liasse DEMO. 92 brouillon(s) écarté(s) : un brouillon n’est pas un fait comptable, et le compter donnerait un résultat qui change quand le comptable rectifie une saisie.",
-     "MARGE COMMERCIALE (XA) — RG-02 facture les médicaments au prix d’achat, sans marge : ce solde doit être nul ou quasi nul, et il l’est à la liasse déposée. S’il cessait de l’être, ce serait un signal, pas une bonne nouvelle.",
+     "MARGE COMMERCIALE (XA) — les médicaments sont facturés au prix d’achat, sans marge : ce solde doit être nul ou quasi nul, et il l’est à la liasse déposée. S’il cessait de l’être, ce serait un signal, pas une bonne nouvelle.",
      "EXCÉDENT BRUT D’EXPLOITATION (XD) — ce qui reste après avoir payé les hommes et l’État. Il ignore les amortissements et le financement, qui dépendent de décisions passées : c’est lui qu’on regarde pour savoir si l’exploitation tient debout.",
      "RÉSULTAT FINANCIER (XF) — les intérêts d’emprunt (RM) sont ici, PAS dans l’exploitation : les y mettre ferait juger l’activité sur des choix de financement.",
      "Exercice 2026 (calculé) — toutes les écritures de gestion retenues se rattachent à une ligne du formulaire. Les lignes vides (—) sont celles que le journal n’alimente pas.",
@@ -1666,7 +1666,7 @@
     ],
     "notes": [
      "Exercice 2026 : calculé — arrêté au 30/06/2026 (208 ligne(s) d’écriture validée(s) retenue(s)) · Exercice au 31/12/2025 : déposé — liasse DEMO.",
-     "MARGE COMMERCIALE (XA) — RG-02 facture les médicaments au prix d’achat, sans marge : ce solde doit être nul ou quasi nul, et il l’est à la liasse déposée. S’il cessait de l’être, ce serait un signal, pas une bonne nouvelle.",
+     "MARGE COMMERCIALE (XA) — les médicaments sont facturés au prix d’achat, sans marge : ce solde doit être nul ou quasi nul, et il l’est à la liasse déposée. S’il cessait de l’être, ce serait un signal, pas une bonne nouvelle.",
      "EXCÉDENT BRUT D’EXPLOITATION (XD) — ce qui reste après avoir payé les hommes et l’État. Il ignore les amortissements et le financement, qui dépendent de décisions passées : c’est lui qu’on regarde pour savoir si l’exploitation tient debout.",
      "RÉSULTAT FINANCIER (XF) — les intérêts d’emprunt (RM) sont ici, PAS dans l’exploitation : les y mettre ferait juger l’activité sur des choix de financement.",
      "Exercice 2026 (calculé) — toutes les écritures de gestion retenues se rattachent à une ligne du formulaire. Les lignes vides (—) sont celles que le journal n’alimente pas.",
@@ -2352,7 +2352,7 @@
     ],
     "notes": [
      "Exercice 2026 : calculé — arrêté au 31/12/2026 (410 ligne(s) d’écriture validée(s) retenue(s)) · Exercice au 31/12/2025 : déposé — liasse DEMO. 92 brouillon(s) écarté(s) : un brouillon n’est pas un fait comptable, et le compter donnerait un résultat qui change quand le comptable rectifie une saisie.",
-     "MARGE COMMERCIALE (XA) — RG-02 facture les médicaments au prix d’achat, sans marge : ce solde doit être nul ou quasi nul, et il l’est à la liasse déposée. S’il cessait de l’être, ce serait un signal, pas une bonne nouvelle.",
+     "MARGE COMMERCIALE (XA) — les médicaments sont facturés au prix d’achat, sans marge : ce solde doit être nul ou quasi nul, et il l’est à la liasse déposée. S’il cessait de l’être, ce serait un signal, pas une bonne nouvelle.",
      "EXCÉDENT BRUT D’EXPLOITATION (XD) — ce qui reste après avoir payé les hommes et l’État. Il ignore les amortissements et le financement, qui dépendent de décisions passées : c’est lui qu’on regarde pour savoir si l’exploitation tient debout.",
      "RÉSULTAT FINANCIER (XF) — les intérêts d’emprunt (RM) sont ici, PAS dans l’exploitation : les y mettre ferait juger l’activité sur des choix de financement.",
      "Exercice 2026 (calculé) — toutes les écritures de gestion retenues se rattachent à une ligne du formulaire. Les lignes vides (—) sont celles que le journal n’alimente pas.",
@@ -3038,7 +3038,7 @@
     ],
     "notes": [
      "Exercice au 31/12/2025 : déposé — liasse DEMO · Exercice au 31/12/2024 : déposé — liasse DEMO.",
-     "MARGE COMMERCIALE (XA) — RG-02 facture les médicaments au prix d’achat, sans marge : ce solde doit être nul ou quasi nul, et il l’est à la liasse déposée. S’il cessait de l’être, ce serait un signal, pas une bonne nouvelle.",
+     "MARGE COMMERCIALE (XA) — les médicaments sont facturés au prix d’achat, sans marge : ce solde doit être nul ou quasi nul, et il l’est à la liasse déposée. S’il cessait de l’être, ce serait un signal, pas une bonne nouvelle.",
      "EXCÉDENT BRUT D’EXPLOITATION (XD) — ce qui reste après avoir payé les hommes et l’État. Il ignore les amortissements et le financement, qui dépendent de décisions passées : c’est lui qu’on regarde pour savoir si l’exploitation tient debout.",
      "RÉSULTAT FINANCIER (XF) — les intérêts d’emprunt (RM) sont ici, PAS dans l’exploitation : les y mettre ferait juger l’activité sur des choix de financement.",
      "Exercice au 31/12/2025 (déposé) — les 9 sous-totaux déposés (XA à XI) se recalculent à l’identique depuis leurs lignes par les formules du formulaire.",
@@ -4133,7 +4133,7 @@
     ],
     "notes": [
      "Exercice 2026 : calculé — arrêté au 01/01/2026 (0 ligne(s) d’écriture validée(s) retenue(s)) · Exercice au 31/12/2025 : déposé — liasse DEMO.",
-     "MARGE COMMERCIALE (XA) — RG-02 facture les médicaments au prix d’achat, sans marge : ce solde doit être nul ou quasi nul, et il l’est à la liasse déposée. S’il cessait de l’être, ce serait un signal, pas une bonne nouvelle.",
+     "MARGE COMMERCIALE (XA) — les médicaments sont facturés au prix d’achat, sans marge : ce solde doit être nul ou quasi nul, et il l’est à la liasse déposée. S’il cessait de l’être, ce serait un signal, pas une bonne nouvelle.",
      "EXCÉDENT BRUT D’EXPLOITATION (XD) — ce qui reste après avoir payé les hommes et l’État. Il ignore les amortissements et le financement, qui dépendent de décisions passées : c’est lui qu’on regarde pour savoir si l’exploitation tient debout.",
      "RÉSULTAT FINANCIER (XF) — les intérêts d’emprunt (RM) sont ici, PAS dans l’exploitation : les y mettre ferait juger l’activité sur des choix de financement.",
      "Exercice 2026 (calculé) — toutes les écritures de gestion retenues se rattachent à une ligne du formulaire. Les lignes vides (—) sont celles que le journal n’alimente pas.",
@@ -12389,7 +12389,7 @@
      }
     }
    },
-   "archivageDialogue": "Archiver cet enregistrement ? Archivage logique (RG-14) : la donnée reste consultable et l’opération est annulable. Motif (consigné dans le journal d’audit) Annuler Archiver",
+   "archivageDialogue": "Archiver cet enregistrement ? Archivage logique : la donnée reste consultable et l’opération est annulable. Motif (consigné dans le journal d’audit) Annuler Archiver",
    "archivage": {
     "toasts": [
      {

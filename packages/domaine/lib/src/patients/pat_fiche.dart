@@ -106,7 +106,7 @@ String patPorteeImagerie(SessionLabo session, {DroitsGestes? gestes}) {
 ({bool ok, String? motif}) patPeutLireCR(FichePat? dem, FichePat? cr, SessionLabo session, {DroitsGestes? gestes}) {
   final portee = patPorteeImagerie(session, gestes: gestes);
   if (portee == 'aucun') {
-    return (ok: false, motif: 'Votre profil ne lit pas les comptes rendus d’imagerie (RG-13).');
+    return (ok: false, motif: 'Votre profil ne lit pas les comptes rendus d’imagerie.');
   }
   final rendu = (cr != null && cr['statut'] == 'rendu') || (dem != null && dem['statut'] == 'validee');
   if (!rendu && !imgExecutantImagerie(session.role, gestes: gestes)) {

@@ -70,7 +70,7 @@ void main() {
     test('aucune fiche : MECeF est ouvert par défaut', () {
       expect(mecefEnService(Magasin({})), isTrue);
     });
-    test('fiche module entier : fermé ; archivée (RG-14) ou réouverte : ouvert', () {
+    test('fiche module entier : fermé ; archivée ou réouverte : ouvert', () {
       expect(mecefEnService(Magasin({'modulesActifs': [fermetureMecef()]})), isFalse);
       expect(mecefEnService(Magasin({'modulesActifs': [fermetureMecef(statut: 'archive')]})), isTrue);
       expect(mecefEnService(Magasin({'modulesActifs': [fermetureMecef(actif: true)]})), isTrue);
@@ -144,7 +144,7 @@ void main() {
       expect(f.containsKey('statutMecef'), isFalse);
       expect(f.containsKey('baseMecef'), isFalse);
       expect(r.ecritures, isNotEmpty,
-          reason: 'l’écriture comptable (RG-10) ne dépend pas de MECeF');
+          reason: 'l’écriture comptable ne dépend pas de MECeF');
     });
 
     test('module fermé, pièce émise PENDANT l’ouverture : ses champs restent tels quels', () {

@@ -252,7 +252,7 @@ Object _entier(double d) => d == d.truncateToDouble() ? d.toInt() : d;
 String? refuserProduit(Map<String, Object?> saisie) {
   if (_nombreSaisiOuZero(saisie['stockGros']) < 0 ||
       _nombreSaisiOuZero(saisie['stockDetail']) < 0) {
-    return 'RG-03 — le stock ne peut pas devenir négatif.';
+    return 'Le stock ne peut pas devenir négatif.';
   }
   return null;
 }

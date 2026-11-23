@@ -314,7 +314,7 @@ Widget? cfbBoutonValider(BuildContext ctx, ConfigurationFiscalePoste cf, {requir
       onPressed: () async {
         final ok = await confirmerSigh(ctx,
             titre: 'Valider $libelle',
-            message: 'La validation atteste que chaque mention a été vérifiée par la Direction, la DAF ou l’administrateur. Elle est journalisée (RG-12) et ne '
+            message: 'La validation atteste que chaque mention a été vérifiée par la Direction, la DAF ou l’administrateur. Elle est journalisée et ne '
                 'modifie aucune valeur. Toute modification ultérieure créera une version datée et remettra la configuration à l’état « à revalider ».',
             libelleOk: 'Valider');
         if (!ok || !ctx.mounted) return;

@@ -91,7 +91,7 @@ void main() {
       expect(ReservationStock.de(mf).horsLigne, isTrue, reason: 'la liaison dit la vérité : la mère n’est pas atteinte');
       // le stock sort dans la PART du poste (un seul poste connu : toute la quantité connue), jamais au-delà
       mf.collection('produits').mettreAJour('PRD1', {'stockGros': 7});
-      expect(() => mf.collection('produits').mettreAJour('PRD1', {'stockGros': -1}), throwsA(isA<EcritureRefusee>()), reason: 'RG-03 : jamais négatif');
+      expect(() => mf.collection('produits').mettreAJour('PRD1', {'stockGros': -1}), throwsA(isA<EcritureRefusee>()), reason: 'Jamais négatif');
       await pf.cycle();
       final enAttente = (await moteur.instantane()).enAttente;
       expect(enAttente, greaterThan(0), reason: 'les gestes hors ligne attendent dans la file persistée, rien n’est perdu');
@@ -112,7 +112,7 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 200));
       }
       expect(mm.collection('patients').toutes.single['nom'], 'AGBUZIA');
-      expect(mm.collection('patients').toutes.single['code'], codePatient, reason: 'le code attribué hors ligne, dans la plage du poste, n’est pas renuméroté (RG-01)');
+      expect(mm.collection('patients').toutes.single['code'], codePatient, reason: 'le code attribué hors ligne, dans la plage du poste, n’est pas renuméroté');
       horloge = DateTime.now();
       for (var i = 0; i < 3; i++) {
         await pf.cycle();

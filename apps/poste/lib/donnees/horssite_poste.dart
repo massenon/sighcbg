@@ -143,7 +143,7 @@ class HorsSitePoste extends ChangeNotifier {
       return const RefusSauvegarde('REGLAGE_RESERVE', 'seuls l\'administrateur et la Directrice Administrative règlent la copie hors site', 'Demander à l\'administrateur ou à la Directrice Administrative.');
     }
     final m = (motif ?? '').trim();
-    if (m.isEmpty) return const RefusSauvegarde('MOTIF_REQUIS', 'le motif du réglage est obligatoire', 'Écrire pourquoi la copie hors site change (RG-12).');
+    if (m.isEmpty) return const RefusSauvegarde('MOTIF_REQUIS', 'le motif du réglage est obligatoire', 'Écrire pourquoi la copie hors site change.');
     final ctrl = shVerifierReglageClinique(nouveau);
     if (ctrl != null) return ctrl;
     final etat = etatMere;

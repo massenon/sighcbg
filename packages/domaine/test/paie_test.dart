@@ -380,7 +380,7 @@ void main() {
       expect('Validation refusée. ${sp(refus!)}', refusDe(sep['memePersonne']));
       expect(paiControleSeparation(bulletins, '  bicHIASI   Cezoune Sichovian '), isNotNull, reason: 'casse et espaces ne contournent pas le contrôle');
       expect(paiControleSeparation(bulletins, 'TACHEDI Arialu'), isNull);
-      expect(paiControleSeparation(bulletins, ''), contains('RG-12'), reason: 'aucune action anonyme');
+      expect(paiControleSeparation(bulletins, ''), contains('n’est pas identifié'), reason: 'aucune action anonyme');
       expect(paiControleSeparation([{'periode': 'Mai 2026'}], 'quelqu’un'), isNull, reason: 'une pièce sans auteur n’est pas contestée');
       expect(m(m(sep['memePersonne'])['ecart']), {'inserts': {}, 'modifs': {}});
     });
@@ -417,7 +417,7 @@ void main() {
       }
     });
 
-    test('un second lot de la même période est refusé (la pièce existe), un lot déséquilibré aussi (RG-10, écart dit)', () {
+    test('un second lot de la même période est refusé (la pièce existe), un lot déséquilibré aussi (écart dit)', () {
       final existantes = liste(m(m(m(sep['autrePersonne'])['ecart'])['inserts'])['ecritures']);
       final second = paiPieceDePaie('Septembre 2026', bulletins, date: '2026-10-30', ecritures: existantes, montantTexte: mo);
       expect(second.ok, false);

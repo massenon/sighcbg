@@ -173,10 +173,10 @@ MrbRefus? mrbRefusReinit({
     return const MrbRefus('second_profil_identique', 'Le second profil doit être une autre personne que celle qui réinitialise.');
   }
   if (mode == mrbModeArchiver && motif.trim().isEmpty) {
-    return const MrbRefus('motif_requis', 'Un motif est obligatoire pour archiver le jeu de démonstration (journalisé, RG-12).');
+    return const MrbRefus('motif_requis', 'Un motif est obligatoire pour archiver le jeu de démonstration (journalisé).');
   }
   if (mode == mrbModeSupprimer && !suppressionConfirmee) {
-    return const MrbRefus('suppression_physique_non_confirmee', 'La suppression physique contredit RG-14 : la confirmer explicitement, ou archiver le jeu de démonstration.');
+    return const MrbRefus('suppression_physique_non_confirmee', 'La suppression physique contredit le principe « rien ne se supprime » : la confirmer explicitement, ou archiver le jeu de démonstration.');
   }
   return null;
 }

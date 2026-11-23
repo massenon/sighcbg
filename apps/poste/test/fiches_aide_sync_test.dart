@@ -114,7 +114,7 @@ void main() {
     expect(code(await op(fileul, 'modifier', colFichesAide, 'FA1', {'etapes': ['Autre']})), 'fiche_validee');
     expect(code(await op(fileul, 'modifier', colFichesAide, 'FA1', {'titre': 'Encore'})), 'fiche_validee');
     expect((await mere.lire(colFichesAide, 'FA1'))!.data['etapes'], fiche['etapes']);
-    expect(code(await op(fileul, 'modifier', colFichesAide, 'FA1', {'statut': 'archive', 'archivePar': 'Archiviste', 'motifArchivage': 'Procédure changée'})), isNull, reason: 'archiver reste permis (RG-14)');
+    expect(code(await op(fileul, 'modifier', colFichesAide, 'FA1', {'statut': 'archive', 'archivePar': 'Archiviste', 'motifArchivage': 'Procédure changée'})), isNull, reason: 'archiver reste permis');
     expect((await mere.lire(colFichesAide, 'FA1'))!.data['statut'], 'archive');
     // Un téléphone n'écrit déjà pas cette collection (sa liste d'écriture est celle de son profil) ; si l'écriture arrivait jusqu'ici, la validation lui serait refusée comme à un fileul.
     expect(code(await op(mobile, 'creer', colFichesAide, 'FA3', {...fiche, 'statut': 'validee', 'validePar': 'Moi'})), 'validation_reservee_mere');

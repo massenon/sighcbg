@@ -1592,7 +1592,7 @@
     "toasts": [
      [
       "Le stock ne peut pas être négatif.",
-      "RG-03 — corriger la quantité saisie."
+      "Corriger la quantité saisie."
      ]
     ],
     "modaleOuverte": true,

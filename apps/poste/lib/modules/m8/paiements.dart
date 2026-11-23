@@ -25,7 +25,7 @@ class EcranPaiements extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Écran de travail de la caisse : il ne crée pas de facture mais encaisse celles qui sont dues. Une facture se corrige depuis l’émission ou par un avoir — jamais par retouche d’un règlement déjà passé (RG-12).';
+      'Écran de travail de la caisse : il ne crée pas de facture mais encaisse celles qui sont dues. Une facture se corrige depuis l’émission ou par un avoir — jamais par retouche d’un règlement déjà passé.';
 
   @override
   State<EcranPaiements> createState() => _EcranPaiementsState();

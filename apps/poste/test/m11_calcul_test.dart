@@ -129,7 +129,7 @@ void main() {
       expect(tt.any((x) => x.startsWith('Charges patronales (non déduites du net) : CNSS 16.4 %')), true);
     });
 
-    cas('« Générer les bulletins » : un bulletin par agent, « à valider », la série suit le registre, l’annulation ARCHIVE (RG-14)', (t) async {
+    cas('« Générer les bulletins » : un bulletin par agent, « à valider », la série suit le registre, l’annulation ARCHIVE', (t) async {
       final m = magasin();
       await ouvrir(t, m, 'm11-calcul');
       final g = mm(mm(mm(v['gestes'])['paie'])['generation9']);
@@ -179,7 +179,7 @@ void main() {
       expect(m.collection('bulletins').toutes, isEmpty);
     });
 
-    cas('droits : « Générer les bulletins » est ABSENT sans le droit d’écrire (RG-13) — et « Éditer le journal de paie » reste offert', (t) async {
+    cas('droits : « Générer les bulletins » est ABSENT sans le droit d’écrire — et « Éditer le journal de paie » reste offert', (t) async {
       await ouvrir(t, magasin(), 'm11-calcul', role: 'direction');
       expect(find.text('Générer les bulletins'), findsNothing);
       expect(find.text('Lancer le calcul'), findsOneWidget);

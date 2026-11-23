@@ -150,13 +150,13 @@ void main() {
         isTrue);
   });
 
-  cas('RG-03 : un médicament au-delà du stock est refusé, nommément, et rien n\'est ajouté',
+  cas('Un médicament au-delà du stock est refusé, nommément, et rien n\'est ajouté',
       (t) async {
     await ouvrir(t, magasin());
     await choisir(t, 'Acte / consultation', 'Médicament');
     await saisir(t, 'quantite', '100000');
     await toucher(t, find.widgetWithText(BoutonSigh, 'Ajouter'));
-    expect(find.textContaining('RG-03 — stock insuffisant en pharmacie'), findsWidgets);
+    expect(find.textContaining('Stock insuffisant en pharmacie'), findsWidgets);
     expect(find.text('Aucune prestation ajoutée.'), findsOneWidget);
   });
 

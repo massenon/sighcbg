@@ -484,7 +484,7 @@
     "placeholder": "5"
    }
   },
-  "note": "Prescrire génère l’ordonnance et la facture de la caisse. Le patient règle à la caisse de la clinique ; la délivrance n’a lieu qu’après paiement (RG-03).",
+  "note": "Prescrire génère l’ordonnance et la facture de la caisse. Le patient règle à la caisse de la clinique ; la délivrance n’a lieu qu’après paiement.",
   "cas": [
    {
     "saisie": {},
@@ -704,7 +704,7 @@
    },
    "p2": {
     "Identité": "Âge29 ansQuartierPéporiyakouTéléphone96 44 55 66",
-    "Couverture": "CARTE NON VALIDELa prise en charge ne s’applique pas : facturation intégrale au patient (RG-09).",
+    "Couverture": "CARTE NON VALIDELa prise en charge ne s’applique pas : facturation intégrale au patient.",
     "Allergies": "Aucune connue.",
     "Motif de la visite": "Post-partum J5Visite à 10:45",
     "Dernières constantes": "Aucune saisie sur ce téléphone."

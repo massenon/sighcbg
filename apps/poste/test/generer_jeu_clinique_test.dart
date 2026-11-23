@@ -23,7 +23,7 @@ void main() {
   final ecritures = c('ecritures');
   final consultations = c('consultations');
 
-  test('patients : 120 codes CBG/n/26 uniques, noms uniques, aucun nom réel, téléphones non composables (RG-01)', () {
+  test('patients : 120 codes CBG/n/26 uniques, noms uniques, aucun nom réel, téléphones non composables', () {
     expect(patients.length, 120);
     expect([for (final p in patients) p['code']], [for (var i = 1; i <= 120; i++) 'CBG/$i/26']);
     expect(patients.map((p) => '${p['nom']} ${p['prenom']}').toSet().length, 120);
@@ -139,7 +139,7 @@ void main() {
     expect(aEncaisser / factures.length, inInclusiveRange(0.03, 0.07));
   });
 
-  test('RG-09 : une carte expirée donne une pièce à 100 % à la charge du patient ; la même carte, valide à la date, est couverte', () {
+  test('Une carte expirée donne une pièce à 100 % à la charge du patient ; la même carte, valide à la date, est couverte', () {
     final parId = {for (final p in patients) p['id']: p};
     for (final f in factures) {
       final p = parId[f['patientId']]!;
@@ -165,7 +165,7 @@ void main() {
     expect(avant, isNotEmpty);
   });
 
-  test('journal : chaque pièce équilibrée (RG-10), une ligne a un sens, la créance 411 de chaque pièce assurée est passée', () {
+  test('journal : chaque pièce équilibrée, une ligne a un sens, la créance 411 de chaque pièce assurée est passée', () {
     final plan = c('comptes').map((x) => '${x['num']}').toSet();
     final parPiece = <String, List<F>>{};
     for (final e in ecritures) {

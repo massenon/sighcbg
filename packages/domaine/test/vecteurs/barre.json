@@ -551,7 +551,7 @@
     "domaine": "Stock",
     "priorite": "critique",
     "titre": "AMOXICILLINE 500 MG : 0 en stock",
-    "detail": "Seuil d’alerte fixé à 10. Établir un bon de commande, validation de la Direction requise (RG-04).",
+    "detail": "Seuil d’alerte fixé à 10. Établir un bon de commande, validation de la Direction requise.",
     "lien": "m6-alertes",
     "groupe": false,
     "nombre": 1
@@ -601,7 +601,7 @@
     "domaine": "Stock",
     "priorite": "important",
     "titre": "3 article(s) sous leur seuil d’alerte",
-    "detail": "Établir un bon de commande, validation de la Direction requise (RG-04).",
+    "detail": "Établir un bon de commande, validation de la Direction requise.",
     "lien": "m6-alertes",
     "groupe": true,
     "nombre": 3
@@ -751,7 +751,7 @@
     "domaine": "Stock",
     "priorite": "critique",
     "titre": "AMOXICILLINE 500 MG : 0 en stock",
-    "detail": "Seuil d’alerte fixé à 10. Établir un bon de commande, validation de la Direction requise (RG-04).",
+    "detail": "Seuil d’alerte fixé à 10. Établir un bon de commande, validation de la Direction requise.",
     "lien": "m6-alertes",
     "groupe": false,
     "nombre": 1
@@ -771,7 +771,7 @@
     "domaine": "Stock",
     "priorite": "important",
     "titre": "3 article(s) sous leur seuil d’alerte",
-    "detail": "Établir un bon de commande, validation de la Direction requise (RG-04).",
+    "detail": "Établir un bon de commande, validation de la Direction requise.",
     "lien": "m6-alertes",
     "groupe": true,
     "nombre": 3
@@ -781,7 +781,7 @@
     "domaine": "Pharmacie",
     "priorite": "important",
     "titre": "Péremption proche : PARACETAMOL 500 MG",
-    "detail": "Appliquer le principe FEFO (RG-05).",
+    "detail": "Appliquer le principe FEFO.",
     "lien": "m6-lots",
     "groupe": false,
     "nombre": 1
@@ -791,7 +791,7 @@
     "domaine": "Pharmacie",
     "priorite": "important",
     "titre": "Péremption proche : Z9",
-    "detail": "Appliquer le principe FEFO (RG-05).",
+    "detail": "Appliquer le principe FEFO.",
     "lien": "m6-lots",
     "groupe": false,
     "nombre": 1
@@ -813,7 +813,7 @@
     "domaine": "Stock",
     "priorite": "critique",
     "titre": "AMOXICILLINE 500 MG : 0 en stock",
-    "detail": "Seuil d’alerte fixé à 10. Établir un bon de commande, validation de la Direction requise (RG-04).",
+    "detail": "Seuil d’alerte fixé à 10. Établir un bon de commande, validation de la Direction requise.",
     "lien": "m6-alertes",
     "groupe": false,
     "nombre": 1
@@ -823,7 +823,7 @@
     "domaine": "Stock",
     "priorite": "important",
     "titre": "3 article(s) sous leur seuil d’alerte",
-    "detail": "Établir un bon de commande, validation de la Direction requise (RG-04).",
+    "detail": "Établir un bon de commande, validation de la Direction requise.",
     "lien": "m6-alertes",
     "groupe": true,
     "nombre": 3

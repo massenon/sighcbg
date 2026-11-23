@@ -23,7 +23,7 @@ class EcranOrganisation extends StatelessWidget with EcranMaquette {
   String get description => 'Secteurs de la clinique, structure hiérarchique et rôles qui en découlent.';
   @override
   String get regle =>
-      'Deux référentiels administrables. Les secteurs (NS 145/08/DA/CBG/2026) donnent la maille réelle des habilitations et de l’évaluation des services. L’organigramme pilote la matrice RBAC : chaque poste porte un rôle qui détermine son périmètre d’accès. RG-14 — retirer un secteur ou un poste l’archive : rien n’est supprimé, tout se restaure.';
+      'Deux référentiels administrables. Les secteurs (NS 145/08/DA/CBG/2026) donnent la maille réelle des habilitations et de l’évaluation des services. L’organigramme pilote la matrice RBAC : chaque poste porte un rôle qui détermine son périmètre d’accès. Retirer un secteur ou un poste l’archive : rien n’est supprimé, tout se restaure.';
 
   @override
   List<Widget> actionsEntete(BuildContext context) {
@@ -450,7 +450,7 @@ Future<void> _archiverPoste(BuildContext ctx, CollectionMagasin col, Fiche f) as
   final plan = cfaPlanArchivagePoste(col.actives, '${f['id']}');
   final motif = await confirmerAvecMotif(ctx,
       titre: 'Archiver le poste « ${plan.poste} » ?',
-      message: 'Archivage logique (RG-14) : le poste reste consultable et l’opération est annulable. ${plan.phrase}',
+      message: 'Archivage logique : le poste reste consultable et l’opération est annulable. ${plan.phrase}',
       libelleOk: 'Archiver',
       dangereux: true);
   if (motif == null || !ctx.mounted) return;

@@ -229,7 +229,7 @@
            "ecran": null,
            "poste": null,
            "ferme": true,
-           "detail": "RG-06 — pas de sortie sans solde apuré."
+           "detail": "Pas de sortie sans solde apuré."
           }
          ],
          "action": {
@@ -266,7 +266,7 @@
        ],
        "raccourcis": null,
        "sousCartes": [],
-       "texte": "Ce que vous faites ici — vos parcours Recevoir un patient Le patient est appelé, la consultation commence. 1 Enregistrer le dossier de consultation Anamnèse, trois catégories d’antécédents, examen IPPOA par appareil. Les constantes de l’accueil y sont lues, pas ressaisies. 2 Fiche de consultation : diagnostic et prescription Code de pathologie ET diagnostic rédigé ; médicaments, analyses et imagerie — ici seulement. 3 Le patient règleCaisse 4 Le laboratoire prélèveLaboratoire Ouvrir la consultation Lire les résultats Vos prescriptions d’analyses sont revenues. 1 Consulter les résultats rendus Seuls les résultats VALIDÉS BIOLOGIQUEMENT vous sont visibles. 2 Réajuster le traitement 3 Programmer le contrôle Voir les résultats Hospitaliser L’état du patient justifie un séjour. 1 Créer l’admission et attribuer un lit Un lit ne porte qu’une admission active à la fois. 2 Prescrire le traitement d’entrée 3 Suivre les constantes 4 Rédiger le rapport médical à la sortie 5 Vérifier le solde avant sortie— fermé à votre profil RG-06 — pas de sortie sans solde apuré. Admettre Délivrer un certificat Le patient réclame une pièce certifiante. 1 Établir la pièce Quatorze types. Le prénuptial se remplit depuis les résultats validés. 2 EncaisserCaisse Délivrer"
+       "texte": "Ce que vous faites ici — vos parcours Recevoir un patient Le patient est appelé, la consultation commence. 1 Enregistrer le dossier de consultation Anamnèse, trois catégories d’antécédents, examen IPPOA par appareil. Les constantes de l’accueil y sont lues, pas ressaisies. 2 Fiche de consultation : diagnostic et prescription Code de pathologie ET diagnostic rédigé ; médicaments, analyses et imagerie — ici seulement. 3 Le patient règleCaisse 4 Le laboratoire prélèveLaboratoire Ouvrir la consultation Lire les résultats Vos prescriptions d’analyses sont revenues. 1 Consulter les résultats rendus Seuls les résultats VALIDÉS BIOLOGIQUEMENT vous sont visibles. 2 Réajuster le traitement 3 Programmer le contrôle Voir les résultats Hospitaliser L’état du patient justifie un séjour. 1 Créer l’admission et attribuer un lit Un lit ne porte qu’une admission active à la fois. 2 Prescrire le traitement d’entrée 3 Suivre les constantes 4 Rédiger le rapport médical à la sortie 5 Vérifier le solde avant sortie— fermé à votre profil pas de sortie sans solde apuré. Admettre Délivrer un certificat Le patient réclame une pièce certifiante. 1 Établir la pièce Quatorze types. Le prénuptial se remplit depuis les résultats validés. 2 EncaisserCaisse Délivrer"
       }
      ]
     },
@@ -546,7 +546,7 @@
         },
         {
          "libelle": "Sortie d’hospitalisation",
-         "detail": "RG-06 / RG-07 — signatures",
+         "detail": "Solde apuré et signatures",
          "ecran": "m3-sorties"
         },
         {
@@ -556,7 +556,7 @@
         }
        ],
        "sousCartes": [],
-       "texte": "Accès rapides Feuille de température Saisie des constantes Nouvelle admission Affecter un lit Sortie d’hospitalisation RG-06 / RG-07 — signatures Accouchement Maternité et naissance"
+       "texte": "Accès rapides Feuille de température Saisie des constantes Nouvelle admission Affecter un lit Sortie d’hospitalisation Solde apuré et signatures Accouchement Maternité et naissance"
       }
      ]
     },
@@ -691,7 +691,7 @@
            "ecran": null,
            "poste": null,
            "ferme": true,
-           "detail": "RG-06."
+           "detail": "La sortie suppose un solde apuré."
           },
           {
            "rang": "2",
@@ -699,7 +699,7 @@
            "ecran": "m3-sorties",
            "poste": null,
            "ferme": false,
-           "detail": "RG-07 — trois signatures, dont le constat du gardien."
+           "detail": "Trois signatures, dont le constat du gardien."
           },
           {
            "rang": "3",
@@ -715,7 +715,7 @@
        ],
        "raccourcis": null,
        "sousCartes": [],
-       "texte": "Ce que vous faites ici — vos parcours Administrer les soins dus Ce qui revient à votre poste maintenant. 1 Voir ce qui vous revient Ambulatoire : tous les passages. Hospitalier : la PREMIÈRE administration. 2 Administrer sous votre nom Une prescription non réglée reste visible mais non exécutable. 3 Les passages suivantsHospitalisation Salle de soins Surveiller un hospitalisé Relevé des constantes au lit du patient. 1 Relever les constantes 2 Lire la courbe à cinq échelles Même donnée que la feuille de température, autre présentation. 3 Évaluer la conscience si nécessaire Le score est calculé, borné de 3 à 15. 4 Prévenir le médecin si aggravationConsultation Fiche de surveillance Poser une transfusion Une poche de PSL est posée. 1 Ouvrir la fiche de surveillance transfusionnelle Huit temps imposés : avant la pose, 15 min, toutes les 30 min, fin, 1 h, 2 h. 2 Relever à chaque temps 3 Signaler tout incident immédiatementMédecin Surveiller Préparer une sortie Le séjour se termine. 1 Vérifier le solde— fermé à votre profil RG-06. 2 Établir la fiche de sortie RG-07 — trois signatures, dont le constat du gardien. 3 Remettre le traitement de sortiePharmacie"
+       "texte": "Ce que vous faites ici — vos parcours Administrer les soins dus Ce qui revient à votre poste maintenant. 1 Voir ce qui vous revient Ambulatoire : tous les passages. Hospitalier : la PREMIÈRE administration. 2 Administrer sous votre nom Une prescription non réglée reste visible mais non exécutable. 3 Les passages suivantsHospitalisation Salle de soins Surveiller un hospitalisé Relevé des constantes au lit du patient. 1 Relever les constantes 2 Lire la courbe à cinq échelles Même donnée que la feuille de température, autre présentation. 3 Évaluer la conscience si nécessaire Le score est calculé, borné de 3 à 15. 4 Prévenir le médecin si aggravationConsultation Fiche de surveillance Poser une transfusion Une poche de PSL est posée. 1 Ouvrir la fiche de surveillance transfusionnelle Huit temps imposés : avant la pose, 15 min, toutes les 30 min, fin, 1 h, 2 h. 2 Relever à chaque temps 3 Signaler tout incident immédiatementMédecin Surveiller Préparer une sortie Le séjour se termine. 1 Vérifier le solde— fermé à votre profil La sortie suppose un solde apuré. 2 Établir la fiche de sortie trois signatures, dont le constat du gardien. 3 Remettre le traitement de sortiePharmacie"
       }
      ]
     },
@@ -1133,10 +1133,10 @@
     {
      "genre": "bloc",
      "premierRegard": {
-      "texte": "À REGARDER EN PREMIER Le compte Pharmacie a été fermé — la pharmacie est tenue par la caisse. Décision de la Direction du 24/08/2026 : le stock de détail et la pharmacie d’urgence sont rattachés au compte Caissier. Rien n’a été supprimé — les mouvements signés par ce rôle restent attribuables (RG-14).",
+      "texte": "À REGARDER EN PREMIER Le compte Pharmacie a été fermé — la pharmacie est tenue par la caisse. Décision de la Direction du 24/08/2026 : le stock de détail et la pharmacie d’urgence sont rattachés au compte Caissier. Rien n’a été supprimé — les mouvements signés par ce rôle restent attribuables.",
       "ligne": "Le compte Pharmacie a été fermé — la pharmacie est tenue par la caisse.",
       "valeur": null,
-      "note": "Décision de la Direction du 24/08/2026 : le stock de détail et la pharmacie d’urgence sont rattachés au compte Caissier. Rien n’a été supprimé — les mouvements signés par ce rôle restent attribuables (RG-14).",
+      "note": "Décision de la Direction du 24/08/2026 : le stock de détail et la pharmacie d’urgence sont rattachés au compte Caissier. Rien n’a été supprimé — les mouvements signés par ce rôle restent attribuables.",
       "lien": null,
       "ton": "flex flex-wrap items-center gap-4 rounded-xl border px-5 py-4 border-emerald-200 bg-emerald-50"
      }
@@ -1200,7 +1200,7 @@
       {
        "label": "Lots à péremption proche",
        "valeur": "37",
-       "indice": "FEFO — RG-05"
+       "indice": "FEFO"
       }
      ]
     },
@@ -2097,7 +2097,7 @@
         },
         {
          "libelle": "Bons de commande",
-         "detail": "Validation DA requise (RG-04)",
+         "detail": "Validation DA requise",
          "ecran": "m7-commandes"
         },
         {
@@ -2112,7 +2112,7 @@
         }
        ],
        "sousCartes": [],
-       "texte": "Accès rapides Bons d’expression de besoins Quantité demandée / accordée Bons de commande Validation DA requise (RG-04) Inventaire Écarts physique / théorique Pertes et casses Valorisation comptable"
+       "texte": "Accès rapides Bons d’expression de besoins Quantité demandée / accordée Bons de commande Validation DA requise Inventaire Écarts physique / théorique Pertes et casses Valorisation comptable"
       }
      ]
     },
@@ -2195,7 +2195,7 @@
            "ecran": null,
            "poste": "DAF",
            "ferme": false,
-           "detail": "RG-04."
+           "detail": "Une commande de stock se valide par la Direction."
           },
           {
            "rang": "4",
@@ -2263,7 +2263,7 @@
            "ecran": "m6-lots",
            "poste": null,
            "ferme": false,
-           "detail": "RG-05."
+           "detail": "Le rangement suit le principe du premier périmé, premier sorti."
           },
           {
            "rang": "2",
@@ -2316,7 +2316,7 @@
        ],
        "raccourcis": null,
        "sousCartes": [],
-       "texte": "Ce que vous faites ici — vos parcours Faire le point du jour Le geste quotidien : ce qui a été vendu, par qui, à qui. 1 Point journalier des ventes Détail par client, par article, par groupe. Six périodicités et une plage libre. 2 Imprimer le point détaillé ou global Les états portent les trois parts : assureur, personnel pris en charge, remises. 3 Point du stock valorisé Restant, reçu, entré, sorti — au magasin et à la pharmacie, avec leur montant. 4 Remettre à la DirectionDAF Point des ventes Réapprovisionner Un article est passé sous son seuil. 1 Lire les alertes de rupture Une sortie qui fait passer sous le seuil ouvre la tâche AU MOMENT où elle a lieu. 2 Établir le bon d’expression de besoins Quantité demandée et quantité accordée sont deux colonnes distinctes. 3 Faire valider par la DirectionDAF RG-04. 4 Passer commande 5 Réceptionner et mettre à jour le CUMP Voir les alertes Transférer vers la pharmacie Le magasin approvisionne le détail. 1 Composer le bon multi-articles Un seul bon pour tout le voyage — pas un bon par référence. 2 Le stock de détail est crédité 3 La pharmacie délivreCaisse Nouveau transfert Surveiller les péremptions Premier périmé, premier sorti. 1 Contrôler les lots proches de péremption RG-05. 2 Déclarer les pertes constatées Une perte s’enregistre comme un mouvement : elle n’existe qu’une fois. FEFO Inventaire Comptage périodique. 1 Saisir le comptage 2 Expliquer les écarts 3 La Direction valideDAF Inventorier"
+       "texte": "Ce que vous faites ici — vos parcours Faire le point du jour Le geste quotidien : ce qui a été vendu, par qui, à qui. 1 Point journalier des ventes Détail par client, par article, par groupe. Six périodicités et une plage libre. 2 Imprimer le point détaillé ou global Les états portent les trois parts : assureur, personnel pris en charge, remises. 3 Point du stock valorisé Restant, reçu, entré, sorti — au magasin et à la pharmacie, avec leur montant. 4 Remettre à la DirectionDAF Point des ventes Réapprovisionner Un article est passé sous son seuil. 1 Lire les alertes de rupture Une sortie qui fait passer sous le seuil ouvre la tâche AU MOMENT où elle a lieu. 2 Établir le bon d’expression de besoins Quantité demandée et quantité accordée sont deux colonnes distinctes. 3 Faire valider par la DirectionDAF Une commande de stock se valide par la Direction. 4 Passer commande 5 Réceptionner et mettre à jour le CUMP Voir les alertes Transférer vers la pharmacie Le magasin approvisionne le détail. 1 Composer le bon multi-articles Un seul bon pour tout le voyage — pas un bon par référence. 2 Le stock de détail est crédité 3 La pharmacie délivreCaisse Nouveau transfert Surveiller les péremptions Premier périmé, premier sorti. 1 Contrôler les lots proches de péremption Le rangement suit le principe du premier périmé, premier sorti. 2 Déclarer les pertes constatées Une perte s’enregistre comme un mouvement : elle n’existe qu’une fois. FEFO Inventaire Comptage périodique. 1 Saisir le comptage 2 Expliquer les écarts 3 La Direction valideDAF Inventorier"
       }
      ]
     },
@@ -2940,7 +2940,7 @@
            "ecran": null,
            "poste": null,
            "ferme": false,
-           "detail": "RG-03."
+           "detail": "Le stock ne devient jamais négatif."
           }
          ],
          "action": {
@@ -2985,7 +2985,7 @@
        ],
        "raccourcis": null,
        "sousCartes": [],
-       "texte": "Ce que vous faites ici — vos parcours Encaisser une prescription Le patient se présente avec son ordonnance. 1 Cocher les prestations réglées Le patient peut ne payer qu’une partie : cochez CE QU’IL RÈGLE. 2 Imprimer le reçu détaillé Il NOMME les prestations réglées et celles qui restent dues. 3 Le laboratoire est débloquéLaboratoire Exactement les examens payés, pas les autres. 4 La pharmacie est débloquéePharmacie 5 L’écriture comptable est poséeComptabilité Encaisser Le patient revient payer le reste Il avait réglé une partie. 1 Retrouver sa pièce du jour Le registre dit ce qui est réglé et ce qui reste, prestation par prestation. 2 Encaisser le reste 3 Réimprimer le reçu Reprendre Délivrer un médicament La pharmacie est rattachée à votre compte. 1 Voie orale — le patient emporte 2 Urgence — vers la salle de soins Le produit ne quitte pas la clinique : c’est le soignant qui l’administre. 3 Le stock est décrémenté avec justificatif RG-03. Pharmacie Arrêter la caisse En fin de journée. 1 Éditer l’arrêté de caisse 2 Vérifier le point des ventes du jour Le détail par client : c’est là qu’un écart de caisse se retrouve. 3 Remettre à la DirectionDAF Arrêté du jour"
+       "texte": "Ce que vous faites ici — vos parcours Encaisser une prescription Le patient se présente avec son ordonnance. 1 Cocher les prestations réglées Le patient peut ne payer qu’une partie : cochez CE QU’IL RÈGLE. 2 Imprimer le reçu détaillé Il NOMME les prestations réglées et celles qui restent dues. 3 Le laboratoire est débloquéLaboratoire Exactement les examens payés, pas les autres. 4 La pharmacie est débloquéePharmacie 5 L’écriture comptable est poséeComptabilité Encaisser Le patient revient payer le reste Il avait réglé une partie. 1 Retrouver sa pièce du jour Le registre dit ce qui est réglé et ce qui reste, prestation par prestation. 2 Encaisser le reste 3 Réimprimer le reçu Reprendre Délivrer un médicament La pharmacie est rattachée à votre compte. 1 Voie orale — le patient emporte 2 Urgence — vers la salle de soins Le produit ne quitte pas la clinique : c’est le soignant qui l’administre. 3 Le stock est décrémenté avec justificatif Le stock ne devient jamais négatif. Pharmacie Arrêter la caisse En fin de journée. 1 Éditer l’arrêté de caisse 2 Vérifier le point des ventes du jour Le détail par client : c’est là qu’un écart de caisse se retrouve. 3 Remettre à la DirectionDAF Arrêté du jour"
       }
      ]
     },
@@ -3344,7 +3344,7 @@
            "ecran": "m12-ecritures",
            "poste": null,
            "ferme": false,
-           "detail": "RG-10 — débit = crédit."
+           "detail": "Débit = crédit."
           },
           {
            "rang": "3",
@@ -3439,7 +3439,7 @@
        ],
        "raccourcis": null,
        "sousCartes": [],
-       "texte": "Ce que vous faites ici — vos parcours Valider les écritures du jour La caisse a posé des brouillons. 1 Relire les écritures en brouillon Chaque encaissement en pose une : 571 Caisse, 411 Clients, 706 Prestations. 2 Vérifier l’équilibre RG-10 — débit = crédit. 3 Valider C’est un geste humain : sans lui, la recette se ressaisirait à la main. Écritures Déclarer et payer Impôts, CNSS, CCIB. 1 Voir les échéances dues Une échéance tombant un week-end est reportée, jamais avancée. 2 Déclarer puis payer 3 Enregistrer la quittance Échéances Clôturer le mois Arrêté mensuel. 1 Rapprochement bancaire 2 Balance et grand livre 3 États financiers 4 Compte rendu à la hiérarchieDAF États"
+       "texte": "Ce que vous faites ici — vos parcours Valider les écritures du jour La caisse a posé des brouillons. 1 Relire les écritures en brouillon Chaque encaissement en pose une : 571 Caisse, 411 Clients, 706 Prestations. 2 Vérifier l’équilibre débit = crédit. 3 Valider C’est un geste humain : sans lui, la recette se ressaisirait à la main. Écritures Déclarer et payer Impôts, CNSS, CCIB. 1 Voir les échéances dues Une échéance tombant un week-end est reportée, jamais avancée. 2 Déclarer puis payer 3 Enregistrer la quittance Échéances Clôturer le mois Arrêté mensuel. 1 Rapprochement bancaire 2 Balance et grand livre 3 États financiers 4 Compte rendu à la hiérarchieDAF États"
       }
      ]
     },
@@ -3462,7 +3462,7 @@
        "indice": null
       },
       {
-       "label": "Équilibre (RG-10)",
+       "label": "Équilibre",
        "valeur": "Équilibré",
        "indice": "Débit = Crédit"
       }
@@ -3954,10 +3954,10 @@
     {
      "genre": "bloc",
      "premierRegard": {
-      "texte": "À REGARDER EN PREMIER 14 patient(s) — attendent d’être appelés L’ordre d’arrivée gouverne, sauf urgence. Vérifiez la validité de la carte d’assurance à l’enregistrement : c’est elle qui décide de la facturation (RG-09). File d’attente",
+      "texte": "À REGARDER EN PREMIER 14 patient(s) — attendent d’être appelés L’ordre d’arrivée gouverne, sauf urgence. Vérifiez la validité de la carte d’assurance à l’enregistrement : c’est elle qui décide de la facturation. File d’attente",
       "ligne": "14 patient(s) — attendent d’être appelés",
       "valeur": "14",
-      "note": "L’ordre d’arrivée gouverne, sauf urgence. Vérifiez la validité de la carte d’assurance à l’enregistrement : c’est elle qui décide de la facturation (RG-09).",
+      "note": "L’ordre d’arrivée gouverne, sauf urgence. Vérifiez la validité de la carte d’assurance à l’enregistrement : c’est elle qui décide de la facturation.",
       "lien": {
        "libelle": "File d’attente",
        "ecran": "m2-file-attente"
@@ -4034,7 +4034,7 @@
            "ecran": "m1-patients",
            "poste": null,
            "ferme": false,
-           "detail": "Code CBG/[n°]/[année] attribué automatiquement — RG-01, non modifiable ensuite."
+           "detail": "Code CBG/[n°]/[année] attribué automatiquement ; il n’est plus modifiable ensuite."
           },
           {
            "rang": "2",
@@ -4252,7 +4252,7 @@
            "ecran": null,
            "poste": null,
            "ferme": true,
-           "detail": "RG-06 — aucune sortie tant qu’un reliquat subsiste."
+           "detail": "Aucune sortie tant qu’un reliquat subsiste."
           },
           {
            "rang": "2",
@@ -4260,7 +4260,7 @@
            "ecran": "m3-sorties",
            "poste": null,
            "ferme": false,
-           "detail": "RG-07 — signature du patient, de l’infirmier et constat du gardien."
+           "detail": "Signature du patient, de l’infirmier et constat du gardien."
           },
           {
            "rang": "3",
@@ -4291,7 +4291,7 @@
            "ecran": "m3-sortie-avis-medical",
            "poste": null,
            "ferme": false,
-           "detail": "RG-08 — le motif est obligatoire, l’avis du Procureur consigné le cas échéant."
+           "detail": "Le motif est obligatoire, l’avis du Procureur consigné le cas échéant."
           },
           {
            "rang": "2",
@@ -4438,7 +4438,7 @@
        ],
        "raccourcis": null,
        "sousCartes": [],
-       "texte": "Ce que vous faites ici — les parcours de l’accueil Nouveau patient Le patient n’a jamais été reçu à la clinique. 1 Créer le dossier patient Code CBG/[n°]/[année] attribué automatiquement — RG-01, non modifiable ensuite. 2 Relever les constantes Température, TA, pouls, SpO₂, poids, taille. Elles alimentent la feuille de surveillance. 3 Inscrire à la file d’attente 4 Le soignant ouvre le dossier de consultationConsultation Ouvrir un dossier Rendez-vous de consultation Le patient appelle ou se présente pour une date à venir. 1 Prendre le rendez-vous Généraliste et sage-femme sept jours sur sept ; chirurgien-gynécologue les lundi et jeudi. 2 Vérifier ou créer le dossier 3 Le jour venu : constantes puis file d’attente 4 Le soignant reçoitConsultation 5 RèglementCaisse Prendre le rendez-vous Rendez-vous de contrôle Le patient revient après un traitement ou un examen. 1 Programmer le contrôle Le motif « contrôle » distingue la venue d’une première consultation. 2 Vérifier que les résultats sont rendus— fermé à votre profil Un contrôle sans son résultat fait revenir le patient pour rien. 3 Relever les constantes à l’arrivée 4 Le soignant reçoitConsultation Programmer le contrôle Patient référé par un autre centre Le patient arrive avec sa fiche de référence. 1 Enregistrer la fiche de référence entrante La pièce d’origine est conservée et numérisée : elle porte ce que le centre a déjà fait. 2 Créer le dossier local Sans effacer la pièce d’origine ni sa couverture d’assurance. 3 Numériser la fiche reçue 4 Relever les constantes 5 Le soignant reçoitConsultation 6 Renvoyer la contre-référence au centre d’origine Elle dit ce qu’il est advenu du patient — c’est ce que le centre attend. Enregistrer la référence File d’attente et écran d’appel L’ordre d’arrivée gouverne, sauf urgence. 1 Inscrire et appeler les patients Le rang est calculé : priorité d’abord, heure d’arrivée ensuite. Il ne se saisit pas. 2 Afficher l’écran d’appel en salle d’attente Numéros seuls — jamais le nom ni le motif du patient. Gérer la file Sortie d’hospitalisation Le séjour est terminé, le patient rentre chez lui. 1 Vérifier que le solde est apuré— fermé à votre profil RG-06 — aucune sortie tant qu’un reliquat subsiste. 2 Établir la fiche de sortie RG-07 — signature du patient, de l’infirmier et constat du gardien. 3 Remettre le traitement de sortiePharmacie 4 Programmer le contrôle Sortie contre avis médical Le patient part malgré l’avis du médecin. 1 Recueillir la décharge de responsabilité RG-08 — le motif est obligatoire, l’avis du Procureur consigné le cas échéant. 2 Faire signer le patient ou son accompagnant 3 Régulariser le solde— fermé à votre profil La sortie contre avis n’efface pas la dette. Enregistrer la sortie Registre des appels Appels entrants et sortants du standard. 1 Consigner l’appel Objet, interlocuteur, suite donnée. 2 Prendre le rendez-vous si l’appel le demande 3 Appeler l’ambulance si l’appel est une urgence Ouvrir le registre Visites aux hospitalisés Les proches se présentent pour un patient hospitalisé. 1 Vérifier les heures de visite et enregistrer 2 Orienter vers la chambre Enregistrer une visite Annuaire des ambulances Une évacuation est nécessaire. 1 Appeler un moyen disponible Les disponibles remontent en tête ; le numéro est cliquable. 2 Établir la fiche de référence sortante Elle part avec le patient et porte ses constantes et ses traitements reçus. 3 Consigner l’interventionAmbulance— fermé à votre profil Consulter l’annuaire Certificats et attestations Le patient réclame un certificat. 1 Délivrer la pièce Numérotée par sigle et par année. Les certificats ne sont couverts que par SOS. 2 EncaisserCaisse Délivrer une pièce"
+       "texte": "Ce que vous faites ici — les parcours de l’accueil Nouveau patient Le patient n’a jamais été reçu à la clinique. 1 Créer le dossier patient Code CBG/[n°]/[année] attribué automatiquement ; il n’est plus modifiable ensuite. 2 Relever les constantes Température, TA, pouls, SpO₂, poids, taille. Elles alimentent la feuille de surveillance. 3 Inscrire à la file d’attente 4 Le soignant ouvre le dossier de consultationConsultation Ouvrir un dossier Rendez-vous de consultation Le patient appelle ou se présente pour une date à venir. 1 Prendre le rendez-vous Généraliste et sage-femme sept jours sur sept ; chirurgien-gynécologue les lundi et jeudi. 2 Vérifier ou créer le dossier 3 Le jour venu : constantes puis file d’attente 4 Le soignant reçoitConsultation 5 RèglementCaisse Prendre le rendez-vous Rendez-vous de contrôle Le patient revient après un traitement ou un examen. 1 Programmer le contrôle Le motif « contrôle » distingue la venue d’une première consultation. 2 Vérifier que les résultats sont rendus— fermé à votre profil Un contrôle sans son résultat fait revenir le patient pour rien. 3 Relever les constantes à l’arrivée 4 Le soignant reçoitConsultation Programmer le contrôle Patient référé par un autre centre Le patient arrive avec sa fiche de référence. 1 Enregistrer la fiche de référence entrante La pièce d’origine est conservée et numérisée : elle porte ce que le centre a déjà fait. 2 Créer le dossier local Sans effacer la pièce d’origine ni sa couverture d’assurance. 3 Numériser la fiche reçue 4 Relever les constantes 5 Le soignant reçoitConsultation 6 Renvoyer la contre-référence au centre d’origine Elle dit ce qu’il est advenu du patient — c’est ce que le centre attend. Enregistrer la référence File d’attente et écran d’appel L’ordre d’arrivée gouverne, sauf urgence. 1 Inscrire et appeler les patients Le rang est calculé : priorité d’abord, heure d’arrivée ensuite. Il ne se saisit pas. 2 Afficher l’écran d’appel en salle d’attente Numéros seuls — jamais le nom ni le motif du patient. Gérer la file Sortie d’hospitalisation Le séjour est terminé, le patient rentre chez lui. 1 Vérifier que le solde est apuré— fermé à votre profil aucune sortie tant qu’un reliquat subsiste. 2 Établir la fiche de sortie signature du patient, de l’infirmier et constat du gardien. 3 Remettre le traitement de sortiePharmacie 4 Programmer le contrôle Sortie contre avis médical Le patient part malgré l’avis du médecin. 1 Recueillir la décharge de responsabilité le motif est obligatoire, l’avis du Procureur consigné le cas échéant. 2 Faire signer le patient ou son accompagnant 3 Régulariser le solde— fermé à votre profil La sortie contre avis n’efface pas la dette. Enregistrer la sortie Registre des appels Appels entrants et sortants du standard. 1 Consigner l’appel Objet, interlocuteur, suite donnée. 2 Prendre le rendez-vous si l’appel le demande 3 Appeler l’ambulance si l’appel est une urgence Ouvrir le registre Visites aux hospitalisés Les proches se présentent pour un patient hospitalisé. 1 Vérifier les heures de visite et enregistrer 2 Orienter vers la chambre Enregistrer une visite Annuaire des ambulances Une évacuation est nécessaire. 1 Appeler un moyen disponible Les disponibles remontent en tête ; le numéro est cliquable. 2 Établir la fiche de référence sortante Elle part avec le patient et porte ses constantes et ses traitements reçus. 3 Consigner l’interventionAmbulance— fermé à votre profil Consulter l’annuaire Certificats et attestations Le patient réclame un certificat. 1 Délivrer la pièce Numérotée par sigle et par année. Les certificats ne sont couverts que par SOS. 2 EncaisserCaisse Délivrer une pièce"
       }
      ]
     },
@@ -4952,7 +4952,7 @@
            "ecran": null,
            "poste": null,
            "ferme": true,
-           "detail": "RG-06 — pas de sortie sans solde apuré."
+           "detail": "Pas de sortie sans solde apuré."
           }
          ],
          "action": {
@@ -4989,7 +4989,7 @@
        ],
        "raccourcis": null,
        "sousCartes": [],
-       "texte": "Ce que vous faites ici — vos parcours Recevoir un patient Le patient est appelé, la consultation commence. 1 Enregistrer le dossier de consultation Anamnèse, trois catégories d’antécédents, examen IPPOA par appareil. Les constantes de l’accueil y sont lues, pas ressaisies. 2 Fiche de consultation : diagnostic et prescription Code de pathologie ET diagnostic rédigé ; médicaments, analyses et imagerie — ici seulement. 3 Le patient règleCaisse 4 Le laboratoire prélèveLaboratoire Ouvrir la consultation Lire les résultats Vos prescriptions d’analyses sont revenues. 1 Consulter les résultats rendus Seuls les résultats VALIDÉS BIOLOGIQUEMENT vous sont visibles. 2 Réajuster le traitement 3 Programmer le contrôle Voir les résultats Hospitaliser L’état du patient justifie un séjour. 1 Créer l’admission et attribuer un lit Un lit ne porte qu’une admission active à la fois. 2 Prescrire le traitement d’entrée 3 Suivre les constantes 4 Rédiger le rapport médical à la sortie 5 Vérifier le solde avant sortie— fermé à votre profil RG-06 — pas de sortie sans solde apuré. Admettre Délivrer un certificat Le patient réclame une pièce certifiante. 1 Établir la pièce Quatorze types. Le prénuptial se remplit depuis les résultats validés. 2 EncaisserCaisse Délivrer"
+       "texte": "Ce que vous faites ici — vos parcours Recevoir un patient Le patient est appelé, la consultation commence. 1 Enregistrer le dossier de consultation Anamnèse, trois catégories d’antécédents, examen IPPOA par appareil. Les constantes de l’accueil y sont lues, pas ressaisies. 2 Fiche de consultation : diagnostic et prescription Code de pathologie ET diagnostic rédigé ; médicaments, analyses et imagerie — ici seulement. 3 Le patient règleCaisse 4 Le laboratoire prélèveLaboratoire Ouvrir la consultation Lire les résultats Vos prescriptions d’analyses sont revenues. 1 Consulter les résultats rendus Seuls les résultats VALIDÉS BIOLOGIQUEMENT vous sont visibles. 2 Réajuster le traitement 3 Programmer le contrôle Voir les résultats Hospitaliser L’état du patient justifie un séjour. 1 Créer l’admission et attribuer un lit Un lit ne porte qu’une admission active à la fois. 2 Prescrire le traitement d’entrée 3 Suivre les constantes 4 Rédiger le rapport médical à la sortie 5 Vérifier le solde avant sortie— fermé à votre profil pas de sortie sans solde apuré. Admettre Délivrer un certificat Le patient réclame une pièce certifiante. 1 Établir la pièce Quatorze types. Le prénuptial se remplit depuis les résultats validés. 2 EncaisserCaisse Délivrer"
       }
      ]
     },

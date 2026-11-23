@@ -253,7 +253,7 @@ Future<void> _archiver(BuildContext ecran, Fiche l) async {
   final motif = await confirmerAvecMotif(ecran,
       titre: 'Archiver cet enregistrement ?',
       message:
-          'Archivage logique (RG-14) : la donnée reste consultable et l’opération est annulable.',
+          'Archivage logique : la donnée reste consultable et l’opération est annulable.',
       libelleOk: 'Archiver',
       dangereux: true);
   if (motif == null || !ecran.mounted) return;

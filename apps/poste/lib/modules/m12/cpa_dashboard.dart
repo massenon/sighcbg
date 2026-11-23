@@ -39,7 +39,7 @@ class EcranDashboardCompta extends StatelessWidget with EcranMaquette {
         final alertes = <Widget>[
           if (t.totalDebit != t.totalCredit)
             NoteSigh(
-                'RG-10 — déséquilibre constaté : écart de ${money(t.ecart)} entre le total des débits et celui des crédits. À régulariser avant clôture.',
+                'Déséquilibre constaté : écart de ${money(t.ecart)} entre le total des débits et celui des crédits. À régulariser avant clôture.',
                 ton: TonSigh.danger,
                 icone: LucideIcons.scale3d),
           if (t.brouillons > 0)
@@ -67,7 +67,7 @@ class EcranDashboardCompta extends StatelessWidget with EcranMaquette {
             KpiSigh(libelle: 'Dettes fournisseurs', valeur: money(t.fournisseurs), icone: LucideIcons.truck, ton: TonSigh.attention),
             KpiSigh(libelle: 'Écritures de l’exercice', valeur: nombre(t.nbEcritures), icone: LucideIcons.bookOpenCheck, ton: TonSigh.neutre),
             KpiSigh(
-                libelle: 'Équilibre (RG-10)',
+                libelle: 'Équilibre',
                 valeur: t.equilibre ? 'Équilibré' : money(t.ecart),
                 icone: LucideIcons.scale,
                 ton: t.equilibre ? TonSigh.succes : TonSigh.danger),
@@ -116,7 +116,7 @@ class EcranDashboardCompta extends StatelessWidget with EcranMaquette {
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: RaccourcisSigh(aller: c.aller, items: const [
-                RaccourciDef(id: 'm12-ecritures', icone: LucideIcons.pencilLine, libelle: 'Saisir une écriture', detail: 'Équilibre contrôlé (RG-10)'),
+                RaccourciDef(id: 'm12-ecritures', icone: LucideIcons.pencilLine, libelle: 'Saisir une écriture', detail: 'Équilibre contrôlé'),
                 RaccourciDef(id: 'm12-grand-livre', icone: LucideIcons.bookOpen, libelle: 'Grand livre', detail: 'Par compte'),
                 RaccourciDef(id: 'm12-balance', icone: LucideIcons.scale, libelle: 'Balance', detail: 'Générale et âgée'),
                 RaccourciDef(id: 'm12-etats-financiers', icone: LucideIcons.fileSpreadsheet, libelle: 'États financiers', detail: 'Bilan et résultat'),

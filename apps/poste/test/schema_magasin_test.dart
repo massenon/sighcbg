@@ -35,7 +35,7 @@ void main() {
       expect(p.meta[schemaCleMeta], schemaDonneesCourant);
       final rel = m.collection('releves').toutes;
       expect(rel[0]['tensionSys'], 12);
-      expect(rel[1]['statut'], 'archive', reason: 'RG-14 : l’archivée reste archivée');
+      expect(rel[1]['statut'], 'archive', reason: 'L’archivée reste archivée');
       expect(m.collection('constantes').toutes.single['diurese'], 1500);
       final journal = (p.meta[schemaCleJournal] as List).cast<Map>();
       expect(journal.single['numero'], 1);

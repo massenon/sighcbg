@@ -100,7 +100,7 @@ Map<String, Object?> ligneSaisie({
   }
   if (produitId != null && stockDetail != null && q + dejaSurLaFacture > stockDetail) {
     throw RefusEmission('RG03_STOCK',
-        'RG-03 — stock insuffisant en pharmacie (${_texte(stockDetail)} disponibles).');
+        'Stock insuffisant en pharmacie (${_texte(stockDetail)} disponibles).');
   }
   final rem = _n(remise);
   final pct = typeRemise == 'pct';

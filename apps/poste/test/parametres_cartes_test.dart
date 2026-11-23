@@ -58,7 +58,7 @@ void main() {
         .map((e) => '${(e.widget.key as ValueKey).value}'.substring('hub-carte:'.length))
         .toList();
     expect(ids, isNotEmpty);
-    expect(ids.every((id) => donneesNav.matrice.peutVoir('direction', id)), true, reason: 'jamais une carte vers un écran interdit (RG-13)');
+    expect(ids.every((id) => donneesNav.matrice.peutVoir('direction', id)), true, reason: 'jamais une carte vers un écran interdit');
     expect(ids.any((id) => id.startsWith('rls-')), false, reason: 'le relais est réservé à l\'administrateur');
   });
 

@@ -89,7 +89,7 @@ class _PanneauScansPosteState extends State<PanneauScansPoste> {
           const LibelleChamp('Motif du changement *'),
           TextField(key: const Key('scans:dossier-motif'), controller: motif, style: styleSaisie, decoration: decorationChamp(indicatif: 'Pourquoi ce dossier')),
           const SizedBox(height: 8),
-          const NoteSigh('Tous les fichiers sont COPIÉS dans le nouveau dossier, chacun relu et comparé à son empreinte. L’ancien dossier n’est pas vidé (RG-14) : à l’administrateur de l’archiver.'),
+          const NoteSigh('Tous les fichiers sont COPIÉS dans le nouveau dossier, chacun relu et comparé à son empreinte. L’ancien dossier n’est pas vidé : à l’administrateur de l’archiver.'),
         ]),
         pied: (fermer) => [
               BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
@@ -153,7 +153,7 @@ class _PanneauScansPosteState extends State<PanneauScansPoste> {
             CarteReglageOcr(peutRegler: c.droit.editer && gestePeutEcran(c, gesteReglageOcr)),
             const SizedBox(height: 12),
             CarteSigh(titre: 'Intégrité, sauvegarde et restauration', child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Chaque fiche porte l’empreinte SHA-256 de son fichier, recalculée à chaque dépôt et à chaque lecture. Conservation illimitée : rien ne se purge, rien ne se supprime (RG-14).', style: TextStyle(fontSize: 12, color: JetonsShell.slate600)),
+              const Text('Chaque fiche porte l’empreinte SHA-256 de son fichier, recalculée à chaque dépôt et à chaque lecture. Conservation illimitée : rien ne se purge, rien ne se supprime.', style: TextStyle(fontSize: 12, color: JetonsShell.slate600)),
               const SizedBox(height: 6),
               const NoteSigh('La sauvegarde chiffrée de la base emporte une copie vérifiée du dossier des scans (sous « sauvegardes/scans » de la mère). Cette copie est en clair, comme le dossier : la ranger sur un support protégé.', ton: TonSigh.attention, icone: LucideIcons.triangleAlert),
               const SizedBox(height: 10),

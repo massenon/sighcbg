@@ -451,7 +451,7 @@ VerdictImportFiscal preparerImportFiscal({
     return refus('REGLE_SUR_LA_MERE', 'La liasse et le classeur sont écrits par la mère (référentiel diffusé aux postes) : un poste rattaché ne les écrit pas lui-même, il dépose une demande d’import.', 'Déposer la demande d’import depuis l’écran « Import de la liasse fiscale » : la mère la rejoue et la version revient par la synchronisation.');
   }
   if (source.trim().isEmpty) return refus('SOURCE_ABSENTE', 'Un document importé porte sa source (d’où il vient) : un chiffre sans origine ne se cite pas.', 'Indiquer la source (ex. « Liasse remise à la DGI le … », « Classeur de l’expert-comptable »).');
-  if (auteur.trim().isEmpty) return refus('AUTEUR_ABSENT', 'Aucune action anonyme (RG-12) : l’import porte son auteur.', 'Ouvrir une session nominative.');
+  if (auteur.trim().isEmpty) return refus('AUTEUR_ABSENT', 'Aucune action anonyme : l’import porte son auteur.', 'Ouvrir une session nominative.');
   final jour = (dateDepot ?? document.dateDepotPortee ?? '').trim();
   if (jour.isEmpty) return refus('DATE_DEPOT_ABSENTE', 'La date de dépôt est obligatoire : c’est elle qui décide de la version qui fait foi.', 'Saisir la date de dépôt (AAAA-MM-JJ).');
   if (!docFiscalDateValide(jour)) return refus('DATE_DEPOT_INVALIDE', 'La date de dépôt doit être une date réelle au format AAAA-MM-JJ.', 'Corriger la date de dépôt.');
@@ -497,7 +497,7 @@ String _iso(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toStr
   if (fiche == null) return non('VERSION_INCONNUE', 'Cette version n’existe pas.', 'Choisir une version de la liste.');
   if (fiche['statut'] == 'archive') return non('DEJA_ARCHIVEE', 'Cette version est déjà archivée.', 'Aucun.');
   if (motif.trim().isEmpty) return non('MOTIF_ABSENT', 'Archiver une version se motive : on relira pourquoi elle ne fait plus foi.', 'Saisir le motif de l’archivage.');
-  if (auteur.trim().isEmpty) return non('AUTEUR_ABSENT', 'Aucune action anonyme (RG-12) : l’archivage porte son auteur.', 'Ouvrir une session nominative.');
+  if (auteur.trim().isEmpty) return non('AUTEUR_ABSENT', 'Aucune action anonyme : l’archivage porte son auteur.', 'Ouvrir une session nominative.');
   return (
     patch: {
       'statutAvantArchivage': fiche['statut'],

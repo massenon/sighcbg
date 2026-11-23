@@ -155,7 +155,7 @@ void main() {
     expect(await s.patientsActifs(), 0, reason: 'la fiche est archivée, donc plus active');
     final liste = await http.get(Uri.parse('http://127.0.0.1:$port/admin/liste?collection=patients'), headers: {'x-admin': adminSecret});
     final fiches = jsonDecode(liste.body) as List;
-    expect(fiches, hasLength(1), reason: 'RG-14 : la fiche existe toujours');
+    expect(fiches, hasLength(1), reason: 'La fiche existe toujours');
     expect((fiches.single as Map)['archive'], isTrue);
     expect(((fiches.single as Map)['data'] as Map)['_motifArchivage'], 'Jeu de démonstration, mise en production');
     expect(((fiches.single as Map)['data'] as Map)['nom'], 'KOPEGOU Azemidia', reason: 'le contenu est intact');

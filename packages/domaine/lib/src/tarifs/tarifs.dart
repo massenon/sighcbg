@@ -1393,7 +1393,7 @@ ResultatTarif<Map<String, Object?>> tarEcartProforma(
       'nouveau': nouveau,
       'retenu': retenu,
       'ecart': ecart,
-      'sansTarif': nouveau == null ? (code != null ? 'prix du jour absent du référentiel' : 'ligne sans prestation tarifée (médicament au prix d’achat, RG-02)') : null,
+      'sansTarif': nouveau == null ? (code != null ? 'prix du jour absent du référentiel' : 'ligne sans prestation tarifée (médicament au prix d’achat)') : null,
     });
   }
   return ResultatTarif.ok({
@@ -1432,7 +1432,7 @@ bool _memeValeur(Object? a, Object? b) => (a == null && b == null) || a == b;
 /// d'effet d'une proposition « à dater »), et l'arrêt du marquage « tarif d'attente » d'une version.
 String? tarGardeVersion(String operation, FicheTarif apres, FicheTarif? avant) {
   if (operation == 'archiver') {
-    return 'Une version de prix ne s’archive pas : elle se REFUSE ou se RETIRE, et reste lisible (RG-14 : le prix d’une pièce émise doit pouvoir se relire).';
+    return 'Une version de prix ne s’archive pas : elle se REFUSE ou se RETIRE, et reste lisible (le prix d’une pièce émise doit pouvoir se relire).';
   }
   if (operation == 'inserer') {
     return avant != null ? 'La version « ${apres['id']} » existe déjà : une version ne se réécrit pas.' : null;

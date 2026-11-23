@@ -242,7 +242,7 @@ class _EtatOnglet extends State<OngletPlanningIndividuel> {
             valeur: d.montants ? money(hon.montant) : honoraireReserve,
             icone: LucideIcons.wallet,
             ton: TonSigh.succes,
-            indice: hon.aValider ? 'Montant d’attente, à valider' : (hon.montant == 0 ? 'Aucun honoraire du régime ce mois' : 'Planning validé seul (RG-11)')),
+            indice: hon.aValider ? 'Montant d’attente, à valider' : (hon.montant == 0 ? 'Aucun honoraire du régime ce mois' : 'Planning validé seul')),
       ]),
       // DOUBLE PAIEMENT (17/11/2026) : l'honoraire écarté parce qu'il répète une prime de la note NS 132 déjà versée est DIT, pas seulement absent.
       if (d.montants && hon.exclus.isNotEmpty) ...[

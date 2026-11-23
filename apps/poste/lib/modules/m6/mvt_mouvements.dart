@@ -32,7 +32,7 @@ class EcranMouvements extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'RG-03 — chaque mouvement de sortie est rattaché à un justificatif (facture, bon de transfert, constat de perte ou retour de péremption).';
+      'Chaque mouvement de sortie est rattaché à un justificatif (facture, bon de transfert, constat de perte ou retour de péremption).';
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +102,7 @@ class EcranMouvements extends StatelessWidget with EcranMaquette {
             libelle: 'Stock',
             texte: (r) => stockLabel(r['stockType']),
             rendu: (_, r) => BadgeSigh(stockLabel(r['stockType']).split(' (').first)),
-        const ColonneTableau(cle: 'justificatif', libelle: 'Justificatif (RG-03)'),
+        const ColonneTableau(cle: 'justificatif', libelle: 'Justificatif'),
         const ColonneTableau(cle: 'utilisateur', libelle: 'Opérateur'),
       ];
 
@@ -218,7 +218,7 @@ class EcranMouvements extends StatelessWidget with EcranMaquette {
           ('Type', BadgeSigh(_libelleType(r), ton: tonDe(typeMouvement(r['type'])?.ton))),
           ('Quantité', '${_signe(r)}${nombre(r['quantite'])}'),
           ('Stock', BadgeSigh(stockLabel(r['stockType']).split(' (').first)),
-          ('Justificatif (RG-03)', r['justificatif']),
+          ('Justificatif', r['justificatif']),
           ('Opérateur', r['utilisateur']),
           if (p != null) ('Produit', '${p['designation']} (stock : ${p['stock']})'),
         ]),
@@ -261,7 +261,7 @@ class EcranMouvements extends StatelessWidget with EcranMaquette {
       ChampDef(nom: 'quantite', libelle: 'Quantité', type: TypeChamp.nombre, requis: true, valider: (v, _) => n(v) < 1 ? 'La valeur minimale est 1.' : null),
       const ChampDef(nom: 'date', libelle: 'Date', type: TypeChamp.date, requis: true),
       ChampDef(nom: 'stockType', libelle: 'Stock concerné', type: TypeChamp.select, requis: true, options: [for (final s in mv.typesStock) OptionChamp(s.$1, s.$2)]),
-      const ChampDef(nom: 'justificatif', libelle: 'Justificatif', requis: true, col: ColChamp.plein, aide: 'RG-03 — obligatoire pour toute sortie de stock.'),
+      const ChampDef(nom: 'justificatif', libelle: 'Justificatif', requis: true, col: ColChamp.plein, aide: 'Obligatoire pour toute sortie de stock.'),
     ], {
       if (existant == null)
         ...{'date': iso(c.aujourdhui), 'type': 'entree', 'stockType': 'gros'}

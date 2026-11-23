@@ -44,7 +44,7 @@ class EcranLiasseImport extends StatefulWidget with EcranMaquette {
   @override
   String get regle =>
       'Rien n’est inventé ni recalculé : le document est cité tel que déposé, avec ses propres écarts. Une version nouvelle s’ajoute, la plus récente fait foi, une version se retire par archivage motivé '
-      '(jamais supprimée, RG-14). Le journal d’audit garde l’identité, la source et des nombres de lignes, jamais un montant.';
+      '(jamais supprimée). Le journal d’audit garde l’identité, la source et des nombres de lignes, jamais un montant.';
 
   @override
   State<EcranLiasseImport> createState() => _EtatLiasseImport();

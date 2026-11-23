@@ -111,7 +111,7 @@ List<QualFile> qualFilesValidation({
         'm7-besoins',
         'clipboard-list',
         nonAmorcee: !besoins),
-    QualFile('Commandes fournisseur à valider (RG-04)', 'Directrice Administrative',
+    QualFile('Commandes fournisseur à valider', 'Directrice Administrative',
         commandes ? _actives(commandesToutes).where((x) => x['statutCommande'] == 'attente_validation').length : null,
         'm7-commandes', 'shopping-cart',
         nonAmorcee: !commandes),

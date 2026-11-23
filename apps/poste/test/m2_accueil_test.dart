@@ -149,7 +149,7 @@ void main() {
       await fin(t);
     });
 
-    testWidgets('« Non honoré » exige un motif, « Annuler le rendez-vous » archive (RG-14) et s’annule', (t) async {
+    testWidgets('« Non honoré » exige un motif, « Annuler le rendez-vous » archive et s’annule', (t) async {
       final m = magasin(consultations: consultationsV());
       await ouvrir(t, m, 'm2-agenda');
       await toucher(t, find.text('Plaie infectée').first);
@@ -293,7 +293,7 @@ void main() {
       await fin(t);
     });
 
-    testWidgets('archiver est un archivage LOGIQUE annulable (RG-14) ; le profil sans droit d’annuler n’a pas la commande', (t) async {
+    testWidgets('archiver est un archivage LOGIQUE annulable ; le profil sans droit d’annuler n’a pas la commande', (t) async {
       final m = magasin(consultations: liste((v['rendezvous'] as Map)['fixtures']));
       await ouvrir(t, m, 'm2-rendezvous', role: 'infirmier');
       expect(find.byTooltip('Archiver'), findsNothing);

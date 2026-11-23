@@ -237,7 +237,7 @@ void main() {
     for (final m in [f1, f2, mm]) {
       final eb = valides(m).where((v) => v['employeId'] == 'EB').toList();
       expect(eb, hasLength(1), reason: 'une seule vacation validée pour cet agent ce jour-là, sur chaque poste');
-      expect(m.collection('planning').archivees.where((v) => v['employeId'] == 'EB'), hasLength(1), reason: 'la perdante est archivée (RG-14), jamais effacée');
+      expect(m.collection('planning').archivees.where((v) => v['employeId'] == 'EB'), hasLength(1), reason: 'la perdante est archivée, jamais effacée');
     }
     final verdicts = [for (final x in mm.collection(valCollectionDepots).toutes) if (x['collection'] == 'planning' && x['cible'].toString().isNotEmpty && x['etat'] != valDepotAppliquee) x];
     expect(verdicts.single['etat'], valDepotRefusee);

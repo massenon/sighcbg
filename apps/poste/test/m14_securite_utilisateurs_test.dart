@@ -133,7 +133,7 @@ void main() {
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Clôturer les sessions').last);
     expect(reg.fiches.where((f) => f['identifiant'] == visee['identifiant'] && secSessionOuverte(f)), isEmpty);
     expect(reg.fiche('${visee['id']}')!['etat'], 'cloturee');
-    expect(reg.fiches.length, 12, reason: 'aucune fiche supprimée (RG-14)');
+    expect(reg.fiches.length, 12, reason: 'aucune fiche supprimée');
   });
 
   casM14('droits : administrateur seul au manifeste ; en lecture seule, toutes les commandes d\'écriture sont ABSENTES', (t) async {

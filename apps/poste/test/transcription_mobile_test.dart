@@ -72,7 +72,7 @@ void main() {
 
   PieceSync pieceSync(String id, Map<String, Object?> data) => PieceSync(id, data);
 
-  test('une ordonnance du médecin devient ordonnance + facture + files d\'aval, au PRIX D\'ACHAT du catalogue (RG-02), et le dossier du patient entre au poste', () async {
+  test('une ordonnance du médecin devient ordonnance + facture + files d\'aval, au PRIX D\'ACHAT du catalogue, et le dossier du patient entre au poste', () async {
     expect(m.collection('patients').actives.where((p) => p['code'] == 'CBG/7777/26'), isEmpty);
     final avantOrdo = m.collection('ordonnances').actives.length;
     final avantFact = m.collection('factures').actives.length;
@@ -81,13 +81,13 @@ void main() {
     ])));
     final r = await svc.traiter();
     expect((r.transcrites, r.refusees), (1, 0));
-    expect(m.collection('patients').actives.where((p) => p['code'] == 'CBG/7777/26').length, 1, reason: 'le dossier vient de la synchronisation, code intact (RG-01)');
+    expect(m.collection('patients').actives.where((p) => p['code'] == 'CBG/7777/26').length, 1, reason: 'le dossier vient de la synchronisation, code intact');
     final o = m.collection('ordonnances').actives.first;
     expect(m.collection('ordonnances').actives.length, avantOrdo + 1);
     expect(o['pieceMobileId'], 'p1');
     expect(o['origine'], 'mobile');
     expect(o['diagnostic'], 'Paludisme simple', reason: 'le diagnostic de la note rattachée part sur l\'ordonnance');
-    expect(o['montant'], (produit['prixAchat'] as num) * 2, reason: 'RG-02 : le prix est celui du catalogue, jamais celui du téléphone');
+    expect(o['montant'], (produit['prixAchat'] as num) * 2, reason: 'Le prix est celui du catalogue, jamais celui du téléphone');
     final f = m.collection('factures').parId(o['factureId'])!;
     expect(m.collection('factures').actives.length, avantFact + 1);
     expect(f['partPatient'], (produit['prixAchat'] as num) * 2);
@@ -103,7 +103,7 @@ void main() {
     expect(src.de('transcriptions').length, 1);
   });
 
-  test('un refus se dit : médicament hors catalogue, stock insuffisant (RG-03), infirmier, patient inconnu ; rien n\'est transcrit à moitié, rien n\'est perdu', () async {
+  test('un refus se dit : médicament hors catalogue, stock insuffisant, infirmier, patient inconnu ; rien n\'est transcrit à moitié, rien n\'est perdu', () async {
     final avantOrdo = m.collection('ordonnances').actives.length;
     final avantFact = m.collection('factures').actives.length;
     src.donnees['prescriptions']!.addAll([
@@ -127,7 +127,7 @@ void main() {
     final codes = {for (final t in src.de('transcriptions')) t['prescriptionId']: t};
     expect(codes['p2']!['code'], 'PRODUIT_INCONNU');
     expect(codes['p3']!['code'], 'STOCK_INSUFFISANT');
-    expect(codes['p3']!['motif'], 'Stock insuffisant pour « ${pasDeStock['designation']} » : disponible : 1 ; demandé : 3 (RG-03).');
+    expect(codes['p3']!['motif'], 'Stock insuffisant pour « ${pasDeStock['designation']} » : disponible : 1 ; demandé : 3.');
     expect(codes['p3']!['geste'], 'Corriger la quantité ou demander un transfert du gros.');
     expect(codes['p4']!['code'], 'FONCTION_NON_HABILITEE');
     expect(codes['p5']!['code'], 'PATIENT_INTROUVABLE');

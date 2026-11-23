@@ -280,7 +280,7 @@ void main() {
       expect(m.collection('relances').actives.single['statutRelance'], 'regularisee');
       await toucher(t, find.byTooltip('Archiver').first);
       expect(kpis(t), ['0', '0', '0', '0 FCFA']);
-      expect(m.collection('relances').toutes.length, 1, reason: 'archivage LOGIQUE (RG-14)');
+      expect(m.collection('relances').toutes.length, 1, reason: 'archivage LOGIQUE');
       await t.tap(find.text('Annuler').first, warnIfMissed: false); // le message le plus récent est en tête de pile
       await t.pumpAndSettle();
       expect(kpis(t), ['1', '0', '1', '150 000 FCFA'], reason: 'l’annulation est visible');

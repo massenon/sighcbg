@@ -1001,7 +1001,7 @@ PaiPiece paiPieceDePaie(String periode, Iterable<PaiFiche> lot,
     return PaiPiece(
         debit: debit,
         credit: credit,
-        refus: 'L’écriture de paie de $periode n’est pas équilibrée (RG-10) : débit ${montantTexte(debit)}, crédit ${montantTexte(credit)}, '
+        refus: 'L’écriture de paie de $periode n’est pas équilibrée : débit ${montantTexte(debit)}, crédit ${montantTexte(credit)}, '
             'écart ${montantTexte(ecart)}. Vérifier les bulletins du lot avant de valider.');
   }
   final numero = paiNumeroPiecePaie(date, ecritures);
@@ -1035,7 +1035,7 @@ String _nomNormalise(Object? n) => '${n ?? ''}'.replaceAll(RegExp(r'\s+'), ' ').
 /// IDENTIFIANTS (deux agents de même nom ne sont pas la même personne, et une même personne sous deux libellés l'est) ; sinon, sur le nom, comme avant.
 String? paiControleSeparation(Iterable<PaiFiche> lot, String validateur, {String? validateurId}) {
   final v = _nomNormalise(validateur);
-  if (v.isEmpty) return 'Validation refusée : l’agent connecté n’est pas identifié (RG-12).';
+  if (v.isEmpty) return 'Validation refusée : l’agent connecté n’est pas identifié.';
   bool memePersonne(PaiFiche b) {
     final gid = b['genereeParId'];
     if (gid != null && validateurId != null) return gid == validateurId;

@@ -185,7 +185,7 @@ void main() {
       expect(m.source.ecritures, isEmpty);
     });
 
-    testWidgets('sans agent nommé, rien ne s\'écrit (RG-12)', (t) async {
+    testWidgets('sans agent nommé, rien ne s\'écrit', (t) async {
       final m = FauxMoteurSuite(fonction: 'sage_femme', agent: '', source: lotSageFemme())..profil = ProfilMobile.soignant;
       await expectLater(ServiceSuite.depuisSoignant(m.soignant!).enregistrerCpon('p2', {'ta': '12/8', 't': '37', 'pb': '3200'}),
           throwsA(isA<RefusMobile>().having((e) => e.code, 'code', 'ACTEUR_INCONNU')));

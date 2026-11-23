@@ -242,7 +242,7 @@ MrbRefus? cfbRefusSuppressionPhysique(Magasin m, {required String motif, require
       motif: motif,
       suppressionConfirmee: confirme);
   if (refus != null) return refus;
-  if (motif.trim().isEmpty) return const MrbRefus('motif_requis', 'Motif obligatoire : dire pourquoi le jeu de test est supprimé physiquement (journalisé, RG-12).');
+  if (motif.trim().isEmpty) return const MrbRefus('motif_requis', 'Motif obligatoire : dire pourquoi le jeu de test est supprimé physiquement (journalisé).');
   return null;
 }
 
@@ -307,7 +307,7 @@ Future<CfbBilanArchivage?> cfbLancerArchivage(BuildContext ctx, ContexteEcran c)
   final motif = await confirmerAvecMotif(ctx,
       titre: 'Archiver le jeu de démonstration ?',
       message:
-          'Les fiches actives des $nb tables d’activité (patients, consultations, factures, écritures, brouillons compris, files d’attente, notifications…) passent à l’état archivé, avec le motif « $cfbMotifArchivageJeuDemo ». Rien n’est supprimé (RG-14) : tout se retrouve et se restaure depuis la Corbeille, à une seule exception : les paiements de démonstration des échéances fiscales, données fictives et non pièces comptables, sont SUPPRIMÉS (le journal dit combien). Le personnel, les tarifs, le plan comptable, les comptes, les droits, l’identité et le journal d’audit ne bougent pas. Générer une sauvegarde d’abord.',
+          'Les fiches actives des $nb tables d’activité (patients, consultations, factures, écritures, brouillons compris, files d’attente, notifications…) passent à l’état archivé, avec le motif « $cfbMotifArchivageJeuDemo ». Rien n’est supprimé : tout se retrouve et se restaure depuis la Corbeille, à une seule exception : les paiements de démonstration des échéances fiscales, données fictives et non pièces comptables, sont SUPPRIMÉS (le journal dit combien). Le personnel, les tarifs, le plan comptable, les comptes, les droits, l’identité et le journal d’audit ne bougent pas. Générer une sauvegarde d’abord.',
       libelleOk: 'Archiver le jeu de démonstration',
       dangereux: true);
   if (motif == null || !ctx.mounted) return null;
@@ -371,7 +371,7 @@ class EcranSysteme extends StatefulWidget with EcranMaquette {
   String get description => 'Configuration technique, environnement d’exécution et outils de maintenance du prototype.';
   @override
   String get regle =>
-      'Les paramètres décrivent l’installation technique et ne se saisissent pas ici. L’onglet Corbeille, lui, agit : RG-14 — rien n’est jamais supprimé, tout ce qui a été archivé dans n’importe quel module s’y retrouve et s’y restaure.';
+      'Les paramètres décrivent l’installation technique et ne se saisissent pas ici. L’onglet Corbeille, lui, agit : rien n’est jamais supprimé, tout ce qui a été archivé dans n’importe quel module s’y retrouve et s’y restaure.';
 
   @override
   State<EcranSysteme> createState() => _EtatSysteme();
@@ -595,7 +595,7 @@ class _Corbeille extends StatelessWidget {
     final note = r.collection == 'postes' && fiche != null ? cfaNoteRestaurationPoste(fiche, c.magasin.collection('postes').actives) : null;
     final ok = await confirmerSigh(ctx,
         titre: 'Restaurer « ${r.libelle} » ?',
-        message: 'La fiche réapparaîtra dans ${r.entite} (${r.module}) et redeviendra modifiable. La restauration est journalisée (RG-12).${note == null ? '' : ' $note'}',
+        message: 'La fiche réapparaîtra dans ${r.entite} (${r.module}) et redeviendra modifiable. La restauration est journalisée.${note == null ? '' : ' $note'}',
         libelleOk: 'Restaurer');
     if (!ok || !ctx.mounted) return;
     c.magasin.collection(r.collection).restaurer(r.refId);
@@ -610,10 +610,10 @@ class _Corbeille extends StatelessWidget {
       cfaKpis([
         CfaKpi('Fiches archivées', nombre(rows.length), 'trash-2', rows.isNotEmpty ? 'warning' : 'success'),
         CfaKpi('Modules concernés', nombre(modules.length), 'layers', 'info'),
-        const CfaKpi('Suppression définitive', 'Impossible', 'shield-check', 'success', 'RG-14 — archivage logique'),
+        const CfaKpi('Suppression définitive', 'Impossible', 'shield-check', 'success', 'Archivage logique'),
       ]),
       cfbNote(
-          'RG-14 — aucune donnée n’est jamais supprimée physiquement. Archiver retire la fiche des listes de travail ; la restaurer la remet exactement où elle était, et l’opération est journalisée dans les deux sens.'),
+          'Aucune donnée n’est jamais supprimée physiquement. Archiver retire la fiche des listes de travail ; la restaurer la remet exactement où elle était, et l’opération est journalisée dans les deux sens.'),
       if (rows.isEmpty)
         const CarteSigh(titre: 'Corbeille', child: VideSigh('La corbeille est vide — aucune fiche archivée.', icone: LucideIcons.trash2))
       else
@@ -935,7 +935,7 @@ class _EtatJeuxDeTest extends State<_JeuxDeTest> {
             valueListenable: erreur,
             builder: (_, e, __) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                   Text(
-                      'Les ${plan.tables} tables d’activité seront VIDÉES, archives comprises (y compris ce que les utilisateurs ou la mise en production ont archivé), ainsi que la Corbeille et le journal d’audit (une seule ligne de trace reste). Ce n’est pas l’archivage : c’est une suppression physique, qui contredit RG-14 et ne se défait pas. Pour mettre le poste en production, utiliser « Archiver le jeu de démonstration ».',
+                      'Les ${plan.tables} tables d’activité seront VIDÉES, archives comprises (y compris ce que les utilisateurs ou la mise en production ont archivé), ainsi que la Corbeille et le journal d’audit (une seule ligne de trace reste). Ce n’est pas l’archivage : c’est une suppression physique, qui ne se défait pas. Pour mettre le poste en production, utiliser « Archiver le jeu de démonstration ».',
                       style: const TextStyle(color: JetonsShell.slate600, fontSize: 14, height: 20 / 14)),
                   const SizedBox(height: 12),
                   TextField(key: const Key('cfb:supprimer:clinique'), controller: nom, decoration: deco('Nom de la clinique, à l’identique *'), onChanged: (_) => erreur.value = null),
@@ -1050,7 +1050,7 @@ class _EtatJeuxDeTest extends State<_JeuxDeTest> {
                 : cfaPile([a, b], espace: 12);
           })),
       cfbNote(
-          'Mettre le poste en production, c’est ARCHIVER le jeu de démonstration (RG-14 : rien n’est supprimé). Chaque fiche active garde son contenu, passe à l’état archivé avec le motif « $cfbMotifArchivageJeuDemo », l’auteur et la date, et se restaure depuis la Corbeille. Seule exception : le paiement de démonstration d’une échéance fiscale est une donnée fictive, il est SUPPRIMÉ (échéance remise à non payée, une ligne du journal dit combien) et n’est rangé nulle part. Les brouillons sont archivés comme les autres, jamais validés. L’administrateur, les réglages, les référentiels, le journal d’audit et les compteurs de numérotation ne sont pas touchés : un code archivé n’est jamais réattribué (RG-01).'),
+          'Mettre le poste en production, c’est ARCHIVER le jeu de démonstration (rien n’est supprimé). Chaque fiche active garde son contenu, passe à l’état archivé avec le motif « $cfbMotifArchivageJeuDemo », l’auteur et la date, et se restaure depuis la Corbeille. Seule exception : le paiement de démonstration d’une échéance fiscale est une donnée fictive, il est SUPPRIMÉ (échéance remise à non payée, une ligne du journal dit combien) et n’est rangé nulle part. Les brouillons sont archivés comme les autres, jamais validés. L’administrateur, les réglages, les référentiels, le journal d’audit et les compteurs de numérotation ne sont pas touchés : un code archivé n’est jamais réattribué.'),
       if (_bilan != null) _carteBilan(_bilan!),
       if (autorisee)
         CarteSigh(
@@ -1070,10 +1070,10 @@ class _EtatJeuxDeTest extends State<_JeuxDeTest> {
         const CarteSigh(titre: 'Mise en production', child: VideSigh('Réinitialisation verrouillée — activer l’autorisation ci-dessus pour la rendre possible.', icone: LucideIcons.lock)),
       if (autorisee && c.droit.editer)
         CarteSigh(
-            titre: 'Suppression physique (hors RG-14)',
+            titre: 'Suppression physique',
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const NoteSigh(
-                  'La suppression physique CONTREDIT RG-14 : les fiches d’activité, la Corbeille et le journal d’audit sont vidés, sans retour possible, et les numéros de dossier et de pièce repartent du début. Elle ne sert qu’à remettre à neuf un poste d’essai. Pour la mise en production, archiver.',
+                  'La suppression physique CONTREDIT le principe « rien ne se supprime » : les fiches d’activité, la Corbeille et le journal d’audit sont vidés, sans retour possible, et les numéros de dossier et de pièce repartent du début. Elle ne sert qu’à remettre à neuf un poste d’essai. Pour la mise en production, archiver.',
                   ton: TonSigh.attention,
                   icone: LucideIcons.triangleAlert),
               const SizedBox(height: 12),

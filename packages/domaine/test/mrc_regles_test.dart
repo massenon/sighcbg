@@ -116,7 +116,7 @@ void main() {
       expect(a.lignes.fold<int>(0, (s, l) => s + (l['quantite'] as int)), 12080);
     });
 
-    test('les fiches portent source, lot et validateur ; le prix de vente est le prix d’achat (RG-02) ; aucun seuil inventé', () {
+    test('les fiches portent source, lot et validateur ; le prix de vente est le prix d’achat ; aucun seuil inventé', () {
       final a = mrcAnalyserImport(csvSage(), mrcProfilSage);
       final f = mrcFichesProduits(a, lot: 'IMPORT-SAGE-20261031', date: '2026-10-31', validePar: 'TACHEDI Arialu');
       expect(f.length, 184);
@@ -137,7 +137,7 @@ void main() {
       expect(a.accepte, isFalse);
       expect(a.lignes, isEmpty, reason: 'tout ou rien');
       expect(a.refus.map((r) => (r.ligne, r.colonne)), [(3, 'quantite'), (4, 'pr_unitaire')]);
-      expect(a.refus.first.motif, contains('RG-03'));
+      expect(a.refus.first.motif, contains('le stock ne peut jamais devenir négatif'));
       expect(a.refus.first.toString(), contains('Ligne 3'));
     });
 

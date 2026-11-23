@@ -66,14 +66,14 @@ void main() {
     final m = magasinM14();
     await ouvrirM14(t, m, 'cfg-tarifs', role: 'da');
     await onglet(t, 'produits');
-    expect(find.textContaining('RG-02 : un médicament se facture au prix d’achat, sans marge'), findsOneWidget);
+    expect(find.textContaining('Un médicament se facture au prix d’achat, sans marge'), findsOneWidget);
     expect(find.text('Sans marge'), findsWidgets);
     expect(find.widgetWithText(BoutonSigh, 'Nouveau'), findsNothing);
     expect(find.byTooltip('Modifier'), findsNothing);
     expect(find.byTooltip('Archiver'), findsNothing, reason: 'les produits se retirent par le stock, pas ici');
     // Une marge ne peut pas exister sur un médicament du jeu : la colonne le dit pour chacun.
     for (final p in m.collection('produits').actives.where((p) => p['categorie'] == 'medicament')) {
-      expect(p['prixVente'], p['prixAchat'], reason: 'RG-02 : ${p['designation']}');
+      expect(p['prixVente'], p['prixAchat'], reason: '${p['designation']}');
     }
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Ouvrir le référentiel des produits'));
     expect(find.widgetWithText(BoutonSigh, 'Nouveau'), findsOneWidget, reason: 'la création d\'un produit se fait là (RG-02 contrôlé par m6_stock_test)');

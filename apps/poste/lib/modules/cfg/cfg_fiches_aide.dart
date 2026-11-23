@@ -28,7 +28,7 @@ class EcranFichesAide extends StatefulWidget with EcranMaquette {
   String get description => 'Rédiger, valider et archiver les fiches d’aide et de définition que l’assistant cite, avec la liste des fiches attendues et leur état.';
   @override
   String get regle =>
-      'L’assistant ne cite qu’une fiche VALIDÉE, avec son validateur nommé et la date. Celui qui écrit une fiche ne la valide pas ; une fiche validée ne se réécrit pas (on la révise) ; rien n’est supprimé (archivage, RG-14). '
+      'L’assistant ne cite qu’une fiche VALIDÉE, avec son validateur nommé et la date. Celui qui écrit une fiche ne la valide pas ; une fiche validée ne se réécrit pas (on la révise) ; rien n’est supprimé (archivage). '
       'Une fiche qui engage un professionnel exige son nom et sa date.';
 
   @override

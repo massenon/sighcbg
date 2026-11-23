@@ -247,7 +247,7 @@ class _EtatFile extends State<EcranFileAttente> {
     ], {'priorite': '${r['priorite']}'});
     afficherModale<void>(ecran,
         titre: 'Modifier la priorité — ${r['patient']}',
-        sousTitre: 'Le rang se recalcule ; le changement est journalisé (RG-12).',
+        sousTitre: 'Le rang se recalcule ; le changement est journalisé.',
         corps: FormulaireSigh(controleur: ctl),
         pied: (fermer) => [
               BoutonSigh(

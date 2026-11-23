@@ -191,7 +191,7 @@ void main() {
       expect(find.text('41 participation(s) non réglée(s) archivée(s).'), findsOneWidget);
       expect(evts.archivees.length, 1);
       expect(parts.archivees.length, 41);
-      expect(parts.toutes.length, 387, reason: 'RG-14 : rien n’est supprimé');
+      expect(parts.toutes.length, 387, reason: 'Rien n’est supprimé');
       expect(m.collection('audit').toutes.any((a) => a['action'] == 'Motif d’archivage' && (a['apres'] as Map)['motif'] == 'Doublon'), isTrue);
       // L'annulation est visible et restitue TOUT.
       await t.tap(find.text('Annuler').last);
@@ -372,7 +372,7 @@ void main() {
       expect(find.text('Règlement annulé.'), findsOneWidget);
       final j = m.collection('audit').toutes.firstWhere((a) => a['action'] == 'Annulation d’un règlement de participation');
       expect(j['apres'], {'statut': 'du', 'motif': 'Erreur de caisse'});
-      expect(col.toutes.length, 387, reason: 'RG-14 : rien n’est supprimé');
+      expect(col.toutes.length, 387, reason: 'Rien n’est supprimé');
       await fermerToasts(t);
     });
 
@@ -587,7 +587,7 @@ void main() {
       await ouvrirCase(t, 'EMP38', DateTime(2026, 10, 27));
       await t.tap(find.widgetWithText(BoutonSigh, 'Retirer'));
       await t.pump(const Duration(milliseconds: 300));
-      expect(find.textContaining('La vacation est archivée, pas supprimée (RG-14)'), findsOneWidget);
+      expect(find.textContaining('La vacation est archivée, pas supprimée'), findsOneWidget);
       await t.tap(find.widgetWithText(BoutonSigh, 'Retirer').last);
       await t.pump(const Duration(milliseconds: 400));
       expect(plan.parId(cree['id'])!['statut'], 'archive');

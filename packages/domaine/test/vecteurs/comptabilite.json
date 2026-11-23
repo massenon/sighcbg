@@ -1022,7 +1022,7 @@
      "indice": null
     },
     {
-     "label": "Équilibre (RG-10)",
+     "label": "Équilibre",
      "valeur": "Équilibré",
      "indice": null
     }
@@ -1265,7 +1265,7 @@
     "92 écriture(s) en brouillon à valider."
    ],
    "raccourcis": [
-    "Saisir une écriture Équilibre contrôlé (RG-10)",
+    "Saisir une écriture Équilibre contrôlé",
     "Grand livre Par compte",
     "Balance Générale et âgée",
     "États financiers Bilan et résultat"
@@ -4541,7 +4541,7 @@
     }
    },
    "tiroir": {
-    "texte": "Écriture CAI-2026-00247 Encaissement facture FP-2026-00408 — BUKE Foulumi — 30/10/2026 N° de pièce CAI-2026-00247 Date 30/10/2026 Journal Journal de caisse-dépenses Libellé Encaissement facture FP-2026-00408 — BUKE Foulumi Centre de coûts — Origine Automatique — Caisse Pièce justificative — Statut Brouillon Lignes de l’écriture COMPTE INTITULÉ DÉBIT CRÉDIT 706000 Services vendus — prestations de soins — 1 160 571000 Caisse 1 160 — Écriture équilibrée : débit = crédit = 1 160 FCFA (RG-10).",
+    "texte": "Écriture CAI-2026-00247 Encaissement facture FP-2026-00408 — BUKE Foulumi — 30/10/2026 N° de pièce CAI-2026-00247 Date 30/10/2026 Journal Journal de caisse-dépenses Libellé Encaissement facture FP-2026-00408 — BUKE Foulumi Centre de coûts — Origine Automatique — Caisse Pièce justificative — Statut Brouillon Lignes de l’écriture COMPTE INTITULÉ DÉBIT CRÉDIT 706000 Services vendus — prestations de soins — 1 160 571000 Caisse 1 160 — Écriture équilibrée : débit = crédit = 1 160 FCFA.",
     "boutons": []
    },
    "formulaire": {
@@ -4564,7 +4564,7 @@
      "Enregistrer en brouillon",
      "Valider l’écriture"
     ],
-    "texte": "Nouvelle écriture comptable Saisie en partie double — contrôle d’équilibre appliqué (RG-10) Date de l’opération * Journal * ACH — Journal des achats Libellé de l’opération * Centre de coûts — Sélectionner — Laboratoire Pharmacie Consultation Imagerie médicale Maternité Hospitalisation et soins Direction Axe d’imputation analytique. Un centre manquant se crée depuis le bouton ci-dessous, sans quitter la saisie. Référence de la pièce justificative Compte PRIME D'ASSURANCE Débit Crédit Ajouter la ligne Aucune ligne saisie. RG-10 — l’écriture n’est pas équilibrée : écart de 0 FCFA. La validation est impossible tant que débit ≠ crédit. Annuler Nouveau centre de coûts Enregistrer en brouillon Valider l’écriture"
+    "texte": "Nouvelle écriture comptable Saisie en partie double — contrôle d’équilibre appliqué Date de l’opération * Journal * ACH — Journal des achats Libellé de l’opération * Centre de coûts — Sélectionner — Laboratoire Pharmacie Consultation Imagerie médicale Maternité Hospitalisation et soins Direction Axe d’imputation analytique. Un centre manquant se crée depuis le bouton ci-dessous, sans quitter la saisie. Référence de la pièce justificative Compte PRIME D'ASSURANCE Débit Crédit Ajouter la ligne Aucune ligne saisie. L’écriture n’est pas équilibrée : écart de 0 FCFA. La validation est impossible tant que débit ≠ crédit. Annuler Nouveau centre de coûts Enregistrer en brouillon Valider l’écriture"
    },
    "_note_ligneZero": "RG-10) Date de l’opération * Journal * OD — Journal des opérations diverses Libellé de l’opération * Centre de coûts — Sélectionner — Laboratoire Pharmacie Consultation Imagerie médicale Maternité Hospitalisation et soins Direction Axe d’imputation analytique.",
    "_note_ligneDouble": "RG-10) Date de l’opération * Journal * OD — Journal des opérations diverses Libellé de l’opération * Centre de coûts — Sélectionner — Laboratoire Pharmacie Consultation Imagerie médicale Maternité Hospitalisation et soins Direction Axe d’imputation analytique.",
@@ -8484,7 +8484,7 @@
      "indice": null
     },
     {
-     "label": "Équilibre (RG-10)",
+     "label": "Équilibre",
      "valeur": "Équilibrée",
      "indice": null
     }
@@ -8904,7 +8904,7 @@
    ],
    "notes": [
     "Balance calculée sur les écritures validées de l’exercice 2026. 92 ligne(s) en brouillon sont écartées.",
-    "La balance est équilibrée : le total des débits est égal au total des crédits (RG-10)."
+    "La balance est équilibrée : le total des débits est égal au total des crédits."
    ],
    "page1": [
     [
@@ -9508,14 +9508,14 @@
        "indice": null
       },
       {
-       "label": "Équilibre (RG-10)",
+       "label": "Équilibre",
        "valeur": "Équilibrée",
        "indice": null
       }
      ],
      "notes": [
       "Balance calculée sur toutes les écritures de l’exercice 2026, brouillons compris (92 ligne(s) en brouillon). Un brouillon n’est pas un fait comptable : choisir « Validées seulement » pour la balance opposable.",
-      "La balance est équilibrée : le total des débits est égal au total des crédits (RG-10)."
+      "La balance est équilibrée : le total des débits est égal au total des crédits."
      ],
      "lignes": [
       [
@@ -9835,14 +9835,14 @@
        "indice": null
       },
       {
-       "label": "Équilibre (RG-10)",
+       "label": "Équilibre",
        "valeur": "Équilibrée",
        "indice": null
       }
      ],
      "notes": [
       "Balance calculée sur les écritures validées de l’exercice 2026. 92 ligne(s) en brouillon sont écartées.",
-      "La balance est équilibrée : le total des débits est égal au total des crédits (RG-10)."
+      "La balance est équilibrée : le total des débits est égal au total des crédits."
      ],
      "lignes": [
       [
@@ -11454,7 +11454,7 @@
     ]
    },
    "tiroir": {
-    "texte": "Déplacement à Cotonou — retrait de réactifs DEP-2026-0133 — 31/10/2026 Référence DEP-2026-0133 Date de la transaction 31/10/2026 Montant décaissé 53 450 FCFA — 1 ligne(s) Compte de trésorerie Caisse de la clinique (571000) Catégorie de gestion Logistique et transport Justificatif recu-0133.jpg Saisie par DATU Amachim le 31/10/2026 Écriture non posée Lignes de la pièce LIBELLÉ COMPTE DE CHARGE MONTANT Déplacement à Cotonou — retrait de réactifs 618100 — Voyages et déplacements 53 450 Un débit par ligne de charge, un crédit de trésorerie du total (571000). Écriture équilibrée (RG-10), en brouillon : la validation comptable reste un geste humain. Imprimer la pièce",
+    "texte": "Déplacement à Cotonou — retrait de réactifs DEP-2026-0133 — 31/10/2026 Référence DEP-2026-0133 Date de la transaction 31/10/2026 Montant décaissé 53 450 FCFA — 1 ligne(s) Compte de trésorerie Caisse de la clinique (571000) Catégorie de gestion Logistique et transport Justificatif recu-0133.jpg Saisie par DATU Amachim le 31/10/2026 Écriture non posée Lignes de la pièce LIBELLÉ COMPTE DE CHARGE MONTANT Déplacement à Cotonou — retrait de réactifs 618100 — Voyages et déplacements 53 450 Un débit par ligne de charge, un crédit de trésorerie du total (571000). Écriture équilibrée, en brouillon : la validation comptable reste un geste humain. Imprimer la pièce",
     "boutons": [
      "Imprimer la pièce"
     ],
@@ -11908,7 +11908,7 @@
      }
     }
    },
-   "archivageDialogue": "Archiver la dépense DEP-2026-0191 ? La dépense et son écriture sont archivées, jamais supprimées (RG-14). Elles restent consultables depuis la corbeille. Annuler Archiver",
+   "archivageDialogue": "Archiver la dépense DEP-2026-0191 ? La dépense et son écriture sont archivées, jamais supprimées. Elles restent consultables depuis la corbeille. Annuler Archiver",
    "archivage": {
     "toasts": [
      {
@@ -11994,7 +11994,7 @@
   "validerDesequilibree": {
    "toasts": [
     {
-     "message": "RG-10 — écriture déséquilibrée : validation impossible.",
+     "message": "Écriture déséquilibrée : validation impossible.",
      "type": "error",
      "detail": "Écart de 1 000 FCFA."
     }
@@ -12174,7 +12174,7 @@
    "nbLignes": 2,
    "toasts": [
     {
-     "message": "RG-10 — écriture déséquilibrée : validation impossible.",
+     "message": "Écriture déséquilibrée : validation impossible.",
      "type": "error",
      "detail": "Pièce OD-2026-00131 : écart de 1 000 FCFA."
     }

@@ -11,7 +11,7 @@ const List<Map<String, Object?>> cpbRubriquesResultat = [
       '701',
     ],
     'sig': 'marge',
-    'note': 'Médicaments et consommables revendus. RG-02 les facture au prix d’achat : la marge commerciale doit être nulle ou quasi nulle.',
+    'note': 'Médicaments et consommables revendus, facturés au prix d’achat : la marge commerciale doit être nulle ou quasi nulle.',
   },
   {
     'id': 'achats_march',

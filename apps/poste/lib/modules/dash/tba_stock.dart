@@ -36,7 +36,7 @@ class EcranDashStock extends StatelessWidget with EcranMaquette {
           rapides: [
             tbaAccesRapides(c, const [
               ('m7-besoins', 'clipboard-list', 'Bons d’expression de besoins', 'Quantité demandée / accordée'),
-              ('m7-commandes', 'truck', 'Bons de commande', 'Validation DA requise (RG-04)'),
+              ('m7-commandes', 'truck', 'Bons de commande', 'Validation DA requise'),
               ('m6-inventaire', 'clipboard-check', 'Inventaire', 'Écarts physique / théorique'),
               ('m6-pertes', 'trash-2', 'Pertes et casses', 'Valorisation comptable'),
             ]),
@@ -93,7 +93,7 @@ const _parcours = [
         ecran: 'm6-alertes', detail: 'Une sortie qui fait passer sous le seuil ouvre la tâche AU MOMENT où elle a lieu.'),
     EtapeTba('Établir le bon d’expression de besoins',
         ecran: 'm7-besoins', detail: 'Quantité demandée et quantité accordée sont deux colonnes distinctes.'),
-    EtapeTba('Faire valider par la Direction', poste: 'DAF', detail: 'RG-04.'),
+    EtapeTba('Faire valider par la Direction', poste: 'DAF', detail: 'Une commande de stock se valide par la Direction.'),
     EtapeTba('Passer commande', ecran: 'm7-commandes'),
     EtapeTba('Réceptionner et mettre à jour le CUMP', ecran: 'm7-receptions'),
   ]),
@@ -103,7 +103,7 @@ const _parcours = [
     EtapeTba('La pharmacie délivre', poste: 'Caisse'),
   ]),
   ParcoursTba('Surveiller les péremptions', 'calendar-x', 'FEFO', 'Premier périmé, premier sorti.', [
-    EtapeTba('Contrôler les lots proches de péremption', ecran: 'm6-lots', detail: 'RG-05.'),
+    EtapeTba('Contrôler les lots proches de péremption', ecran: 'm6-lots', detail: 'Le rangement suit le principe du premier périmé, premier sorti.'),
     EtapeTba('Déclarer les pertes constatées',
         ecran: 'm6-pertes', detail: 'Une perte s’enregistre comme un mouvement : elle n’existe qu’une fois.'),
   ]),

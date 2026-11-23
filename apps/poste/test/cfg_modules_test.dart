@@ -97,7 +97,7 @@ void main() {
     expect(m.collection('modulesActifs').actives.firstWhere((x) => x['module'] == 'CFG')['actif'], true);
   });
 
-  casM14('une fiche ARCHIVÉE ne ferme plus rien (RG-14) : un seul écran reste retiré du menu', (t) async {
+  casM14('une fiche ARCHIVÉE ne ferme plus rien : un seul écran reste retiré du menu', (t) async {
     final m = magasinM14();
     m.collection('modulesActifs').archiver('MOD01');
     await ouvrirM14(t, m, 'cfg-modules');

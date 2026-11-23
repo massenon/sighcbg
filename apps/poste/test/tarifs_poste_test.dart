@@ -121,7 +121,7 @@ void main() {
       final id = prop1.version!['id'];
       expect(() => col.mettreAJour(id, {'statut': 'refuse', 'motifDecision': 'x'}), returnsNormally, reason: 'seule une proposition se décide');
       expect(() => col.mettreAJour(id, {'statut': 'valide'}), throwsA(isA<EcritureRefusee>()), reason: 'une version refusée ne redevient pas valide');
-      expect(m.collection('audit').toutes.where((a) => a['action'] == 'Écriture refusée').length, greaterThanOrEqualTo(5), reason: 'RG-12 : chaque refus est journalisé');
+      expect(m.collection('audit').toutes.where((a) => a['action'] == 'Écriture refusée').length, greaterThanOrEqualTo(5), reason: 'Chaque refus est journalisé');
     });
 
     test('`actes`, `analyses` et `catalogueTarifs` ne s\'éditent plus pour un prix ; le libellé reste libre', () {

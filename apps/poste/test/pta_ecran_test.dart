@@ -200,7 +200,7 @@ void main() {
     expect(copies.single['reference'], 'PTA-2027-001');
     expect(copies.single['calendrier'], isNull, reason: 'les dates repartent de zéro');
     expect(m.collection(ptaCollectionActions).actives.firstWhere((a) => a['exercice'] == 2026)['etat'], 'en_cours', reason: 'l’origine n’est pas touchée');
-    expect(m.collection('audit').toutes.any((j) => '${j['action']}'.contains('Reconduction du plan de travail annuel')), isTrue, reason: 'journalisé (RG-12)');
+    expect(m.collection('audit').toutes.any((j) => '${j['action']}'.contains('Reconduction du plan de travail annuel')), isTrue, reason: 'journalisé');
     await t.pump(const Duration(seconds: 10));
     // Relancer : rien n'est recopié deux fois.
     await toucherM14(t, bouton);

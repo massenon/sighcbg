@@ -113,7 +113,7 @@ class MrcAccesRefuse extends StatelessWidget {
   final String role;
   @override
   Widget build(BuildContext context) => NoteSigh(
-      'Accès refusé : la console du poste mère est réservée à l’administrateur système et à la Directrice Administrative. Le rôle « $role » n’y a pas accès (RG-13).',
+      'Accès refusé : la console du poste mère est réservée à l’administrateur système et à la Directrice Administrative. Le rôle « $role » n’y a pas accès.',
       ton: TonSigh.danger,
       icone: LucideIcons.shieldAlert);
 }

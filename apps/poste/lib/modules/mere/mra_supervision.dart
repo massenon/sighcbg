@@ -359,7 +359,7 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
       carteGestes([
         ('Appairer un poste, Appairer un mobile', 'génère un code à usage unique, dont la durée de validité est celle que la mère annonce (réglage de la clinique) ; le mobile reçoit aussi la clé de la clinique.'),
         ('Renvoyer vers tous', 'demande à chaque poste un tirage complet ; les accusés se lisent ci-dessus et au journal des opérations.'),
-        ('Révoquer', 'coupe la synchronisation de l’appareil ; ses données locales sont conservées (RG-14, aucune suppression).'),
+        ('Révoquer', 'coupe la synchronisation de l’appareil ; ses données locales sont conservées (aucune suppression).'),
         ('Agent et Version', '$nonDisponible : la mère ne tient ni l’agent connecté ni la version de l’application de chaque appareil.'),
       ]),
     ]);
@@ -470,7 +470,7 @@ class _EtatConflits extends EtatEcranMra<EcranMraConflits> {
       carteGestes([
         ('Garder A', 'conserve la version déjà enregistrée par la mère.'),
         ('Garder B', 'retient la version proposée : la mère pose une nouvelle opération signée de son nom.'),
-        ('Ce n’est pas un doublon', 'classe le doublon possible sans fusion ; le code patient attribué ne change jamais (RG-01).'),
+        ('Ce n’est pas un doublon', 'classe le doublon possible sans fusion ; le code patient attribué ne change jamais.'),
         ('Fusionner à la main', '$nonDisponible depuis la console : la mère n’offre aucune route de fusion, une fusion passe par une nouvelle opération.'),
       ]),
       if (tranches != null && tranches.isNotEmpty)

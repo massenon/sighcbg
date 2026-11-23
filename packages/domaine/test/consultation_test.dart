@@ -304,7 +304,7 @@ void main() {
       expect(apres - avant, 1110, reason: 'la prescription du 20/08 garde les anciens prix, celle du 01/10 prend les versions du 15/09, alors que le jour courant est le 31/10');
     });
 
-    test('RG-09 : carte expirée → aucune part assureur, imagerie et reste au tarif non assuré (E340)', () {
+    test('Carte expirée → aucune part assureur, imagerie et reste au tarif non assuré (E340)', () {
       final c = liste((v['cas'] as Map)['prescrire'])[2];
       final f = liste((c['sortie'] as Map)['inserts'] == null ? [] : ((c['sortie'] as Map)['inserts'] as Map)['factures']).first;
       expect(f['partAssurance'], 0);

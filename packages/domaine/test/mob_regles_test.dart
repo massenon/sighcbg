@@ -216,10 +216,10 @@ void main() {
       expect(o['emise'], isTrue);
       expect(o['noteId'], 'n1');
       expect((o['lignes'] as List).single, {'produitId': 'PRD0001', 'medicament': 'PARACETAMOL 500 MG', 'quantite': 2, 'posologie': '1 cp × 3/j', 'dureeJours': 5});
-      expect(o.toString().contains('prix'), isFalse, reason: 'le prix ne part pas du téléphone (RG-02 : le poste lit le catalogue)');
+      expect(o.toString().contains('prix'), isFalse, reason: 'le prix ne part pas du téléphone (le poste lit le catalogue)');
     });
 
-    test('refus nommés : durée hors bornes, quantité absente ou non entière, médicament hors catalogue, stock insuffisant (RG-03)', () {
+    test('refus nommés : durée hors bornes, quantité absente ou non entière, médicament hors catalogue, stock insuffisant', () {
       RefusMobile refus(Map<String, String> s) {
         try {
           ordonnance(s);
@@ -239,7 +239,7 @@ void main() {
       final archive = refus({'med': 'PRD0004', 'quantite': '1', 'poso': 'y', 'duree': '5'});
       expect(archive.code, 'PRODUIT_INCONNU', reason: 'un produit archivé n\'est plus prescriptible');
       final stock = refus({'med': 'PRD0002', 'quantite': '3', 'poso': 'y', 'duree': '5'});
-      expect((stock.code, stock.motif, stock.geste), ('STOCK_INSUFFISANT', 'Stock insuffisant pour « AMOXICILLINE 500 MG » : disponible : 2 ; demandé : 3 (RG-03).', 'Corriger la quantité ou demander un transfert du gros.'));
+      expect((stock.code, stock.motif, stock.geste), ('STOCK_INSUFFISANT', 'Stock insuffisant pour « AMOXICILLINE 500 MG » : disponible : 2 ; demandé : 3.', 'Corriger la quantité ou demander un transfert du gros.'));
       expect(ordonnance({'med': 'PRD0002', 'quantite': '2', 'poso': 'y', 'duree': '5'})['emise'], isTrue, reason: 'le stock exactement épuisé est accepté');
     });
   });

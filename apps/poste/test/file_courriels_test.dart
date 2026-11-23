@@ -33,7 +33,7 @@ void main() {
   const echec = IssueEnvoi.echec('connexion', 'Serveur injoignable.');
   File fichier() => File('${d.path}/courriels.json');
 
-  test('le message est ÉCRIT sur disque avant tout essai, sans mot de passe ; le premier essai le fait partir et il RESTE au fichier (RG-14)', () async {
+  test('le message est ÉCRIT sur disque avant tout essai, sans mot de passe ; le premier essai le fait partir et il RESTE au fichier', () async {
     var appels = 0;
     final f = creer((m) async {
       appels++;

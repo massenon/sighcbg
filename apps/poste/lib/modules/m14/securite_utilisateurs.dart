@@ -30,7 +30,7 @@ class EcranSecuriteUtilisateurs extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Écran réservé à l’administrateur système. La politique est une fiche unique ; chaque paramètre dit sa source et s’il est appliqué par la maquette. Un mot de passe ne s’affiche ni ne se conserve ici : on impose sa réinitialisation. Bloquer, débloquer et clôturer sont journalisés (RG-12) ; rien n’est supprimé (RG-14).';
+      'Écran réservé à l’administrateur système. La politique est une fiche unique ; chaque paramètre dit sa source et s’il est appliqué par la maquette. Un mot de passe ne s’affiche ni ne se conserve ici : on impose sa réinitialisation. Bloquer, débloquer et clôturer sont journalisés ; rien n’est supprimé.';
 
   @override
   State<EcranSecuriteUtilisateurs> createState() => _EtatSecurite();

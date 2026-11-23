@@ -30,7 +30,7 @@ class EcranDispensation extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Aucune dispensation manuelle (décision du 02/09/2026) : toute délivrance naît d’une ordonnance du médecin, passée en caisse — le justificatif de sortie est le numéro d’ordonnance (RG-03). Cet écran est le REGISTRE des délivrances faites ; le geste se fait sur la file de la pharmacie, débloquée par l’encaissement. RG-02 — prix d’achat sans marge ; RG-05 — FEFO.';
+      'Aucune dispensation manuelle (décision du 02/09/2026) : toute délivrance naît d’une ordonnance du médecin, passée en caisse — le justificatif de sortie est le numéro d’ordonnance. Cet écran est le REGISTRE des délivrances faites ; le geste se fait sur la file de la pharmacie, débloquée par l’encaissement. Prix d’achat sans marge ; FEFO.';
 
   @override
   Widget build(BuildContext context) {
@@ -291,13 +291,13 @@ class EcranDispensation extends StatelessWidget with EcranMaquette {
           ],
           if (manque > 0)
             NoteSigh(
-                'RG-03 — le stock ne peut pas devenir négatif. ${manque == 1 ? 'Une ligne réglée n’est' : '$manque lignes réglées ne sont'} pas couverte(s) : approvisionner la pharmacie par un transfert depuis le magasin, puis revenir ici'
+                'Le stock ne peut pas devenir négatif. ${manque == 1 ? 'Une ligne réglée n’est' : '$manque lignes réglées ne sont'} pas couverte(s) : approvisionner la pharmacie par un transfert depuis le magasin, puis revenir ici'
                 '${couvertes.isEmpty ? '.' : ', ou délivrer dès maintenant les lignes couvertes (les autres resteront délivrables).'}',
                 ton: TonSigh.danger,
                 icone: LucideIcons.triangleAlert)
           else if (aServir.isNotEmpty)
             const NoteSigh(
-                'La sortie portera le numéro d’ordonnance comme justificatif (RG-03) et sera valorisée au prix d’achat (RG-02).',
+                'La sortie portera le numéro d’ordonnance comme justificatif et sera valorisée au prix d’achat.',
                 ton: TonSigh.info)
           else
             const NoteSigh('Aucune ligne délivrable pour l’instant.', ton: TonSigh.info),

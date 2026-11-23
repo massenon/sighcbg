@@ -304,7 +304,7 @@ class EcranReliquats extends StatelessWidget with EcranMaquette {
     final motif = await confirmerAvecMotif(ctx,
         titre: 'Déclarer ${f['patient']} insolvable ?',
         message:
-            'La créance de ${money(f['reliquat'])} reste inscrite et due : la déclaration ne l’efface pas. Elle signale que le recouvrement amiable a échoué et que le dossier passe au traitement contentieux. L’opération est journalisée (RG-12).',
+            'La créance de ${money(f['reliquat'])} reste inscrite et due : la déclaration ne l’efface pas. Elle signale que le recouvrement amiable a échoué et que le dossier passe au traitement contentieux. L’opération est journalisée.',
         libelleOk: 'Déclarer insolvable',
         dangereux: true);
     if (motif == null || !ctx.mounted) return;

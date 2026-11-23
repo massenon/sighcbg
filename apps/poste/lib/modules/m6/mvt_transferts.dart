@@ -35,7 +35,7 @@ class EcranTransferts extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'RG-03 — chaque transfert génère un bon numéroté et deux mouvements de stock symétriques ; le stock du magasin ne peut jamais devenir négatif.';
+      'Chaque transfert génère un bon numéroté et deux mouvements de stock symétriques ; le stock du magasin ne peut jamais devenir négatif.';
 
   @override
   State<EcranTransferts> createState() => _EtatTransferts();
@@ -328,7 +328,7 @@ class _EtatTransferts extends State<EcranTransferts> {
     final ok = await confirmerSigh(ctx,
         titre: 'Un bon de transfert ne se modifie pas',
         message: 'Le bon ${t['reference']} a déjà déplacé le stock : deux mouvements symétriques ont été écrits, le magasin débité et la pharmacie créditée. '
-            'Le corriger ici laisserait les deux stocks faux sans qu’aucun mouvement ne le dise (RG-03).\n\n'
+            'Le corriger ici laisserait les deux stocks faux sans qu’aucun mouvement ne le dise.\n\n'
             'Pour corriger : archiver ce bon, puis en émettre un nouveau avec les bonnes quantités.',
         libelleOk: 'Archiver ce bon',
         dangereux: true);

@@ -31,7 +31,7 @@ void main() {
     }
   });
 
-  test('un rôle qui ne voit pas l\'écran ne le trouve pas (RG-13) : le rôle de stock n\'a pas « Prescripteurs »', () {
+  test('un rôle qui ne voit pas l\'écran ne le trouve pas : le rôle de stock n\'a pas « Prescripteurs »', () {
     expect(ecrans('stock', 'prescripteur'), isNot(contains('Prescripteurs & exécutants de soins')));
   });
 

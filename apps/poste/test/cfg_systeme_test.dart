@@ -134,7 +134,7 @@ void main() {
     expect(m.collection('patients').toutes.length, avant);
   });
 
-  casM14('ARCHIVER le jeu de démonstration (geste par défaut, RG-14) : motif exigé, rien n’est supprimé, bilan affiché, Corbeille, journal conservé, essentielles intactes', (t) async {
+  casM14('ARCHIVER le jeu de démonstration (geste par défaut) : motif exigé, rien n’est supprimé, bilan affiché, Corbeille, journal conservé, essentielles intactes', (t) async {
     final m = magasinM14();
     final produits = m.collection('produits').toutes.length;
     final patients = m.collection('patients').toutes.length;
@@ -147,7 +147,7 @@ void main() {
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Autoriser'));
     expect(find.text('Mise en production'), findsOneWidget);
     await toucherM14(t, find.byKey(const Key('cfb:reinit:archiver')));
-    expect(find.textContaining('Rien n’est supprimé (RG-14)'), findsOneWidget, reason: 'la confirmation DIT que rien n’est supprimé');
+    expect(find.textContaining('Rien n’est supprimé'), findsOneWidget, reason: 'la confirmation DIT que rien n’est supprimé');
     await t.tap(find.widgetWithText(BoutonSigh, 'Archiver le jeu de démonstration').last);
     await t.pump(const Duration(milliseconds: 400));
     expect(m.collection('patients').actives, isNotEmpty, reason: 'sans motif, rien ne part');
@@ -217,8 +217,8 @@ void main() {
     expect(reglage(m, 'reinitAutorisee')!['valeur'], true);
     expect(find.text('Autorisée'), findsOneWidget);
     expect(m.collection('audit').toutes.any((a) => a['action'] == 'Déverrouillage'), isTrue);
-    expect(find.text('Suppression physique (hors RG-14)'), findsOneWidget);
-    expect(find.textContaining('CONTREDIT RG-14'), findsOneWidget, reason: 'l’écran dit que la suppression physique contredit RG-14');
+    expect(find.text('Suppression physique'), findsOneWidget);
+    expect(find.textContaining('CONTREDIT le principe'), findsOneWidget, reason: 'l’écran dit que la suppression physique contredit RG-14');
     await toucherM14(t, find.byKey(const Key('cfb:reinit:supprimer')));
     expect(find.textContaining('Les ${plan.tables} tables d’activité seront VIDÉES'), findsOneWidget);
     // Sans rien saisir : refus NOMMÉ dans la fenêtre, rien ne part.
@@ -267,7 +267,7 @@ void main() {
     expect(m.collection('echeancesFiscales').toutes.any((e) => e['paye'] == true), isFalse);
     expect(cfbCorbeille(m).where((l) => !gardees.contains(l.collection)), isEmpty, reason: 'la corbeille est vidée avec les jeux de test');
     expect(cfbNomsCollections().where((n) => !gardees.contains(n)).fold<int>(0, (a, n) => a + m.collection(n).archivees.length), 0);
-    expect(m.collection('audit').toutes.length, 1, reason: 'le journal est vidé ; seule reste l’entrée qui dit le vidage (RG-12)');
+    expect(m.collection('audit').toutes.length, 1, reason: 'le journal est vidé ; seule reste l’entrée qui dit le vidage');
     final j = m.collection('audit').toutes.first;
     expect([j['action'], j['module'], j['entite'], j['reference']], ['Réinitialisation des jeux de test', 'CFG', 'Base', 'vidage']);
     final apres = (j['apres'] as Map).cast<String, Object?>();
@@ -393,7 +393,7 @@ void main() {
       await toucherM14(t, find.byKey(const Key('cfg:bascule:PAIE-NS132')));
       await confirmer(t, 'Rouvrir l’activité');
       final r = paiFicheBascule(m.collection('modulesActifs').toutes, paiBasculeNs132)!;
-      expect([r['id'], r['actif'], r['rouvertLe']], [f['id'], true, '2026-10-30'], reason: 'la même fiche, jamais supprimée (RG-14)');
+      expect([r['id'], r['actif'], r['rouvertLe']], [f['id'], true, '2026-10-30'], reason: 'la même fiche, jamais supprimée');
       expect(paiActivites(m.collection('modulesActifs').toutes).primesNs132, true);
       expect(m.collection('audit').toutes.any((a) => a['action'] == 'Réouverture d’une activité de la paie' && a['reference'] == 'PAIE-NS132'), isTrue);
       expect(find.text('Ouverte'), findsNWidgets(2));

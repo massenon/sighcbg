@@ -222,7 +222,7 @@ void main() {
       expect(textes(t), contains('Aucune vente sur la période pour les clients retenus.'));
     });
 
-    essai('une vente nouvelle entre dans le point, une pièce archivée en sort (RG-14)', (t) async {
+    essai('une vente nouvelle entre dans le point, une pièce archivée en sort', (t) async {
       final m = magasin();
       final v = cas('ventes', 'mois fini le 16/08/2026');
       final avant = norm((v['kpis'] as List).first['valeur']);

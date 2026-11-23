@@ -119,7 +119,7 @@ class CaisseComptoir {
     final ins = a.ajouter('factures', fiche, 'FAC');
     // L'encaissement : débit 571 de la part réglée, crédit 706 du total ; équilibré avant d'exister (RG-10), brouillon.
     final ecr = d.ecritureEncaissement(ins, d.nombreOuZero(ins['montantPaye']), jour, a.fiches('ecritures'));
-    if (ecr.isEmpty) throw StateError('Écriture d\'encaissement refusée pour ${ins['numero']} (RG-10).');
+    if (ecr.isEmpty) throw StateError('Écriture d\'encaissement refusée pour ${ins['numero']}.');
     poserEcritures(ecr);
     return ResultatVente(ins, r.sorties);
   }

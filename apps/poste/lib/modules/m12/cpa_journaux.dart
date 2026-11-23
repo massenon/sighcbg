@@ -23,7 +23,7 @@ class EcranJournaux extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Écran calculé : un journal est la vue des écritures d’une nature donnée. Il ne se saisit pas — les écritures se corrigent depuis la saisie comptable, seul endroit où l’équilibre débit / crédit est contrôlé (RG-10).';
+      'Écran calculé : un journal est la vue des écritures d’une nature donnée. Il ne se saisit pas — les écritures se corrigent depuis la saisie comptable, seul endroit où l’équilibre débit / crédit est contrôlé.';
 
   static Fiche _ligne(CpaLigneJournal j) => {
         'id': j.code,

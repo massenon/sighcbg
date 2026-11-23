@@ -91,7 +91,7 @@ void main() {
       expect(r.motif, contains('n\'est pas arrêté'));
     });
 
-    test('une version ARCHIVÉE est ignorée : le taux précédent reprend (RG-14, la version n\'est pas supprimée)', () {
+    test('une version ARCHIVÉE est ignorée : le taux précédent reprend (la version n\'est pas supprimée)', () {
       final archive = [for (final f in bareme) f['id'] == 'B4' ? {...f, 'statut': 'archive'} : f];
       expect(cpdTauxAibALaDate(archive, sans, DateTime(2027, 3, 1)).taux, 5);
       expect(cpdFinDeVersion(archive, archive[0]), isNull, reason: 'la précédente est « rouverte » d\'elle-même : sa fin est calculée, jamais stockée');

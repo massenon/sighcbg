@@ -432,7 +432,7 @@ String cfbTexteEtat(CfbEtatConfiguration e, String objet, String Function(String
 // Obligations fiscales et paramètres ORTB : versions datées
 // =============================================================================================================================================
 
-const String cfbSourceObligations = 'Précisions du comptable (réunion du 19/08/2026) ; calendrier confirmé par la Direction le 25/08/2026';
+const String cfbSourceObligations = 'Précisions du comptable (réunion du 19/08/2026)';
 
 /// La fiche d'une obligation de la SEMENCE (`D.semenceObligations()`) : `type: 'obligation'`, `dateEffet` nul (depuis l'ouverture), non validée.
 CfaFiche cfbFicheDepuisObligation(CfbObligation o, {String? id}) => {

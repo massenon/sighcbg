@@ -220,7 +220,7 @@ void main() {
       expect(preparerCertificationFactureTiers(m.collection(colFacturesTiers).parId(f['id'])!).refus!.code, 'PIECE_CONTRE_PASSEE');
       r.annuler();
       expect(m.collection(colAvoirsTiers).actives, isEmpty);
-      expect(m.collection(colAvoirsTiers).toutes, hasLength(1), reason: 'archivé, jamais supprimé (RG-14)');
+      expect(m.collection(colAvoirsTiers).toutes, hasLength(1), reason: 'archivé, jamais supprimé');
     });
 
     test('la ligne du relevé est de nouveau offerte après un avoir total (même moteur que l\'écran)', () {

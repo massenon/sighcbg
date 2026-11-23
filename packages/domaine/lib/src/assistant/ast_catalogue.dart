@@ -138,9 +138,9 @@ const List<IntentionAst> catalogueAstDefaut = [
     groupe: 'Patients (M1)',
     libelle: 'Validité de l’assurance à la date du jour ou à une date',
     ecransLecture: ['m1-patients', 'm9-assures', 'm8-facturation'],
-    sources: ['packages/domaine/lib/src/caisse/prise_en_charge.dart : carteValide, couvertureALaDate (RG-09, couverture datée)'],
+    sources: ['packages/domaine/lib/src/caisse/prise_en_charge.dart : carteValide, couvertureALaDate (couverture datée)'],
     statut: 'calculable',
-    raison: 'RG-09 se lit à la date par le moteur de la caisse ; une carte absente se dit « aucune carte », jamais « invalide » ni zéro.',
+    raison: 'La couverture se lit à la date par le moteur de la caisse ; une carte absente se dit « aucune carte », jamais « invalide » ni zéro.',
     indices: [('assurance', 4), ('assure', 2), ('assureur', 2), ('mutuelle', 3), ('carte', 1), ('valide', 1), ('valable', 1), ('validite', 2), ('jusqu a quand', 2), ('compagnie', 2), ('couverture', 2), ('prise en charge', 3)],
     requis: ['patient'],
     futurOk: true,
@@ -179,7 +179,7 @@ const List<IntentionAst> catalogueAstDefaut = [
     groupe: 'Tarifs (CFG)',
     libelle: 'Prix d’un acte, d’une analyse ou d’un produit (deux prix, du jour ou à une date)',
     ecransLecture: ['cfg-tarifs', 'm8-facturation', 'm6-produits'],
-    sources: ['packages/domaine/lib/src/tarifs/tarifs.dart : ReferentielTarifs.instantane, enVigueur, aLaDate (versions datées)', 'collection `produits` : prixVente (médicaments, RG-02)'],
+    sources: ['packages/domaine/lib/src/tarifs/tarifs.dart : ReferentielTarifs.instantane, enVigueur, aLaDate (versions datées)', 'collection `produits` : prixVente (médicaments)'],
     statut: 'calculable',
     raison: 'Le référentiel de prix est unique et daté : deux colonnes (non assuré, assuré), la version en vigueur à la date, la mention « valeur d’attente » quand la version est provisoire. '
         'Un tiret est une valeur manquante, jamais un zéro.',
@@ -210,11 +210,11 @@ const List<IntentionAst> catalogueAstDefaut = [
     libelle: 'Niveau d’un article (total, gros, détail), seuil, lots dans l’ordre FEFO',
     ecransLecture: ['m6-produits', 'm6-stock-gros', 'm6-stock-detail', 'm6-lots', 'm5-reactifs'],
     sources: [
-      'packages/domaine/lib/src/stock/stock.dart : ordreFefo, etatStock, seuilFixe ; collections `produits` (stock, stockGros, stockDetail, seuilAlerte, emplacement) et `lots` (datePeremption, quantiteRestante, RG-05)',
+      'packages/domaine/lib/src/stock/stock.dart : ordreFefo, etatStock, seuilFixe ; collections `produits` (stock, stockGros, stockDetail, seuilAlerte, emplacement) et `lots` (datePeremption, quantiteRestante)',
       'packages/domaine/lib/src/assistant/ast_stock_date.dart : reconstituerStockA ; collection `mouvements` (date, type, quantite, stockType, sens)',
     ],
     statut: 'calculable',
-    raison: 'Le stock se lit sur la fiche article ; l’ordre de sortie est le tri des lots par péremption (RG-05). À une date PASSÉE (décision du 16/11/2026), le stock est RECONSTITUÉ : stock actuel moins les mouvements postérieurs, par magasin ; '
+    raison: 'Le stock se lit sur la fiche article ; l’ordre de sortie est le tri des lots par péremption. À une date PASSÉE (décision du 16/11/2026), le stock est RECONSTITUÉ : stock actuel moins les mouvements postérieurs, par magasin ; '
         'un mouvement illisible (sans date, sans quantité, de sens inconnu), un stock actuel incohérent ou une reconstitution négative rendent « non calculable », jamais zéro.',
     indices: [('stock', 3), ('combien reste', 4), ('il reste', 2), ('quantite', 2), ('par lot', 2), ('lot', 1), ('lots', 1), ('fefo', 3), ('sortir en premier', 4), ('disponible', 1), ('combien de', 2), ('en rayon', 2), ('on a encore', 4), ('encore du', 3), ('encore des', 3), ('je sors', 3), ('sors en premier', 4), ('quel lot', 4), ('y avait', 3), ('pharmacie', 2)],
     requis: ['article'],
@@ -298,14 +298,14 @@ const List<IntentionAst> catalogueAstDefaut = [
   IntentionAst(
     id: 'I13',
     groupe: 'Achats (M7)',
-    libelle: 'Commandes en attente de validation (RG-04) et validateur',
+    libelle: 'Commandes en attente de validation et validateur',
     ecransLecture: ['m7-commandes'],
     sources: [
       'packages/domaine/lib/src/achats/commandes.dart : statuts (attente_validation, validee), valideePar, dateValidation',
       'packages/domaine/lib/src/droits/gestes_reserves.dart : gesteValiderAchats, DroitsGestes (qui détient le geste, matrice en force)',
     ],
     statut: 'calculable',
-    raison: 'RG-04 : une commande de stock gros est validée avant transmission par le titulaire du geste réservé « Valider les achats », LU dans la matrice (jamais un poste en dur). '
+    raison: 'Une commande de stock gros est validée avant transmission par le titulaire du geste réservé « Valider les achats », LU dans la matrice (jamais un poste en dur). '
         'Un rôle qui ne détient pas le geste reçoit un SUIVI (« voici ce qui attend la validation de <poste> »), jamais « à valider par vous » (décision du 16/11/2026).',
     indices: [('commande*', 4), ('attente', 2), ('validation', 2), ('valider', 2), ('valide', 1), ('bon de commande', 3), ('ma validation', 5), ('mon accord', 4)],
     refus: ['LECTURE_NON_AUTORISEE', 'AUCUN_RESULTAT'],
@@ -500,7 +500,7 @@ const List<IntentionAst> catalogueAstDefaut = [
     groupe: 'Aide',
     libelle: 'Glossaire et règles de gestion (« c’est quoi… »)',
     ecransLecture: [],
-    sources: ['collection `fichesAide` (type definition : titre, motsCles, definition, statut validee, validePar, valideLe) — AUCUNE fiche n’est livrée ; les règles RG-01 à RG-14 vivent dans la documentation du dépôt, pas dans une collection du poste'],
+    sources: ['collection `fichesAide` (type definition : titre, motsCles, definition, statut validee, validePar, valideLe) — AUCUNE fiche n’est livrée ; les règles de gestion vivent dans la documentation du dépôt, pas dans une collection du poste'],
     statut: 'petit_lot',
     raison: 'Reconnue et LIVRÉE pour dire « pas de fiche » (décision du 16/11/2026) : aucune fiche de glossaire validée n’est portée au magasin du poste. La réponse le dit au lieu de définir de mémoire.',
     indices: [('c est quoi', 6), ('c quoi', 6), ('que veut dire', 6), ('qu est ce que', 3), ('qu est ce qu une', 6), ('qu est ce qu un', 6), ('definition*', 5), ('signifie', 5), ('veut dire quoi', 6)],
@@ -541,7 +541,7 @@ const List<IntentionAst> catalogueAstDefaut = [
     ecransLecture: ['m12-balance'],
     sources: ['packages/domaine/lib/src/comptabilite/cpa_ecritures.dart : cpaBalance ; collections `ecritures` (date, compte, debit, credit, statut) et `comptes`'],
     statut: 'calculable',
-    raison: 'La balance de l’écran, restreinte aux écritures VALIDÉES datées de la période (le mois par défaut) ; les brouillons sont comptés et dits, jamais ajoutés en silence. RG-10 : l’équilibre débit = crédit est vérifié et dit.',
+    raison: 'La balance de l’écran, restreinte aux écritures VALIDÉES datées de la période (le mois par défaut) ; les brouillons sont comptés et dits, jamais ajoutés en silence. L’équilibre débit = crédit est vérifié et dit.',
     indices: [('balance des comptes', 9), ('balance comptable', 9), ('balance generale', 9), ('balance', 4)],
     historique: true,
     refus: ['LECTURE_NON_AUTORISEE', 'PERIODE_FUTURE', 'AUCUN_RESULTAT'],

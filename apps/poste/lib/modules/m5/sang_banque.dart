@@ -96,7 +96,7 @@ class EcranBanqueSang extends StatelessWidget with EcranMaquette {
     final motif = await confirmerAvecMotif(ctx,
         titre: 'Archiver cet enregistrement ?',
         message:
-            'Archivage logique (RG-14) : la donnée reste consultable et l’opération est annulable.',
+            'Archivage logique : la donnée reste consultable et l’opération est annulable.',
         libelleOk: 'Archiver',
         dangereux: true);
     if (motif == null || !ctx.mounted) return;

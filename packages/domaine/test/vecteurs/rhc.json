@@ -4327,7 +4327,7 @@
    }
   },
   "annulationReglee": {
-   "modale": "Annuler l’événement « Mariage de KIAVUMU S. » ? Attention. 2 participation(s) sur 43 ont déjà été réglées, pour 3 000 FCFA. L’annulation archive l’événement et ses participations non réglées ; les sommes déjà encaissées restent tracées et devront être restituées hors application. Conformément à RG-14, rien n’est supprimé : tout reste consultable et restaurable. Motif (consigné dans le journal d’audit) Annuler Annuler l’événement",
+   "modale": "Annuler l’événement « Mariage de KIAVUMU S. » ? Attention. 2 participation(s) sur 43 ont déjà été réglées, pour 3 000 FCFA. L’annulation archive l’événement et ses participations non réglées ; les sommes déjà encaissées restent tracées et devront être restituées hors application. Conformément aux règles de la clinique, rien n’est supprimé : tout reste consultable et restaurable. Motif (consigné dans le journal d’audit) Annuler Annuler l’événement",
    "resultat": {
     "toasts": [
      [
@@ -4357,7 +4357,7 @@
    }
   },
   "annulationDue": {
-   "modale": "Annuler l’événement « Baptême test » ? 43 participation(s) ont été engendrées, aucune n’a encore été réglée. L’annulation les archive toutes : rien n’a été encaissé, rien n’est à restituer. Conformément à RG-14, rien n’est supprimé : tout reste consultable et restaurable. Motif (consigné dans le journal d’audit) Annuler Annuler l’événement",
+   "modale": "Annuler l’événement « Baptême test » ? 43 participation(s) ont été engendrées, aucune n’a encore été réglée. L’annulation les archive toutes : rien n’a été encaissé, rien n’est à restituer. Conformément aux règles de la clinique, rien n’est supprimé : tout reste consultable et restaurable. Motif (consigné dans le journal d’audit) Annuler Annuler l’événement",
    "resultat": {
     "toasts": [
      [
@@ -4403,7 +4403,7 @@
    ]
   },
   "annulationVide": {
-   "modale": "Annuler l’événement « Sans participation » ? Aucune participation n’a encore été engendrée pour cet événement : l’annulation n’a donc aucune conséquence financière. Conformément à RG-14, l’événement est archivé et non supprimé — il reste consultable et restaurable. Motif (consigné dans le journal d’audit) Annuler Annuler l’événement",
+   "modale": "Annuler l’événement « Sans participation » ? Aucune participation n’a encore été engendrée pour cet événement : l’annulation n’a donc aucune conséquence financière. Conformément aux règles de la clinique, l’événement est archivé et non supprimé — il reste consultable et restaurable. Motif (consigné dans le journal d’audit) Annuler Annuler l’événement",
    "resultat": {
     "toasts": [
      [
@@ -5654,7 +5654,7 @@
    }
   },
   "retenue": {
-   "modale": "Confirmer la retenue sur salaire ? La participation de 1 000 FCFA due par ODJIPIAR YUDJOUVOU Bodje est portée en retenue sur le bulletin de décembre 2026. Confirmer signifie que la retenue a bien été opérée sur la paie du mois. L’opération reste annulable et journalisée (RG-12). Annuler Confirmer la retenue",
+   "modale": "Confirmer la retenue sur salaire ? La participation de 1 000 FCFA due par ODJIPIAR YUDJOUVOU Bodje est portée en retenue sur le bulletin de décembre 2026. Confirmer signifie que la retenue a bien été opérée sur la paie du mois. L’opération reste annulable et journalisée. Annuler Confirmer la retenue",
    "resultat": {
     "toasts": [
      [
@@ -5813,7 +5813,7 @@
    ]
   },
   "annulation": {
-   "modale": "Annuler le règlement ? Le règlement de 1 000 FCFA par TIAMOU Noupi (reçu REC-PART-0001) est annulé et la participation redevient due. Si des espèces ont été encaissées, leur restitution se fait hors application. L’annulation est journalisée (RG-12). Motif (consigné dans le journal d’audit) Annuler Annuler le règlement",
+   "modale": "Annuler le règlement ? Le règlement de 1 000 FCFA par TIAMOU Noupi (reçu REC-PART-0001) est annulé et la participation redevient due. Si des espèces ont été encaissées, leur restitution se fait hors application. L’annulation est journalisée. Motif (consigné dans le journal d’audit) Annuler Annuler le règlement",
    "resultat": {
     "toasts": [
      [

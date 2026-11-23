@@ -69,7 +69,7 @@ const _parcours = [
   ParcoursTba('Valider les écritures du jour', 'file-check-2', 'Écritures', 'La caisse a posé des brouillons.', [
     EtapeTba('Relire les écritures en brouillon',
         ecran: 'm12-ecritures', detail: 'Chaque encaissement en pose une : 571 Caisse, 411 Clients, 706 Prestations.'),
-    EtapeTba('Vérifier l’équilibre', ecran: 'm12-ecritures', detail: 'RG-10 — débit = crédit.'),
+    EtapeTba('Vérifier l’équilibre', ecran: 'm12-ecritures', detail: 'Débit = crédit.'),
     EtapeTba('Valider', ecran: 'm12-ecritures', detail: 'C’est un geste humain : sans lui, la recette se ressaisirait à la main.'),
   ]),
   ParcoursTba('Déclarer et payer', 'siren', 'Échéances', 'Impôts, CNSS, CCIB.', [

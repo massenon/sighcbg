@@ -1069,7 +1069,7 @@
       },
       "definiLe": "2026-08-27",
       "definiPar": "Direction",
-      "motif": "Zone 1 du dossier — identification, coordonnées, couverture, constantes. La zone clinique ne lui est pas ouverte (RG-13) et chaque consultation du dossier est journalisée. Les tarifs publics lui sont ouverts en lecture (phase 3) : renseigner un prix au guichet."
+      "motif": "Zone 1 du dossier — identification, coordonnées, couverture, constantes. La zone clinique ne lui est pas ouverte et chaque consultation du dossier est journalisée. Les tarifs publics lui sont ouverts en lecture (phase 3) : renseigner un prix au guichet."
      }
     ]
    },
@@ -1869,7 +1869,7 @@
       },
       "definiLe": "2026-11-01",
       "definiPar": "BICHIASI Cezoune Sichovian",
-      "motif": "Zone 1 du dossier — identification, coordonnées, couverture, constantes. La zone clinique ne lui est pas ouverte (RG-13) et chaque consultation du dossier est journalisée. Les tarifs publics lui sont ouverts en lecture (phase 3) : renseigner un prix au guichet."
+      "motif": "Zone 1 du dossier — identification, coordonnées, couverture, constantes. La zone clinique ne lui est pas ouverte et chaque consultation du dossier est journalisée. Les tarifs publics lui sont ouverts en lecture (phase 3) : renseigner un prix au guichet."
      }
     ]
    },
@@ -2129,7 +2129,7 @@
       },
       "definiLe": "2026-08-27",
       "definiPar": "Direction",
-      "motif": "Encaisse et délivre. La pharmacie de DÉTAIL lui est rattachée ; le magasin central et les transferts restent au Gestionnaire de Stock — séparation des tâches. Aucun accès clinique (RG-13)."
+      "motif": "Encaisse et délivre. La pharmacie de DÉTAIL lui est rattachée ; le magasin central et les transferts restent au Gestionnaire de Stock — séparation des tâches. Aucun accès clinique."
      },
      {
       "id": "RBAC04",
@@ -2957,7 +2957,7 @@
       },
       "definiLe": "2026-11-01",
       "definiPar": "BICHIASI Cezoune Sichovian",
-      "motif": "Encaisse et délivre. La pharmacie de DÉTAIL lui est rattachée ; le magasin central et les transferts restent au Gestionnaire de Stock — séparation des tâches. Aucun accès clinique (RG-13)."
+      "motif": "Encaisse et délivre. La pharmacie de DÉTAIL lui est rattachée ; le magasin central et les transferts restent au Gestionnaire de Stock — séparation des tâches. Aucun accès clinique."
      },
      {
       "id": "RBAC04",
@@ -6025,7 +6025,7 @@
       },
       "definiLe": "2026-09-02",
       "definiPar": "Direction",
-      "motif": "La comptabilité, la caisse (avoirs compris), les créances, la paie et le fiscal. Les achats et le stock se lisent ; la facture fournisseur s’y saisit car c’est une pièce comptable. Aucun accès clinique (RG-13)."
+      "motif": "La comptabilité, la caisse (avoirs compris), les créances, la paie et le fiscal. Les achats et le stock se lisent ; la facture fournisseur s’y saisit car c’est une pièce comptable. Aucun accès clinique."
      }
     ]
    },
@@ -6800,7 +6800,7 @@
       },
       "definiLe": "2026-11-01",
       "definiPar": "BICHIASI Cezoune Sichovian",
-      "motif": "La comptabilité, la caisse (avoirs compris), les créances, la paie et le fiscal. Les achats et le stock se lisent ; la facture fournisseur s’y saisit car c’est une pièce comptable. Aucun accès clinique (RG-13)."
+      "motif": "La comptabilité, la caisse (avoirs compris), les créances, la paie et le fiscal. Les achats et le stock se lisent ; la facture fournisseur s’y saisit car c’est une pièce comptable. Aucun accès clinique."
      }
     ]
    },
@@ -7011,7 +7011,7 @@
       },
       "definiLe": "2026-09-02",
       "definiPar": "Direction",
-      "motif": "Courriers, réunions, événements, ambulance, documentaire et états — le secrétariat de l’établissement. Il identifie un patient pour un courrier, il ne lit pas son dossier (RG-13)."
+      "motif": "Courriers, réunions, événements, ambulance, documentaire et états — le secrétariat de l’établissement. Il identifie un patient pour un courrier, il ne lit pas son dossier."
      }
     ]
    },
@@ -7774,7 +7774,7 @@
       },
       "definiLe": "2026-11-01",
       "definiPar": "BICHIASI Cezoune Sichovian",
-      "motif": "Courriers, réunions, événements, ambulance, documentaire et états — le secrétariat de l’établissement. Il identifie un patient pour un courrier, il ne lit pas son dossier (RG-13)."
+      "motif": "Courriers, réunions, événements, ambulance, documentaire et états — le secrétariat de l’établissement. Il identifie un patient pour un courrier, il ne lit pas son dossier."
      }
     ]
    },
@@ -9676,7 +9676,7 @@
       },
       "definiLe": "2026-11-01",
       "definiPar": "BICHIASI Cezoune Sichovian",
-      "motif": "Zone 1 du dossier — identification, coordonnées, couverture, constantes. La zone clinique ne lui est pas ouverte (RG-13) et chaque consultation du dossier est journalisée. Les tarifs publics lui sont ouverts en lecture (phase 3) : renseigner un prix au guichet."
+      "motif": "Zone 1 du dossier — identification, coordonnées, couverture, constantes. La zone clinique ne lui est pas ouverte et chaque consultation du dossier est journalisée. Les tarifs publics lui sont ouverts en lecture (phase 3) : renseigner un prix au guichet."
      }
     ]
    },
@@ -10103,7 +10103,7 @@
       },
       "definiLe": "2026-11-01",
       "definiPar": "BICHIASI Cezoune Sichovian",
-      "motif": "Zone 1 du dossier — identification, coordonnées, couverture, constantes. La zone clinique ne lui est pas ouverte (RG-13) et chaque consultation du dossier est journalisée. Les tarifs publics lui sont ouverts en lecture (phase 3) : renseigner un prix au guichet."
+      "motif": "Zone 1 du dossier — identification, coordonnées, couverture, constantes. La zone clinique ne lui est pas ouverte et chaque consultation du dossier est journalisée. Les tarifs publics lui sont ouverts en lecture (phase 3) : renseigner un prix au guichet."
      }
     ]
    },
@@ -12911,7 +12911,7 @@
       },
       "definiLe": "2026-11-01",
       "definiPar": "BICHIASI Cezoune Sichovian",
-      "motif": "Encaisse et délivre. La pharmacie de DÉTAIL lui est rattachée ; le magasin central et les transferts restent au Gestionnaire de Stock — séparation des tâches. Aucun accès clinique (RG-13)."
+      "motif": "Encaisse et délivre. La pharmacie de DÉTAIL lui est rattachée ; le magasin central et les transferts restent au Gestionnaire de Stock — séparation des tâches. Aucun accès clinique."
      },
      {
       "id": "RBAC04",
@@ -13273,7 +13273,7 @@
       },
       "definiLe": "2026-11-01",
       "definiPar": "BICHIASI Cezoune Sichovian",
-      "motif": "Encaisse et délivre. La pharmacie de DÉTAIL lui est rattachée ; le magasin central et les transferts restent au Gestionnaire de Stock — séparation des tâches. Aucun accès clinique (RG-13)."
+      "motif": "Encaisse et délivre. La pharmacie de DÉTAIL lui est rattachée ; le magasin central et les transferts restent au Gestionnaire de Stock — séparation des tâches. Aucun accès clinique."
      },
      {
       "id": "RBAC04",
@@ -13509,7 +13509,7 @@
      },
      "definiLe": "2026-11-01",
      "definiPar": "BICHIASI Cezoune Sichovian",
-     "motif": "Encaisse et délivre. La pharmacie de DÉTAIL lui est rattachée ; le magasin central et les transferts restent au Gestionnaire de Stock — séparation des tâches. Aucun accès clinique (RG-13)."
+     "motif": "Encaisse et délivre. La pharmacie de DÉTAIL lui est rattachée ; le magasin central et les transferts restent au Gestionnaire de Stock — séparation des tâches. Aucun accès clinique."
     },
     {
      "id": "RBAC04",
@@ -14442,7 +14442,7 @@
      "detail": "1 compte(s) désormais bloqué(s)."
     }
    ],
-   "messageConfirmation": "Archiver le rôle « Ambulancier » ?1 compte(s) sont rattachés à ce rôle. Ils ne pourront plus ouvrir de session : la connexion sera refusée par une modale d’échec et chaque tentative vous sera signalée sur cet écran.Conformément à RG-14, le rôle n’est pas supprimé — il reste restaurable, avec ses habilitations.Motif (consigné dans le journal d’audit)AnnulerArchiver le rôle",
+   "messageConfirmation": "Archiver le rôle « Ambulancier » ?1 compte(s) sont rattachés à ce rôle. Ils ne pourront plus ouvrir de session : la connexion sera refusée par une modale d’échec et chaque tentative vous sera signalée sur cet écran.Conformément aux règles de la clinique, le rôle n’est pas supprimé — il reste restaurable, avec ses habilitations.Motif (consigné dans le journal d’audit)AnnulerArchiver le rôle",
    "autresIdentiques": true
   },
   {
@@ -15137,7 +15137,7 @@
      "detail": null
     }
    ],
-   "messageConfirmation": "Archiver le rôle « Veilleur de nuit » ?Aucun compte n’est rattaché à ce rôle. L’archivage reste logique (RG-14) et se défait.Motif (consigné dans le journal d’audit)AnnulerArchiver le rôle",
+   "messageConfirmation": "Archiver le rôle « Veilleur de nuit » ?Aucun compte n’est rattaché à ce rôle. L’archivage reste logique et se défait.Motif (consigné dans le journal d’audit)AnnulerArchiver le rôle",
    "autresIdentiques": true
   },
   {
@@ -16463,7 +16463,7 @@
       "statut": "archive",
       "definiLe": "2026-08-24",
       "definiPar": "Direction",
-      "motif": "Compte fermé sur décision de la Direction. Ses droits — M10 Ressources humaines et M11 Paie & Primes — sont transférés à la Directrice de l’Administration et des Finances (fiche RBAC06). Un rôle s’ARCHIVE, il ne se supprime jamais (RG-14) : effacer rendrait anonymes les bulletins qu’il a émis.",
+      "motif": "Compte fermé sur décision de la Direction. Ses droits — M10 Ressources humaines et M11 Paie & Primes — sont transférés à la Directrice de l’Administration et des Finances (fiche RBAC06). Un rôle s’ARCHIVE, il ne se supprime jamais : effacer rendrait anonymes les bulletins qu’il a émis.",
       "transfereA": "da"
      }
     ]
@@ -16602,7 +16602,7 @@
       "statut": "actif",
       "definiLe": "2026-08-24",
       "definiPar": "Direction",
-      "motif": "Compte fermé sur décision de la Direction. Ses droits — M10 Ressources humaines et M11 Paie & Primes — sont transférés à la Directrice de l’Administration et des Finances (fiche RBAC06). Un rôle s’ARCHIVE, il ne se supprime jamais (RG-14) : effacer rendrait anonymes les bulletins qu’il a émis.",
+      "motif": "Compte fermé sur décision de la Direction. Ses droits — M10 Ressources humaines et M11 Paie & Primes — sont transférés à la Directrice de l’Administration et des Finances (fiche RBAC06). Un rôle s’ARCHIVE, il ne se supprime jamais : effacer rendrait anonymes les bulletins qu’il a émis.",
       "transfereA": "da",
       "restaureLe": "2026-11-01",
       "restaurePar": "BICHIASI Cezoune Sichovian"
@@ -16617,7 +16617,7 @@
      "statut": "actif",
      "definiLe": "2026-08-24",
      "definiPar": "Direction",
-     "motif": "Compte fermé sur décision de la Direction. Ses droits — M10 Ressources humaines et M11 Paie & Primes — sont transférés à la Directrice de l’Administration et des Finances (fiche RBAC06). Un rôle s’ARCHIVE, il ne se supprime jamais (RG-14) : effacer rendrait anonymes les bulletins qu’il a émis.",
+     "motif": "Compte fermé sur décision de la Direction. Ses droits — M10 Ressources humaines et M11 Paie & Primes — sont transférés à la Directrice de l’Administration et des Finances (fiche RBAC06). Un rôle s’ARCHIVE, il ne se supprime jamais : effacer rendrait anonymes les bulletins qu’il a émis.",
      "transfereA": "da",
      "restaureLe": "2026-11-01",
      "restaurePar": "BICHIASI Cezoune Sichovian"
@@ -16770,7 +16770,7 @@
       "statut": "archive",
       "definiLe": "2026-08-24",
       "definiPar": "Direction",
-      "motif": "Compte fermé sur décision de la Direction. Ses droits — module M6 en totalité, annulation comprise — sont transférés au compte Caissier (fiche RBAC04). Rien n’est supprimé : la réouverture rendrait le compte en l’état (RG-14).",
+      "motif": "Compte fermé sur décision de la Direction. Ses droits — module M6 en totalité, annulation comprise — sont transférés au compte Caissier (fiche RBAC04). Rien n’est supprimé : la réouverture rendrait le compte en l’état.",
       "transfereA": "caissier"
      }
     ]
@@ -16909,7 +16909,7 @@
       "statut": "actif",
       "definiLe": "2026-08-24",
       "definiPar": "Direction",
-      "motif": "Compte fermé sur décision de la Direction. Ses droits — module M6 en totalité, annulation comprise — sont transférés au compte Caissier (fiche RBAC04). Rien n’est supprimé : la réouverture rendrait le compte en l’état (RG-14).",
+      "motif": "Compte fermé sur décision de la Direction. Ses droits — module M6 en totalité, annulation comprise — sont transférés au compte Caissier (fiche RBAC04). Rien n’est supprimé : la réouverture rendrait le compte en l’état.",
       "transfereA": "caissier",
       "restaureLe": "2026-11-01",
       "restaurePar": "BICHIASI Cezoune Sichovian"
@@ -16924,7 +16924,7 @@
      "statut": "actif",
      "definiLe": "2026-08-24",
      "definiPar": "Direction",
-     "motif": "Compte fermé sur décision de la Direction. Ses droits — module M6 en totalité, annulation comprise — sont transférés au compte Caissier (fiche RBAC04). Rien n’est supprimé : la réouverture rendrait le compte en l’état (RG-14).",
+     "motif": "Compte fermé sur décision de la Direction. Ses droits — module M6 en totalité, annulation comprise — sont transférés au compte Caissier (fiche RBAC04). Rien n’est supprimé : la réouverture rendrait le compte en l’état.",
      "transfereA": "caissier",
      "restaureLe": "2026-11-01",
      "restaurePar": "BICHIASI Cezoune Sichovian"

@@ -335,7 +335,7 @@ MrcAnalyse mrcAnalyserImport(String texte, MrcProfilImport profil, {Set<String> 
     if (q == null) {
       refuser('quantite', 'quantité non numérique');
     } else if (q < 0) {
-      refuser('quantite', 'quantité négative : le stock ne peut jamais devenir négatif (RG-03)');
+      refuser('quantite', 'quantité négative : le stock ne peut jamais devenir négatif');
     } else if (q != q.roundToDouble()) {
       refuser('quantite', 'quantité non entière');
     }

@@ -79,7 +79,7 @@ void main() {
             throwsA(isA<EcritureRefusee>().having((e) => e.motif, 'motif', contains('réservé au moteur'))),
             reason: j);
       }
-      expect(m.collection('audit').toutes.any((x) => x['action'] == 'Écriture refusée'), isTrue, reason: 'RG-12 : le refus est journalisé');
+      expect(m.collection('audit').toutes.any((x) => x['action'] == 'Écriture refusée'), isTrue, reason: 'Le refus est journalisé');
       poserANouveaux2026(m);
       expect(col.actives.where((e) => e['journal'] == 'AN').length, 2);
     });

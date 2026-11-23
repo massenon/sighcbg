@@ -157,7 +157,7 @@ void main() {
     expect(f['tensionSys'], 12);
     expect(f['tensionDia'], 8);
     expect(f.containsKey('tension'), isFalse, reason: '« 12/8 » n\'est qu\'une mise en forme');
-    expect('${f['saisiPar']}', isNotEmpty, reason: 'RG-12 : le relevé porte l\'agent connecté');
+    expect('${f['saisiPar']}', isNotEmpty, reason: 'Le relevé porte l\'agent connecté');
     expect(find.text('Relevé enregistré.'), findsOneWidget);
     final apres = carte(tmp()['apresCreation']);
     final ligne1 = (((apres['tableaux'] as List).single as Map)['lignes'] as List).first as List;
@@ -166,10 +166,10 @@ void main() {
     final args = ((apres['graphiques'] as List).first as Map)['args'] as List;
     expect(courbe.series.single.donnees, (liste(args[1]).single['data'] as List).cast<num>());
     await toucher(t, find.text('Annuler'));
-    expect(col.parId(f['id'])!['statut'], 'archive', reason: 'RG-14 : l\'annulation archive');
+    expect(col.parId(f['id'])!['statut'], 'archive', reason: 'L\'annulation archive');
   });
 
-  cas('archivage d\'un relevé : annulable, le relevé quitte la feuille (RG-14), la ligne revient à l\'annulation', (t) async {
+  cas('archivage d\'un relevé : annulable, le relevé quitte la feuille, la ligne revient à l\'annulation', (t) async {
     final m = magasinEssai();
     await ouvrir(t, m, 'm3-feuille-temperature');
     final col = m.collection('releves');
@@ -182,7 +182,7 @@ void main() {
     expect(col.parId('REL6')!['statut'], isNot('archive'));
   });
 
-  cas('droits : la réception LIT la feuille mais n\'a ni « Nouveau relevé », ni « Saisir le premier relevé », ni archivage (RG-13, E371)', (t) async {
+  cas('droits : la réception LIT la feuille mais n\'a ni « Nouveau relevé », ni « Saisir le premier relevé », ni archivage (E371)', (t) async {
     await ouvrir(t, magasinEssai(), 'm3-feuille-temperature', role: 'reception');
     expect(affiche(t, 'Courbe de température (°C)'), isTrue, reason: 'l\'écran s\'ouvre à ce profil');
     expect(find.widgetWithText(BoutonSigh, 'Nouveau relevé'), findsNothing);

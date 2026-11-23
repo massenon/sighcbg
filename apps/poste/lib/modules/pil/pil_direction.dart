@@ -240,7 +240,7 @@ class EcranDirection extends StatelessWidget with EcranMaquette {
           _acces(c, const [
             RaccourciDef(id: 'm12-etats-financiers', icone: LucideIcons.bookOpenCheck, libelle: 'États financiers', detail: 'Bilan, compte de résultat'),
             RaccourciDef(id: 'm11-validation', icone: LucideIcons.badgeCheck, libelle: 'Validation de la paie', detail: 'Soumise par les RH'),
-            RaccourciDef(id: 'm7-commandes', icone: LucideIcons.truck, libelle: 'Commandes à valider', detail: 'RG-04 — validation DA'),
+            RaccourciDef(id: 'm7-commandes', icone: LucideIcons.truck, libelle: 'Commandes à valider', detail: 'Validation DA'),
             RaccourciDef(id: 'm14-audit', icone: LucideIcons.scrollText, libelle: 'Journal d’audit', detail: 'Traçabilité des actions'),
           ]),
           pilKpis(v.kpis.take(8).toList(), const [
@@ -310,7 +310,7 @@ class EcranAdmin extends StatelessWidget with EcranMaquette {
               icone: LucideIcons.shieldAlert,
               ecran: 'm14-roles',
               lienLibelle: 'Rôles & permissions',
-              note: 'Un rôle archivé n’ouvre plus de session, et la tentative est écrite. Aucune action n’est anonyme (RG-12).'),
+              note: 'Un rôle archivé n’ouvre plus de session, et la tentative est écrite. Aucune action n’est anonyme.'),
           _acces(c, const [
             RaccourciDef(id: 'm14-utilisateurs', icone: LucideIcons.userCog, libelle: 'Utilisateurs', detail: 'Comptes et habilitations'),
             RaccourciDef(id: 'm14-roles', icone: LucideIcons.keyRound, libelle: 'Rôles & permissions', detail: 'Matrice RBAC'),

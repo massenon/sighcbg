@@ -260,7 +260,7 @@ void main() {
     expect((f['donneesSensibles'] as Map)['antecedents'], !actuel, reason: 'la décision est écrite dans la fiche rbac du rôle');
     expect(find.byKey(const Key('m14:sensibles:defaut:antecedents')), findsOneWidget, reason: 'une décision se défait : « Revenir au défaut »');
     final audit = m.collection('audit').toutes.where((a) => a['action'] == 'Droit sur les données sensibles du patient');
-    expect(audit, isNotEmpty, reason: 'RG-12 : la décision est journalisée');
+    expect(audit, isNotEmpty, reason: 'La décision est journalisée');
     expect('${audit.last['apres']}', contains(actuel ? 'masqué' : 'visible'));
     expect('${audit.last['apres']}', contains('Décision de la Direction'), reason: 'avec son motif');
     final decision = m.collection(drCollectionDecisions).toutes.last;

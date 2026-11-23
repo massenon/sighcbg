@@ -211,7 +211,7 @@ class _EtatEtats extends State<EcranEtatsFinanciers> {
             ])),
         const SizedBox(height: 16),
         const NoteSigh(
-            'La marge commerciale est nulle à la liasse déposée — et c’est la confirmation documentaire de RG-02 : les médicaments sont facturés au prix d’achat, sans marge. Si elle cessait de l’être, ce serait un signal, pas une bonne nouvelle.',
+            'La marge commerciale est nulle à la liasse déposée — et c’est la confirmation documentaire de les médicaments sont facturés au prix d’achat, sans marge. Si elle cessait de l’être, ce serait un signal, pas une bonne nouvelle.',
             ton: TonSigh.succes,
             icone: LucideIcons.circleCheck),
       ]);
@@ -369,7 +369,7 @@ class _EtatEtats extends State<EcranEtatsFinanciers> {
             col('Exercice $nn1', (l) => _m(l['n1']), droite: true),
           ], _l.resultat)),
           BlocTexte(
-              'La marge commerciale est nulle : les médicaments sont facturés au prix d’achat, sans marge (RG-02). Résultat net de l’exercice : ${money(_l.ligne(_l.resultat, 'XI')!['n'])}.'),
+              'La marge commerciale est nulle : les médicaments sont facturés au prix d’achat, sans marge. Résultat net de l’exercice : ${money(_l.ligne(_l.resultat, 'XI')!['n'])}.'),
         ];
       case 'flux':
         titre = 'Tableau des flux de trésorerie';

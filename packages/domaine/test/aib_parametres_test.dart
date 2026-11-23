@@ -24,7 +24,7 @@ void main() {
       expect(def, isNotNull, reason: '${d['cle']}');
       expect(def!.branche, isFalse, reason: 'non branché à Baguidi : la retenue est écrite par cpd_retenue_aib');
       expect(def.famille, 'bareme_aib');
-      expect(def.mobile, isFalse, reason: 'le barème ne va jamais au téléphone (RG-13)');
+      expect(def.mobile, isFalse, reason: 'le barème ne va jamais au téléphone');
     }
     expect(definitionDeParametre('bareme_aib.chargePrelevement')!.defaut, 'clinique');
     expect(definitionDeParametre('bareme_aib.branchementAchats')!.defaut, 'desactive');

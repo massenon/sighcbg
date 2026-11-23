@@ -235,11 +235,11 @@ List<BlocPiece> blocsDossierComplet(ContexteEcran c, Fiche p) {
       ('Date', (x) => dateFrM1(x['dateSortie'] ?? x['date'])),
       ('Diagnostic', (x) => t(x['diagnosticEntree'] ?? x['motif'])),
       ('État à la sortie', (x) => t(x['etatSortie'])),
-      ('Solde (RG-06)', (x) => patVrai(x['derogation']) ? 'Dérogation' : 'Apuré'),
+      ('Solde', (x) => patVrai(x['derogation']) ? 'Dérogation' : 'Apuré'),
     ], tri(sorties, 'dateSortie')));
   }
   if (sortiesAvis.isNotEmpty) {
-    blocs.add(tab('Sorties contre avis médical (RG-08)', [
+    blocs.add(tab('Sorties contre avis médical', [
       ('Date', (x) => dateFrM1(x['date'] ?? x['dateSortie'])),
       ('Motif invoqué', (x) => t(x['motif'])),
       ('Décharge', (x) => patVrai(x['decharge']) ? 'Signée' : 'Manquante'),
@@ -420,11 +420,11 @@ List<BlocPiece> blocsDossierComplet(ContexteEcran c, Fiche p) {
           ('Numéro de police', t(p['numeroPolice'])),
           ('Taux de prise en charge', '${p['tauxPriseEnCharge']} %'),
           ('Expiration de la carte', dateFrM1(p['carteExpiration'])),
-          ('Validité (RG-09)', valide ? 'Carte valide' : 'Carte expirée'),
+          ('Validité', valide ? 'Carte valide' : 'Carte expirée'),
         ]));
   garde(debAssurance, 'couverture_assurance', 'Assurance');
   blocs.add(kv('Traçabilité', [
-    ('Dossier créé', 'Code ${p['code']} attribué automatiquement (RG-01), le ${dateFrM1(p['dateCreation'])}'),
+    ('Dossier créé', 'Code ${p['code']} attribué automatiquement, le ${dateFrM1(p['dateCreation'])}'),
     if (patVrai(p['_modifieLe'])) ('Dossier modifié', 'Par ${p['_modifiePar']}, le ${dateHeureM1(p['_modifieLe'])}'),
     if (patVrai(p['_archiveLe'])) ('Dossier archivé', '${t(p['_motifArchivage'])}, le ${dateHeureM1(p['_archiveLe'])}'),
   ]));

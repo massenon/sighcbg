@@ -165,7 +165,7 @@ void main() {
     expect(m.collection(colRapprochementsVersement).toutes, isEmpty);
   });
 
-  test('un rapprochement est une ligne de journal : le moteur refuse de la modifier ou de l’archiver (RG-14)', () {
+  test('un rapprochement est une ligne de journal : le moteur refuse de la modifier ou de l’archiver', () {
     final m = jeu();
     final col = m.collection(colRapprochementsVersement);
     final f = col.inserer({'versementId': '1', 'reference': 'MP26.1234', 'montant': 5000, 'statut': 'actif'}, prefixe: 'RMM').fiche;

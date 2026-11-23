@@ -32,7 +32,7 @@ class EcranLotsStock extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'RG-05 — le rangement applique le principe FEFO (premier périmé, premier sorti). Les alertes sont déclenchées automatiquement dans le préavis de péremption réglé aux Paramètres (90 jours semés, versionné par date). Les produits périmés sont retournés aux fournisseurs habilités (CAME, SoBAPS) et la perte est valorisée en comptabilité.';
+      'Le rangement applique le principe FEFO (premier périmé, premier sorti). Les alertes sont déclenchées automatiquement dans le préavis de péremption réglé aux Paramètres (90 jours semés, versionné par date). Les produits périmés sont retournés aux fournisseurs habilités (CAME, SoBAPS) et la perte est valorisée en comptabilité.';
 
   @override
   List<Widget> actionsEntete(BuildContext context) => [

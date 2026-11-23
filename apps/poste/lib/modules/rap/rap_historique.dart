@@ -70,7 +70,7 @@ class EcranRapHistorique extends StatelessWidget with EcranMaquette {
                 ]),
                 const SizedBox(height: 16),
                 const NoteSigh(
-                    'Chaque édition est journalisée avec son identifiant unique de document, l’utilisateur générateur et l’horodatage, conformément à l’exigence de traçabilité (RG-12).'),
+                    'Chaque édition est journalisée avec son identifiant unique de document, l’utilisateur générateur et l’horodatage, conformément à l’exigence de traçabilité.'),
                 const SizedBox(height: 16),
                 TableauSigh(
                   titre: 'Journal des éditions',

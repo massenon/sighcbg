@@ -106,7 +106,7 @@ void mobControlerEcran(String profil, String ecran) {
 /// Aucune action anonyme (RG-12) : sans agent nommé sur ce téléphone, rien ne s'écrit.
 void mobControlerActeur(String agent) {
   if (agent.trim().isEmpty) {
-    throw const RefusMobile('ACTEUR_INCONNU', 'Aucune action anonyme : le nom de l’agent n’est pas renseigné sur ce téléphone (RG-12).', 'Réappairer le téléphone en indiquant l’agent');
+    throw const RefusMobile('ACTEUR_INCONNU', 'Aucune action anonyme : le nom de l’agent n’est pas renseigné sur ce téléphone.', 'Réappairer le téléphone en indiquant l’agent');
   }
 }
 

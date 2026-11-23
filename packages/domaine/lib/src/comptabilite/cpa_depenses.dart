@@ -86,7 +86,7 @@ List<CpaFiche> cpaEcrituresDepense(CpaFiche dep, CpaFiche? tresorerie, {Iterable
   ];
   final d = lignes.fold<double>(0, (a, l) => a + _n(l['debit']));
   final c = lignes.fold<double>(0, (a, l) => a + _n(l['credit']));
-  if (d != c) throw CpaRefus('Écriture refusée.', 'RG-10 — débit ${cpaMontant(d)} contre crédit ${cpaMontant(c)}.');
+  if (d != c) throw CpaRefus('Écriture refusée.', 'Débit ${cpaMontant(d)} contre crédit ${cpaMontant(c)}.');
   return lignes;
 }
 
