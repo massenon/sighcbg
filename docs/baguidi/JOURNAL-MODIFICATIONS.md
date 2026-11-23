@@ -94,6 +94,32 @@ Détail de chaque sujet dans `docs/modifications/`.
 
 - **Textes retirés à la demande de la Direction** : bandeau « Une SEULE fabrique numérote… » (Numérotation des pièces), bandeau « se paie par anticipation » et notes « Précisions du comptable » (échéances et obligations fiscales), locution « confirmé par la Direction le JJ/MM/AAAA » (domaine, données semées, vecteurs), sigles « RG-01 » à « RG-14 » de tous les textes visibles (reformulés en français courant ; colonne « N° » dans les règles de gestion). Hors périmètre : écrans d'importation. Détail : `docs/modifications/textes-nettoyes-23-11.md`. *Testé : nouveau garde-fou `apps/poste/test/rg_non_affiche_test.dart`, domaine 5225 tests, cliquets.*
 
+## 23/11/2026 (soir) : demandes de la Direction de cette séance et leur traitement
+
+| Demande | Traitement |
+|---|---|
+| Retirer bannière « À confirmer » de l'état de caisse, note « code de reprise », cadres bleus à icône des écrans d'accès | Fait (tests mis à jour). |
+| Écrans d'accès centrés, marges plus larges | Fait : marge extérieure 32 px, intérieure 64 px. |
+| Fenêtre blanche / « s'ouvre, se réduit, s'agrandit » à l'installation | Cause : surface de dessin blanche tant que la fenêtre n'est pas redimensionnée (version publiée). Correctif dans le lanceur Windows (fenêtre créée à la taille de la zone de travail + redimensionnement d'un pixel). |
+| Barre des tâches cachée | Le démarrage demandait le plein écran : retiré (chantier `tr-cad`) ; F11 bascule à la demande. |
+| Relais local pour activer la mère | Relais local lancé (`http://127.0.0.1:8000`), refus nommé si l'adresse saisie est celle de la mère (`relais_adresse_de_la_mere`). |
+| Supprimer cadres « Ce que la validation écrit », « Ce que l'ouverture engage » ; puis « Ce que le cycle finance / le dossier engage / le cahier engage / fait la reprise / Ce qui fait foi » | Les deux premiers retirés ; les cinq autres confiés à `tr-cad` (décision OUI). |
+| Supprimer la phrase « confirmé par la Direction le 25/08/2026 », les bandeaux de numérotation et d'impôt sur les sociétés, tous les « RG-xx » affichés | Fait (garde-fou `rg_non_affiche_test`) ; écrans d'importation et deux littéraux repris. |
+| Document numérisé : « Autres » en bas de liste + champ « Titre du document » | Fait. |
+| Visite de médecine du travail : entreprise et nature de visite hors liste | Fait ; la nature ajoutée reçoit un acte et un tarif « à valider » (décision OUI, `tr-cad`). |
+| Ouvrir un dossier patient : allergies et quartier non bloquants ; CRUD des antécédents et allergies | Fait (écran « Éléments médicaux »). |
+| Types de certificats « repos », « initial », « guérison » ; terme de grossesse branché | Décision OUI, confiée à `tr-cad`. |
+| Incohérence « Certificats médicaux » / « Certificats & attestations » | Une seule source (registre unique), l'ancien registre reste lisible. |
+| Nouveau ruban « Hospitalisation » (Spécialités, Médecine du travail, Hospitalisation, Maternité-naissances-décès ; Laboratoire reste dans Soins), droits d'affichage | Fait, droits prouvés par rôle ; pas de ligne propre au ruban dans « Rôles & permissions » (décision de la Direction). |
+| Le vidage du jeu efface les spécialités et le méga-menu | Corrigé : spécialités, chambres et lits sont de la configuration conservée. |
+| Cartes : deux lignes de description, hauteurs égales, KPI uniformes, écran d'importation en cartes, retrait du suffixe « IMP » | Fait (test visuel du KPI à corriger : en cours). |
+| Plus de validation manuelle des jeux d'importation ; champ « Texte cité » supprimé ; bandeaux de la configuration fiscale MECeF supprimés | Fait. |
+| Régime de TVA exonéré par défaut ; libellés et régimes d'imposition validés | Fait et noté dans `docs/prd/DECISIONS-2026-11-21.md`. |
+| Modale d'ajout des spécialités sans les champs « prestation par une personne externe » | Vérification et ajout confiés à `tr-cad`. |
+| Exporter le jeu en xlsx, puis builds Windows sans jeu et onglet « Jeu de données » désactivé | Chantier `tr-jeu` en cours (export dans `C:\Projects\sighcbg-exports-jeu\`, hors dépôt). |
+| Le Directeur voit-il les statistiques sur l'APK ? | Non : l'application mobile ne contient que des écrans de soins ; tableau de bord Direction mobile = nouvelle fonctionnalité à décider. |
+| Réinstaller et reprendre la configuration pilote (poste + relais) | À faire après la fusion finale (poste d'essai : utilisateur `essai.admin`, mot de passe d'essai jetable). |
+
 ## En attente
 
 - **Questions de la Direction** : aucune ouverte (décisions du 21/11/2026 validées). Libellés « Assujetti / Exonéré » et liste des régimes d'imposition : à faire confirmer par l'expert-comptable.

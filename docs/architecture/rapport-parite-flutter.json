@@ -1,6 +1,6 @@
 {
  "_doc": "ENGENDRÉ par apps/poste/test/parite_ecrans_test.dart — ne pas éditer. Parité N1 (contenu) des écrans Flutter portés contre la maquette.",
- "ecrans_du_manifeste": 374,
+ "ecrans_du_manifeste": 375,
  "ecrans_portes": 393,
  "ecrans": [
   {
@@ -91,9 +91,17 @@
    "id": "cfg-certificats",
    "mesure": true,
    "attendus": 17,
-   "presents": 17,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 10,
+   "taux": 0.588,
+   "manquants": [
+    "certificat médical de reposaucun délivré",
+    "certificat médical de grossesseaucun délivré",
+    "attestation d’accouchementaucun délivré",
+    "certificat médical initialaucun délivré",
+    "certificat médical de guérisonaucun délivré",
+    "certificat prénuptialaucun délivré",
+    "certificat d’aptitude physiqueaucun délivré"
+   ]
   },
   {
    "id": "cfg-comptabilite",
@@ -719,9 +727,11 @@
    "id": "imp-analyses",
    "mesure": true,
    "attendus": 20,
-   "presents": 20,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 19,
+   "taux": 0.95,
+   "manquants": [
+    "valider"
+   ]
   },
   {
    "id": "imp-assureurs",
@@ -988,9 +998,11 @@
    "id": "m1-patient-nouveau",
    "mesure": true,
    "attendus": 27,
-   "presents": 27,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 26,
+   "taux": 0.963,
+   "manquants": [
+    "ce que l’ouverture engage"
+   ]
   },
   {
    "id": "m1-patient-profil",
@@ -1012,9 +1024,11 @@
    "id": "m1-pieces",
    "mesure": true,
    "attendus": 22,
-   "presents": 22,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 21,
+   "taux": 0.955,
+   "manquants": [
+    "délivrance, numérotation et impression des quatorze pièces certifiantes de la clinique."
+   ]
   },
   {
    "id": "m1-reference",
@@ -2388,9 +2402,11 @@
    "id": "m6-inventaire-feuille",
    "mesure": true,
    "attendus": 17,
-   "presents": 17,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 16,
+   "taux": 0.941,
+   "manquants": [
+    "ce que la validation écrit"
+   ]
   },
   {
    "id": "m6-lots",
