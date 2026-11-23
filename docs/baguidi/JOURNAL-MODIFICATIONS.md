@@ -120,6 +120,17 @@ Détail de chaque sujet dans `docs/modifications/`.
 | Le Directeur voit-il les statistiques sur l'APK ? | Non : l'application mobile ne contient que des écrans de soins ; tableau de bord Direction mobile = nouvelle fonctionnalité à décider. |
 | Réinstaller et reprendre la configuration pilote (poste + relais) | À faire après la fusion finale (poste d'essai : utilisateur `essai.admin`, mot de passe d'essai jetable). |
 
+## Captures fournies par la Direction (archivées)
+
+Les captures d'écran envoyées avec les demandes du 21 et du 23/11/2026 sont conservées dans `docs/modifications/captures-direction-2026-11-23/` (42 images, plus 16 dans `suppressions/`, les messages à supprimer). Chaque demande du tableau ci-dessus s'appuie sur elles ; le détail des messages supprimés (image → texte → fichier) est dans `docs/modifications/messages-supprimes-23-11.md`.
+
+## Nouvelles demandes du 23/11/2026 (en cours)
+
+- **Recherche globale → fiche** : tout résultat (patient, personnel, fournisseur, compagnie d'assurance, facture, médicament, acte, certificat/attestation, résultat de laboratoire) ouvre la fiche représentative avec ses historiques ; fiches à créer si absentes.
+- **Son + modale de notification**, même écran verrouillé ; la modale s'affiche d'elle-même au déverrouillage.
+- **Messages à supprimer** : « La prestation est créée sans prix en vigueur… » et « Deux états, visibles : Enregistrer dépose une proposition… ».
+- **Décisions BG 1 à 16, AU 1, AU 3, fournisseur SMS** : consignées dans `docs/prd/DECISIONS-2026-11-21.md`.
+
 ## En attente
 
 - **Questions de la Direction** : aucune ouverte (décisions du 21/11/2026 validées). Libellés « Assujetti / Exonéré » et liste des régimes d'imposition : à faire confirmer par l'expert-comptable.
