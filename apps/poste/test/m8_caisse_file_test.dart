@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'package:sigh_poste/donnees/session_caisse_poste.dart';
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
@@ -9,6 +10,7 @@ import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
 
 import 'aide_polices.dart';
+import 'aide_session_caisse.dart';
 
 /// La caisse débloque l'aval : un paiement PARTIEL libère exactement les prestations réglées (et elles seules) ; le solde ouvre pharmacie et
 /// laboratoire ; le comptable reçoit une ÉCRITURE équilibrée (RG-10) ; tout est annulable, journalisé, et refusé en le nommant.
@@ -20,6 +22,7 @@ final auj = DateTime(2026, 10, 30);
 final _baremeJeu = Magasin.depuisDossier(Magasin.collectionsDuJeu);
 
 Magasin jeu() => Magasin({
+      'sessionsCaisse': [sessionEssai()],
       'situationsAib': [for (final f in _baremeJeu.collection('situationsAib').toutes) {...f}],
       'baremeAib': [for (final f in _baremeJeu.collection('baremeAib').toutes) {...f}],
       'factures': [
@@ -143,6 +146,8 @@ Future<void> toucher(WidgetTester t, Finder f) async {
 }
 
 void main() {
+  // La caisse par sessions n'est pas l'objet de ce fichier : le verrou d'essai évite de rouvrir une caisse à chaque scénario (voir `m8_sessions_caisse_test.dart`).
+  setUpAll(() => SessionCaissePoste.desactiveEnEssai = true);
   setUpAll(chargerPolices);
   tearDown(ToastsSigh.viderPourTests);
 

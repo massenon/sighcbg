@@ -8,6 +8,12 @@ import 'package:sigh_poste/donnees/tarifs_poste.dart';
 import 'package:sigh_poste/modules/m2/cs_commun.dart';
 import 'package:sigh_poste/shell/centre_notifications.dart';
 
+import 'aide_session_caisse.dart';
+
+/// ÉCART DATÉ DU 23/11/2026 (décision AM de la Direction) : un article SANS PRIX est désormais REFUSÉ À LA COMPOSITION (`ARTICLE_SANS_PRIX`) ; la décision locale du 16/11/2026 « le médecin
+/// prescrit toujours, la ligne porte prix à valoriser » est REMPLACÉE. Le test (1) vérifie le refus ; les tests (3) et (3 bis) rejouent l'encaissement d'une PIÈCE ANCIENNE (émise avant AM) qui
+/// porte encore une ligne « prix à valoriser », pour que le mécanisme (qui sert aussi au prix assuré à définir, AJ) reste prouvé.
+///
 /// MÉDICAMENT SANS PRIX D'ACHAT : PRESCRIRE, BLOQUER LA CAISSE (Direction de Baguidi, 16/11/2026, complément §7), au poste, sur le jeu livré :
 ///  (1) le médecin prescrit toujours ; la ligne porte « prix à valoriser », jamais 0 (ordonnance, facture, totaux) ;
 ///  (2) l'alerte « prix manquant » d'un médicament part vers les rôles qui détiennent le geste `tarif_proposer_achat` (17/11/2026), une seule ouverte par article, sans nom de patient ;
@@ -56,6 +62,7 @@ void main() {
     }, prefixe: 'PRD').fiche;
     TarifsPoste.assurerProduits(m);
     expect(TarifsPoste.produitsAValoriser(m, aujourdhui: jour1).map((x) => x.produit['code']), contains('AMOX-VAL'));
+    ouvrirSessionDeTest(m);
     return (m: m, pt: pt, connu: connu, sansPrix: sansPrix);
   }
 
@@ -69,27 +76,79 @@ void main() {
       },
       const SessionCs(role: 'medecin', fonction: 'medecin'));
 
-  test('(1) le médecin PRESCRIT ; la ligne porte « prix à valoriser », jamais 0 ; aucun refus TARIF_A_VALIDER', () {
+  /// Une pièce ANCIENNE (émise avant la décision AM) : l'ordonnance et la facture portent, en plus de la ligne valorisée, une ligne « prix à valoriser » pour l'article sans prix.
+  ({M facture, M ordonnance}) ancienne(({Magasin m, M pt, M connu, M sansPrix}) w) {
+    final r = prescrire(w.m, w.pt, [w.connu]);
+    final fid = '${r.facture['id']}';
+    final ls = lignes(w.m.collection('factures').parId(fid)!);
+    w.m.collection('factures').mettreAJour(fid, {
+      'lignes': [
+        ...ls,
+        {
+          'id': 'L${(ls.length + 1).toString().padLeft(3, '0')}',
+          'categorie': 'medicament',
+          'designation': w.sansPrix['designation'],
+          'quantite': 2,
+          'prixUnitaire': null,
+          'prixUnitaireNet': null,
+          'montantBrut': null,
+          'remise': 0,
+          'motifRemise': null,
+          'montant': null,
+          'partAssureur': null,
+          'partPersonnel': null,
+          'partPatient': null,
+          'prixAValoriser': true,
+          'demandeId': null,
+          'produitId': w.sansPrix['id'],
+          'acteCode': null,
+          'demandeImagerieId': null,
+          'statutPaiement': 'du',
+          'montantRegle': 0,
+          'payeLe': null,
+          'payePar': null,
+        }
+      ],
+      'lignesAValoriser': 1,
+    });
+    final oid = '${r.ordonnance['id']}';
+    final meds = ((w.m.collection('ordonnances').parId(oid)!['medicaments']) as List).cast<M>();
+    w.m.collection('ordonnances').mettreAJour(oid, {
+      'medicaments': [
+        ...meds,
+        {'produitId': w.sansPrix['id'], 'produit': w.sansPrix['designation'], 'unite': 'boîte', 'quantite': 2, 'posologie': '1 x 2', 'duree': '5 j', 'prix': null, 'total': null, 'prixAValoriser': true}
+      ],
+      'lignesAValoriser': 1,
+    });
+    return (facture: w.m.collection('factures').parId(fid)!, ordonnance: w.m.collection('ordonnances').parId(oid)!);
+  }
+
+  /// Une prescription refusée en bloc (article sans prix seul) lève RefusCs : l'alerte de prix n'en est pas moins posée.
+  void refuse(void Function() f) => expect(f, throwsA(isA<RefusCs>()));
+
+  test('(1) AM, 23/11/2026 : un article sans prix est REFUSÉ À LA COMPOSITION (ARTICLE_SANS_PRIX), aucune ligne sans prix, le reste de l’ordonnance passe', () {
     final w = monde();
     final r = prescrire(w.m, w.pt, [w.connu, w.sansPrix]);
-    expect(r.refus, isEmpty, reason: 'le refus de la v20 est retiré pour les médicaments');
-    expect(r.aValoriser.single['produitId'], w.sansPrix['id']);
+    expect(r.refus.single['codeErreur'], codeArticleSansPrix);
+    expect(r.refus.single['libelle'], w.sansPrix['designation']);
     final meds = (r.ordonnance['medicaments'] as List).cast<M>();
-    expect(meds, hasLength(2));
-    expect(meds[1]['prixAValoriser'], isTrue);
-    expect([meds[1]['prix'], meds[1]['total']], [null, null]);
+    expect(meds, hasLength(1), reason: 'la ligne sans prix n’existe pas');
+    expect(meds.single['produitId'], w.connu['id']);
+    expect(meds.any((x) => x['prixAValoriser'] == true), isFalse);
     final l = lignes(r.facture);
-    expect(l, hasLength(2));
-    expect(ligneAValoriser(l[1]), isTrue);
+    expect(l, hasLength(1));
+    expect(l.any(ligneAValoriser), isFalse);
     expect([for (final x in l) x['montant']].where((x) => x == 0), isEmpty, reason: 'aucune ligne à 0');
-    expect(r.facture['montantTTC'], l[0]['montant'], reason: 'le total ne porte que la ligne valorisée');
-    expect(r.facture['lignesAValoriser'], 1);
-    expect(r.ordonnance['lignesAValoriser'], 1);
+    expect(r.facture['lignesAValoriser'], isNull);
+    // Seul l'article sans prix : la prescription est refusée en le nommant, rien n'est écrit.
+    final avant = w.m.collection('ordonnances').actives.length;
+    expect(() => prescrire(w.m, w.pt, [w.sansPrix]), throwsA(isA<RefusCs>().having((e) => e.code, 'code', codeArticleSansPrix)));
+    expect(w.m.collection('ordonnances').actives.length, avant);
   });
 
   test('(2) l’alerte va aux rôles qui détiennent le geste « Proposer un changement de prix d’achat » (et non plus ceux qui modifient l’écran), UNE seule ouverte par article, sans nom de patient ; la matrice la reroute', () {
     final w = monde();
-    prescrire(w.m, w.pt, [w.sansPrix]);
+    refuse(() => prescrire(w.m, w.pt, [w.sansPrix]));
     prescrire(w.m, w.pt, [w.connu, w.sansPrix]);
     final notifs = w.m.collection('notifications').actives.where((n) => n['type'] == csTypeNotifPrixAValoriser).toList();
     expect(notifs, hasLength(1), reason: 'pas de doublon pour le même article');
@@ -124,13 +183,13 @@ void main() {
     expect(recoit('caissier'), isTrue);
     // Lue, elle n'est plus ouverte : un nouvel oubli rouvre UNE alerte.
     w.m.collection('notifications').mettreAJour(notifs.single['id'], {'lue': true});
-    prescrire(w.m, w.pt, [w.sansPrix]);
+    refuse(() => prescrire(w.m, w.pt, [w.sansPrix]));
     expect(w.m.collection('notifications').actives.where((n) => n['type'] == csTypeNotifPrixAValoriser && n['lue'] != true), hasLength(1));
   });
 
   test('(3) PAR DÉFAUT, rien de la facture ne s’encaisse ni ne se délivre ; (4) un prix daté APRÈS la pièce ne la débloque pas ; daté du jour de la pièce (date passée réservée), la ligne se valorise et la facture s’encaisse EN ENTIER', () {
     final w = monde();
-    final r = prescrire(w.m, w.pt, [w.connu, w.sansPrix]);
+    final r = ancienne(w);
     final fid = '${r.facture['id']}';
     final l = lignes(r.facture);
     for (final visees in [
@@ -194,7 +253,7 @@ void main() {
   test('(3 bis) réglage « encaisser le reste » OUVERT : la caisse encaisse le reste, refuse la ligne nommée, et la pharmacie délivre ligne par ligne (comportement v21)', () {
     final w = monde();
     ouvrirReste(w.m);
-    final r = prescrire(w.m, w.pt, [w.connu, w.sansPrix]);
+    final r = ancienne(w);
     final fid = '${r.facture['id']}';
     final l = lignes(r.facture);
     final c1 = encaisserFacture(w.m, fid, lignes: [for (final x in l) '${x['id']}'], maintenant: jour1);

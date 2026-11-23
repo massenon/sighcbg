@@ -10,6 +10,7 @@ import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
 
 import 'aide_polices.dart';
+import 'aide_session_caisse.dart';
 
 /// Les écrans de FLUX de M6 (pharmacies, dispensation, étiquetage, reprise SAGE) : le moteur est rejoué sur les vecteurs de la maquette (packages/domaine) ; ici,
 /// l'ÉCRAN — ce qui est écrit, refusé, annulable, et ce que chaque rôle voit.
@@ -56,6 +57,7 @@ Magasin magasin({
   List<Fiche> factures = const [],
 }) =>
     Magasin({
+      'sessionsCaisse': [sessionEssai()],
       'factures': factures,
       'produits': produits,
       'ordonnances': ordonnances,

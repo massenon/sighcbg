@@ -11,6 +11,7 @@ import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
 import 'annonce_normalisation.dart';
 import 'commun.dart';
+import 'session_ecrans.dart';
 import 'factures.dart';
 import 'impression.dart';
 import 'saisie_versements.dart';
@@ -61,8 +62,11 @@ class _EcranPaiementsState extends State<EcranPaiements> {
           if (n(f['reliquat']) > 0) f
       ];
 
+  /// La caisse par sessions (23/11/2026) : sans session OUVERTE, aucune commande (voir `GardeSessionCaisse`).
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GardeSessionCaisse(enfant: _corps);
+
+  Widget _corps(BuildContext context) {
     final c = ContexteEcran.of(context);
     final actives = _col!.actives;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

@@ -311,7 +311,8 @@ void main() {
   group('(Q18 bis) les voies : jamais une ligne à 0', () {
     // Direction de Baguidi, 16/11/2026 : revient sur le refus de la v20. Le médicament sans prix d'achat est PRESCRIT (le soin n'attend pas la pharmacie) ; sa ligne porte
     // « prix à valoriser », jamais 0, et seul son encaissement attend (voir `prix_a_valoriser_poste_test.dart`).
-    test('un médicament connu mais sans prix d’achat est PRESCRIT au « prix à valoriser », jamais à 0 ; le reste de l’ordonnance passe', () {
+    // ÉCART DATÉ DU 23/11/2026 (décision AM) : le médicament sans prix d'achat n'est plus prescrit « à valoriser » ; il est REFUSÉ à la composition (ARTICLE_SANS_PRIX), le reste passe.
+    test('un médicament connu mais sans prix d’achat est REFUSÉ À LA COMPOSITION (ARTICLE_SANS_PRIX), jamais à 0 ; le reste de l’ordonnance passe', () {
       final m = jeu();
       final s = StockMagasin(m, () => jour);
       final pt = m.collection('patients').actives.firstWhere((p) => p['externe'] != true);
@@ -322,11 +323,11 @@ void main() {
         {'produitId': prods[0]['id'], 'quantite': 1, 'posologie': 'x', 'duree': '1 j'},
         {'produitId': prods[1]['id'], 'quantite': 1, 'posologie': 'x', 'duree': '1 j'},
       ]}, session);
-      expect(r.refus, isEmpty);
+      expect(r.refus.single['codeErreur'], codeArticleSansPrix);
       expect(r.aValoriser.single['produitId'], prods[1]['id']);
-      expect((r.ordonnance['medicaments'] as List).length, 2);
+      expect((r.ordonnance['medicaments'] as List).length, 1);
       expect([for (final l in (r.facture['lignes'] as List).cast<M>()) l['montant']].where((x) => x == 0), isEmpty);
-      expect([for (final l in (r.facture['lignes'] as List).cast<M>()) ligneAValoriser(l)], [false, true]);
+      expect([for (final l in (r.facture['lignes'] as List).cast<M>()) ligneAValoriser(l)], [false]);
     });
 
     test('le relevé du jeu : chaque code sans prix a une cause, aucun code d’un référentiel tarifé n’est à 0', () {
