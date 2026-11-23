@@ -7,6 +7,25 @@ import 'aide_vecteurs.dart';
 
 Map<String, Object?> m(Object? x) => (x as Map).cast<String, Object?>();
 
+/// ÉCART DATÉ 23/11/2026 (BF 3 : aucun rôle écrit en dur dans les motifs de refus) : les vecteurs de la maquette nomment le surveillant ou la directrice ; le domaine
+/// renvoie le droit à détenir (fiche de droits du rôle). Le code du refus, lui, est comparé tel quel.
+const _ecartsTextes23112026 = <(String, String)>[
+  ('par le surveillant (ou la Directrice Administrative).', 'par un rôle qui détient le droit d’encadrer le planning (fiche de droits du rôle).'),
+  ('par le surveillant ou la Directrice Administrative.', 'par un rôle qui détient le droit d’encadrer le planning (fiche de droits du rôle).'),
+  ('par le surveillant, la Directrice Administrative ou l’administrateur.', 'par un rôle qui détient le droit d’encadrer le planning (fiche de droits du rôle).'),
+  ('Demander au surveillant.', 'Demander à un rôle habilité.'),
+  ('le surveillant valide.', 'un rôle habilité valide.'),
+];
+
+Object? ecart(Object? v) {
+  if (v is! String) return v;
+  var t = v;
+  for (final (a, b) in _ecartsTextes23112026) {
+    t = t.replaceAll(a, b);
+  }
+  return t;
+}
+
 void main() {
   final j = lireVecteurs('planning_rh');
   final regimesActifs = liste(j['regimesActifs']);
@@ -50,8 +69,8 @@ void main() {
         } else {
           expect(r.refus, isNotNull, reason: 'attendu refusé : ${a['code']}');
           expect(r.refus!.code, a['code']);
-          expect(r.refus!.motif, a['motif']);
-          expect(r.refus!.geste, a['geste']);
+          expect(r.refus!.motif, ecart(a['motif']));
+          expect(r.refus!.geste, ecart(a['geste']));
         }
       });
     }
@@ -80,8 +99,8 @@ void main() {
         } else {
           expect(r, isNotNull, reason: 'attendu refusé : ${a['code']}');
           expect(r!.code, a['code']);
-          expect(r.motif, a['motif']);
-          expect(r.geste, a['geste']);
+          expect(r.motif, ecart(a['motif']));
+          expect(r.geste, ecart(a['geste']));
           expect(r.extra['reposHeures'], a['reposHeures']);
           expect(r.extra['individuel'], a['individuel']);
           expect(r.extra['autre'] ?? r.extra['existante'], a['autre']);
@@ -136,8 +155,8 @@ void main() {
         } else {
           expect(r.refus, isNotNull, reason: 'attendu refusé : ${a['code']}');
           expect(r.refus!.code, a['code']);
-          expect(r.refus!.motif, a['motif']);
-          expect(r.refus!.geste, a['geste']);
+          expect(r.refus!.motif, ecart(a['motif']));
+          expect(r.refus!.geste, ecart(a['geste']));
         }
       });
     }
@@ -160,8 +179,8 @@ void main() {
         } else {
           expect(r, isNotNull, reason: 'attendu refusé : ${a['code']}');
           expect(r!.code, a['code']);
-          expect(r.motif, a['motif']);
-          expect(r.geste, a['geste']);
+          expect(r.motif, ecart(a['motif']));
+          expect(r.geste, ecart(a['geste']));
         }
       });
     }
@@ -180,8 +199,8 @@ void main() {
         } else {
           expect(r, isNotNull, reason: 'attendu refusé : ${a['code']}');
           expect(r!.code, a['code']);
-          expect(r.motif, a['motif']);
-          expect(r.geste, a['geste']);
+          expect(r.motif, ecart(a['motif']));
+          expect(r.geste, ecart(a['geste']));
         }
       });
     }
@@ -194,8 +213,8 @@ void main() {
       } else {
         expect(r, isNotNull, reason: 'attendu refusé : ${a['code']}');
         expect(r!.code, a['code']);
-        expect(r.motif, a['motif']);
-        expect(r.geste, a['geste']);
+        expect(r.motif, ecart(a['motif']));
+        expect(r.geste, ecart(a['geste']));
       }
     }
 

@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_poste/core/config_poste.dart';
+import 'package:sigh_poste/core/donnees_navigation.dart';
+import 'package:sigh_poste/shell/recherche_globale.dart' show ecranOuvertAuRole;
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/modules/cfg/cfb_livraison.dart';
@@ -134,6 +136,19 @@ void main() {
     await ouvrirM14(t, m, 'cfg-systeme');
     expect(find.text('Jeux de test'), findsWidgets);
     expect(find.widgetWithText(BoutonSigh, 'Réinitialiser le jeu de données'), findsOneWidget);
+  });
+
+  test('« Réinitialisation de production » (mere-reinit) : retirée de la navigation du build sans jeu (ruban, cartes, plan, recherche, droits de lecture) ; présente avec le jeu', () {
+    final avec = DonneesNavigation.depuisDossier();
+    expect(avec.manifeste.ecran('mere-reinit'), isNotNull, reason: 'avec le jeu, l’écran est au manifeste');
+    LivraisonJeu.sansJeu = true;
+    final sans = DonneesNavigation.depuisDossier();
+    expect(sans.manifeste.ecran('mere-reinit'), isNull);
+    expect([for (final r in sans.manifeste.rangees) ...r.ecrans], isNot(contains('mere-reinit')), reason: 'ni dans une rangée du ruban ni dans une carte de hub');
+    expect(sans.manifeste.tousLesEcrans.length, avec.manifeste.tousLesEcrans.length - 1, reason: 'un seul écran retiré (écart daté de parité)');
+    for (final r in ['admin', 'da', 'direction']) {
+      expect(ecranOuvertAuRole(sans, r, 'mere-reinit'), isFalse, reason: r);
+    }
   });
 
   test('mise en service de la mère : sans jeu, l\'étape « Jeu de départ » est faite d\'office (rien à choisir)', () async {

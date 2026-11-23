@@ -303,7 +303,7 @@ Map<String, Object?> rhaConfirmerValeur({
     return RefusRh('CHAMP_SANS_ATTENTE', 'Le champ « $champ » ne porte pas de valeur d’attente.', 'Choisir le salaire, la catégorie, la date d’embauche ou le numéro CNSS.').toJson();
   }
   if (!(gestes ?? gestesOrigine()).peut(role, gesteRhConfirmerValeur)) {
-    return RefusRh('GESTE_RESERVE', 'Confirmer une valeur d’attente est réservé (la DAF, la Direction, l’administrateur).', gesteRhConfirmerValeur).toJson();
+    return RefusRh('GESTE_RESERVE', 'Confirmer une valeur d’attente est réservé aux rôles qui détiennent ce droit (fiche de droits du rôle).', gesteRhConfirmerValeur).toJson();
   }
   final libelle = rhaLibellesAttente[champ] ?? champ;
   if (agent[paire.$2] != true) {
@@ -331,6 +331,16 @@ Map<String, Object?> rhaConfirmerValeur({
 /// Les libellés des valeurs d'attente d'un agent, lisibles : « salaire de base, numéro CNSS ». Vide si l'agent n'en porte aucune.
 List<String> rhaLibellesEnAttente(RhaFiche f, [List<(String, String)> paires = rhaAttentePersonnel]) =>
     [for (final c in rhaValeursEnAttente(f, paires)) rhaLibellesAttente[c] ?? c];
+
+/// LES CHOSES À RENSEIGNER (Direction, 23/11/2026, BF) : pour chaque agent ACTIF, les valeurs d'attente (catégorie, numéro CNSS, date d'embauche, salaire) qui MANQUENT
+/// (champ vide, quel que soit le drapeau) : un agent sans catégorie ni CNSS reste « à renseigner » ET il est listé ici, pour la notification du centre. Une valeur
+/// présente mais encore provisoire n'y figure pas (elle se CONFIRME, ce n'est pas une saisie manquante). Fonction pure : rend `[(agent, [libellés])]`, dans l'ordre des fiches ;
+/// l'agent qui n'a rien à renseigner n'y est pas. Archivé : exclu (RG-14, il n'est plus au personnel).
+List<({RhaFiche agent, List<String> manques})> rhaChosesARenseigner(Iterable<RhaFiche> agents, [List<(String, String)> paires = rhaAttentePersonnel]) => [
+      for (final a in agents)
+        if (a['statut'] != 'archive' && a['statutArchive'] != true)
+          if ([for (final (champ, _) in paires) if (_videAttente(a[champ])) rhaLibellesAttente[champ] ?? champ] case final m when m.isNotEmpty) (agent: a, manques: m),
+    ];
 
 /// Le portrait de l'agent : les deux premières initiales (`C.initials`).
 String rhaInitiales(Object? s) => '$s'

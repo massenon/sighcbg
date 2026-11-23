@@ -121,6 +121,15 @@ String _ou(Object? a, Object? b) => _v(a) ? '$a' : '$b';
 num? _num(Object? x) => x is num ? x : (x is String ? num.tryParse(x) : null);
 String _entier(num x) => x == x.roundToDouble() ? '${x.toInt()}' : '$x';
 
+/// Empreinte STABLE (FNV-1a 32 bits) : la clé d'une alerte « à renseigner » change quand ce qui manque change (un acquittement ne cache pas un manque nouveau).
+String _empreinte(String t) {
+  var h = 0x811c9dc5;
+  for (final c in t.codeUnits) {
+    h = ((h ^ c) * 0x01000193) & 0xffffffff;
+  }
+  return h.toRadixString(16);
+}
+
 class _Ligne {
   const _Ligne(this.cle, this.priorite, this.titre, this.detail, this.lien, this.postes, {this.geste, this.ecranEdite});
   final String cle, priorite, titre, detail;
@@ -203,6 +212,24 @@ final List<_Source> _sources = [
             'm9-relances',
             null,
             geste: gesteAlertesCreances),
+    ];
+  }),
+  // LES CHOSES À RENSEIGNER (Direction, 23/11/2026) : un agent sans catégorie, sans numéro CNSS (ou sans date d'embauche, sans salaire) reste « à renseigner » ET une notification
+  // LISTE ce qui manque, tant que ça manque ; elle se met à jour à chaque saisie et disparaît quand tout est renseigné. Elle va aux rôles qui peuvent MODIFIER la fiche du
+  // personnel (droit d'édition de l'écran, jamais une liste de rôles).
+  _Source('personnel_a_renseigner', 'metier', 'Personnel', (m, auj) {
+    final manques = rhaChosesARenseigner(m.collection('personnel').actives);
+    if (manques.isEmpty) return const [];
+    String nom(Map<String, Object?> a) => _ou(a['nomComplet'], _ou(a['nom'], a['id']));
+    return [
+      _Ligne(
+          'rh:a_renseigner:${_empreinte([for (final x in manques) '${x.agent['id']}=${x.manques.join(',')}'].join('|'))}',
+          'information',
+          'Les choses à renseigner',
+          '${manques.length} agent(s) à compléter : ${[for (final x in manques) '${nom(x.agent)} (${x.manques.join(', ')})'].join(' ; ')}.',
+          'm10-personnel',
+          null,
+          ecranEdite: 'm10-personnel'),
     ];
   }),
   _Source('labo_a_traiter', 'metier', 'Laboratoire', (m, auj) => [

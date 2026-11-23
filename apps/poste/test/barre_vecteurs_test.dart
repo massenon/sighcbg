@@ -36,13 +36,15 @@ Magasin magasinDeLaSonde() {
 void main() {
   final roles = [for (final r in (v['roles'] as List)) '$r'];
 
+  // ÉCART DATÉ 23/11/2026 : la source `personnel_a_renseigner` (« Les choses à renseigner », décision de la Direction) n'existe pas dans la maquette ; elle est testée à part
+  // (`personnel_a_renseigner_notif_test.dart`) et écartée de la comparaison.
   test('le moteur de notifications rend, rôle par rôle, la liste de la maquette (routage, regroupement au-delà de 3, ordre)', () {
     final m = magasinDeLaSonde();
     var lignes = 0;
     for (final r in roles) {
       final centre = CentreNotifications(magasin: m, donnees: () => donnees, role: () => r, horloge: () => horloge);
       final obtenu = [
-        for (final n in centre.collecter().where((n) => n.categorie == 'metier'))
+        for (final n in centre.collecter().where((n) => n.categorie == 'metier' && n.source != 'personnel_a_renseigner'))
           {'source': n.source, 'domaine': n.domaine, 'priorite': n.priorite, 'titre': n.titre, 'detail': n.detail, 'lien': n.lien, 'groupe': n.groupe, 'nombre': n.nombre}
       ];
       final attendu = [

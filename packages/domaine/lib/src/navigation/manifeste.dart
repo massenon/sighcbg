@@ -246,6 +246,30 @@ class Manifeste {
     return Manifeste._(domaines, rangees, tous, _raccourcis);
   }
 
+  /// Le même manifeste SANS les écrans [ids] (build sans jeu : l'écran « Réinitialisation de production » n'existe plus, ni au ruban, ni dans les cartes d'accueil, ni au plan du site, ni à la
+  /// recherche : aucune commande ni lien, jamais un bouton grisé). Retrait de l'AFFICHAGE : le code de l'écran et les droits ne sont jamais supprimés (fermeture réversible). Un identifiant inconnu est ignoré.
+  Manifeste sansEcrans(Set<String> ids) {
+    if (ids.isEmpty || !ids.any(_ecrans.containsKey)) return this;
+    return Manifeste._(
+        domaines,
+        [
+          for (final r in rangees)
+            RangeeManifeste(
+                domaine: r.domaine,
+                code: r.code,
+                label: r.label,
+                icone: r.icone,
+                alias: r.alias,
+                secondaire: r.secondaire,
+                ecrans: [for (final e in r.ecrans) if (!ids.contains(e)) e],
+                libellesEcrans: r.libellesEcrans,
+                libellesRuban: r.libellesRuban,
+                auRuban: r.auRuban)
+        ],
+        {for (final e in _ecrans.entries) if (!ids.contains(e.key)) e.key: e.value},
+        _raccourcis);
+  }
+
   /// Ajoute [nouveaux] à [ecrans] : à la fin, ou juste APRÈS l'écran [apres] quand la rangée le porte (un écran voisin se range à côté de celui dont il dépend).
   static List<String> _inserer(List<String> ecrans, List<String> nouveaux, String? apres) {
     final i = apres == null ? -1 : ecrans.indexOf(apres);

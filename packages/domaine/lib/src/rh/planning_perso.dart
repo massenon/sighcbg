@@ -93,7 +93,7 @@ String? typeDuModelePersoRh(FichePlanning version, String jourIso) {
   if (!_peut(gestes, role, gesteRhPlanningPersonnalise)) {
     return non(const RefusRh('PLANNING_PERSO_RESERVE',
         'Le planning personnalisé se règle par un rôle qui détient le droit « Régler le planning personnalisé d’un agent » (fiche de droits du rôle).',
-        'Demander à un rôle habilité (d’origine : le surveillant pour son équipe, la Directrice Administrative ou l’administrateur).'));
+        'Demander à l’administrateur d’attribuer ce droit au rôle (fiche de droits du rôle).'));
   }
   if (agent == null) return non(const RefusRh('AGENT_INTROUVABLE', 'L’agent désigné n’existe pas au personnel.', 'Choisir un agent du personnel.'));
   final hors = controlerPerimetreEquipeRh(portee: portee, agent: agent, moi: moi);

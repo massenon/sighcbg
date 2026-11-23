@@ -89,4 +89,20 @@ void main() {
       expect(rhaLibellesEnAttente(agent), ['salaire de base', 'catégorie / échelon']);
     });
   });
+  group('les choses à renseigner (notification, 23/11/2026)', () {
+    test('un agent sans catégorie ni CNSS est listé avec ce qui manque ; un agent complet ne l’est pas ; l’archivé non', () {
+      final l = rhaChosesARenseigner([
+        {'id': 'A1', 'nom': 'X', 'salaireBase': 100000, 'dateEmbauche': '2026-01-01', 'categorie': '', 'cnss': null},
+        {'id': 'A2', 'nom': 'Y', 'salaireBase': 100000, 'dateEmbauche': '2026-01-01', 'categorie': 'E3-1', 'cnss': '123'},
+        {'id': 'A3', 'nom': 'Z', 'statut': 'archive', 'salaireBase': null},
+      ]);
+      expect(l.map((x) => x.agent['id']), ['A1']);
+      expect(l.single.manques, ['catégorie / échelon', 'numéro CNSS']);
+    });
+    test('une valeur présente mais provisoire n’est pas « à renseigner » (elle se confirme) ; la saisie la retire de la liste', () {
+      final a = {'id': 'A1', 'salaireBase': 90000, 'salaireProvisoire': true, 'dateEmbauche': '2026-01-01', 'categorie': 'E1', 'cnss': ''};
+      expect(rhaChosesARenseigner([a]).single.manques, ['numéro CNSS']);
+      expect(rhaChosesARenseigner([{...a, 'cnss': '55'}]), isEmpty);
+    });
+  });
 }

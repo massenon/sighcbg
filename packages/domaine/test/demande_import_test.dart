@@ -152,6 +152,35 @@ void main() {
       expect(m.toutes('patients'), isEmpty);
     });
 
+    test('P 4 (23/11/2026) : un jeu qui porte de la paie exige le droit paie de l\'AUTEUR : refus nommé DROIT_PAIE_REQUIS sans le droit (la mère le relit), JEU_RESTREINT avec', () {
+      final d = {...demandeValide(), 'jeu': 'personnel', 'lignes': [[for (final c in jeuPersonnel.colonnes) c.label]]};
+      var sans = 0;
+      for (final role in ['comptable', 'caissier', 'medecin', 'reception']) {
+        final p = profilDe(base, role);
+        if (p.aLeDroitPaie) continue;
+        sans++;
+        final m = mere(p);
+        final v = traiterDemandeImport(d, m, jeuImportParId, regime: regime);
+        expect(v.code, 'DROIT_PAIE_REQUIS', reason: role);
+        expect(v.geste, isNotEmpty);
+        expect(m.toutes('personnel'), isEmpty, reason: 'rien n\'est écrit');
+      }
+      expect(sans, greaterThan(0));
+      final avec = ['admin', 'da'].where((r) => profilDe(base, r).aLeDroitPaie);
+      expect(avec, isNotEmpty, reason: 'la matrice d\'origine donne le droit paie à au moins un de ces rôles');
+      for (final role in avec) {
+        expect(traiterDemandeImport(d, mere(profilDe(base, role)), jeuImportParId, regime: regime).code, 'JEU_RESTREINT', reason: 'avec le droit paie, un jeu restreint ne passe toujours pas par une demande');
+      }
+      // Côté fileul : sans le droit paie de l'auteur, rien n'est écrit ni déposé.
+      final f = fileul(role: 'caissier');
+      final analyse = analyserFichier(jeuPersonnel, [[for (final c in jeuPersonnel.colonnes) c.label]], 'personnel.xlsx', f);
+      final r = importerDirectEtDemander(jeu: jeuPersonnel, analyse: analyse, port: f, regime: regime, idDemande: 'DIMP4', poste: 'F1');
+      expect(r.ok, isFalse);
+      expect(r.refus!.code, 'DROIT_PAIE_REQUIS');
+      expect(f.toutes('personnel'), isEmpty);
+      expect(refusDroitPaieDemande(jeuFournisseurs, profilDe(base, 'caissier')), isNull, reason: 'un jeu sans colonne de paie n\'est pas concerné');
+    });
+
     test('FORGÉE : un jeu que la mère n\'écrit pas seule (courriers restreints, stock vivant) ou un jeu inconnu ne passe pas', () {
       final m = mere(profilDe(base, 'admin'));
       expect(traiterDemandeImport({...demandeValide(), 'jeu': 'stock-detail'}, m, jeuImportParId, regime: regime).code, 'JEU_RESTREINT');

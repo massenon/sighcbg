@@ -543,10 +543,6 @@ class _EtatFeuillet extends State<_EcranFeuillet> {
                 return CarteSigh(
                     titre: 'Écarts internes du document déposé — conservés, non arbitrés',
                     child: pile([
-                      const NoteSigh(
-                          'Le formulaire déposé ne se recoupe pas partout. Ces écarts sont ceux du document remis à l’administration : les corriger ici ferait diverger le logiciel de ce que la clinique a réellement déposé — précisément ce qu’un contrôle vient comparer.',
-                          ton: TonSigh.attention,
-                          icone: LucideIcons.triangleAlert),
                       MiniTableauSigh(colonnes: [
                         ColonneMini('Ligne', (x) => '${x['titre']}'),
                         ColonneMini('Constat', (x) => '${x['constat']}'),

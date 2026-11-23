@@ -474,10 +474,12 @@ RefusRh? controlerVacationRh({
 // ---------------------------------------------------------------------------------------------------------------------
 
 /// Les circuits (identifiants STOCKÉS) et leurs étapes ; le défaut est `surveillant`.
+const String etapeRhChef = 'surveillant';
+const String etapeRhDirection = 'daf';
 const Map<String, List<String>> circuitsRh = {
-  'surveillant': ['surveillant'],
-  'daf': ['daf'],
-  'surveillant_puis_daf': ['surveillant', 'daf'],
+  'surveillant': [etapeRhChef],
+  'daf': [etapeRhDirection],
+  'surveillant_puis_daf': [etapeRhChef, etapeRhDirection],
 };
 const String circuitRhDefaut = 'surveillant';
 const Map<String, String> libellesCircuitsRh = {
@@ -745,7 +747,7 @@ RefusRh? peutTrancherPropositionRh({
   DroitsGestes? gestes,
 }) {
   if (!_peutRh(gestes, role, gesteRhEncadrer)) {
-    return const RefusRh('VALIDATION_RESERVEE', 'Le planning se valide par le surveillant (ou la Directrice Administrative).', 'Demander au surveillant.');
+    return const RefusRh('VALIDATION_RESERVEE', 'Le planning se valide par un rôle qui détient le droit d’encadrer le planning (fiche de droits du rôle).', 'Demander à un rôle habilité.');
   }
   if (proposition == null || proposition['statut'] == 'archive') {
     return const RefusRh('PROPOSITION_INTROUVABLE', 'La proposition n’existe pas.', 'Choisir une proposition de la liste.');
@@ -784,9 +786,9 @@ RefusRh? controlerReglageRh({required String role, required String genre, Object
 RefusRh? peutPoserPlanningRh(String role, {bool retrait = false, DroitsGestes? gestes}) {
   if (_peutRh(gestes, role, gesteRhEncadrer)) return null;
   return retrait
-      ? const RefusRh('PLANNING_RESERVE', 'Le planning du personnel se retire par le surveillant ou la Directrice Administrative.', 'Demander au surveillant.')
-      : const RefusRh('PLANNING_RESERVE', 'Le planning du personnel se pose par le surveillant ou la Directrice Administrative.',
-          'Un agent propose ses vacations (propositions de planning) ; le surveillant valide.');
+      ? const RefusRh('PLANNING_RESERVE', 'Le planning du personnel se retire par un rôle qui détient le droit d’encadrer le planning (fiche de droits du rôle).', 'Demander à un rôle habilité.')
+      : const RefusRh('PLANNING_RESERVE', 'Le planning du personnel se pose par un rôle qui détient le droit d’encadrer le planning (fiche de droits du rôle).',
+          'Un agent propose ses vacations (propositions de planning) ; un rôle habilité valide.');
 }
 
 /// Le retrait d'une vacation : le droit, puis l'existence (une vacation archivée n'existe plus).
@@ -815,7 +817,7 @@ String? _texteOuNull(Object? x) => x is String && x.isNotEmpty ? x : null;
   ({RefusRh? refus, Map<String, Object?>? patch}) non(RefusRh r) => (refus: r, patch: null);
   if (rec == null || rec['statut'] == 'archive') return non(const RefusRh('PIECE_INTROUVABLE', 'Le pointage n’existe pas ou est archivé.', 'Choisir une ligne du registre.'));
   if (!_peutRh(gestes, role, gesteRhEncadrer)) {
-    return non(const RefusRh('REGULARISATION_RESERVEE', 'La régularisation d’un pointage se fait par le surveillant ou la Directrice Administrative.', 'Demander au surveillant.'));
+    return non(const RefusRh('REGULARISATION_RESERVEE', 'La régularisation d’un pointage se fait par un rôle qui détient le droit d’encadrer le planning (fiche de droits du rôle).', 'Demander à un rôle habilité.'));
   }
   final motif = '${o['motif'] ?? ''}'.trim();
   if (motif.isEmpty) return non(const RefusRh('MOTIF_OBLIGATOIRE', 'Le motif de la régularisation est obligatoire.', 'Dire ce qui justifie la correction.'));
@@ -860,7 +862,7 @@ String? _texteOuNull(Object? x) => x is String && x.isNotEmpty ? x : null;
   ({RefusRh? refus, Map<String, Object?>? patch}) non(RefusRh r) => (refus: r, patch: null);
   if (rec == null || rec['statut'] == 'archive') return non(const RefusRh('PIECE_INTROUVABLE', 'L’ordre de mission n’existe pas ou est archivé.', 'Choisir une ligne du registre.'));
   if (!_peutRh(gestes, role, gesteRhEncadrer)) {
-    return non(const RefusRh('AVIS_RESERVE', 'L’avis du chef de service se consigne par le surveillant, la Directrice Administrative ou l’administrateur.', 'Demander au surveillant.'));
+    return non(const RefusRh('AVIS_RESERVE', 'L’avis du chef de service se consigne par un rôle qui détient le droit d’encadrer le planning (fiche de droits du rôle).', 'Demander à un rôle habilité.'));
   }
   final avis = o['avis'];
   if (avis != 'favorable' && avis != 'defavorable') return non(const RefusRh('AVIS_INCONNU', 'L’avis est « favorable » ou « défavorable ».', 'Choisir l’avis.'));

@@ -327,6 +327,10 @@ const String gesteFicheEquipePersonnel = 'ouvrir_fiche_personnel_equipe';
 /// Le régime individuel reste au geste [gesteRhPlanningIndividuel], les vacations au geste [gesteRhEncadrer].
 const String gesteRhPlanningPersonnalise = 'rh_planning_personnalise';
 
+/// RÉSOUDRE LES COLLISIONS DE SIGLES (Direction, 23/11/2026, geste DISTINCT du droit d'écrire sur l'écran) : ré-attribuer en une fois le sigle suivant libre (CMA-1…) aux éléments
+/// non utilisés qui partagent un sigle. Origine : la Direction et l'administrateur ; réattribuable à la fiche de droits du rôle. Sans lui, le bouton est ABSENT.
+const String gesteSiglesResoudreCollisions = 'sigles_resoudre_collisions';
+
 /// EXÉCUTER L'IMAGERIE sans la prescrire : lire tous les comptes rendus, ouvrir celui d'un examen payé, ne jamais créer de demande. Origine : le technicien d'échographie et le
 /// Responsable Radiologie (`rolesExecutantsImagerie`).
 const String gesteImagerieExecuter = 'imagerie_executer';
@@ -947,6 +951,13 @@ const List<GesteReserve> gestesReserves = [
       ecran: '',
       rolesDefaut: ['surveillant', 'da', 'admin'],
       aide: 'Définir le modèle (hebdomadaire ou mensuel) d’un agent et l’appliquer à une période : vacations écrites validées par celui qui applique. Le surveillant le règle pour SON équipe seulement. Origine : le surveillant, la DAF et l’administrateur.'),
+  GesteReserve(
+      id: gesteSiglesResoudreCollisions,
+      libelle: 'Résoudre les collisions de sigles',
+      module: '*',
+      ecran: '',
+      rolesDefaut: ['direction', 'admin'],
+      aide: 'Ré-attribuer d’un coup le sigle suivant libre aux éléments non utilisés qui partagent un sigle (jamais une pièce déjà délivrée). Origine : la Direction et l’administrateur (décision du 23/11/2026) ; le droit d’écrire sur l’écran ne suffit plus.'),
   GesteReserve(
       id: gesteImagerieExecuter,
       libelle: 'Exécuter l’imagerie sans la prescrire',
