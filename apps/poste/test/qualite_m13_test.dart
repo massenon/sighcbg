@@ -3,9 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart' show IdentiteClinique, qualGenererJeton;
 import 'package:sigh_poste/donnees/magasin.dart';
+import 'package:sigh_poste/donnees/satisfaction_poste.dart';
 import 'package:sigh_poste/impression/apercu.dart';
+import 'package:sigh_poste/impression/piece.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/modules/m13/qual_publique.dart';
+import 'package:sigh_poste/modules/m13/qual_rapports_ecrans.dart';
 import 'package:sigh_poste/shell/barre_superieure.dart';
 import 'package:sigh_poste/shell/ruban.dart';
 
@@ -60,8 +63,18 @@ void main() {
     for (final c in casDe('satisfaction').where((x) => x['entrees'] != null)) {
       cas('${c['nom']}', (t) async {
         final e = m_(m_(c['entrees'])['enquete']);
+        // ÉCART DATÉ 23/11/2026 (modération, priorité 1 de la Direction) : la maquette affichait tous les commentaires ; ici seuls les commentaires PUBLIÉS paraissent. Les réponses du
+        // vecteur sont donc publiées d'office pour rejouer l'affichage (ordre, plafond de huit) ; l'absence d'un commentaire non modéré est vérifiée plus bas.
+        final texte = [for (final q in (e['questions'] as List).cast<Map>()) if (q['type'] == 'texte') '${q['code']}'];
         final reps = [
-          for (final (i, r) in liste(m_(c['entrees'])['reponses']).indexed) {'id': 'R$i', 'statut': 'actif', 'canal': 'Au guichet', ...r}
+          for (final (i, r) in liste(m_(c['entrees'])['reponses']).indexed)
+            {
+              'id': 'R$i',
+              'statut': 'actif',
+              'canal': 'Au guichet',
+              ...r,
+              'moderation': {for (final k in texte) k: {'etat': 'publie', 'par': 'Direction', 'le': '2026-08-16'}}
+            }
         ];
         await ouvrir(t, magasinQualite(enquetes: [e], reponses: reps), 'adm-satisfaction');
         for (final k in liste(c['kpis'])) {
@@ -81,13 +94,44 @@ void main() {
         for (final l in comms) {
           expect(find.text('${l[0]}'), findsWidgets);
         }
-        if (comms.isEmpty) expect(find.text('Aucun commentaire libre recueilli.'), findsOneWidget);
+        if (comms.isEmpty) expect(find.text('Aucun commentaire publié.'), findsOneWidget);
         // L'ordre : le plus récent d'abord.
         final textes = [for (final w in t.widgetList<Text>(find.byType(Text))) if ((w.data ?? '').startsWith('« ')) w.data!];
         expect(textes, [for (final l in comms) '${l[0]}']);
         expect(textes.length, lessThanOrEqualTo(8));
       });
     }
+
+    cas('un commentaire non modéré ne paraît ni à la vue d’ensemble ni dans le rapport imprimé ; publié, il paraît', (t) async {
+      Fiche rep(String id, String note, String? libre, {Map<String, Object?>? moderation}) => {
+            'id': id,
+            'statut': 'actif',
+            'enqueteId': 'ENQ0001',
+            'date': '2026-08-10',
+            'canal': 'Au guichet',
+            'reponses': {'Q_ACCUEIL': note, 'Q_RECO': 'Oui, sans hésiter', if (libre != null) 'Q_LIBRE': libre},
+            if (moderation != null) 'moderation': moderation,
+          };
+      final m = magasinQualite(reponses: [
+        rep('R1', '5', 'Secret non modéré SENTINELLE'),
+        rep('R2', '4', 'Publié par la Direction', moderation: {'Q_LIBRE': {'etat': 'publie', 'par': 'Direction', 'le': '2026-08-12'}}),
+        rep('R3', '2', 'Masqué MASQUESENTINELLE', moderation: {'Q_LIBRE': {'etat': 'masque', 'motif': 'Injure', 'par': 'Direction', 'le': '2026-08-12'}}),
+      ]);
+      await ouvrir(t, m, 'adm-satisfaction');
+      expect(find.textContaining('SENTINELLE'), findsNothing);
+      expect(find.text('« Publié par la Direction »'), findsOneWidget);
+      expect(find.textContaining('1 commentaire(s) en attente de modération'), findsOneWidget);
+      // La pièce imprimée : seulement les publiés, les autres en nombre.
+      final c = SatisfactionPoste(m, auteur: () => 'Essai', role: 'admin', horloge: () => aujourdhui);
+      final rapport = c.rapport(du: '2026-08-01', au: '2026-08-31')!;
+      final texteImprime = [
+        for (final b in pieceRapportSatisfaction(rapport, edite: aujourdhui, utilisateur: 'Essai').blocs)
+          if (b is BlocTexte) b.texte
+      ].join(' | ');
+      expect(texteImprime, contains('Publié par la Direction'));
+      expect(texteImprime, isNot(contains('SENTINELLE')));
+      expect(texteImprime, contains('1 commentaire(s) en attente de modération et 1 masqué(s)'));
+    });
 
     cas('aucune enquête active : l’écran le dit', (t) async {
       await ouvrir(t, magasinQualite(enquetes: [], reponses: []), 'adm-satisfaction');

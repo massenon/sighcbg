@@ -1,4 +1,5 @@
 import 'qual_enquetes.dart';
+import 'qual_points_collecte.dart';
 
 /// SATISFACTION EN LIGNE (décision de la Direction du 16/11/2026, section 8) : un patient répond au questionnaire sur le RELAIS, depuis chez lui, par un
 /// lien ou un QR ; sa réponse est chiffrée dans son navigateur avec la clé PUBLIQUE de la clinique (le relais ne la lit pas) ; la MÈRE la relève, la
@@ -67,7 +68,8 @@ Map<String, Object?> qualPublicationEnLigne(
         required String jetonHash,
         required String clinique,
         required String clePublique,
-        required String kid}) =>
+        required String kid,
+        List<QualPointCollecte>? points}) =>
     {
       'jeton_hash': jetonHash,
       'ref': '${jeton['id']}',
@@ -76,7 +78,7 @@ Map<String, Object?> qualPublicationEnLigne(
       'titre': _borne('${enquete['titre'] ?? ''}', 120),
       'description': _borne('${enquete['description'] ?? ''}', 500),
       'champs': [
-        for (final c in qualChampsDepuisModele(enquete['questions'], pleineLargeur: true))
+        for (final c in qualChampsDepuisModele(points == null ? enquete['questions'] : qualQuestionsAvecPoints(enquete, points), pleineLargeur: true))
           {'nom': c.nom, 'libelle': _borne(c.libelle, 200), 'type': c.type, 'requis': c.requis, 'options': c.options, 'lignes': c.lignes}
       ],
       'cle_publique': clePublique,
@@ -89,11 +91,11 @@ String _borne(String s, int n) => s.length <= n ? s : s.substring(0, n);
 /// (une question retirée depuis n'est pas ressuscitée) ; une note hors de 1 à 5 ou un choix hors liste est écarté ; un texte est borné. Le jour de
 /// réception vient du relais (le navigateur ne date rien : son horloge n'engage personne). Anonyme : ni nom, ni lien vers un dossier.
 QualFiche? qualReponseEnLigne(
-    {required QualFiche enquete, required QualFiche jeton, required Map<String, Object?> reponses, required String recueLe}) {
+    {required QualFiche enquete, required QualFiche jeton, required Map<String, Object?> reponses, required String recueLe, List<QualPointCollecte>? points}) {
   final jour = DateTime.tryParse(recueLe);
   if (jour == null) return null;
   final retenues = <String, Object?>{};
-  for (final q in (enquete['questions'] as List? ?? const []).cast<Map>()) {
+  for (final q in (points == null ? (enquete['questions'] as List? ?? const []) : qualQuestionsAvecPoints(enquete, points)).cast<Map>()) {
     final code = '${q['code']}';
     final brut = reponses[code];
     if (brut == null) continue;

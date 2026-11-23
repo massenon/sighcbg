@@ -278,6 +278,14 @@ class SatisfactionEnLigneTest extends TestCase
         }
     }
 
+    public function test_la_page_exige_web_crypto_x25519_et_le_dit_sans_repli(): void
+    {
+        // Décision AV (23/11/2026) : sans Web Crypto X25519, la page refuse en le disant ; elle ne se rabat jamais sur l'échelle en BigInt.
+        $js = file_get_contents(__DIR__ . '/../../public/js/satisfaction.js');
+        $this->assertStringContainsString('x25519_indisponible', $js);
+        $this->assertStringContainsString('Web Crypto X25519 est requis', $js);
+    }
+
     public function test_au_plus_deux_cents_liens_ouverts_un_lien_revoque_libere_une_place(): void
     {
         config(['satisfaction.liens_ouverts_max' => 2]);

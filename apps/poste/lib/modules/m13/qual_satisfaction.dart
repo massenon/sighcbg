@@ -6,6 +6,7 @@ import '../../core/jetons_shell.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'qual_commun.dart';
+import 'qual_rapports_ecrans.dart';
 
 /// `adm-satisfaction` — « Satisfaction des patients » : la LECTURE de l'enquête de satisfaction (notes moyennes par question, recommandation, derniers
 /// commentaires). Tout est CALCULÉ depuis les réponses recueillies, à chaque affichage — le recueil se fait à l'écran des enquêtes. L'écran est en
@@ -13,6 +14,9 @@ import 'qual_commun.dart';
 ///
 /// Les calculs (moyennes arrondies au dixième, notes nulles ou non numériques ignorées, recommandation reconnue par le code ou le libellé, huit derniers
 /// commentaires) sont ceux de `qualSatisfaction`, rejoués sur les vecteurs de la maquette.
+Widget _rapport(BuildContext _) => const OngletRapportDirection();
+Widget _personnel(BuildContext _) => const OngletAppreciationPersonnel();
+
 class EcranSatisfaction extends StatelessWidget with EcranMaquette {
   const EcranSatisfaction({super.key});
 
@@ -32,7 +36,7 @@ class EcranSatisfaction extends StatelessWidget with EcranMaquette {
     final m = ContexteEcran.of(context).magasin;
     final enquetes = colEnquetes(m), reponses = colReponses(m);
     return ListenableBuilder(
-        listenable: Listenable.merge([enquetes, reponses]),
+        listenable: Listenable.merge([enquetes, reponses, m.collection('parametres')]),
         builder: (context, _) {
           final enq = qualEnqueteSatisfaction(enquetes.actives);
           if (enq == null) {
@@ -41,7 +45,10 @@ class EcranSatisfaction extends StatelessWidget with EcranMaquette {
           }
           final s = qualSatisfaction(enq, reponses.actives);
           final avecNotes = s.notes.isNotEmpty;
-          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          final tous = satisfactionPoste(ContexteEcran.of(context)).commentaires();
+          final publies = qualCommentairesPublies(tous).take(8).toList();
+          final aModerer = tous.where((x) => x.etat == modAModerer).length;
+          final ensemble = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             KpiGrilleSigh(kpis: [
               KpiSigh(
                   libelle: 'Réponses recueillies',
@@ -100,28 +107,36 @@ class EcranSatisfaction extends StatelessWidget with EcranMaquette {
                     : const VideSigh('Aucune question de type note.', icone: LucideIcons.star)),
             const SizedBox(height: 16),
             CarteSigh(
-                titre: 'Derniers commentaires',
-                child: s.commentaires.isEmpty
-                    ? const VideSigh('Aucun commentaire libre recueilli.', icone: LucideIcons.messageSquareText)
-                    : Column(children: [
-                        for (final (i, x) in s.commentaires.indexed)
-                          Container(
-                              width: double.infinity,
-                              margin: EdgeInsets.only(top: i == 0 ? 0 : 8),
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: JetonsShell.slate200)),
-                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text('« ${x.texte} »',
-                                    style: const TextStyle(
-                                        color: JetonsShell.slate700, fontSize: 14, height: 20 / 14)),
-                                Text(dateJj(x.date),
-                                    style: const TextStyle(
-                                        color: JetonsShell.slate400, fontSize: 12, height: 16 / 12)),
-                              ])),
-                      ])),
+                titre: 'Derniers commentaires publiés',
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  if (aModerer > 0)
+                    Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: NoteSigh(
+                            '$aModerer commentaire(s) en attente de modération : ils ne s’affichent pas ici et n’entrent dans aucun rapport tant qu’ils ne sont pas publiés (onglet « Modération »).',
+                            ton: TonSigh.attention,
+                            icone: LucideIcons.shieldCheck)),
+                  if (publies.isEmpty)
+                    const VideSigh('Aucun commentaire publié.', icone: LucideIcons.messageSquareText)
+                  else
+                    for (final (i, x) in publies.indexed)
+                      Container(
+                          width: double.infinity,
+                          margin: EdgeInsets.only(top: i == 0 ? 0 : 8),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: JetonsShell.slate200)),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text('« ${x.texte} »', style: const TextStyle(color: JetonsShell.slate700, fontSize: 14, height: 20 / 14)),
+                            Text(dateJj(x.date), style: const TextStyle(color: JetonsShell.slate400, fontSize: 12, height: 16 / 12)),
+                          ])),
+                ])),
             sourceQual('Réponses de l’enquête « ${enq['titre']} » — recalculé à chaque affichage.'),
+          ]);
+          return OngletsSigh(onglets: [
+            OngletDef(id: 'ensemble', libelle: 'Vue d’ensemble', construire: (_) => ensemble),
+            const OngletDef(id: 'rapport', libelle: 'Rapport de la Direction', construire: _rapport),
+            OngletDef(id: 'moderation', libelle: 'Modération', compte: aModerer, construire: (_) => const OngletModeration()),
+            const OngletDef(id: 'personnel', libelle: 'Appréciation du personnel', construire: _personnel),
           ]);
         });
   }

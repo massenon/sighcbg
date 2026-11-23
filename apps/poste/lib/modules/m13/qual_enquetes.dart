@@ -204,7 +204,7 @@ class EcranEnquetes extends StatelessWidget with EcranMaquette {
               type: TypeChamp.select,
               requis: true,
               options: [for (final x in qualCanaux) OptionChamp(x)]),
-          ...champsDeModele(enq['questions']),
+          ...champsDeModele(questionsDuFormulaire(c.magasin, enq, c.aujourdhui)),
         ],
         surValider: (v) {
           final valeurs = {...v}..remove('_canal');
