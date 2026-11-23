@@ -87,8 +87,8 @@ class ExecutionServicePoste {
     final nom = auteur.trim().toLowerCase();
     final exec = m.collection('soignants').actives.where((x) => '${x['nomComplet']}'.trim().toLowerCase() == nom && x['execute'] == true).firstOrNull;
     if (exec == null) {
-      return _refus('EXECUTANT_INCONNU', 'Aucun soignant qui exécute les soins ne porte le nom « $auteur » à la clinique : l’administration ne peut pas être attribuée.',
-          'Faire rapprocher le nom de l’agent saisi à l’appairage de sa fiche soignant, ou administrer depuis le poste');
+      // L'exécutant est retrouvé par le NOM d'appairage, sinon refus nommé ; la phrase se lit sans jargon sur le téléphone (Direction, 23/11/2026).
+      return _refus(d.mobCodeExecutantInconnu, '${d.mobTexteExecutantInconnu} (nom reçu : « $auteur », aucun soignant qui exécute les soins ne le porte à la clinique).', d.mobGesteExecutantInconnu);
     }
     try {
       final res = EcranAdministrations.administrer(m, due, {'executantId': exec['id'], 'observation': '${depot['observation'] ?? ''}'}, maintenant);

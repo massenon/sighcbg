@@ -10,7 +10,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:sigh_domaine/sigh_domaine.dart'
-    show DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, collectionsIdentiteContenu, gestionReferenceProvisoire, gestionReferenceDefinitiveDe, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, seuilEntierA, DroitsGestes, gesteValiderADistance, gesteConsulterTableauMobile, decisionSigneeDeposeeControler, decisionSigneeNormaliserDepot, decisionRefusPublicationSuspendue, refusRejeuSessionCloturee, mereCleSauvegardeScansMinutes, mobGenresService, mobRefusPublicationSuspendue, mobRefusServiceNonAffecte, mobDepotServiceControler, mobPeutExecuterService, mobDepotServiceNormaliser;
+    show hosCollectionsFusion, hosDecider, hosRefusDroit, champRoleAuteur, DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, collectionsIdentiteContenu, gestionReferenceProvisoire, gestionReferenceDefinitiveDe, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, seuilEntierA, DroitsGestes, gesteValiderADistance, gesteConsulterTableauMobile, decisionSigneeDeposeeControler, decisionSigneeNormaliserDepot, decisionRefusPublicationSuspendue, refusRejeuSessionCloturee, mereCleSauvegardeScansMinutes, mobGenresService, mobRefusPublicationSuspendue, mobRefusServiceNonAffecte, mobDepotServiceControler, mobPeutExecuterService, mobDepotServiceNormaliser;
 
 import 'commun.dart';
 import 'depot.dart';
@@ -146,6 +146,11 @@ const familleDeBase = <String, String>{
   // une fiche validée ne se réécrit pas : `refusEcritureFicheAide` du domaine, appliqué dans `traiter`.
   // Jamais vers un téléphone (`collectionsDocumentsJamaisMobile`) : aucun écran du mobile ne les lit.
   'fichesAide': 'A',
+  // L'HOSPITALISATION QUI VOYAGE DES FILEULS (Direction, 23/11/2026) : la feuille de soins, les ordres médicaux (`taches` de type `acte`) et les administrations sont des fiches complétées par plusieurs
+  // postes, mais NON fusionnées « dernier geste gagne » : la mère applique les règles du domaine à chaque écriture (`hosDecider` : un acte fait ne se défait jamais, double administration nommée, version la
+  // plus récente d'un ordre avec historique, annulation qui l'emporte, droit relu dans sa matrice). `prescriptions` (famille C) reçoit aussi celles des postes (`origine` différente de `mobile`).
+  // Jamais vers un téléphone brut (`collectionsHospitalisationJamaisMobile`) : le téléphone ne reçoit que la vue « Mon service » établie par la mère.
+  'soins': 'A', 'taches': 'A', 'administrations': 'A',
 };
 const essentielles = {'tarifs', 'versionsTarif', 'chambres'};
 
@@ -182,8 +187,16 @@ const Set<String> collectionsFinanceJamaisMobile = {'budgets', 'immobilisations'
 const Set<String> collectionsInstantanesJamaisMobile = {'instantanesStock'};
 /// La programmation du bloc (23/11/2026) : interventions (patient, acte, équipe), consentements signés (texte lu, signataire) et leurs référentiels ne partent JAMAIS vers un téléphone (RG-13) ; aucun écran du mobile ne les lit.
 const Set<String> collectionsBlocJamaisMobile = {'sallesBloc', 'interventionsBloc', 'consentementsBloc', 'textesConsentementBloc'};
+
 /// Les modèles de rapports éditables (23/11/2026) : aucun écran du téléphone ne les lit, ils ne partent JAMAIS vers un téléphone.
 const Set<String> collectionsRapportsModelesJamaisMobile = {'modelesRapports'};
+
+/// L'hospitalisation des postes (23/11/2026) : soins, ordres, administrations (donnée médicale nominative, RG-13) ne partent JAMAIS brutes vers un téléphone ; il reçoit la vue « Mon service » de son service.
+/// Les prescriptions des POSTES non plus : le téléphone ne voit que les pièces qu'un téléphone a créées (`sqlPrescriptionsDesMobilesSeules`).
+const Set<String> collectionsHospitalisationJamaisMobile = {'soins', 'taches', 'administrations'};
+
+/// La lecture d'un mobile ne montre, parmi les prescriptions, que celles créées par un APPAREIL MOBILE (l'auteur est l'appareil de l'opération `creer`, jamais un champ de la fiche).
+const String sqlPrescriptionsDesMobilesSeules = " AND NOT (collection='prescriptions' AND fiche NOT IN (SELECT o.fiche FROM operations o JOIN appareils a ON a.uuid=o.appareil WHERE o.collection='prescriptions' AND o.type='creer' AND a.role='mobile'))";
 /// Lot PTA (17/11/2026) : le plan de travail annuel porte des budgets prévus et des liens vers les budgets : il ne part JAMAIS vers un téléphone (RG-13) ; aucun écran du mobile ne le lit.
 final Set<String> collectionsPlanTravailJamaisMobile = {...ptaCollections};
 /// Décision 12 du 17/11/2026 : le planning (vacations, propositions, congés, missions, présences) porte des honoraires, des motifs d'absence et des horaires nominatifs : il ne part JAMAIS vers un téléphone
@@ -611,6 +624,14 @@ class Mere {
       // L'état que la mère détient : un fileul ne retire sa demande (`retiree`) que tant qu'elle attend.
       final r = refusDemandeImportDuFileul('${type == 'creer' ? 'creer' : 'modifier'}', champsOp, etatActuel: f == null || '${f.data['etat'] ?? ''}'.isEmpty ? null : '${f.data['etat']}');
       if (r != null) return refus(r[0], r[1], r[2]);
+    }
+
+    // L'HOSPITALISATION (23/11/2026) : soins, ordres, prescriptions et administrations d'un poste. La mère applique les règles du domaine (droit relu, acte fait jamais défait, double administration,
+    // version d'un ordre, annulation) ; elle ne les recopie pas.
+    if (hosCollectionsFusion.contains(collection) && app.role != 'mobile' && (type == 'creer' || type == 'modifier' || type == 'archiver') &&
+        (collection != 'taches' || '${champsOp['type'] ?? f?.data['type'] ?? ''}' == 'acte') && (collection != 'prescriptions' || ('${champsOp['origine'] ?? ''}' != 'mobile' && '${f?.data['origine'] ?? ''}' != 'mobile'))) {
+      final r = await traiterHospitalisation(op, app, collection, ficheId, '$type', champsOp, f);
+      if (r != null) return r;
     }
 
     // CIRCUITS D'ACHAT (16/11/2026) : la mère REFAIT le contrôle de l'état d'un bon. Un poste ne régresse jamais un état, n'écrit jamais un arbitrage (il le dépose) et n'écrit pas
@@ -1044,6 +1065,63 @@ class Mere {
     return {'resultats': resultats, 'seq_max': await seqMax()};
   }
 
+  /// L'HOSPITALISATION D'UN POSTE (23/11/2026) : le droit relu dans la matrice de la mère, puis la décision du domaine (`hosDecider`). `null` : la suite ordinaire de `traiter` s'applique (création d'une
+  /// fiche nouvelle, avec les marques que la règle ajoute ; archivage permis). Sinon le résultat nommé de l'opération. Rien n'est recopié ici : la règle est celle du domaine.
+  Future<Map<String, Object?>?> traiterHospitalisation(Map op, Appareil app, String collection, String ficheId, String type, Map<String, Object?> champsOp, Fiche? f) async {
+    final id = op['id'];
+    Map<String, Object?> refus(String code, String motif, String geste) => {'id': id, 'statut': 'refusee', 'code': code, 'motif': motif, 'geste': geste};
+    if (app.role != 'mere') {
+      final rbac = [for (final r in await base.select("SELECT data FROM fiches WHERE collection='rbac' AND archive=0")) (jsonDecode(r['data'] as String) as Map).cast<String, Object?>()];
+      final d = hosRefusDroit(collection, type, champsOp, gestes: DroitsGestes(fiches: rbac));
+      if (d != null) return refus(d.code, d.motif, d.geste);
+    }
+    champsOp.remove(champRoleAuteur);
+    final maintenant = DateTime.fromMillisecondsSinceEpoch(maintenantMs(), isUtc: true).toIso8601String();
+    Map<String, Object?>? prescription;
+    var administrations = <Map<String, Object?>>[];
+    if (collection == 'administrations' || collection == 'prescriptions') {
+      final pid = collection == 'prescriptions' ? ficheId : '${champsOp['prescriptionId'] ?? ''}';
+      if (collection == 'administrations') {
+        final p = await lire('prescriptions', pid);
+        if (p != null) prescription = {...p.data, 'id': pid, if (p.archive) 'statut': 'archive'};
+      }
+      administrations = [
+        for (final r in await base.select("SELECT data FROM fiches WHERE collection='administrations' AND archive=0 AND ${base.champJson('data', 'prescriptionId')}=?", [pid]))
+          (jsonDecode(r['data'] as String) as Map).cast<String, Object?>()
+      ];
+    }
+    final actuel = f == null ? null : <String, Object?>{...f.data, 'id': ficheId, if (f.archive) 'statut': 'archive'};
+    final fusion = f != null && type == 'creer' && collection != 'administrations';
+    final dec = hosDecider(
+        collection: collection, type: fusion ? 'modifier' : type, champs: champsOp, actuel: actuel, maintenant: maintenant, prescription: prescription, administrations: administrations);
+    final alertes = [for (final a in dec.alertes) {...a.versJson(), 'le': maintenant}];
+    for (final a in dec.alertes) {
+      // Le journal technique ne porte jamais de donnée de santé : le code et la fiche, pas le motif.
+      await evenement('alerte', 'hospitalisation', '${a.code} : fiche $ficheId ($collection)');
+    }
+    if (f == null) {
+      if (dec.refus != null) return refus(dec.refus!.code, dec.refus!.motif, dec.refus!.geste);
+      champsOp.addAll(dec.ecrire);
+      if (alertes.isNotEmpty) champsOp['alertesHospitalisation'] = alertes;
+      return null;
+    }
+    if (type == 'archiver') return dec.refus == null ? null : refus(dec.refus!.code, dec.refus!.motif, dec.refus!.geste);
+    if (collection == 'administrations' && type == 'creer') return null;
+    final ecrit = <String, Object?>{...dec.ecrire};
+    if (alertes.isNotEmpty) ecrit['alertesHospitalisation'] = [...((f.data['alertesHospitalisation'] as List?) ?? const []), ...alertes];
+    int? seq;
+    if (ecrit.isNotEmpty) {
+      seq = await journaliser(op, ecrit, app.uuid);
+      for (final e in ecrit.entries) {
+        f.data[e.key] = e.value;
+        f.fieldseq[e.key] = seq;
+      }
+      await ecrire(collection, ficheId, f);
+    }
+    if (dec.refus != null) return refus(dec.refus!.code, dec.refus!.motif, dec.refus!.geste);
+    return {'id': id, 'statut': 'acceptee', 'seq': seq ?? await seqMax(), if (seq == null) 'rejeu': true, if (fusion) 'fusion': true};
+  }
+
   /// Un poste ne se reprend qu'UNE fois : une fois ses plages et ses baux passés à un nouveau poste, il est révoqué ET plus rien ne lui appartient. Refus nommé (409) avant tout effet.
   Future<void> refuserSiDejaRepris(String uuid) async {
     final deja = await base.select('SELECT 1 AS x FROM codes WHERE reprise=? AND utilise=1', [uuid]);
@@ -1119,10 +1197,11 @@ class Mere {
         // Un mobile ne reçoit pas la configuration de la clinique (comptes, hachés, droits…) : le filtre est dans la requête, de sorte que chaque page soit pleine
         // d'opérations visibles et que le curseur du téléphone avance toujours.
         // L0 : les paramètres ne passent JAMAIS par ce chemin pour un mobile ; la liste blanche lui est publiée par le pont (`Pont.diffuser`), qui la contrôle fiche par fiche.
-        final exclues = app.role == 'mobile' ? [...collectionsPosteSeulement, ...collectionsPrixJamaisMobile, ...collectionsRemunerationJamaisMobile, ...collectionsAssuranceJamaisMobile, ...collectionsFinanceJamaisMobile, ...collectionsPlanTravailJamaisMobile, ...collectionsPlanningJamaisMobile, ...collectionsPlanningPersoJamaisMobile, ...collectionsInstantanesJamaisMobile, ...collectionsBlocJamaisMobile, ...collectionsRapportsModelesJamaisMobile, ...collectionsFacturesTiersJamaisMobile, ...collectionsDocumentsJamaisMobile, parCollectionParametres] : const <String>[];
+
+        final exclues = app.role == 'mobile' ? [...collectionsPosteSeulement, ...collectionsPrixJamaisMobile, ...collectionsRemunerationJamaisMobile, ...collectionsAssuranceJamaisMobile, ...collectionsFinanceJamaisMobile, ...collectionsPlanTravailJamaisMobile, ...collectionsPlanningJamaisMobile, ...collectionsPlanningPersoJamaisMobile, ...collectionsInstantanesJamaisMobile, ...collectionsBlocJamaisMobile, ...collectionsRapportsModelesJamaisMobile, ...collectionsFacturesTiersJamaisMobile, ...collectionsDocumentsJamaisMobile, ...collectionsHospitalisationJamaisMobile, parCollectionParametres] : const <String>[];
         final filtre = exclues.isEmpty ? '' : ' AND collection NOT IN (${List.filled(exclues.length, '?').join(',')})';
         // Un fileul ne reçoit que les demandes d'import qu'il a créées (la mère, jamais appelée ici par un fileul, garde tout) : le filtre est dans la requête.
-        final reserve = app.role == 'mere' ? '' : _sqlDemandesDuPoste;
+        final reserve = (app.role == 'mere' ? '' : _sqlDemandesDuPoste) + (app.role == 'mobile' ? sqlPrescriptionsDesMobilesSeules : '');
         final ops = (await base.select('SELECT seq,id,appareil,collection,fiche,type,champs FROM operations WHERE seq>?$filtre$reserve ORDER BY seq LIMIT ?', [depuis, ...exclues, if (app.role != 'mere') app.uuid, limite]))
             .map((o) => {...o, 'champs': jsonDecode(o['champs'] as String)})
             .toList();

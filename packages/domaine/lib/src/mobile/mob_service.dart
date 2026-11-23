@@ -22,8 +22,9 @@ import '../droits/gestes_reserves.dart' show DroitsGestes, gesteExecuterServiceM
 import '../hospitalisation/hos_poste_soins.dart';
 import '../hospitalisation/hos_regles.dart' show HosFiche, hosExecuteSoins;
 import '../validation/validation_deposee.dart' show valDepotDeposee, valChampsVerdictDepot;
-import 'mob_direction.dart' show mobTableauAncienApres;
+import 'mob_direction.dart' show mobProfilDirection, mobTableauAncienApres;
 import 'mob_regles.dart' show RefusMobile;
+import 'mob_synchro_ecran.dart' show mobCodeExecutantInconnu, mobGesteExecutantInconnu, mobTexteExecutantInconnu;
 
 /// Version du schéma du message. Le téléphone refuse une version qu'il ne connaît pas.
 const int mobServiceVersion = 1;
@@ -41,6 +42,8 @@ const Map<String, String> mobEcransServiceDerives = {'m3-poste-soins': 'm3-soins
 const Map<String, List<String>> mobEcransAjoutesAuProfil = {
   'soignant': [mobEcranMonService],
   'sagefemme': [mobEcranMonService],
+  // L'écran « Synchronisation » (23/11/2026) est l'appareil lui-même : le téléphone de la Direction l'ouvre aussi (les quatre profils cliniques du simulateur le portent déjà).
+  mobProfilDirection: ['sync'],
 };
 
 /// Plafonds : un message reste de petite taille.
@@ -486,6 +489,10 @@ DepotServiceLu mobDepotServiceLire(Map<String, Object?>? fiche) {
     case 'sans_effet':
       return DepotServiceLu(etat: EtatDepotService.dejaFait, texte: 'Déjà fait : ${_s(fiche?['resultatMotif']).isEmpty ? 'ce geste était déjà enregistré' : _s(fiche?['resultatMotif'])}');
     case 'refusee':
+      // (23/11/2026) L'exécutant introuvable se lit sans jargon : « Votre nom d'appairage ne correspond à aucun agent : contactez l'administrateur ».
+      if (_s(fiche?['resultatCode']) == mobCodeExecutantInconnu) {
+        return DepotServiceLu(etat: EtatDepotService.refuse, code: mobCodeExecutantInconnu, geste: mobGesteExecutantInconnu, texte: 'Refusé : ${mobTexteExecutantInconnu[0].toLowerCase()}${mobTexteExecutantInconnu.substring(1)}.');
+      }
       return DepotServiceLu(
           etat: EtatDepotService.refuse,
           code: _s(fiche?['resultatCode']),

@@ -118,4 +118,12 @@ void main() {
     expect(t.traitements, 0);
     expect(t.alertes, 2, reason: 'P2 et P3 n’ont aucune constante');
   });
+  test('(23/11/2026) une DOUBLE ADMINISTRATION du même passage est signalée au soignant, les deux fiches restent', () {
+    Map<String, Object?> adm(String id, String par) => {'id': id, 'statut': 'actif', 'prescriptionId': 'PR1', 'ligneIndex': 0, 'rang': 2, 'patientId': 'P1', 'libelle': 'Paracétamol', 'executant': par};
+    final p = poste(prescriptions: [presc('PR1', 'P1')], administrations: [adm('A1', 'Awa'), adm('A2', 'Koffi')]).first;
+    expect(p.alertes.where((a) => a.code == 'DOUBLE_ADMINISTRATION'), hasLength(1));
+    expect(p.alertes.firstWhere((a) => a.code == 'DOUBLE_ADMINISTRATION').motif, contains('Awa et Koffi'));
+    final seule = poste(prescriptions: [presc('PR1', 'P1')], administrations: [adm('A1', 'Awa')]).first;
+    expect(seule.alertes.where((a) => a.code == 'DOUBLE_ADMINISTRATION'), isEmpty);
+  });
 }

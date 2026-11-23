@@ -381,6 +381,16 @@ const String gesteExecuterServiceMobile = 'executer_service_mobile';
 /// et de conclusion). Origine : la Direction et la DAF ; la fiche de rôle accorde ou retire. Sans lui, la commande « Modifier » est ABSENTE et le texte s'affiche en lecture seule.
 const String gesteRapportsModelesEditer = 'rapports_modeles_editer';
 
+/// DÉPOSER DES SOINS ET DES ADMINISTRATIONS depuis un poste rattaché (Direction, 23/11/2026) : la feuille de soins, les soins faits et les administrations de traitements d'un fileul remontent à la mère, qui RELIT ce
+/// geste dans sa matrice pour le rôle de l'auteur (`DROIT_HOSPITALISATION_REQUIS`). Origine PROPOSÉE (à valider) : les rôles qui exécutent les soins et le surveillant.
+const String gesteHosDeposerSoins = 'hos_deposer_soins';
+
+/// DÉPOSER DES ORDRES MÉDICAUX ET DES PRESCRIPTIONS d'hospitalisation depuis un poste rattaché (création, modification, annulation). Origine PROPOSÉE (à valider) : les médecins prescripteurs.
+const String gesteHosDeposerOrdres = 'hos_deposer_ordres';
+
+/// DÉPOSER LE RÈGLEMENT d'un ordre ou d'une prescription (passage de « bloqué » à « en attente », statut de paiement) depuis un poste rattaché. Origine PROPOSÉE (à valider) : la caisse.
+const String gesteHosDeposerReglement = 'hos_deposer_reglement';
+
 /// EXÉCUTER L'IMAGERIE sans la prescrire : lire tous les comptes rendus, ouvrir celui d'un examen payé, ne jamais créer de demande. Origine : le technicien d'échographie et le
 /// Responsable Radiologie (`rolesExecutantsImagerie`).
 const String gesteImagerieExecuter = 'imagerie_executer';
@@ -1104,6 +1114,27 @@ const List<GesteReserve> gestesReserves = [
       ecran: 'rapports-generateur',
       rolesDefaut: ['direction', 'da'],
       aide: 'Créer, modifier (nouvelle version datée, avec le motif), dupliquer, archiver ou importer un modèle de rapport : nom, destinataire, sections, texte d’introduction et de conclusion. Les quatre modèles d’origine ne sont jamais écrasés ; un rapport déjà généré garde le texte du modèle tel qu’il était. Origine : la Direction et la DAF (demande du 23/11/2026), réglable par rôle.'),
+  GesteReserve(
+      id: gesteHosDeposerSoins,
+      libelle: 'Déposer des soins et des administrations depuis un poste',
+      module: 'M3',
+      ecran: 'm3-poste-soins',
+      rolesDefaut: ['infirmier', 'sage_femme', 'surveillant'],
+      aide: 'Les soins faits et les administrations saisis sur un poste rattaché remontent à la mère ; elle relit ce droit pour le rôle de l’auteur. Origine proposée, à valider par la Direction.'),
+  GesteReserve(
+      id: gesteHosDeposerOrdres,
+      libelle: 'Déposer des ordres médicaux et des prescriptions depuis un poste',
+      module: 'M3',
+      ecran: 'm3-poste-soins',
+      rolesDefaut: ['medecin', 'chirurgien', 'anesthesiste', 'dm'],
+      aide: 'Les ordres et prescriptions d’hospitalisation saisis (ou modifiés, ou annulés) sur un poste rattaché remontent à la mère ; elle relit ce droit pour le rôle de l’auteur. Origine proposée, à valider par la Direction.'),
+  GesteReserve(
+      id: gesteHosDeposerReglement,
+      libelle: 'Déposer le règlement d’un ordre ou d’une prescription depuis un poste',
+      module: 'M3',
+      ecran: 'm3-poste-soins',
+      rolesDefaut: ['caissier', 'pharmacien'],
+      aide: 'Le passage d’un ordre de « bloqué » à « en attente » et le statut de paiement d’une prescription, écrits par la caisse d’un poste rattaché, remontent à la mère. Origine proposée, à valider par la Direction.'),
   GesteReserve(
       id: gesteSiglesResoudreCollisions,
       libelle: 'Résoudre les collisions de sigles',

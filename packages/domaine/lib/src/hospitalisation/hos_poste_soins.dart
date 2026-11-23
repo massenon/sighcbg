@@ -9,6 +9,7 @@
 library;
 
 import '../parametres/parametres_clinique.dart' show seuilSeme;
+import 'hos_fusion.dart' show hosAdministrationsEnDoublon, hosAlerteDoubleAdministration;
 import 'hos_regles.dart';
 
 /// L'état d'un signalement : son code (nommé), ce qui se passe, ce qu'il faut faire.
@@ -128,6 +129,7 @@ List<PatientPosteSoins> hosPosteSoins({
   // Sans réglage fourni : la valeur d'attente de la définition du paramètre (jamais une constante du code).
   final heuresPerimee = constantePerimeeHeures ?? seuilSeme(cleConstantePerimeeHeures);
   final dus = hosSoinsDuSecteur(posteSoinsSecteur, prescriptions.where(_actif), administrations.where(_actif));
+  final doublesAdministrations = hosAdministrationsEnDoublon(administrations.where(_actif));
   final out = <PatientPosteSoins>[];
   for (final a in hosEnCours(admissions.where(_actif))) {
     final ch = hosChambreDeAdmission(a);
@@ -169,6 +171,10 @@ List<PatientPosteSoins> hosPosteSoins({
         if (t['urgent'] == true) AlertePosteSoins(codePosteOrdreUrgent, 'Ordre urgent : ${_s(t['detail']).isEmpty ? _s(t['libelle']) : _s(t['detail'])}.', 'L’exécuter en priorité.'),
       for (final d in traitements)
         if (d.bloque) AlertePosteSoins(codePosteTraitementBloque, '${_s(d.ligne['libelle'])} : prescription non réglée, l’administration reste bloquée.', 'Faire régler la prescription en caisse.'),
+      // (23/11/2026) Deux postes ont administré le même passage : les deux administrations sont gardées, le conflit est nommé au soignant.
+      for (final g in doublesAdministrations)
+        if (_s(g.first['patientId']) == pid && pid.isNotEmpty)
+          AlertePosteSoins(hosAlerteDoubleAdministration(g).code, hosAlerteDoubleAdministration(g).motif, 'Le faire constater par l’infirmier responsable : ne rien administrer de plus avant.'),
     ];
     out.add(PatientPosteSoins(
         admission: a,

@@ -139,14 +139,14 @@ void main() {
     expect(find.byKey(const Key('service-vide')), findsOneWidget);
   });
 
-  testWidgets('rien reçu : refus nommé MON_SERVICE_NON_RECU ; sans service affecté : SERVICE_NON_AFFECTE', (t) async {
+  testWidgets('rien reçu : refus nommé MON_SERVICE_NON_RECU ; sans service affecté (23/11/2026) : « Mon service » est ABSENT et le téléphone demande le réappairage', (t) async {
     await ouvrir(t, sans: true);
     await ouvrirOnglet(t);
     expect(find.byKey(const Key('service-absent')), findsOneWidget);
     expect(find.text('MON_SERVICE_NON_RECU'), findsOneWidget);
     await ouvrir(t, sans: true, service: '');
-    await ouvrirOnglet(t);
-    expect(find.text('SERVICE_NON_AFFECTE'), findsOneWidget);
+    expect(find.byKey(const Key('onglet-mon-service')), findsNothing, reason: 'tant que le téléphone n’est pas réapparié, « Mon service » est absent');
+    expect(find.byKey(const Key('reappairage-requis')), findsOneWidget);
   });
 
   testWidgets('mise en page tablette : 1 colonne étroite, plusieurs en large ; les commandes ont au moins 48 px', (t) async {

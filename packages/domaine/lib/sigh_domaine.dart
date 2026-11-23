@@ -108,6 +108,8 @@ export 'src/hospitalisation/hos_constantes.dart';
 export 'src/hospitalisation/bloc_regles.dart';
 export 'src/hospitalisation/bloc_programmation.dart';
 export 'src/hospitalisation/hos_poste_soins.dart';
+export 'src/hospitalisation/hos_fusion.dart';
+export 'src/mobile/mob_synchro_ecran.dart';
 export 'src/consultation/ag_accueil.dart';
 export 'src/patients/pat_patients.dart';
 export 'src/patients/pat_releves.dart';
