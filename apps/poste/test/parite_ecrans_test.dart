@@ -314,4 +314,6 @@ const Map<String, Set<String>> _retiresParDecision = {
   // 21/11/2026 : le méga-menu « Importation de données » (26 écrans) quitte le ruban Système, remplacé par le lien « Importation de données IMP » : le libellé du catalogue des actes, que la maquette
   // ne montrait que dans ce menu (le jeu « tarifs et prix » a remplacé le jeu du catalogue des actes), n'est plus à l'écran.
   'imp-accueil': {'importation du catalogue des actes'},
+  // 23/11/2026 : « les quatorze certificats… » devient « les certificats… » (le nombre se calculait mal : 15 types).
+  'cfg-types-piece': {'les quatorze certificats et attestations que la clinique délivre.'},
 };

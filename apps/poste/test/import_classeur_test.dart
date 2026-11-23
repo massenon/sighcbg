@@ -21,6 +21,9 @@ String _t(Object? v) => texteDe(v);
 
 Magasin magasinVecteurs() => Magasin({
       for (final e in (vecteurs['magasin'] as Map).entries) '${e.key}': [for (final f in (e.value as List)) (f as Map).cast<String, Object?>()],
+      // Les services viennent de l'organisation de la clinique (collection `secteurs`) : le jeu d'essai porte ceux de la maquette.
+      if (!(vecteurs['magasin'] as Map).containsKey('secteurs'))
+        'secteurs': [for (final l in ['Médecine générale', 'Maternité', 'Chirurgie', 'Laboratoire', 'Pharmacie', 'Imagerie / Échographie', 'Soins infirmiers', 'Accueil', 'Direction', 'Comptabilité']) {'id': 'sv-$l', 'libelle': l, 'statut': 'actif'}],
       'audit': const [],
     });
 

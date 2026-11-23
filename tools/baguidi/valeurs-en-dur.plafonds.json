@@ -4,7 +4,12 @@
     "B": {},
     "H": {},
     "E": {},
-    "C": {},
+    "C": {
+      "packages/domaine/lib/src/specialites/spec_donnees.dart": {
+        "plafond": 1,
+        "motif": "STRUCTUREL (23/11/2026) : la borne « 10 » de l'échelle de douleur EVA (0 à 10, échelle clinique normalisée, pas une valeur de clinique) ; elle coïncide depuis le 23/11/2026 avec le défaut du paramètre de déconnexion au verrou (10)."
+      }
+    },
     "D": {
       "apps/poste/lib/modules/cfg/cfb_numerotation.dart": {
         "plafond": 1,
