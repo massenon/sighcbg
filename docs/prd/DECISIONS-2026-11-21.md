@@ -157,3 +157,24 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | BK 12 | Écart de caisse | Le COMPTABLE peut éditer et valider l'écart (excédent ou manquant) ; écriture équilibrée |
 | BK 13-15 | Remboursements | Bon de retour ou avoir préalablement validé (`valider_remboursement` : pharmacien, DAF, comptable) ; référence obligatoire au reçu d'origine, cumul jamais supérieur ; file « Remboursements à effectuer » à l'ouverture |
 | Consommable | Catégorie de garantie | CRÉER une catégorie « Consommable » distincte : pas de contrôle d'allergie, péremption suivie seulement s'il existe une date, taux de couverture réglé séparément dans les conventions des assureurs |
+
+## Validations une à une du 23/11/2026 (nuit)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Crédit patient | Écritures | VALIDÉES : trop-perçu Dr 571 / Cr 4191 ; imputation Dr 4191 / Cr 411 (jamais 706) ; remboursement du crédit Dr 4191 / Cr 571 (remplace la décision « 411 / 706 » du soir) |
+| Sessions de caisse | Plusieurs sessions par guichet | VALIDÉ : une session par agent et par guichet par défaut ; plusieurs par un réglage de clinique, chaque session avec son propre TIROIR |
+| Écart de caisse | Circuit comptable | VALIDÉ : compte d'attente 471, puis qualification par le comptable en régularisation datée et motivée (manquant 658, excédent 758) ; session close jamais réécrite |
+| Bloc opératoire | Intervention sans consentement signé | REFUSÉE sauf urgence (signalée) |
+| Bloc opératoire | Textes de consentement | Rédigés et validés par le MÉDECIN RESPONSABLE (versionnés) |
+| Poste de soins | Service d'un patient | L'AILE de la chambre d'admission |
+| Poste de soins | Constante périmée | 4 heures (réglage de clinique « à valider ») |
+| Poste de soins | Écran « Mon service » sur mobile | OUI, à lancer |
+| Pharmacien | Périmètre | Pharmacie et stock, lecture des dossiers utiles, bons de retour ET CAISSE PHARMACIE (session de caisse requise) |
+| Mise à jour | Migration au démarrage | Gardée par le secret d'administration |
+| Mise à jour | Schéma de données | PASSER À LA VERSION 2 (migration d'exemple dans la chaîne de production) |
+| Mise à jour | Arrêt maximal toléré (BG 8) | 1 HEURE (réglage de clinique) |
+| Personnel | Demande d'un fileul (P 4) | FAIRE VOYAGER le personnel dans la demande, droit paie exigé de l'auteur, relu par la mère (remplace « jeu restreint jamais en demande » pour le personnel) |
+| Pointage | Tolérances et seuils | RÉGLABLES (valeurs d'attente à valider par la clinique) |
+| Import produits (AF) | Référentiel produits par un fileul | OUI, à lancer : tout fileul qui a le droit peut déposer ; vérification et validation AUTOMATIQUES ; la mère applique EN UN SEUL BLOC |
+| Sauvegarde locale | Scans de la mère | Copie incrémentale TOUTES LES HEURES (comme la copie hors site) |
