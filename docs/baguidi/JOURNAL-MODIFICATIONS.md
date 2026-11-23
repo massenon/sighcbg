@@ -83,6 +83,10 @@ Détail de chaque sujet dans `docs/modifications/`.
 - **Écrans d'accès (installation, connexion, verrou, réinitialisation, mot de passe oublié)** : bloc de saisie centré haut/bas et gauche/droite, marge extérieure de 32 px (8 px jugés trop faibles), marge intérieure de 64 px ; note de simulation retirée du formulaire « mot de passe oublié » ; `NoteSigh` sans texte ne s'affiche plus.
 - **Caisse** : état de caisse par modalité, rapprochement Mobile Money (`m8-etat-caisse-modalite`, `m8-rapprochement-mm`), geste `rapprocher_mobile_money`, refus `VERSEMENT_SUPERIEUR_AU_DU` ; définitions « hors jour », rapprochement non annulable et état limité aux versements enregistrés VALIDÉES par la Direction le 23/11/2026.
 
+- **Retraits demandés le 23/11/2026** : bannière « À confirmer par la Direction » de l'écran « État de caisse par modalité » ; note « Ce poste en remplace un autre… code de reprise » de l'écran « Rejoindre une clinique » ; cadres bleus à icône seule (lien, personne+, cadenas, clé) en tête des écrans d'accès (installation, rejoindre, connexion, verrou, réinitialisation, mot de passe oublié). Tests mis à jour (`installation_ecrans_test.dart`).
+- **Manuels** : mission d'actualisation confiée à l'agent d'assemblage (recaptures des écrans d'accès et de l'état de caisse, textes, sommaire, PDF) ; rapport dans `docs/modifications/manuel-assemblage.md`.
+- **Essai sur ce poste** : installateur reconstruit et installé sur le poste de développement, mère puis fileul pilotés devant la Direction (compte rendu ci-dessous une fois l'essai fait).
+
 ## En attente
 
 - **Questions de la Direction** : aucune ouverte (décisions du 21/11/2026 validées). Libellés « Assujetti / Exonéré » et liste des régimes d'imposition : à faire confirmer par l'expert-comptable.
