@@ -91,14 +91,12 @@ String ptaPrefixeDe(Object? valeur) {
   return '${definitionDeParametre(ptaClePrefixe)?.defaut}';
 }
 
-/// Les bornes de la tolérance de retard (décision AY, 23/11/2026) : de 0 à 90 jours.
-const int ptaSeuilMin = 0, ptaSeuilMax = 90;
-
-/// Le seuil de retard en vigueur (jours), son défaut au registre si la valeur est illisible ou hors des bornes 0 à 90.
+/// Le seuil de retard en vigueur (jours), son défaut au registre si la valeur est illisible ou hors des bornes du registre (décision AY, 23/11/2026 : 0 à 90 jours).
 int ptaSeuilDe(Object? valeur) {
+  final def = definitionDeParametre(ptaCleSeuilRetard);
   final n = valeur is num ? valeur.toInt() : int.tryParse('${valeur ?? ''}'.trim());
-  if (n != null && n >= ptaSeuilMin && n <= ptaSeuilMax) return n;
-  final d = definitionDeParametre(ptaCleSeuilRetard)?.defaut;
+  if (n != null && n >= (def?.min ?? 0) && (def?.max == null || n <= def!.max!)) return n;
+  final d = def?.defaut;
   return d is num ? d.toInt() : 0;
 }
 
