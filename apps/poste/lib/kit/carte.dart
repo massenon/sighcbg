@@ -97,6 +97,8 @@ class KpiSigh extends StatelessWidget {
                   children: [
                     Text(libelle,
                         key: const Key('kit:kpi-libelle'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                             color: JetonsShell.slate500,
                             fontSize: 12,
@@ -105,6 +107,8 @@ class KpiSigh extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(valeur,
                         key: const Key('kit:kpi-valeur'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                             color: JetonsShell.slate900,
                             fontSize: 24,
@@ -116,6 +120,10 @@ class KpiSigh extends StatelessWidget {
                       Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(indice!,
+                              key: const Key('kit:kpi-indice'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              softWrap: false,
                               style: const TextStyle(
                                   color: JetonsShell.slate400,
                                   fontSize: 12,
@@ -147,12 +155,111 @@ class KpiGrilleSigh extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (_, c) {
         final n = colonnes ?? (c.maxWidth >= 1024 ? 4 : 2);
-        final l = (c.maxWidth - 12 * (n - 1)) / n;
-        return Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [for (final k in kpis) SizedBox(width: l, child: k)]);
+        return RangeesEgalesSigh(colonnes: n, enfants: kpis);
       });
+}
+
+/// LE SEUL COMPOSANT DE GRILLE DE CARTES : [colonnes] colonnes d'égale largeur, espace 12, et TOUTES les cartes d'une même rangée à la hauteur de la plus haute
+/// (jamais une carte plus courte que sa voisine). Les enfants doivent remplir leur hauteur (une carte est un `Container`/`Material` sans hauteur propre).
+/// Utilisé par la grille de compteurs ([KpiGrilleSigh]) et par les pages de cartes d'accès ([CarteAccesSigh]).
+class RangeesEgalesSigh extends StatelessWidget {
+  const RangeesEgalesSigh({super.key, required this.enfants, required this.colonnes, this.espace = 12});
+  final List<Widget> enfants;
+  final int colonnes;
+  final double espace;
+
+  @override
+  Widget build(BuildContext context) {
+    final n = colonnes < 1 ? 1 : colonnes;
+    final rangees = <Widget>[];
+    for (var i = 0; i < enfants.length; i += n) {
+      if (rangees.isNotEmpty) rangees.add(SizedBox(height: espace));
+      rangees.add(IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (var j = 0; j < n; j++) ...[
+          if (j > 0) SizedBox(width: espace),
+          Expanded(child: i + j < enfants.length ? enfants[i + j] : const SizedBox.shrink()),
+        ],
+      ])));
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rangees);
+  }
+}
+
+/// LA CARTE D'ACCÈS (hubs, pages de cartes, accueil du module d'import, modules de l'aide) : pastille d'icône 40×40 à gauche, titre (2 lignes au plus),
+/// description (2 lignes au plus), pied facultatif (1 ligne), flèche à droite. Tout texte plus long est coupé par « … » : rien ne sort de la carte.
+/// Placée dans une [RangeesEgalesSigh], elle prend la hauteur de la rangée.
+class CarteAccesSigh extends StatelessWidget {
+  const CarteAccesSigh({
+    super.key,
+    required this.titre,
+    required this.description,
+    required this.icone,
+    required this.surClic,
+    this.cleCarte,
+    this.badge,
+    this.pied,
+  });
+  final String titre;
+  final String description;
+  final IconData icone;
+  final VoidCallback surClic;
+  final Key? cleCarte;
+  final Widget? badge;
+  final String? pied;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: JetonsShell.slate200)),
+        elevation: 0,
+        child: InkWell(
+          key: cleCarte,
+          borderRadius: BorderRadius.circular(12),
+          onTap: surClic,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(color: JetonsShell.navy50, borderRadius: BorderRadius.circular(8)),
+                child: Icon(icone, size: 20, color: JetonsShell.navy700),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Flexible(
+                        child: Text(titre,
+                            key: const Key('kit:carte-acces-titre'),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600, color: JetonsShell.slate900))),
+                    if (badge != null) ...[const SizedBox(width: 8), badge!],
+                  ]),
+                  const SizedBox(height: 4),
+                  Text(description,
+                      key: const Key('kit:carte-acces-description'),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12, height: 1.625, color: JetonsShell.slate500)),
+                  if (pied != null) ...[
+                    const SizedBox(height: 4),
+                    Text(pied!,
+                        key: const Key('kit:carte-acces-pied'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: JetonsShell.slate400, fontSize: 11, height: 16 / 11)),
+                  ],
+                ]),
+              ),
+              const SizedBox(width: 12),
+              const Icon(LucideIcons.arrowRight, size: 16, color: JetonsShell.slate300),
+            ]),
+          ),
+        ),
+      );
 }
 
 /// `K.note` : encadré ton-50 / bordure ton-200, icône ton-600, texte 12/16 ton-900 ; px 12 py 8, rayon 8.

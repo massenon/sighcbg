@@ -700,9 +700,10 @@
    "id": "imp-accueil",
    "mesure": true,
    "attendus": 18,
-   "presents": 17,
-   "taux": 0.944,
+   "presents": 16,
+   "taux": 0.889,
    "manquants": [
+    "ouvrir",
     "importation du catalogue des actes"
    ]
   },

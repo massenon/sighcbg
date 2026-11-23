@@ -102,3 +102,4 @@ Détail de chaque sujet dans `docs/modifications/`.
 - `tools/manuel/controle-manuel.mjs` : phrases interdites, captures introuvables, écrans des inventaires sans figure, tailles de police, numéros de page du sommaire dans le PDF.
 - `docs/manuels/generer.mjs` : encadrés à titre (`data-titre`), chemins de menu, annexes `references.json`, parties dans le sommaire, `pdftotext` xpdf reconnu. L'ancien générateur `src/admin/generer.mjs` et les images `src/admin/images/brut` sont supprimés (remplacés).
 
+- 23/11/2026 : cartes uniformes (composants `CarteAccesSigh` et `RangeesEgalesSigh` : 2 lignes au plus, même hauteur par rangée, compteurs sur une ligne), accueil de l'importation en cartes de hub sans Source/Écrit dans/Ouvrir, validation de jeu déplacée dans l'écran du jeu, suffixe « IMP » retiré du lien. Voir `docs/modifications/cartes-uniformes-import-23-11.md`. *Testé (cartes_uniformes_test, imp_ecrans_test, parite_ecrans_test).*

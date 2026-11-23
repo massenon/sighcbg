@@ -620,32 +620,19 @@ class EcranImportAccueil extends StatelessWidget with EcranMaquette {
             OngletDef(
                 id: 'jeux',
                 libelle: 'Jeux d’import',
-                construire: (_) => Wrap(spacing: 12, runSpacing: 12, children: [
-                      for (final j in visibles)
-                        SizedBox(
-                            width: 360,
-                            child: CarteSigh(
-                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Expanded(child: Text(j.libelle, style: const TextStyle(fontWeight: FontWeight.w600, color: JetonsShell.navy900))),
-                                j.supporte
-                                    ? const BadgeSigh('Supporté', ton: TonSigh.succes)
-                                    : (vp.etat('jeux_import', j.ecran)?.enAttente == false
-                                        ? (vp.badge('jeux_import', j.ecran) ?? const BadgeSigh('Validé', ton: TonSigh.succes))
-                                        : const BadgeSigh('Proposition à valider', ton: TonSigh.attention)),
-                              ]),
-                              const SizedBox(height: 8),
-                              Text(j.description, style: const TextStyle(fontSize: 14, color: JetonsShell.slate600)),
-                              const SizedBox(height: 8),
-                              Text('Source : ${j.source}', style: const TextStyle(fontSize: 12, color: JetonsShell.slate500)),
-                              const SizedBox(height: 4),
-                              Text(
-                                  'Écrit dans : ${j.cibles.join(', ')}. ${_dernier(tous, j.id)}',
-                                  style: const TextStyle(fontSize: 12, color: JetonsShell.slate500)),
-                              const SizedBox(height: 12),
-                              BoutonSigh(libelle: 'Ouvrir', icone: LucideIcons.arrowRight, onPressed: () => c.aller(j.ecran)),
-                            ]))),
-                    ])),
+                // Les cartes d'accès communes (modèle des hubs) : pastille, titre, description sur deux lignes, flèche. Ni « Source », ni « Écrit dans », ni dernier lot
+                // (ils sont dans l'écran du jeu et dans l'historique) ; la validation d'un jeu en proposition se fait dans l'écran du jeu, pas dans le titre de la carte.
+                construire: (_) => LayoutBuilder(
+                    builder: (_, w) => RangeesEgalesSigh(colonnes: w.maxWidth >= 1280 ? 3 : (w.maxWidth >= 640 ? 2 : 1), enfants: [
+                          for (final j in visibles)
+                            CarteAccesSigh(
+                                cleCarte: Key('imp-jeu:${j.id}'),
+                                titre: j.libelle,
+                                description: j.description,
+                                icone: LucideIcons.fileUp,
+                                badge: j.supporte ? const BadgeSigh('Supporté', ton: TonSigh.succes) : null,
+                                surClic: () => c.aller(j.ecran)),
+                        ]))),
             // La borne de taille d'un fichier est un réglage PAR JEU (collection `reglages`) : qui arbitre les lots la règle, les autres la lisent à l'import.
             if (droits.arbitreLesLots)
               OngletDef(id: 'taille', libelle: 'Taille des fichiers', construire: (ctx) => _tailles(ctx, c, visibles)),
@@ -707,11 +694,5 @@ class EcranImportAccueil extends StatelessWidget with EcranMaquette {
                     })),
           ],
         ));
-  }
-
-  static String _dernier(List<Fiche> tous, String jeu) {
-    final l = tous.where((x) => x['jeu'] == jeu).firstOrNull;
-    if (l == null) return 'Aucun lot à ce jour.';
-    return 'Dernier lot : ${l['reference']} (${_tonsEtat[l['etat']]?.$1 ?? l['etat']}).';
   }
 }

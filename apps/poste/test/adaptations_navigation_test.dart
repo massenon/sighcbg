@@ -30,18 +30,18 @@ void main() {
     expect(lien, hasLength(1));
     expect(lien.single.domaine, 'Administration');
     expect(lien.single.ecrans, ['imp-accueil']);
-    expect(lien.single.libellesRuban['imp-accueil'], 'Importation de données IMP');
+    expect(lien.single.libellesRuban['imp-accueil'], 'Importation de données');
     // Les écrans d’import restent connus (la page d’accueil du module les propose).
     expect(m.ecran('imp-patients'), isNotNull);
   });
 
-  test('le lien « Importation de données IMP » est RÉELLEMENT offert au ruban (Administration) et le méga-menu a disparu de Système', () {
+  test('le lien « Importation de données » est RÉELLEMENT offert au ruban (Administration) et le méga-menu a disparu de Système', () {
     final d = DonneesNavigation.depuisDossier();
     final ruban = d.manifeste.ruban(d.matrice, 'admin', estMere: false);
     final admin = ruban.firstWhere((x) => x.nom == 'Administration').rangees.where((g) => g.code == 'IMP' && g.auRuban).toList();
     expect(admin, hasLength(1), reason: 'le lien existe pour un profil qui importe');
     expect(admin.single.ecrans.map((e) => e.id), ['imp-accueil']);
-    expect(admin.single.libellesRuban['imp-accueil'], 'Importation de données IMP');
+    expect(admin.single.libellesRuban['imp-accueil'], 'Importation de données');
     final systeme = ruban.where((x) => x.nom == 'Système').expand((x) => x.rangees).where((g) => g.code == 'IMP' && g.auRuban);
     expect(systeme, isEmpty, reason: 'plus de méga-menu de 26 écrans dans Système');
     expect(ruban.expand((x) => x.rangees).any((g) => g.code == 'IMP' && !g.auRuban), isTrue, reason: 'la rangée reste pour la page d’accueil du module');

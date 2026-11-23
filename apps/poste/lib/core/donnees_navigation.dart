@@ -299,8 +299,8 @@ class DonneesNavigation {
         'roles': imp['roles'],
         // `imp-accueil` (« Jeux d'import et historique des lots ») : l'entrée du module que les rôles autorisés VOIENT (le hub n'a pas de droit propre : il n'ouvrirait jamais le lien).
         'ecrans': ['imp-accueil'],
-        'libellesEcrans': {'imp-accueil': 'Importation de données IMP'},
-        'libellesRuban': {'imp-accueil': 'Importation de données IMP'},
+        'libellesEcrans': {'imp-accueil': 'Importation de données'},
+        'libellesRuban': {'imp-accueil': 'Importation de données'},
       };
       modules.insert(dernier >= 0 ? dernier + 1 : modules.length, lien);
     }

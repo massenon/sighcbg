@@ -54,6 +54,10 @@ class CarteHub {
   final String? icone;
 }
 
+/// La carte d'un écran dans un hub : le composant commun [CarteAccesSigh] (titre et description sur deux lignes au plus).
+Widget carteDuHub(CarteHub k, VoidCallback surClic) =>
+    CarteAccesSigh(cleCarte: Key('hub-carte:${k.id}'), titre: k.titre, description: k.description, icone: icone(k.icone), surClic: surClic);
+
 /// Les cartes que le profil voit : un écran fermé au rôle (matrice, activité fermée) est ABSENT, jamais grisé (RG-13).
 List<CarteHub> cartesDuHub(ModuleHub mod, DonneesNavigation nav, bool Function(String) ouvre) {
   final manifeste = nav.manifeste;
@@ -113,10 +117,7 @@ class EcranHub extends StatelessWidget with EcranMaquette {
         LayoutBuilder(builder: (_, w) {
           // `grid gap-3 sm:grid-cols-2 xl:grid-cols-3`.
           final n = w.maxWidth >= 1280 ? 3 : (w.maxWidth >= 640 ? 2 : 1);
-          final large = (w.maxWidth - 12 * (n - 1)) / n;
-          return Wrap(spacing: 12, runSpacing: 12, children: [
-            for (final k in cartes) SizedBox(width: large, child: _CarteModule(carte: k, surClic: () => c.aller(k.id))),
-          ]);
+          return RangeesEgalesSigh(colonnes: n, enfants: [for (final k in cartes) carteDuHub(k, () => c.aller(k.id))]);
         }),
       if (voisins.isNotEmpty) ...[
         const SizedBox(height: 16),
@@ -127,46 +128,6 @@ class EcranHub extends StatelessWidget with EcranMaquette {
       ],
     ]);
   }
-}
-
-class _CarteModule extends StatelessWidget {
-  const _CarteModule({required this.carte, required this.surClic});
-  final CarteHub carte;
-  final VoidCallback surClic;
-
-  @override
-  Widget build(BuildContext context) => Material(
-        color: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: JetonsShell.slate200)),
-        elevation: 0,
-        child: InkWell(
-          key: Key('hub-carte:${carte.id}'),
-          borderRadius: BorderRadius.circular(12),
-          onTap: surClic,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(color: JetonsShell.navy50, borderRadius: BorderRadius.circular(8)),
-                child: Icon(icone(carte.icone), size: 20, color: JetonsShell.navy700),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(carte.titre,
-                      style: const TextStyle(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600, color: JetonsShell.slate900)),
-                  const SizedBox(height: 4),
-                  Text(carte.description, style: const TextStyle(fontSize: 12, height: 1.625, color: JetonsShell.slate500)),
-                ]),
-              ),
-              const SizedBox(width: 12),
-              const Icon(LucideIcons.arrowRight, size: 16, color: JetonsShell.slate300),
-            ]),
-          ),
-        ),
-      );
 }
 
 class _Voisin extends StatelessWidget {
@@ -227,18 +188,15 @@ class GroupesCartes extends StatelessWidget {
         LayoutBuilder(builder: (_, w) {
           // `flex flex-wrap gap-3` avec `grow basis-72` (18 rem).
           final colonnes = (w.maxWidth / (288 + 12)).floor().clamp(1, 6);
-          final large = (w.maxWidth - 12 * (colonnes - 1)) / colonnes;
-          return Wrap(spacing: 12, runSpacing: 12, children: [
+          return RangeesEgalesSigh(colonnes: colonnes, enfants: [
             for (final e in r.ecrans)
-              SizedBox(
-                  width: large,
-                  child: _CarteModule(
-                      carte: CarteHub(
-                          id: e.id,
-                          titre: nav.titreDeclare(e.id) ?? e.label,
-                          description: nav.descriptionDeclaree(e.id) ?? 'Écran du module ${r.label}.',
-                          icone: e.icone ?? r.icone),
-                      surClic: () => aller(e.id))),
+              carteDuHub(
+                  CarteHub(
+                      id: e.id,
+                      titre: nav.titreDeclare(e.id) ?? e.label,
+                      description: nav.descriptionDeclaree(e.id) ?? 'Écran du module ${r.label}.',
+                      icone: e.icone ?? r.icone),
+                  () => aller(e.id)),
           ]);
         }),
         const SizedBox(height: 20),

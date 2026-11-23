@@ -233,16 +233,20 @@ void main() {
     expect(find.widgetWithText(BoutonSigh, 'Téléverser un fichier (.xlsx ou .csv)'), findsNothing);
   });
 
-  cas('l\'accueil du module : vingt-six jeux marqués supporté ou proposition à valider, source et dernier lot, historique général', (t) async {
+  // ÉCART VOULU (Direction, 23/11/2026) : les jeux se présentent en cartes d'accès communes (modèle des hubs) ; ni « Source », ni « Écrit dans », ni dernier lot, ni bouton
+  // « Ouvrir » (la carte entière ouvre, flèche à droite) ; la validation d'un jeu en proposition ne s'affiche plus sur la carte mais dans l'écran du jeu.
+  cas('l\'accueil du module : vingt-six cartes de jeu (statut « Supporté » seul), sans source ni dernier lot, historique général', (t) async {
     final m = magasin();
     await ouvrir(t, m, 'imp-accueil');
     expect(find.text('Jeux d’import'), findsWidgets);
-    expect(find.widgetWithText(BoutonSigh, 'Ouvrir'), findsNWidgets(jeuxImport.length));
+    expect(find.byWidgetPredicate((w) => w is CarteAccesSigh), findsNWidgets(jeuxImport.length));
+    expect(find.widgetWithText(BoutonSigh, 'Ouvrir'), findsNothing);
     expect(jeuxImport.length, 26);
-    expect(find.text('Proposition à valider'), findsOneWidget);
+    expect(find.text('Proposition à valider'), findsNothing);
     expect(find.text('Supporté'), findsNWidgets(25));
-    expect(find.textContaining('Source : Inventaire SAGE 100'), findsOneWidget);
-    expect(find.textContaining('Écrit dans : produits, lots, mouvements. Aucun lot à ce jour.'), findsOneWidget);
+    expect(find.textContaining('Source : '), findsNothing);
+    expect(find.textContaining('Écrit dans : '), findsNothing);
+    expect(find.textContaining('Aucun lot à ce jour'), findsNothing);
     await toucher(t, find.text('Historique des lots'));
     expect(find.text('Aucun lot.'), findsOneWidget);
   });

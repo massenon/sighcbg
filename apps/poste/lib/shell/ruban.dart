@@ -244,7 +244,7 @@ class _Pastille extends StatelessWidget {
       {required this.ecran, required this.courant, required this.surTap, this.libelle});
   final EcranNav ecran;
 
-  /// Le libellé du ruban quand il diffère de celui de l'écran (lien « Importation de données IMP »).
+  /// Le libellé du ruban quand il diffère de celui de l'écran (lien « Importation de données »).
   final String? libelle;
   final bool courant;
   final VoidCallback surTap;

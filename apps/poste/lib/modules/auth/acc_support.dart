@@ -100,7 +100,6 @@ class EcranAide extends StatelessWidget with EcranMaquette {
                   ])),
           ]));
       final colonnes = k.maxWidth >= 1280 ? 3 : (k.maxWidth >= 640 ? 2 : 1);
-      final largeurCarte = (k.maxWidth - (colonnes - 1) * 12) / colonnes - 0.01;
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (large)
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -118,13 +117,15 @@ class EcranAide extends StatelessWidget with EcranMaquette {
         ]),
         const SizedBox(height: 20),
         _titreSection('Modules du logiciel', 'Chaque module ouvre sa page d’accueil, où figurent tous ses écrans.'),
-        Wrap(spacing: 12, runSpacing: 12, children: [
+        RangeesEgalesSigh(colonnes: colonnes, enfants: [
           for (final m in mods)
-            SizedBox(
-                width: largeurCarte,
-                child: _CarteModule(
-                    module: m,
-                    surTap: () => c.aller('hub-${m.code.toLowerCase()}'))),
+            CarteAccesSigh(
+                titre: m.label,
+                badge: BadgeSigh(m.code, ton: TonSigh.navy),
+                description: accResumeModule(m.code),
+                pied: 'Domaine ${m.domaine}',
+                icone: icone(m.icone),
+                surClic: () => c.aller('hub-${m.code.toLowerCase()}')),
         ]),
         const SizedBox(height: 20),
         _titreSection('Foire aux questions', 'Les situations le plus souvent rencontrées, et ce que le système en fait.'),
@@ -167,42 +168,6 @@ class EcranAide extends StatelessWidget with EcranMaquette {
 
 /// Le manifeste, lu dans la coque. L'écran d'aide compte les modules et les écrans du manifeste COMPLET (non filtré par les droits), comme la maquette.
 Manifeste _manifesteDe(BuildContext context) => ContexteEcran.of(context).donnees!.manifeste;
-
-class _CarteModule extends StatelessWidget {
-  const _CarteModule({required this.module, required this.surTap});
-  final AccModuleManifeste module;
-  final VoidCallback surTap;
-  @override
-  Widget build(BuildContext context) => InkWell(
-      onTap: surTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: JetonsShell.slate200),
-              boxShadow: JetonsShell.ombreCarte),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(color: JetonsShell.navy50, borderRadius: BorderRadius.circular(8)),
-                child: Icon(icone(module.icone), size: 20, color: JetonsShell.navy700)),
-            const SizedBox(width: 12),
-            Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                Text(module.label, style: const TextStyle(color: JetonsShell.slate900, fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600)),
-                BadgeSigh(module.code, ton: TonSigh.navy),
-              ]),
-              const SizedBox(height: 4),
-              Text(accResumeModule(module.code), style: const TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 19.5 / 12)),
-              const SizedBox(height: 4),
-              Text('Domaine ${module.domaine}', style: const TextStyle(color: JetonsShell.slate400, fontSize: 11, height: 16 / 11)),
-            ])),
-          ])));
-}
 
 class _Question extends StatefulWidget {
   const _Question({required this.question, required this.ouverte, required this.premiere});
