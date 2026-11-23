@@ -130,6 +130,13 @@ class EcranPersonnel extends StatelessWidget with EcranMaquette {
             aide: 'Facultatif, douze caractères au plus : le titre que l’agent porte à l’organigramme quand il diffère de son poste (un infirmier surveillant général).',
             valider: (v, _) => '${v ?? ''}'.trim().length > 12 ? 'Douze caractères au plus.' : null),
         ChampDef(nom: 'service', libelle: 'Service', type: TypeChamp.select, requis: true, options: optionsServices()),
+        ChampDef(
+            nom: 'servicesEquipe',
+            libelle: 'Autres services dont l’agent a la charge',
+            type: TypeChamp.multiselect,
+            col: ColChamp.plein,
+            options: optionsServices(),
+            aide: 'Facultatif, pour un surveillant : son équipe réunit les agents de son service et de ceux-ci, sans lui-même.'),
         const ChampDef(nom: 'categorie', libelle: 'Catégorie / échelon', indicatif: 'ex. E3-1', aide: 'Facultatif : laissée vide, la catégorie est marquée « à renseigner » (aucune valeur par défaut).'),
         const ChampDef(nom: 'dateEmbauche', libelle: 'Date d’embauche', type: TypeChamp.date, requis: true),
         const ChampDef.section('Rémunération et couverture sociale'),
@@ -141,12 +148,16 @@ class EcranPersonnel extends StatelessWidget with EcranMaquette {
       // la catégorie et le numéro CNSS peuvent rester vides, et sont alors MARQUÉS « à renseigner » (valeur d'attente) au lieu d'être inventés.
       transformer: (ctx, v) {
         final f = rhaAgentEnregistrable({...v, 'salaireBase': rhaNum(v['salaireBase'])});
+        // Aucun service supplémentaire : le champ n'est pas écrit (la fiche reste celle de la maquette).
+        if (((f['servicesEquipe'] as List?) ?? const []).isEmpty) f.remove('servicesEquipe');
         return {...f, ...rhaMarquerVides(f, rhaAttentePersonnel)};
       },
       // MODIFIER une valeur d'attente (salaire, date d'embauche) l'ARRÊTE : le drapeau « provisoire » tombe dans la même écriture, donc au même journal (RG-12 :
       // ancienne et nouvelle valeur, drapeau compris). Une valeur laissée telle quelle garde son marquage.
       transformerExistante: (ctx, v, existante) {
         final f = rhaAgentEnregistrable({...v, 'salaireBase': rhaNum(v['salaireBase'])});
+        // Retirer tous les services supplémentaires d'un agent qui en avait : la liste vide s'écrit ; sinon le champ reste absent.
+        if (((f['servicesEquipe'] as List?) ?? const []).isEmpty && existante?['servicesEquipe'] == null) f.remove('servicesEquipe');
         return {...f, ...rhaValeursArretees(existante, f, rhaAttentePersonnel), ...rhaMarquerVides(f, rhaAttentePersonnel)};
       },
       intro: (ctx) {
