@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sigh_poste/donnees/session_caisse_poste.dart';
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_domaine/sigh_domaine.dart'
     show acheteurNormaliseAuBareme, adaptateurPourMode, aibPourAcheteur, mecefCleMode, mecefMentionFacturePatient, parametreDateIso, validerAcheteurMecef;
@@ -79,6 +80,8 @@ void cas(String nom, Future<void> Function(WidgetTester) corps) =>
     });
 
 void main() {
+  // La caisse par sessions n'est pas l'objet de ce fichier : le verrou d'essai évite de rouvrir une caisse à chaque scénario (voir `m8_sessions_caisse_test.dart`).
+  setUpAll(() => SessionCaissePoste.desactiveEnEssai = true);
   setUpAll(chargerPolices);
   setUp(() => ImpressionPoste.enregistrer = (pdf, nom) async => '/faux/$nom.pdf');
   tearDown(ToastsSigh.viderPourTests);

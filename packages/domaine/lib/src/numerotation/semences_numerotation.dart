@@ -89,6 +89,9 @@ const List<SerieNumerotation> seriesNumerotationSemence = [
   SerieNumerotation(code: 'caisse.avoirs', libelle: 'Avoirs', module: 'M8', prefixe: 'AV', annee: anneeLongue, largeur: 4, remiseAnnuelle: true, note: _n),
   SerieNumerotation(code: 'caisse.pieces', libelle: 'Pièces de caisse (journal CAI)', module: 'M8', prefixe: 'CAI', annee: anneeLongue, largeur: 5, remiseAnnuelle: true, champ: 'numero', note: _n),
   SerieNumerotation(code: 'caisse.versements', libelle: 'Versements (règlement d’une facture en plusieurs versements)', module: 'M8', prefixe: 'VRS', annee: anneeLongue, largeur: 5, remiseAnnuelle: true, champ: 'numero', note: 'Série créée le 20/11/2026 pour les versements (proposition à valider) : un versement est une ligne de journal, la contre-passation en prend aussi un numéro.'),
+  SerieNumerotation(code: 'caisse.sessions', libelle: 'Sessions de caisse (vacations)', module: 'M8', prefixe: 'SES', annee: anneeLongue, largeur: 5, remiseAnnuelle: true, champ: 'numero', note: 'Série créée le 23/11/2026 pour les sessions de caisse (proposition à valider).'),
+  SerieNumerotation(code: 'caisse.mouvements', libelle: 'Mouvements de caisse (remboursements, alimentations)', module: 'M8', prefixe: 'MVC', annee: anneeLongue, largeur: 5, remiseAnnuelle: true, champ: 'numero', note: 'Série créée le 23/11/2026 pour les mouvements de caisse (proposition à valider).'),
+  SerieNumerotation(code: 'caisse.bons-retour', libelle: 'Bons de retour ou d’avoir', module: 'M8', prefixe: 'BRT', annee: anneeLongue, largeur: 5, remiseAnnuelle: true, champ: 'numero', note: 'Série créée le 23/11/2026 pour les bons de retour (proposition à valider).'),
   SerieNumerotation(code: 'caisse.remboursements', libelle: 'Remboursements', module: 'M8', prefixe: 'RB', largeur: 5, note: _n),
   SerieNumerotation(code: 'caisse.tickets', libelle: 'Tickets de caisse (aperçu)', module: 'M8', prefixe: 'T', largeur: 5, champ: 'numero', note: _n),
   // M9 Assurances & créances

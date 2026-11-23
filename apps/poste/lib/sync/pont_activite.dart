@@ -67,6 +67,10 @@ const Set<String> collectionsActivite = {
   'rapprochementsVersement',
   // L'INSTANTANÉ DATÉ DU STOCK (23/11/2026) : une fiche par jour figée par la MÈRE (famille B, ajout seul), reçue par les fileuls ; jamais vers un téléphone.
   'instantanesStock',
+  // LA CAISSE PAR SESSIONS (23/11/2026) : sessions et bons de retour (famille A), mouvements de caisse (famille B, ajout seul) ; jamais vers un téléphone.
+  'sessionsCaisse',
+  'bonsRetour',
+  'mouvementsCaisse',
   // LES ÉLÉMENTS DE RÉFÉRENCE (23/11/2026) : allergies, antécédents, natures de visite ajoutés par saisie libre ou par l'écran « Éléments médicaux » (famille A, fiches descriptives).
   'elementsReference',
   'mouvements',
@@ -360,7 +364,7 @@ class PontActivite {
         // d'origine. Préfixée de l'étiquette du poste, la fiche du fileul et celle que la mère réécrit seraient DEUX fiches (mesuré : lots, mouvements et articles comptés deux fois).
         // Même règle pour un référentiel d'activité que la mère seule écrit (le catalogue des produits) : la configuration le publie sous son identifiant, le pont sous son identité de synchronisation ;
         // préfixée, elle faisait de chaque article créé après le jeu d'origine DEUX fiches chez un fileul (mesuré avec un import de la mère).
-        final identiteCommune = ((planningCollectionsSync.contains(c) || c == colFichesAide || c == colVersements || tiersCollectionsAPrefixe.contains(c)) && '${f['id']}'.startsWith('$etiquette-')) || magasin.idsOrigine(c).contains('${f['id']}') || '${f[champSerieDemande] ?? ''}'.isNotEmpty || collectionsDeLaMereSeule.contains(c) || collectionsAjoutSeul.contains(c);
+        final identiteCommune = ((planningCollectionsSync.contains(c) || c == colFichesAide || c == colVersements || tiersCollectionsAPrefixe.contains(c) || c == 'sessionsCaisse' || c == 'mouvementsCaisse' || c == 'bonsRetour') && '${f['id']}'.startsWith('$etiquette-')) || magasin.idsOrigine(c).contains('${f['id']}') || '${f[champSerieDemande] ?? ''}'.isNotEmpty || collectionsDeLaMereSeule.contains(c) || collectionsAjoutSeul.contains(c);
         f['idSync'] = identiteCommune ? '${f['id']}' : '$etiquette-${f['id']}';
       }
     }

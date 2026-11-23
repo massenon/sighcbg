@@ -38,10 +38,11 @@ void main() {
     expect(tarCauseSansPrix(h, h.parCode['OK']!, '2026-11-16'), isNull);
   });
 
-  test('la caisse manuelle refuse un prix nul ou absent en disant « prix à définir »', () {
-    expect(refusPrixADefinir('Pansement', 0)!.code, 'PRIX_A_DEFINIR');
-    expect(refusPrixADefinir('Pansement', null)!.code, 'PRIX_A_DEFINIR');
-    expect(refusPrixADefinir('Pansement', '')!.code, 'PRIX_A_DEFINIR');
+  // Écart daté du 23/11/2026 (décision AM) : le code du refus à la composition devient `ARTICLE_SANS_PRIX` (c'était `PRIX_A_DEFINIR`, arbitrage local du 16/11/2026).
+  test('la caisse manuelle refuse un prix nul ou absent en nommant ARTICLE_SANS_PRIX', () {
+    expect(refusPrixADefinir('Pansement', 0)!.code, codeArticleSansPrix);
+    expect(refusPrixADefinir('Pansement', null)!.code, codeArticleSansPrix);
+    expect(refusPrixADefinir('Pansement', '')!.code, codeArticleSansPrix);
     expect(refusPrixADefinir('Pansement', '9000'), isNull);
     expect(refusPrixADefinir('Pansement', 9000), isNull);
   });

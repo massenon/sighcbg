@@ -18,6 +18,7 @@ import '../imagerie/img_demandes_etats.dart' show modaliteDemandeDeExamen;
 import '../labo/dem_regles.dart' show demCodeAnalyse;
 import '../referentiels/regles.dart' show joursEntre;
 import '../tarifs/tarifs.dart';
+import '../caisse/emission.dart' show codeArticleSansPrix;
 import '../caisse/valorisation.dart' show posteEditeursEcran, posteGeste, ecranTarifsEtPrix, guidePrixALaDate;
 import '../droits/gestes_reserves.dart' show gesteProposerPrixAchat;
 import 'cs_referentiels.dart';
@@ -465,7 +466,7 @@ class ResultatPrescription {
   final FicheCs ordonnance, facture;
   final List<FicheCs> demandes, demandesImagerie, taches;
 
-  /// Les médicaments PRESCRITS sans prix d'achat en vigueur (Direction du 16/11/2026) : la ligne existe, porte « prix à valoriser » et aucun montant ; seule son
+  /// Les médicaments REFUSÉS faute de prix d'achat en vigueur (décision AM du 23/11/2026, qui remplace celle du 16/11/2026 : plus aucune ligne « prix à valoriser » ne naît) ; avant AM, la ligne portait « prix à valoriser » et aucun montant ; seule son
   /// encaissement attend. Chaque entrée : `{produitId, produit, quantite}`.
   final List<FicheCs> aValoriser;
 
@@ -689,7 +690,7 @@ ResultatPrescription csPrescrire(
   final annee = DateTime.parse(date).toLocal().year;
   final numero = numeroSuivant('consultation.ordonnances', date: date, annee: annee, existants: s.toutes('ordonnances'));
 
-  final medicaments = <FicheCs>[
+  final medicamentsBruts = <FicheCs>[
     for (final l in _liste(v['medicaments']))
       () {
         final prod = s
@@ -716,7 +717,19 @@ ResultatPrescription csPrescrire(
       }()
   ].where((l) => _n(l['quantite']) > 0).toList();
   final refus = <FicheCs>[];
-  final medicamentsAValoriser = [for (final l in medicaments) if (l['prixAValoriser'] == true) l];
+  // DÉCISION DE LA DIRECTION DU 23/11/2026 (AM), qui REMPLACE la décision locale du 16/11/2026 « prix à valoriser » : un article SANS PRIX d'achat en vigueur est REFUSÉ À LA COMPOSITION,
+  // en le nommant (`ARTICLE_SANS_PRIX`) ; AUCUNE ligne sans prix ne naît (ni « à valoriser », ni à 0), et le reste de l'ordonnance n'est pas bloqué. La Direction est alertée (une fois par article).
+  final medicamentsAValoriser = [for (final l in medicamentsBruts) if (l['prixAValoriser'] == true) l];
+  final medicaments = [for (final l in medicamentsBruts) if (l['prixAValoriser'] != true) l];
+  for (final l in medicamentsAValoriser) {
+    refus.add({
+      'categorie': 'medicament',
+      'code': l['produitId'],
+      'libelle': l['produit'],
+      'codeErreur': codeArticleSansPrix,
+      'motif': '$codeArticleSansPrix : « ${l['produit']} » n’a pas de prix d’achat en vigueur : une ligne ne se compose jamais sans prix. Fixer le prix d’achat au « Référentiel produits » (« Changer le prix d’achat », puis Oui à « Tarifs et prix »), puis prescrire à nouveau.',
+    });
+  }
 
   // PRD-TARIFS (lot T6) : le prix vient du RÉFÉRENTIEL, à la date de la prescription ; le référentiel statique des analyses ne porte plus que le modèle (désignation,
   // catégorie, échantillon, délai). RG-09 décide la colonne, comme pour les actes : carte valide à CETTE date.
@@ -805,14 +818,45 @@ ResultatPrescription csPrescrire(
   // L'ALERTE « PRIX MANQUANT » des prestations (16/11/2026, §7) : une par CODE, sans nom de patient, vers les rôles qui peuvent MODIFIER « Tarifs et prix » (lus dans la matrice
   // par le centre de notifications). Posée AVANT un éventuel refus de toute la prescription : le prescripteur est refusé, la Direction est prévenue quand même.
   for (final r in refus) {
+    if (r['categorie'] == 'medicament') continue; // l'alerte d'un article a sa propre notification (plus bas)
     csAlerterPrixManquant(s, code: '${r['code']}', libelle: '${r['libelle']}', categorie: '${r['categorie']}', cause: 'sans prix en vigueur à la date de la prescription : la ligne est refusée ($csCodeTarifAValider)');
   }
   for (final a in actes.where((a) => a['prixAssureADefinir'] == true)) {
     csAlerterPrixManquant(s,
         code: '${a['code']}', libelle: '${a['libelle']}', categorie: 'acte', cause: 'sans prix ASSURÉ dans la grille : la ligne de l’assuré porte « prix assuré à définir »', jourPiece: jourPiece);
   }
+  // L'ALERTE d'un ARTICLE sans prix (décision AM) : posée AVANT un éventuel refus de toute la prescription, comme celle des prestations.
+  final aValoriser = <FicheCs>[];
+  final dejaAlertes = {
+    for (final n in s.actives('notifications'))
+      if (n['type'] == csTypeNotifPrixAValoriser && n['lue'] != true && n['produitId'] != null) '${n['produitId']}'
+  };
+  for (final l in medicamentsAValoriser) {
+    aValoriser.add({'produitId': l['produitId'], 'produit': l['produit'], 'quantite': l['quantite']});
+    final id = '${l['produitId']}';
+    if (!dejaAlertes.add(id)) continue;
+    final prod = s.parId('produits', l['produitId']);
+    s.inserer('notifications', {
+      'type': csTypeNotifPrixAValoriser,
+      'poste': posteGeste(gesteProposerPrixAchat),
+      'destinataire': null,
+      'libelle': 'Prix d’achat à fixer : ${l['produit']}',
+      // Aucune donnée médicale ni nom de patient : l'article, la pièce, et le geste qui débloque.
+      'detail': '« ${l['produit']} » a été refusé à la prescription faute de prix d’achat en vigueur ($codeArticleSansPrix) : aucune ligne n’a été créée. '
+          'Fixer le prix d’achat au « Référentiel produits » (« Changer le prix d’achat »), puis Oui. ${guidePrixALaDate(jourPiece, ecran: 'Référentiel produits')}',
+      'priorite': 'haute',
+      'produitId': l['produitId'],
+      'produitCode': prod?['code'],
+      'reference': prod?['code'] ?? l['produitId'],
+      'ecran': 'm6-produits',
+      'lue': false,
+      'creeLe': _iso(s.maintenant),
+      'statut': 'actif',
+    });
+  }
+
   if (refus.isNotEmpty && medicaments.isEmpty && analyses.isEmpty && actes.isEmpty && (v['imagerie'] as List? ?? const []).isEmpty) {
-    throw RefusCs(refus.map((r) => '${r['motif']}').join(' '), csCodeTarifAValider);
+    throw RefusCs(refus.map((r) => '${r['motif']}').join(' '), refus.every((r) => r['codeErreur'] == codeArticleSansPrix) ? codeArticleSansPrix : csCodeTarifAValider);
   }
 
   final mMed = _somme(medicaments, 'total');
@@ -863,9 +907,8 @@ ResultatPrescription csPrescrire(
     'montantActes': mAct,
     'montantImagerie': mImg,
     'montant': mMed + mAna + mAct + mImg,
-    // Les médicaments au « prix à valoriser » ne sont PAS dans ces montants (ni pour 0) : le compte les nomme.
-    if (medicamentsAValoriser.isNotEmpty || actes.any((a) => a['prixAssureADefinir'] == true))
-      'lignesAValoriser': medicamentsAValoriser.length + actes.where((a) => a['prixAssureADefinir'] == true).length,
+    // Un article sans prix est refusé à la composition (23/11/2026) : seul un acte de l'assuré sans prix assuré attend encore un prix.
+    if (actes.any((a) => a['prixAssureADefinir'] == true)) 'lignesAValoriser': actes.where((a) => a['prixAssureADefinir'] == true).length,
     if (actes.any((a) => a['prixAssureADefinir'] == true)) 'actesPrixAssureADefinir': actes.where((a) => a['prixAssureADefinir'] == true).length,
     'urgent': csVrai(v['urgent']),
     'statutPaiement': 'impayee',
@@ -1002,7 +1045,7 @@ ResultatPrescription csPrescrire(
   if (medicaments.isNotEmpty) {
     taches.add(_creerTache(s, 'dispensation', ordFiche, facture, {
       'detail': '${medicaments.length} médicament(s) — ${money(mMed, avecDevise: false)}'
-          '${medicamentsAValoriser.isEmpty ? '' : ' (dont ${medicamentsAValoriser.length} au prix à valoriser, hors montant)'}',
+          '',
       'montant': mMed,
       'statut': 'bloque',
     }));
@@ -1064,36 +1107,6 @@ ResultatPrescription csPrescrire(
   // L'ALERTE « PRIX MANQUANT » d'un médicament (16/11/2026, §7) : vers les rôles qui détiennent le geste « Proposer un changement de prix d'achat » (`tarif_proposer_achat`, décision du 17/11/2026,
   // point 8 — et non plus le droit de modifier l'écran `m6-produits`, que le caissier a), lu dans la MATRICE par le centre de notifications : poste `geste:tarif_proposer_achat`, jamais une liste de rôles. UNE SEULE alerte OUVERTE (non lue, non archivée) par article : un second patient
   // ne la double pas. Aucun nom de patient.
-  final aValoriser = <FicheCs>[];
-  final dejaAlertes = {
-    for (final n in s.actives('notifications'))
-      if (n['type'] == csTypeNotifPrixAValoriser && n['lue'] != true && n['produitId'] != null) '${n['produitId']}'
-  };
-  for (final l in medicamentsAValoriser) {
-    aValoriser.add({'produitId': l['produitId'], 'produit': l['produit'], 'quantite': l['quantite']});
-    final id = '${l['produitId']}';
-    if (!dejaAlertes.add(id)) continue;
-    final prod = s.parId('produits', l['produitId']);
-    s.inserer('notifications', {
-      'type': csTypeNotifPrixAValoriser,
-      'poste': posteGeste(gesteProposerPrixAchat),
-      'destinataire': null,
-      'libelle': 'Prix d’achat à fixer : ${l['produit']}',
-      // Aucune donnée médicale ni nom de patient : l'article, la pièce, et le geste qui débloque.
-      'detail': '« ${l['produit']} » vient d’être prescrit sans prix d’achat en vigueur (facture ${facture['numero']}) : la ligne porte « prix à valoriser » et la facture ne s’encaisse pas. '
-          'Fixer le prix d’achat au « Référentiel produits » (« Changer le prix d’achat »), puis Oui. ${guidePrixALaDate(jourPiece, ecran: 'Référentiel produits')}',
-      'priorite': 'haute',
-      'produitId': l['produitId'],
-      'produitCode': prod?['code'],
-      'reference': prod?['code'] ?? l['produitId'],
-      'factureId': facture['id'],
-      'ecran': 'm6-produits',
-      'lue': false,
-      'creeLe': _iso(s.maintenant),
-      'statut': 'actif',
-    });
-  }
-
   return ResultatPrescription(
       ordFiche,
       demandes,

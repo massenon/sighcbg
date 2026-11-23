@@ -4,6 +4,7 @@ import 'package:sigh_domaine/sigh_domaine.dart' as d;
 import 'magasin.dart';
 import 'normalisation_mecef.dart';
 import 'reglages_clinique_poste.dart';
+import 'session_caisse_poste.dart';
 import 'tarifs_poste.dart';
 
 /// Refus NOMMÉ d'une opération de caisse : un code, un motif lisible (jamais un échec muet).
@@ -89,6 +90,9 @@ ResultatCaisse encaisserFacture(
   var fac = m.collection('factures').parId(factureId);
   if (fac == null)
     throw const RefusCaisse('FACTURE_INTROUVABLE', 'Facture introuvable.');
+  // LA CAISSE PAR SESSIONS (Direction, 23/11/2026) : tant qu'aucune session n'est OUVERTE à ce nom et à ce poste, l'encaissement est VERROUILLÉ (refus nommé, rien n'est écrit).
+  final verrou = SessionCaissePoste.verrou(m);
+  if (verrou != null) throw RefusCaisse(verrou.code, '${verrou.motif} ${verrou.geste ?? ''}'.trim());
   final aujourdhui = d.iso(maintenant);
   final annulations = <VoidCallback>[];
   // LIGNE SANS PRIX (Direction de Baguidi, 16/11/2026, §7) : le réglage de clinique « encaisser le reste », lu au jour du geste. Non (défaut) : RIEN de la facture ne s'encaisse
@@ -265,7 +269,8 @@ ResultatCaisse encaisserFacture(
   final versementsEcrits = <Fiche>[];
   for (final v in rv?.versements ?? const <Map<String, Object?>>[]) {
     final colV = m.collection(d.colVersements);
-    final ins = colV.inserer(v, prefixe: 'VRS');
+    // Chaque versement porte l'identifiant de la session OUVERTE (rattachement automatique).
+    final ins = colV.inserer(SessionCaissePoste.rattacher(m, v), prefixe: 'VRS');
     versementsEcrits.add(ins.fiche);
     // L'« Annuler » du toast, dans la seconde qui suit le geste, retire la ligne (archivage logique) : la garde du journal, qui refuse toute modification, est levée pour ce seul retour.
     annulations.add(() => colV.sansGardes(ins.annuler));
@@ -501,7 +506,7 @@ ResultatContrepassationCaisse contrepasserVersement(
     if (t['type'] == 'encaissement' && t['statut'] == 'fait') taches.mettreAJour(t['id'], {'statut': 'en_attente'});
   }
   if (ordId != null && ord != null) m.collection('ordonnances').mettreAJour(ordId, {'statutPaiement': 'impayee'});
-  final contre = [for (final c in r.contrepassations) colV.inserer(c, prefixe: 'VRS').fiche];
+  final contre = [for (final c in r.contrepassations) colV.inserer(SessionCaissePoste.rattacher(m, c), prefixe: 'VRS').fiche];
   final ecr = [for (final e in r.ecritures) m.collection('ecritures').inserer(e, prefixe: 'ECR').fiche];
   m.journaliser('Annulation de règlement (contre-passation)', 'M8', 'facture', '${fac['numero']}',
       {'montantPaye': fac['montantPaye'], 'statutPaiement': fac['statutPaiement']},

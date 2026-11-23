@@ -5,6 +5,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../../core/jetons_shell.dart';
 import '../../impression/identite_poste.dart';
 import '../../donnees/magasin.dart';
+import '../../donnees/session_caisse_poste.dart';
 import '../../donnees/tarifs_poste.dart';
 import '../../impression/apercu.dart';
 import '../../kit/kit.dart';
@@ -12,6 +13,7 @@ import '../../shell/contexte_ecran.dart';
 import '../../donnees/normalisation_mecef.dart';
 import 'annonce_normalisation.dart';
 import 'commun.dart';
+import 'session_ecrans.dart';
 import 'impression.dart';
 
 const _naturesLigne = [
@@ -493,7 +495,7 @@ class _EtatFacturation extends State<EcranFacturation> {
             ecritures: ecrs.actives);
         if (vers != null) {
           final colV = m.collection(colVersements);
-          final v = colV.inserer(vers.versement, prefixe: 'VRS');
+          final v = colV.inserer(SessionCaissePoste.rattacher(m, vers.versement), prefixe: 'VRS');
           annulations.add(() => colV.sansGardes(v.annuler));
         }
         final lignesEcr = vers?.ecritures ??
@@ -684,8 +686,11 @@ class _EtatFacturation extends State<EcranFacturation> {
   }
 
   // --- rendu -------------------------------------------------------------------------------------------------------
+  /// La caisse par sessions (23/11/2026) : sans session OUVERTE, aucune commande (voir `GardeSessionCaisse`).
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GardeSessionCaisse(enfant: _corps);
+
+  Widget _corps(BuildContext context) {
     final c = ContexteEcran.of(context);
     _c = c;
     if (!_pret) _preparer(c);

@@ -65,13 +65,17 @@ String categorieLigne(String nature, String? designation, {String? secteur}) {
   return 'autre';
 }
 
+/// Le refus d'un article SANS PRIX à la composition (décision AM de la Direction, 23/11/2026, qui REMPLACE la décision locale du 16/11/2026 « prix à valoriser » : caisse manuelle, vente de la
+/// pharmacie et prescription) : aucune ligne n'est créée sans prix.
+const String codeArticleSansPrix = 'ARTICLE_SANS_PRIX';
+
 /// « PLUS AUCUN MONTANT NUL » (arbitrage du 16/11/2026) : une ligne dont le prix unitaire est absent ou nul se REFUSE en le disant « prix à définir » : ni zéro, ni prix valorisé à la place de la Direction.
 /// La gratuité passe par la remise motivée ou la prise en charge du personnel, jamais par un prix à 0. Rend le refus, ou `null`. À appeler AVANT [ligneSaisie] par l'écran qui propose un prix.
 RefusEmission? refusPrixADefinir(String designation, Object? prixUnitaire) {
   final prix = prixUnitaire is num ? prixUnitaire : num.tryParse('${prixUnitaire ?? ''}'.replaceAll(',', '.'));
   if (prix != null && prix > 0) return null;
-  return RefusEmission('PRIX_A_DEFINIR',
-      'Prix à définir : « $designation » n’a pas de prix en vigueur. Une ligne ne se facture jamais à 0 ; la prestation se tarife à « Tarifs et prix » (Proposer un changement, puis le Oui de la Direction).',
+  return RefusEmission(codeArticleSansPrix,
+      'Article sans prix : « $designation » n’a pas de prix en vigueur. Une ligne ne se compose jamais sans prix ni à 0 ; l’article se tarife (« Référentiel produits » pour un médicament, « Tarifs et prix » pour une prestation), puis se compose.',
       geste: 'Tarifer la prestation, ou choisir une prestation tarifée.');
 }
 

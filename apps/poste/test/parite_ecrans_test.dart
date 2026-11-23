@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:sigh_poste/donnees/session_caisse_poste.dart';
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/core/controleur_poste.dart';
@@ -28,6 +29,8 @@ import 'parite/extracteur.dart';
 ///  2. le rapport de TOUS les écrans présents dans `ecransPortes()` est écrit (`docs/architecture/rapport-parite-flutter.json`).
 /// Un statut ne se déclare donc jamais « à l'œil » : il se MESURE.
 void main() {
+  // La caisse par sessions n'est pas l'objet de ce fichier : le verrou d'essai évite de rouvrir une caisse à chaque scénario (voir `m8_sessions_caisse_test.dart`).
+  setUpAll(() => SessionCaissePoste.desactiveEnEssai = true);
   setUpAll(chargerPolices);
   final donnees = DonneesNavigation.depuisDossier();
   final statuts =
@@ -222,7 +225,7 @@ void main() {
   // parité N1 ; ils sont couverts par `installation_ecrans_test.dart`. Le test ci-dessous vérifie qu'ils sont bien absents du manifeste.
   // + les écrans que la Direction a ajoutés au ruban (21/11/2026) : opérateurs GSM, tarifs de consultation (couverts par leurs propres tests) ; + 23/11/2026 : état de caisse par modalité et rapprochement Mobile Money (m8_etat_rapprochement_test.dart) ; + « Éléments médicaux » (m1_elements_medicaux_test.dart).
   // + les écrans que la Direction a ajoutés au ruban (21/11/2026) : opérateurs GSM, tarifs de consultation (couverts par leurs propres tests) ; + 23/11/2026 : état de caisse par modalité et rapprochement Mobile Money (m8_etat_rapprochement_test.dart) ; + « Éléments médicaux » (m1_elements_medicaux_test.dart) ; + 23/11/2026 : « Factures à un tiers » (m8-factures-tiers, tiers_ecran_test.dart).
-  const ecransDeLaCible = {'ins-premiere', 'ins-rejoindre', 'auth-secours', 'cfg-operateurs-gsm', 'm2-tarifs-consultation', 'm8-etat-caisse-modalite', 'm8-rapprochement-mm', 'm1-elements-medicaux', 'mere-synchronisation', 'cfg-synchronisation', 'm8-facture-fiche', 'm7-facture-fournisseur-fiche', 'm7-fournisseur-fiche', 'm9-compagnie-fiche', 'm6-produit-fiche', 'cfg-acte-fiche', 'm1-piece-fiche', 'm5-resultat-fiche', 'm14-soignant-fiche', 'cfg-analyse-fiche', 'm12-compte-fiche', 'm8-factures-tiers'};
+  const ecransDeLaCible = {'ins-premiere', 'ins-rejoindre', 'auth-secours', 'cfg-operateurs-gsm', 'm2-tarifs-consultation', 'm8-etat-caisse-modalite', 'm8-rapprochement-mm', 'm1-elements-medicaux', 'mere-synchronisation', 'cfg-synchronisation', 'm8-facture-fiche', 'm7-facture-fournisseur-fiche', 'm7-fournisseur-fiche', 'm9-compagnie-fiche', 'm6-produit-fiche', 'cfg-acte-fiche', 'm1-piece-fiche', 'm5-resultat-fiche', 'm14-soignant-fiche', 'cfg-analyse-fiche', 'm12-compte-fiche', 'm8-factures-tiers', 'm8-sessions-caisse', 'm8-remboursements-caisse'};
   final portes = ecransPortes(
           controleur: ControleurPoste(
               activation: ActivationMere(

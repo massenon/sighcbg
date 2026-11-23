@@ -53,6 +53,8 @@ class DonneesNavigation {
     ecranEtatCaisseModalite: 'm8-recettes',
     ecranFacturesTiers: 'm8-factures',
     ecranRapprochementMobileMoney: 'm8-recettes',
+    ecranSessionsCaisse: 'm8-caisse',
+    ecranRemboursementsCaisse: 'm8-caisse',
     ecranElementsMedicaux: 'm1-antecedents',
     'm8-facture-fiche': 'm8-factures',
     'm7-facture-fournisseur-fiche': 'm7-factures-fournisseurs',
@@ -78,6 +80,12 @@ class DonneesNavigation {
   static const String ecranFacturesTiers = 'm8-factures-tiers';
   static const String ecranRapprochementMobileMoney = 'm8-rapprochement-mm';
 
+  /// « Sessions de caisse » et « Bons de retour et remboursements » (Direction, 23/11/2026, caisse par sessions) : deux écrans de la rangée « Facturation & Caisse », ajoutés juste après « Caisse »
+  /// dont ils reçoivent les droits (le caissier les ouvre). Tenir sa caisse, valider une clôture et valider un bon relèvent de gestes réservés (`caisse_session`, `caisse_valider_cloture`,
+  /// `caisse_valider_bon_retour`).
+  static const String ecranSessionsCaisse = 'm8-sessions-caisse';
+  static const String ecranRemboursementsCaisse = 'm8-remboursements-caisse';
+
   /// « Éléments médicaux » (Direction, 23/11/2026) : l'écran des référentiels d'allergies et d'antécédents, ajouté à la rangée « Patients & Dossier médical » (domaine Soins) juste après
   /// « Antécédents & allergies » dont il reçoit les droits (lecture, écriture, archivage) : un écran voisin du même module, sans entrée dans `rbac.json`.
   static const String ecranElementsMedicaux = 'm1-elements-medicaux';
@@ -93,6 +101,8 @@ class DonneesNavigation {
     ecranEtatCaisseModalite: (label: 'État de caisse par modalité', icone: 'calculator', apres: null),
     ecranFacturesTiers: (label: 'Factures à un tiers', icone: 'building-2', apres: null),
     ecranRapprochementMobileMoney: (label: 'Rapprochement Mobile Money', icone: 'clipboard-check', apres: ecranEtatCaisseModalite),
+    ecranSessionsCaisse: (label: 'Sessions de caisse', icone: 'clock', apres: 'm8-caisse'),
+    ecranRemboursementsCaisse: (label: 'Bons de retour et remboursements', icone: 'hand-coins', apres: ecranSessionsCaisse),
     ecranElementsMedicaux: (label: 'Éléments médicaux', icone: 'list-checks', apres: null),
     ecranSynchronisationMere: (label: 'Synchronisation', icone: 'refresh-cw', apres: null),
     ecranSynchronisationFileul: (label: 'Synchronisation', icone: 'refresh-cw', apres: null),

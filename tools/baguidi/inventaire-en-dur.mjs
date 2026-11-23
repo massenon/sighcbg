@@ -276,6 +276,7 @@ const ECARTES = [
   ['D', /configuration\/cfa_regles\.dart$/, /cfaVariablesMessage/, 'variables de gabarit d’un message (structurel)'],
   ['D', /(m10\/rhc_badges_modeles|m2\/sp_repertoire|m1\/externe|m8\/facturation)\.dart$/, /(_zones|_typesQuestion|_urgences|_naturesLigne)/, 'énumération structurelle (zones du badge, types de question, niveaux d’urgence, natures de ligne lues par la logique)'],
   ['D', /m10\/rhb_presences\.dart$/, /const lib = /, 'libellés des états de présence (énumération structurelle)'],
+  ['D', /caisse\/session_caisse\.dart$/, /(libellesCategoriesBrouillard|motifsRemboursement)/, 'énumérations structurelles de la caisse par sessions (catégories du brouillard, trois motifs de remboursement nommés par la Direction le 23/11/2026) : codes lus par la logique, libellés d’affichage'],
   ['D', /cfg\/cft_tarifs\.dart$/, /_etatsPrix/, 'libellés des états calculés d’un prix (énumération structurelle)'],
   ['D', /(documents\/service_fichiers|sync\/pieces_mises_de_cote)\.dart$/, null, 'arguments de commande système ou fiche construite'],
   ['D', /securite\/sec_exploitation\.dart$/, null, 'journal d’exploitation SIMULÉ (tirage à graine de la maquette)'],

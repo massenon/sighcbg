@@ -101,6 +101,9 @@ const familleDeBase = <String, String>{
   // L'INSTANTANÉ DATÉ DU STOCK (décision AC, 23/11/2026) : une fiche par jour, figée en fin de journée par la MÈRE et jamais réécrite (famille B, ajout seul) ; les fileuls la reçoivent et ne l'écrivent pas
   // (`collectionsDeLaMereSeule` du poste). Elle ne part pas vers un téléphone (`collectionsInstantanesJamaisMobile`) : aucun écran du mobile ne la lit et elle est volumineuse.
   'instantanesStock': 'B',
+  // LA CAISSE PAR SESSIONS (Direction, 23/11/2026) : la session (vacation) et le bon de retour sont des fiches descriptives (A, statut qui avance, champ à champ) ; les mouvements de caisse
+  // (remboursements, alimentations) sont des lignes de JOURNAL (B, ajout seul). Donnée financière : jamais vers un téléphone.
+  'sessionsCaisse': 'A', 'bonsRetour': 'A', 'mouvementsCaisse': 'B',
   // SATISFACTION EN LIGNE (Direction, 16/11/2026) : les LIENS de partage d'une enquête (le poste en ouvre un, la mère le publie au relais et écrit l'issue sur la même fiche) et les
   // RÉPONSES (recueillies au guichet d'un poste, ou relevées du relais et déchiffrées par la mère) : des fiches descriptives, champ à champ, dans les deux sens, pour que les statistiques
   // comptent partout les mêmes réponses. Jamais vers un téléphone (voir `collectionsPosteSeulement`).
@@ -165,7 +168,7 @@ const Set<String> collectionsRemunerationJamaisMobile = {'prestataires', 'regime
 /// police : donnée nominative, RG-13). Aucun écran du mobile ne les lit ; l'exclusion est posée ici, au chemin de lecture du mobile, comme celle des prix.
 const Set<String> collectionsAssuranceJamaisMobile = {'garanties', 'couverturesAssurance'};
 /// Q26 : le prévisionnel financier (budgets) et le patrimoine (immobilisations) ne partent JAMAIS vers un téléphone : donnée financière, réservée aux profils comptables (RG-13) ; aucun écran du mobile ne les lit.
-const Set<String> collectionsFinanceJamaisMobile = {'budgets', 'immobilisations', 'versements', 'rapprochementsVersement'};
+const Set<String> collectionsFinanceJamaisMobile = {'budgets', 'immobilisations', 'versements', 'rapprochementsVersement', 'sessionsCaisse', 'bonsRetour', 'mouvementsCaisse'};
 /// L'instantané daté du stock (23/11/2026) : une ligne par article et par lot, chaque soir ; aucun écran du téléphone ne le lit, il ne part JAMAIS vers un téléphone (charge inutile, RG-13).
 const Set<String> collectionsInstantanesJamaisMobile = {'instantanesStock'};
 /// Lot PTA (17/11/2026) : le plan de travail annuel porte des budgets prévus et des liens vers les budgets : il ne part JAMAIS vers un téléphone (RG-13) ; aucun écran du mobile ne le lit.

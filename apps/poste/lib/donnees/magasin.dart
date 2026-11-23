@@ -12,6 +12,8 @@ import 'package:sigh_domaine/sigh_domaine.dart' show ServicesClinique, cfbMotifA
 import 'package:sigh_domaine/sigh_domaine.dart' as vers show colModalitesVersement, colTypesVersement, migrerTypesOperateurs, motifArchivageTypeOperateur, MigrationTypesOperateurs;
 import 'package:sigh_domaine/sigh_domaine.dart' show Agent, ElementsReference, colElementsReference, colVersements, gardeVersement, colRapprochementsVersement, gardeRapprochement, DocumentsFiscaux, colDocumentsFiscaux, gardeFicheAide, AssMigrationGaranties, RapportMigrationConstantes, assGardeGarantie, assFactureSousGrille, assMigrerGaranties, hosMigrerConstantes, cpaDoublonsDuPlan, cpcGardeArchives, cpcGardeClotures, cpcGardeEcritures, cpcGardeJournalReserve, gardePresenceValideeRh, gardeRegimeIndividuelRh, gardePlanningPersonnaliseRh, gardeSeuil, tarChampsPrixLecture, tarGardeLecture, tarGardeProduitRg02, tarGardeVersion, cpcGardeBudgets, ptaCollectionActions, ptaCollectionPlans, ptaGardeAction, ptaGardePlan, planningCollectionsSync, DroitsGestes, ContenuDonnees, migrerDonnees, schemaCleMeta;
 
+import 'package:sigh_domaine/sigh_domaine.dart' show colMouvementsCaisse, gardeMouvementCaisse, colSessionsCaisse, colBonsRetour;
+
 import 'persistance.dart';
 
 typedef Fiche = Map<String, Object?>;
@@ -528,6 +530,10 @@ class Magasin {
     'versements': 'M8',
     'rapprochementsVersement': 'M8',
     'instantanesStock': 'M6',
+    'sessionsCaisse': 'M8',
+    'mouvementsCaisse': 'M8',
+    'bonsRetour': 'M8',
+    'coupuresCaisse': 'CFG',
     // Éléments de référence enrichissables (23/11/2026) : allergies, antécédents, natures de visite de médecine du travail (famille A : fiches descriptives).
     'elementsReference': 'M1',
     'actes': 'CFG',
@@ -818,14 +824,15 @@ class Magasin {
         }
         // Un rapprochement Mobile Money est lui aussi une ligne de journal (23/11/2026) : ajout seul, jamais modifié ni archivé.
         if (nom == colRapprochementsVersement) c.garder(gardeRapprochement);
+        // La caisse par sessions (23/11/2026) : un mouvement de caisse (remboursement, alimentation) est une ligne de journal, ajout seul.
+        if (nom == colMouvementsCaisse) c.garder(gardeMouvementCaisse);
         // Les fiches d'aide (17/11/2026) portent, comme le planning, l'étiquette du poste dans leur identifiant.
-        if (planningCollectionsSync.contains(nom) || nom == 'fichesAide' || nom == colVersements || nom == colRapprochementsVersement || d.tiersCollectionsAPrefixe.contains(nom)) c.prefixePoste = () => etiquettePoste;
+        if (planningCollectionsSync.contains(nom) || nom == 'fichesAide' || nom == colVersements || nom == colRapprochementsVersement || d.tiersCollectionsAPrefixe.contains(nom) || nom == colSessionsCaisse || nom == colMouvementsCaisse || nom == colBonsRetour) c.prefixePoste = () => etiquettePoste;
         // LES FACTURES À UN TIERS (23/11/2026) : une pièce émise née des lignes ne se réécrit jamais ; une version de tiers, un règlement reçu et un lettrage non plus (nouvelle version datée, avoir, délettrage motivé).
         if (nom == 'facturesTiers') c.garder((op, f) => gardeFactureTiersLignes(this, op, f));
         if (nom == 'tiersPayeurs') c.garder((op, f) => gardeFigeeTiers(this, nom, op, f, const ['code', 'version', 'dateEffet', 'nom', 'ifu', 'type', 'delaiPaiementJours']));
         if (nom == 'reglementsTiers') c.garder((op, f) => gardeFigeeTiers(this, nom, op, f, const ['numero', 'tiersCode', 'date', 'montant', 'mode', 'referencePaiement']));
         if (nom == 'lettragesTiers') c.garder((op, f) => gardeFigeeTiers(this, nom, op, f, const ['reglementId', 'factureTiersId', 'tiersCode', 'montant']));
-
         if (_persistance != null) c.addListener(() => _marquerSale(nom));
         // `S.garder('ecritures', …)` de la maquette : la lecture seule d'un exercice clos est tenue AU MOTEUR, sur la collection — masquer un bouton ne
         // protège rien. La garde relit les exercices À CHAQUE écriture (une clôture validée ferme aussitôt).

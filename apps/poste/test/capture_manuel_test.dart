@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart' show AccParametresHachage, DroitsGestes, VersementSaisi, creerFicheAide, epRoleFileul, epRoleMere;
+import 'aide_session_caisse.dart';
 import 'package:sigh_poste/donnees/base_portable_poste.dart';
 import 'package:sigh_poste/donnees/cle_clinique_poste.dart';
 import 'package:sigh_poste/donnees/maj_poste.dart';
@@ -503,6 +504,7 @@ void factureAVersements(Magasin m, {String id = 'FAC-DEMO-V1', String numero = '
 /// La même facture, DÉJÀ réglée en deux versements (5 000 Mobile Money — MTN — puis 3 000 espèces) : le reçu détaillé et l'annulation d'un règlement.
 void _factureReglee(Magasin m) {
   factureAVersements(m, id: 'FAC-DEMO-V2', numero: 'FC-2026-09002', code: 'CBG/9002/26');
+  ouvrirSessionDeTest(m);
   encaisserFacture(m, 'FAC-DEMO-V2',
       lignes: ['FAC-DEMO-V2-L1', 'FAC-DEMO-V2-L2'],
       versements: const [

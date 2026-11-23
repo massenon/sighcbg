@@ -14,6 +14,7 @@ import '../../shell/contexte_ecran.dart';
 import 'annonce_normalisation.dart';
 import 'commun.dart';
 import '../../shell/gestes_ecran.dart';
+import 'session_ecrans.dart';
 import 'factures.dart';
 import 'factures_tiers.dart';
 import 'impression.dart';
@@ -85,8 +86,11 @@ class _EcranCaisseState extends State<EcranCaisse> {
 
   String get _jour => '${_f!['jour']}';
 
+  /// La caisse par sessions (23/11/2026) : sans session OUVERTE, aucune commande (voir `GardeSessionCaisse`).
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GardeSessionCaisse(enfant: _corps);
+
+  Widget _corps(BuildContext context) {
     final c = ContexteEcran.of(context);
     final col = c.magasin.collection('factures');
     return ListenableBuilder(

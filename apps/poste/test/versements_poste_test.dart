@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'package:sigh_poste/donnees/session_caisse_poste.dart';
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
@@ -14,6 +15,7 @@ import 'package:sigh_poste/modules/m8/commun.dart';
 import 'package:sigh_poste/modules/m8/saisie_versements.dart';
 
 import 'aide_polices.dart';
+import 'aide_session_caisse.dart';
 
 typedef F = Map<String, Object?>;
 
@@ -21,6 +23,7 @@ final donnees = DonneesNavigation.depuisDossier();
 final auj = DateTime(2026, 11, 20, 10);
 
 Magasin jeu() => Magasin({
+      'sessionsCaisse': [sessionEssai()],
       'factures': [
         {
           'id': 'F1',
@@ -80,6 +83,8 @@ const cash = VersementSaisi(montant: 1000, type: 'especes');
 double som(Iterable<Fiche> e, String compte, String sens) => e.where((x) => '${x['compte']}' == compte).fold(0.0, (a, x) => a + (x[sens]! as num));
 
 void main() {
+  // La caisse par sessions n'est pas l'objet de ce fichier : le verrou d'essai évite de rouvrir une caisse à chaque scénario (voir `m8_sessions_caisse_test.dart`).
+  setUpAll(() => SessionCaissePoste.desactiveEnEssai = true);
   setUpAll(chargerPolices);
   tearDown(ToastsSigh.viderPourTests);
 

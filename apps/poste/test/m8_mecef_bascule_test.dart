@@ -4,6 +4,8 @@
 // Vérifie aussi que les pièces de caisse lisent l'identité sur IdentiteClinique (P0-2), jamais une valeur recopiée.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'aide_session_caisse.dart';
+import 'package:sigh_poste/donnees/session_caisse_poste.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/parcours_caisse.dart';
 import 'package:sigh_poste/impression/piece.dart';
@@ -64,6 +66,8 @@ List<String> textes(PieceA4 p) =>
     [for (final b in p.blocs) if (b is BlocTexte) b.texte];
 
 void main() {
+  // La caisse par sessions n'est pas l'objet de ce fichier : le verrou d'essai évite de rouvrir une caisse à chaque scénario (voir `m8_sessions_caisse_test.dart`).
+  setUpAll(() => SessionCaissePoste.desactiveEnEssai = true);
   final auj = DateTime(2026, 11, 6);
 
   group('l’état du module se lit dans modulesActifs', () {
@@ -135,6 +139,7 @@ void main() {
       final m = Magasin({
         'factures': [piecePayable()],
         'modulesActifs': [fermetureMecef()],
+        'sessionsCaisse': [sessionEssai(utilisateur: 'Caissier')],
       })
         ..utilisateur = 'Caissier';
       final r = encaisserFacture(m, 'F2', montant: 5000, maintenant: auj);
