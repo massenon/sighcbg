@@ -79,7 +79,7 @@ void main() {
     expect(find.text('Activité fermée'), findsWidgets);
     expect(find.textContaining('La clinique ne pratique pas la banque de sang.'), findsOneWidget, reason: 'le motif de la fiche, comme le 403 le nomme');
     expect(find.textContaining('pour tous les rôles, administrateur compris'), findsOneWidget);
-    await domaine(t, DonneesNavigation.nomRubanServicesCliniquesParDefaut);
+    await domaine(t, 'Soins');
     expect(find.byKey(const Key('pastille-m5-demandes')), findsOneWidget, reason: 'le laboratoire reste ouvert : la fermeture porte sur des écrans nommés');
     expect(find.byKey(const Key('pastille-m5-banque-sang')), findsNothing);
     expect(find.byKey(const Key('pastille-m5-donneurs')), findsNothing);
@@ -93,7 +93,7 @@ void main() {
     expect(find.byKey(const Key('activite-fermee')), findsNothing);
     expect(find.text('Banque de sang'), findsWidgets);
     expect(find.text('Poches de sang'), findsWidgets);
-    await domaine(t, DonneesNavigation.nomRubanServicesCliniquesParDefaut);
+    await domaine(t, 'Soins');
     expect(find.byKey(const Key('pastille-m5-banque-sang')), findsOneWidget);
     expect(find.byKey(const Key('pastille-m5-donneurs')), findsOneWidget);
     await t.pump(const Duration(seconds: 10));
@@ -111,7 +111,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 200));
     expect(find.byKey(const Key('activite-fermee')), findsNothing);
     expect(find.text('Poches de sang'), findsWidgets);
-    await domaine(t, DonneesNavigation.nomRubanServicesCliniquesParDefaut);
+    await domaine(t, 'Soins');
     expect(find.byKey(const Key('pastille-m5-banque-sang')), findsOneWidget);
     // Refermée par la restauration de la fiche : la page affiche de nouveau le refus nommé, le ruban perd la pastille.
     m.collection('modulesActifs').restaurer('MOD01');
