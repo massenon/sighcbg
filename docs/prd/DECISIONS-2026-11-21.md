@@ -89,3 +89,45 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | AW | Semaine lue en boucle, mois non | Accepté |
 | AW | Valeurs d'attente du jeu de démonstration | Les quatre valeurs de tous les agents marquées « valeur d'attente » ; un agent créé sans valeur n'en porte aucune ; la confirmation exige un motif |
 | AW | Synchronisation | Le planning personnalisé voyage entre postes ; les régimes individuels voyagent aussi (lot à part) |
+
+## Réponses de la Direction du 23/11/2026 (nuit) : arbitrages, périmètre, BB, M, L, AA, O, S, P
+
+| Réf. | Sujet | Décision |
+|---|---|---|
+| Tiers | Sortie d'hospitalisation avec une part de tiers en créance | À TRAITER |
+| Tiers | Tiers facturé après l'encaissement | Refusé (gardé) |
+| Tiers | Avoir partiel | Ne rétablit pas la part du patient ; seul l'avoir total le fait (gardé) |
+| Tiers | Fileul jamais rattaché | Rang PROVISOIRE seulement tant qu'il n'est pas rattaché |
+| Tiers | Numéro de pièce | 4 chiffres (comme décidé) |
+| Tiers | Défaut du montant dû | base + AIB |
+| Tiers | D4 (pas d'écriture d'AIB subi) | GARDÉ (aucune écriture d'AIB subi, y compris en mode « AIB soustrait ») |
+| Caisse | Pharmacien et bons de retour | On lui OUVRE l'écran des bons |
+| Caisse | Nature « consommable » | À CRÉER |
+| Caisse | Paramètres de caisse (compte du coffre, fond fixe, coupures, réserve de liquidité) | À CRÉER : écran de paramétrage, réglé par le RBAC |
+| Caisse | Contre-passation d'un règlement par le comptable | Rattachée à sa session s'il en a une, sans verrou (confirmé) |
+| Caisse | Seuil de remise exceptionnelle nécessitant autorisation | Une PROPOSITION est posée (paramètre daté « à valider ») |
+| Caisse | Session de caisse, écran « Reliquats » des crédits patients, reliquat patient (avoir utilisable plus tard), alimentation de caisse depuis le coffre | À IMPLÉMENTER / COMPLÉTER (imputation du crédit sur la prochaine pièce, écran de crédits patients) |
+| RH | BF 3 | Aucun rôle écrit en dur dans le code (lecture ni écriture) : tout par le RBAC |
+| RH | Agent sans catégorie ni CNSS | Reste « à renseigner » AVEC une notification listant les choses à renseigner |
+| RH | P 4 (personnel dans une demande de fileul) | Droit paie EXIGÉ de l'auteur, refus nommé sinon |
+| Mobile | Validation depuis le téléphone | OUVERTE aussi sur le portable (décision signée appliquée par la mère) |
+| Mobile | Canal chiffré et interrupteur de publication | Le canal chiffré SUIT l'interrupteur de publication |
+| Mobile | `consulter_tableau_mobile` | Élargi à d'autres rôles par le RBAC |
+| Mobile | Ventilations non nominatives supplémentaires | À publier |
+| Notifications | Modale de notification | Affichée MÊME SANS SON |
+| Sigles | Résoudre les collisions | Geste réservé DISTINCT pour la Direction |
+| Messages | Trois notes proches des cadres retirés | À RETIRER (« Le formulaire déposé ne se recoupe pas partout… », notes de l'ouverture des comptes, « Grille de la note NS 132 ») |
+| AF | `catalogueTarifs` | GARDER (la Direction a demandé pourquoi le retirer) |
+| Jeu | Écran « Réinitialisation de production » (`mere-reinit`) | À RETIRER du build sans jeu |
+| Périmètre | Quatre modules hospitaliers, lots restants des réglages, mise à jour du logiciel, écran de collecte | OUI, à lancer : bloc opératoire, poste de soins, pointage des vacations, rapports de satisfaction ; import de produits par un fileul, projection du jour, identité commune, numéros par la mère, modération des commentaires, appréciation du personnel ; fonction de mise à jour (BG) |
+| BB 1-3 | Commande de stock gros | Identité par le contenu gardée ; rang provisoire BC-<année>-P<poste>-nnnn gardé ; la MÈRE numérote aussi par le service (pas de simple marquage) |
+| Q | Comparatif du laboratoire | Trois antériorités, ordre de la date de la demande, une seule sur la fiche imprimée (gardé) |
+| AB | Taille maximale d'un fichier | 10 Mio par défaut (100 Kio à 64 Mio), `TAILLE_DEPASSEE` pour un scan et `FICHIER_TROP_GROS` pour les lignes : garder les deux noms |
+| S | Sauvegarde des fichiers du poste | Une passe par heure, copie incrémentale vérifiée ; ALERTE au centre de notifications quand la destination disparaît |
+| B Q1 | Texte réglementaire (communiqué DGI de septembre 2026) | Rien à demander : la proposition est déjà validée |
+| B Q5 | AIB sur les écritures d'achat | DIFFÉRER (le comptable choisit d'abord le compte d'acompte) |
+| M | Documents numérisés | Droit de dépôt = droit de l'écran ; zones : identité et carte d'assurance en zone 1, huit autres types en zone 2 ; un fichier par fiche avec remplacement ; vue unifiée : AJOUTER les comptes rendus de maternité et les fiches de consultation |
+| L | Demande d'import | Famille A ; RETIRER la mention « Non porté au poste » ; stock initial et bon de transfert par le gestionnaire de stock (confirmé) ; lignes en clair jusqu'au verdict, jeu restreint jamais en demande |
+| AA | Sauvegarde hors site | Désactivée par défaut (activée par administrateur ou DAF) ; bloc 1 Mio (64 Kio–4 Mio) ; rotation magasin 7, fichiers 14, plancher 2, plafond 60 ; quota 5 Gio (placeholder), limite par copie 1 Gio, blocs non rattachés 72 h ; espace manquant : libérer les blocs non rattachés puis purger les copies archivées sans toucher aux 2 plus récentes ; pas de SFTP (dossier monté suffit) ; restauration dans un dossier neuf ; contrôle de nuit (10 blocs au hasard) ; reprise après sinistre à BLANC avant la mise en service ; nonce dérivé du clair accepté ; droit : administrateur et DAF |
+| O | Destination et conservation | Une destination pour le magasin et les fichiers ; fréquence horaire pour les fichiers, contrôle de nuit ; fichiers sans rotation, magasin 7 jours, manifestes sans limite, orphelins signalés jamais supprimés |
+| P 5 | Lignes d'un import en clair dans la demande jusqu'au verdict | Accepté |

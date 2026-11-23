@@ -143,6 +143,8 @@ Les captures d'écran envoyées avec les demandes du 21 et du 23/11/2026 sont co
 
 - **Analyse de quatre modules hospitaliers courants** (retours des patients, présences, poste de soins infirmiers, théâtre des opérations) face à l'existant : `docs/modifications/analyse-modules-hospitaliers-23-11.md` (lecture du manifeste ; à confirmer à l'écran).
 
+- **Réponses de la Direction (nuit du 23/11/2026)** : 24 arbitrages (tiers, caisse, RH, mobile, notifications…) et sections BB, M, L, AA, O, S, P consignés dans `docs/prd/DECISIONS-2026-11-21.md` ; chantiers lancés : suites des tiers et de la caisse, RBAC/divers, validation sur mobile ; ensuite modules hospitaliers, lots restants, mise à jour du logiciel.
+
 ## En attente
 
 - **Questions de la Direction** : aucune ouverte (décisions du 21/11/2026 validées). Libellés « Assujetti / Exonéré » et liste des régimes d'imposition : à faire confirmer par l'expert-comptable.
