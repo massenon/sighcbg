@@ -405,7 +405,7 @@ final JeuImport jeuImmobilisations = JeuImport(
     for (final l in ordre) {
       final v = l.v;
       ecrireFiche('immobilisations', {
-        'reference': v['reference'] ?? numeroSuivant('compta.immobilisations', date: port.jour, existants: port.toutes('immobilisations')),
+        'reference': v['reference'] ?? gestionReferenceSuivante('compta.immobilisations', date: port.jour, poste: port.posteProvisoire, fiches: port.toutes('immobilisations')),
         'designation': v['designation'],
         'categorie': v['categorie'],
         'dateAcquisition': v['dateAcquisition'],
@@ -493,7 +493,7 @@ final JeuImport jeuBudgets = JeuImport(
       final v = l.v;
       final exercice = (v['exercice'] as num).toInt();
       ecrireFiche('budgets', {
-        'reference': numeroSuivant('compta.budgets', date: port.jour, annee: exercice, existants: port.toutes('budgets')),
+        'reference': gestionReferenceSuivante('compta.budgets', date: port.jour, annee: exercice, poste: port.posteProvisoire, fiches: port.toutes('budgets')),
         'exercice': exercice,
         'centreCout': v['centre'],
         'centre': (ctx['libelles'] as Map)['${v['centre']}'] ?? v['centre'],

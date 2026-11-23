@@ -1,5 +1,6 @@
 import 'package:sigh_domaine/sigh_domaine.dart';
 
+import '../core/service_installation.dart';
 import '../donnees/magasin.dart';
 
 /// Le PORT d'écriture du moteur d'importation (`PortImport`, packages/domaine) branché sur le magasin du poste. Une écriture refusée par une garde de
@@ -15,6 +16,9 @@ class PortMagasin extends PortImport {
   /// L'étiquette du poste, mise dans les identifiants posés par ce port quand les gardes sont levées : une fiche provisoire d'un fileul ne peut ainsi entrer en collision avec aucune
   /// fiche de la mère (sinon la configuration diffusée l'écraserait en silence).
   final String etiquette;
+
+  @override
+  String? get posteProvisoire => ServiceInstallation.de(magasin).posteProvisoire;
 
   T _garde<T>(String collection, T Function() f) => gardesLevees ? magasin.collection(collection).sansGardes(f) : f();
 

@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:sigh_domaine/sigh_domaine.dart' show colFichesAide, colVersements, champCauseCompteur, champDepartCompteurs, champEnAttenteMere, assCouverturesEnConflit, champSerieDemande, ficheLocaleAuPoste, collectionsCircuitAchat, fusionnerCircuitAchat, fusionnerPlanTravail, ptaCollectionPlans, planningCollectionsSync, fusionnerPlanningRh, planningAffectationsEnDoublon, facturesTiersCollectionsSync, colAvoirsTiersAncienne, tiersCollectionsAPrefixe, colFacturesTiers, origineFactureTiersLignes;
+import 'package:sigh_domaine/sigh_domaine.dart' show colFichesAide, colVersements, champCauseCompteur, champDepartCompteurs, champEnAttenteMere, assCouverturesEnConflit, champSerieDemande, ficheLocaleAuPoste, collectionsCircuitAchat, fusionnerCircuitAchat, fusionnerPlanTravail, ptaCollectionPlans, planningCollectionsSync, fusionnerPlanningRh, planningAffectationsEnDoublon, facturesTiersCollectionsSync, colAvoirsTiersAncienne, tiersCollectionsAPrefixe, colFacturesTiers, origineFactureTiersLignes, collectionsIdentiteContenu, identiteSyncGestion, commandeIdEstContenu, gestionTraductionsBudget, ptaCollectionActions;
 import '../donnees/magasin.dart';
 import 'fusion_activite.dart';
 import 'reservation_stock.dart';
@@ -364,8 +364,15 @@ class PontActivite {
         // d'origine. Préfixée de l'étiquette du poste, la fiche du fileul et celle que la mère réécrit seraient DEUX fiches (mesuré : lots, mouvements et articles comptés deux fois).
         // Même règle pour un référentiel d'activité que la mère seule écrit (le catalogue des produits) : la configuration le publie sous son identifiant, le pont sous son identité de synchronisation ;
         // préfixée, elle faisait de chaque article créé après le jeu d'origine DEUX fiches chez un fileul (mesuré avec un import de la mère).
-        final identiteCommune = ((planningCollectionsSync.contains(c) || c == colFichesAide || c == colVersements || tiersCollectionsAPrefixe.contains(c) || c == 'sessionsCaisse' || c == 'mouvementsCaisse' || c == 'bonsRetour') && '${f['id']}'.startsWith('$etiquette-')) || magasin.idsOrigine(c).contains('${f['id']}') || '${f[champSerieDemande] ?? ''}'.isNotEmpty || collectionsDeLaMereSeule.contains(c) || collectionsAjoutSeul.contains(c);
-        f['idSync'] = identiteCommune ? '${f['id']}' : '$etiquette-${f['id']}';
+        final identiteCommune = ((planningCollectionsSync.contains(c) || c == colFichesAide || c == colVersements || tiersCollectionsAPrefixe.contains(c) || c == 'sessionsCaisse' || c == 'mouvementsCaisse' || c == 'bonsRetour') && '${f['id']}'.startsWith('$etiquette-')) || magasin.idsOrigine(c).contains('${f['id']}') || '${f[champSerieDemande] ?? ''}'.isNotEmpty || collectionsDeLaMereSeule.contains(c) || collectionsAjoutSeul.contains(c)
+            // BB 1-2 : l'identifiant d'une commande est déduit de son contenu (fournisseur, jour, lignes) : le même sur tous les postes, jamais préfixé.
+            || (c == 'commandes' && commandeIdEstContenu(f['id']));
+        // AN (23/11/2026) : budget, bien et couverture prennent une identité COMMUNE tirée de leur contenu (jamais préfixée du poste) : la même fiche saisie sur deux postes, ou importée deux fois mère
+        // coupée, n'est qu'UNE fiche partout. La clé incomplète laisse l'identité propre au poste.
+        final parContenu = identiteCommune || !collectionsIdentiteContenu.contains(c)
+            ? null
+            : identiteSyncGestion(c, f, patientSync: '${magasin.collection('patients').parId(f['patientId'])?['idSync'] ?? ''}');
+        f['idSync'] = identiteCommune ? '${f['id']}' : (parContenu ?? '$etiquette-${f['id']}');
       }
     }
   }
@@ -597,7 +604,21 @@ class PontActivite {
         _base['$c/$cle'] = recu;
       }
     }
+    n += _traduireReferencesBudget();
     recues.value += n;
+    return n;
+  }
+
+  /// AN (23/11/2026) : LA TRADUCTION AU PASSAGE DU PONT. Quand la mère a numéroté un budget (sa référence provisoire a laissé la place à la définitive, la provisoire est gardée sur la fiche), les actions du
+  /// plan de travail de CE poste qui le désignent par l'ancienne référence désignent la nouvelle. Idempotent : sans correspondance, rien ne change.
+  int _traduireReferencesBudget() {
+    final actions = magasin.collection(ptaCollectionActions);
+    var n = 0;
+    for (final t in gestionTraductionsBudget(magasin.collection('budgets').toutes, actions.toutes)) {
+      if (actions.parId(t.id) == null) continue;
+      actions.mettreAJour(t.id, {'budgetReference': t.reference}, journaliser: false);
+      n++;
+    }
     return n;
   }
 

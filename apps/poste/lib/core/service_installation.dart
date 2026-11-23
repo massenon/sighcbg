@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../donnees/magasin.dart';
+import '../donnees/service_droits.dart';
 import '../mere/activation.dart' show ActivationRefusee;
 import 'etat_installation.dart';
 import 'identifiants.dart';
@@ -21,6 +22,9 @@ class ServiceInstallation extends ChangeNotifier {
 
   /// Ce poste a été lancé en mode FILEUL (rattaché ou non). Posé par `main`. Un fileul jamais rattaché n'attribue aucun numéro de pièce définitif (rang provisoire seulement ; Direction, 23/11/2026).
   bool modeFileul = false;
+
+  /// L'étiquette du poste quand il n'attribue que des références PROVISOIRES (un fileul, rattaché ou non) ; `null` pour la mère et le poste autonome, qui tiennent le rang définitif.
+  String? get posteProvisoire => modeFileul || ServiceDroits.de(_magasin).estFileul ? _magasin.etiquettePoste : null;
 
   StockageParametres? _stockage;
   ParametresPoste? _parametres;

@@ -223,6 +223,9 @@ String commandeIdContenu(String empreinte) {
   return 'COM${x(h1)}${x(h2)}';
 }
 
+/// Cet identifiant de fiche est-il déduit du contenu ? (`COM` + 16 chiffres hexadécimaux) : il est le MÊME sur tous les postes, le pont ne le préfixe pas de l'étiquette du poste.
+bool commandeIdEstContenu(Object? id) => RegExp(r'^COM[0-9A-F]{16}$').hasMatch('${id ?? ''}');
+
 /// La commande déjà écrite de même empreinte (non archivée), s'il y en a une : la création n'en fait pas une seconde, elle se fusionne avec elle.
 Map<String, Object?>? commandeDeMemeContenu(Iterable<Map<String, Object?>> commandes, String empreinte) {
   for (final c in commandes) {

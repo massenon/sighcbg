@@ -175,6 +175,10 @@ abstract class PortImport {
   /// Date du jour, `AAAA-MM-JJ`.
   String get jour;
 
+  /// AN (23/11/2026) : l'étiquette du poste quand il n'attribue que des références PROVISOIRES (un fileul : le rang définitif d'un budget `BG-AAAA-NNN` ou d'un bien `IM-NNN` vient de la mère) ; `null` : la mère
+  /// et le poste autonome tiennent le rang définitif.
+  String? get posteProvisoire => null;
+
   /// Nom de l'agent connecté (jamais d'action anonyme).
   String get utilisateur;
 
