@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert' show base64;
-import 'package:sigh_domaine/sigh_domaine.dart' show DroitsGestes, IdentiteClinique, ListesReference, ElementsReference, colElementsReference, colDocumentsFiscaux, parCollectionParametres, cfbEssentielles, droitsDepuisMatrice, tarCollectionsReferentiel, valCollectionValidations, ErreurSchemaDonnees, parametreDateIso, cleEmpreinte, cleLireTexte, cleMajSauvegardeMaxHeures, cleMajValiditeAutorisationHeures, seuilEntierDe, epRoleMere, epRoleFileul;
+import 'package:sigh_domaine/sigh_domaine.dart' show DroitsGestes, IdentiteClinique, ListesReference, ElementsReference, colElementsReference, colDocumentsFiscaux, parCollectionParametres, cfbEssentielles, droitsDepuisMatrice, tarCollectionsReferentiel, valCollectionValidations, ErreurSchemaDonnees, parametreDateIso, cleEmpreinte, cleLireTexte, cleMajSauvegardeMaxHeures, cleMajValiditeAutorisationHeures, seuilEntierDe, seuilEntierA, schemaDonneesCourant, cleMajRetourArriereMinutes, cleMajAgeMaxCopieHeures, epRoleMere, epRoleFileul;
 import 'core/secret_admin.dart';
 import 'core/service_parametres.dart';
 import 'package:sigh_sync/sigh_sync.dart';
@@ -20,6 +20,8 @@ import 'modules/cfg/cfb_configuration_fiscale.dart' show ConfigurationFiscalePos
 import 'donnees/horssite_poste.dart';
 import 'donnees/base_portable_poste.dart';
 import 'donnees/maj_poste.dart';
+import 'donnees/maj_parcours_poste.dart';
+import 'modules/cfg/cfg_parcours_maj.dart' show EcranMigrationDemarrage;
 import 'donnees/cle_clinique_poste.dart';
 import 'donnees/magasin.dart';
 import 'donnees/tarifs_poste.dart';
@@ -248,8 +250,30 @@ Future<void> main() async {
   // Un jeu d'origine qui change (nouvelle version) n'écrase rien : ses fiches de référentiel manquantes sont ajoutées au magasin enregistré.
   // (la purge des conversations de l'assistant qui ont dépassé la durée de conservation suit, plus bas, une fois le magasin lu)
   try {
-    await magasin.brancherPersistance(persistance, fusionnables: {...cfbEssentielles, valCollectionValidations, colDocumentsFiscaux, ...tarCollectionsReferentiel}.difference({'utilisateurs', 'identifiants'}));
+    // LE DÉMARRAGE NE MIGRE JAMAIS SEUL (BG 4, 23/11/2026) : `migrer: false` ; un magasin d'un format plus ancien est refusé en le nommant et l'écran de migration explicite prend le relais.
+    await magasin.brancherPersistance(persistance, migrer: false, fusionnables: {...cfbEssentielles, valCollectionValidations, colDocumentsFiscaux, ...tarCollectionsReferentiel}.difference({'utilisateurs', 'identifiants'}));
   } on ErreurSchemaDonnees catch (e) {
+    if (e.code == 'MIGRATION_A_LANCER') {
+      // Le réglage `maj.ageMaxCopieHeures` se lit à la base AVANT l'ouverture du magasin (collection des paramètres) ; sans version datée, la valeur d'attente de la définition.
+      final fichesParam = (await persistance.lireTout())[parCollectionParametres] ?? const [];
+      final migration = MigrationExplicite(
+          persistance: persistance,
+          dossierDonnees: dossierDonnees,
+          ageMaxHeures: () => seuilEntierA(fichesParam, cleMajAgeMaxCopieHeures, parametreDateIso(DateTime.now())),
+          copieEstExport: params.mode != ModePoste.mere);
+      // Tant que la migration n'est pas faite, ce poste déclare à la mère le format de SON magasin (celui d'avant), pas celui du logiciel.
+      final formeLue = e.refus.plus['schemaLu'];
+      if (formeLue is int) moteur.schemaDonnees = () => formeLue;
+      final clientMaj = ClientMere(base: Uri.parse('http://127.0.0.1:9000'), secretAdmin: secretAdminMere);
+      runApp(EcranMigrationDemarrage(
+          migration: migration,
+          refus: e.refus,
+          secretAttendu: secretAdminMere,
+          dossierMagasin: '$dossierDonnees/magasin',
+          cleStockage: cle,
+          surMere: params.mode == ModePoste.mere ? (s) async => await clientMaj.brut('POST', '/admin/maj/schema', {'schema': s}) : null));
+      return;
+    }
     // Le magasin a été écrit par une version PLUS RÉCENTE du logiciel : on ne l'ouvre pas, on ne l'écrase pas, on nomme le refus (décision 12, 17/11/2026).
     runApp(MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -257,6 +281,9 @@ Future<void> main() async {
     return;
   }
   ServiceBasePortable.journaliserMiseEnServiceEffectuee(magasin, dossierDonnees);
+  moteur.schemaDonnees = () => magasin.schemaDesDonnees ?? schemaDonneesCourant;
+  // Le journal de la mise à jour (`maj/journal.jsonl`), écrit pendant que le magasin n'était pas ouvert, est VERSÉ au journal d'audit au démarrage suivant (BG 11).
+  JournalMaj(dossierDonnees).verser(magasin);
   CfbPersistance.disponible = () => true;
   // L'assistant : les conversations qui ont dépassé la durée de conservation (réglage en base, 30 jours par défaut, bornée) sont retirées au démarrage du poste.
   final maintenantAssistant = DateTime.now();
@@ -518,8 +545,24 @@ Future<void> main() async {
       maxHeures: maxHeuresMaj,
       version: versionLogiciel)
     ..installer();
-  ServiceMiseAJour(
+  final miseAJour = ServiceMiseAJour(
       magasin: magasin, dossierDonnees: dossierDonnees, base: basePortable, role: roleDuPoste, peut: peutGeste, versionCourante: versionLogiciel, mere: mereEnMarche, maxHeures: maxHeuresMaj, validiteHeures: validiteMaj)
+    ..installer();
+  // LE PARCOURS GUIDÉ « Mise à jour du logiciel » (BG 1 à 16) : un seul droit, `lancer_mise_a_jour`.
+  int retourArriereMinutes() {
+    final v = serviceParametres(magasin, auteur: () => magasin.utilisateur, horloge: () => magasin.horloge()).valeur(cleMajRetourArriereMinutes, parametreDateIso(magasin.horloge()));
+    return seuilEntierDe(cleMajRetourArriereMinutes, v);
+  }
+
+  ParcoursMiseAJour(
+      magasin: magasin,
+      dossierDonnees: dossierDonnees,
+      base: basePortable,
+      prep: miseAJour,
+      role: roleDuPoste,
+      peut: peutGeste,
+      ageMaxHeures: maxHeuresMaj,
+      retourArriereMinutes: retourArriereMinutes)
     .installer();
   ServiceCleClinique(
       magasin: magasin,

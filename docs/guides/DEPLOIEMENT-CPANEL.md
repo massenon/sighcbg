@@ -20,6 +20,8 @@ Téléverser le dossier `apps/web` sur l'hébergeur. La racine web du domaine do
    php artisan migrate --force
    php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caracteres-minimum'
    ```
+
+   **Mettre à jour le relais plus tard** : ne pas lancer `migrate` seul. `php artisan relais:mise-a-jour --oui` exporte la base (marquée « avant migration »), RELIT l'export, compare ses comptes à la base, et seulement alors migre (sans `--oui`, simulation). Retour arrière : `php artisan relais:relire-export <export> --restaurer --base=<fichier-sqlite-neuf>` remet l'export dans une base NEUVE (jamais la base en service) ; sans `--restaurer`, la commande relit seulement la forme et les comptes. Le relais reste opaque : rien n'est déchiffré ni affiché.
 4. Ajouter la tâche cron chaque minute : `php /chemin/vers/apps/web/artisan schedule:run`. Les files de tâches (pilote `database`) se vident par `php /chemin/vers/apps/web/artisan queue:work --stop-when-empty`, lancé aussi par cron.
 
    Une seule ligne cron suffit : `schedule:run` déclenche **toutes** les tâches planifiées du relais (`routes/console.php`). Aucun démon n'est lancé.

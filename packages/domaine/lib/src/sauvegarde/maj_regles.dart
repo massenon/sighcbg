@@ -14,7 +14,10 @@ import '../parametres/definitions.dart' show definitionDeParametre;
 import '../parametres/parametres_clinique.dart' show seuilSeme;
 import 'sauvegarde_horssite.dart' show RefusSauvegarde;
 
-const String cleMajSauvegardeMaxHeures = 'maj.sauvegardeMaxHeures';
+/// L'ancienneté maximale de la COPIE vérifiée (et de l'export) avant une mise à jour : réglage `maj.ageMaxCopieHeures` (Direction, 23/11/2026, BG 1 : 24 h, bornes 1 à 168).
+/// L'ancien nom `maj.sauvegardeMaxHeures` (17/11/2026) est devenu celui-ci : UN réglage, jamais deux.
+const String cleMajAgeMaxCopieHeures = 'maj.ageMaxCopieHeures';
+const String cleMajSauvegardeMaxHeures = cleMajAgeMaxCopieHeures;
 const String cleMajValiditeAutorisationHeures = 'maj.validiteAutorisationHeures';
 
 /// Défaut SEMÉ (valeur d'attente à valider par la Direction) et bornes : un réglage hors bornes est refusé, jamais rogné. La valeur n'existe qu'À UN ENDROIT : la définition
@@ -147,4 +150,4 @@ RefusSauvegarde? majLireAutorisation(String? texte, DateTime maintenant, {int? v
 }
 
 /// Les gestes de ce lot (pour les tests de cohérence).
-const List<String> majGestes = [gesteMajLeverBlocage];
+const List<String> majGestes = [gesteMajLeverBlocage, gesteLancerMiseAJour];

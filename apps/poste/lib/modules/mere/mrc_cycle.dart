@@ -10,6 +10,7 @@ import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
 import '../cfg/cfb_livraison.dart' show LivraisonJeu;
 import '../cfg/cfg_base_portable.dart' show CartePreparerMaj;
+import '../cfg/cfg_parcours_maj.dart' show CarteParcoursMaj;
 import 'mrc_commun.dart';
 import 'mrc_sources.dart';
 
@@ -291,8 +292,10 @@ class _EtatMisesAJour extends MrcEtatEcran<EcranMereMisesAJour> {
       // La préparation d'une mise à jour (décision 12, 17/11/2026) : sauvegarde vérifiée + export vérifié, sinon l'installeur bloque. La carte est celle de « Export, import et mise à jour ».
       const CartePreparerMaj(),
       const SizedBox(height: 16),
+      const CarteParcoursMaj(),
+      const SizedBox(height: 16),
       const NoteSigh(
-          'Ce que cet écran ne vérifie pas : le moteur n’enregistre ni la version d’application ni la version de schéma des appareils, et ne refuse encore aucun poste trop ancien (le code 426 schema_incompatible est défini par la spécification, pas appliqué). Un état « Inconnu » ne rassure jamais. Aucun mécanisme de distribution des mises à jour n’existe (installateur, E8) : « Planifier le déploiement » est refusé en le disant.',
+          'Ce que cet écran ne vérifie pas : le moteur n’enregistre pas la version d’application des appareils ; la mère retient le FORMAT des données déclaré par chaque fileul et refuse un fileul dont le FORMAT des données s’écarte du sien de plus que la tolérance (erreur 426 nommée, la file du fileul est gardée), mais la version de l’application n’est pas contrôlée. Un état « Inconnu » ne rassure jamais. Aucun mécanisme de distribution des mises à jour n’existe (installateur, E8) : « Planifier le déploiement » est refusé en le disant.',
           ton: TonSigh.attention,
           icone: LucideIcons.triangleAlert),
     ]);

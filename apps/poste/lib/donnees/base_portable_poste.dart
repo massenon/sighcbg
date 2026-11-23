@@ -128,6 +128,22 @@ class ServiceBasePortable {
   final String version;
   final DateTime Function() horloge;
 
+  /// UNE COPIE de ce service dont la décision de droit est [p] (le parcours « Mise à jour du logiciel » n'exige que `lancer_mise_a_jour`, BG 3). Même magasin, même clé, mêmes dossiers.
+  ServiceBasePortable avecPeut(bool Function(String geste) p) => ServiceBasePortable(
+      magasin: magasin,
+      dossierDonnees: dossierDonnees,
+      role: role,
+      cleClinique: cleClinique,
+      peut: p,
+      rattache: rattache,
+      moteur: moteur,
+      mere: mere,
+      cleStockage: cleStockage,
+      configMere: configMere,
+      maxHeures: maxHeures,
+      version: version,
+      horloge: horloge);
+
   static final Expando<ServiceBasePortable> _installes = Expando<ServiceBasePortable>('ServiceBasePortable');
   static ServiceBasePortable? de(Magasin m) => _installes[m];
   void installer() => _installes[magasin] = this;
@@ -237,7 +253,7 @@ class ServiceBasePortable {
   /// IMPORTE un export dans un dossier NEUF ([dossierNeuf], par défaut `import-<horodate>` sous le dossier des données) : jamais sur la base en service. Geste réservé `base_importer`.
   /// Contrôles dans l'ordre : droit, format, schéma, clinique, rôle de la source, cible neuve (refus nommés, avant même la clé), puis clé, déchiffrement, empreinte. Un fileul RATTACHÉ commence
   /// par une copie préalable VÉRIFIÉE de son magasin ; il importe comme une mère de lui-même quand il n'est pas rattaché.
-  Future<RapportImportPoste> importer({required String chemin, String? dossierNeuf}) async {
+  Future<RapportImportPoste> importer({required String chemin, String? dossierNeuf, bool migrer = true}) async {
     _droit(gesteBaseImporter);
     final octets = await _lire(chemin);
     final (m0, _) = ExportPortable.lireManifeste(octets);
@@ -275,7 +291,8 @@ class ServiceBasePortable {
 
     // LA CHAÎNE DE MIGRATIONS, sur le contenu importé (schéma du fichier), avec la forme d'origine rangée à part.
     final contenuMig = ContenuDonnees(ouvert.contenu.collections, {...ouvert.contenu.meta, schemaCleMeta: m.schema});
-    final mig = migrerDonnees(contenuMig, horloge: horloge, objet: 'Ce fichier');
+    // [migrer] faux (RETOUR ARRIÈRE du parcours de mise à jour, 23/11/2026) : la copie est restaurée DANS SON FORMAT, sans la chaîne de migrations (un format plus récent reste refusé, nommé).
+    final mig = migrer ? migrerDonnees(contenuMig, horloge: horloge, objet: 'Ce fichier') : ResultatMigration(schemaAvant: garderSchema(contenuMig, objet: 'Ce fichier'), schemaApres: garderSchema(contenuMig, objet: 'Ce fichier'));
     final persistance = PersistanceFichiers('$neuf/magasin', cle: cleStockage);
     for (final e in mig.formesAvant.entries) {
       await persistance.conserverAvantMigration(e.key, e.value);
@@ -304,7 +321,7 @@ class ServiceBasePortable {
       }
       final cfg = configMere?.call('$neuf/mere.db', base64.encode(cle));
       if (cfg == null) throw StateError('configMere non fournie');
-      lignesMere = (await importerMereDansCibleNeuve(cfg: cfg, sync: sync, cle: cle, schemaFichier: m.schema)).lignes;
+      lignesMere = (await importerMereDansCibleNeuve(cfg: cfg, sync: sync, cle: cle, schemaFichier: m.schema, migrer: migrer)).lignes;
     } else if (sync != null && sync['role'] == epRoleFileul) {
       // La file d'un fileul exporté : gardée AVEC la base importée, reprise à la mise en service si ce poste est neuf, sinon listée (jamais écrasée, jamais mêlée à la file en cours).
       await File('$neuf/etat-fileul.json').writeAsString(jsonEncode(sync));

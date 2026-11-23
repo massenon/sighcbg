@@ -28,6 +28,7 @@ import '../droits/gestes_reserves.dart' show gesteReglerParametresClinique, gest
 import '../mecef/facture_tiers_payeur.dart' show factureTiersCleSignataires;
 import '../comptabilite/tiers_payeurs.dart' show cleTiersModeMontantDu, tiersModes, tiersModeBasePlusAib, tiersModeAibSoustrait, cleTiersBalanceBorne1, cleTiersBalanceBorne2;
 import '../sauvegarde/maj_regles.dart' show cleMajSauvegardeMaxHeures, cleMajValiditeAutorisationHeures;
+import '../sauvegarde/maj_parcours_regles.dart' show cleMajRetourArriereMinutes, cleMajEcartVersionTolere, cleMajEcartVersionDeploiement;
 import '../administration/pta.dart' show ptaCleDecoupage, ptaClePrefixe, ptaCleSeuilRetard, ptaCleSignataires;
 import '../notifications/routage_notifications.dart';
 import '../paie/pai_baremes.dart';
@@ -461,11 +462,50 @@ final List<DefinitionParametre> definitionsParametres = [
     defaut: 24,
     min: 1,
     max: 168,
-    libelle: 'Ancienneté maximale de la sauvegarde avant une mise à jour (heures)',
-    aide: 'Entier de 1 à 168. Une mise à jour est BLOQUÉE tant que la clinique ne détient pas une sauvegarde vérifiée ET un export portable vérifié de moins de ce nombre d’heures. 24 par défaut. Lever le blocage est un geste réservé tracé (force majeure).',
-    source: 'Proposition à valider par la Direction (décision 12 du 17/11/2026) : le nombre d’heures est une valeur d’attente',
+    libelle: 'Ancienneté maximale de la copie vérifiée avant une mise à jour (heures)',
+    aide: 'Entier de 1 à 168. Une migration ou un import est REFUSÉ (COPIE_TROP_ANCIENNE) tant que la clinique ne détient pas une copie vérifiée ET un export portable vérifié de moins de ce nombre d’heures. 24 par défaut. Lever le blocage de l’installeur est un geste réservé tracé (force majeure).',
+    source: 'Décision de la Direction du 23/11/2026 (BG 1 et BG 16) : 24 heures, bornes 1 à 168',
     branche: true,
-    appliquePar: 'Préparer la mise à jour (poste mère) et installeur Windows',
+    appliquePar: 'Parcours « Mise à jour du logiciel » (poste mère), migration explicite et installeur Windows',
+  ),
+  DefinitionParametre(
+    cle: cleMajRetourArriereMinutes,
+    famille: 'maj',
+    type: TypeParametre.entier,
+    defaut: 30,
+    min: 5,
+    max: 480,
+    libelle: 'Durée visée du retour arrière (minutes)',
+    aide: 'Entier de 5 à 480. Le retour arrière (restauration de la copie vérifiée dans un dossier neuf, puis bascule guidée) vise moins de ce nombre de minutes ; la durée mesurée est écrite au journal de mise à jour, et un dépassement est dit à l’écran. 30 par défaut.',
+    source: 'Décision de la Direction du 23/11/2026 (BG 9 et BG 16) : 30 minutes visées, mesure sur le matériel de la clinique à faire',
+    branche: true,
+    appliquePar: 'Parcours « Mise à jour du logiciel » (retour arrière)',
+  ),
+  DefinitionParametre(
+    cle: cleMajEcartVersionTolere,
+    famille: 'maj',
+    type: TypeParametre.entier,
+    defaut: 1,
+    min: 0,
+    max: 5,
+    libelle: 'Écart de version de format toléré entre la mère et un fileul',
+    aide: 'Entier de 0 à 5. Un fileul dont le format des données est plus ancien ou plus récent que celui de la mère de plus que cet écart reçoit l’erreur 426 nommée (ECART_VERSION_FILEUL_ANCIEN ou ECART_VERSION_FILEUL_RECENT) et garde sa file de saisies. 1 par défaut ; pendant un déploiement, le réglage « écart pendant un déploiement » s’applique.',
+    source: 'Décision de la Direction du 23/11/2026 (BG 2, BG 5 et BG 16)',
+    branche: true,
+    appliquePar: 'Mère (contrôle de version à chaque échange avec un fileul)',
+  ),
+  DefinitionParametre(
+    cle: cleMajEcartVersionDeploiement,
+    famille: 'maj',
+    type: TypeParametre.entier,
+    defaut: 2,
+    min: 1,
+    max: 5,
+    libelle: 'Écart de version toléré pendant un déploiement',
+    aide: 'Entier de 1 à 5. Pendant que l’état « déploiement en cours » est déclaré à la mère (mère migrée, fileuls pas encore), l’écart toléré est le plus grand de ce réglage et de l’écart ordinaire. 2 par défaut.',
+    source: 'Décision de la Direction du 23/11/2026 (BG 2 et BG 5) : deux versions tolérées pendant le déploiement',
+    branche: true,
+    appliquePar: 'Mère (contrôle de version à chaque échange avec un fileul)',
   ),
   DefinitionParametre(
     cle: cleMajValiditeAutorisationHeures,

@@ -50,7 +50,7 @@ void main() {
       // Plan de travail annuel (lot PTA, 17/11/2026) : adopter, régler les référentiels, recevoir l'alerte de retard.
       gestePtaAdopter, gestePtaRegler, gesteAlertesPtaRetard,
       // Mise à jour du logiciel (17/11/2026) : exporter, importer, lever le blocage.
-      gesteBaseExporter, gesteBaseImporter, gesteMajLeverBlocage,
+      gesteBaseExporter, gesteBaseImporter, gesteMajLeverBlocage, gesteLancerMiseAJour,
       // Reprise d'identité d'un poste fileul (17/11/2026, décision 12) : émettre le code de reprise.
       gesteRepriseEmettre,
       // Import daté de la liasse fiscale et validation des fiches d'aide de l'assistant (17/11/2026).

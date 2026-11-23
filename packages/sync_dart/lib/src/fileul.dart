@@ -9,7 +9,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:sigh_domaine/sigh_domaine.dart' show DocErreur, anneeCreationDossier, codePatient, docSha256;
+import 'package:sigh_domaine/sigh_domaine.dart' show DocErreur, anneeCreationDossier, codePatient, docSha256, majStatutEcartVersion, schemaDonneesCourant;
 
 import 'commun.dart';
 import 'fichiers.dart';
@@ -51,6 +51,9 @@ class Etat {
   int cycles = 0;
   String? derniereErreur;
   final List<String> exports = [];
+
+  /// L'ÉCART DE VERSION que la mère a refusé (erreur 426 nommée : `code`, `motif`, `geste`, sens, formats) ; `null` : aucun. La file des saisies n'est JAMAIS touchée par ce refus.
+  Map<String, Object?>? ecartVersion;
 }
 
 class _S {
@@ -207,11 +210,17 @@ class Fileul {
     final req = await _client.openUrl(methode, Uri.parse('${cfg.mere}$chemin')).timeout(const Duration(milliseconds: 1500));
     req.headers.contentType = ContentType.json;
     if (jeton != null && jeton.isNotEmpty) req.headers.set('Authorization', 'Bearer $jeton');
+    // Le FORMAT des données que ce poste écrit : la mère le compare au sien (BG 2 et BG 5).
+    req.headers.set('X-Sigh-Schema', '${schemaDonnees?.call() ?? schemaDonneesCourant}');
     if (corps != null) req.add(utf8.encode(enJson(corps)));
     final rep = await req.close().timeout(const Duration(milliseconds: 1500));
     final texte = await utf8.decoder.bind(rep).join().timeout(const Duration(milliseconds: 1500));
     final j = (jsonDecode(texte) as Map).cast<String, Object?>();
     final code = j['code'] as String?;
+    if (rep.statusCode == majStatutEcartVersion) {
+      etat.ecartVersion = j;
+      throw _ErrHttp(rep.statusCode, code, j);
+    }
     if (rep.statusCode == 401 && code == 'jeton_expire' && !essai) {
       await _renouveler();
       return http1(methode, chemin, corps, true);
@@ -344,6 +353,9 @@ class Fileul {
   /// L'instant (ms) du dernier cycle de synchronisation réussi ; `null` : jamais.
   int? get dernierSynchro => int.tryParse(base.meta('dernier_ok') ?? '');
 
+  /// Le format des données que ce poste déclare à la mère (en-tête `X-Sigh-Schema`) : par défaut celui du logiciel ; le poste y branche celui de SON magasin (explicitement migré).
+  int Function()? schemaDonnees;
+
   Future<void> cycle() async {
     if (etat.suspendu) return;
     etat.cycles++;
@@ -354,6 +366,7 @@ class Fileul {
       etat.horsLigne = false;
       etat.tentatives = 0;
       etat.derniereErreur = null;
+      etat.ecartVersion = null;
       // Le DERNIER cycle réussi, daté (au plus une écriture toutes les 5 s) : un import plus ancien que lui avertit (décision 12, 17/11/2026).
       final t = maintenant();
       if (t - _dernierOkEcrit > 5000) {

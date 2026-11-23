@@ -27,6 +27,12 @@ class MoteurFileul {
 
   String get uuid => _fileul.uuid;
 
+  /// Le FORMAT des données que ce poste déclare à la mère (en-tête `X-Sigh-Schema`, BG 2 et BG 5) : celui de son magasin, explicitement migré. Par défaut, celui du logiciel.
+  set schemaDonnees(int Function()? f) => _fileul.schemaDonnees = f;
+
+  /// L'écart de version que la mère a REFUSÉ (erreur 426 nommée : `code`, `motif`, `geste`), ou `null`. La file des saisies est gardée.
+  Map<String, Object?>? get ecartVersion => _fileul.etat.ecartVersion;
+
   /// Appelé quand la mère annonce qu'elle a SUPPRIMÉ PHYSIQUEMENT son jeu de test (changement d'époque dû à cette suppression) : le poste purge alors l'activité de son magasin.
   set surSuppressionPhysique(void Function(int epoch)? f) => _fileul.surSuppressionPhysique = f;
 

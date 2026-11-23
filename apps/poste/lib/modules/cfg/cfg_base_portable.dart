@@ -12,6 +12,7 @@ import '../../donnees/maj_poste.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
+import 'cfg_parcours_maj.dart' show CarteParcoursMaj;
 
 /// LES DEUX SÉLECTEURS de cet écran, INJECTABLES : aucun test ne dépend d'une boîte de dialogue native.
 class SelecteursBase {
@@ -203,6 +204,8 @@ class _EtatBasePortable extends State<EcranBasePortable> {
       _blocErreur(),
       const SizedBox(height: 16),
       const CartePreparerMaj(),
+      const SizedBox(height: 16),
+      const CarteParcoursMaj(),
     ]);
   }
 
