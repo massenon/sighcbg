@@ -48,7 +48,23 @@ class DonneesNavigation {
   /// Les écrans que le LOGICIEL ajoute au manifeste de la maquette (le manifeste engendré n'est jamais modifié à la main) : `écran ajouté → écran modèle`. L'écran ajouté est rangé DANS LA
   /// RANGÉE de son modèle (domaine « Système », rangée « Configuration clinique » pour les opérateurs : ruban et méga-menu), juste après lui, et reçoit les DROITS DE LECTURE de son modèle
   /// (aucune entrée dans `rbac.json` : ses droits sont dérivés, comme ceux des spécialités, et suivent les décisions à chaud). Écrire dessus relève du geste réservé `versement_regler`.
-  static const Map<String, String> ecransAjoutes = {ecranOperateursGsm: 'cfg-natures-facture'};
+  static const Map<String, String> ecransAjoutes = {
+    ecranOperateursGsm: 'cfg-natures-facture',
+    ecranEtatCaisseModalite: 'm8-recettes',
+    ecranRapprochementMobileMoney: 'm8-recettes',
+  };
+
+  /// « État de caisse par modalité » et « Rapprochement Mobile Money » (Direction, 23/11/2026) : deux écrans de la rangée « Facturation & Caisse » (domaine Finances), absents de la maquette, ajoutés par
+  /// [adapterManifeste] juste après « Recettes par période » (dont ils reçoivent les droits de lecture). Écrire un rapprochement relève du geste réservé `rapprocher_mobile_money`.
+  static const String ecranEtatCaisseModalite = 'm8-etat-caisse-modalite';
+  static const String ecranRapprochementMobileMoney = 'm8-rapprochement-mm';
+
+  /// Intitulé, icône et écran APRÈS lequel se range chaque écran ajouté ([ecransAjoutes]) ; l'écran ajouté qui n'y figure pas se range juste après son modèle.
+  static const Map<String, ({String label, String icone, String? apres})> _fichesAjoutees = {
+    ecranOperateursGsm: (label: 'Opérateurs GSM (Mobile Money)', icone: 'smartphone', apres: null),
+    ecranEtatCaisseModalite: (label: 'État de caisse par modalité', icone: 'calculator', apres: null),
+    ecranRapprochementMobileMoney: (label: 'Rapprochement Mobile Money', icone: 'clipboard-check', apres: ecranEtatCaisseModalite),
+  };
 
   /// Le manifeste de la maquette AUGMENTÉ des écrans que le logiciel ajoute ([ecransAjoutes]) : même libellé de domaine, de module et de rangée que leur modèle. Un modèle absent du
   /// manifeste : rien n'est ajouté. Idempotent (un écran déjà connu est conservé).
@@ -62,8 +78,8 @@ class DonneesNavigation {
           ecrans: [
             EcranNav(
                 id: e.key,
-                label: 'Opérateurs GSM (Mobile Money)',
-                icone: 'smartphone',
+                label: _fichesAjoutees[e.key]!.label,
+                icone: _fichesAjoutees[e.key]!.icone,
                 module: modele.module,
                 moduleLabel: modele.moduleLabel,
                 domaine: modele.domaine,
@@ -75,7 +91,7 @@ class DonneesNavigation {
           code: rangee.code,
           libelleRangee: rangee.label,
           idsRangee: [e.key],
-          apres: e.value);
+          apres: _fichesAjoutees[e.key]!.apres ?? e.value);
     }
     return r;
   }

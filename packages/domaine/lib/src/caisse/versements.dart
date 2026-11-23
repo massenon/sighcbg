@@ -48,6 +48,9 @@ const String codeVersementModaliteInconnue = 'VERSEMENT_MODALITE_INCONNUE';
 const String codeVersementReferenceExigee = 'VERSEMENT_REFERENCE_EXIGEE';
 const String codeVersementReferenceUtilisee = 'VERSEMENT_REFERENCE_DEJA_UTILISEE';
 const String codeVersementsDepassentDu = 'VERSEMENTS_DEPASSENT_DU';
+
+/// Le trop-perçu : les versements totalisent plus que ce que les prestations cochées valent (Direction, 23/11/2026). Un versement ne dépasse jamais le dû.
+const String codeVersementSuperieurAuDu = 'VERSEMENT_SUPERIEUR_AU_DU';
 const String codeVersementsEcartLignes = 'VERSEMENTS_ECART_LIGNES';
 const String codeVersementsMontantNonAlloue = 'VERSEMENTS_MONTANT_NON_ALLOUE';
 const String codeVersementDejaAnnule = 'VERSEMENT_DEJA_ANNULE';
@@ -119,6 +122,9 @@ List<Map<String, Object?>> modalitesVersementSemence() => [
         }
     ];
 
+/// La référence de la transaction est exigée par la fiche du type, et TOUJOURS pour le Mobile Money (Direction, 23/11/2026) : décocher la case de la fiche ne la retire pas.
+bool _referenceExigee(Map<String, Object?> x) => x['referenceExigee'] == true || '${x['code']}' == codeTypeMobileMoney;
+
 bool _actif(Map<String, Object?> f) => f['statut'] != 'archive' && f['actif'] != false;
 
 /// Les types EN SERVICE : les fiches actives de la collection ; la collection vide (poste neuf, jeu d'un test) retombe sur les valeurs d'attente — un caissier ne se retrouve jamais sans
@@ -133,7 +139,7 @@ List<TypeVersement> typesVersementEnService(Iterable<Map<String, Object?>> fiche
             code: '${x['code']}',
             libelle: '${x['libelle'] ?? x['code']}',
             compte: '${x['compteTresorerie'] ?? compteCaisse}',
-            referenceExigee: x['referenceExigee'] == true,
+            referenceExigee: _referenceExigee(x),
             aConfirmer: x['aConfirmer'] == true)
   ];
   return l;
@@ -160,7 +166,7 @@ TypeVersement? typeVersementDe(Iterable<Map<String, Object?>> fiches, Object? co
           code: '${x['code']}',
           libelle: '${x['libelle'] ?? x['code']}',
           compte: '${x['compteTresorerie'] ?? compteCaisse}',
-          referenceExigee: x['referenceExigee'] == true,
+          referenceExigee: _referenceExigee(x),
           aConfirmer: x['aConfirmer'] == true);
     }
   }
@@ -486,7 +492,7 @@ ResultatVersements reglerParVersements(
   final vus = <String>{};
   for (final (i, s) in saisis.indexed) {
     final rang = 'Versement ${i + 1}';
-    if (!(s.montant > 0)) return _refus(codeVersementMontant, '$rang : le montant doit être supérieur à zéro.');
+    if (!(s.montant > 0) || s.montant != s.montant.truncate()) return _refus(codeVersementMontant, '$rang : le montant doit être un nombre entier de francs, supérieur à zéro.');
     final t = types[s.type];
     if (t == null) return _refus(codeVersementTypeInconnu, '$rang : le type « ${s.type} » n’est pas un type de versement en service (Paramètres de la caisse › Types de versement).');
     if (!_faux(s.modalite)) {
@@ -514,12 +520,14 @@ ResultatVersements reglerParVersements(
   if (avecLignes) {
     final vises = lignes.toSet();
     final du = toutes.where((l) => l['statutPaiement'] != 'paye' && vises.contains(l['id'])).fold<double>(0, (a, l) => a + _n(l['partPatient']));
-    if ((total - du).abs() > 0.5) {
+    if (total - du > 0.5) {
+      return _refus(codeVersementSuperieurAuDu,
+          'Les versements totalisent ${money(total)} : les prestations cochées ne valent que ${money(du)}. Un versement ne dépasse jamais le dû (trop-perçu refusé) — réduire les versements de ${money(total - du)}.');
+    }
+    if ((du - total).abs() > 0.5) {
       return _refus(
           codeVersementsEcartLignes,
-          total > du
-              ? 'Les versements totalisent ${money(total)} : les prestations cochées ne valent que ${money(du)}. Un versement ne dépasse jamais le dû.'
-              : 'Les versements totalisent ${money(total)} : les prestations cochées valent ${money(du)}. Une prestation n’est réglée que si elle l’est entièrement — ajouter un versement de ${money(du - total)} ou décocher une prestation.');
+          'Les versements totalisent ${money(total)} : les prestations cochées valent ${money(du)}. Une prestation n’est réglée que si elle l’est entièrement — ajouter un versement de ${money(du - total)} ou décocher une prestation.');
     }
   }
   final codes = {for (final s in saisis) s.type};

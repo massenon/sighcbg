@@ -277,6 +277,8 @@ const cfbActiviteHorsJeu = <String>[
   'piecesMisesDeCote',
   'piecesMobile',
   'propositionsPlanning',
+  // Le rapprochement Mobile Money (23/11/2026) : naît vide, aucun fichier de jeu ; le vidage et l'archivage du jeu de démonstration le voient.
+  'rapprochementsVersement',
   'sortiesAvisMedical',
 ];
 
@@ -396,6 +398,7 @@ const cfbLibellesCollections = <String, (String, String)>{
   'typesVersement': ('CFG', 'Types de versement'),
   'modalitesVersement': ('CFG', 'Modalités de versement'),
   'versements': ('M8', 'Versements'),
+  'rapprochementsVersement': ('M8', 'Rapprochements Mobile Money'),
   'notifications': ('M14', 'Notifications'),
   'objectifsPilotage': ('M12', 'Objectifs et seuils du pilotage'),
   'observations': ('M3', 'Mises en observation'),

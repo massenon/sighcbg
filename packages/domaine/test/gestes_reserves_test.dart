@@ -30,6 +30,7 @@ void main() {
       gesteReglageEncaissementSansPrix,
       gesteVersementAnnuler,
       gesteVersementRegler,
+      gesteRapprocherMobileMoney,
       // Pharmacie et caisse séparables (Direction de Baguidi, 16/11/2026) : le routage des alertes et la retransmission MECeF ne sont plus des listes de rôles en dur.
       gesteAlertesCaisse, gesteAlertesStock, gesteAlertesSeuilStock, gesteAlertesPeremption, gesteAlertesMecefRejet, gesteMecefRetransmettre, gesteMecefRetransmettreSansLimite,
       // Aucune liste de rôles en dur (compléments du 16/11/2026) : une décision métier, un geste.

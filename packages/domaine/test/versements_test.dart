@@ -82,8 +82,11 @@ void main() {
 
   test('plafond : la somme des versements ne dépasse jamais le dû (refus nommé), avec ou sans prestations cochées', () {
     final trop = regler(facture(), [momo, const VersementSaisi(montant: 4000, type: 'especes')], lignes: ['L1', 'L2']);
-    expect(trop.refusCode, codeVersementsEcartLignes);
+    expect(trop.refusCode, codeVersementSuperieurAuDu);
+    expect(trop.refusCode, 'VERSEMENT_SUPERIEUR_AU_DU');
     expect(trop.refus, contains('ne dépasse jamais le dû'));
+    expect(trop.versements, isEmpty);
+    expect(trop.ecritures, isEmpty);
     // Sans lignes cochées : l'allocation suit l'ordre de la pièce, et 5 000 + 3 000 la solde.
     final ordre = regler(facture(), [momo, cash]);
     expect(ordre.refus, isNull);
@@ -96,6 +99,8 @@ void main() {
   test('refus nommés : liste vide, montant, type inconnu, modalité d\'un autre type, référence exigée, référence déjà utilisée', () {
     expect(regler(facture(), const []).refusCode, codeVersementsVides);
     expect(regler(facture(), [const VersementSaisi(montant: 0, type: 'especes')]).refusCode, codeVersementMontant);
+    expect(regler(facture(), [const VersementSaisi(montant: -500, type: 'especes')]).refusCode, codeVersementMontant, reason: 'strictement positif');
+    expect(regler(facture(), [const VersementSaisi(montant: 1500.5, type: 'especes')]).refusCode, codeVersementMontant, reason: 'entier');
     expect(regler(facture(), [const VersementSaisi(montant: 8000, type: 'cheque_maison')]).refusCode, codeVersementTypeInconnu);
     expect(regler(facture(), [const VersementSaisi(montant: 8000, type: 'especes', modalite: 'MV01')]).refusCode, codeVersementModaliteInconnue);
     final sansRef = regler(facture(), [const VersementSaisi(montant: 8000, type: 'mobile_money', modalite: 'MV01')]);

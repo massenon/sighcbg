@@ -121,7 +121,7 @@ void main() {
     final m = jeu();
     expect(
         () => encaisserFacture(m, 'F1', lignes: ['L1'], versements: [momo, cash], maintenant: auj),
-        throwsA(isA<RefusCaisse>().having((e) => e.code, 'code', codeVersementsEcartLignes)));
+        throwsA(isA<RefusCaisse>().having((e) => e.code, 'code', codeVersementSuperieurAuDu)));
     expect(
         () => encaisserFacture(m, 'F1', lignes: ['L1'], versements: [const VersementSaisi(montant: 2000, type: 'mobile_money', modalite: 'MV01')], maintenant: auj),
         throwsA(isA<RefusCaisse>().having((e) => e.code, 'code', codeVersementReferenceExigee)));
