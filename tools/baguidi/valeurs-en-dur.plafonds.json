@@ -5,6 +5,10 @@
     "H": {},
     "E": {},
     "C": {
+      "packages/domaine/lib/src/rh/planning_perso.dart": {
+        "plafond": 1,
+        "motif": "BORNE DE SÉCURITÉ ARRÊTÉE PAR LA DIRECTION (AW, 23/11/2026) : une application de planning personnalisé dure au plus 366 jours (un an), refus nommé PERIODE_TROP_LONGUE ; ce n'est pas une valeur de clinique mais le plafond de la règle, décidé comme tel (aucun barème, aucun tarif)."
+      },
       "packages/domaine/lib/src/specialites/spec_donnees.dart": {
         "plafond": 1,
         "motif": "STRUCTUREL (23/11/2026) : la borne « 10 » de l'échelle de douleur EVA (0 à 10, échelle clinique normalisée, pas une valeur de clinique) ; elle coïncide depuis le 23/11/2026 avec le défaut du paramètre de déconnexion au verrou (10)."

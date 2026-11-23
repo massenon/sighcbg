@@ -208,7 +208,7 @@ void ouvrirApplicationModele(BuildContext ctx, ContexteEcran c, PlanningRhPoste 
     const ChampDef(nom: 'du', libelle: 'Du', type: TypeChamp.date, requis: true, col: ColChamp.demi),
     const ChampDef(nom: 'au', libelle: 'Au', type: TypeChamp.date, requis: true, col: ColChamp.demi),
   ];
-  final ctl = ControleurFormulaire(champs, {'du': iso(c.aujourdhui), 'au': iso(ajouterJours(c.aujourdhui, 27))});
+  final ctl = ControleurFormulaire(champs, {'du': iso(c.aujourdhui), 'au': iso(DateTime(c.aujourdhui.year, c.aujourdhui.month + 1, 0))});
   final lignes = ValueNotifier<List<LigneApplicationRh>?>(null);
   final applique = ValueNotifier<bool>(false);
   afficherModale<void>(ctx,
