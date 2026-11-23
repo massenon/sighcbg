@@ -35,7 +35,11 @@ class CrudFormulaireSigh extends StatefulWidget {
     this.prefixeId = 'ID',
     this.valeursCreation = const {},
     this.provenance,
+    this.sigle,
   });
+
+  /// Le champ du sigle ou du code court unique : la règle [sigleUnique] du domaine s'applique à l'enregistrement.
+  final SigleUnique? sigle;
 
   final CollectionMagasin collection;
   final String entite;
@@ -94,6 +98,7 @@ class _CrudFormulaireSighState extends State<CrudFormulaireSigh> {
       record: record,
       prefixeId: widget.prefixeId,
       valeursCreation: widget.valeursCreation,
+      sigle: widget.sigle,
       identifiant: _identifiant);
 
   Future<void> _archiver(BuildContext ctx, List<Fiche> fiches) async {
@@ -336,6 +341,7 @@ void ouvrirFormulaireFiche(
   String prefixeId = 'ID',
   Map<String, Object?> valeursCreation = const {},
   bool detailMessage = true,
+  SigleUnique? sigle,
 }) {
   final edition = record != null;
   final controleur = ControleurFormulaire(champs, {
@@ -375,6 +381,11 @@ void ouvrirFormulaireFiche(
                         ctx, 'Le formulaire comporte des erreurs.',
                         type: TypeToast.erreur);
                     return;
+                  }
+                  if (sigle != null) {
+                    final s = appliquerSigleUnique(ctx, sigle, collection, valeurs, record);
+                    if (s == null) return;
+                    valeurs = s;
                   }
                   final VoidCallback annuler;
                   final String ref;

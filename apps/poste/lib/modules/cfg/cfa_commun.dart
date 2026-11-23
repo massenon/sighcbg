@@ -136,7 +136,8 @@ void cfaSaisir(BuildContext ctx,
     String prefixeId = 'ID',
     bool Function(BuildContext ctx, Map<String, Object?> saisie, Fiche? existante)? avant,
     void Function(Fiche creee)? apres,
-    ValidationCrud? validation}) {
+    ValidationCrud? validation,
+    SigleUnique? sigle}) {
   final c = ContexteEcran.of(ctx);
   final ctl = ControleurFormulaire(champs, existante != null ? {for (final e in (preparer?.call(existante) ?? existante).entries) e.key: e.value is num ? '${e.value}' : e.value} : initiales);
   afficherModale<void>(ctx,
@@ -161,7 +162,13 @@ void cfaSaisir(BuildContext ctx,
                     return;
                   }
                   if (avant != null && !avant(ctx, saisie, existante)) return;
-                  final f = fiche(saisie, existante);
+                  var f = fiche(saisie, existante);
+                  // Règle « sigle unique » (domaine) : doublon refusé et nommé, collision signalée et sigle suivant libre attribué.
+                  if (sigle != null) {
+                    final s = appliquerSigleUnique(ctx, sigle, col, f, existante);
+                    if (s == null) return;
+                    f = s;
+                  }
                   if (validation != null) {
                     // Lot L1 : la famille qui enregistre VALIDE (une ligne de journal, état inclus) ; hors famille l'élément repasse « à valider ».
                     final r = await ValidationPoste(c).enregistrer(ctx, validation, col,
@@ -250,10 +257,14 @@ class CfaTableau extends StatelessWidget {
     this.validation,
     this.archivage,
     this.peutEcrire,
+    this.sigle,
   });
 
   /// Un GESTE RÉSERVÉ plutôt que le droit d'éditer l'écran (types et modalités de versement : `versement_regler`) : quand il est fourni, il décide seul de la création, de la modification et de l'archivage ; refusé, ces commandes sont ABSENTES.
   final bool Function(ContexteEcran)? peutEcrire;
+
+  /// Le champ qui porte un sigle ou un code court UNIQUE : la règle [sigleUnique] du domaine s'applique à l'enregistrement.
+  final SigleUnique? sigle;
 
   final String collection;
   final List<ColonneTableau> colonnes;
@@ -337,6 +348,7 @@ class CfaTableau extends StatelessWidget {
                         taille: taille,
                         prefixeId: prefixeId,
                         avant: avant,
+                        sigle: sigle,
                         apres: apres)),
               ...actions,
             ],
@@ -356,7 +368,7 @@ class CfaTableau extends StatelessWidget {
                 BoutonIcone(
                     icone: LucideIcons.pencil,
                     libelle: 'Modifier',
-                    onPressed: () => cfaSaisir(ctx2, col: col, champs: champs(f), fiche: _fiche, existante: f, titreCreation: titreCreation, entite: entite, taille: taille, avant: avant, preparer: preparer, validation: validation)),
+                    onPressed: () => cfaSaisir(ctx2, col: col, champs: champs(f), fiche: _fiche, existante: f, titreCreation: titreCreation, entite: entite, taille: taille, avant: avant, preparer: preparer, validation: validation, sigle: sigle)),
               if (archivable && peutArchiver) BoutonIcone(icone: LucideIcons.archive, libelle: 'Archiver', onPressed: () => (archivage ?? cfaArchiver)(ctx2, col, f)),
               ...?actionsLigneApres?.call(ctx2, f),
             ],

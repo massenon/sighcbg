@@ -78,6 +78,8 @@ class EcranNaturesFacture extends StatelessWidget with EcranMaquette {
                 const ChampDef(nom: 'source', libelle: 'Origine', col: ColChamp.plein),
               ],
               valeursInitiales: () => {'secteur': secteurs.isEmpty ? '' : secteurs.first, 'source': 'Décision de la Direction'},
+              // Règle « sigle unique » : le code de quatre lettres (saisi ou attribué) est comparé à toutes les natures, archivées comprises.
+              sigle: const SigleUnique(champ: 'code', champLibelle: 'libelle', champsSens: ['secteur'], entite: 'nature de facture'),
               fiche: (s, e) => e == null ? cfaFicheNature(s, col.toutes.length) : {...s},
             ),
           ]);

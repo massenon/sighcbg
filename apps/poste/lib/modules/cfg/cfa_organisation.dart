@@ -126,6 +126,8 @@ class _OngletSecteurs extends StatelessWidget {
               ],
               valeursInitiales: () => {'role': 'agentadmin', 'source': 'Décision de la Direction'},
               fiche: (s, e) => e == null ? cfaFicheSecteur(s, col.toutes.length) : {...s},
+              // Règle « sigle unique » : le code de trois lettres (saisi ou attribué) est comparé à tous les secteurs, archivés compris.
+              sigle: const SigleUnique(champ: 'code', champLibelle: 'libelle', entite: 'secteur'),
               actions: [
                 BoutonSigh(
                     libelle: 'Imprimer la répartition',

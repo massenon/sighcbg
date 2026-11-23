@@ -24,3 +24,4 @@ export 'file_attente.dart';
 export 'accord.dart';
 export 'champ_sensible.dart';
 export 'importer.dart';
+export 'sigle_unique.dart';

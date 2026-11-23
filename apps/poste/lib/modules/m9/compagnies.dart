@@ -80,6 +80,8 @@ class EcranCompagnies extends StatelessWidget with EcranMaquette {
           champs: champsCompagnie,
           valeursCreation: const {'convention': 'Signée'},
           versFiche: _versFiche,
+          // Règle « sigle unique » : le code de la compagnie est comparé à toutes les compagnies, archivées comprises.
+          sigle: const SigleUnique(champ: 'code', champLibelle: 'nom', entite: 'compagnie'),
           colonnes: [
             const ColonneTableau(
                 cle: 'n', libelle: 'N°', droite: true, sansCoupure: true),
