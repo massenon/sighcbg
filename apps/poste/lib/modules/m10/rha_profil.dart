@@ -6,6 +6,7 @@ import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m9/commun.dart' show ecoute;
+import '../fiches/blocs_fiche.dart' show journalFiche;
 import 'rha_fiche_employe.dart';
 
 /// `m10-employe-profil` — vue consolidée d'un agent : informations, planning, primes applicables et historique. Un sélecteur à recherche (nom, matricule,
@@ -83,6 +84,8 @@ class _EcranProfilEmployeState extends State<EcranProfilEmploye> {
                 child: courant == null
                     ? const VideSigh('Aucun agent enregistré.', icone: LucideIcons.users)
                     : FicheEmploye(key: ValueKey(courant['id']), agent: courant, c: c, ctx: context)),
+            // Le JOURNAL D'AUDIT filtré sur cet agent (23/11/2026) : seulement pour le profil qui voit le journal.
+            if (courant != null) ...[const SizedBox(height: 16), journalFiche(c, [courant['matricule'], courant['id'], courant['nomComplet']])],
           ]);
         });
   }

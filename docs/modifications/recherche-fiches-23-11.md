@@ -45,12 +45,23 @@ La recherche globale (Ctrl K, `apps/poste/lib/shell/recherche_globale.dart`, fon
 
 Le journal d'audit filtré sur l'élément n'est montré qu'au rôle qui voit `m14-audit` ; chaque bouton d'action n'existe que si le rôle voit l'écran visé (commande absente, pas grisée). Écart voulu daté déclaré dans `parite_ecrans_test.dart` (`ecransDeLaCible`).
 
-## 3. Limites et reste à faire
-- Non vérifié à l'écran (tests de widgets seulement) ; suite complète du poste non rejouée.
-- Fiche du patient et de l'agent : le journal d'audit filtré n'y est pas ajouté (leurs onglets existants sont conservés tels quels).
-- Fiche produit : « allergies liées » non faite (aucun lien produit ↔ allergie dans les données). Fiche certificat : l'annulation motivée reste au registre `m1-pieces` (bouton d'accès), non dupliquée dans la fiche.
-- Fiche compagnie : « conventions » = convention et garanties lues telles quelles ; pas de gestion de la convention dans la fiche.
-- Fiche fournisseur : « documents » non faits (pas de collection de documents par fournisseur).
-- Fiche agent : contrats, congés, présences existent déjà dans les onglets de `FicheEmploye` (voir sa définition) ; la paie y est sous droit de rémunération.
-- Les prescripteurs & exécutants restent une famille à part (liste), hors des neuf types.
+## 3. Limites corrigées (23/11/2026, suite)
+
+| Limite annoncée | Correction |
+|---|---|
+| Produit : « allergies liées » | Champ `allergenes` (liste, « Substances / allergènes concernés ») sur la fiche produit, alimenté par le référentiel des allergies (`elementsReference`, saisie libre qui l'enrichit) ; éditable au formulaire du référentiel et depuis la fiche (commande ABSENTE sans le droit de modifier `m6-produits`). Domaine : `allergenesEnConflit(produit, patient)` ; `delivrerLignes(patient:)` refuse la délivrance par `RefusDelivrance` nommé **`ALLERGIE_PATIENT`** (motif + geste) quand le patient porte l'une des allergies : même mécanisme de refus que la règle de blocage existante (ligne non réglée, RG-03), rien n'est écrit. Pose `patient:` dans `ecrireDelivrance` (les deux pharmacies et la file de dispensation). |
+| Fournisseur : « documents » | Carte « Documents » sur `m7-fournisseur-fiche` : documents de la bibliothèque (`documents`, GED) rattachés (nature « Fournisseur », code), ouverture de la fiche du document, « Rattacher un document » (met à jour le document existant, jamais de copie) sous le droit de modifier la fiche ; la carte n'existe que pour un rôle qui voit `ged-bibliotheque`. |
+| Prescripteurs, Analyses (catalogue), Plan comptable | Trois types de fiche de plus (douze au total) : `m14-soignant-fiche` (dérive de `m14-soignants` : habilitations, secteurs, ordonnances, analyses prescrites, journal), `cfg-analyse-fiche` (dérive de `cfg-tarifs` : tarif en vigueur, versions, demandes, journal), `m12-compte-fiche` (dérive de `m12-plan-comptable` : intitulé, classe, solde, mouvements de l'exercice, journal). Indexés, pastille, filtres `Prescripteurs :`, `Analyses :`, `Comptes :` ; les anciennes familles de liste du modal sont remplacées. |
+| Fiches patient et agent : journal d'audit | `journalFiche` ajouté sous `FichePatient` (références : code, id) et sous `FicheEmploye` (matricule, id, nom), visible du seul rôle qui voit `m14-audit`. |
+| Certificat : annulation motivée | Bouton « Annuler la pièce (motif obligatoire) » sur `m1-piece-fiche` : même geste que le registre (`confirmerAvecMotif`, archivage logique annulable, `_motifArchivage`), ABSENT sans le droit d'annuler de l'écran ; une pièce annulée affiche son motif (RG-14). |
+| Boutons « Fiche du patient » | Ouvrent maintenant la fiche de CE patient (cible déposée), plus un écran sans identifiant. |
+
+Tests : `packages/domaine/test/allergie_delivrance_test.dart`, `recherche_fiches_test.dart` ; `apps/poste/test/fiches_complements_test.dart`.
+
+## 4. Limites restantes
+- Non vérifié à l'écran ; suite complète du poste non rejouée.
+- Le refus `ALLERGIE_PATIENT` n'a pas de dérogation motivée : la correction passe par le prescripteur (ordonnance) ou par le dossier du patient. À arbitrer par la Direction si une dérogation est voulue.
+- Le lien repose sur le libellé de l'allergie (comparaison sans casse ni accents) : une substance saisie sous un autre nom n'est pas rapprochée.
+- Le rattachement d'un document est lu sur la nature « Fournisseur » et le code du fournisseur ; le dépôt de nouveaux documents reste au workflow de la GED.
+- Fiche compagnie : « conventions » = convention et garanties lues telles quelles.
 - Mobile et mère : l'index est du poste ; la logique de rang est dans le domaine, partageable.

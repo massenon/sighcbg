@@ -8,6 +8,7 @@ import '../../kit/kit.dart';
 import '../../kit/validation_poste.dart';
 import '../../shell/contexte_ecran.dart';
 import '../cfg/tarifs_ecran.dart';
+import '../m1/elements_medicaux.dart' show enrichirElementsMedicaux;
 import 'stock_commun.dart';
 import 'stock_crud.dart';
 import 'stock_prix_achat.dart';
@@ -161,9 +162,13 @@ class EcranProduitsStock extends StatelessWidget with EcranMaquette {
           'seuilAlerte': '10',
           'unite': 'Unité'
         },
-        transformer: (_, v) => transformerProduit(v),
+        transformer: (_, v) {
+          enrichirElementsMedicaux(c.magasin, allergies: patListe(v['allergenes']));
+          return transformerProduit(v);
+        },
         // À la MODIFICATION la fiche ne reçoit NI prix d'achat NI prix de vente de ce formulaire (ils se proposent : version ajoutée, jamais réécriture). Le calcul du CUMP part du prix tenu.
         transformerExistante: (_, v, existante) {
+          enrichirElementsMedicaux(c.magasin, allergies: patListe(v['allergenes']));
           if (existante == null) return transformerProduit(v);
           final f = {...transformerProduit({...v, 'prixAchat': existante['prixAchat'], 'prixVente': existante['prixVente']})};
           f.remove('prixAchat');
@@ -213,6 +218,14 @@ List<ChampDef> _champs(Magasin m, bool edition) => [
       const ChampDef(nom: 'stockDetail', libelle: 'Stock détail', type: TypeChamp.nombre),
       const ChampDef(nom: 'seuilAlerte', libelle: 'Seuil d’alerte', type: TypeChamp.nombre, requis: true),
       const ChampDef(nom: 'emplacement', libelle: 'Emplacement (rayon / casier)', col: ColChamp.plein),
+      ChampDef(
+          nom: 'allergenes',
+          libelle: 'Substances / allergènes concernés',
+          type: TypeChamp.multiselect,
+          col: ColChamp.plein,
+          options: [for (final a in patAllergies) if (a != patAucuneAllergie) OptionChamp(a)],
+          saisieLibre: true,
+          aide: 'Les allergies du référentiel que ce produit touche : la délivrance est REFUSÉE (ALLERGIE_PATIENT) quand le patient porte l’une d’elles. Une substance saisie ici entre au référentiel des allergies.'),
       ChampDef(
           nom: 'fournisseur',
           libelle: 'Fournisseur habituel',

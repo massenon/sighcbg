@@ -17,63 +17,15 @@ import '../m8/factures.dart' show detailFacture;
 import '../m8/impression.dart' show imprimerFacture;
 import '../m9/compagnies.dart' show detailCompagnie;
 import '../m9/commun.dart' show monoTexte;
+import '../m12/cpa_commun.dart' show ecrituresExercice;
+import '../m1/elements_medicaux.dart' show enrichirElementsMedicaux;
+import 'blocs_fiche.dart';
+import 'documents_fournisseur.dart';
 import 'ecran_fiche.dart';
 
 // LES FICHES REPRÉSENTATIVES OUVERTES PAR LA RECHERCHE GLOBALE (Direction, 23/11/2026). Le patient (`m1-patient-profil`) et l'agent (`m10-employe-profil`) ont déjà la leur et ne sont pas
 // dupliqués : la recherche les ouvre par identifiant. Les sept autres sont ajoutées ici ; leurs droits sont DÉRIVÉS d'un écran voisin du même module (`DonneesNavigation.ecransAjoutes`),
 // jamais saisis dans `rbac.json`. Les corps réutilisent les détails des tiroirs existants et y ajoutent les historiques et le journal d'audit filtré sur l'élément.
-
-String _t(Object? v, [String vide = '—']) => v == null || '$v'.trim().isEmpty ? vide : '$v';
-num _n(Object? v) => v is num ? v : num.tryParse('$v') ?? 0;
-
-/// Un bloc titré de la fiche, au même espacement partout.
-Widget carteFiche(String titre, Widget corps, {bool tableau = false, List<Widget> actions = const []}) =>
-    Padding(padding: const EdgeInsets.only(bottom: 16), child: CarteSigh(titre: titre, sansRemplissage: tableau, actions: actions, child: corps));
-
-/// Les boutons d'action d'une fiche : chacun n'existe que si le rôle voit l'écran visé (une commande interdite est ABSENTE, pas grisée).
-Widget barreActions(ContexteEcran c, List<({String libelle, IconData icone, String? ecran, VoidCallback? action})> gestes) {
-  final visibles = [
-    for (final g in gestes)
-      if (g.ecran == null || (c.ouvre?.call(g.ecran!) ?? true)) g
-  ];
-  if (visibles.isEmpty) return const SizedBox.shrink();
-  return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Wrap(spacing: 8, runSpacing: 8, children: [
-        for (final g in visibles)
-          BoutonSigh(
-              libelle: g.libelle,
-              icone: g.icone,
-              variante: VarianteBouton.secondaire,
-              onPressed: g.action ?? (g.ecran == null ? null : () => c.aller(g.ecran!))),
-      ]));
-}
-
-String _quand(Object? v) {
-  final s = '${v ?? ''}';
-  return s.length >= 16 ? '${s.substring(8, 10)}/${s.substring(5, 7)}/${s.substring(0, 4)} ${s.substring(11, 16)}' : s;
-}
-
-/// LE JOURNAL D'AUDIT FILTRÉ SUR L'ÉLÉMENT (RG-12) : les entrées dont la référence est l'une des [refs]. Le bloc n'existe que pour un rôle qui voit le journal (`m14-audit`).
-Widget journalFiche(ContexteEcran c, Iterable<Object?> refs) {
-  if (!(c.ouvre?.call('m14-audit') ?? true)) return const SizedBox.shrink();
-  final cles = {for (final r in refs) if (r != null && '$r'.isNotEmpty) '$r'};
-  final entrees = trierPar<Fiche>([for (final a in c.magasin.collection('audit').toutes) if (cles.contains('${a['reference']}')) a], (a) => a['dateHeure'], descendant: true);
-  return carteFiche(
-      'Journal d’audit (${entrees.length})',
-      MiniTableauSigh(
-          colonnes: [
-            ColonneMini('Date', (a) => _quand(a['dateHeure'])),
-            ColonneMini('Action', (a) => _t(a['action'])),
-            ColonneMini('Par', (a) => _t(a['utilisateur'])),
-            ColonneMini('Module', (a) => _t(a['module'])),
-          ],
-          lignes: entrees.take(30).toList(),
-          vide: 'Aucune entrée du journal pour cet élément.'),
-      tableau: true);
-}
-
-Widget _vide(String t) => Padding(padding: const EdgeInsets.all(16), child: Text(t, style: const TextStyle(color: JetonsShell.slate500, fontSize: 14)));
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // Facture (patient)
@@ -81,13 +33,13 @@ Widget _vide(String t) => Padding(padding: const EdgeInsets.all(16), child: Text
 
 Widget corpsFacture(BuildContext ctx, ContexteEcran c, Fiche f) {
   final lignes = [for (final l in (f['lignes'] as List? ?? const [])) (l as Map).cast<String, Object?>()];
-  final reglees = [for (final l in lignes) if (_n(l['montantRegle']) > 0) l];
+  final reglees = [for (final l in lignes) if (nombreFiche(l['montantRegle']) > 0) l];
   final avoirs = [for (final a in c.magasin.collection('avoirs').actives) if ('${a['factureId']}' == '${f['id']}' || '${a['factureNumero']}' == '${f['numero']}') a];
   final pieces = [for (final p in c.magasin.collection('pieces').actives) if ('${p['factureId']}' == '${f['id']}') p];
   return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     barreActions(c, [
       (libelle: 'Imprimer la facture', icone: LucideIcons.printer, ecran: null, action: () => imprimerFacture(ctx, f)),
-      if (f['patientId'] != null) (libelle: 'Fiche du patient', icone: LucideIcons.user, ecran: 'm1-patient-profil', action: null),
+      if (f['patientId'] != null) (libelle: 'Fiche du patient', icone: LucideIcons.user, ecran: 'm1-patient-profil', action: () => ouvrirFiche(c, TypeFiche.patient, f['patientId'], 'm1-patient-profil')),
       (libelle: 'Registre des factures', icone: LucideIcons.receipt, ecran: 'm8-factures', action: null),
       (libelle: 'Avoirs', icone: LucideIcons.fileMinus, ecran: 'm8-facture-avoir', action: null),
     ]),
@@ -96,7 +48,7 @@ Widget corpsFacture(BuildContext ctx, ContexteEcran c, Fiche f) {
         'Lignes de la facture (${lignes.length})',
         MiniTableauSigh(
             colonnes: [
-              ColonneMini('Désignation', (l) => _t(l['designation'])),
+              ColonneMini('Désignation', (l) => texteFiche(l['designation'])),
               ColonneMini('Qté', (l) => '${l['quantite'] ?? ''}', droite: true),
               ColonneMini('Prix unitaire', (l) => m(l['prixUnitaire']), droite: true),
               ColonneMini('Montant', (l) => m(l['montant']), droite: true),
@@ -111,10 +63,10 @@ Widget corpsFacture(BuildContext ctx, ContexteEcran c, Fiche f) {
         'Versements (${reglees.length})',
         MiniTableauSigh(
             colonnes: [
-              ColonneMini('Date', (l) => _quand(l['payeLe'])),
-              ColonneMini('Ligne', (l) => _t(l['designation'])),
+              ColonneMini('Date', (l) => dateHeureFiche(l['payeLe'])),
+              ColonneMini('Ligne', (l) => texteFiche(l['designation'])),
               ColonneMini('Montant réglé', (l) => m(l['montantRegle']), droite: true),
-              ColonneMini('Encaissé par', (l) => _t(l['payePar'])),
+              ColonneMini('Encaissé par', (l) => texteFiche(l['payePar'])),
             ],
             lignes: reglees,
             vide: 'Aucun versement enregistré.'),
@@ -123,9 +75,9 @@ Widget corpsFacture(BuildContext ctx, ContexteEcran c, Fiche f) {
         'Avoirs (${avoirs.length})',
         MiniTableauSigh(
             colonnes: [
-              ColonneMini('Référence', (a) => _t(a['reference'])),
+              ColonneMini('Référence', (a) => texteFiche(a['reference'])),
               ColonneMini('Date', (a) => dateDe(a['date'])),
-              ColonneMini('Motif', (a) => _t(a['motif'])),
+              ColonneMini('Motif', (a) => texteFiche(a['motif'])),
               ColonneMini('Montant', (a) => m(a['montant']), droite: true),
             ],
             lignes: avoirs,
@@ -134,10 +86,10 @@ Widget corpsFacture(BuildContext ctx, ContexteEcran c, Fiche f) {
     carteFiche(
         'Pièces liées',
         pieces.isEmpty && f['ordonnanceNumero'] == null
-            ? _vide('Aucune pièce liée.')
+            ? videFiche('Aucune pièce liée.')
             : DescListeSigh([
-                if (f['ordonnanceNumero'] != null) ('Ordonnance', _t(f['ordonnanceNumero'])),
-                for (final p in pieces) (_t(p['libelle']), '${_t(p['reference'])} — ${dateDe(p['dateDelivrance'])}'),
+                if (f['ordonnanceNumero'] != null) ('Ordonnance', texteFiche(f['ordonnanceNumero'])),
+                for (final p in pieces) (texteFiche(p['libelle']), '${texteFiche(p['reference'])} — ${dateDe(p['dateDelivrance'])}'),
               ])),
     journalFiche(c, [f['numero'], f['id'], f['numeroMecef']]),
   ]);
@@ -153,21 +105,24 @@ Widget corpsFactureFournisseur(BuildContext ctx, ContexteEcran c, Fiche f) {
   return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     barreActions(c, [
       (libelle: 'Factures fournisseurs', icone: LucideIcons.receipt, ecran: 'm7-factures-fournisseurs', action: null),
-      (libelle: 'Fiche du fournisseur', icone: LucideIcons.truck, ecran: 'm7-fournisseur-fiche', action: null),
+      (libelle: 'Fiche du fournisseur', icone: LucideIcons.truck, ecran: 'm7-fournisseur-fiche', action: () {
+        final four = c.magasin.collection('fournisseurs').toutes.where((x) => '${x['code']}' == '${f['fournisseur']}').firstOrNull;
+        ouvrirFiche(c, TypeFiche.fournisseur, four?['id'], 'm7-fournisseur-fiche');
+      }),
     ]),
     carteFiche(
         'En-tête',
         DescListeSigh([
           ('Référence', monoTexte(f['reference'])),
-          ('N° du fournisseur', _t(f['numeroFournisseur'])),
+          ('N° du fournisseur', texteFiche(f['numeroFournisseur'])),
           ('Date', dateDe(f['date'])),
-          ('Fournisseur', _t(f['fournisseurNom'] ?? f['fournisseur'])),
-          ('Bon de livraison', _t(f['blRef'])),
-          ('Bon de commande', _t(f['commandeRef'])),
+          ('Fournisseur', texteFiche(f['fournisseurNom'] ?? f['fournisseur'])),
+          ('Bon de livraison', texteFiche(f['blRef'])),
+          ('Bon de commande', texteFiche(f['commandeRef'])),
           ('Montant livré', m(f['montantLivraison'])),
           ('Montant facturé', m(f['montantFacture'])),
           ('Écart', m(f['ecart'])),
-          ('Rapprochement', _t(f['statutRappro'])),
+          ('Rapprochement', texteFiche(f['statutRappro'])),
           ('Règlement', statutBadge(f['statutPaiement'] == 'payee' ? 'soldee' : 'impayee')),
           ('Échéance', dateDe(f['echeance'])),
           ('Payée le', dateDe(f['datePaiement'])),
@@ -176,7 +131,7 @@ Widget corpsFactureFournisseur(BuildContext ctx, ContexteEcran c, Fiche f) {
         'Lignes de la commande',
         MiniTableauSigh(
             colonnes: [
-              ColonneMini('Produit', (l) => _t(l['produit'])),
+              ColonneMini('Produit', (l) => texteFiche(l['produit'])),
               ColonneMini('Qté', (l) => '${l['quantite'] ?? ''}', droite: true),
               ColonneMini('Prix unitaire', (l) => m(l['prixUnitaire']), droite: true),
               ColonneMini('Montant', (l) => m(l['montant']), droite: true),
@@ -188,9 +143,9 @@ Widget corpsFactureFournisseur(BuildContext ctx, ContexteEcran c, Fiche f) {
         'Écritures comptables (${ecritures.length})',
         MiniTableauSigh(
             colonnes: [
-              ColonneMini('Pièce', (e) => _t(e['reference'] ?? e['id'])),
+              ColonneMini('Pièce', (e) => texteFiche(e['reference'] ?? e['id'])),
               ColonneMini('Date', (e) => dateDe(e['date'])),
-              ColonneMini('Libellé', (e) => _t(e['libelle'])),
+              ColonneMini('Libellé', (e) => texteFiche(e['libelle'])),
             ],
             lignes: ecritures,
             vide: 'Aucune écriture.'),
@@ -205,21 +160,22 @@ Widget corpsFactureFournisseur(BuildContext ctx, ContexteEcran c, Fiche f) {
 
 Widget corpsFournisseur(BuildContext ctx, ContexteEcran c, Fiche f) {
   final factures = trierPar<Fiche>([for (final x in c.magasin.collection('facturesFournisseurs').actives) if ('${x['fournisseur']}' == '${f['code']}') x], (x) => x['date'], descendant: true);
-  final dettes = factures.where((x) => x['statutPaiement'] != 'payee').fold<num>(0, (a, x) => a + _n(x['montantFacture']));
+  final dettes = factures.where((x) => x['statutPaiement'] != 'payee').fold<num>(0, (a, x) => a + nombreFiche(x['montantFacture']));
   return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     barreActions(c, [
       (libelle: 'Répertoire des fournisseurs', icone: LucideIcons.truck, ecran: 'm7-fournisseurs', action: null),
       (libelle: 'Factures fournisseurs', icone: LucideIcons.receipt, ecran: 'm7-factures-fournisseurs', action: null),
     ]),
     carteFiche('Identité, coordonnées, conditions et commandes', detailFournisseur(f, c.magasin.collection('commandes').actives)),
+    if (c.ouvre?.call('ged-bibliotheque') ?? true) DocumentsFournisseur(c: c, fournisseur: f),
     carteFiche(
         'Factures et paiements (${factures.length}) — reste dû ${m(dettes)}',
         MiniTableauSigh(
             colonnes: [
-              ColonneMini('Référence', (x) => _t(x['reference']), rendu: (x) => monoTexte(x['reference'])),
+              ColonneMini('Référence', (x) => texteFiche(x['reference']), rendu: (x) => monoTexte(x['reference'])),
               ColonneMini('Date', (x) => dateDe(x['date'])),
               ColonneMini('Montant', (x) => m(x['montantFacture']), droite: true),
-              ColonneMini('Rapprochement', (x) => _t(x['statutRappro'])),
+              ColonneMini('Rapprochement', (x) => texteFiche(x['statutRappro'])),
               ColonneMini('Règlement', (x) => '', rendu: (x) => statutBadge(x['statutPaiement'] == 'payee' ? 'soldee' : 'impayee')),
               ColonneMini('Échéance', (x) => dateDe(x['echeance'])),
             ],
@@ -249,8 +205,8 @@ Widget corpsCompagnie(BuildContext ctx, ContexteEcran c, Fiche a) {
         'Souscripteurs (${souscripteurs.length})',
         MiniTableauSigh(
             colonnes: [
-              ColonneMini('Souscripteur', (s) => _t(s['nom'])),
-              ColonneMini('Police', (s) => _t(s['police'])),
+              ColonneMini('Souscripteur', (s) => texteFiche(s['nom'])),
+              ColonneMini('Police', (s) => texteFiche(s['police'])),
               ColonneMini('Effectif', (s) => '${s['effectif'] ?? '—'}', droite: true),
               ColonneMini('Depuis', (s) => dateDe(s['dateDebut'])),
             ],
@@ -261,8 +217,8 @@ Widget corpsCompagnie(BuildContext ctx, ContexteEcran c, Fiche a) {
         'Taux de couverture (${garanties.length})',
         MiniTableauSigh(
             colonnes: [
-              ColonneMini('Garantie', (g) => _t(g['libelle'])),
-              ColonneMini('Catégorie', (g) => _t(g['categorie'])),
+              ColonneMini('Garantie', (g) => texteFiche(g['libelle'])),
+              ColonneMini('Catégorie', (g) => texteFiche(g['categorie'])),
               ColonneMini('Taux', (g) => '${g['taux']} %', droite: true),
             ],
             lignes: garanties,
@@ -272,7 +228,7 @@ Widget corpsCompagnie(BuildContext ctx, ContexteEcran c, Fiche a) {
         'Factures mères émises (${mere.length})',
         MiniTableauSigh(
             colonnes: [
-              ColonneMini('N°', (x) => _t(x['numero']), rendu: (x) => monoTexte(x['numero'])),
+              ColonneMini('N°', (x) => texteFiche(x['numero']), rendu: (x) => monoTexte(x['numero'])),
               ColonneMini('Période', (x) => '${dateDe(x['debut'])} au ${dateDe(x['fin'])}'),
               ColonneMini('Émise le', (x) => dateDe(x['dateEmission'])),
               ColonneMini('Montant réclamé', (x) => m(x['montantReclame']), droite: true),
@@ -301,6 +257,19 @@ Widget corpsProduit(BuildContext ctx, ContexteEcran c, Fiche p) {
     ]),
     carteFiche('Référentiel, stock, lots (péremptions) et mouvements', detailProduit(ctx, p)),
     carteFiche(
+        'Substances / allergènes concernés',
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(patListe(p['allergenes']).isEmpty ? 'Aucune substance déclarée : la délivrance ne vérifie aucune allergie pour ce produit.' : patListe(p['allergenes']).join(', '),
+              key: const Key('fiche-produit-allergenes'), style: const TextStyle(color: JetonsShell.slate700, fontSize: 14, height: 20 / 14)),
+          const SizedBox(height: 4),
+          const Text('La délivrance en pharmacie est refusée (ALLERGIE_PATIENT) quand le patient porte l’une de ces allergies.', style: TextStyle(color: JetonsShell.slate500, fontSize: 12)),
+          // L'écriture n'existe que pour le profil qui modifie le référentiel des produits (commande absente sinon).
+          if (c.droit.editer) ...[
+            const SizedBox(height: 12),
+            BoutonSigh(key: const Key('fiche-produit-modifier-allergenes'), libelle: 'Modifier les allergènes', icone: LucideIcons.pencil, variante: VarianteBouton.secondaire, onPressed: () => _modifierAllergenes(ctx, c, p)),
+          ],
+        ])),
+    carteFiche(
         'Prix',
         DescListeSigh([
           ('Prix d’achat', m(p['prixAchat'])),
@@ -312,9 +281,9 @@ Widget corpsProduit(BuildContext ctx, ContexteEcran c, Fiche p) {
         'Commandes aux fournisseurs (${cmds.length})',
         MiniTableauSigh(
             colonnes: [
-              ColonneMini('Référence', (x) => _t(x['reference'])),
+              ColonneMini('Référence', (x) => texteFiche(x['reference'])),
               ColonneMini('Date', (x) => dateDe(x['date'])),
-              ColonneMini('Fournisseur', (x) => _t(x['fournisseurNom'] ?? x['fournisseur'])),
+              ColonneMini('Fournisseur', (x) => texteFiche(x['fournisseurNom'] ?? x['fournisseur'])),
               ColonneMini('Quantité', (x) {
                 final l = ((x['lignes'] as List?) ?? const []).cast<Map>().where((l) => l['produitId'] == p['id']).firstOrNull;
                 return '${l?['quantite'] ?? ''}';
@@ -325,6 +294,41 @@ Widget corpsProduit(BuildContext ctx, ContexteEcran c, Fiche p) {
         tableau: true),
     journalFiche(c, [p['code'], p['id']]),
   ]);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Allergènes du produit (lien produit - allergie)
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+void _modifierAllergenes(BuildContext ctx, ContexteEcran c, Fiche p) {
+  final ctl = ControleurFormulaire([
+    ChampDef(
+        nom: 'allergenes',
+        libelle: 'Substances / allergènes concernés',
+        type: TypeChamp.multiselect,
+        col: ColChamp.plein,
+        options: [for (final a in patAllergies) if (a != patAucuneAllergie) OptionChamp(a)],
+        saisieLibre: true),
+  ], {'allergenes': patListe(p['allergenes'])});
+  afficherModale<void>(ctx,
+      titre: 'Allergènes du produit',
+      sousTitre: '${p['designation']}',
+      corps: FormulaireSigh(controleur: ctl),
+      pied: (fermer) => [
+            BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+            BoutonSigh(
+                libelle: 'Enregistrer',
+                icone: LucideIcons.save,
+                onPressed: () {
+                  final v = ctl.valider();
+                  if (v == null) return;
+                  final liste = patListe(v['allergenes']);
+                  enrichirElementsMedicaux(c.magasin, allergies: liste);
+                  final annuler = c.magasin.collection('produits').mettreAJour(p['id'], {'allergenes': liste});
+                  fermer();
+                  ToastsSigh.afficher(ctx, 'Allergènes enregistrés.', type: TypeToast.succes, annuler: annuler);
+                }),
+          ]);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -353,8 +357,8 @@ Widget corpsActe(BuildContext ctx, ContexteEcran c, Fiche a) {
           ('Code de l’acte', monoTexte(a['code'])),
           ('Code de la prestation', monoTexte(code)),
           ('Libellé', a['libelle']),
-          ('Secteur', _t(a['secteur'])),
-          ('Famille', _t(a['famille'])),
+          ('Secteur', texteFiche(a['secteur'])),
+          ('Famille', texteFiche(a['famille'])),
           ('Tarif en vigueur', a['tarifProvisoire'] == true ? '${prix(a['prix'])} (valeur d’attente)' : prix(a['prix'])),
           ('Tarif assuré', a['nonCouvert'] == true ? 'non couvert' : prix(a['prixAssure'] ?? a['prix'])),
           ('Assurable', a['assurable'] == false ? 'non' : 'oui'),
@@ -367,7 +371,7 @@ Widget corpsActe(BuildContext ctx, ContexteEcran c, Fiche a) {
               ColonneMini('En vigueur le', (v) => dateDe(v['dateEffet'])),
               ColonneMini('Non assuré', (v) => v['etatNonAssure'] == 'manquant' ? 'à valider' : m(v['prixNonAssure']), droite: true),
               ColonneMini('Assuré', (v) => v['etatAssure'] == 'nc' ? 'non couvert' : (v['etatAssure'] == 'montant' ? m(v['prixAssure']) : 'comme le non assuré'), droite: true),
-              ColonneMini('Statut', (v) => _t(v['statut'])),
+              ColonneMini('Statut', (v) => texteFiche(v['statut'])),
             ],
             lignes: versions,
             vide: 'Aucune version de prix : le tarif est à valider.'),
@@ -376,9 +380,9 @@ Widget corpsActe(BuildContext ctx, ContexteEcran c, Fiche a) {
         'Utilisation en facturation (${factures.length})',
         MiniTableauSigh(
             colonnes: [
-              ColonneMini('Facture', (f) => _t(f['numero']), rendu: (f) => monoTexte(f['numero'])),
+              ColonneMini('Facture', (f) => texteFiche(f['numero']), rendu: (f) => monoTexte(f['numero'])),
               ColonneMini('Date', (f) => dateDe(f['date'])),
-              ColonneMini('Patient', (f) => _t(f['patient'])),
+              ColonneMini('Patient', (f) => texteFiche(f['patient'])),
               ColonneMini('Total', (f) => m(f['montantTTC']), droite: true),
             ],
             lignes: factures.take(25).toList(),
@@ -398,32 +402,48 @@ Widget corpsPiece(BuildContext ctx, ContexteEcran c, Fiche p) {
   return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     barreActions(c, [
       (libelle: 'Imprimer la pièce', icone: LucideIcons.printer, ecran: null, action: () => afficherApercu(ctx, EcranPieces.piece(ctx, p))),
-      (libelle: 'Fiche du patient', icone: LucideIcons.user, ecran: 'm1-patient-profil', action: null),
-      // L'annulation motivée se fait au registre, sous le droit d'archivage de cet écran.
-      (libelle: 'Registre des pièces (annulation motivée)', icone: LucideIcons.fileX, ecran: 'm1-pieces', action: null),
+      (libelle: 'Fiche du patient', icone: LucideIcons.user, ecran: 'm1-patient-profil', action: () => ouvrirFiche(c, TypeFiche.patient, p['patientId'], 'm1-patient-profil')),
+      (libelle: 'Registre des pièces', icone: LucideIcons.fileText, ecran: 'm1-pieces', action: null),
     ]),
+    // L'ANNULATION MOTIVÉE (même geste que le registre : archivage logique, motif obligatoire, annulable). Commande ABSENTE sans le droit d'annuler de cet écran, ou si la pièce est déjà annulée.
+    if (p['statut'] == 'archive')
+      Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: NoteSigh('Pièce annulée${p['_motifArchivage'] == null ? '' : ' — motif : ${p['_motifArchivage']}'}. Elle reste consultable (RG-14).', ton: TonSigh.attention, icone: LucideIcons.fileX))
+    else if (c.droit.annuler)
+      Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Align(
+              alignment: Alignment.centerLeft,
+              child: BoutonSigh(
+                  key: const Key('fiche-piece-annuler'),
+                  libelle: 'Annuler la pièce (motif obligatoire)',
+                  icone: LucideIcons.fileX,
+                  variante: VarianteBouton.secondaire,
+                  onPressed: () => annulerAvecMotif(ctx, c.magasin.collection('pieces'), p,
+                      titre: 'Annuler cette pièce ?', libelleOk: 'Annuler la pièce', message: 'Annulation logique : la pièce reste consultable et l’opération est annulable.')))),
     carteFiche(
         'La pièce',
         DescListeSigh([
           ('Référence', monoTexte(p['reference'])),
-          ('Type', _t(p['libelle'])),
-          ('Sigle', _t(p['sigle'])),
-          ('Patient', '${_t(p['patient'])} — ${_t(p['patientCode'])}'),
+          ('Type', texteFiche(p['libelle'])),
+          ('Sigle', texteFiche(p['sigle'])),
+          ('Patient', '${texteFiche(p['patient'])} — ${texteFiche(p['patientCode'])}'),
           ('Délivrée le', dateDe(p['dateDelivrance'])),
-          ('Praticien signataire', _t(p['medecin'])),
-          ('Remise à', _t(p['remisA'], 'L’intéressé(e)')),
-          ('Direction émettrice', _t(p['direction'])),
+          ('Praticien signataire', texteFiche(p['medecin'])),
+          ('Remise à', texteFiche(p['remisA'], 'L’intéressé(e)')),
+          ('Direction émettrice', texteFiche(p['direction'])),
           ('Montant', p['montant'] == null ? 'non tarifé' : m(p['montant'])),
-          ('Couverture', acces.masquerSi('couverture_assurance', _t(p['couverture']))),
-          ('Pièce de caisse', _t(p['factureNumero'], 'aucune')),
+          ('Couverture', acces.masquerSi('couverture_assurance', texteFiche(p['couverture']))),
+          ('Pièce de caisse', texteFiche(p['factureNumero'], 'aucune')),
         ])),
-    carteFiche('Mentions portées', acces.peut('notes_consultation') ? Text(_t(p['contenu']), style: const TextStyle(color: JetonsShell.slate700, fontSize: 14, height: 20 / 14)) : const MentionReservee('notes_consultation')),
+    carteFiche('Mentions portées', acces.peut('notes_consultation') ? Text(texteFiche(p['contenu']), style: const TextStyle(color: JetonsShell.slate700, fontSize: 14, height: 20 / 14)) : const MentionReservee('notes_consultation')),
     carteFiche(
         'Autres pièces de ce patient (${autres.length})',
         MiniTableauSigh(
             colonnes: [
-              ColonneMini('Référence', (x) => _t(x['reference'])),
-              ColonneMini('Pièce', (x) => _t(x['libelle'])),
+              ColonneMini('Référence', (x) => texteFiche(x['reference'])),
+              ColonneMini('Pièce', (x) => texteFiche(x['libelle'])),
               ColonneMini('Date', (x) => dateDe(x['dateDelivrance'])),
             ],
             lignes: autres,
@@ -450,7 +470,7 @@ Widget corpsResultat(BuildContext ctx, ContexteEcran c, Fiche r) {
   return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     barreActions(c, [
       if (peut) (libelle: 'Imprimer le résultat', icone: LucideIcons.printer, ecran: null, action: () => imprimerResultat(ctx, r)),
-      (libelle: 'Fiche du patient', icone: LucideIcons.user, ecran: 'm1-patient-profil', action: null),
+      (libelle: 'Fiche du patient', icone: LucideIcons.user, ecran: 'm1-patient-profil', action: () => ouvrirFiche(c, TypeFiche.patient, r['patientId'], 'm1-patient-profil')),
       (libelle: 'Résultats', icone: LucideIcons.flaskConical, ecran: 'm5-resultats', action: null),
       (libelle: 'Comparatif des antériorités', icone: LucideIcons.chartLine, ecran: 'm5-resultats-comparatif', action: null),
     ]),
@@ -460,27 +480,27 @@ Widget corpsResultat(BuildContext ctx, ContexteEcran c, Fiche r) {
             ? detailDemande(r)
             : DescListeSigh([
                 ('Référence', monoTexte(r['reference'])),
-                ('Analyse', _t(r['analyse'])),
-                ('Patient', '${_t(r['patient'])} — ${_t(r['patientCode'])}'),
+                ('Analyse', texteFiche(r['analyse'])),
+                ('Patient', '${texteFiche(r['patient'])} — ${texteFiche(r['patientCode'])}'),
                 ('Résultat', const MentionReservee('resultats_analyses')),
               ])),
     carteFiche(
         'Validation',
         DescListeSigh([
           ('État', statutBadge(r['etatAnalyse'])),
-          ('Saisi par', _t(r['saisiPar'])),
-          ('Validation technique', '${_t(r['valideTechniquePar'])}${r['valideTechniqueLe'] == null ? '' : ' — ${_quand(r['valideTechniqueLe'])}'}'),
-          ('Validation biologique', '${_t(r['valideBiologiquePar'])}${r['valideLe'] == null ? '' : ' — ${_quand(r['valideLe'])}'}'),
-          ('Prescripteur', _t(r['prescripteur'])),
+          ('Saisi par', texteFiche(r['saisiPar'])),
+          ('Validation technique', '${texteFiche(r['valideTechniquePar'])}${r['valideTechniqueLe'] == null ? '' : ' — ${dateHeureFiche(r['valideTechniqueLe'])}'}'),
+          ('Validation biologique', '${texteFiche(r['valideBiologiquePar'])}${r['valideLe'] == null ? '' : ' — ${dateHeureFiche(r['valideLe'])}'}'),
+          ('Prescripteur', texteFiche(r['prescripteur'])),
         ])),
     carteFiche(
         'Comparatif : même analyse, même patient (${anterieurs.length})',
         peut
             ? MiniTableauSigh(
                 colonnes: [
-                  ColonneMini('Date', (x) => _quand(x['dateHeure'])),
-                  ColonneMini('Référence', (x) => _t(x['reference'])),
-                  ColonneMini('Résultat', (x) => _t(x['resultat'])),
+                  ColonneMini('Date', (x) => dateHeureFiche(x['dateHeure'])),
+                  ColonneMini('Référence', (x) => texteFiche(x['reference'])),
+                  ColonneMini('Résultat', (x) => texteFiche(x['resultat'])),
                   ColonneMini('État', (x) => '', rendu: (x) => statutBadge(x['etatAnalyse'])),
                 ],
                 lignes: anterieurs,
@@ -488,6 +508,148 @@ Widget corpsResultat(BuildContext ctx, ContexteEcran c, Fiche r) {
             : const MentionReservee('resultats_analyses'),
         tableau: peut),
     journalFiche(c, [r['reference'], r['id'], r['codeAnalyse']]),
+  ]);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Prescripteur / exécutant, analyse du catalogue, compte comptable
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+Widget corpsPrescripteur(BuildContext ctx, ContexteEcran c, Fiche x) {
+  final nom = '${x['nomComplet']}';
+  final ordonnances = trierPar<Fiche>([for (final o in c.magasin.collection('ordonnances').actives) if ('${o['medecin']}' == nom) o], (o) => o['date'], descendant: true);
+  final demandes = trierPar<Fiche>([for (final d in c.magasin.collection('demandesAnalyses').actives) if ('${d['prescripteur']}' == nom) d], (d) => d['dateHeure'], descendant: true);
+  final secteurs = ((x['secteurs'] as List?) ?? const []).join(', ');
+  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    barreActions(c, [
+      (libelle: 'Prescripteurs & exécutants', icone: LucideIcons.userRoundCog, ecran: 'm14-soignants', action: null),
+      if (x['personnelId'] != null) (libelle: 'Fiche de l’agent', icone: LucideIcons.idCard, ecran: 'm10-employe-profil', action: () => ouvrirFiche(c, TypeFiche.agent, x['personnelId'], 'm10-employe-profil')),
+    ]),
+    carteFiche(
+        'Identité et habilitations',
+        DescListeSigh([
+          ('Nom', x['nomComplet']),
+          ('Poste', texteFiche(x['poste'])),
+          ('Qualité', texteFiche(x['qualite'])),
+          ('Prescrit', x['prescrit'] == true ? 'oui' : 'non'),
+          ('Exécute', x['execute'] == true ? 'oui' : 'non'),
+          ('Supervise', x['supervise'] == true ? 'oui' : 'non'),
+          ('Réalise l’imagerie', x['realiseImagerie'] == true ? 'oui' : 'non'),
+          ('Secteurs', texteFiche(secteurs)),
+          ('Statut', statutBadge(x['statut'] == 'archive' ? 'archive' : 'actif')),
+        ])),
+    carteFiche(
+        'Ordonnances signées (${ordonnances.length})',
+        MiniTableauSigh(
+            colonnes: [
+              ColonneMini('N°', (o) => texteFiche(o['numero']), rendu: (o) => monoTexte(o['numero'])),
+              ColonneMini('Date', (o) => dateDe(o['date'])),
+              ColonneMini('Patient', (o) => texteFiche(o['patient'])),
+            ],
+            lignes: ordonnances.take(25).toList(),
+            vide: 'Aucune ordonnance.'),
+        tableau: true),
+    carteFiche(
+        'Analyses prescrites (${demandes.length})',
+        MiniTableauSigh(
+            colonnes: [
+              ColonneMini('Référence', (d) => texteFiche(d['reference'])),
+              ColonneMini('Analyse', (d) => texteFiche(d['analyse'])),
+              ColonneMini('Patient', (d) => texteFiche(d['patient'])),
+              ColonneMini('État', (d) => '', rendu: (d) => statutBadge(d['etatAnalyse'])),
+            ],
+            lignes: demandes.take(25).toList(),
+            vide: 'Aucune analyse prescrite.'),
+        tableau: true),
+    journalFiche(c, [x['id'], x['nomComplet']]),
+  ]);
+}
+
+Widget corpsAnalyse(BuildContext ctx, ContexteEcran c, Fiche a) {
+  final code = '${a['code']}';
+  final h = TarifsPoste.lire(c.magasin);
+  final prestation = h.tarifs.where((p) => '${p['codeAnalyse']}' == code).firstOrNull;
+  final versions = prestation == null ? <Fiche>[] : h.versionsDe('${prestation['code']}').reversed.toList();
+  final demandes = trierPar<Fiche>([for (final d in c.magasin.collection('demandesAnalyses').actives) if ('${d['analyseCode']}' == code) d], (d) => d['dateHeure'], descendant: true);
+  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    barreActions(c, [
+      (libelle: 'Tarifs et prix', icone: LucideIcons.tag, ecran: 'cfg-tarifs', action: null),
+      (libelle: 'Catalogue des analyses', icone: LucideIcons.flaskConical, ecran: 'm5-catalogue', action: null),
+    ]),
+    carteFiche(
+        'Identité et tarif en vigueur',
+        DescListeSigh([
+          ('Code', monoTexte(code)),
+          ('Désignation', a['designation']),
+          ('Catégorie', texteFiche(a['categorie'])),
+          ('Échantillon', texteFiche(a['echantillon'])),
+          ('Délai de rendu', texteFiche(a['delai'])),
+          ('Tarif en vigueur', a['prix'] == null ? 'à valider' : m(a['prix'])),
+        ])),
+    carteFiche(
+        'Versions du tarif (${versions.length})',
+        MiniTableauSigh(
+            colonnes: [
+              ColonneMini('Version', (v) => '${v['version'] ?? ''}', droite: true),
+              ColonneMini('En vigueur le', (v) => dateDe(v['dateEffet'])),
+              ColonneMini('Non assuré', (v) => v['etatNonAssure'] == 'manquant' ? 'à valider' : m(v['prixNonAssure']), droite: true),
+              ColonneMini('Statut', (v) => texteFiche(v['statut'])),
+            ],
+            lignes: versions,
+            vide: 'Aucune version de prix : le tarif est à valider.'),
+        tableau: true),
+    carteFiche(
+        'Demandes de cette analyse (${demandes.length})',
+        MiniTableauSigh(
+            colonnes: [
+              ColonneMini('Référence', (d) => texteFiche(d['reference'])),
+              ColonneMini('Date', (d) => dateHeureFiche(d['dateHeure'])),
+              ColonneMini('Patient', (d) => texteFiche(d['patient'])),
+              ColonneMini('État', (d) => '', rendu: (d) => statutBadge(d['etatAnalyse'])),
+            ],
+            lignes: demandes.take(25).toList(),
+            vide: 'Aucune demande.'),
+        tableau: true),
+    journalFiche(c, [code, a['id'], a['designation']]),
+  ]);
+}
+
+Widget corpsCompte(BuildContext ctx, ContexteEcran c, Fiche k) {
+  final num = '${k['num'] ?? k['numero']}';
+  final ecritures = ecrituresExercice(c);
+  final s = cpaSoldeCompte(ecritures, num);
+  final mouvements = trierPar<Fiche>([for (final e in ecritures) if ('${e['compte']}' == num) e], (e) => e['date'], descendant: true);
+  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    barreActions(c, [
+      (libelle: 'Plan comptable', icone: LucideIcons.bookOpen, ecran: 'm12-plan-comptable', action: null),
+      (libelle: 'Grand livre', icone: LucideIcons.bookMarked, ecran: 'm12-grand-livre', action: null),
+    ]),
+    carteFiche(
+        'Compte',
+        DescListeSigh([
+          ('N° de compte', monoTexte(num)),
+          ('Intitulé', k['libelle'] ?? k['intitule']),
+          ('Classe', texteFiche(k['classe'])),
+          ('Journal usuel', texteFiche(k['journal'])),
+          ('Écritures', '${s.nb}'),
+          ('Total débit', m(s.debit)),
+          ('Total crédit', m(s.credit)),
+          ('Solde', m(s.solde)),
+        ])),
+    carteFiche(
+        'Mouvements (${mouvements.length})',
+        MiniTableauSigh(
+            colonnes: [
+              ColonneMini('Date', (e) => dateDe(e['date'])),
+              ColonneMini('Pièce', (e) => texteFiche(e['numero'])),
+              ColonneMini('Libellé', (e) => texteFiche(e['libelle'])),
+              ColonneMini('Débit', (e) => m(e['debit']), droite: true),
+              ColonneMini('Crédit', (e) => m(e['credit']), droite: true),
+            ],
+            lignes: mouvements.take(40).toList(),
+            vide: 'Aucun mouvement sur l’exercice.'),
+        tableau: true),
+    journalFiche(c, [num, k['id']]),
   ]);
 }
 
@@ -507,7 +669,7 @@ final DefFiche defFactureFiche = DefFiche(
     collections: const ['factures', 'avoirs', 'pieces', 'audit'],
     etiquetteSelecteur: 'Facture',
     elements: (c) => trierPar<Fiche>([for (final f in _tous(c, 'factures')) if (f['numero'] != null) f], (f) => f['numero'], descendant: true),
-    libelle: (f) => '${f['numero']} — ${_t(f['patient'])} — ${m(f['montantTTC'])}',
+    libelle: (f) => '${f['numero']} — ${texteFiche(f['patient'])} — ${m(f['montantTTC'])}',
     corps: corpsFacture);
 
 final DefFiche defFactureFournisseurFiche = DefFiche(
@@ -520,7 +682,7 @@ final DefFiche defFactureFournisseurFiche = DefFiche(
     collections: const ['facturesFournisseurs', 'commandes', 'ecritures', 'audit'],
     etiquetteSelecteur: 'Facture fournisseur',
     elements: (c) => trierPar<Fiche>(_tous(c, 'facturesFournisseurs'), (f) => f['reference'], descendant: true),
-    libelle: (f) => '${f['reference']} — ${_t(f['fournisseurNom'])}',
+    libelle: (f) => '${f['reference']} — ${texteFiche(f['fournisseurNom'])}',
     corps: corpsFactureFournisseur);
 
 final DefFiche defFournisseurFiche = DefFiche(
@@ -585,7 +747,7 @@ final DefFiche defPieceFiche = DefFiche(
     collections: const ['pieces', 'audit'],
     etiquetteSelecteur: 'Pièce',
     elements: (c) => trierPar<Fiche>(_tous(c, 'pieces'), (f) => f['reference'], descendant: true),
-    libelle: (f) => '${f['reference']} — ${_t(f['patient'])}',
+    libelle: (f) => '${f['reference']} — ${texteFiche(f['patient'])}',
     corps: corpsPiece);
 
 final DefFiche defResultatFiche = DefFiche(
@@ -598,10 +760,50 @@ final DefFiche defResultatFiche = DefFiche(
     collections: const ['demandesAnalyses', 'audit'],
     etiquetteSelecteur: 'Résultat',
     elements: (c) => trierPar<Fiche>([for (final d in _tous(c, 'demandesAnalyses')) if (aUnResultat(d)) d], (f) => f['dateHeure'], descendant: true),
-    libelle: (f) => '${f['reference']} — ${_t(f['analyse'])} — ${_t(f['patient'])}',
+    libelle: (f) => '${f['reference']} — ${texteFiche(f['analyse'])} — ${texteFiche(f['patient'])}',
     corps: corpsResultat);
+
+
+final DefFiche defPrescripteurFiche = DefFiche(
+    type: TypeFiche.prescripteur,
+    ecran: 'm14-soignant-fiche',
+    titre: 'Fiche prescripteur / exécutant',
+    description: 'Un prescripteur ou exécutant de soins : habilitations, secteurs, ordonnances, analyses prescrites et journal.',
+    retour: 'm14-soignants',
+    libelleRetour: 'Retour à la liste',
+    collections: const ['soignants', 'ordonnances', 'demandesAnalyses', 'audit'],
+    etiquetteSelecteur: 'Prescripteur',
+    elements: (c) => trierPar<Fiche>(_tous(c, 'soignants'), (f) => f['nomComplet']),
+    libelle: (f) => '${f['nomComplet']} (${texteFiche(f['poste'])})',
+    corps: corpsPrescripteur);
+
+final DefFiche defAnalyseFiche = DefFiche(
+    type: TypeFiche.analyse,
+    ecran: 'cfg-analyse-fiche',
+    titre: 'Fiche analyse',
+    description: 'Une analyse du catalogue : code, catégorie, échantillon, tarif en vigueur, versions, demandes et journal.',
+    retour: 'cfg-tarifs',
+    libelleRetour: 'Retour aux tarifs',
+    collections: const ['analyses', 'tarifs', 'versionsTarif', 'demandesAnalyses', 'audit'],
+    etiquetteSelecteur: 'Analyse',
+    elements: (c) => trierPar<Fiche>(TarifsPoste.analyses(c.magasin, aujourdhui: c.aujourdhui), (f) => f['designation']),
+    libelle: (f) => '${f['designation']} (${f['code']})',
+    corps: corpsAnalyse);
+
+final DefFiche defCompteFiche = DefFiche(
+    type: TypeFiche.compte,
+    ecran: 'm12-compte-fiche',
+    titre: 'Fiche compte comptable',
+    description: 'Un compte du plan comptable : intitulé, classe, solde, mouvements de l’exercice et journal.',
+    retour: 'm12-plan-comptable',
+    libelleRetour: 'Retour au plan comptable',
+    collections: const ['comptes', 'ecritures', 'audit'],
+    etiquetteSelecteur: 'Compte',
+    elements: (c) => trierPar<Fiche>(_tous(c, 'comptes'), (f) => f['num'] ?? f['numero']),
+    libelle: (f) => '${f['num'] ?? f['numero']} : ${f['libelle'] ?? f['intitule']}',
+    corps: corpsCompte);
 
 /// Les fiches ajoutées : écran → définition.
 final Map<String, DefFiche> defsFiches = {
-  for (final d in [defFactureFiche, defFactureFournisseurFiche, defFournisseurFiche, defCompagnieFiche, defProduitFiche, defActeFiche, defPieceFiche, defResultatFiche]) d.ecran: d,
+  for (final d in [defFactureFiche, defFactureFournisseurFiche, defFournisseurFiche, defCompagnieFiche, defProduitFiche, defActeFiche, defPieceFiche, defResultatFiche, defPrescripteurFiche, defAnalyseFiche, defCompteFiche]) d.ecran: d,
 };

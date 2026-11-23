@@ -1,6 +1,6 @@
 import '../format/recherche.dart';
 
-/// Les neuf sortes de FICHES que la recherche globale sait ouvrir directement (Direction, 23/11/2026) : le patient, le personnel, le fournisseur, la compagnie d'assurance,
+/// Les douze sortes de FICHES que la recherche globale sait ouvrir directement (Direction, 23/11/2026 : neuf ; puis le prescripteur, l'analyse du catalogue et le compte du plan comptable) : le patient, le personnel, le fournisseur, la compagnie d'assurance,
 /// la facture, le médicament ou produit, l'acte ou la prestation du catalogue tarifaire, le certificat ou l'attestation délivrée, le résultat de laboratoire.
 enum TypeFiche {
   patient('patient', 'Patients', 'Patient', 'Patients', ['patient', 'patients', 'dossier', 'dossiers']),
@@ -11,7 +11,10 @@ enum TypeFiche {
   produit('produit', 'Médicaments', 'Médicament / produit', 'Médicaments & produits', ['medicament', 'medicaments', 'produit', 'produits']),
   acte('acte', 'Actes', 'Acte / prestation', 'Actes & prestations', ['acte', 'actes', 'prestation', 'prestations']),
   piece('piece', 'Certificats', 'Certificat / attestation', 'Certificats & attestations', ['certificat', 'certificats', 'attestation', 'attestations', 'piece', 'pieces']),
-  resultat('resultat', 'Résultats', 'Résultat de laboratoire', 'Résultats de laboratoire', ['resultat', 'resultats', 'labo', 'laboratoire']);
+  resultat('resultat', 'Résultats', 'Résultat de laboratoire', 'Résultats de laboratoire', ['resultat', 'resultats', 'labo', 'laboratoire']),
+  prescripteur('prescripteur', 'Prescripteurs', 'Prescripteur / exécutant', 'Prescripteurs & exécutants', ['prescripteur', 'prescripteurs', 'executant', 'executants', 'soignant', 'soignants']),
+  analyse('analyse', 'Analyses', 'Analyse (catalogue)', 'Analyses du catalogue', ['analyse', 'analyses', 'examen', 'examens']),
+  compte('compte', 'Comptes', 'Compte comptable', 'Plan comptable', ['compte', 'comptes', 'plan']);
 
   const TypeFiche(this.code, this.prefixe, this.libelle, this.pluriel, this.mots);
 

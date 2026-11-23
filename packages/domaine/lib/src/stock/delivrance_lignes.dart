@@ -23,6 +23,7 @@ library;
 import '../caisse/valorisation.dart' show ligneAValoriser;
 import '../format/format_fr.dart';
 import '../format/js.dart';
+import '../format/recherche.dart' show normaliser;
 import 'delivrance.dart';
 import '../numerotation/numerotation.dart';
 
@@ -276,6 +277,19 @@ class DelivranceLignes {
   final List<LigneOrdonnanceDelivrance> enAttente;
 }
 
+/// LE LIEN PRODUIT ↔ ALLERGIE (Direction, 23/11/2026) : les « substances / allergènes concernés » d'un produit (`allergenes`, libellés du référentiel des allergies) qui figurent aussi parmi
+/// les allergies du patient (`allergies`). Comparaison sans casse ni accents ; une liste ou un texte séparé par virgule ou point-virgule. Vide : aucun conflit.
+List<String> allergenesEnConflit(Map<String, Object?>? produit, Map<String, Object?>? patient) {
+  List<String> liste(Object? v) => v is List
+      ? [for (final x in v) if ('$x'.trim().isNotEmpty) '$x'.trim()]
+      : [for (final x in '${v ?? ''}'.split(RegExp(r'[,;]'))) if (x.trim().isNotEmpty) x.trim()];
+  final allergies = {for (final a in liste(patient?['allergies'])) normaliser(a): a};
+  return [
+    for (final x in liste(produit?['allergenes']))
+      if (allergies.containsKey(normaliser(x))) allergies[normaliser(x)]!
+  ];
+}
+
 /// Délivre les lignes RÉGLÉES de [ordonnance]. [lignes] : les rangs à servir (null : toutes les lignes délivrables) ; [voie] : `orale` ou `parenterale` pour ne servir
 /// que la pharmacie concernée (null : toutes). Une ligne déjà délivrée est IGNORÉE (jamais deux sorties) ; une ligne demandée en attente ou non couverte par le stock
 /// lève [RefusDelivrance] en la nommant — rien n'est écrit. [lots] : pour le lot FEFO ; [dispensationsExistantes] : pour la série `DISP-NNNNN` ;
@@ -290,6 +304,7 @@ DelivranceLignes delivrerLignes({
   Iterable<Map<String, Object?>> dispensationsExistantes = const [],
   List<int>? lignes,
   String? voie,
+  Map<String, Object?>? patient,
   required String methode,
   required String utilisateur,
   required String instant,
@@ -324,6 +339,17 @@ DelivranceLignes delivrerLignes({
     }
     throw RefusDelivrance('Aucune ligne délivrable sur l’ordonnance ${ordonnance['numero']} — '
         '${enAttente.map((l) => '« ${l.designation} » : ${l.motif}').join(' ; ')}. Seule une ligne réglée à la caisse se délivre.');
+  }
+
+  // ALLERGIE (23/11/2026) : un produit dont les allergènes touchent une allergie du patient ne se délivre pas ; le refus se nomme (code, motif, geste), rien n'est écrit.
+  final conflits = <String>[];
+  for (final l in servies) {
+    final c = allergenesEnConflit(produitDe(l.produitId), patient);
+    if (c.isNotEmpty) conflits.add('« ${l.designation} » contient ${c.join(', ')}');
+  }
+  if (conflits.isNotEmpty) {
+    throw RefusDelivrance('ALLERGIE_PATIENT : ${conflits.join(' ; ')}, allergie connue du patient (ordonnance ${ordonnance['numero']}). '
+        'Geste : joindre le prescripteur pour modifier l’ordonnance ; si l’allergie est erronée, la corriger au dossier du patient.');
   }
 
   final etatStock = couvertureStock(servies, liste);
