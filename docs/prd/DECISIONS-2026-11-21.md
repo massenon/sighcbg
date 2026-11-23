@@ -131,3 +131,11 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | AA | Sauvegarde hors site | Désactivée par défaut (activée par administrateur ou DAF) ; bloc 1 Mio (64 Kio–4 Mio) ; rotation magasin 7, fichiers 14, plancher 2, plafond 60 ; quota 5 Gio (placeholder), limite par copie 1 Gio, blocs non rattachés 72 h ; espace manquant : libérer les blocs non rattachés puis purger les copies archivées sans toucher aux 2 plus récentes ; pas de SFTP (dossier monté suffit) ; restauration dans un dossier neuf ; contrôle de nuit (10 blocs au hasard) ; reprise après sinistre à BLANC avant la mise en service ; nonce dérivé du clair accepté ; droit : administrateur et DAF |
 | O | Destination et conservation | Une destination pour le magasin et les fichiers ; fréquence horaire pour les fichiers, contrôle de nuit ; fichiers sans rotation, magasin 7 jours, manifestes sans limite, orphelins signalés jamais supprimés |
 | P 5 | Lignes d'un import en clair dans la demande jusqu'au verdict | Accepté |
+
+## Validations du 23/11/2026 (caisse)
+
+| Sujet | Décision |
+|---|---|
+| Rôle Pharmacien | À ROUVRIR dans la matrice (l'écran des bons de retour s'ouvre à lui) |
+| Imputation d'un crédit patient | Débit 411 / crédit 706 : VALIDÉ |
+| Consommable : catégorie de garantie | En attente (explication demandée : garder « médicament » ou créer une catégorie « Consommable » distincte) |
