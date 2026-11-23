@@ -23,5 +23,6 @@ export 'tableau_de_bord.dart';
 export 'file_attente.dart';
 export 'accord.dart';
 export 'champ_sensible.dart';
+export 'cible_fiche.dart';
 export 'importer.dart';
 export 'sigle_unique.dart';

@@ -23,9 +23,28 @@ class EcranProfilEmploye extends StatefulWidget with EcranMaquette {
 
 class _EcranProfilEmployeState extends State<EcranProfilEmploye> {
   ControleurFormulaire? _ctl;
+  VoidCallback? _desabonner;
+
+  /// L'agent demandé par la RECHERCHE GLOBALE (par identifiant, 23/11/2026) : pris à l'ouverture, ou reçu quand l'écran est déjà ouvert.
+  String? _demande;
+
+  @override
+  void initState() {
+    super.initState();
+    _demande = CiblesFiches.prendre(TypeFiche.agent);
+    _desabonner = CiblesFiches.abonner(TypeFiche.agent, (id) {
+      if (!mounted) return;
+      if (_ctl != null) {
+        _ctl!.poser('agent', id);
+      } else {
+        setState(() => _demande = id);
+      }
+    });
+  }
 
   @override
   void dispose() {
+    _desabonner?.call();
     _ctl?.dispose();
     super.dispose();
   }
@@ -45,7 +64,7 @@ class _EcranProfilEmployeState extends State<EcranProfilEmploye> {
                   type: TypeChamp.select,
                   recherche: true,
                   options: [for (final e in agents) OptionChamp('${e['id']}', '${e['nomComplet']}')])
-            ], {'agent': agents.isEmpty ? '' : '${agents.first['id']}'});
+            ], {'agent': agents.isEmpty ? '' : (agents.any((e) => '${e['id']}' == _demande) ? _demande! : '${agents.first['id']}')});
             _ctl!.addListener(() => setState(() {}));
           }
           Fiche? courant;

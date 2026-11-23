@@ -8,13 +8,19 @@ import '../core/jetons_shell.dart';
 import '../donnees/magasin.dart';
 import '../donnees/tarifs_poste.dart';
 import '../kit/champ_sensible.dart' show AccesSensible;
+import '../kit/cible_fiche.dart';
 import '../kit/modale.dart';
+import 'entrees_recherche.dart';
 
 /// Un résultat de la recherche globale : où il mène (écran, et onglet si c'est une rubrique).
 class ResultatRecherche {
-  const ResultatRecherche({required this.label, required this.detail, required this.icone, required this.ecran, this.onglet});
+  const ResultatRecherche({required this.label, required this.detail, required this.icone, required this.ecran, this.onglet, this.type, this.cible});
   final String label, detail, icone, ecran;
   final String? onglet;
+
+  /// Pour une FICHE (Direction, 23/11/2026) : son type (la pastille) et la cible à ouvrir PAR IDENTIFIANT ; `ecran` est alors l'écran de la fiche.
+  final TypeFiche? type;
+  final CibleFiche? cible;
 }
 
 class GroupeRecherche {
@@ -35,16 +41,7 @@ bool ecranOuvertAuRole(DonneesNavigation nav, String role, String id) {
 
 /// La correspondance de la recherche globale : sans casse ni accents (comme le tableau), et au PLURIEL près : chaque mot de la requête, privé de son « s » ou « x » final (« fournisseurs » →
 /// « fournisseur »), doit figurer dans le texte (« Fournisseur » comme « Fournisseurs »). Une requête de plusieurs mots les veut tous, dans n'importe quel ordre.
-bool correspondRecherche(Object? botte, String requete) {
-  final texte = normaliser(botte);
-  final mots = normaliser(requete).split(RegExp(r'\s+')).where((m) => m.isNotEmpty);
-  if (mots.isEmpty) return false;
-  for (final m in mots) {
-    final racine = m.length > 3 && (m.endsWith('s') || m.endsWith('x')) ? m.substring(0, m.length - 1) : m;
-    if (!texte.contains(racine)) return false;
-  }
-  return true;
-}
+bool correspondRecherche(Object? botte, String requete) => RechercheFiches.correspondTolerant(botte, requete);
 
 String _tarifCourt(Fiche a) {
   final prix = a['prix'];
@@ -65,6 +62,7 @@ List<GroupeRecherche> rechercheGlobale({
   required DonneesNavigation nav,
   required Magasin magasin,
   DateTime? aujourdhui,
+  bool fiches = false,
 }) {
   final auj = aujourdhui ?? DateTime.now();
   final q = requete.trim();
@@ -75,6 +73,28 @@ List<GroupeRecherche> rechercheGlobale({
   bool okTolerant(String texte) => correspondRecherche(texte, q);
   String t(Object? x) => x == null ? '' : '$x';
   final groupes = <GroupeRecherche>[];
+  final avecFiches = fiches;
+  final acces = AccesSensible.depuis(role: role, magasin: magasin, donnees: nav.matrice);
+
+  // LES FICHES (Direction, 23/11/2026) : les neuf types, classés, groupés par type, chacun menant à SA fiche par identifiant ; le filtre « Patients : … » limite au type. Les groupes de fiches
+  // passent avant les écrans. Sans `fiches`, les anciennes familles (liste du répertoire) subsistent : c'est la forme des vecteurs de parité de la maquette.
+  if (fiches) {
+    final entrees = entreesDeRecherche(magasin, acces: acces, aujourdhui: auj);
+    for (final g in RechercheFiches.chercher(entrees, q, autorise: autorise, max: 5)) {
+      groupes.add(GroupeRecherche(g.type.pluriel, [
+        for (final r in g.resultats)
+          ResultatRecherche(
+              label: r.entree.libelle,
+              detail: r.entree.sousTitre,
+              icone: r.entree.icone,
+              ecran: r.entree.ecran,
+              type: g.type,
+              cible: CibleFiche(g.type, r.entree.id, ecran: r.entree.ecran))
+      ]));
+    }
+    // Le filtre de type ne cherche QUE ces fiches : ni écrans, ni rubriques, ni autres familles.
+    if (RechercheFiches.analyser(q).filtre != null) return groupes;
+  }
 
   // LES ÉCRANS : tous ceux du manifeste que le rôle voit sont indexés par leur libellé, leur titre et leur module (jamais une liste à part). Le libellé ou le titre qui correspond passe AVANT
   // une correspondance par le seul nom du module (« fournisseur » : l'écran « Fournisseurs » avant les six écrans du module « Achats & Fournisseurs » qui ne l'ont que pour module) ;
@@ -113,6 +133,8 @@ List<GroupeRecherche> rechercheGlobale({
 
   void famille(String titre, List<Fiche> fiches, bool Function(Fiche) filtre, int max, ResultatRecherche Function(Fiche) vers,
       {String? droit}) {
+    // Avec les fiches, les six familles qu'elles remplacent (liste du répertoire) ne s'affichent plus : le résultat ouvre la FICHE, pas la liste.
+    if (avecFiches && const {'Patients', 'Produits', 'Personnel', 'Actes & prestations', 'Fournisseurs', 'Assureurs'}.contains(titre)) return;
     if (droit != null && !autorise(droit)) return;
     final l = [
       for (final f in fiches)
@@ -124,7 +146,6 @@ List<GroupeRecherche> rechercheGlobale({
   // LA RECHERCHE NE FUIT PAS UNE VALEUR MASQUÉE : on ne cherche que dans l'identification minimale (code, nom, prénom — jamais une catégorie sensible) et le
   // détail d'une ligne n'affiche que ce que le profil a le droit de lire, par le même point que la fiche (`AccesSensible`). Aucun diagnostic, aucun résultat
   // d'analyse de patient n'est indexé ici ; les « Analyses » plus bas sont le catalogue tarifaire, pas des résultats.
-  final acces = AccesSensible.depuis(role: role, magasin: magasin, donnees: nav.matrice);
   famille('Patients', magasin.collection('patients').actives, (p) => ok('${t(p['nom'])} ${t(p['prenom'])} ${t(p['code'])}'), 5,
       (p) => ResultatRecherche(
           label: '${t(p['nom'])} ${t(p['prenom'])}',
@@ -173,19 +194,20 @@ List<GroupeRecherche> rechercheGlobale({
   return groupes;
 }
 
-/// Le modal « Recherche globale » (Ctrl K) : un champ, des résultats groupés, un clic ouvre l'écran visé (et l'onglet d'une rubrique).
+/// Le modal « Recherche globale » (Ctrl K) : un champ, des résultats groupés par type, un clic ou la touche Entrée (premier résultat) ouvre la FICHE de l'élément par son identifiant, ou l'écran visé
+/// (et l'onglet d'une rubrique). Les puces de type posent le filtre « Patients : ».
 Future<void> ouvrirRechercheGlobale(
   BuildContext context, {
   required DonneesNavigation Function() nav,
   required String Function() role,
   required Magasin magasin,
-  required void Function(String ecran, {String? onglet}) aller,
+  required void Function(ResultatRecherche resultat) aller,
 }) =>
     afficherModale<void>(context,
         titre: 'Recherche globale',
-        corps: _CorpsRecherche(nav: nav, role: role, magasin: magasin, aller: (e, {onglet}) {
+        corps: _CorpsRecherche(nav: nav, role: role, magasin: magasin, aller: (r) {
           Navigator.of(context, rootNavigator: true).pop();
-          aller(e, onglet: onglet);
+          aller(r);
         }));
 
 class _CorpsRecherche extends StatefulWidget {
@@ -193,7 +215,7 @@ class _CorpsRecherche extends StatefulWidget {
   final DonneesNavigation Function() nav;
   final String Function() role;
   final Magasin magasin;
-  final void Function(String ecran, {String? onglet}) aller;
+  final void Function(ResultatRecherche resultat) aller;
 
   @override
   State<_CorpsRecherche> createState() => _EtatRecherche();
@@ -201,6 +223,7 @@ class _CorpsRecherche extends StatefulWidget {
 
 class _EtatRecherche extends State<_CorpsRecherche> {
   final _ctl = TextEditingController();
+  final _focus = FocusNode();
   String _q = '';
 
   // Les résultats se calculent au GESTE (saisie), jamais pendant la construction : le premier accès à une collection (le plan comptable assainit ses
@@ -211,13 +234,33 @@ class _EtatRecherche extends State<_CorpsRecherche> {
     final q = v.trim();
     setState(() {
       _q = v;
-      _groupes = q.length < 2 ? const [] : rechercheGlobale(requete: q, role: widget.role(), nav: widget.nav(), magasin: widget.magasin);
+      _groupes = q.length < 2 ? const [] : rechercheGlobale(requete: q, role: widget.role(), nav: widget.nav(), magasin: widget.magasin, fiches: true);
     });
+  }
+
+  /// Entrée : ouvre le premier résultat affiché.
+  void _ouvrirPremier() {
+    for (final g in _groupes) {
+      if (g.resultats.isNotEmpty) {
+        widget.aller(g.resultats.first);
+        return;
+      }
+    }
+  }
+
+  /// Une puce de type : « Patients : » devant ce qui est déjà saisi (un filtre déjà posé est remplacé).
+  void _filtrer(TypeFiche t) {
+    final reste = RechercheFiches.analyser(_ctl.text).terme;
+    final texte = '${t.prefixe} : $reste';
+    _ctl.value = TextEditingValue(text: texte, selection: TextSelection.collapsed(offset: texte.length));
+    _saisie(texte);
+    _focus.requestFocus();
   }
 
   @override
   void dispose() {
     _ctl.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -225,18 +268,32 @@ class _EtatRecherche extends State<_CorpsRecherche> {
   Widget build(BuildContext context) {
     final q = _q.trim();
     final groupes = _groupes;
+    final filtre = RechercheFiches.analyser(q).filtre;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       TextField(
         key: const Key('recherche-champ'),
         controller: _ctl,
+        focusNode: _focus,
         autofocus: true,
         onChanged: _saisie,
+        onSubmitted: (_) => _ouvrirPremier(),
         decoration: const InputDecoration(
             isDense: true,
             border: OutlineInputBorder(),
-            hintText: 'Patient, produit, employé, écran, acte, analyse, compte…',
+            hintText: 'Patient, facture, fournisseur, médicament, acte, certificat, résultat, écran…',
             prefixIcon: Icon(LucideIcons.search, size: 16)),
       ),
+      const SizedBox(height: 8),
+      Wrap(spacing: 6, runSpacing: 4, children: [
+        for (final t in TypeFiche.values)
+          ChoiceChip(
+              key: Key('recherche-type:${t.code}'),
+              label: Text(t.prefixe, style: const TextStyle(fontSize: 11)),
+              selected: filtre == t,
+              visualDensity: VisualDensity.compact,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              onSelected: (_) => _filtrer(t)),
+      ]),
       const SizedBox(height: 12),
       if (q.length < 2)
         const Padding(
@@ -259,7 +316,7 @@ class _EtatRecherche extends State<_CorpsRecherche> {
                 InkWell(
                   key: Key('resultat:${r.ecran}${r.onglet != null ? '#${r.onglet}' : ''}:${r.label}'),
                   borderRadius: BorderRadius.circular(8),
-                  onTap: () => widget.aller(r.ecran, onglet: r.onglet),
+                  onTap: () => widget.aller(r),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                     child: Row(children: [
@@ -274,6 +331,13 @@ class _EtatRecherche extends State<_CorpsRecherche> {
                         Text(r.label, overflow: TextOverflow.ellipsis, style: const TextStyle(color: JetonsShell.slate800, fontSize: 14, fontWeight: FontWeight.w500)),
                         Text(r.detail, overflow: TextOverflow.ellipsis, style: const TextStyle(color: JetonsShell.slate500, fontSize: 12)),
                       ])),
+                      if (r.type != null)
+                        Container(
+                            key: Key('pastille:${r.type!.code}'),
+                            margin: const EdgeInsets.only(right: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(color: JetonsShell.slate100, borderRadius: BorderRadius.circular(10)),
+                            child: Text(r.type!.libelle, style: const TextStyle(color: JetonsShell.slate600, fontSize: 10, fontWeight: FontWeight.w600))),
                       const Icon(LucideIcons.arrowRight, size: 16, color: JetonsShell.slate300),
                     ]),
                   ),
