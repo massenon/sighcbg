@@ -303,7 +303,7 @@ Map<String, Object?> rhaConfirmerValeur({
     return RefusRh('CHAMP_SANS_ATTENTE', 'Le champ « $champ » ne porte pas de valeur d’attente.', 'Choisir le salaire, la catégorie, la date d’embauche ou le numéro CNSS.').toJson();
   }
   if (!(gestes ?? gestesOrigine()).peut(role, gesteRhConfirmerValeur)) {
-    return RefusRh('GESTE_RESERVE', 'Confirmer une valeur d’attente est réservé (la DAF, la Direction, l’administrateur).', gesteRhConfirmerValeur).toJson();
+    return RefusRh('GESTE_RESERVE', 'Confirmer une valeur d’attente est réservé aux rôles qui détiennent ce droit (fiche de droits du rôle).', gesteRhConfirmerValeur).toJson();
   }
   final libelle = rhaLibellesAttente[champ] ?? champ;
   if (agent[paire.$2] != true) {
