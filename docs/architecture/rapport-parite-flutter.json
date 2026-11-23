@@ -91,9 +91,10 @@
    "id": "cfg-certificats",
    "mesure": true,
    "attendus": 17,
-   "presents": 10,
-   "taux": 0.588,
+   "presents": 9,
+   "taux": 0.529,
    "manquants": [
+    "certificats médicaux",
     "certificat médical de reposaucun délivré",
     "certificat médical de grossesseaucun délivré",
     "attestation d’accouchementaucun délivré",

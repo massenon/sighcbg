@@ -87,7 +87,7 @@ function decider({ collection, type, champs, actuel, maintenant, prescription, a
       return { refus: null, ecrire, alertes, rejeu: false };
     }
     if (archivage && !(actuel && archivee(actuel))) {
-      return { refus: ['ACTE_IRREVERSIBLE', 'Une administration enregistrée ne se défait jamais (RG-14) : elle ne s’archive pas par un poste.', 'Signaler l’erreur à l’infirmier responsable : une correction se fait par une nouvelle écriture motivée'], ecrire: {}, alertes: [], rejeu: false };
+      return { refus: ['ACTE_IRREVERSIBLE', 'Une administration enregistrée ne se défait jamais : elle ne s’archive pas par un poste.', 'Signaler l’erreur à l’infirmier responsable : une correction se fait par une nouvelle écriture motivée'], ecrire: {}, alertes: [], rejeu: false };
     }
     const change = {};
     for (const [k, v] of Object.entries(metier)) if (!actuel || !egal(actuel[k], v)) change[k] = v;
@@ -107,7 +107,7 @@ function decider({ collection, type, champs, actuel, maintenant, prescription, a
   const annule = archivee(actuel);
 
   if (archivage && !annule && faitDe(collection, actuel)) {
-    return { refus: ['ACTE_IRREVERSIBLE', (collection === 'soins' ? 'Ce soin est déjà réalisé (' : 'Cet ordre est déjà fait (') + execPar(collection, actuel) + ') : un acte fait ne se défait jamais (RG-14).', 'Signaler l’erreur à l’infirmier responsable : une correction se fait par une nouvelle écriture motivée'], ecrire: {}, alertes: [], rejeu: false };
+    return { refus: ['ACTE_IRREVERSIBLE', (collection === 'soins' ? 'Ce soin est déjà réalisé (' : 'Cet ordre est déjà fait (') + execPar(collection, actuel) + ') : un acte fait ne se défait jamais.', 'Signaler l’erreur à l’infirmier responsable : une correction se fait par une nouvelle écriture motivée'], ecrire: {}, alertes: [], rejeu: false };
   }
 
   const contenuModifie = {};

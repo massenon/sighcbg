@@ -1099,7 +1099,7 @@ const List<GesteReserve> gestesReserves = [
       module: 'M3',
       ecran: 'm3-poste-soins',
       rolesDefaut: ['infirmier', 'sage_femme', 'aide_soignant'],
-      aide: 'Recevoir sur le téléphone, de la mère et par le canal chiffré, les patients du service du soignant (aile fixée à l’appairage) : constantes récentes, soins dus, traitements à administrer, alertes, avec la date de la donnée. Rien d’un autre service ne part (RG-13). Origine : les soignants (décision du 23/11/2026).'),
+      aide: 'Recevoir sur le téléphone, de la mère et par le canal chiffré, les patients du service du soignant (aile fixée à l’appairage) : constantes récentes, soins dus, traitements à administrer, alertes, avec la date de la donnée. Rien d’un autre service ne part. Origine : les soignants (décision du 23/11/2026).'),
   GesteReserve(
       id: gesteExecuterServiceMobile,
       libelle: 'Exécuter les soins du service depuis un téléphone',

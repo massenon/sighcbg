@@ -273,7 +273,7 @@ DecisionHos hosDecider({
     if (archivage && !(actuel != null && _archivee(actuel))) {
       return DecisionHos(refus: (
         code: hosCodeActeIrreversible,
-        motif: 'Une administration enregistrée ne se défait jamais (RG-14) : elle ne s’archive pas par un poste.',
+        motif: 'Une administration enregistrée ne se défait jamais : elle ne s’archive pas par un poste.',
         geste: 'Signaler l’erreur à l’infirmier responsable : une correction se fait par une nouvelle écriture motivée'
       ));
     }
@@ -300,8 +300,8 @@ DecisionHos hosDecider({
     return DecisionHos(refus: (
       code: hosCodeActeIrreversible,
       motif: collection == colHosSoins
-          ? 'Ce soin est déjà réalisé (${_execPar(collection, actuel)}) : un acte fait ne se défait jamais (RG-14).'
-          : 'Cet ordre est déjà fait (${_execPar(collection, actuel)}) : un acte fait ne se défait jamais (RG-14).',
+          ? 'Ce soin est déjà réalisé (${_execPar(collection, actuel)}) : un acte fait ne se défait jamais.'
+          : 'Cet ordre est déjà fait (${_execPar(collection, actuel)}) : un acte fait ne se défait jamais.',
       geste: 'Signaler l’erreur à l’infirmier responsable : une correction se fait par une nouvelle écriture motivée'
     ));
   }

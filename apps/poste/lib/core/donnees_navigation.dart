@@ -315,6 +315,11 @@ class DonneesNavigation {
   /// « Validation Direction » devient « Validation de la paie » (Direction, 21/11/2026) : ruban, fil d'Ariane, recherche, hub et plan du site lisent ce libellé.
   static const idEcranValidationPaie = 'm11-validation';
   static const libelleEcranValidationPaie = 'Validation de la paie';
+
+  /// « Tarifs des certificats & attestations » (Direction, 24/11/2026) : nom commun des certificats. `cfg-certificats` (maquette : « Certificats médicaux ») est l'écran des TARIFS ;
+  /// `m1-pieces` garde « Certificats & attestations ». Écart voulu au manifeste engendré, appliqué par [adapterManifesteJson].
+  static const idEcranTarifsCertificats = 'cfg-certificats';
+  static const libelleEcranTarifsCertificats = 'Tarifs des certificats & attestations';
   static const ecranModeleTarifsConsultation = 'm2-consultations';
   static const ecranPrixTarifsConsultation = 'cfg-tarifs';
 
@@ -391,7 +396,11 @@ class DonneesNavigation {
       for (final e in (j['ecrans'] as List))
         copie(e)
           ..['domaine'] = renomme((e as Map)['domaine'])
-          ..['label'] = e['id'] == idEcranValidationPaie && e['label'] == 'Validation Direction' ? libelleEcranValidationPaie : e['label'],
+          ..['label'] = e['id'] == idEcranValidationPaie && e['label'] == 'Validation Direction'
+              ? libelleEcranValidationPaie
+              : e['id'] == idEcranTarifsCertificats && e['label'] == 'Certificats médicaux'
+                  ? libelleEcranTarifsCertificats
+                  : e['label'],
     ];
     final i = modules.indexWhere((m) => m['code'] == 'IMP' && m['domaine'] == 'Système' && m['auRuban'] != false);
     if (i >= 0 && ecrans.any((e) => e['id'] == 'imp-accueil')) {

@@ -332,6 +332,8 @@ const Map<String, Set<String>> _retiresParDecision = {
   'm1-pieces': {'délivrance, numérotation et impression des quatorze pièces certifiantes de la clinique.'},
   // 23/11/2026 : « Certificats médicaux » lit le registre UNIQUE de « Certificats & attestations » : les sept cartes de gabarits de la maquette cèdent la place aux types de `typesPiece` (une source, jamais deux).
   'cfg-certificats': {
+    // 24/11/2026 : l'écran des tarifs prend le nom commun « Tarifs des certificats & attestations » (écart voulu, Direction).
+    'certificats médicaux',
     'certificat médical de reposaucun délivré',
     'certificat médical de grossesseaucun délivré',
     'attestation d’accouchementaucun délivré',

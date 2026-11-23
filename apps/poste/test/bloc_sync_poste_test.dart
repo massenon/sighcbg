@@ -95,7 +95,7 @@ void main() {
 
     // F1 crée la salle et le texte ; les deux postes les lisent.
     final salle = f1.collection(d.colSallesBloc).inserer({'statut': 'actif', 'code': 'B1', 'libelle': 'Bloc 1', 'ouvertureDebut': '08:00', 'ouvertureFin': '16:00'}, prefixe: 'SAL').fiche;
-    f1.collection(d.colTextesConsentementBloc).inserer({'statut': 'actif', 'code': 'CONS-GEN', 'version': 1, 'dateEffet': '2031-01-01', 'texte': 'Texte d’essai.'}, prefixe: 'TCB');
+    f1.collection(d.colTextesConsentementBloc).inserer({'statut': 'actif', 'code': 'CONS-GEN', 'version': 1, 'dateEffet': '2031-01-01', 'texte': 'Texte d’essai.', 'validation': 'valide'}, prefixe: 'TCB');
     await tour();
     for (final m in [f1, f2]) {
       expect(m.collection(d.colSallesBloc).toutes.single['libelle'], 'Bloc 1');

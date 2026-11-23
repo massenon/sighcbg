@@ -488,7 +488,7 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
                         patVrai(x['corrige'])
                             ? 'Texte figé. Ce certificat remplace ${x['corrigeReference']} (motif : ${_t(x['motifCorrection'])}), archivé et conservé.'
                             : (patVrai(x['remplaceePar'])
-                                ? 'Texte figé. Pièce remplacée par ${_t(x['remplaceeParReference'])} : conservée, archivée (RG-14).'
+                                ? 'Texte figé. Pièce remplacée par ${_t(x['remplaceeParReference'])} : conservée, archivée.'
                                 : 'Texte figé : une pièce délivrée ne se réécrit pas. Une erreur se corrige par un nouveau certificat qui référence celui-ci.'),
                         icone: LucideIcons.lock),
                     if (!acces.peut('notes_consultation'))

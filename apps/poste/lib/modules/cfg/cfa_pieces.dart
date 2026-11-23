@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
+import '../../core/donnees_navigation.dart' show DonneesNavigation;
 import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
 import '../../donnees/tarifs_poste.dart';
@@ -318,7 +319,7 @@ void _prixDuType(BuildContext ctx, ContexteEcran c, Fiche type) {
 // cfg-certificats
 // =============================================================================================================================================
 
-/// `cfg-certificats` — « Certificats médicaux » : UNE SEULE SOURCE (Direction, 23/11/2026). L'écran montre les certificats et attestations de la clinique tels que le registre unique de
+/// `cfg-certificats` — « Tarifs des certificats & attestations » (ex « Certificats médicaux », Direction 24/11/2026) : UNE SEULE SOURCE (Direction, 23/11/2026). L'écran montre les certificats et attestations de la clinique tels que le registre unique de
 /// « Certificats & attestations » (M1) les porte : les TYPES sont ceux de « Types de pièces certifiantes » (collection `typesPiece`), les pièces DÉLIVRÉES celles du registre `pieces`, numérotées
 /// par la série annuelle de leur sigle, tarifées par la grille et passées par la caisse. Il les LIT : la délivrance, la réédition et l'annulation motivée se font au registre.
 ///
@@ -328,7 +329,7 @@ void _prixDuType(BuildContext ctx, ContexteEcran c, Fiche type) {
 class EcranCertificats extends StatelessWidget with EcranMaquette {
   const EcranCertificats({super.key});
   @override
-  String get titre => 'Certificats médicaux';
+  String get titre => DonneesNavigation.libelleEcranTarifsCertificats;
   @override
   String get description => 'Génération, numérotation et archivage des certificats délivrés par la clinique.';
   @override

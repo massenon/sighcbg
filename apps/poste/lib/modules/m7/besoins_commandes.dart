@@ -420,7 +420,7 @@ class _EtatModaleCommande extends State<_ModaleCommande> {
       }
       idContenu = commandeIdContenu(emp);
       if (col.parId(idContenu) != null) {
-        dire(widget.ecran, 'Une commande identique (${commandeReferenceAffichee(col.parId(idContenu)!['reference'])}) est archivée : la restaurer plutôt que d’en créer une autre (RG-14).', type: TypeToast.erreur);
+        dire(widget.ecran, 'Une commande identique (${commandeReferenceAffichee(col.parId(idContenu)!['reference'])}) est archivée : la restaurer plutôt que d’en créer une autre.', type: TypeToast.erreur);
         return;
       }
     }

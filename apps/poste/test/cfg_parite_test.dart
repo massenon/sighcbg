@@ -64,6 +64,8 @@ void main() {
         'cfg-types-piece': {'les quatorze certificats et attestations que la clinique délivre.'},
         // 23/11/2026 : les sept cartes de gabarits de la maquette cèdent la place aux types du registre UNIQUE « Certificats & attestations » (une source, jamais deux).
         'cfg-certificats': {
+          // 24/11/2026 : l'écran des tarifs prend le nom commun « Tarifs des certificats & attestations » (écart voulu, Direction).
+          'certificats médicaux',
           'certificat médical de reposaucun délivré',
           'certificat médical de grossesseaucun délivré',
           'attestation d’accouchementaucun délivré',
