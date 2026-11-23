@@ -15,6 +15,7 @@ import 'package:sigh_domaine/sigh_domaine.dart'
 import 'commun.dart';
 import 'depot.dart';
 import 'export_portable.dart' show gardeSchemaDepot, extraireMere;
+import 'maj_mere.dart';
 import 'fichiers.dart';
 import 'horssite_mere.dart';
 import 'sauvegarde_horssite.dart' show ErreurSauvegarde;
@@ -839,6 +840,8 @@ class Mere {
     if (sha256hex(m.group(2)!) != a['jeton_hash']) throw Err(401, 'jeton_invalide', 'Jeton invalide.');
     if (maintenantMs() > (a['jeton_expire'] as int)) throw Err(401, 'jeton_expire', 'Jeton expiré.');
     await base.exec('UPDATE appareils SET dernier_contact=? WHERE uuid=?', [maintenantMs(), a['uuid']]);
+    // ÉCART DE VERSION (BG 2 et BG 5, 23/11/2026) : un fileul dont le format des données s'écarte de celui de la mère de plus que la tolérance reçoit l'erreur 426 nommée ; il garde sa file.
+    if (a['role'] == 'fileul') await controlerEcartFileul(base, '${a['uuid']}', req.headers.value('x-sigh-schema'), DateTime.fromMillisecondsSinceEpoch(maintenantMs()));
     return Appareil(a['uuid'] as String, a['role'] as String, a['profil'] as String?, a['fonction'] as String?);
   }
 
@@ -987,6 +990,8 @@ class Mere {
         final c = r.first;
         if ((c['utilise'] as int) != 0) throw Err(403, 'code_utilise', 'Ce code a déjà servi (usage unique).');
         if (maintenantMs() > (c['expire'] as int)) throw Err(403, 'code_expire', 'Ce code a expiré.');
+        // Un fileul NEUF d'un format trop récent (la mère n'est pas encore migrée) est refusé AVANT que le code ne se consume : 426 nommé (BG 5).
+        if (c['role'] == 'fileul') await controlerEcartFileul(base, '${b['uuid']}', req.headers.value('x-sigh-schema'), DateTime.fromMillisecondsSinceEpoch(maintenantMs()));
         // Un poste ne se reprend qu'UNE fois : deux codes de reprise émis pour le même poste, le second à passer est refusé AVANT de se consumer.
         final aReprendre = c['reprise'] as String?;
         if (aReprendre != null && aReprendre.isNotEmpty) await refuserSiDejaRepris(aReprendre);
@@ -1146,6 +1151,21 @@ class Mere {
         // Mise à jour du logiciel (17/11/2026) : la dernière sauvegarde chiffrée est RELUE (déchiffrée, base ouverte, intégrité contrôlée), sans rien écrire hors d'un fichier temporaire.
         adminOk(req);
         return verifierDerniereSauvegarde();
+      case 'GET /admin/maj/etat':
+        // L'écran « Mise à jour du logiciel » : formats, déploiement en cours, fileuls et format déclaré par chacun (aucune donnée de santé).
+        adminOk(req);
+        return etatMiseAJourMere(base, DateTime.fromMillisecondsSinceEpoch(maintenantMs()));
+      case 'POST /admin/maj/deploiement':
+        adminOk(req);
+        await declarerDeploiement(base, b['actif'] == true);
+        await evenement('info', 'maj', b['actif'] == true ? 'Déploiement de la mise à jour déclaré en cours' : 'Déploiement de la mise à jour déclaré terminé');
+        return etatMiseAJourMere(base, DateTime.fromMillisecondsSinceEpoch(maintenantMs()));
+      case 'POST /admin/maj/schema':
+        // Le format de la mère se pose EXPLICITEMENT, après la migration du magasin (le démarrage ne migre jamais seul).
+        adminOk(req);
+        await marquerSchemaMere(base, nb(b['schema']).toInt(), retourArriere: b['retourArriere'] == true);
+        await evenement('info', 'maj', 'Format des données de la mère posé : ${nb(b['schema']).toInt()}');
+        return etatMiseAJourMere(base, DateTime.fromMillisecondsSinceEpoch(maintenantMs()));
       case 'GET /admin/schema':
         adminOk(req);
         return {'schema': await base.metaInt(schemaCleMeta), 'logiciel': schemaDonneesCourant, 'importee_le': await base.meta('importee_le')};

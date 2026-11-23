@@ -122,6 +122,8 @@ export 'src/sauvegarde/sauvegarde_horssite.dart';
 export 'src/sauvegarde/schema_donnees.dart';
 export 'src/sauvegarde/export_portable_regles.dart';
 export 'src/sauvegarde/maj_regles.dart';
+export 'src/sauvegarde/maj_parcours_regles.dart';
+export 'src/sauvegarde/migration_m002.dart';
 export 'src/sauvegarde/cle_clinique_regles.dart';
 export 'src/configuration/cfb_archivage.dart';
 export 'src/configuration/cfb_regles.dart';

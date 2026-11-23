@@ -43,6 +43,20 @@ class ServiceMiseAJour {
   final String? dossierExports;
   final DateTime Function() horloge;
 
+  /// UNE COPIE de ce service, sur un service d'export [b] et une décision de droit [p] (parcours « Mise à jour du logiciel », un seul droit : `lancer_mise_a_jour`).
+  ServiceMiseAJour avecPeut(bool Function(String geste) p, {required ServiceBasePortable b}) => ServiceMiseAJour(
+      magasin: magasin,
+      dossierDonnees: dossierDonnees,
+      base: b,
+      role: role,
+      peut: p,
+      versionCourante: versionCourante,
+      mere: mere,
+      maxHeures: maxHeures,
+      validiteHeures: validiteHeures,
+      dossierExports: dossierExports,
+      horloge: horloge);
+
   static final Expando<ServiceMiseAJour> _installes = Expando<ServiceMiseAJour>('ServiceMiseAJour');
   static ServiceMiseAJour? de(Magasin m) => _installes[m];
   void installer() => _installes[magasin] = this;

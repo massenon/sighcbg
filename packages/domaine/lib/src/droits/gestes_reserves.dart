@@ -392,6 +392,10 @@ const String gesteBaseImporter = 'base_importer';
 /// LEVER LE BLOCAGE D'UNE MISE À JOUR sans sauvegarde vérifiée de moins de N heures (cas de FORCE MAJEURE : motif écrit, auteur et date journalisés). Origine : l'administrateur et la Directrice Administrative.
 const String gesteMajLeverBlocage = 'maj_lever_blocage';
 
+/// LANCER LA MISE À JOUR DU LOGICIEL (Direction de Baguidi, 23/11/2026, BG 3) : UN SEUL droit pour tout le parcours guidé (copie vérifiée, export portable, migration de format, contrôle,
+/// retour arrière, restauration de la clé). Origine : l'administrateur et la Directrice Administrative ; réattribuable à la fiche de droits du rôle. Sans lui, les boutons du parcours sont ABSENTS.
+const String gesteLancerMiseAJour = 'lancer_mise_a_jour';
+
 /// ÉMETTRE UN CODE DE REPRISE D'UN POSTE FILEUL (Direction de Baguidi, 17/11/2026, décision 12 : changement de machine d'un fileul). Le code remet à un poste NEUF les plages de numéros et les baux d'un
 /// ancien poste et RÉVOQUE ce dernier : c'est un geste qui engage l'identité d'un poste, plus lourd qu'un appairage ordinaire (réglé par `systeme_administrer`). Origine : l'administrateur et la Directrice
 /// Administrative ; une fiche de rôle l'accorde ou le retire. Le code s'affiche UNE fois et n'est jamais écrit au journal.
@@ -1043,6 +1047,13 @@ const List<GesteReserve> gestesReserves = [
       ecran: '',
       rolesDefaut: ['admin', 'da'],
       aide: 'Autorise l’installation sans sauvegarde vérifiée de moins de N heures. Le motif est obligatoire ; l’auteur, la date et le motif sont journalisés. Origine : l’administrateur et la Directrice Administrative.'),
+  GesteReserve(
+      id: gesteLancerMiseAJour,
+      libelle: 'Lancer la mise à jour du logiciel (parcours guidé)',
+      module: '*',
+      ecran: '',
+      rolesDefaut: ['admin', 'da'],
+      aide: 'Un seul droit pour tout le parcours : copie vérifiée récente, export portable chiffré, migration de format explicite, contrôle, retour arrière, restauration de la clé de la clinique. Origine : l’administrateur et la Directrice Administrative (décision BG 3 du 23/11/2026) ; une fiche de rôle l’accorde ou le retire.'),
   GesteReserve(
       id: gesteRepriseEmettre,
       libelle: 'Émettre un code de reprise d’un poste fileul',

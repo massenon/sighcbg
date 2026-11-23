@@ -276,7 +276,7 @@ final RegExp _identifiantSql = RegExp(r'^[A-Za-z_][A-Za-z0-9_]*$');
 /// clinique : les fileuls et le relais continuent de lui parler). La base est créée par `Mere.creer` (le même DDL que la mère en service), puis les lignes sont rejouées dans UNE transaction ;
 /// la méta secrète n'a jamais voyagé et les codes d'appairage non plus. Le schéma est celui du fichier après la chaîne de migrations de la mère (aucune migration de base n'existe encore :
 /// le numéro est posé). N'écrit jamais ailleurs que dans la cible.
-Future<RapportImportMere> importerMereDansCibleNeuve({required ConfigMere cfg, required Map<String, Object?> sync, required List<int> cle, int schemaFichier = schemaDonneesCourant}) async {
+Future<RapportImportMere> importerMereDansCibleNeuve({required ConfigMere cfg, required Map<String, Object?> sync, required List<int> cle, int schemaFichier = schemaDonneesCourant, bool migrer = true}) async {
   if (sync['role'] != epRoleMere) throw _e('FILEUL_VERS_MERE', 'ce contenu n’est pas celui d’une mère', 'Importer l’export de la MÈRE sur la mère.');
   if (schemaFichier > schemaDonneesCourant) throw ErreurSchemaDonnees(refusSchemaPlusRecent(schemaFichier, objet: 'Ce fichier'));
   if (cfg.cleBase64 != base64.encode(cle)) throw StateError('La configuration de la mère neuve doit porter la clé qui a ouvert l’export.');
@@ -316,7 +316,8 @@ Future<RapportImportMere> importerMereDansCibleNeuve({required ConfigMere cfg, r
       await d.recalerSequence(t, c, (mx as num).toInt());
     }
     await d.poserMeta('cle', base64.encode(cle));
-    await d.poserMeta(schemaCleMeta, schemaDonneesCourant);
+    // [migrer] faux (RETOUR ARRIÈRE, 23/11/2026) : la base est restaurée DANS LE FORMAT DU FICHIER, sans l'amener au format courant.
+    await d.poserMeta(schemaCleMeta, migrer ? schemaDonneesCourant : schemaFichier);
     await d.poserMeta('importee_le', DateTime.now().toUtc().toIso8601String());
   } finally {
     await m.arreter();

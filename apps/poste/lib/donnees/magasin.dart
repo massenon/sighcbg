@@ -10,7 +10,7 @@ import 'package:sigh_domaine/sigh_domaine.dart' as d show colAvoirsTiersAncienne
 import 'tiers_poste.dart';
 import 'package:sigh_domaine/sigh_domaine.dart' show ServicesClinique, cfbMotifArchivageJeuDemo;
 import 'package:sigh_domaine/sigh_domaine.dart' as vers show colModalitesVersement, colTypesVersement, migrerTypesOperateurs, motifArchivageTypeOperateur, MigrationTypesOperateurs;
-import 'package:sigh_domaine/sigh_domaine.dart' show Agent, ElementsReference, colElementsReference, colVersements, gardeVersement, colRapprochementsVersement, gardeRapprochement, DocumentsFiscaux, colDocumentsFiscaux, gardeFicheAide, AssMigrationGaranties, RapportMigrationConstantes, assGardeGarantie, assFactureSousGrille, assMigrerGaranties, hosMigrerConstantes, cpaDoublonsDuPlan, cpcGardeArchives, cpcGardeClotures, cpcGardeEcritures, cpcGardeJournalReserve, gardePresenceValideeRh, gardeRegimeIndividuelRh, gardePlanningPersonnaliseRh, gardeSeuil, tarChampsPrixLecture, tarGardeLecture, tarGardeProduitRg02, tarGardeVersion, cpcGardeBudgets, ptaCollectionActions, ptaCollectionPlans, ptaGardeAction, ptaGardePlan, planningCollectionsSync, DroitsGestes, ContenuDonnees, migrerDonnees, schemaCleMeta;
+import 'package:sigh_domaine/sigh_domaine.dart' show Agent, ElementsReference, colElementsReference, colVersements, gardeVersement, colRapprochementsVersement, gardeRapprochement, DocumentsFiscaux, colDocumentsFiscaux, gardeFicheAide, AssMigrationGaranties, RapportMigrationConstantes, assGardeGarantie, assFactureSousGrille, assMigrerGaranties, hosMigrerConstantes, cpaDoublonsDuPlan, cpcGardeArchives, cpcGardeClotures, cpcGardeEcritures, cpcGardeJournalReserve, gardePresenceValideeRh, gardeRegimeIndividuelRh, gardePlanningPersonnaliseRh, gardeSeuil, tarChampsPrixLecture, tarGardeLecture, tarGardeProduitRg02, tarGardeVersion, cpcGardeBudgets, ptaCollectionActions, ptaCollectionPlans, ptaGardeAction, ptaGardePlan, planningCollectionsSync, DroitsGestes, ContenuDonnees, migrerDonnees, schemaCleMeta, ErreurSchemaDonnees, refusMigrationALancer;
 
 import 'package:sigh_domaine/sigh_domaine.dart' show colMouvementsCaisse, gardeMouvementCaisse, colSessionsCaisse, colBonsRetour;
 
@@ -362,7 +362,7 @@ class Magasin {
   /// écrite reste celle du jeu. Ensuite chaque écriture marque sa collection, et une minuterie (400 ms après le dernier geste) ne réécrit que celles
   /// qui ont changé : sérialiser tout le magasin à chaque geste serait quadratique. À appeler UNE fois, avant la première lecture d'une collection.
   Future<void> brancherPersistance(Persistance p,
-      {Duration delai = const Duration(milliseconds: 400), Set<String> fusionnables = const {}}) async {
+      {Duration delai = const Duration(milliseconds: 400), Set<String> fusionnables = const {}, bool migrer = true}) async {
     if (_persistance != null) throw StateError('La persistance est déjà branchée.');
     if (_c.isNotEmpty) throw StateError('La persistance se branche avant la première lecture d\'une collection.');
     _delaiEcriture = delai;
@@ -377,6 +377,9 @@ class Magasin {
     // convertie ne soit écrite : une migration n'est jamais seulement destructive. La migration n°1 est celle des constantes d'avant le lot B (13/11/2026) : tension « 12/8 » en deux nombres,
     // diurèse d'accueil des litres aux millilitres (UNE fois : sans marque sur un poste peuplé, elle date d'avant le lot ; l'ancienne marque `formeConstantes` reste écrite).
     final resultat = migrerDonnees(ContenuDonnees(ecrit, meta), horloge: horloge, objet: 'Le magasin de ce poste');
+    // LE DÉMARRAGE NE MIGRE JAMAIS SEUL (Direction, 23/11/2026, BG 4) : avec [migrer] faux (le démarrage de l'application), un magasin d'un format plus ancien n'est PAS ouvert ; la migration se lance
+    // explicitement par le parcours « Mise à jour du logiciel » (copie vérifiée récente exigée). Aucun fichier n'a été écrit à ce stade. Les tests de données gardent la valeur par défaut.
+    if (!migrer && resultat.aFait) throw ErreurSchemaDonnees(refusMigrationALancer(resultat.schemaAvant, resultat.schemaApres, objet: 'Le magasin de ce poste'));
     var metaMigree = meta;
     if (resultat.aFait || meta[schemaCleMeta] == null || meta['formeConstantes'] != formeConstantes) {
       for (final e in resultat.formesAvant.entries) {

@@ -4,6 +4,7 @@ library;
 export 'src/commun.dart' show arg, uuid7, Err, versionProtocole;
 export 'src/mere.dart' show Mere, ConfigMere;
 export 'src/fileul.dart' show Fileul, ConfigFileul;
+export 'src/maj_mere.dart' show schemaDeLaMere, deploiementEnCours, declarerDeploiement, verdictEcartMere, marquerSchemaMere, etatMiseAJourMere, controlerEcartFileul;
 export 'src/mobile.dart' show Mobile, ConfigMobile;
 export 'src/pair.dart' show FileulPair, ConfigPair;
 export 'src/smtp.dart' show ConfigSmtp, EtapeSmtp, ResultatSmtp, envoyerSmtp;
