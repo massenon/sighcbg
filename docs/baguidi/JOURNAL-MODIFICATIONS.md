@@ -141,6 +141,8 @@ Les captures d'écran envoyées avec les demandes du 21 et du 23/11/2026 sont co
 
 - **Décisions Q, P, S, R, arbitrages (article sans prix refusé à la composition ; écritures d'inventaire pilotées par le RBAC) et sessions de caisse** consignées dans `docs/prd/DECISIONS-2026-11-21.md` ; chantier « sessions de caisse, reliquats, remboursements » lancé après analyse de l'existant.
 
+- **Analyse de quatre modules hospitaliers courants** (retours des patients, présences, poste de soins infirmiers, théâtre des opérations) face à l'existant : `docs/modifications/analyse-modules-hospitaliers-23-11.md` (lecture du manifeste ; à confirmer à l'écran).
+
 ## En attente
 
 - **Questions de la Direction** : aucune ouverte (décisions du 21/11/2026 validées). Libellés « Assujetti / Exonéré » et liste des régimes d'imposition : à faire confirmer par l'expert-comptable.
