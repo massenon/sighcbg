@@ -10,7 +10,8 @@ return [
     // Longueur MINIMALE (caractères) du mot de passe d'un compte superadmin du panneau (commande `relais:superadmin` ET changement au panneau) : le relais est exposé à Internet. E4703.
     'mdp_superadmin_min' => (int) env('RELAIS_MDP_SUPERADMIN_MIN', 12),
 
-    // Silence de la mère au-delà duquel le relais lève l'alerte « battement ». 5 minutes par défaut (spec §13).
+    // Crochet du BANC : honoré seulement quand les crochets du banc sont ouverts (RELAIS_BANC). En production, le silence qui lève l'alerte « battement » est le réglage en base « mère silencieuse »
+    // (Reglages::seuilBattementMs, 5 minutes par défaut, borné) : jamais cette constante.
     'seuil_battement_ms' => (int) env('RELAIS_SEUIL_BATTEMENT_MS', 300000),
 
     // Crochets réservés au banc d'essai (altérer / retirer une enveloppe). JAMAIS en production.
@@ -100,6 +101,7 @@ return [
         ['type' => 'cron', 'libelle' => 'Tâche cron non exécutée', 'canal' => 'Panneau', 'active' => true],
         // Lot RLS-SYNC : seuils réglés en base (écran Paramètres), pas ici.
         ['type' => 'fileul_silencieux', 'libelle' => 'Fileul silencieux', 'canal' => 'Panneau', 'active' => true],
+        ['type' => 'fileul_jamais_vu', 'libelle' => 'Fileul appairé jamais vu', 'canal' => 'Panneau', 'active' => true],
         ['type' => 'mobile_silencieux', 'libelle' => 'Mobile silencieux', 'canal' => 'Panneau', 'active' => true],
         ['type' => 'boite_grossit', 'libelle' => 'Boîte aux lettres qui grossit', 'canal' => 'Panneau', 'active' => true],
     ],

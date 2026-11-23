@@ -64,6 +64,8 @@ class DonneesNavigation {
     'm14-soignant-fiche': 'm14-soignants',
     'cfg-analyse-fiche': 'cfg-tarifs',
     'm12-compte-fiche': 'm12-plan-comptable',
+    ecranSynchronisationMere: 'mere-supervision',
+    ecranSynchronisationFileul: 'cfg-poste',
   };
 
   /// « État de caisse par modalité » et « Rapprochement Mobile Money » (Direction, 23/11/2026) : deux écrans de la rangée « Facturation & Caisse » (domaine Finances), absents de la maquette, ajoutés par
@@ -75,12 +77,19 @@ class DonneesNavigation {
   /// « Antécédents & allergies » dont il reçoit les droits (lecture, écriture, archivage) : un écran voisin du même module, sans entrée dans `rbac.json`.
   static const String ecranElementsMedicaux = 'm1-elements-medicaux';
 
+  /// « Synchronisation » (Direction, 23/11/2026, décision U 12) : la santé de la synchronisation au poste, côté MÈRE (rangée de « Supervision » du module MERE, mêmes droits : administrateur et DAF)
+  /// et côté FILEUL (rangée « Ce poste » de la configuration clinique, mêmes droits). Absents de la maquette, ajoutés par [adapterManifeste] ; le manifeste engendré n'est pas modifié.
+  static const String ecranSynchronisationMere = 'mere-synchronisation';
+  static const String ecranSynchronisationFileul = 'cfg-synchronisation';
+
   /// Intitulé, icône et écran APRÈS lequel se range chaque écran ajouté ([ecransAjoutes]) ; l'écran ajouté qui n'y figure pas se range juste après son modèle.
   static const Map<String, ({String label, String icone, String? apres})> _fichesAjoutees = {
     ecranOperateursGsm: (label: 'Opérateurs GSM (Mobile Money)', icone: 'smartphone', apres: null),
     ecranEtatCaisseModalite: (label: 'État de caisse par modalité', icone: 'calculator', apres: null),
     ecranRapprochementMobileMoney: (label: 'Rapprochement Mobile Money', icone: 'clipboard-check', apres: ecranEtatCaisseModalite),
     ecranElementsMedicaux: (label: 'Éléments médicaux', icone: 'list-checks', apres: null),
+    ecranSynchronisationMere: (label: 'Synchronisation', icone: 'refresh-cw', apres: null),
+    ecranSynchronisationFileul: (label: 'Synchronisation', icone: 'refresh-cw', apres: null),
     'm8-facture-fiche': (label: 'Fiche facture', icone: 'receipt-text', apres: null),
     'm7-facture-fournisseur-fiche': (label: 'Fiche facture fournisseur', icone: 'receipt-text', apres: null),
     'm7-fournisseur-fiche': (label: 'Fiche fournisseur', icone: 'truck', apres: null),

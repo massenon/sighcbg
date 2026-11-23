@@ -78,6 +78,8 @@ const FAMILLES = {
   versements: 'B',
   /* LE RAPPROCHEMENT MOBILE MONEY (23/11/2026) : lignes de journal (B, ajout seul), jamais vers un téléphone ; miroir de `sync_dart/lib/src/mere.dart`. */
   rapprochementsVersement: 'B',
+  /* L'INSTANTANÉ DATÉ DU STOCK (23/11/2026) : une fiche par jour figée par la mère (B, ajout seul), jamais vers un téléphone ; miroir de `sync_dart/lib/src/mere.dart`. */
+  instantanesStock: 'B',
   /* PLANNING INDIVIDUEL (16/11/2026) : une version de régime individuel est immuable et datée (B, ajout seul), jamais vers un téléphone (honoraire de l'agent). Miroir de `mere.dart`. */
   regimesIndividuels: 'B',
   /* PLANNING PERSONNALISÉ (AW, 23/11/2026) : une version du modèle d'un agent est immuable et datée (B, ajout seul), jamais vers un téléphone ; miroir de `sync_dart/lib/src/mere.dart`. */
@@ -269,7 +271,7 @@ function refusActionPta(type, champs, actuelle, plan) {
 /* Les champs que SEULE la mère écrit sur une demande d'import (miroir de `champsVerdictDemandeImport`, packages/domaine/lib/src/import/demande_import.dart). */
 const CHAMPS_VERDICT_DEMANDE_IMPORT = ['resultatCode', 'resultatMotif', 'resultatGeste', 'resultatLot', 'resultatEcrits', 'resultatAdoptee', 'resultatSerie', 'traitePar', 'traiteLe'];
 /* Ce qu'un téléphone ne reçoit JAMAIS de la mère : les lignes d'un fichier d'import (patients, prix, soldes) et leur verdict (RG-13). */
-const MOBILE_JAMAIS = ['fichesAide', 'documentsFiscaux', 'facturesTiers', 'avoirsTiers', 'besoins', 'commandes', 'demandesImport', 'validationsDeposees', 'lecturesOcr', 'reglagesOcr', 'prestataires', 'garanties', 'couverturesAssurance', 'budgets', 'immobilisations', 'versements', 'rapprochementsVersement', 'jetonsEnquete', 'reponsesEnquetes', 'regimesIndividuels', 'planningsPersonnalises', 'planAnnuel', 'plansTravail', 'ptaAxes', 'ptaEtats', 'ptaFinancements', 'planning', 'propositionsPlanning', 'conges', 'missions', 'presences']; /* prestataires : la rémunération ne part jamais vers un téléphone ; garanties et couvertures : donnée conventionnée et nominative (RG-13) */
+const MOBILE_JAMAIS = ['fichesAide', 'documentsFiscaux', 'facturesTiers', 'avoirsTiers', 'besoins', 'commandes', 'demandesImport', 'validationsDeposees', 'lecturesOcr', 'reglagesOcr', 'prestataires', 'garanties', 'couverturesAssurance', 'budgets', 'immobilisations', 'versements', 'rapprochementsVersement', 'jetonsEnquete', 'reponsesEnquetes', 'regimesIndividuels', 'planningsPersonnalises', 'instantanesStock', 'planAnnuel', 'plansTravail', 'ptaAxes', 'ptaEtats', 'ptaFinancements', 'planning', 'propositionsPlanning', 'conges', 'missions', 'presences']; /* prestataires : la rémunération ne part jamais vers un téléphone ; garanties et couvertures : donnée conventionnée et nominative (RG-13) */
 /* Décision du 13/11/2026 : le journal des demandes d'import (lignes en clair jusqu'au verdict) est RÉSERVÉ à la mère et au poste AUTEUR. Une demande est lue (pull) et écrite (push) par
    la mère et par l'appareil qui l'a CRÉÉE — la fiche d'un autre fileul n'est ni reçue ni modifiable. L'auteur est l'appareil de l'opération `creer` (authentifié), jamais un champ de la fiche. */
 const PORTEE_DEMANDES_IMPORT = "collection='demandesImport'";

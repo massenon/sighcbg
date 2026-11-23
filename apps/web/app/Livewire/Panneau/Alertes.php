@@ -34,11 +34,12 @@ class Alertes extends Component
     public static function seuil(string $type): string
     {
         return match ($type) {
-            'battement' => round((int) config('relais.seuil_battement_ms') / 60000, 1).' min',
+            'battement' => round(Reglages::seuilBattementMs() / 60000, 1).' min',
             'appareil_bloque' => 'immédiat',
             'disque' => (int) config('relais.seuil_disque_pct').' %',
             'cron' => round((int) config('relais.seuil_cron_ms') / 60000, 1).' min',
             'fileul_silencieux' => Reglages::valeur('fileul_silencieux_min').' min',
+            'fileul_jamais_vu' => Reglages::valeur('fileul_jamais_vu_jours').' jour(s)',
             'mobile_silencieux' => Reglages::valeur('mobile_silencieux_min').' min',
             'boite_grossit' => Reglages::valeur('boite_enveloppes_max').' enveloppes',
             default => 'n/d',

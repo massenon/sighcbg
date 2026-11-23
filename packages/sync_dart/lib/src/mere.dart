@@ -22,6 +22,7 @@ import 'pont.dart';
 import 'pont_pair.dart';
 import 'reglages_mere.dart';
 import 'supervision.dart';
+import 'synchro_sante.dart';
 
 /// Une famille par collection (PRD §8) : A fiche descriptive · B journal · C pièce émise · D agrégat à invariant ·
 /// R référentiel (la mère seule écrit).
@@ -97,6 +98,9 @@ const familleDeBase = <String, String>{
   // LE RAPPROCHEMENT MOBILE MONEY (Direction, 23/11/2026) : une ligne de JOURNAL par versement rapproché (famille B, ajout seul : date, auteur, référence et montant du relevé), jamais réécrite ; même famille et même
   // cloisonnement que les versements dont elle dépend (jamais vers un téléphone).
   'rapprochementsVersement': 'B',
+  // L'INSTANTANÉ DATÉ DU STOCK (décision AC, 23/11/2026) : une fiche par jour, figée en fin de journée par la MÈRE et jamais réécrite (famille B, ajout seul) ; les fileuls la reçoivent et ne l'écrivent pas
+  // (`collectionsDeLaMereSeule` du poste). Elle ne part pas vers un téléphone (`collectionsInstantanesJamaisMobile`) : aucun écran du mobile ne la lit et elle est volumineuse.
+  'instantanesStock': 'B',
   // SATISFACTION EN LIGNE (Direction, 16/11/2026) : les LIENS de partage d'une enquête (le poste en ouvre un, la mère le publie au relais et écrit l'issue sur la même fiche) et les
   // RÉPONSES (recueillies au guichet d'un poste, ou relevées du relais et déchiffrées par la mère) : des fiches descriptives, champ à champ, dans les deux sens, pour que les statistiques
   // comptent partout les mêmes réponses. Jamais vers un téléphone (voir `collectionsPosteSeulement`).
@@ -159,6 +163,8 @@ const Set<String> collectionsRemunerationJamaisMobile = {'prestataires', 'regime
 const Set<String> collectionsAssuranceJamaisMobile = {'garanties', 'couverturesAssurance'};
 /// Q26 : le prévisionnel financier (budgets) et le patrimoine (immobilisations) ne partent JAMAIS vers un téléphone : donnée financière, réservée aux profils comptables (RG-13) ; aucun écran du mobile ne les lit.
 const Set<String> collectionsFinanceJamaisMobile = {'budgets', 'immobilisations', 'versements', 'rapprochementsVersement'};
+/// L'instantané daté du stock (23/11/2026) : une ligne par article et par lot, chaque soir ; aucun écran du téléphone ne le lit, il ne part JAMAIS vers un téléphone (charge inutile, RG-13).
+const Set<String> collectionsInstantanesJamaisMobile = {'instantanesStock'};
 /// Lot PTA (17/11/2026) : le plan de travail annuel porte des budgets prévus et des liens vers les budgets : il ne part JAMAIS vers un téléphone (RG-13) ; aucun écran du mobile ne le lit.
 final Set<String> collectionsPlanTravailJamaisMobile = {...ptaCollections};
 /// Décision 12 du 17/11/2026 : le planning (vacations, propositions, congés, missions, présences) porte des honoraires, des motifs d'absence et des horaires nominatifs : il ne part JAMAIS vers un téléphone
@@ -211,7 +217,7 @@ const _ddl = '''
   CREATE TABLE IF NOT EXISTS resultats (id TEXT PRIMARY KEY, corps TEXT);
   CREATE TABLE IF NOT EXISTS fiches (collection TEXT, id TEXT, data TEXT, fieldseq TEXT, archive INTEGER, PRIMARY KEY (collection, id));
   CREATE TABLE IF NOT EXISTS appareils (uuid TEXT PRIMARY KEY, etiquette TEXT, role TEXT, etat TEXT, jeton_hash TEXT, jeton_expire BIGINT,
-    renouv_hash TEXT, dernier_contact BIGINT, dernier_seq BIGINT DEFAULT 0, derive_ms BIGINT DEFAULT 0, profil TEXT, fonction TEXT);
+    renouv_hash TEXT, dernier_contact BIGINT, dernier_seq BIGINT DEFAULT 0, derive_ms BIGINT DEFAULT 0, profil TEXT, fonction TEXT, appaire_le BIGINT);
   CREATE TABLE IF NOT EXISTS codes (code TEXT PRIMARY KEY, etiquette TEXT, role TEXT, expire BIGINT, utilise INTEGER DEFAULT 0, profil TEXT, fonction TEXT);
   CREATE TABLE IF NOT EXISTS conflits (id {AUTO}, collection TEXT, fiche TEXT, champ TEXT, a TEXT, b TEXT, appareil TEXT, etat TEXT DEFAULT 'ouvert', decision TEXT);
   CREATE TABLE IF NOT EXISTS plages (appareil TEXT, nom TEXT, debut BIGINT, fin BIGINT);
@@ -394,6 +400,10 @@ class Mere {
         await base.exec('ALTER TABLE $t ADD COLUMN $c TEXT');
       } catch (_) {/* déjà présente */}
     }
+    // Décision U 11 : la date d'appairage d'un appareil (pour l'alerte « jamais vu » après un jour). Une base d'avant la reçoit vide ; l'écran « Synchronisation » compte alors à partir de sa première lecture.
+    try {
+      await base.exec('ALTER TABLE appareils ADD COLUMN appaire_le BIGINT');
+    } catch (_) {/* déjà présente */}
     if (await base.meta('epoch') == null) await base.poserMeta('epoch', 1);
     await migrerSeriesPatients(base);
     if (await base.meta('reinit_ouverte') == null) await base.poserMeta('reinit_ouverte', 0);
@@ -906,7 +916,7 @@ class Mere {
         final aReprendre = c['reprise'] as String?;
         if (aReprendre != null && aReprendre.isNotEmpty) await refuserSiDejaRepris(aReprendre);
         await base.exec('UPDATE codes SET utilise=1 WHERE code=?', [c['code']]);
-        await base.exec('INSERT INTO appareils(uuid,etiquette,role,etat) VALUES(?,?,?,?)', [b['uuid'], c['etiquette'], c['role'], 'actif']);
+        await base.exec('INSERT INTO appareils(uuid,etiquette,role,etat,appaire_le) VALUES(?,?,?,?,?)', [b['uuid'], c['etiquette'], c['role'], 'actif', maintenantMs()]);
         await evenement('info', 'appairage', 'Appareil appairé : ${c['etiquette']} (${c['role']})');
         // REPRISE D'IDENTITÉ : les plages de numéros et les baux du poste remplacé passent au nouveau (c'est ce qui rend ses saisies en file REJOUABLES : un code de dossier ne
         // s'accepte que dans la plage de son poste) ; l'ancien est RÉVOQUÉ (RG-14 : il reste au registre). Les opérations déjà confirmées ne bougent pas.
@@ -943,7 +953,7 @@ class Mere {
         // Un mobile ne reçoit pas la configuration de la clinique (comptes, hachés, droits…) : le filtre est dans la requête, de sorte que chaque page soit pleine
         // d'opérations visibles et que le curseur du téléphone avance toujours.
         // L0 : les paramètres ne passent JAMAIS par ce chemin pour un mobile ; la liste blanche lui est publiée par le pont (`Pont.diffuser`), qui la contrôle fiche par fiche.
-        final exclues = app.role == 'mobile' ? [...collectionsPosteSeulement, ...collectionsPrixJamaisMobile, ...collectionsRemunerationJamaisMobile, ...collectionsAssuranceJamaisMobile, ...collectionsFinanceJamaisMobile, ...collectionsPlanTravailJamaisMobile, ...collectionsPlanningJamaisMobile, ...collectionsPlanningPersoJamaisMobile, ...collectionsFacturesTiersJamaisMobile, ...collectionsDocumentsJamaisMobile, parCollectionParametres] : const <String>[];
+        final exclues = app.role == 'mobile' ? [...collectionsPosteSeulement, ...collectionsPrixJamaisMobile, ...collectionsRemunerationJamaisMobile, ...collectionsAssuranceJamaisMobile, ...collectionsFinanceJamaisMobile, ...collectionsPlanTravailJamaisMobile, ...collectionsPlanningJamaisMobile, ...collectionsPlanningPersoJamaisMobile, ...collectionsInstantanesJamaisMobile, ...collectionsFacturesTiersJamaisMobile, ...collectionsDocumentsJamaisMobile, parCollectionParametres] : const <String>[];
         final filtre = exclues.isEmpty ? '' : ' AND collection NOT IN (${List.filled(exclues.length, '?').join(',')})';
         // Un fileul ne reçoit que les demandes d'import qu'il a créées (la mère, jamais appelée ici par un fileul, garde tout) : le filtre est dans la requête.
         final reserve = app.role == 'mere' ? '' : _sqlDemandesDuPoste;
@@ -995,6 +1005,10 @@ class Mere {
         final m2 = '${maintenantMs()}';
         await base.poserMeta('resync', m2);
         return {'marque': m2};
+      case 'GET /admin/synchronisation':
+        // Décision U 12 : l'écran « Synchronisation » du poste mère (santé des fileuls et des téléphones, battement, boîte du relais, publication).
+        adminOk(req);
+        return etatSynchronisationMere(this);
       case 'GET /admin/indicateurs-clinique':
         adminOk(req);
         return pont.indicateurs.etat();
@@ -1033,7 +1047,7 @@ class Mere {
         return {
           'epoch': await base.metaInt('epoch'),
           'seq_max': await seqMax(),
-          'appareils': (await base.select('SELECT uuid,etiquette,role,etat,dernier_contact,dernier_seq,derive_ms,profil,fonction FROM appareils')).toList(),
+          'appareils': (await base.select('SELECT uuid,etiquette,role,etat,dernier_contact,dernier_seq,derive_ms,profil,fonction,appaire_le FROM appareils')).toList(),
           'derives': (await base.select('SELECT uuid FROM appareils WHERE derive_ms>?', [_deriveMaxMs])).map((x) => x['uuid']).toList(),
           'conflits_ouverts': (await base.select("SELECT COUNT(*) AS n FROM conflits WHERE etat='ouvert'")).first['n'],
           'resync': {

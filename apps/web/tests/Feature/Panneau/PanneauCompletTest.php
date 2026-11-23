@@ -41,7 +41,6 @@ class PanneauCompletTest extends TestCase
 
     public function test_la_surveillance_leve_puis_resout_une_alerte_et_la_journalise(): void
     {
-        config(['relais.seuil_battement_ms' => 60000]);
         Surveillance::evaluer();
         $this->assertDatabaseHas('relais_alertes', ['type' => 'battement', 'fin' => null]);
         $this->assertDatabaseHas('relais_audit', ['acteur' => 'système', 'action' => 'alerte_battement']);

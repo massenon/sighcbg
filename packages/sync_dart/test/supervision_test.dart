@@ -58,6 +58,16 @@ void main() {
     expect(c.where((x) => '${x['nom']}'.contains('Mobile')), isEmpty, reason: 'les mobiles se supervisent par le relais, pas par silence');
   });
 
+  test('poste jamais vu : « à surveiller » le premier jour, ALERTE au-delà du délai réglé (un jour par défaut, décision U 11)', () async {
+    await m.base.exec("INSERT INTO appareils(uuid,etiquette,role,etat,appaire_le) VALUES('j1','Frais','fileul','actif',?)", [maintenantMs() - 3 * 3600 * 1000]);
+    await m.base.exec("INSERT INTO appareils(uuid,etiquette,role,etat,appaire_le) VALUES('j2','Oublié','fileul','actif',?)", [maintenantMs() - 26 * 3600 * 1000]);
+    final c = await controlesMere(m, disqueLibre: 100 << 30);
+    expect(controle(c, 'Poste « Frais »')['etat'], 'attention');
+    expect('${controle(c, 'Poste « Frais »')['detail']}', contains('premier contact'));
+    expect(controle(c, 'Poste « Oublié »')['etat'], 'alerte');
+    expect('${controle(c, 'Poste « Oublié »')['detail']}', contains('jamais vu'));
+  });
+
   test('appareils bloqués, conflits et erreurs internes remontent', () async {
     await m.base.poserMeta('bloque:u9', 'auth');
     await m.base.exec("INSERT INTO conflits(collection,fiche,champ,a,b,appareil) VALUES('patients','p','tel','1','2','u')");

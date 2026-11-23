@@ -16,7 +16,7 @@ class MereUniqueTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['relais.secret_mere' => self::SECRET, 'relais.seuil_battement_ms' => 60000, 'relais.banc' => false]);
+        config(['relais.secret_mere' => self::SECRET, 'relais.banc' => false]);
     }
 
     private function h(): array

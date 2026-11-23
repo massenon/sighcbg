@@ -231,6 +231,9 @@ abstract class MrbSource {
   /// Dernier battement réussi vers le relais. `null` : le moteur ne l'annonce pas (il le garde dans sa base).
   Future<DateTime?> dernierBattement() async => null;
 
+  /// L'état de santé de la synchronisation rassemblé par la mère (décision U 12) : fileuls, téléphones, battement, boîte du relais, publication, historique. `null` : le service ne le propose pas.
+  Future<Map<String, Object?>?> synchronisation() async => null;
+
   /// Réglages et dernier instantané des indicateurs agrégés. `null` : le service ne propose pas cette publication.
   Future<MrbIndicateursClinique?> indicateursClinique() async => null;
 
@@ -288,6 +291,9 @@ class MrbSourceClient extends MrbSource {
   final ClientMere client;
 
   Future<Map<String, Object?>> _get(String chemin) => client.brut('GET', chemin);
+
+  @override
+  Future<Map<String, Object?>?> synchronisation() => _get('/admin/synchronisation');
 
   @override
   Future<MrbEtat> etat() async {

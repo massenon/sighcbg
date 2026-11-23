@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'package:sigh_sync/sigh_sync.dart' show versionProtocole;
 
 import '../../kit/kit.dart';
 import '../../mere/client_mere.dart';
@@ -358,6 +359,7 @@ class _EtatIndicateurs extends RlsEtatEcran<EcranRlsIndicateurs> {
       if (d?.patients != null) 'patients_actifs': d!.patients,
       if (d != null) 'seq_max': d.etat.seqMax,
       if (d != null) 'retard_replication': d.etat.retardRelais,
+      if (d != null) 'protocole': versionProtocole,
     };
     final verdict = d == null ? null : mrbVerifierIndicateurs(valeurs);
     return rlsPage(context, ecran: 'rls-indicateurs', panne: panne, lecture: d, blocs: [

@@ -5,7 +5,7 @@
         <div class="table-wrap" tabindex="0"><table>
             <thead><tr><th>Paramètre</th><th>Valeur</th><th>Où</th></tr></thead>
             <tbody>
-                <tr><td>Seuil de battement</td><td>{{ $seuil }} min</td><td><code>RELAIS_SEUIL_BATTEMENT_MS</code></td></tr>
+                <tr><td>Seuil de battement</td><td>{{ $seuil }} min</td><td>Réglage « Mère silencieuse au-delà de » (écran Synchronisation des paramètres)</td></tr>
                 <tr><td>Secret de la mère</td><td>@if($secretDefini)•••••••• (défini, non affichable)@else<span class="puce alerte">Non défini</span>@endif</td><td><code>RELAIS_SECRET_MERE</code></td></tr>
                 <tr><td>Rétention de l’audit</td><td>{{ $retention }} jours</td><td><code>RELAIS_RETENTION_AUDIT_JOURS</code>, commande <code>relais:purger</code></td></tr>
                 <tr><td>Espace disque minimal</td><td>{{ $disque }} %</td><td><code>RELAIS_SEUIL_DISQUE_PCT</code></td></tr>

@@ -29,6 +29,7 @@ import 'modules/m1/pieces.dart' show amorcerTypesCertificatsDirection;
 import 'sync/pieces_mises_de_cote.dart';
 import 'sync/service_demandes_tarif.dart';
 import 'sync/service_circuit_achats.dart';
+import 'sync/service_instantanes_stock.dart';
 import 'sync/service_validations_deposees.dart';
 import 'sync/alerte_decisions_mere.dart';
 import 'donnees/service_droits.dart';
@@ -54,6 +55,7 @@ import 'modules/registre.dart';
 import 'shell/coque.dart';
 import 'shell/fenetre_poste.dart';
 import 'sync/etat_sync.dart';
+import 'sync/synchro_fileul.dart';
 import 'sync/configuration_sync.dart';
 import 'core/plages_codes.dart';
 import 'sync/pont_activite.dart';
@@ -229,6 +231,8 @@ Future<void> main() async {
   if (LivraisonJeu.sansJeu) LivraisonJeu.epurerMagasin(magasin);
   // La mère a SUPPRIMÉ PHYSIQUEMENT son jeu de test (Direction, 21/11/2026) : ce poste rattaché purge à son tour l'activité de son magasin.
   moteur.surSuppressionPhysique = (epoque) => cfbPurgerSurSuppressionDeLaMere(magasin, epoque);
+  // L'écran « Synchronisation » d'un FILEUL lit les compteurs de son moteur (décision U 12) ; un poste autonome ou la mère n'ont pas ce moteur de liaison.
+  lireSynchroFileul = params.rejoint && params.mode != ModePoste.mere ? moteur.synchro : null;
   // Le magasin se range sur disque : comptes, mots de passe (hachés), saisies et journal survivent à la fermeture du poste. Sans cela, tout repartait du
   // jeu d'origine à chaque lancement. Les fichiers sont en clair (le chiffrement SQLCipher est l'étape suivante du plan).
   // Les fichiers sont CHIFFRÉS (AES-256-GCM, clé liée à la session Windows par DPAPI) ; `SIGH_CHIFFREMENT=non` les garde en clair (développement).
@@ -348,6 +352,8 @@ Future<void> main() async {
         ..demarrerMere();
       // CIRCUITS D'ACHAT (16/11/2026) : les tâches du comptable et du gestionnaire de stock, et le verdict à l'auteur, naissent de l'ÉTAT du bon que ce poste détient.
       ServiceCircuitAchats.de(magasin).demarrer();
+      // INSTANTANÉ DATÉ DU STOCK (AC, 23/11/2026) : le lot du soir de la mère fige le stock par article et par lot ; les fileuls reçoivent l'instantané, aucun ne le lance.
+      ServiceInstantanesStock.de(magasin).demarrer();
       // AI (16/11/2026) : une décision reçue et non appliquée au-delà du délai réglé s'alerte (validateur concerné et administrateur), sans rien bloquer.
       AlerteDecisionsMere.de(magasin)
         ..matrice = (() => matriceVive.matrice)

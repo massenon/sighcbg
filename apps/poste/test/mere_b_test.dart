@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'package:sigh_sync/sigh_sync.dart' show versionProtocole;
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/core/service_parametres.dart';
@@ -846,7 +847,7 @@ void main() {
   });
 
   group('indicateurs publiés', () {
-    testWidgets('l’aperçu porte EXACTEMENT les trois champs du moteur, avec leurs valeurs lues', (t) async {
+    testWidgets('l’aperçu porte EXACTEMENT les quatre champs du moteur (dont la version du protocole), avec leurs valeurs lues', (t) async {
       final f = Faux()
         ..patients = 18042
         ..etatV = unEtat(seqMax: 500, repSeq: 480);
@@ -855,8 +856,9 @@ void main() {
       expect(apercu, contains('"patients_actifs": 18042'));
       expect(apercu, contains('"seq_max": 500'));
       expect(apercu, contains('"retard_replication": 20'));
+      expect(apercu, contains('"protocole": $versionProtocole'), reason: 'la version du protocole vient du moteur (U 9)');
       expect(RegExp(r'"(\w+)":').allMatches(apercu).map((m) => m.group(1)).toList()..remove('indicateurs'), mrbChampsPublies);
-      expect(kpi(t, 'Champs publiés'), '3');
+      expect(kpi(t, 'Champs publiés'), '4');
       expect(kpi(t, 'Données de santé'), 'Aucune');
       expect(kpi(t, 'Fréquence'), 'non disponible');
     });
@@ -881,7 +883,7 @@ void main() {
       await ouvrir(t, 'mere-indicateurs', f);
       expect(kpi(t, 'Données de santé'), 'non disponible');
       final apercu = t.widget<SelectableText>(find.byKey(const Key('mrb:apercu-indicateurs'))).data!;
-      expect('non disponible'.allMatches(apercu).length, 3);
+      expect('non disponible'.allMatches(apercu).length, 4);
     });
   });
 

@@ -66,6 +66,8 @@ const Set<String> collectionsActivite = {
   'versements',
   // LE RAPPROCHEMENT MOBILE MONEY (23/11/2026) : une ligne de journal par versement rapproché (famille B, ajout seul), avec les versements ; jamais vers un téléphone.
   'rapprochementsVersement',
+  // L'INSTANTANÉ DATÉ DU STOCK (23/11/2026) : une fiche par jour figée par la MÈRE (famille B, ajout seul), reçue par les fileuls ; jamais vers un téléphone.
+  'instantanesStock',
   // LES ÉLÉMENTS DE RÉFÉRENCE (23/11/2026) : allergies, antécédents, natures de visite ajoutés par saisie libre ou par l'écran « Éléments médicaux » (famille A, fiches descriptives).
   'elementsReference',
   'mouvements',
@@ -123,7 +125,7 @@ const Set<String> collectionsActivite = {
 const Set<String> collectionsAjoutSeul = {'lecturesOcr'};
 
 /// Les référentiels d'ACTIVITÉ que la mère seule écrit (famille R de la mère) : un fileul les reçoit, il ne les envoie pas.
-const Set<String> collectionsDeLaMereSeule = {'produits', ...facturesTiersCollectionsSync};
+const Set<String> collectionsDeLaMereSeule = {'produits', 'instantanesStock', ...facturesTiersCollectionsSync};
 
 /// Le registre des VARIATIONS de compteur dans le journal (stock des produits, quantité restante des lots).
 const String collectionDeltas = 'deltasCompteurs';

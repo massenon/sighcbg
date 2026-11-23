@@ -1,7 +1,7 @@
 /// Moteur de synchronisation SIGH-CBG (repris de SIGH-CBG) : poste mère, poste fileul, mobile.
 library;
 
-export 'src/commun.dart' show arg, uuid7, Err;
+export 'src/commun.dart' show arg, uuid7, Err, versionProtocole;
 export 'src/mere.dart' show Mere, ConfigMere;
 export 'src/fileul.dart' show Fileul, ConfigFileul;
 export 'src/mobile.dart' show Mobile, ConfigMobile;

@@ -354,7 +354,8 @@ void main() {
       // `parametres` est LUE (jamais écrite) : le préavis de péremption et les bornes de la balance âgée sont des réglages de clinique (Q10, Q14).
       expect(lues.contains('parametres'), isTrue);
       // `actes` (secteur des actes, pour la ventilation des recettes par secteur) et `courriers` (registre du courrier) sont lues sans jamais écrire : une collection absente est VIDE.
-      expect(lues.difference({...magasin().keys, 'actes', 'courriers'}), isEmpty, reason: 'une collection lue que le jeu de test ne connaît pas');
+      // `instantanesStock` (23/11/2026, décision AC) : les instantanés datés du stock, lus pour « le stock à une date » ; absente du jeu d'essai, elle est vide.
+      expect(lues.difference({...magasin().keys, 'actes', 'courriers', 'instantanesStock'}), isEmpty, reason: 'une collection lue que le jeu de test ne connaît pas');
     });
     test('diagnostic, envoi hors clinique, injonction : refusés sans lire une seule donnée', () {
       final lectures = <String>[];

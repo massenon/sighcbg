@@ -225,9 +225,9 @@ const List<String> mrbVideSpec = [
 // Indicateurs publiés (M-14) et opacité du relais (M-13), spec §12
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
-/// La liste FERMÉE des COMPTEURS que la mère publie au relais en clair (`POST /mere/indicateurs`, `Pont.demarrer`). Un test lit `pont.dart` et vérifie que cette liste, avec
+/// La liste FERMÉE des COMPTEURS que la mère publie au relais en clair (`POST /mere/indicateurs`, `Pont.demarrer`). Un test lit `indicateursBattement` de `pont.dart` et vérifie que cette liste, avec
 /// [mrbChampsStructures], est exactement celle du moteur : elle ne peut pas dériver sans que la suite de tests l'annonce.
-const List<String> mrbChampsPublies = ['patients_actifs', 'seq_max', 'retard_replication'];
+const List<String> mrbChampsPublies = ['patients_actifs', 'seq_max', 'retard_replication', 'protocole'];
 
 /// Lot RLS-SYNC : les champs STRUCTURÉS de la même publication. `fileuls` est un tableau de compteurs et d'horodatages, jamais un texte libre : sa liste blanche et ses types sont
 /// ceux de `synchro_fileuls.dart`, vérifiés par [synchroVerifierIndicateurs].
