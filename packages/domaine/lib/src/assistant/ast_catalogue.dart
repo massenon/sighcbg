@@ -355,12 +355,13 @@ const List<IntentionAst> catalogueAstDefaut = [
     id: 'I17',
     groupe: 'Patients (M1)',
     libelle: 'Vue du dossier : ordonnances, pièces, courriers, compte rendu opératoire, anesthésie',
-    ecransLecture: ['m2-ordonnances', 'm1-pieces', 'm1-reference', 'm1-contre-reference', 'm13-courriers', 'm3-bloc-cro', 'm3-cr-anesthesie', 'm3-cpa'],
+    ecransLecture: ['m2-ordonnances', 'm1-pieces', 'm1-reference', 'm1-contre-reference', 'm13-courriers', 'm3-bloc-cro', 'm3-cr-anesthesie', 'm3-cpa', 'm4-comptes-rendus', 'm2-consultation-fiche'],
     sources: [
       'collection `ordonnances` : numero, date, patientCode',
       'collection `pieces` : reference, libelle, dateDelivrance, patientCode',
       'collections `fichesReference` et `contreReferences` (courriers de référence) : numero, patientCode',
       'collections `crOperatoires`, `crAnesthesie`, `cpa` : reference, dateOperation, patientCode',
+      'collections `crMaternite` (écran « Comptes rendus de maternité ») et `dossiersConsultation` (le dossier de consultation renvoie à l’écran « Fiche de consultation ») : reference, dateHeure / dateArrivee, patientCode — décision M du 23/11/2026',
       'collection `courriers` (registre du courrier, `m13-courriers`) : reference, sens, date, correspondant, nature — aucun lien structuré avec un dossier : le courrier d’un patient est celui dont l’objet ou les observations portent son code',
     ],
     statut: 'petit_lot',
@@ -368,7 +369,7 @@ const List<IntentionAst> catalogueAstDefaut = [
         'Les documents numérisés (`documentsPatient`) suivent leur propre droit (zone 2) et ne sont pas lus ici.',
     indices: [
       ('courrier*', 5), ('ordonnance*', 5), ('certificat*', 4), ('document*', 2), ('piece*', 3), ('attestation*', 3), ('compte rendu operatoire', 6), ('cro', 4), ('anesthesie', 4), ('fiche d anesthesie', 6),
-      ('consultation pre anesthesique', 6), ('fiche de reference', 5), ('contre reference', 5), ('tout le dossier', 5), ('dossier complet', 5),
+      ('consultation pre anesthesique', 6), ('compte rendu de maternite', 6), ('fiche de reference', 5), ('contre reference', 5), ('tout le dossier', 5), ('dossier complet', 5),
     ],
     requis: ['patient'],
     historique: true,
