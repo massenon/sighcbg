@@ -104,6 +104,9 @@ const familleDeBase = <String, String>{
   // PLANNING INDIVIDUEL (Direction, 16/11/2026, §8) : une version de régime individuel est IMMUABLE et datée (elle explique des vacations déjà posées) : famille B, ajout seul ;
   // la poser chez un fileul la fait connaître de la mère et des autres postes (primes, paie). Elle porte l'honoraire de l'agent : jamais vers un téléphone.
   'regimesIndividuels': 'B',
+  // PLANNING PERSONNALISÉ (AW, Direction, 23/11/2026) : une version du modèle d'un agent est IMMUABLE et datée (famille B, ajout seul) ; la définir chez un fileul la fait connaître de la mère
+  // et des autres postes (le planning se pose sur le poste qui applique). Jamais vers un téléphone (`collectionsPlanningPersoJamaisMobile`).
+  'planningsPersonnalises': 'B',
   // LE PLAN DE TRAVAIL ANNUEL (lot PTA, Direction de Baguidi, 17/11/2026) : les actions (`planAnnuel`), les en-têtes par exercice et version (`plansTravail`) et les trois référentiels
   // administrables (axes, états d'avancement, sources de financement) passent entre postes, champ à champ, dans les deux sens. L'ADOPTION et la CLÔTURE ne s'écrivent que par le dépôt du détenteur du geste,
   // appliqué par la mère ; un plan adopté ne se réécrit pas (programme figé) : voir `refusPlanTravail` et `refusActionPta` du domaine, appliqués dans `traiter`. Une action porte un budget :
@@ -161,6 +164,9 @@ final Set<String> collectionsPlanTravailJamaisMobile = {...ptaCollections};
 /// Décision 12 du 17/11/2026 : le planning (vacations, propositions, congés, missions, présences) porte des honoraires, des motifs d'absence et des horaires nominatifs : il ne part JAMAIS vers un téléphone
 /// (RG-13) ; aucun écran du mobile ne le lit. Même exclusion que la rémunération.
 final Set<String> collectionsPlanningJamaisMobile = {...planningCollectionsSync};
+
+/// AW (23/11/2026) : le modèle de planning personnalisé d'un agent (équipe du Surveillant) ne part jamais vers un téléphone : aucun écran du mobile ne le lit.
+const Set<String> collectionsPlanningPersoJamaisMobile = {'planningsPersonnalises'};
 /// 17/11/2026 : la facture à une entreprise et son avoir portent l'IFU et le nom d'une entreprise et le souscripteur qu'elle prend en charge : nominatif (RG-13), jamais vers un téléphone.
 final Set<String> collectionsFacturesTiersJamaisMobile = {...facturesTiersCollectionsSync};
 /// 17/11/2026 : les fiches d'aide de l'assistant (aucun écran du mobile ne les lit) et les documents fiscaux déposés (liasse, classeur : donnée financière, réservée aux profils comptables, RG-13)
@@ -937,7 +943,7 @@ class Mere {
         // Un mobile ne reçoit pas la configuration de la clinique (comptes, hachés, droits…) : le filtre est dans la requête, de sorte que chaque page soit pleine
         // d'opérations visibles et que le curseur du téléphone avance toujours.
         // L0 : les paramètres ne passent JAMAIS par ce chemin pour un mobile ; la liste blanche lui est publiée par le pont (`Pont.diffuser`), qui la contrôle fiche par fiche.
-        final exclues = app.role == 'mobile' ? [...collectionsPosteSeulement, ...collectionsPrixJamaisMobile, ...collectionsRemunerationJamaisMobile, ...collectionsAssuranceJamaisMobile, ...collectionsFinanceJamaisMobile, ...collectionsPlanTravailJamaisMobile, ...collectionsPlanningJamaisMobile, ...collectionsFacturesTiersJamaisMobile, ...collectionsDocumentsJamaisMobile, parCollectionParametres] : const <String>[];
+        final exclues = app.role == 'mobile' ? [...collectionsPosteSeulement, ...collectionsPrixJamaisMobile, ...collectionsRemunerationJamaisMobile, ...collectionsAssuranceJamaisMobile, ...collectionsFinanceJamaisMobile, ...collectionsPlanTravailJamaisMobile, ...collectionsPlanningJamaisMobile, ...collectionsPlanningPersoJamaisMobile, ...collectionsFacturesTiersJamaisMobile, ...collectionsDocumentsJamaisMobile, parCollectionParametres] : const <String>[];
         final filtre = exclues.isEmpty ? '' : ' AND collection NOT IN (${List.filled(exclues.length, '?').join(',')})';
         // Un fileul ne reçoit que les demandes d'import qu'il a créées (la mère, jamais appelée ici par un fileul, garde tout) : le filtre est dans la requête.
         final reserve = app.role == 'mere' ? '' : _sqlDemandesDuPoste;

@@ -302,8 +302,16 @@ const String gesteRhEtapeDaf = 'rh_etape_daf';
 const String gesteRhPointerBadge = 'rh_pointer_badge';
 
 /// CONFIRMER UNE VALEUR D'ATTENTE du dossier d'un agent (salaire, catégorie, date d'embauche, numéro CNSS) : lever son marquage « provisoire » sur motif, journalisé
-/// (RG-12). Saisir la valeur remise l'arrête déjà ; ce geste confirme une valeur d'attente TELLE QUELLE. Origine : la DAF, la Direction et l'administrateur.
+/// (RG-12). Saisir la valeur remise l'arrête déjà ; ce geste confirme une valeur d'attente TELLE QUELLE. Origine : la DAF et l'administrateur seulement (BF 3, 23/11/2026).
 const String gesteRhConfirmerValeur = 'rh_confirmer_valeur';
+
+/// OUVRIR LA FICHE DU PERSONNEL DE SON ÉQUIPE (BF 1 à 3, Direction, 23/11/2026) : la fiche COMPLÈTE d'un agent des services du Surveillant, sans les champs de paie. Le droit
+/// ne vaut que pour l'équipe ([PorteePersonnel.equipe]) ; un rôle qui lit déjà tout le personnel n'a aucun périmètre d'équipe. Origine : le surveillant.
+const String gesteFicheEquipePersonnel = 'ouvrir_fiche_personnel_equipe';
+
+/// RÉGLER LE PLANNING PERSONNALISÉ d'un agent (modèle hebdomadaire ou mensuel, application à une période). Origine : le surveillant (pour son équipe), la DAF et l'administrateur.
+/// Le régime individuel reste au geste [gesteRhPlanningIndividuel], les vacations au geste [gesteRhEncadrer].
+const String gesteRhPlanningPersonnalise = 'rh_planning_personnalise';
 
 /// EXÉCUTER L'IMAGERIE sans la prescrire : lire tous les comptes rendus, ouvrir celui d'un examen payé, ne jamais créer de demande. Origine : le technicien d'échographie et le
 /// Responsable Radiologie (`rolesExecutantsImagerie`).
@@ -868,8 +876,22 @@ const List<GesteReserve> gestesReserves = [
       libelle: 'Confirmer une valeur d’attente du dossier d’un agent',
       module: '*',
       ecran: '',
-      rolesDefaut: ['da', 'direction', 'admin'],
-      aide: 'Lever le marquage « provisoire » du salaire, de la catégorie, de la date d’embauche ou du numéro CNSS d’un agent, sur motif journalisé. Origine : la DAF, la Direction et l’administrateur.'),
+      rolesDefaut: ['da', 'admin'],
+      aide: 'Lever le marquage « provisoire » du salaire, de la catégorie, de la date d’embauche ou du numéro CNSS d’un agent, sur motif journalisé. Origine : la DAF et l’administrateur seulement (BF 3, 23/11/2026) ; jamais depuis la fiche de l’équipe.'),
+  GesteReserve(
+      id: gesteFicheEquipePersonnel,
+      libelle: 'Ouvrir la fiche du personnel de son équipe',
+      module: '*',
+      ecran: '',
+      rolesDefaut: ['surveillant'],
+      aide: 'Ouvrir la fiche COMPLÈTE d’un agent des services dont on a la charge, sans les champs de paie (salaire, CNSS, assurance, primes), masqués par le domaine. Origine : le surveillant (BF 1 à 3, 23/11/2026).'),
+  GesteReserve(
+      id: gesteRhPlanningPersonnalise,
+      libelle: 'Régler le planning personnalisé d’un agent',
+      module: '*',
+      ecran: '',
+      rolesDefaut: ['surveillant', 'da', 'admin'],
+      aide: 'Définir le modèle (hebdomadaire ou mensuel) d’un agent et l’appliquer à une période : vacations écrites validées par celui qui applique. Le surveillant le règle pour SON équipe seulement. Origine : le surveillant, la DAF et l’administrateur.'),
   GesteReserve(
       id: gesteImagerieExecuter,
       libelle: 'Exécuter l’imagerie sans la prescrire',

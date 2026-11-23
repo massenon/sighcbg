@@ -7,6 +7,7 @@ import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../../shell/gestes_ecran.dart';
 import '../m4/mat_commun.dart';
 
 /// Briques communes aux écrans RH du premier lot (M10) : mise en page seulement — les règles chiffrées vivent dans
@@ -16,6 +17,16 @@ import '../m4/mat_commun.dart';
 /// qu'avec le droit d'ÉCRIRE l'écran ou de VOIR l'écran des primes (`m10-primes`). Le critère est la MATRICE, jamais un nom de rôle : le Surveillant ouvre la fiche du personnel en
 /// lecture seule (surcharge d'écran de sa fiche) sans que rien de ce qui se paie ni de ce qui se soigne ne s'affiche. Hors coque (matrice non branchée), rien n'est masqué.
 bool voitRemunerationAgent(ContexteEcran c) => c.droit.editer || (c.donnees?.matrice.peutVoir(c.role, 'm10-primes') ?? true);
+
+/// LA PORTÉE DE LA SESSION SUR LE PERSONNEL (BF 1 à 7, Direction, 23/11/2026), tirée des DROITS, jamais d'un nom de rôle : « complète » quand la session lit tout le personnel, rémunération
+/// comprise (administrateur, DAF, Direction : aucun périmètre d'équipe) ; « équipe » quand elle détient le geste « ouvrir la fiche du personnel de son équipe » sans lire tout ; « aucune »
+/// sinon (un droit de planning sans l'un ni l'autre est refusé `FICHE_EQUIPE_RESERVEE`). Hors coque (matrice non branchée) : complète, rien n'est limité.
+PorteePersonnel porteePersonnelDe(ContexteEcran c) {
+  final mat = c.donnees?.matrice;
+  if (mat == null) return PorteePersonnel.complete;
+  final lecture = mat.peutVoir(c.role, 'm10-personnel') && (mat.peutEditer(c.role, 'm10-personnel') || mat.peutVoir(c.role, 'm10-primes'));
+  return porteePersonnelRh(lectureComplete: lecture, geste: gestePeutEcran(c, gesteFicheEquipePersonnel));
+}
 
 /// Ce qui remplace une valeur masquée : il le DIT (un champ vide se lirait comme une donnée absente).
 const String remunerationReservee = 'Information réservée — droit requis : lire la rémunération du personnel';

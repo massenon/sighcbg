@@ -10,6 +10,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
 import '../../sync/service_validations_deposees.dart';
+import 'rha_commun.dart' show porteePersonnelDe;
 
 /// Les briques communes des cinq écrans du planning individuel, du circuit de validation et des propositions (lots L4 à L6, Direction, 09/11/2026) : la
 /// carte des réglages, le badge et les commandes de validation, les refus nommés. Les RÈGLES sont celles du domaine (`planning_rh.dart`), assemblées au
@@ -22,6 +23,7 @@ PlanningRhPoste rhbPlanningPoste(ContexteEcran c) => PlanningRhPoste(c.magasin,
     auteur: () => acteur(c).nom,
     role: c.role,
     horloge: () => c.aujourdhui,
+    porteeEnForce: () => porteePersonnelDe(c),
     deposer: ServiceInstallation.de(c.magasin).rattache ? ServiceValidationsDeposees.de(c.magasin).deposeurPlanning(role: c.role, acteur: acteur(c).nom) : null);
 
 /// Le message d'un geste du planning qui a réussi : le succès, ou « transmis à la mère, en attente » quand la validation s'est DÉPOSÉE (jamais « validé » avant la confirmation de la mère).

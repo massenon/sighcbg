@@ -74,12 +74,15 @@ void _personnel(Contexte ctx) {
         'poste': a.poste,
         'service': a.service,
         'categorie': '',
+        // AW (23/11/2026) : les QUATRE valeurs d'attente de chaque agent sont marquées (catégorie et CNSS non remis : « à renseigner », jamais inventés).
+        'categorieProvisoire': true,
         'salaireBase': a.salaire,
         'salaireProvisoire': true,
         // Date d'attente : le début de la fenêtre du jeu. La vraie date d'embauche n'a pas été remise ; le moteur de paie en a besoin pour l'ancienneté.
         'dateEmbauche': Contexte.date(Contexte.debutFenetre),
         'dateEmbaucheProvisoire': true,
         'cnss': '',
+        'cnssProvisoire': true,
         'telephone': '',
         'situation': '',
         'statut': 'actif',

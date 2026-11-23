@@ -88,6 +88,9 @@ const Set<String> collectionsActivite = {
   // PLANNING INDIVIDUEL (Direction, 16/11/2026, §8) : la version de régime individuel posée sur un poste (immuable, datée : famille B de la mère) rejoint la mère et les autres postes,
   // qui calculent primes et paie sur le régime EFFECTIF de l'agent. Jamais vers un téléphone (elle porte l'honoraire de l'agent).
   'regimesIndividuels',
+  // PLANNING PERSONNALISÉ (AW, Direction, 23/11/2026) : la version du modèle posée sur un poste (immuable, datée : famille B de la mère) rejoint la mère et les autres postes. Jamais vers un
+  // téléphone.
+  'planningsPersonnalises',
   // LE PLAN DE TRAVAIL ANNUEL (lot PTA, Direction de Baguidi, 17/11/2026) : les actions, les en-têtes de plan (par exercice et version) et les trois référentiels administrables (axes, états,
   // sources de financement) voyagent comme des fiches descriptives (famille A de la mère). L'ADOPTION et la CLÔTURE se DÉPOSENT et la mère les applique ; l'état d'un plan ne régresse pas par une
   // fusion tardive (`fusionnerPlanTravail` du domaine). Jamais vers un téléphone (une action porte un budget).

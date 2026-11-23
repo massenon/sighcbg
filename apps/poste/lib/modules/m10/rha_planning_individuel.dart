@@ -9,6 +9,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
 import 'rha_commun.dart' show voitRemunerationAgent;
+import 'rha_planning_perso.dart';
 import 'rhb_circuit.dart' show rhbPlanningPoste, rhbToastRefus;
 import 'rhb_commun.dart';
 import 'rhb_planning.dart' show honoraireReserve;
@@ -58,11 +59,12 @@ String texteChampRegime(RegimeRhResolu r, String champ, {bool montants = true}) 
     case 'repos':
       return r.repos == null ? 'Aucun repos codifié' : rhbTypePlanningLabel(r.repos);
     case 'cycle':
-      return r.cycle == null ? '—' : '${nombre(r.cycle)} jours';
+      return r.cycle == null ? (r.mode == modeRemplacementRh ? 'Non défini' : '—') : '${nombre(r.cycle)} jours';
     case 'honoraire':
-      if (r.honoraire == null) return 'Aucun';
+      if (r.honoraire == null) return r.mode == modeRemplacementRh ? 'Non défini' : 'Aucun';
       return montants ? money(r.honoraire) : honoraireReserve;
     case 'honorairePeriodicite':
+      if (r.honoraire == null && r.mode == modeRemplacementRh) return 'Non définie';
       return r.honoraire == null ? '—' : (r.honorairePeriodicite == 'occurrence' ? 'Par occurrence' : 'Mensuelle');
     case 'heureDebut':
       return r.heureDebut ?? 'Selon la vacation (référentiel)';
@@ -184,7 +186,7 @@ class _EtatOnglet extends State<OngletPlanningIndividuel> {
     return Padding(
         padding: const EdgeInsets.only(top: 16),
         child: ListenableBuilder(
-            listenable: Listenable.merge([for (final n in const ['planning', 'conges', 'regimesTravail', 'regimesIndividuels']) c.magasin.collection(n)]),
+            listenable: Listenable.merge([for (final n in const ['planning', 'conges', 'regimesTravail', 'regimesIndividuels', 'planningsPersonnalises']) c.magasin.collection(n)]),
             builder: (context, _) => _corps(context, c, d)));
   }
 
@@ -198,6 +200,8 @@ class _EtatOnglet extends State<OngletPlanningIndividuel> {
     final historique = p.historique(e['id']);
     final travaillees = cal.where((j) => j.vacation != null && (rhbTypePlanning(j.vacation!['type'])?.duree ?? 0) > 0).toList();
     final hon = p.honoraireMois(e, ref.year, ref.month);
+    // LE PÉRIMÈTRE D'ÉQUIPE (BF, 23/11/2026) : le Surveillant ne règle le régime que de SON équipe ; hors de la portée, les commandes sont ABSENTES et le refus se lit.
+    final hors = p.perimetreEquipe(e);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       CarteRegimeEffectif(
         regime: regime,
@@ -210,7 +214,7 @@ class _EtatOnglet extends State<OngletPlanningIndividuel> {
                 taille: TailleBouton.sm,
                 variante: VarianteBouton.secondaire,
                 onPressed: () => _historique(widget.ctx, historique, d.montants)),
-          if (d.ecrire) ...[
+          if (d.ecrire && hors == null) ...[
             BoutonSigh(libelle: 'Déroger', icone: LucideIcons.userCog, taille: TailleBouton.sm, onPressed: () => ouvrirSaisieRegime(widget.ctx, c, p, e, modeDerogationRh)),
             BoutonSigh(
                 libelle: 'Remplacer le régime',
@@ -272,6 +276,8 @@ class _EtatOnglet extends State<OngletPlanningIndividuel> {
         ],
         child: _vue == 'semaine' ? _semaine(cal) : _mois(cal, c),
       ),
+      const SizedBox(height: 16),
+      CartePlanningPersonnalise(agent: e, c: c, ctx: widget.ctx),
       const SizedBox(height: 8),
       const NoteSigh(
           'Chaque jour se lit sous le régime EN VIGUEUR À CE JOUR (une dérogation datée n’efface jamais l’historique). Les congés affichés sont les congés validés. Une vacation posée garde le régime sous lequel elle l’a été.'),
@@ -405,11 +411,16 @@ void ouvrirSaisieRegime(BuildContext ctx, ContexteEcran c, PlanningRhPoste p, Fi
         for (final t in rhbTypesPlanning)
           if (t.duree > 0) OptionChamp(t.id, '${t.label} (${t.debut} → ${t.fin})')
       ]),
-      const ChampDef(nom: 'repos', libelle: 'Repos', type: TypeChamp.select, options: [
-        OptionChamp('', 'Suit la catégorie'),
+      ChampDef(
+          nom: 'repos',
+          libelle: 'Repos',
+          type: TypeChamp.select,
+          aide: mode == modeRemplacementRh ? 'Obligatoire pour un remplacement (ou porté par le régime adopté) : « Aucun » se dit, il ne se déduit pas.' : null,
+          options: [
+        OptionChamp('', mode == modeRemplacementRh ? 'À choisir' : 'Suit la catégorie'),
         OptionChamp('repos24', 'Repos 24h'),
         OptionChamp('repos48', 'Repos 48h'),
-        OptionChamp('aucun', 'Aucun repos codifié'),
+        const OptionChamp('aucun', 'Aucun repos codifié'),
       ]),
       const ChampDef(nom: 'cycle', libelle: 'Cycle (jours)', type: TypeChamp.nombre),
       const ChampDef(nom: 'heureDebut', libelle: 'Heure de début', indicatif: '08:00', col: ColChamp.tiers),

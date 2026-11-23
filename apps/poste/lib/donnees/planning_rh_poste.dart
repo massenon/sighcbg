@@ -13,8 +13,21 @@ import 'magasin.dart';
 /// Les écrans (carte des régimes individuels, filtres avancés, commandes de validation, écran des propositions) sont portés au lot Y (E2339 et suivants) : ils
 /// n'appellent que ce fichier et le domaine, jamais une règle écrite à l'écran.
 class PlanningRhPoste {
-  PlanningRhPoste(this.m, {required this.auteur, required this.role, DateTime Function()? horloge, this.deposer, this.appliqueDepot = false, this.gestesEnForce}) : _horloge = horloge ?? DateTime.now;
+  PlanningRhPoste(this.m,
+      {required this.auteur, required this.role, DateTime Function()? horloge, this.deposer, this.appliqueDepot = false, this.gestesEnForce, this.porteeEnForce})
+      : _horloge = horloge ?? DateTime.now;
   final Magasin m;
+
+  /// LA PORTÉE de la session sur le personnel (BF 1 à 7, 23/11/2026), tirée des DROITS de la matrice en force par l'écran qui appelle (lecture complète, geste « ouvrir la fiche de son
+  /// équipe »). Absente (un test nu, la mère qui applique un dépôt de vacation) : aucune portée n'est opposée, même repli que [gestesOrigine] — le périmètre d'équipe se contrôle
+  /// là où la matrice est connue, jamais d'après un nom de rôle.
+  final PorteePersonnel Function()? porteeEnForce;
+
+  /// La portée de la session ([PorteePersonnel.complete] sans matrice branchée).
+  PorteePersonnel portee() => porteeEnForce?.call() ?? PorteePersonnel.complete;
+
+  /// Le périmètre d'équipe pour [agent] : `null` (permis) ou le refus nommé (`FICHE_EQUIPE_RESERVEE`, `AGENT_HORS_EQUIPE`, `EQUIPE_INDETERMINEE`).
+  RefusRh? perimetreEquipe(Fiche? agent) => agent == null ? null : controlerPerimetreEquipeRh(portee: portee(), agent: agent, moi: moi());
   final String Function() auteur;
   final String role;
 
@@ -146,6 +159,10 @@ class PlanningRhPoste {
       if (x['id'] == employeId) e = x;
     }
     final versions = _versions(employeId);
+    if (e != null && _gestes.peut(role, gesteRhPlanningIndividuel)) {
+      final hors = perimetreEquipe(e);
+      if (hors != null) return hors.toJson();
+    }
     final r = validerDerogationRh(
       gestes: _gestes,
       role: role,
@@ -189,6 +206,11 @@ class PlanningRhPoste {
   }) {
     final e = _agent(employeId);
     final versions = _versions(employeId);
+    // Le droit d'écrire le régime d'abord (refus nommé du domaine), puis le périmètre : le Surveillant ne règle que SON équipe.
+    if (e != null && (_gestes.peut(role, gesteRhPlanningIndividuel))) {
+      final hors = perimetreEquipe(e);
+      if (hors != null) return hors.toJson();
+    }
     final r = validerRegimeIndividuelRh(
       gestes: _gestes,
       role: role,
@@ -226,6 +248,96 @@ class PlanningRhPoste {
     }, prefixe: 'RGI');
     return {
       'ok': true, 'id': res.fiche['id'], 'version': versions.length + 1, 'mode': f['mode'], 'champs': (f['champs'] as Map).keys.toList(), 'aValider': f['aValider'],
+    };
+  }
+
+  /// Les versions ACTIVES du planning personnalisé d'un agent (collection `planningsPersonnalises`).
+  List<Fiche> versionsPlanningPerso(Object? employeId) => [
+        for (final v in m.collection('planningsPersonnalises').actives)
+          if (v['employeId'] == employeId) v
+      ];
+
+  /// PLANNING PERSONNALISÉ (AW, Direction, 23/11/2026) : DÉFINIR une version du modèle d'un agent (semaine ou mois type). Contrôlée par le domaine (`validerPlanningPersoRh` : droit,
+  /// périmètre d'équipe, date jamais passée, semaine en boucle, refus nommés), écrite comme une version IMMUABLE et datée (famille B de la mère). Rend `{'ok': true, 'id': …}` ou le refus.
+  Map<String, Object?> definirPlanningPerso({
+    required Object? employeId,
+    required String? periodicite,
+    required String? dateEffet,
+    required Object? jours,
+    required String? motif,
+  }) {
+    final e = _agent(employeId);
+    final versions = versionsPlanningPerso(employeId);
+    final d = dateEffet ?? '';
+    final r = validerPlanningPersoRh(
+      role: role,
+      agent: e,
+      portee: portee(),
+      moi: moi(),
+      periodicite: periodicite,
+      dateEffet: dateEffet,
+      motif: motif,
+      jours: jours,
+      regime: e == null || !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(d) ? RegimeRhResolu(date: d) : regimeALaDate(e, d),
+      versions: versions,
+      aujourdhui: aujourdhui,
+      gestes: _gestes,
+    );
+    if (r.refus != null) return r.refus!.toJson();
+    final res = m.collection('planningsPersonnalises').inserer({
+      'employeId': e!['id'], 'employe': e['nomComplet'], 'matricule': e['matricule'], 'fonction': e['fonction'], 'service': e['service'], 'periodicite': periodicite,
+      'jours': r.jours, 'dateEffet': dateEffet, 'motif': (motif ?? '').trim(), 'version': versions.length + 1, 'creeLe': aujourdhui, 'creePar': auteur(), 'statut': 'actif',
+    }, prefixe: 'PPE');
+    return {'ok': true, 'id': res.fiche['id'], 'version': versions.length + 1, 'annuler': res.annuler};
+  }
+
+  /// L'APERÇU de l'application du modèle d'un agent à une période (aucune écriture) : une ligne par jour (`a_poser`, `occupe`, `refuse`, `libre`, `sans_modele`).
+  ({RefusRh? refus, List<LigneApplicationRh> lignes}) apercuPlanningPerso({required Object? employeId, required String? du, required String? au}) {
+    final e = _agent(employeId);
+    return apercuApplicationPersoRh(
+      role: role,
+      agent: e,
+      portee: portee(),
+      moi: moi(),
+      du: du,
+      au: au,
+      versions: versionsPlanningPerso(employeId),
+      planningActif: _planningControle(),
+      regimeALaDate: (jour) => regimeALaDate(e!, jour),
+      gestes: _gestes,
+    );
+  }
+
+  /// APPLIQUER le modèle à une période : chaque jour `a_poser` de l'aperçu s'écrit par [poserVacation] (le même contrôle, la même écriture : la vacation est VALIDÉE par celui qui
+  /// applique ; chez un fileul, elle se DÉPOSE comme toute validation). Un jour occupé ou refusé par la grille n'est JAMAIS écrasé : il est nommé dans le bilan, sans bloquer les autres.
+  /// Rend `{'ok': true, 'posees': n, 'occupes': […], 'refuses': […], 'enAttenteMere': bool, 'annuler': …}` ou le refus nommé de l'aperçu.
+  Map<String, Object?> appliquerPlanningPerso({required Object? employeId, required String? du, required String? au}) {
+    final ap = apercuPlanningPerso(employeId: employeId, du: du, au: au);
+    if (ap.refus != null) return ap.refus!.toJson();
+    final posees = <Map<String, Object?>>[], occupes = <Map<String, Object?>>[], refuses = <Map<String, Object?>>[];
+    final annulations = <void Function()>[];
+    var attente = false;
+    for (final l in ap.lignes) {
+      if (l.etat == 'occupe') occupes.add({'date': l.date, 'type': l.type, 'code': l.code, 'motif': l.motif});
+      if (l.etat == 'refuse') refuses.add({'date': l.date, 'type': l.type, 'code': l.code, 'motif': l.motif});
+      if (l.etat != 'a_poser') continue;
+      final r = poserVacation(employeId: employeId, date: l.date, type: l.type, observation: 'Planning personnalisé');
+      if (r['ok'] == true) {
+        posees.add({'date': l.date, 'type': l.type, 'id': r['id']});
+        if (r['enAttenteMere'] == true) attente = true;
+        final a = r['annuler'];
+        if (a is void Function()) annulations.add(a);
+      } else {
+        refuses.add({'date': l.date, 'type': l.type, 'code': r['code'], 'motif': r['motif']});
+      }
+    }
+    return {
+      'ok': true, 'posees': posees.length, 'vacations': posees, 'occupes': occupes, 'refuses': refuses, 'enAttenteMere': attente,
+      'annuler': () {
+        for (final a in annulations.reversed) {
+          a();
+        }
+      },
     };
   }
 

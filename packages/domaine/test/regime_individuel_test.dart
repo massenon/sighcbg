@@ -126,6 +126,18 @@ void main() {
       expect(poser('derogation', const {}).refus!.code, 'AUCUNE_DEROGATION');
     });
 
+    test('AW : un remplacement exige les vacations ET le repos ; cycle, honoraire et périodicité non dits restent « non défini »', () {
+      final sansRepos = poser('remplacement', {'vacations': ['permanence']});
+      expect(sansRepos.refus!.code, 'REMPLACEMENT_INCOMPLET');
+      expect(sansRepos.refus!.motif, contains('repos'));
+      final complet = poser('remplacement', {'vacations': ['permanence'], 'repos': 'aucun'});
+      expect(complet.refus, isNull, reason: '« aucun » se dit, il ne se déduit pas');
+      final champs = (complet.fiche!['champs'] as Map).cast<String, Object?>();
+      expect([champs.containsKey('cycle'), champs.containsKey('honoraire'), champs.containsKey('honorairePeriodicite')], [false, false, false]);
+      final r = resoudre('infirmier', [{'id': 'RGI-1', 'employeId': 'AG-TEST', 'dateEffet': '2026-12-01', 'mode': 'remplacement', 'champs': champs}], '2026-12-02');
+      expect([r.cycle, r.honoraire, r.honorairePeriodicite], [null, null, null], reason: 'rien n’est hérité de la catégorie : « non défini »');
+    });
+
     test('les contrôles de date de la maquette valent aussi pour un remplacement : jamais rétroactif, jamais avant la dernière version', () {
       expect(poser('remplacement', const {}, base: 'Agents de sécurité', date: '2026-11-01').refus!.code, 'DATE_PASSEE');
       final v = [{'id': 'RGI-9', 'employeId': 'AG-TEST', 'dateEffet': '2026-12-01', 'champs': {'repos': 'repos24'}}];

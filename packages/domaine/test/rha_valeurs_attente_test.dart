@@ -73,9 +73,9 @@ void main() {
       expect((patch['confirmationsValeurs'] as List).single, {'champ': 'salaireBase', 'motif': 'Salaire retenu par la Direction', 'par': 'DAF', 'le': '2026-11-16'});
     });
 
-    test('le geste est réservé à la DAF, la Direction et l\'administrateur à l\'origine', () {
+    test('le geste est réservé à la DAF et à l\'administrateur à l\'origine (BF 3, 23/11/2026)', () {
       final g = gesteReserve(gesteRhConfirmerValeur)!;
-      expect([...g.rolesDefaut]..sort(), ['admin', 'da', 'direction']);
+      expect([...g.rolesDefaut]..sort(), ['admin', 'da']);
     });
 
     test('la paie nomme les agents à valeur d\'attente du lot ; le bulletin porte les libellés ; un lot sans attente ne dit rien', () {

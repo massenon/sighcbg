@@ -44,7 +44,7 @@ void main() {
       gesteFactureTiersEmettre, gesteClotureInventaire,
       gesteValidationsVueComplete, gesteConsulterTableauMobile, gesteValidationsCentreElargi, gesteValiderRefDirection, gesteValiderRefLabo,
       gesteValiderRefPathologies, gesteValiderRefImagerie, gesteValiderRefBloc, gesteValiderRefRepartition, gesteValiderRefBaremeAib, gesteRhRegler, gesteRhPlanningIndividuel, gesteRhEncadrer,
-      gesteRhEtapeSurveillant, gesteRhEtapeDaf, gesteRhPointerBadge, gesteRhConfirmerValeur, gesteImagerieExecuter, gesteRubriquesChirurgicales, gesteAchatsRegistre,
+      gesteRhEtapeSurveillant, gesteRhEtapeDaf, gesteRhPointerBadge, gesteRhConfirmerValeur, gesteFicheEquipePersonnel, gesteRhPlanningPersonnalise, gesteImagerieExecuter, gesteRubriquesChirurgicales, gesteAchatsRegistre,
       // Plan de travail annuel (lot PTA, 17/11/2026) : adopter, régler les référentiels, recevoir l'alerte de retard.
       gestePtaAdopter, gestePtaRegler, gesteAlertesPtaRetard,
       // Mise à jour du logiciel (17/11/2026) : exporter, importer, lever le blocage.

@@ -64,7 +64,7 @@ Source : consignes écrites de la Direction à la session de travail. **Elles fo
 
 ## Décisions du 23/11/2026 reprises du projet d'origine (plan annuel AY, planning individuel AW, suite de BF)
 
-Ces décisions viennent du flux de décisions du projet d'origine (la réplique les reprend à l'identique). Les fonctions correspondantes (plan annuel d'actions, planning personnalisé, équipe du Surveillant, factures à un tiers) ne sont PAS dans ce dépôt à ce jour : rien n'est codé ici, les décisions sont consignées pour le jour où elles seront portées.
+Ces décisions viennent du flux de décisions du projet d'origine (la réplique les reprend à l'identique). Les fonctions correspondantes (plan annuel d'actions, planning personnalisé, équipe du Surveillant, factures à un tiers) ne sont PAS dans ce dépôt à ce jour : rien n'est codé ici, les décisions sont consignées pour le jour où elles seront portées. **Mise à jour du 23/11/2026 (branche `tr-pln`) : le planning personnalisé, l'équipe du Surveillant (BF 1 à 7) et les décisions AW sont PORTÉS** ; voir `docs/modifications/planning-equipe-surveillant-23-11.md`.
 
 | Réf. | Sujet | Décision |
 |---|---|---|
