@@ -131,17 +131,17 @@ class _Filtres extends StatelessWidget {
 
   Widget _liste(Key k, String libelle, String valeur, List<String> options, ValueChanged<String> sur, String tous) => SizedBox(
       width: 280,
-      child: DropdownButtonFormField<String>(
-          key: k,
-          initialValue: options.contains(valeur) ? valeur : '',
-          isExpanded: true,
-          itemHeight: cibleTactile,
-          decoration: InputDecoration(labelText: libelle, border: const OutlineInputBorder(), isDense: false, contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14)),
-          items: [
-            DropdownMenuItem(value: '', child: Text(tous)),
-            for (final o in options) DropdownMenuItem(value: o, child: Text(o, overflow: TextOverflow.ellipsis)),
-          ],
-          onChanged: (v) => sur(v ?? '')));
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        Builder(builder: (c) => Text(libelle, style: Theme.of(c).textTheme.labelMedium)),
+        const SizedBox(height: 4),
+        SelecteurSigh(
+            key: k,
+            libelle: libelle,
+            recherche: false,
+            valeur: options.contains(valeur) ? valeur : '',
+            options: [OptionChamp('', tous), for (final o in options) OptionChamp(o)],
+            surChange: sur),
+      ]));
 
   @override
   Widget build(BuildContext context) => Wrap(spacing: 12, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [

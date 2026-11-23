@@ -186,7 +186,8 @@ void main() {
     final mm = Magasin({colDocumentsFiscaux: [liasse], 'audit': <M>[]});
     final envoye = <String, M>{};
     final pub = PublicateurConfiguration(mm, (c, f, champs) async => envoye['$c/$f'] = champs, delai: Duration.zero);
-    expect(await pub.pousser(), 1);
+    expect(await pub.pousser(), greaterThanOrEqualTo(1), reason: 'le magasin sème aussi d’autres fiches de configuration (ex. naturesFacture) : on ne compte que la liasse');
+    expect(envoye.keys.where((k) => k.startsWith('$colDocumentsFiscaux/')).length, 1, reason: 'la liasse est publiée une seule fois');
     expect(envoye.keys, contains('$colDocumentsFiscaux/${liasse['id']}'), reason: 'la mère publie la liasse');
 
     // Le fileul : un autre magasin, qui reçoit ce que la mère a publié.

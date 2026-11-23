@@ -563,7 +563,7 @@ void main() {
       await ouvrir(t, 'mere-mises-a-jour', f);
       expect(kpi(t, 'Postes refusés'), 'non disponible');
       expect(kpi(t, 'Version de la mère'), 'non disponible');
-      expect(find.textContaining('ne refuse encore aucun poste trop ancien'), findsOneWidget);
+      expect(find.textContaining('refuse un fileul dont le FORMAT des données s’écarte du sien'), findsOneWidget, reason: 'le refus 426 par le format des données est appliqué (BG) ; la version de l’application, elle, n’est pas contrôlée');
     });
 
     cas('« Planifier le déploiement » est refusé en nommant ce qui manque', (t) async {
