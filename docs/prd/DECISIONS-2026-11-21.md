@@ -193,3 +193,13 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | BK Q8 | Acompte non affecté / crédit patient | Deux concepts |
 | BK 17-18 | Alimentation de caisse, synchronisation | `approvisionner_caisse` (DAF, comptable), alerte de liquidité (seuil vide) ; session sur un poste, numéro SC-AAAA-nnnn, jamais au téléphone, rejeu refusé dans une session clôturée |
 | BK 23 | Modules du catalogue externe | Écartés : Power BI, interfaçage assureurs, ERP externes, résultats de laboratoire par courriel ; à mesurer : consentement/complétude du dossier, planning des salles du bloc, majorations horaires des tarifs |
+
+## Demandes du 23/11/2026 (suites hospitalisation et mobile)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Hospitalisation fileul → mère | Règles de fusion | IMPLÉMENTER : soins, ordres, prescriptions et administrations d'un fileul remontent à la mère avec des règles de fusion |
+| Mobile | Écran de synchronisation | Le mobile a AUSSI un écran de synchronisation |
+| Appairage | Téléphone déjà appairé sans service | OUI : afficher à l'utilisateur un message lui demandant de RÉAPPAIRER |
+| Administration | Exécutant retrouvé par le nom d'appairage, sinon « exécutant inconnu » | OUI (gardé) |
+| Certificats médicaux (ruban Soins) | Contenu texte éditable ou non selon les rôles | À VÉRIFIER (audit demandé le 23/11/2026) |
