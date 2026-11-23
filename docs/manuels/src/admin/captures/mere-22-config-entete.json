@@ -39,7 +39,7 @@
    "libelle": "Paramètres fiscaux et validation",
    "rect": [
     24.0,
-    934.0,
+    984.0,
     237.6,
     30.0
    ]
@@ -48,7 +48,7 @@
    "libelle": "Identité & papier à en-tête",
    "rect": [
     269.6,
-    934.0,
+    984.0,
     201.6,
     30.0
    ]
@@ -317,7 +317,7 @@
    25.0,
    519.0,
    1390.0,
-   398.0
+   448.0
   ],
   "pied-legal": [
    0.0,
