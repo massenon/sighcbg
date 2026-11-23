@@ -1,8 +1,7 @@
-<h1 id="ch-poste-mere">Poste mère et installation</h1>
+<h1 id="ch-poste-mere" class="chap"><span class="no">2.</span> Poste mère et installation</h1>
 <p class="chapo">Ce chapitre explique, écran par écran et pas à pas, comment installer la clinique, activer le poste principal (la « mère »), rattacher les autres postes, et surveiller et entretenir la mère. Il n’est pas nécessaire d’être informaticien pour le suivre.</p>
-<h2 id="mere-pour-qui">À qui s’adresse ce chapitre</h2>
+<h2 id="mere-pour-qui">2.1 À qui s’adresse ce chapitre</h2>
 <p>Ce chapitre s’adresse à la personne qui <b>installe et administre</b> le logiciel de la clinique : l’administrateur système, ou la Directrice de l’Administration et des Finances (DAF). Il suppose seulement que vous savez utiliser une souris, un clavier et un navigateur. Chaque écran est décrit avec ses zones, ses boutons un par un, ce qui se passe après un clic, ce qu’il ne faut pas faire et ce qu’il faut faire quand un message d’erreur apparaît.</p>
-<div class="encadre info"><span class="titre">À propos des images de ce chapitre</span><p>Toutes les images viennent d’un <b>poste de démonstration</b> : un poste réel de la clinique, installé avec le jeu de démonstration (noms de postes, adresses et codes inventés, aucune personne réelle). Sur ce poste, la mère ne tourne pas vraiment : ce qu’elle « annonce » (appareils, santé, sauvegardes, relais, SMS) est <b>simulé</b> pour la prise de vue. Les écrans, les textes, les boutons et les messages d’erreur sont ceux du logiciel. Les codes et les noms que vous lirez à l’écran sont des exemples : le vôtre sera différent.</p></div>
 <h3>Les mots à connaître</h3>
 <table class="tableau">
 <thead><tr><th style="width:24%">Mot</th><th>Ce que cela veut dire</th></tr></thead>
@@ -18,7 +17,7 @@
 <h3>Comment lire les images</h3>
 <p>Sur chaque image, un <b>cadre rouge</b> entoure l’endroit à regarder ou sur lequel cliquer, relié par une <b>flèche</b> à une pastille rouge numérotée. Le numéro de la pastille est repris dans la liste qui suit l’image.</p>
 <div class="encadre info"><span class="titre">Un bouton absent n’est pas une panne</span><p>Un bouton que votre rôle n’a pas le droit d’utiliser est <b>absent</b> de l’écran (il n’est pas grisé). Les écrans du poste mère sont réservés à l’administrateur système et à la DAF.</p></div>
-<h2 id="mere-installation">Première installation de la clinique</h2>
+<h2 id="mere-installation">2.2 Première installation de la clinique</h2>
 <p>Au premier lancement, un poste neuf n’a aucun compte : il ne propose donc pas l’écran de connexion mais l’écran <b>Installation du poste</b>. Une seule personne fait cette étape, une seule fois, sur le poste qui deviendra la mère.</p>
 <div class="encadre info"><span class="titre">Avant de commencer</span><ul>
   <li>Le logiciel est installé sur la machine (une machine allumée en permanence, sur le réseau local de la clinique, avec un accès à Internet).</li>
@@ -28,7 +27,7 @@
 <h3 id="ecran-installation-accueil">Écran « Installation du poste »</h3>
 <p>Deux boutons seulement. <b>Première installation de la clinique</b> fait de ce poste le poste principal : vous créez le compte de l’administrateur, puis vous réglez la clinique. <b>Rejoindre une clinique existante</b> sert quand la clinique est déjà installée sur un autre poste : ce poste devient un fileul et reprend tout de la mère (voir « Rattacher un poste fileul »).</p>
 <figure class="capture" data-capture="captures/mere-01-installation-accueil" data-recadrage="780,30,660,360" data-cibles='[{"cle": "ins:premiere", "de": "bas", "long": 70, "num": 1}, {"cle": "ins:rejoindre", "de": "bas", "long": 70, "num": 2}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’écran <b>Installation du poste</b> d’un poste neuf.</figcaption>
+  <figcaption>L’écran <b>Installation du poste</b> d’un poste neuf.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Première installation de la clinique</b> : à choisir une seule fois, sur le poste principal.</li>
@@ -53,10 +52,10 @@
   <li>Cliquer sur <b>Créer le compte</b>.</li>
 </ol>
 <figure class="capture" data-capture="captures/mere-02-premiere-vide" data-recadrage="790,20,650,700" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Le formulaire vide, tel qu’il s’ouvre.</figcaption>
+  <figcaption>Le formulaire vide, tel qu’il s’ouvre.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-03-premiere-remplie" data-recadrage="790,20,650,700" data-cibles='[{"cle": "ins:nom", "de": "gauche", "long": 60, "num": 1}, {"cle": "ins:identifiant", "de": "gauche", "long": 60, "num": 2}, {"cle": "ins:motdepasse", "de": "gauche", "long": 60, "num": 3}, {"cle": "ins:confirmation", "de": "gauche", "long": 60, "num": 4}, {"cle": "ins:creer", "de": "gauche", "long": 60, "num": 5}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Le formulaire rempli (les deux mots de passe sont masqués ; ici ils sont volontairement différents, pour montrer le refus qui suit).</figcaption>
+  <figcaption>Le formulaire rempli (les deux mots de passe sont masqués ; ici ils sont volontairement différents, pour montrer le refus qui suit).</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Nom complet</b></li>
@@ -67,10 +66,10 @@
 </ul>
 <h3>Les refus possibles</h3>
 <figure class="capture" data-capture="captures/mere-04-premiere-refus-confirmation" data-recadrage="790,20,650,700" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Refus « Les deux mots de passe ne correspondent pas. » : rien n’est créé, retapez la confirmation.</figcaption>
+  <figcaption>Refus « Les deux mots de passe ne correspondent pas. » : rien n’est créé, retapez la confirmation.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-05-premiere-refus-mot-de-passe" data-recadrage="790,20,650,700" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Refus d’un mot de passe qui ne respecte pas les règles : le message dit ce qui manque (longueur, majuscule, chiffre…).</figcaption>
+  <figcaption>Refus d’un mot de passe qui ne respecte pas les règles : le message dit ce qui manque (longueur, majuscule, chiffre…).</figcaption>
 </figure>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>« Les deux mots de passe ne correspondent pas » ➔ retaper le mot de passe et sa confirmation (le petit œil permet de les relire).</li><li>Message sur le mot de passe (trop court, trop simple, contient votre identifiant) ➔ choisir un mot de passe plus long, mélangeant lettres, chiffres et signes, sans votre identifiant.</li><li>« Identifiant invalide » ➔ minuscules, chiffres, point, tiret ou tiret bas uniquement, trois caractères au moins.</li><li>« Le nom complet est obligatoire » ➔ remplir la première zone.</li><li>Rien ne s’est écrit tant qu’un message rouge est affiché : vous pouvez corriger et cliquer de nouveau sur <b>Créer le compte</b>.</li></ul></div>
 <h3 id="ecran-code-secours">Écran « Votre code de secours »</h3>
@@ -82,10 +81,10 @@
   <li>Cliquer sur <b>Ouvrir le tableau de bord</b>.</li>
 </ol>
 <figure class="capture" data-capture="captures/mere-06-code-secours" data-recadrage="790,20,650,700" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Le code de secours à l’ouverture de l’écran : la case n’est pas cochée, le bouton « Ouvrir le tableau de bord » est éteint.</figcaption>
+  <figcaption>Le code de secours à l’ouverture de l’écran : la case n’est pas cochée, le bouton « Ouvrir le tableau de bord » est éteint.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-07-code-secours-range" data-recadrage="790,20,650,700" data-cibles='[{"cle": "ins:copier", "de": "bas", "long": 60, "num": 1}, {"cle": "ins:imprimer", "de": "bas", "long": 60, "num": 2}, {"cle": "ins:range", "de": "gauche", "long": 60, "num": 3}, {"cle": "ins:suite", "de": "gauche", "long": 60, "num": 4}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Le code de secours (un exemple : le vôtre sera différent). Il ne s’affiche qu’une fois.</figcaption>
+  <figcaption>Le code de secours (un exemple : le vôtre sera différent). Il ne s’affiche qu’une fois.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Copier</b> : place le code dans le presse-papiers.</li>
@@ -95,11 +94,11 @@
 </ul>
 <div class="encadre attention"><span class="titre">Ne faites pas</span><p>Ne photographiez pas ce code, ne l’envoyez pas par message, ne le laissez pas sur le bureau de l’ordinateur. Sans lui, si vous perdez votre mot de passe et qu’aucun autre administrateur ne peut le réinitialiser, il n’existe aucun chemin d’urgence : il faudrait réinstaller le poste, et les saisies non synchronisées seraient perdues.</p></div>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Le bouton <b>Ouvrir le tableau de bord</b> reste éteint ➔ cocher d’abord la case <b>J’ai rangé ce code en lieu sûr.</b></li><li>Vous avez fermé l’écran avant de noter le code ➔ le code ne se réaffiche pas. Connectez-vous avec votre mot de passe ; si vous le perdez ensuite, un autre administrateur peut le réinitialiser (voir « Créer les comptes »).</li><li>L’impression ne démarre pas ➔ utiliser <b>Copier</b> et coller le code dans un document, ou le recopier à la main.</li></ul></div>
-<h2 id="mere-connexion">Se connecter, retrouver un mot de passe administrateur, écran verrouillé</h2>
+<h2 id="mere-connexion">2.3 Se connecter, retrouver un mot de passe administrateur, écran verrouillé</h2>
 <h3 id="ecran-connexion">Écran de connexion</h3>
 <p>Dès qu’un compte existe, un poste ouvre l’écran de connexion. Saisissez votre <b>identifiant</b> et votre <b>mot de passe</b>, puis cliquez sur <b>Se connecter</b>. Le petit œil du champ du mot de passe permet de le relire. Le lien <b>J’ai perdu mon mot de passe administrateur</b> ouvre l’écran de récupération décrit plus bas.</p>
 <figure class="capture" data-capture="captures/mere-47-connexion" data-recadrage="790,20,650,700" data-cibles='[{"cle": "acces:identifiant", "de": "gauche", "long": 60, "num": 1}, {"cle": "acces:motdepasse", "de": "gauche", "long": 60, "num": 2}, {"bouton": "Se connecter", "de": "gauche", "long": 60, "num": 3}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’écran de connexion.</figcaption>
+  <figcaption>L’écran de connexion.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Identifiant</b></li>
@@ -107,7 +106,7 @@
   <li><span class="num-rouge">3</span><b>Se connecter</b></li>
 </ul>
 <figure class="capture" data-capture="captures/mere-48-connexion-refus" data-recadrage="790,20,650,700" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Un mot de passe faux : le refus est nommé. Après plusieurs essais ratés, le compte se verrouille un temps (15 minutes par défaut) et la tentative est écrite au journal d’audit.</figcaption>
+  <figcaption>Un mot de passe faux : le refus est nommé. Après plusieurs essais ratés, le compte se verrouille un temps (15 minutes par défaut) et la tentative est écrite au journal d’audit.</figcaption>
 </figure>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Refus à la connexion ➔ vérifier la casse et le verrouillage des majuscules, utiliser le petit œil pour relire.</li><li>Compte verrouillé après des essais ratés ➔ patienter le délai (15 minutes par défaut), ou demander à un autre administrateur de rouvrir le compte.</li><li>Mot de passe administrateur oublié ➔ voir l’écran suivant.</li></ul></div>
 <h3 id="ecran-secours">Écran « Mot de passe administrateur perdu »</h3>
@@ -121,7 +120,7 @@
   <li>Un <b>nouveau code de secours</b> s’affiche : le noter et le ranger (l’ancien est consommé), cocher la case, puis cliquer sur <b>Retour à la connexion</b>.</li>
 </ol>
 <figure class="capture" data-capture="captures/mere-49-secours-vide" data-recadrage="790,20,650,700" data-cibles='[{"cle": "sec:identifiant", "de": "gauche", "long": 60, "num": 1}, {"cle": "sec:code", "de": "gauche", "long": 60, "num": 2}, {"cle": "sec:motdepasse", "de": "gauche", "long": 60, "num": 3}, {"cle": "sec:valider", "de": "gauche", "long": 60, "num": 4}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’écran « Mot de passe administrateur perdu ».</figcaption>
+  <figcaption>L’écran « Mot de passe administrateur perdu ».</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Identifiant</b></li>
@@ -130,22 +129,22 @@
   <li><span class="num-rouge">4</span><b>Remplacer le mot de passe</b></li>
 </ul>
 <figure class="capture" data-capture="captures/mere-50-secours-refus-code" data-recadrage="790,20,650,700" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Un code de secours faux est refusé en le disant : rien n’est changé.</figcaption>
+  <figcaption>Un code de secours faux est refusé en le disant : rien n’est changé.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-51-secours-nouveau-code" data-recadrage="790,20,650,700" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Après un remplacement réussi, un nouveau code de secours est affiché une seule fois.</figcaption>
+  <figcaption>Après un remplacement réussi, un nouveau code de secours est affiché une seule fois.</figcaption>
 </figure>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Refus du code ➔ vérifier chaque caractère (les groupes sont séparés par des tirets) ; chaque code ne sert qu’une fois. Si vous n’avez plus aucun code valable, un <b>autre administrateur</b> réinitialise votre mot de passe depuis les comptes.</li><li>Refus du nouveau mot de passe ➔ il doit respecter les règles listées sous les champs.</li></ul></div>
 <h3 id="ecran-verrou">Écran verrouillé</h3>
 <p>Après 15 minutes d’inactivité par défaut (ou quand on choisit <b>Verrouiller l’écran</b> dans le menu du profil, en haut à droite), le poste affiche un écran verrouillé. La session n’est pas fermée : retapez votre mot de passe pour reprendre exactement où vous étiez. Ce verrou protège les données de santé quand on s’éloigne du poste.</p>
 <figure class="capture" data-capture="captures/mere-52-ecran-verrouille" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’écran verrouillé : seul le mot de passe du compte connecté le rouvre.</figcaption>
+  <figcaption>L’écran verrouillé : seul le mot de passe du compte connecté le rouvre.</figcaption>
 </figure>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Le mot de passe est refusé sur l’écran verrouillé ➔ il s’agit du mot de passe du compte connecté, pas d’un autre. Si vous ne le retrouvez pas, utilisez <b>Se déconnecter</b> puis la récupération décrite plus haut.</li></ul></div>
-<h2 id="mere-assistant">L’assistant « Configurations à faire avant l’utilisation »</h2>
+<h2 id="mere-assistant">2.4 L’assistant « Configurations à faire avant l’utilisation »</h2>
 <p>Une fois le compte administrateur créé et la session ouverte, une fenêtre s’ouvre toute seule sur le tableau de bord : <b>Configurations à faire avant l’utilisation</b>. Elle vous guide en <b>quatre étapes</b>, à faire dans l’ordre : activer la mère, configurer la clinique, créer les comptes, appairer les postes et les mobiles. Vous n’avez rien à cocher : le logiciel <b>détecte</b> lui-même ce qui est fait, toutes les deux secondes, et affiche « Faite » à côté de l’étape.</p>
 <figure class="capture" data-capture="captures/mere-08-assistant-vide" data-recadrage="162,0,1116,812" data-cibles='[{"cle": "ins:progression", "de": "bas", "long": 50, "num": 1}, {"cle": "ins:etape-mere", "de": "gauche", "long": 60, "num": 2}, {"cle": "ins:activer", "de": "gauche", "long": 60, "num": 3}, {"cle": "ins:motif-configurations", "de": "gauche", "long": 60, "num": 4}, {"cle": "ins:modale-fermer", "de": "haut", "long": 50, "num": 5}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’assistant juste après l’installation : seule l’étape 1 est ouverte.</figcaption>
+  <figcaption>L’assistant juste après l’installation : seule l’étape 1 est ouverte.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Progression</b> : « 0 étape(s) faite(s) sur 4 ».</li>
@@ -156,7 +155,7 @@
 </ul>
 <div class="encadre info"><span class="titre">Retrouver l’assistant</span><p>Si vous fermez la fenêtre, la petite icône « liste de contrôle » de la barre du haut (info-bulle « Configurations à faire avant l’utilisation ») la rouvre. Tant que l’assistant n’est pas clos, elle reste visible pour l’administrateur. Une fois clos, l’assistant ne se rouvre plus tout seul.</p></div>
 <div class="encadre attention"><span class="titre">Ne faites pas</span><p>Ne fermez pas l’assistant en laissant des étapes à moitié faites sans le noter : il vous les rappellera, mais personne d’autre que l’administrateur ne le voit. Et ne saisissez pas de configuration avant d’avoir activé (ou reporté) l’étape 1 : l’assistant refuse d’ouvrir les étapes suivantes tant que la mère n’est pas réglée.</p></div>
-<h2 id="mere-activer">Étape 1 : activer la mère</h2>
+<h2 id="mere-activer">2.5 Étape 1 : activer la mère</h2>
 <p>Activer la mère, c’est faire de ce poste le poste principal : le logiciel démarre le <b>service de synchronisation</b> (sur le port 9000 du réseau local) et <b>déclare la mère au relais</b>. Le relais n’accepte qu’une seule mère par clinique : une seconde activation est refusée en nommant la mère déjà déclarée.</p>
 <h3>Où trouver les trois informations</h3>
 <table class="tableau">
@@ -182,10 +181,10 @@
   <li>Cliquer sur <b>Activer</b>. Si tout est bon, la fenêtre se ferme et l’étape 1 passe à <b>Faite</b> : « La mère est activée. »</li>
 </ol>
 <figure class="capture" data-capture="captures/mere-09-activation-vide" data-recadrage="162,0,1116,812" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La fenêtre « Activer la mère », vide.</figcaption>
+  <figcaption>La fenêtre « Activer la mère », vide.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-10-activation-remplie" data-recadrage="162,0,1116,812" data-cibles='[{"cle": "kit:champ:relais", "de": "gauche", "long": 60, "num": 1}, {"cle": "kit:champ:secret", "de": "gauche", "long": 60, "num": 2}, {"cle": "kit:champ:cle", "de": "gauche", "long": 60, "num": 3}, {"cle": "kit:champ:nom", "de": "gauche", "long": 60, "num": 4}, {"cle": "ins:activer-valider", "de": "haut", "long": 50, "num": 5}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La fenêtre « Activer la mère », remplie.</figcaption>
+  <figcaption>La fenêtre « Activer la mère », remplie.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Adresse du relais web</b></li>
@@ -197,41 +196,41 @@
 <h3>Les refus de l’activation</h3>
 <p>L’activation est <b>atomique</b> : si une des vérifications échoue, rien n’est modifié et le poste reste un fileul. Le message du refus dit pourquoi et reste affiché dans la fenêtre.</p>
 <figure class="capture" data-capture="captures/mere-11-activation-relais-injoignable" data-recadrage="162,0,1116,812" data-cibles='[{"cle": "ins:erreur-activation", "de": "gauche", "long": 60, "num": 1}, {"cle": "ins:reporter", "de": "gauche", "long": 60, "num": 2}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Relais injoignable : l’activation est refusée et le report est proposé.</figcaption>
+  <figcaption>Relais injoignable : l’activation est refusée et le report est proposé.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span>Le message : « Le relais n’a pas répondu : l’activation exige de le joindre (une seule mère par clinique). »</li>
   <li><span class="num-rouge">2</span><b>Reporter l’activation</b> : n’apparaît que dans ce cas.</li>
 </ul>
 <figure class="capture" data-capture="captures/mere-12-activation-secret-refuse" data-recadrage="162,0,1116,812" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Secret refusé : « Le secret de la mère est refusé par le relais. »</figcaption>
+  <figcaption>Secret refusé : « Le secret de la mère est refusé par le relais. »</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-13-activation-cle-trop-courte" data-recadrage="162,0,1116,812" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Clé de clinique trop courte : le message rappelle qu’elle exige 16 caractères au moins.</figcaption>
+  <figcaption>Clé de clinique trop courte : le message rappelle qu’elle exige 16 caractères au moins.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-14-activation-adresse-invalide" data-recadrage="162,0,1116,812" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Adresse qui n’en est pas une : « Adresse du relais invalide (ex. sighcbg.exemple.bj). »</figcaption>
+  <figcaption>Adresse qui n’en est pas une : « Adresse du relais invalide (ex. sighcbg.exemple.bj). »</figcaption>
 </figure>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>« Le relais n’a pas répondu » ➔ vérifier la connexion Internet de la machine, puis l’adresse du site ; ouvrir cette adresse dans un navigateur pour voir si le site répond. Si le relais est en panne ou pas encore installé, cliquer sur <b>Reporter l’activation</b> : l’étape passe à « Reportée », vous pouvez avancer sur les étapes 2 à 4, mais rien n’est diffusé aux autres postes tant que la mère n’est pas activée. Le bouton devient <b>Activer maintenant</b> quand le relais répond de nouveau.</li><li>« Le secret de la mère est refusé par le relais » ➔ le texte saisi n’est pas <b>exactement</b> celui de <code>RELAIS_SECRET_MERE</code> : recopier sans espace avant ni après.</li><li>Refus nommant une mère déjà déclarée ➔ une autre mère est déjà active pour cette clinique ; ne pas insister. Si l’ancienne mère est définitivement perdue, la place se libère d’elle-même quand elle reste silencieuse ; sinon désactiver l’ancienne depuis son écran « Service et démarrage ».</li><li>« Le service de synchronisation n’a pas pu démarrer » (par exemple <code>SECRET_ADMIN_FAIBLE</code>) ➔ le logiciel installé a été construit sans secret d’administration solide : demander à l’éditeur un installateur construit avec un secret d’au moins 16 caractères, le réinstaller, puis recommencer. Le poste reste un fileul, la déclaration faite au relais est retirée.</li><li>« Adresse du relais invalide » ➔ écrire seulement le nom du site (par exemple <code>sigh-baguidi.exemple.bj</code>).</li><li>« La clé de clinique est obligatoire (16 caractères au moins) » ➔ allonger la clé.</li></ul></div>
 <figure class="capture" data-capture="captures/mere-15-assistant-mere-reportee" data-recadrage="162,0,1116,1100" data-cibles='[{"cle": "ins:etape-mere", "de": "gauche", "long": 60, "num": 1}, {"cle": "ins:activer", "de": "gauche", "long": 60, "num": 2}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Après un report : l’activation reste à faire, le travail peut avancer.</figcaption>
+  <figcaption>Après un report : l’activation reste à faire, le travail peut avancer.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span>L’étape 1 est <b>Reportée</b> : les étapes suivantes sont déverrouillées.</li>
   <li><span class="num-rouge">2</span><b>Activer maintenant</b> remplace <b>Activer la mère</b>.</li>
 </ul>
 <figure class="capture" data-capture="captures/mere-16-assistant-mere-faite" data-recadrage="162,0,1116,1092" data-cibles='[{"cle": "ins:etape-mere", "de": "gauche", "long": 60, "num": 1}, {"cle": "ins:progression", "de": "bas", "long": 50, "num": 2}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La mère est activée : l’assistant ouvre l’étape 2.</figcaption>
+  <figcaption>La mère est activée : l’assistant ouvre l’étape 2.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span>L’étape 1 est <b>Faite</b> : « La mère est activée. »</li>
   <li><span class="num-rouge">2</span>La progression passe à « 1 étape(s) faite(s) sur 4 ».</li>
 </ul>
-<div class="encadre info"><span class="titre">Ce que fait l’activation, et où le vérifier</span><p>Le poste est désormais « poste mère » (la barre du haut affiche « SIGH — poste mère » et le domaine <b>Poste mère</b> du ruban devient utilisable). L’état du service se lit à l’écran <b>Service et démarrage</b> (voir plus bas). Le démarrage automatique du service au lancement de Windows n’existe pas encore : le service tourne tant que le logiciel est ouvert sur la machine mère, qui doit donc rester allumée avec le logiciel lancé.</p></div>
-<h2 id="mere-configurer">Étape 2 : configurer la clinique</h2>
+<div class="encadre info"><span class="titre">Ce que fait l’activation, et où le vérifier</span><p>Le poste est désormais « poste mère » (la barre du haut affiche « SIGH — poste mère » et le domaine <b>Poste mère</b> du ruban devient utilisable). L’état du service se lit à l’écran <b>Service et démarrage</b> (voir plus bas). Le service ne démarre pas tout seul avec Windows : il tourne tant que le logiciel est ouvert sur la machine mère, qui doit donc rester allumée avec le logiciel lancé.</p></div>
+<h2 id="mere-configurer">2.6 Étape 2 : configurer la clinique</h2>
 <p>L’étape 2 propose <b>huit écrans</b> de réglage. Chaque ligne est un bouton qui ouvre l’écran (la fenêtre se ferme, vous la rouvrez par l’icône de la barre du haut). Sur chaque ligne, le logiciel indique ce qu’il a vu : <b>Configurée</b> (vous avez enregistré quelque chose), <b>Vérifiée</b> (vous avez cliqué sur « Rien à changer »), <b>Validée</b> ou <b>À valider</b> (pour les deux écrans légaux).</p>
 <figure class="capture" data-capture="captures/mere-17-assistant-etape-2" data-recadrage="162,0,1116,1100" data-cibles='[{"cle": "ins:etape-configurations", "de": "gauche", "long": 60, "num": 1}, {"cle": "ins:ouvrir-cfg-entetes", "de": "gauche", "long": 60, "num": 2}, {"cle": "ins:verifier-cfg-entetes", "de": "bas", "long": 50, "num": 3}, {"cle": "ins:a-valider-cfg-fiscalite", "de": "bas", "long": 50, "num": 4}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’étape 2 : huit lignes, une par écran.</figcaption>
+  <figcaption>L’étape 2 : huit lignes, une par écran.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>2. Configurer la clinique</b> : huit écrans à régler.</li>
@@ -243,7 +242,7 @@
 <thead><tr><th style="width:24%">Ligne de l’assistant</th><th>Ce que l’on règle</th><th>Valeurs ou règles à connaître</th></tr></thead>
 <tbody>
 <tr><td><b>Papier à en-tête officiel</b></td><td>Le logo, la devise et les coordonnées imprimés en tête de chaque pièce.</td><td>Un seul en-tête pour toute la clinique : une modification s’applique aux pièces émises à partir de sa date d’effet, les pièces déjà émises gardent leur en-tête.</td></tr>
-<tr><td><b>Paramètres fiscaux (IFU / RCCM)</b></td><td>Dénomination sociale, IFU (13 chiffres), RCCM, adresse fiscale, devise, régime de TVA, numérotation des pièces.</td><td>L’identité légale se <b>vérifie et se valide</b> à la première configuration (par la Direction, la DAF ou l’administrateur système) ; la validation est journalisée et ne change aucune valeur. Valeurs du jeu livré : IFU 3201001996110, RCCM RB/PKO/17 A 4240, adresse 02 BP : 105 PARAKOU (Rép. du Bénin).</td></tr>
+<tr><td><b>Paramètres fiscaux (IFU / RCCM)</b></td><td>Dénomination sociale, IFU (13 chiffres), RCCM, adresse fiscale, devise, régime de TVA, régime d’imposition, numérotation des pièces.</td><td>L’identité légale se <b>vérifie et se valide</b> à la première configuration (par la Direction, la DAF ou l’administrateur système) ; la validation est journalisée et ne change aucune valeur. Valeurs du jeu livré : IFU 3201001996110, RCCM RB/PKO/17 A 4240, adresse 02 BP : 105 PARAKOU (Rép. du Bénin).</td></tr>
 <tr><td><b>Activité des modules</b></td><td>Ouvrir ou fermer un module que la clinique exerce ou non.</td><td>Fermer un module le retire du ruban et de la recherche pour tous les rôles, rien n’est supprimé. Le noyau (CFG et tableaux de bord) ne se ferme pas.</td></tr>
 <tr><td><b>Tarifs et prix</b></td><td>Les prix des actes, analyses, produits, certificats.</td><td>Un prix provisoire se valide avec un motif et un secteur ; rien n’est inventé : un prix sans source officielle reste « à valider ».</td></tr>
 <tr><td><b>Natures de facture</b></td><td>Les natures de facture, les types et modalités de versement.</td><td>Voir le chapitre sur la configuration clinique.</td></tr>
@@ -264,44 +263,44 @@
 </ol>
 <div class="encadre info"><span class="titre">Les huit écrans en détail</span><p>Le détail de chaque réglage (zones, boutons, valeurs, messages) est donné au chapitre sur la <b>configuration de la clinique</b>. Les images ci-dessous montrent seulement l’écran tel que l’assistant l’ouvre.</p></div>
 <figure class="capture" data-capture="captures/mere-22-config-entete" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’écran « Papier à en-tête officiel » ouvert depuis l’assistant.</figcaption>
+  <figcaption>L’écran « Papier à en-tête officiel » ouvert depuis l’assistant.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-23-config-fiscalite" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’écran « Paramètres fiscaux (IFU / RCCM) » ouvert depuis l’assistant.</figcaption>
+  <figcaption>L’écran « Paramètres fiscaux (IFU / RCCM) » ouvert depuis l’assistant.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-24-config-modules" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’écran « Activité des modules » ouvert depuis l’assistant.</figcaption>
+  <figcaption>L’écran « Activité des modules » ouvert depuis l’assistant.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-25-config-tarifs" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’écran « Tarifs et prix » ouvert depuis l’assistant.</figcaption>
+  <figcaption>L’écran « Tarifs et prix » ouvert depuis l’assistant.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-26-config-natures-facture" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’écran « Natures de facture » ouvert depuis l’assistant.</figcaption>
+  <figcaption>L’écran « Natures de facture » ouvert depuis l’assistant.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-27-config-comptabilite" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’écran « Paramètres comptables et obligations » ouvert depuis l’assistant.</figcaption>
+  <figcaption>L’écran « Paramètres comptables et obligations » ouvert depuis l’assistant.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-28-config-mecef" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’écran « Configuration fiscale (MECeF) » ouvert depuis l’assistant.</figcaption>
+  <figcaption>L’écran « Configuration fiscale (MECeF) » ouvert depuis l’assistant.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-29-config-roles" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’écran « Rôles et permissions » ouvert depuis l’assistant.</figcaption>
+  <figcaption>L’écran « Rôles et permissions » ouvert depuis l’assistant.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-18-assistant-configurations-en-cours" data-recadrage="162,0,1116,1100" data-cibles='[{"cle": "ins:etape-configurations", "de": "gauche", "long": 60, "num": 1}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’étape 2 en cours : trois écrans vérifiés, deux à valider.</figcaption>
+  <figcaption>L’étape 2 en cours : trois écrans vérifiés, deux à valider.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span>Les lignes vues sans changement affichent <b>Vérifiée</b> ; les écrans légaux non validés restent <b>À valider</b>.</li>
 </ul>
 <figure class="capture" data-capture="captures/mere-19-assistant-configurations-faites" data-recadrage="162,0,1116,1100" data-cibles='[{"cle": "ins:etape-configurations", "de": "gauche", "long": 60, "num": 1}, {"cle": "ins:progression", "de": "bas", "long": 50, "num": 2}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’étape 2 terminée.</figcaption>
+  <figcaption>L’étape 2 terminée.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span>Toutes les lignes sont faites : l’étape 2 est <b>Faite</b> toute seule.</li>
   <li><span class="num-rouge">2</span>La progression : 2 étapes sur 4.</li>
 </ul>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Une ligne reste « À valider » ➔ l’identité légale ou les obligations fiscales n’ont pas été <b>validées</b> : ouvrir l’écran et cliquer sur la commande de validation. « Rien à changer » ne suffit pas pour ces deux lignes.</li><li>La commande de validation est absente ➔ votre rôle n’a pas le droit de valider (la validation appartient à la Direction, à la DAF ou à l’administrateur système) ; faire valider par l’une de ces personnes.</li><li>Un écran de la liste est grisé ➔ il est fermé à votre rôle ; la ligne reste visible pour montrer qu’elle existe.</li><li>Vous avez fermé la fenêtre et ne la retrouvez pas ➔ cliquer sur l’icône « liste de contrôle » de la barre du haut.</li></ul></div>
-<h2 id="mere-comptes">Étape 3 : créer les comptes des agents</h2>
+<h2 id="mere-comptes">2.7 Étape 3 : créer les comptes des agents</h2>
 <p>Un compte par agent, jamais de compte partagé : chaque action est écrite au journal avec le nom de la personne. Pour <b>clore l’assistant</b>, il faut au moins <b>deux administrateurs actifs</b> ayant chacun un mot de passe : le second évite qu’un seul oubli de mot de passe bloque toute la clinique.</p>
 <h3 id="proc-comptes">Procédure : créer un compte</h3>
 <ol class="etapes">
@@ -315,7 +314,7 @@
   <li>Cliquer sur <b>Créer</b>.</li>
 </ol>
 <figure class="capture" data-capture="captures/mere-31-comptes-nouveau" data-recadrage="162,0,1116,797" data-cibles='[{"cle": "kit:champ:identifiant", "de": "droite", "long": 80, "num": 1}, {"cle": "kit:champ:role", "de": "droite", "long": 80, "num": 2}, {"cle": "kit:champ:motDePasse", "de": "droite", "long": 80, "num": 3}, {"cle": "kit:champ:doitChangerMotDePasse", "de": "droite", "long": 80, "num": 4}, {"bouton": "Créer", "de": "haut", "long": 50, "num": 5}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La fenêtre « Nouveau compte » (les agents de la liste sont des agents de démonstration).</figcaption>
+  <figcaption>La fenêtre « Nouveau compte » (les agents de la liste sont des agents de démonstration).</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Identifiant de connexion</b></li>
@@ -325,10 +324,10 @@
   <li><span class="num-rouge">5</span><b>Créer</b></li>
 </ul>
 <figure class="capture" data-capture="captures/mere-30-comptes-liste" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Le registre des comptes : un compte par agent, avec son rôle, son service et son état.</figcaption>
+  <figcaption>Le registre des comptes : un compte par agent, avec son rôle, son service et son état.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-20-assistant-pret-a-clore" data-recadrage="162,0,1116,1079" data-cibles='[{"cle": "ins:etape-comptes", "de": "gauche", "long": 60, "num": 1}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’étape 3 faite : deux administrateurs.</figcaption>
+  <figcaption>L’étape 3 faite : deux administrateurs.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>3. Créer les comptes</b> : « Faite » dès que le second administrateur existe.</li>
@@ -338,11 +337,11 @@
   <li>Ne supprimez pas un compte : on l’archive. Après la clôture, le logiciel refuse d’archiver ou de rétrograder un administrateur s’il en resterait moins de deux.</li>
 </ul></div>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>« Un second administrateur est obligatoire : 1 administrateur actif pour l’instant » ➔ créer le compte avec le rôle administrateur <b>et</b> lui définir un mot de passe : un compte sans mot de passe ne compte pas.</li><li>Le mot de passe est refusé ➔ respecter les règles affichées sous le champ.</li><li>Un identifiant existe déjà ➔ en choisir un autre (initiale du prénom, point, nom).</li></ul></div>
-<h2 id="mere-appairer-etape">Étape 4 : appairer les postes et les mobiles, puis clore l’assistant</h2>
+<h2 id="mere-appairer-etape">2.8 Étape 4 : appairer les postes et les mobiles, puis clore l’assistant</h2>
 <p>L’étape 4 se détecte toute seule dès qu’<b>un appareil au moins</b> est appairé à la mère. Le compte des appareils appairés est affiché à côté du bouton <b>Appareils et appairage</b>. Les appairages se font dans la console de la mère : la procédure complète est donnée plus bas (« Rattacher un poste fileul »). Configurez de préférence la clinique <b>avant</b> d’appairer les fileuls : un fileul qui s’appaire reprend toute la configuration et n’a rien à refaire.</p>
 <p>Quand les quatre étapes sont faites et que deux administrateurs existent, le bouton <b>Clore l’assistant</b> s’allume. Tant que ce n’est pas le cas, un message nomme ce qui manque et le bouton reste visible mais éteint.</p>
 <figure class="capture" data-capture="captures/mere-20-assistant-pret-a-clore" data-recadrage="162,0,1116,1079" data-cibles='[{"cle": "ins:etape-appairages", "de": "gauche", "long": 60, "num": 1}, {"cle": "ins:cloturer", "de": "haut", "long": 50, "num": 2}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Les quatre étapes sont faites : l’assistant peut être clos.</figcaption>
+  <figcaption>Les quatre étapes sont faites : l’assistant peut être clos.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>4. Appairer les postes et les mobiles</b> : « Faite » dès qu’un appareil est appairé.</li>
@@ -354,20 +353,53 @@
   <li>La fenêtre affiche « L’assistant est clos. » ; l’icône de la barre du haut disparaît.</li>
 </ol>
 <figure class="capture" data-capture="captures/mere-21-assistant-clos" data-recadrage="162,0,1116,1069" data-cibles='[{"cle": "ins:modale-fermer", "de": "haut", "long": 50, "num": 1}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’assistant clos : il ne se rouvre plus tout seul.</figcaption>
+  <figcaption>L’assistant clos : il ne se rouvre plus tout seul.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Fermer</b>.</li>
 </ul>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>« Il reste des étapes à faire (n sur 4) » ➔ regarder quelle ligne n’est pas « Faite » et la terminer.</li><li>« Un second administrateur est obligatoire » ➔ voir l’étape 3.</li><li>L’étape 4 reste « À faire » ➔ aucun appareil n’est encore appairé, ou la mère ne répond pas : ouvrir <b>Appareils et appairage</b> et suivre « Rattacher un poste fileul ».</li></ul></div>
-<h2 id="mere-fileul">Rattacher un poste fileul</h2>
+<h2 id="mere-fileul">2.9 Rattacher un poste fileul</h2>
 <p>Un poste fileul se rattache à la mère avec un <b>code d’appairage</b> : 8 caractères, utilisables <b>une seule fois</b>, et qui expirent après la durée que la mère annonce en les affichant (15 minutes par défaut). La procédure se fait en deux temps : d’abord sur la mère (générer le code), ensuite sur le poste neuf (saisir le code).</p>
 <div class="encadre info"><span class="titre">Ce qu’il faut avoir sous la main</span><ul>
   <li>La <b>mère allumée</b>, avec le logiciel ouvert et le service en marche (écran « Service et démarrage »).</li>
   <li>L’<b>adresse de la mère</b> sur le réseau de la clinique, de la forme <code>http://192.168.1.10:9000</code> : l’adresse de la machine mère (écran « Réseau local ») suivie du port <code>9000</code>.</li>
   <li>Le poste neuf, avec le logiciel installé et jamais lancé en « Première installation ».</li>
 </ul></div>
-<div class="encadre attention"><span class="titre">Limite actuelle du service de la mère</span><p>Aujourd’hui, le service de la mère n’écoute que sur la machine mère elle-même (adresse <code>127.0.0.1</code>, « boucle locale ») : l’écran <b>Réseau local</b> le dit en toutes lettres. Tant que le moteur n’écoute pas l’interface du réseau, un poste installé sur une <b>autre machine</b> ne peut pas joindre la mère. Contrôlez l’écran « Réseau local » avant d’installer les fileuls.</p></div>
+<div class="encadre info"><span class="titre">La mère écoute le réseau local</span><p>Dès l’activation, le service de la mère répond sur <b>tout le réseau local</b> de la clinique (port 9000) : un poste installé sur une <b>autre machine</b> peut donc la joindre, à deux conditions : le pare-feu de Windows laisse passer le port 9000, et vous connaissez l’adresse de la mère. Les deux procédures qui suivent expliquent comment faire. Chaque demande reste protégée par les codes et les secrets de la clinique. Si le programme a été construit avec la variable <code>SIGH_ECOUTE=local</code>, la mère ne répond qu’à sa propre machine : l’écran « Réseau local » l’annonce alors par une alerte rouge.</p></div>
+<h3 id="proc-pare-feu">Ouvrir le port 9000 dans le pare-feu Windows</h3>
+<p>À faire <b>une seule fois</b>, sur la machine mère, avant de rattacher le premier fileul. Sans cela, Windows bloque les autres postes et ils affichent « La mère n’a pas répondu ».</p>
+<ol class="etapes">
+  <li>Ouvrir une session Windows avec un compte <b>administrateur de la machine</b>.</li>
+  <li>Cliquer sur le menu <b>Démarrer</b> de Windows, taper <b>PowerShell</b>, faire un clic droit sur <b>Windows PowerShell</b> et choisir <b>Exécuter en tant qu’administrateur</b>. Accepter la question de Windows.</li>
+  <li>Copier la commande ci-dessous dans la fenêtre bleue, puis appuyer sur <span class="touche">Entrée</span> :
+<pre>New-NetFirewallRule -DisplayName "SIGH mere 9000" -Direction Inbound -Protocol TCP -LocalPort 9000 -Action Allow -Profile Private,Public</pre></li>
+  <li>Windows répond par un tableau qui commence par <code>Name</code> et <code>DisplayName : SIGH mere 9000</code> : la règle est créée. Fermer la fenêtre.</li>
+  <li>Sur un autre poste de la clinique, ouvrir l’écran <b>Réseau local</b> de la mère (ou le tester depuis le fileul, lors de son rattachement) : le test doit répondre « répond ».</li>
+</ol>
+<figure class="capture" data-capture="captures/mere-111-reseau" data-recadrage="0,200,1440,420" data-cibles='[{"rect": [24, 426, 1391, 150], "de": "haut", "long": 60, "num": 1}]'>
+  <figcaption>La carte « Aide pare-feu » de l’écran « Réseau local » rappelle la règle à créer.</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">1</span>Rappel de la règle du pare-feu : port TCP 9000.</li>
+</ul>
+<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Une erreur rouge « Access denied » ou « Accès refusé » ➔ la fenêtre PowerShell n’a pas été ouverte en administrateur : la fermer et recommencer l’étape 2.</li><li>Les fileuls affichent toujours « La mère n’a pas répondu » ➔ vérifier l’adresse (procédure suivante), que la mère est allumée avec son logiciel ouvert, et que les deux machines sont sur le même réseau (même box ou même commutateur).</li><li>Une autre protection (antivirus avec pare-feu intégré) bloque encore le port 9000 ➔ y autoriser le même port.</li></ul></div>
+<div class="encadre attention"><span class="titre">Ce qu’il ne faut pas faire</span><ul><li>Ne <b>jamais</b> faire suivre le port 9000 de la box Internet vers la mère : il est réservé aux postes de la clinique.</li></ul></div>
+<h3 id="proc-adresse-mere">Trouver l’adresse de la mère</h3>
+<p>Les fileuls ont besoin de l’adresse de la mère sous la forme <code>http://192.168.1.10:9000</code> : l’adresse de la machine (quatre nombres séparés par des points) suivie de <code>:9000</code>.</p>
+<ol class="etapes">
+  <li>Sur la mère, ouvrir <b>Poste mère ➔ Plateforme locale ➔ Réseau local</b>. La carte <b>Adresse locale</b> donne l’adresse de la machine (repère 1).</li>
+  <li>Autre moyen, si l’écran ne la donne pas : sur la machine mère, cliquer sur <b>Démarrer</b>, taper <b>cmd</b>, ouvrir l’<b>Invite de commandes</b>, taper <code>ipconfig</code> puis <span class="touche">Entrée</span>.</li>
+  <li>Dans la réponse, repérer la section de la carte réseau branchée (<b>Ethernet</b> ou <b>Wi-Fi</b>) et lire la ligne <b>Adresse IPv4</b> : par exemple <code>192.168.1.10</code>. Ignorer l’adresse qui commence par <code>169.254</code> (carte non connectée).</li>
+  <li>Écrire l’adresse complète : <code>http://</code> + l’adresse + <code>:9000</code>, par exemple <code>http://192.168.1.10:9000</code>. C’est elle que l’on saisit sur chaque fileul, à « Rejoindre une clinique existante ».</li>
+</ol>
+<figure class="capture" data-capture="captures/mere-111-reseau" data-recadrage="0,120,1440,360" data-cibles='[{"rect": [24, 233, 340, 86], "de": "bas", "long": 60, "num": 1}]'>
+  <figcaption>L’écran « Réseau local » : l’adresse de la machine mère et le port.</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">1</span>Adresse locale de la machine mère (ici 192.168.1.10).</li>
+</ul>
+<div class="encadre info"><span class="titre">Pour que l’adresse ne change pas</span><p>La box ou le routeur de la clinique peut attribuer une adresse différente à la mère après un redémarrage. Demandez à votre fournisseur d’accès ou à la personne qui a installé le réseau de <b>réserver une adresse fixe</b> pour la machine mère : les fileuls n’auront alors jamais à la ressaisir.</p></div>
 <h3 id="proc-appairer-mere">Côté mère : générer le code (écran « Appareils et appairage »)</h3>
 <ol class="etapes">
   <li>Sur la mère, ouvrir le menu <b>Poste mère ➔ Exploitation de la synchronisation ➔ Appareils et appairage</b>.</li>
@@ -378,17 +410,17 @@
   <li>Cliquer sur <b>Fermer</b>. Le code ne se réaffiche pas : au besoin, en générer un autre.</li>
 </ol>
 <figure class="capture" data-capture="captures/mere-59-appairer-poste-rempli" data-recadrage="386,0,668,332" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Le nom saisi, avant « Générer le code ».</figcaption>
+  <figcaption>Le nom saisi, avant « Générer le code ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-58-appairer-poste-vide" data-recadrage="386,0,668,332" data-cibles='[{"cle": "kit:champ:etiquette", "de": "gauche", "long": 60, "num": 1}, {"bouton": "Générer le code", "de": "haut", "long": 50, "num": 2}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La fenêtre « Appairer un poste ».</figcaption>
+  <figcaption>La fenêtre « Appairer un poste ».</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Nom de l’appareil</b>.</li>
   <li><span class="num-rouge">2</span><b>Générer le code</b>.</li>
 </ul>
 <figure class="capture" data-capture="captures/mere-60-appairer-poste-code" data-recadrage="386,0,668,338" data-cibles='[{"cle": "mra-code", "de": "droite", "long": 80, "num": 1}, {"cle": "mra-validite", "de": "droite", "long": 80, "num": 2}, {"bouton": "Fermer", "de": "haut", "long": 50, "num": 3}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Le code est généré.</figcaption>
+  <figcaption>Le code est généré.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span>Le <b>code d’appairage</b> (8 caractères). Celui de l’image est un exemple.</li>
@@ -397,13 +429,13 @@
 </ul>
 <div class="encadre info"><span class="titre">Un téléphone ?</span><p>Pour un téléphone, cliquer sur <b>Appairer un mobile</b> à la place : la fenêtre demande en plus le <b>profil du téléphone</b> et la <b>fonction du soignant</b> (ils sont fixés par le code, le téléphone ne peut plus les changer). Elle affiche ensuite le code et la <b>clé de la clinique</b> à saisir sur le téléphone. Le QR à scanner se génère à l’écran « Clé de clinique » (voir plus bas).</p></div>
 <figure class="capture" data-capture="captures/mere-62-appairer-mobile-rempli" data-recadrage="386,0,668,520" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Le nom du téléphone saisi.</figcaption>
+  <figcaption>Le nom du téléphone saisi.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-61-appairer-mobile-vide" data-recadrage="386,0,668,520" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La fenêtre « Appairer un mobile » : nom, profil et fonction.</figcaption>
+  <figcaption>La fenêtre « Appairer un mobile » : nom, profil et fonction.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-63-appairer-mobile-code" data-recadrage="386,0,668,443" data-cibles='[{"cle": "mra-cle", "de": "droite", "long": 80, "num": 1}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Le code d’un téléphone, avec la clé à saisir.</figcaption>
+  <figcaption>Le code d’un téléphone, avec la clé à saisir.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span>La <b>clé de la clinique</b> à saisir sur le téléphone, devant l’administrateur. Ne la photographiez pas et ne l’envoyez jamais par messagerie.</li>
@@ -418,10 +450,10 @@
   <li>Quand l’écran devient <b>Poste rattaché</b>, cliquer sur <b>Aller à la connexion</b> et se connecter avec son compte.</li>
 </ol>
 <figure class="capture" data-capture="captures/mere-32-rejoindre-vide" data-recadrage="790,20,650,860" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’écran à l’ouverture : le champ de l’adresse contient déjà « http:// ».</figcaption>
+  <figcaption>L’écran à l’ouverture : le champ de l’adresse contient déjà « http:// ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-33-rejoindre-rempli" data-recadrage="790,20,650,860" data-cibles='[{"cle": "rej:adresse", "de": "gauche", "long": 60, "num": 1}, {"cle": "rej:code", "de": "gauche", "long": 60, "num": 2}, {"cle": "rej:valider", "de": "gauche", "long": 60, "num": 3}, {"cle": "rej:aide-reprise", "de": "gauche", "long": 60, "num": 4}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’écran « Rejoindre une clinique », rempli.</figcaption>
+  <figcaption>L’écran « Rejoindre une clinique », rempli.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Adresse de la mère</b></li>
@@ -431,25 +463,25 @@
 </ul>
 <p>Le poste rattaché n’a <b>aucune configuration à refaire</b> : tout ce qui est réglé sur la mère lui est repris, et il le garde en lecture seule (sauf quelques demandes qu’il dépose à la mère). Un poste rattaché n’a plus d’assistant d’installation à proposer.</p>
 <figure class="capture" data-capture="captures/mere-46-rejoindre-attente-ordinaire" data-recadrage="790,20,650,700" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Le rattachement a réussi : le poste attend la configuration de la mère.</figcaption>
+  <figcaption>Le rattachement a réussi : le poste attend la configuration de la mère.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-43-rejoindre-attente-longue" data-recadrage="790,20,650,700" data-cibles='[{"cle": "ins:vers-connexion", "de": "gauche", "long": 60, "num": 1}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Après une vingtaine de demi-secondes sans réponse, l’écran avertit que la mère n’a encore rien diffusé : on peut attendre ici, la reprise est automatique.</figcaption>
+  <figcaption>Après une vingtaine de demi-secondes sans réponse, l’écran avertit que la mère n’a encore rien diffusé : on peut attendre ici, la reprise est automatique.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Aller à la connexion</b> reste éteint tant que la mère n’a rien diffusé.</li>
 </ul>
 <figure class="capture" data-capture="captures/mere-42-rejoindre-attente-reprise-faite" data-recadrage="790,20,650,700" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Après la saisie d’un code de reprise : l’écran dit ce que la mère a repris.</figcaption>
+  <figcaption>Après la saisie d’un code de reprise : l’écran dit ce que la mère a repris.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-44-rejoindre-poste-rattache" data-recadrage="790,20,650,700" data-cibles='[{"cle": "ins:vers-connexion", "de": "gauche", "long": 60, "num": 1}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Poste rattaché (ici, après la reprise d’un ancien poste).</figcaption>
+  <figcaption>Poste rattaché (ici, après la reprise d’un ancien poste).</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Aller à la connexion</b>, maintenant disponible.</li>
 </ul>
 <figure class="capture" data-capture="captures/mere-45-connexion-apres-rattachement" data-recadrage="790,20,650,700" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Après « Aller à la connexion » : l’écran de connexion, avec les comptes de la clinique.</figcaption>
+  <figcaption>Après « Aller à la connexion » : l’écran de connexion, avec les comptes de la clinique.</figcaption>
 </figure>
 <h3>Les refus nommés</h3>
 <p>Chaque refus dit pourquoi, et la solution est presque toujours la même : demander un <b>nouveau code</b> sur la mère.</p>
@@ -465,19 +497,19 @@
 </tbody>
 </table>
 <figure class="capture" data-capture="captures/mere-35-rejoindre-refus-code-expire" data-recadrage="790,20,650,700" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Exemple : « Ce code d’appairage a expiré. Demandez-en un nouveau sur la mère (un code de reprise : écran « Reprise d’un poste »). »</figcaption>
+  <figcaption>Exemple : « Ce code d’appairage a expiré. Demandez-en un nouveau sur la mère (un code de reprise : écran « Reprise d’un poste »). »</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-36-rejoindre-refus-code-deja-servi" data-recadrage="790,20,650,700" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Exemple : « Ce code d’appairage a déjà servi. Demandez-en un nouveau sur la mère. »</figcaption>
+  <figcaption>Exemple : « Ce code d’appairage a déjà servi. Demandez-en un nouveau sur la mère. »</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-37-rejoindre-refus-code-inconnu" data-recadrage="790,20,650,700" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Exemple : « Code d’appairage inconnu. »</figcaption>
+  <figcaption>Exemple : « Code d’appairage inconnu. »</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-34-rejoindre-refus-adresse" data-recadrage="790,20,650,700" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Exemple : l’adresse saisie n’en est pas une.</figcaption>
+  <figcaption>Exemple : l’adresse saisie n’en est pas une.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-38-rejoindre-refus-mere-eteinte" data-recadrage="790,20,650,700" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Exemple : la mère ne répond pas.</figcaption>
+  <figcaption>Exemple : la mère ne répond pas.</figcaption>
 </figure>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Le poste reste sur « Réception de la configuration » ➔ la mère est éteinte, ou sa configuration n’est pas faite (étape 2 de l’assistant). Rien à refaire sur le fileul : il attend et reprend tout seul.</li><li>Après « Poste rattaché », la connexion refuse mon compte ➔ le compte n’existe pas encore sur la mère : le créer sur la mère (étape 3), il arrivera au fileul à la prochaine synchronisation.</li><li>Un code a expiré avant d’être saisi ➔ générer le code seulement quand le poste neuf est devant vous.</li></ul></div>
 <h3 id="proc-revoquer">Suivre, révoquer, renvoyer : le tableau des appareils</h3>
@@ -489,7 +521,7 @@
   <li>Lire la fenêtre de confirmation et cliquer sur <b>Révoquer</b> pour confirmer. L’appareil passe à l’état « Révoqué » et la ligne n’a plus de bouton.</li>
 </ol>
 <figure class="capture" data-capture="captures/mere-64-revoquer-confirmer" data-recadrage="386,0,668,332" data-cibles='[{"bouton": "Révoquer", "de": "haut", "long": 50, "n": 5, "num": 1}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La confirmation avant de révoquer un appareil.</figcaption>
+  <figcaption>La confirmation avant de révoquer un appareil.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span>Le bouton de confirmation de la fenêtre.</li>
@@ -497,7 +529,7 @@
 <div class="encadre attention"><span class="titre">Ne faites pas</span><p>La révocation est immédiate. Un poste révoqué ne se « rallume » pas : il doit être rattaché de nouveau avec un <b>nouveau code</b>. Ne révoquez pas un poste dont vous avez besoin sans avoir prévenu son utilisateur ; pour <b>remplacer</b> un poste en panne, utilisez plutôt la reprise (section suivante).</p></div>
 <p><b>Renvoyer vers tous</b> demande à chaque poste de refaire un tirage complet de son périmètre et de l’acquitter. Un poste éteint acquitte quand il se reconnecte. À utiliser quand plusieurs postes semblent en désaccord avec la mère.</p>
 <figure class="capture" data-capture="captures/mere-65-renvoyer-confirmer" data-recadrage="386,0,668,312" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La confirmation de « Renvoyer vers tous ».</figcaption>
+  <figcaption>La confirmation de « Renvoyer vers tous ».</figcaption>
 </figure>
 <h3 id="proc-reprise">Remplacer un fileul : la reprise d’un poste</h3>
 <p>Pour la mère, un poste neuf est un <b>nouvel appareil</b>. Les saisies que l’ancien poste n’avait pas encore envoyées portent des numéros de dossier tirés de <b>sa</b> plage : la mère les refuserait (<code>numero_hors_plage</code>). Le <b>code de reprise</b> règle cela : le poste neuf reçoit les plages de numéros et les baux de stock de l’ancien, et la mère <b>révoque</b> l’ancien (il reste au registre, rien n’est effacé). Les saisies en file gardent leur identifiant : la mère les reconnaît, aucun doublon.</p>
@@ -512,20 +544,20 @@
   <li>Le poste neuf affiche ce que la mère a repris : « Reprise d’identité : ce poste remplace le poste … La mère lui a passé n plages de numéros et n bail(s) de stock, et a révoqué l’ancien poste… ».</li>
 </ol>
 <figure class="capture" data-capture="captures/mere-66-reprise-liste" data-cibles='[{"bouton": "Générer un code de reprise", "de": "gauche", "long": 100, "num": 1}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’écran « Reprise d’un poste » : les fileuls appairés, leur identifiant d’appairage, leur état.</figcaption>
+  <figcaption>L’écran « Reprise d’un poste » : les fileuls appairés, leur identifiant d’appairage, leur état.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Générer un code de reprise</b> : une commande par ligne. Un poste déjà révoqué reste listé et reprenable.</li>
 </ul>
 <figure class="capture" data-capture="captures/mere-67-reprise-nom-du-poste-neuf" data-recadrage="274,0,892,429" data-cibles='[{"cle": "rep:etiquette", "de": "gauche", "long": 60, "num": 1}, {"cle": "rep:confirmer", "de": "haut", "long": 50, "num": 2}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La fenêtre de la reprise.</figcaption>
+  <figcaption>La fenêtre de la reprise.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Nom du poste neuf</b></li>
   <li><span class="num-rouge">2</span><b>Générer le code</b></li>
 </ul>
 <figure class="capture" data-capture="captures/mere-68-reprise-code" data-recadrage="274,0,892,410" data-cibles='[{"cle": "rep:code", "de": "gauche", "long": 60, "num": 1}, {"cle": "rep:validite", "de": "gauche", "long": 60, "num": 2}, {"cle": "rep:copier", "de": "bas", "long": 50, "num": 3}, {"cle": "rep:fermer", "de": "haut", "long": 50, "num": 4}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Le code de reprise, affiché une seule fois.</figcaption>
+  <figcaption>Le code de reprise, affiché une seule fois.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span>Le <b>code de reprise</b> (exemple)</li>
@@ -534,16 +566,16 @@
   <li><span class="num-rouge">4</span><b>Fermer</b></li>
 </ul>
 <figure class="capture" data-capture="captures/mere-39-rejoindre-refus-reprise-inconnue" data-recadrage="790,20,650,700" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Exemple : un code de reprise dont le poste à remplacer est inconnu de la mère.</figcaption>
+  <figcaption>Exemple : un code de reprise dont le poste à remplacer est inconnu de la mère.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-40-rejoindre-refus-reprise-deja-faite" data-recadrage="790,20,650,700" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Exemple : un poste ne se reprend qu’une fois.</figcaption>
+  <figcaption>Exemple : un poste ne se reprend qu’une fois.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-41-rejoindre-code-reprise" data-recadrage="790,20,650,700" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Sur le poste neuf, le même écran « Rejoindre une clinique » accepte le code de reprise.</figcaption>
+  <figcaption>Sur le poste neuf, le même écran « Rejoindre une clinique » accepte le code de reprise.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-69-reprise-emis" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Retour à la liste : le code n’est jamais écrit au journal ; seuls le poste repris et l’échéance le sont.</figcaption>
+  <figcaption>Retour à la liste : le code n’est jamais écrit au journal ; seuls le poste repris et l’échéance le sont.</figcaption>
 </figure>
 <table class="tableau">
 <thead><tr><th style="width:34%">Refus</th><th>Ce que cela veut dire</th><th>Que faire</th></tr></thead>
@@ -555,12 +587,12 @@
 </tbody>
 </table>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Le poste neuf refuse le code de reprise ➔ voir le tableau ci-dessus ; un code ne sert qu’une fois et expire après la durée annoncée (15 minutes par défaut, réglable de 1 à 120).</li><li>Après la reprise, des saisies sont refusées en nommant une plage (<code>numero_hors_plage</code>) ➔ la reprise n’a pas été faite : le poste neuf s’est appairé avec un code d’appairage ordinaire. Générer un code de reprise et recommencer.</li><li>Je n’ai plus l’ancien poste ni son export ➔ la reprise fonctionne quand même (plages et baux repris) ; seules les saisies jamais envoyées par l’ancien poste sont perdues.</li></ul></div>
-<h2 id="mere-ecrans">Les écrans du domaine « Poste mère »</h2>
+<h2 id="mere-ecrans">2.10 Les écrans du domaine « Poste mère »</h2>
 <p>Le domaine <b>Poste mère</b> du ruban regroupe 27 écrans, rangés en cinq rangées. Il n’existe que sur le poste mère et il est réservé à l’administrateur système et à la DAF. Le bandeau bleu du haut rappelle que ces écrans n’affichent que ce que le moteur de synchronisation annonce : ce qu’il ne fournit pas est écrit « non disponible », jamais remplacé par une valeur supposée. « non disponible » n’est donc pas un zéro : la mère ne le dit pas.</p>
 <h3 id="ecran-ruban">Le ruban « Poste mère »</h3>
 <p><b>À quoi sert cet écran.</b> En cliquant sur <b>Poste mère</b> dans la barre des domaines, un méga-menu s’ouvre et montre toutes les rangées. Cliquer sur un écran l’ouvre. Un autre clic sur <b>Poste mère</b> (ou sur la flèche à droite de la barre) referme le menu.</p>
 <figure class="capture" data-capture="captures/mere-54-ruban-poste-mere" data-cibles='[{"cle": "domaine-Poste mère", "de": "bas", "long": 60, "num": 1}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Le méga-menu du domaine : cinq rangées.</figcaption>
+  <figcaption>Le méga-menu du domaine : cinq rangées.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span>L’onglet <b>Poste mère</b> du ruban.</li>
@@ -578,21 +610,21 @@
 <h3 id="ecran-hub-mere">Page d’accueil « Exploitation de la synchronisation »</h3>
 <p><b>À quoi sert cet écran.</b> C’est la porte d’entrée du domaine : une carte par écran, avec une phrase qui dit à quoi il sert. Cliquer sur une carte ouvre l’écran. En haut à droite, trois raccourcis (<b>Supervision</b>, <b>Appareils et appairage</b>, <b>Exploitation de la synchronisation</b>) reviennent aux écrans les plus utilisés. Chaque écran du domaine a les mêmes raccourcis.</p>
 <figure class="capture" data-capture="captures/mere-53-hub-exploitation" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La page d’accueil du domaine : une carte par écran.</figcaption>
+  <figcaption>La page d’accueil du domaine : une carte par écran.</figcaption>
 </figure>
-<h2 id="mere-rangee-1">Rangée « Exploitation de la synchronisation »</h2>
+<h2 id="mere-rangee-1">2.11 Rangée « Exploitation de la synchronisation »</h2>
 <h3 id="ecran-supervision">Supervision</h3>
 <p class="chemin">Menu : Poste mère ➔ Exploitation de la synchronisation ➔ Supervision</p>
 <p><b>À quoi sert cet écran.</b> La santé de la mère d’un coup d’œil : base de données, disque, sauvegarde, relais, postes, horloges, intégrité. C’est le premier écran à regarder chaque matin.</p>
 <figure class="capture" data-capture="captures/mere-55-supervision" data-cibles='[{"bouton": "Sauvegarder maintenant", "de": "bas", "long": 60, "num": 1}, {"bouton": "Actualiser", "de": "bas", "long": 60, "num": 2}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La supervision de la mère (données simulées : un poste silencieux, deux conflits ouverts).</figcaption>
+  <figcaption>La supervision de la mère (données simulées : un poste silencieux, deux conflits ouverts).</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Sauvegarder maintenant</b></li>
   <li><span class="num-rouge">2</span><b>Actualiser</b></li>
 </ul>
 <figure class="capture" data-capture="captures/mere-56-supervision-sauvegarde-faite" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Après « Sauvegarder maintenant ».</figcaption>
+  <figcaption>Après « Sauvegarder maintenant ».</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
@@ -614,7 +646,7 @@
 <p class="chemin">Menu : Poste mère ➔ Exploitation de la synchronisation ➔ Appareils et appairage</p>
 <p><b>À quoi sert cet écran.</b> Voir tous les appareils rattachés à la mère (postes fileuls et téléphones), appairer un nouvel appareil, en révoquer un, ou demander à tous de se resynchroniser. La procédure complète est décrite plus haut (« Rattacher un poste fileul »).</p>
 <figure class="capture" data-capture="captures/mere-57-appareils" data-cibles='[{"bouton": "Appairer un poste", "de": "bas", "long": 60, "num": 1}, {"bouton": "Appairer un mobile", "de": "bas", "long": 60, "num": 2}, {"bouton": "Renvoyer vers tous", "de": "bas", "long": 60, "num": 3}, {"bouton": "Révoquer", "de": "gauche", "long": 80, "num": 4}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Appareils et appairage : quatre postes actifs (dont un silencieux depuis des heures), un téléphone de garde, un ancien poste révoqué.</figcaption>
+  <figcaption>Appareils et appairage : quatre postes actifs (dont un silencieux depuis des heures), un téléphone de garde, un ancien poste révoqué.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Appairer un poste</b></li>
@@ -645,7 +677,7 @@
 <p class="chemin">Menu : Poste mère ➔ Exploitation de la synchronisation ➔ Reprise d’un poste</p>
 <p><b>À quoi sert cet écran.</b> Remplacer un poste fileul tombé en panne ou changé de machine : choisir l’ancien poste, générer un <b>code de reprise</b>. La procédure pas à pas est décrite plus haut (« Remplacer un fileul »).</p>
 <figure class="capture" data-capture="captures/mere-66-reprise-liste" data-cibles='[{"bouton": "Générer un code de reprise", "de": "gauche", "long": 100, "num": 1}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Reprise d’un poste.</figcaption>
+  <figcaption>Reprise d’un poste.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Générer un code de reprise</b></li>
@@ -669,7 +701,7 @@
 <p class="chemin">Menu : Poste mère ➔ Exploitation de la synchronisation ➔ Conflits et doublons</p>
 <p><b>À quoi sert cet écran.</b> Trancher ce que la mère ne peut pas décider seule : un même champ d’une fiche modifié sur deux postes à la fois, ou un dossier patient créé hors ligne qui ressemble à un autre (doublon possible).</p>
 <figure class="capture" data-capture="captures/mere-70-conflits" data-cibles='[{"bouton": "Garder A", "de": "bas", "long": 60, "num": 1}, {"bouton": "Garder B", "de": "bas", "long": 60, "num": 2}, {"bouton": "Ce n’est pas un doublon", "de": "bas", "long": 60, "num": 3}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Conflits et doublons : un champ en conflit et un doublon possible.</figcaption>
+  <figcaption>Conflits et doublons : un champ en conflit et un doublon possible.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Garder A</b></li>
@@ -697,10 +729,10 @@
 <p class="chemin">Menu : Poste mère ➔ Exploitation de la synchronisation ➔ « À traiter » consolidé</p>
 <p><b>À quoi sert cet écran.</b> Rassembler toutes les opérations refusées par la mère, tous appareils confondus, avec la cause nommée et le geste de correction.</p>
 <figure class="capture" data-capture="captures/mere-71-a-traiter-non-disponible" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Ce que le service actuel affiche : « non disponible ».</figcaption>
+  <figcaption>Ce que le service actuel affiche : « non disponible ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-72-a-traiter-exemple-source-simulee" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span><b>Exemple avec une source simulée</b> : la mise en page des lignes quand la mère fournira ces lectures. Les noms et les valeurs sont inventés.</figcaption>
+  <figcaption><b>Exemple de lignes</b> telles qu’elles s’affichent lorsque la mère fournit cette lecture. Les noms et les valeurs sont inventés.</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
@@ -721,10 +753,10 @@
 <p class="chemin">Menu : Poste mère ➔ Exploitation de la synchronisation ➔ Journal des opérations</p>
 <p><b>À quoi sert cet écran.</b> Explorer le journal de la mère : chaque geste d’écriture, dans l’ordre posé par la mère (la « séquence »), jamais par l’horloge d’un poste.</p>
 <figure class="capture" data-capture="captures/mere-73-journal-operations-non-disponible" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Ce que le service actuel affiche : « non disponible ».</figcaption>
+  <figcaption>Ce que le service actuel affiche : « non disponible ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-74-journal-operations-exemple-source-simulee" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span><b>Exemple avec une source simulée</b> : la mise en page des lignes quand la mère fournira ces lectures. Les noms et les valeurs sont inventés.</figcaption>
+  <figcaption><b>Exemple de lignes</b> telles qu’elles s’affichent lorsque la mère fournit cette lecture. Les noms et les valeurs sont inventés.</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
@@ -735,7 +767,7 @@
 <ul>
   <li><b>Colonnes / Exporter</b> : choisir les colonnes, exporter.</li>
 </ul>
-<p><b>Après un clic.</b> Le journal ne montre jamais le contenu d’un dossier. Avec le service actuel, il est « non disponible » (aucune route de lecture) ; l’exemple montre la mise en page avec une source simulée.</p>
+<p><b>Après un clic.</b> Le journal ne montre jamais le contenu d’un dossier. Tant que la mère ne fournit pas cette lecture, l’écran affiche « non disponible » ; l’exemple montre la mise en page des lignes.</p>
 <div class="encadre attention"><span class="titre">Ce qu’il ne faut pas faire</span><ul>
   <li>Ne pas conclure que « non disponible » veut dire « rien à signaler » : cela veut dire que la mère ne le dit pas.</li>
 </ul></div>
@@ -744,10 +776,10 @@
 <p class="chemin">Menu : Poste mère ➔ Exploitation de la synchronisation ➔ Plages de numéros et baux de stock</p>
 <p><b>À quoi sert cet écran.</b> Voir les codes patients réservés à chaque appareil pour travailler hors ligne (plages), et les quotas de stock alloués par article (baux).</p>
 <figure class="capture" data-capture="captures/mere-75-plages-baux-non-disponible" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Ce que le service actuel affiche : « non disponible ».</figcaption>
+  <figcaption>Ce que le service actuel affiche : « non disponible ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-76-plages-baux-exemple-source-simulee" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span><b>Exemple avec une source simulée</b> : la mise en page des lignes quand la mère fournira ces lectures. Les noms et les valeurs sont inventés.</figcaption>
+  <figcaption><b>Exemple de lignes</b> telles qu’elles s’affichent lorsque la mère fournit cette lecture. Les noms et les valeurs sont inventés.</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
@@ -768,13 +800,13 @@
 <p class="chemin">Menu : Poste mère ➔ Exploitation de la synchronisation ➔ Lots de tournée (mobiles)</p>
 <p><b>À quoi sert cet écran.</b> Composer et suivre les lots de dossiers déposés chaque jour sur le téléphone d’un soignant : leur validité et ce qui n’est pas encore remonté.</p>
 <figure class="capture" data-capture="captures/mere-77-lots-tournee-non-disponible" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Ce que le service actuel affiche : « non disponible ».</figcaption>
+  <figcaption>Ce que le service actuel affiche : « non disponible ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-78-lots-tournee-exemple-source-simulee" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span><b>Exemple avec une source simulée</b> : la mise en page des lignes quand la mère fournira ces lectures. Les noms et les valeurs sont inventés.</figcaption>
+  <figcaption><b>Exemple de lignes</b> telles qu’elles s’affichent lorsque la mère fournit cette lecture. Les noms et les valeurs sont inventés.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-79-lots-tournee-composer" data-recadrage="274,0,892,490" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La fenêtre « Composer un lot » (source simulée).</figcaption>
+  <figcaption>La fenêtre « Composer un lot » (source simulée).</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
@@ -789,12 +821,12 @@
   <li>Ne pas conclure que « non disponible » veut dire « rien à signaler » : cela veut dire que la mère ne le dit pas.</li>
 </ul></div>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>« non disponible » partout ➔ c’est le fonctionnement actuel de cet écran, pas une panne ; utiliser la supervision et le journal technique.</li></ul></div>
-<h2 id="mere-rangee-2">Rangée « Sécurité et continuité »</h2>
+<h2 id="mere-rangee-2">2.12 Rangée « Sécurité et continuité »</h2>
 <h3 id="ecran-journal-technique">Journal technique</h3>
 <p class="chemin">Menu : Poste mère ➔ Sécurité et continuité ➔ Journal technique</p>
 <p><b>À quoi sert cet écran.</b> Lire les événements du service de la mère : démarrages, erreurs, alertes, sauvegardes, échanges avec le relais. Ce journal ne reçoit jamais de donnée de santé.</p>
 <figure class="capture" data-capture="captures/mere-80-journal-technique" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Le journal technique de la mère (données simulées).</figcaption>
+  <figcaption>Le journal technique de la mère (données simulées).</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
@@ -814,23 +846,23 @@
 <p class="chemin">Menu : Poste mère ➔ Sécurité et continuité ➔ Sauvegardes et restauration</p>
 <p><b>À quoi sert cet écran.</b> Sauvegarder la base de la mère, contrôler que la dernière sauvegarde se relit, et savoir comment restaurer ou remplacer la mère. Toute sauvegarde est chiffrée par la clé de clinique avant d’être écrite ; le moteur garde 7 sauvegardes chiffrées par défaut.</p>
 <figure class="capture" data-capture="captures/mere-81-sauvegardes" data-cibles='[{"bouton": "Sauvegarder maintenant", "de": "bas", "long": 60, "num": 1}, {"bouton": "Vérifier la dernière", "de": "bas", "long": 60, "num": 2}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Sauvegardes et restauration (cinq sauvegardes datées de l’exemple).</figcaption>
+  <figcaption>Sauvegardes et restauration (cinq sauvegardes datées de l’exemple).</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Sauvegarder maintenant</b></li>
   <li><span class="num-rouge">2</span><b>Vérifier la dernière</b></li>
 </ul>
 <figure class="capture" data-capture="captures/mere-82-sauvegardes-faite" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Après « Sauvegarder maintenant ».</figcaption>
+  <figcaption>Après « Sauvegarder maintenant ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-83-sauvegardes-verifiee" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Après « Vérifier la dernière ».</figcaption>
+  <figcaption>Après « Vérifier la dernière ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-84-sauvegardes-restaurer" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’onglet <b>Restaurer</b> : l’état et la marche à suivre.</figcaption>
+  <figcaption>L’onglet <b>Restaurer</b> : l’état et la marche à suivre.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-85-sauvegardes-remplacer-la-mere" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’onglet <b>Remplacer la mère</b> : on remplace une mère par restauration, jamais en copiant des fichiers.</figcaption>
+  <figcaption>L’onglet <b>Remplacer la mère</b> : on remplace une mère par restauration, jamais en copiant des fichiers.</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
@@ -852,7 +884,7 @@
 <p class="chemin">Menu : Poste mère ➔ Sécurité et continuité ➔ Clé de clinique</p>
 <p><b>À quoi sert cet écran.</b> Protéger la clé qui chiffre tout ce qui quitte le serveur : en contrôler l’empreinte, imprimer la copie papier à ranger sous scellé, attester qui la détient, afficher le QR d’appairage d’un téléphone, ou la faire tourner. La clé elle-même ne s’affiche jamais et n’est jamais envoyée au relais.</p>
 <figure class="capture" data-capture="captures/mere-86-cle-clinique" data-cibles='[{"bouton": "Imprimer la copie papier", "de": "bas", "long": 60, "num": 1}, {"bouton": "Afficher le QR d’appairage mobile", "de": "bas", "long": 60, "num": 2}, {"bouton": "Faire tourner la clé", "de": "bas", "long": 60, "num": 3}, {"bouton": "Enregistrer l’attestation", "de": "bas", "long": 60, "num": 4}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La clé de clinique.</figcaption>
+  <figcaption>La clé de clinique.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Imprimer la copie papier</b></li>
@@ -861,13 +893,13 @@
   <li><span class="num-rouge">4</span><b>Enregistrer l’attestation</b></li>
 </ul>
 <figure class="capture" data-capture="captures/mere-87-cle-faire-tourner-confirmer" data-recadrage="386,0,668,352" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La confirmation de « Faire tourner la clé ».</figcaption>
+  <figcaption>La confirmation de « Faire tourner la clé ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-88-cle-qr-mobile-affectation" data-recadrage="386,0,668,520" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Le QR d’un téléphone : on choisit d’abord le nom, le profil et la fonction.</figcaption>
+  <figcaption>Le QR d’un téléphone : on choisit d’abord le nom, le profil et la fonction.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-89-cle-qr-mobile" data-recadrage="386,0,668,638" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Le QR d’appairage du téléphone, avec son code et sa durée de validité.</figcaption>
+  <figcaption>Le QR d’appairage du téléphone, avec son code et sa durée de validité.</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
@@ -892,7 +924,7 @@
 <p class="chemin">Menu : Poste mère ➔ Sécurité et continuité ➔ Restaurer la clé de la clinique</p>
 <p><b>À quoi sert cet écran.</b> Sur un poste neuf, remettre la clé de chiffrement de la clinique depuis sa copie sous scellé, avec contrôle de l’empreinte. Sans la clé, les sauvegardes, les exports et le relais ne se rouvrent pas.</p>
 <figure class="capture" data-capture="captures/mere-90-cle-restauration" data-cibles='[{"cle": "cle:source-texte", "de": "bas", "long": 60, "num": 1}, {"cle": "cle:source-fichier", "de": "bas", "long": 60, "num": 2}, {"cle": "cle:empreinte", "de": "gauche", "long": 60, "num": 3}, {"cle": "cle:restaurer", "de": "haut", "long": 60, "num": 4}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Restaurer la clé sur un poste neuf.</figcaption>
+  <figcaption>Restaurer la clé sur un poste neuf.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span>Source : <b>Texte de la copie papier</b></li>
@@ -901,13 +933,13 @@
   <li><span class="num-rouge">4</span><b>Contrôler l’empreinte et restaurer la clé</b></li>
 </ul>
 <figure class="capture" data-capture="captures/mere-91-cle-restauration-remplie" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La clé (masquée) et l’empreinte saisies.</figcaption>
+  <figcaption>La clé (masquée) et l’empreinte saisies.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-92-cle-restauration-refus-empreinte" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Une empreinte fausse : le refus est nommé, rien n’est écrit.</figcaption>
+  <figcaption>Une empreinte fausse : le refus est nommé, rien n’est écrit.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-93-cle-restauration-acceptee" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La clé acceptée : seule l’empreinte courte est affichée.</figcaption>
+  <figcaption>La clé acceptée : seule l’empreinte courte est affichée.</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
@@ -928,7 +960,7 @@
 <p class="chemin">Menu : Poste mère ➔ Sécurité et continuité ➔ Intégrité et altérations</p>
 <p><b>À quoi sert cet écran.</b> Voir les appareils bloqués par la mère parce qu’une enveloppe qu’ils ont envoyée est altérée ou manquante, et décider : débloquer ou révoquer.</p>
 <figure class="capture" data-capture="captures/mere-94-integrite" data-cibles='[{"bouton": "Débloquer", "de": "gauche", "long": 80, "num": 1}, {"bouton": "Révoquer", "de": "gauche", "long": 80, "num": 2}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Un appareil bloqué (cas simulé).</figcaption>
+  <figcaption>Un appareil bloqué (cas simulé).</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Débloquer</b></li>
@@ -953,13 +985,13 @@
 <p class="chemin">Menu : Poste mère ➔ Sécurité et continuité ➔ Réinitialisation de production</p>
 <p><b>À quoi sert cet écran.</b> Mettre la clinique en production : archiver l’activité de démonstration (patients, factures, stocks mouvementés, écritures, brouillons) en gardant les essentiels (paramétrage, comptes et droits, modules, catalogues, tarifs). <b>Rien n’est supprimé</b> (RG-14) et les fileuls reçoivent l’archivage. Une sauvegarde chiffrée est toujours faite avant, sans possibilité de la désactiver.</p>
 <figure class="capture" data-capture="captures/mere-95-reinit" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La réinitialisation, fenêtre fermée.</figcaption>
+  <figcaption>La réinitialisation, fenêtre fermée.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-96-reinit-fenetre-ouverte" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La fenêtre ouverte : trois champs à remplir.</figcaption>
+  <figcaption>La fenêtre ouverte : trois champs à remplir.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-97-reinit-remplie" data-cibles='[{"cle": "mrb:confirmation", "de": "gauche", "long": 60, "num": 1}, {"cle": "mrb:second-profil", "de": "gauche", "long": 60, "num": 2}, {"cle": "mrb:motif", "de": "gauche", "long": 60, "num": 3}, {"bouton": "Archiver le jeu de démonstration", "de": "gauche", "long": 60, "num": 4}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Les champs remplis.</figcaption>
+  <figcaption>Les champs remplis.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Mot de confirmation</b> (nom de la clinique)</li>
@@ -968,7 +1000,7 @@
   <li><span class="num-rouge">4</span><b>Archiver le jeu de démonstration</b></li>
 </ul>
 <figure class="capture" data-capture="captures/mere-98-reinit-confirmer" data-recadrage="386,0,668,412" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La confirmation finale : elle dit que rien n’est supprimé.</figcaption>
+  <figcaption>La confirmation finale : elle dit que rien n’est supprimé.</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
@@ -989,22 +1021,22 @@
   <li>Ne pas laisser la fenêtre ouverte : elle se referme à l’échéance, mais fermez-la vous-même dès que vous avez fini.</li>
 </ul></div>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Un message « Réinitialisation refusée : … » s’affiche ➔ il manque le mot de confirmation, le second profil ou le motif : lire la raison et compléter.</li><li>Refus « Saisir le nom de la clinique, à l’identique, pour confirmer » ➔ taper exactement le mot entre parenthèses dans l’intitulé du champ.</li><li>Refus nommant le second profil ➔ il faut un profil DAF ou Direction différent de l’auteur.</li></ul></div>
-<h2 id="mere-rangee-3">Rangée « Liaison avec le relais »</h2>
+<h2 id="mere-rangee-3">2.13 Rangée « Liaison avec le relais »</h2>
 <h3 id="ecran-relais">Relais en ligne</h3>
 <p class="chemin">Menu : Poste mère ➔ Liaison avec le relais ➔ Relais en ligne</p>
 <p><b>À quoi sert cet écran.</b> Savoir si la liaison avec le relais fonctionne : battement, retard de réplication, enveloppes déposées. Le relais est « opaque » : tout ce que la mère lui dépose est chiffré de bout en bout avec la clé de clinique ; il ne voit que l’appareil, la date et la taille de chaque enveloppe.</p>
 <figure class="capture" data-capture="captures/mere-99-relais" data-cibles='[{"bouton": "Tester la liaison", "de": "bas", "long": 60, "num": 1}, {"bouton": "Faire tourner le secret de la mère", "de": "bas", "long": 60, "num": 2}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Relais en ligne (liaison simulée).</figcaption>
+  <figcaption>Relais en ligne (liaison simulée).</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Tester la liaison</b></li>
   <li><span class="num-rouge">2</span><b>Faire tourner le secret de la mère</b></li>
 </ul>
 <figure class="capture" data-capture="captures/mere-100-relais-test" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Après « Tester la liaison ».</figcaption>
+  <figcaption>Après « Tester la liaison ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-101-relais-secret-confirmer" data-recadrage="386,0,668,332" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La confirmation de « Faire tourner le secret de la mère ».</figcaption>
+  <figcaption>La confirmation de « Faire tourner le secret de la mère ».</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
@@ -1025,7 +1057,7 @@
 <p class="chemin">Menu : Poste mère ➔ Liaison avec le relais ➔ Indicateurs publiés</p>
 <p><b>À quoi sert cet écran.</b> Voir exactement ce que la mère publie au relais pour la supervision à distance : des compteurs (nombre de patients actifs, factures du mois, montants), <b>jamais un nom de patient</b>. Le panneau en ligne du relais s’en sert pour répondre à : « la mère est-elle vivante, à jour, sauvegardée ? ».</p>
 <figure class="capture" data-capture="captures/mere-102-indicateurs" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Indicateurs publiés : le dernier envoi, tel que le relais le reçoit.</figcaption>
+  <figcaption>Indicateurs publiés : le dernier envoi, tel que le relais le reçoit.</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
@@ -1041,7 +1073,7 @@
 <p class="chemin">Menu : Poste mère ➔ Liaison avec le relais ➔ Passerelle SMS</p>
 <p><b>À quoi sert cet écran.</b> Régler l’envoi de SMS (rappels de rendez-vous, vœux). Les SMS partent <b>par le relais</b> ; la mère les dépose et suit leur envoi. L’interrupteur est <b>fermé par défaut</b>.</p>
 <figure class="capture" data-capture="captures/mere-103-sms-passerelle" data-cibles='[{"cle": "sms:interrupteur", "de": "gauche", "long": 60, "num": 1}, {"cle": "sms:tester", "de": "gauche", "long": 60, "num": 2}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La passerelle SMS (liaison simulée).</figcaption>
+  <figcaption>La passerelle SMS (liaison simulée).</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Interrupteur</b> de la passerelle</li>
@@ -1068,14 +1100,14 @@
 <p class="chemin">Menu : Poste mère ➔ Liaison avec le relais ➔ Journal des envois SMS</p>
 <p><b>À quoi sert cet écran.</b> Suivre les SMS déposés au relais par la mère : numéro masqué, longueur, modèle et statut suivi jusqu’à l’envoi. Il ne garde ni le texte ni le numéro en clair.</p>
 <figure class="capture" data-capture="captures/mere-104-sms-journal" data-cibles='[{"cle": "sms:composer", "de": "bas", "long": 60, "num": 1}, {"cle": "sms:suivre", "de": "bas", "long": 60, "num": 2}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Le journal des envois SMS.</figcaption>
+  <figcaption>Le journal des envois SMS.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Composer un SMS</b></li>
   <li><span class="num-rouge">2</span><b>Relever les statuts</b></li>
 </ul>
 <figure class="capture" data-capture="captures/mere-105-sms-composer" data-recadrage="162,0,1116,552" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La fenêtre « Composer un SMS ».</figcaption>
+  <figcaption>La fenêtre « Composer un SMS ».</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
@@ -1091,12 +1123,12 @@
   <li>Ne pas composer un SMS pour un patient qui n’a pas donné son consentement : l’envoi est refusé (« consentement absent »).</li>
 </ul></div>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Un SMS « expiré avant l’envoi » ➔ le relais ne l’a pas envoyé dans sa durée de validité ; le recomposer.</li><li>Refus « plafond atteint » ➔ le plafond quotidien du relais est atteint ; les envois reprennent quand il le permet.</li></ul></div>
-<h2 id="mere-rangee-4">Rangée « Plateforme locale »</h2>
+<h2 id="mere-rangee-4">2.14 Rangée « Plateforme locale »</h2>
 <h3 id="ecran-service">Service et démarrage</h3>
 <p class="chemin">Menu : Poste mère ➔ Plateforme locale ➔ Service et démarrage</p>
 <p><b>À quoi sert cet écran.</b> Voir si le service de synchronisation de la mère tourne, l’arrêter proprement, le redémarrer, ou désactiver le mode mère. C’est ici que l’on contrôle que « la mère est bien en marche ».</p>
 <figure class="capture" data-capture="captures/mere-106-service" data-cibles='[{"bouton": "Arrêter proprement", "de": "bas", "long": 60, "num": 1}, {"bouton": "Redémarrer", "de": "bas", "long": 60, "num": 2}, {"bouton": "Désactiver le mode mère", "de": "bas", "long": 60, "num": 3}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Service et démarrage.</figcaption>
+  <figcaption>Service et démarrage.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Arrêter proprement</b></li>
@@ -1104,18 +1136,18 @@
   <li><span class="num-rouge">3</span><b>Désactiver le mode mère</b></li>
 </ul>
 <figure class="capture" data-capture="captures/mere-107-service-arreter-confirmer" data-recadrage="386,0,668,352" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La confirmation de l’arrêt propre.</figcaption>
+  <figcaption>La confirmation de l’arrêt propre.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-108-service-arrete" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Après l’arrêt : le service est « Arrêté ».</figcaption>
+  <figcaption>Après l’arrêt : le service est « Arrêté ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-109-service-desactiver" data-recadrage="386,0,668,536" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La confirmation de « Désactiver le mode mère ».</figcaption>
+  <figcaption>La confirmation de « Désactiver le mode mère ».</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
-  <li>Quatre indicateurs : <b>Mode de ce poste</b> (« Poste mère » ou « Poste fileul »), <b>Service</b> (« En marche », « Arrêté » ou « Démarré, ne répond pas »), <b>Démarrage automatique</b> (« non disponible » : le service Windows n’est pas encore livré), <b>Port</b> (9000).</li>
-  <li>Le tableau <b>Configuration</b> : nom du poste, identifiant, relais, date d’activation, adresse d’administration, adresse d’écoute (127.0.0.1, boucle locale), base de dépôt.</li>
+  <li>Quatre indicateurs : <b>Mode de ce poste</b> (« Poste mère » ou « Poste fileul »), <b>Service</b> (« En marche », « Arrêté » ou « Démarré, ne répond pas »), <b>Démarrage automatique</b> (« non disponible » : le service ne démarre pas avec Windows, il tourne tant que le logiciel est ouvert), <b>Port</b> (9000).</li>
+  <li>Le tableau <b>Configuration</b> : nom du poste, identifiant, relais, date d’activation, adresse d’administration, adresse d’écoute (0.0.0.0 : tout le réseau local ; 127.0.0.1 seulement si le programme a été construit avec la variable <code>SIGH_ECOUTE=local</code>), base de dépôt.</li>
 </ul>
 <p><b>Les boutons, un par un.</b></p>
 <ul>
@@ -1134,7 +1166,7 @@
 <p class="chemin">Menu : Poste mère ➔ Plateforme locale ➔ Base de données locale</p>
 <p><b>À quoi sert cet écran.</b> Voir l’état de la base de la mère (PostgreSQL pour le serveur) : taille, version du schéma, migrations appliquées, parité avec le magasin du poste.</p>
 <figure class="capture" data-capture="captures/mere-110-base" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La base de données locale.</figcaption>
+  <figcaption>La base de données locale.</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
@@ -1154,20 +1186,20 @@
 <p class="chemin">Menu : Poste mère ➔ Plateforme locale ➔ Réseau local</p>
 <p><b>À quoi sert cet écran.</b> Connaître l’adresse de la mère à saisir sur les fileuls, savoir si les postes la joignent, et rappeler la règle du pare-feu.</p>
 <figure class="capture" data-capture="captures/mere-111-reseau" data-cibles='[{"bouton": "Tester depuis un poste", "de": "bas", "long": 60, "num": 1}, {"bouton": "Renouveler le certificat", "de": "bas", "long": 60, "num": 2}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Réseau local.</figcaption>
+  <figcaption>Réseau local.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Tester depuis un poste</b></li>
   <li><span class="num-rouge">2</span><b>Renouveler le certificat</b></li>
 </ul>
 <figure class="capture" data-capture="captures/mere-112-reseau-test" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Le résultat du test d’accès.</figcaption>
+  <figcaption>Le résultat du test d’accès.</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
   <li>Quatre indicateurs : <b>Adresse locale</b> (celle de la machine mère sur le réseau de la clinique), <b>Port</b> (9000), <b>Certificat TLS</b> (« non disponible » : le service sert en HTTP, sans TLS), <b>Postes joignables</b> (d’après le dernier contact, moins de 30 minutes, pas un test réseau).</li>
-  <li>Un encadré d’alerte : le service n’écoute que sur 127.0.0.1 (boucle locale) ; aucun autre poste ne peut le joindre tant que le moteur ne lie pas l’interface réseau.</li>
-  <li>La carte <b>Aide pare-feu</b> : autoriser en entrée le port TCP 9000 sur le profil réseau privé du serveur, pour les seuls postes de la clinique.</li>
+  <li>Une alerte rouge n’apparaît que si le programme a été construit pour n’écouter que la machine mère (<code>SIGH_ECOUTE=local</code>) : aucun autre poste ne peut alors la joindre. Avec le programme habituel, il n’y a pas d’alerte : la mère répond sur tout le réseau local.</li>
+  <li>La carte <b>Aide pare-feu</b> : rappelle d’autoriser en entrée le port TCP 9000 pour les seuls postes de la clinique (voir « Ouvrir le port 9000 dans le pare-feu Windows », plus haut).</li>
 </ul>
 <p><b>Les boutons, un par un.</b></p>
 <ul>
@@ -1183,7 +1215,7 @@
 <p class="chemin">Menu : Poste mère ➔ Plateforme locale ➔ Planificateur</p>
 <p><b>À quoi sert cet écran.</b> Voir les tâches que le serveur évalue à heure fixe : échéances, stocks, péremptions, rendez-vous, créances, sauvegarde.</p>
 <figure class="capture" data-capture="captures/mere-113-planificateur" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Le planificateur (registre du jeu de démonstration).</figcaption>
+  <figcaption>Le planificateur (registre du jeu de démonstration).</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
@@ -1205,7 +1237,7 @@
 <p class="chemin">Menu : Poste mère ➔ Plateforme locale ➔ Notifications serveur</p>
 <p><b>À quoi sert cet écran.</b> Lire les alertes ouvertes de la mère. Ce sont les contrôles de la supervision, recalculés à chaque lecture : elles se résolvent d’elles-mêmes quand la cause cesse. Elles alimentent la cloche des postes.</p>
 <figure class="capture" data-capture="captures/mere-114-notifications" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Les notifications du serveur.</figcaption>
+  <figcaption>Les notifications du serveur.</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
@@ -1220,23 +1252,23 @@
   <li>Ne pas chercher à « fermer » une alerte à la main : elle disparaît quand sa cause disparaît.</li>
 </ul></div>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Une alerte reste ouverte ➔ traiter la cause (poste silencieux, sauvegarde ancienne…), puis actualiser.</li></ul></div>
-<h2 id="mere-rangee-5">Rangée « Cycle de vie »</h2>
+<h2 id="mere-rangee-5">2.15 Rangée « Cycle de vie »</h2>
 <h3 id="ecran-mise-en-service">Assistant de première mise en service</h3>
 <p class="chemin">Menu : Poste mère ➔ Cycle de vie ➔ Assistant de première mise en service</p>
 <p><b>À quoi sert cet écran.</b> Suivre en cinq étapes numérotées le passage « du serveur vide à la clinique prête » : identité de la clinique, premier administrateur, jeu de départ, activation du mode mère, premier appairage. L’état de chaque étape se relit sur l’état réel du serveur, pas sur une progression mémorisée.</p>
 <figure class="capture" data-capture="captures/mere-115-mise-en-service" data-cibles='[{"bouton": "Ouvrir", "de": "gauche", "long": 80, "num": 1}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’assistant de première mise en service.</figcaption>
+  <figcaption>L’assistant de première mise en service.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Ouvrir</b> (un par étape)</li>
 </ul>
 <figure class="capture" data-capture="captures/mere-116-mise-en-service-etape" data-recadrage="274,0,892,283" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La fenêtre d’une étape.</figcaption>
+  <figcaption>La fenêtre d’une étape.</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
   <li>Un indicateur <b>Étapes faites</b> (« 4 sur 5 »).</li>
-  <li>Le tableau <b>Parcours</b> : numéro, étape, contenu, état (Fait, À faire, Bloquée, Non vérifié) et un bouton <b>Ouvrir</b>.</li>
+  <li>Le tableau <b>Parcours</b> : numéro, étape, contenu, état (Fait, À faire, Bloquée, ou l’état d’attente avant le premier contrôle) et un bouton <b>Ouvrir</b>.</li>
 </ul>
 <p><b>Les boutons, un par un.</b></p>
 <ul>
@@ -1251,7 +1283,7 @@
 <p class="chemin">Menu : Poste mère ➔ Cycle de vie ➔ Mises à jour et compatibilité</p>
 <p><b>À quoi sert cet écran.</b> Voir la version de l’application et du schéma de la mère et de chaque appareil, repérer un poste trop ancien (il est refusé en nommant son schéma), et préparer une mise à jour du logiciel. La procédure est décrite plus bas (« Mettre à jour le logiciel »).</p>
 <figure class="capture" data-capture="captures/mere-117-mises-a-jour" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Mises à jour et compatibilité.</figcaption>
+  <figcaption>Mises à jour et compatibilité.</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
@@ -1271,13 +1303,13 @@
 <p class="chemin">Menu : Poste mère ➔ Cycle de vie ➔ Import de migration</p>
 <p><b>À quoi sert cet écran.</b> Reprendre des données existantes (classeurs, jeux de départ) avec une traçabilité complète : le fichier est d’abord <b>analysé</b>, puis validé.</p>
 <figure class="capture" data-capture="captures/mere-118-import" data-cibles='[{"bouton": "Importer un fichier", "de": "bas", "long": 60, "num": 1}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Import de migration.</figcaption>
+  <figcaption>Import de migration.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span><b>Importer un fichier</b></li>
 </ul>
 <figure class="capture" data-capture="captures/mere-119-import-fichier" data-recadrage="162,0,1116,336" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La fenêtre « Importer un fichier » : le chemin, puis « Analyser ».</figcaption>
+  <figcaption>La fenêtre « Importer un fichier » : le chemin, puis « Analyser ».</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
@@ -1294,7 +1326,92 @@
   <li>Ne pas importer un fichier sans avoir lu le résultat de l’analyse : les lignes rejetées ne sont pas reprises.</li>
 </ul></div>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Un refus rouge dans la fenêtre ➔ lire la cause (format, colonnes manquantes…), corriger le fichier et recommencer.</li></ul></div>
-<h2 id="mere-procedures">Procédures d’exploitation de la mère</h2>
+<h2 id="mere-envois">2.16 Les envois : liaison avec le relais, SMS et courriel</h2>
+<p class="chapo">Trois sortes de messages quittent la clinique : les <b>enveloppes chiffrées</b> que la mère dépose au relais, les <b>SMS</b> (rappels de rendez-vous) que le relais envoie, et les <b>courriels</b> de la clinique. Cette section montre, étape par étape, comment vérifier que chacun part et comment le lire.</p>
+<h3 id="envoi-relais">Vérifier la liaison avec le relais</h3>
+<ol class="etapes">
+  <li>Ouvrir <span class="ch">Poste mère ➔ Liaison avec le relais ➔ Relais en ligne</span>.</li>
+  <li>Lire les quatre cartes : <b>Liaison</b> (« OK »), <b>Dernier battement</b> (l’heure du dernier signe de vie), <b>Retard de réplication</b> (les opérations pas encore envoyées) et <b>Enveloppes au relais</b> (le nombre d’enveloppes de journal déposées par la mère : ce sont les « indicateurs envoyés »).</li>
+  <li>Cliquer sur <b>Tester la liaison</b> (repère 1) : un message dit si le relais a répondu.</li>
+  <li>Lire le tableau <b>Derniers échanges</b> : chaque ligne est un dépôt ou une relève, avec son résultat (« Accepté », « Reçu »).</li>
+</ol>
+<figure class="capture" data-capture="captures/mere-99-relais" data-cibles='[{"bouton": "Tester la liaison", "de": "bas", "long": 60, "num": 1}, {"bouton": "Faire tourner le secret de la mère", "de": "bas", "long": 60, "num": 2}]'>
+  <figcaption>Relais en ligne : les indicateurs envoyés et les derniers échanges.</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">1</span>Tester la liaison avec le relais.</li>
+  <li><span class="num-rouge">2</span>Faire tourner le secret de la mère (voir « Liaison avec le relais »).</li>
+</ul>
+<figure class="capture" data-capture="captures/mere-100-relais-test" data-cibles='[]'>
+  <figcaption>Le résultat du test de liaison.</figcaption>
+</figure>
+<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Liaison non OK ou retard qui grandit ➔ vérifier la connexion Internet de la mère, puis cliquer de nouveau sur « Tester la liaison ». Les opérations attendent, chiffrées, et partent d’elles-mêmes au retour de la liaison.</li><li>« Le relais n’a pas répondu » ➔ vérifier l’adresse du relais et son hébergement (chapitre « Le relais web »).</li></ul></div>
+<h3 id="envoi-sms">Envoyer un SMS et le retrouver au journal</h3>
+<p>Les SMS partent <b>par le relais</b> : la mère compose le message, le relais l’envoie par son fournisseur, puis efface le numéro et le texte. Le pilote réglé au relais se lit sur l’écran des SMS : le pilote « <b>journal</b> » (celui de la démonstration) <b>n’envoie rien</b> et écrit seulement une ligne dans le journal du relais ; un pilote de fournisseur (Vonage, Twilio) envoie réellement.</p>
+<ol class="etapes">
+  <li>Ouvrir <span class="ch">Poste mère ➔ Liaison avec le relais ➔ Passerelle SMS</span> et lire le fournisseur en service.</li>
+  <li>Placer l’interrupteur sur <b>Envois activés</b> (repère 1).</li>
+  <li>Cliquer sur <b>Tester l’envoi</b> (repère 2) : un SMS d’essai est déposé au relais.</li>
+  <li>Ouvrir <span class="ch">Poste mère ➔ Liaison avec le relais ➔ Journal des envois SMS</span> : la ligne « Essai de la passerelle » apparaît avec son statut. Cliquer sur <b>Relever les statuts</b> (repère 3) pour la mettre à jour : « En attente d’envoi au relais », puis « Envoyé (numéro et texte effacés au relais) ».</li>
+  <li>Pour un vrai message : cliquer sur <b>Composer un SMS</b> (repère 4), choisir le patient et le modèle de message ; le texte exact qui partira s’affiche avant l’envoi.</li>
+</ol>
+<figure class="capture" data-capture="captures/mere-103-sms-passerelle" data-cibles='[{"cle": "sms:interrupteur", "de": "gauche", "long": 60, "num": 1}, {"cle": "sms:tester", "de": "bas", "long": 60, "num": 2}]'>
+  <figcaption>La passerelle SMS : fournisseur, interrupteur et essai.</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">1</span>L’interrupteur des envois.</li>
+  <li><span class="num-rouge">2</span>Tester l’envoi : dépose un SMS d’essai.</li>
+</ul>
+<figure class="capture" data-capture="captures/mere-104-sms-journal" data-cibles='[{"cle": "sms:suivre", "de": "bas", "long": 60, "num": 3}, {"cle": "sms:composer", "de": "bas", "long": 60, "num": 4}]'>
+  <figcaption>Le journal des envois SMS : trois lignes, deux envoyées, une en attente.</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">3</span>Relever les statuts : met le tableau à jour.</li>
+  <li><span class="num-rouge">4</span>Composer un SMS.</li>
+</ul>
+<figure class="capture" data-capture="captures/mere-105-sms-composer" data-recadrage="162,0,1116,552" data-cibles='[]'>
+  <figcaption>La fenêtre « Composer un SMS ».</figcaption>
+</figure>
+<p>Côté relais, le même envoi se lit sur la page « Comptes superadmin » : la carte « SMS du relais » compte les SMS en file puis envoyés, sans jamais montrer un numéro ni un texte.</p>
+<figure class="capture" data-capture="captures/relais-24-superadmin-sms" data-cibles='[]'>
+  <figcaption>Côté relais : trois SMS en file, pilote « journal ».</figcaption>
+</figure>
+<figure class="capture" data-capture="captures/relais-25-superadmin-sms-envoyes" data-cibles='[]'>
+  <figcaption>Côté relais : les trois SMS sont passés à « envoyés ».</figcaption>
+</figure>
+<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Un SMS « expiré avant l’envoi » ➔ le relais ne l’a pas envoyé dans le délai prévu : vérifier la tâche planifiée du relais (ligne cron de cPanel) et le fournisseur.</li><li>Refus « consentement absent » ➔ le patient n’a pas accepté les SMS : aucun envoi n’est possible tant qu’il n’a pas donné son accord.</li><li>« plafond atteint » ➔ le plafond du jour fixé au relais est atteint : attendre le lendemain.</li></ul></div>
+<h3 id="envoi-courriel">Envoyer un courriel de test</h3>
+<p>La messagerie de la clinique se règle à l’écran <b>Messagerie (SMTP)</b> (chapitre « Configurer la clinique »). Le message de test est un <b>vrai message</b> : l’écran dit, étape par étape, ce qui a réussi. Les captures ci-dessous utilisent un faux serveur de courrier installé sur l’ordinateur de démonstration : le message « arrive » à ce serveur d’essai, pas dans une vraie boîte.</p>
+<ol class="etapes">
+  <li>Ouvrir <span class="ch">Système ➔ Configuration Clinique ➔ Messagerie (SMTP)</span>.</li>
+  <li>Renseigner le serveur, le port, le chiffrement et l’adresse d’expéditeur (repères 1 à 3).</li>
+  <li>Saisir une adresse de test (repère 4) puis cliquer sur <b>Envoyer un message de test</b> (repère 5).</li>
+  <li>Lire le résultat : « Message de test envoyé », puis la liste des étapes (connexion, salutation, chiffrement, authentification, expéditeur, destinataire, envoi), chacune cochée en vert. « Dernier test : Réussi » s’affiche en haut.</li>
+</ol>
+<figure class="capture" data-capture="captures/cfg-184-smtp-rempli" data-recadrage="0,360,1440,860" data-cibles='[{"cle": "kit:champ:serveur", "de": "bas", "long": 50, "num": 1}, {"cle": "kit:champ:port", "de": "bas", "long": 50, "num": 2}, {"cle": "kit:champ:expediteur", "de": "bas", "long": 50, "num": 3}, {"cle": "kit:champ:destinataire", "de": "haut", "long": 50, "num": 4}]'>
+  <figcaption>Le formulaire rempli avec les réglages du serveur d’essai, avant l’envoi.</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">1</span>Serveur SMTP.</li>
+  <li><span class="num-rouge">2</span>Port.</li>
+  <li><span class="num-rouge">3</span>Adresse d’expéditeur.</li>
+  <li><span class="num-rouge">4</span>Adresse de test.</li>
+</ul>
+<figure class="capture" data-capture="captures/cfg-185-smtp-test-envoye" data-recadrage="0,0,1440,1750" data-cibles='[{"bouton": "Envoyer un message de test", "de": "bas", "long": 60, "num": 5}]'>
+  <figcaption>Après « Envoyer un message de test » : message accepté par le serveur (« 250 OK »), toutes les étapes en vert.</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">1</span>Envoyer un message de test.</li>
+</ul>
+<p>Côté relais, la page <b>Paramètres</b> du panneau a son propre test de messagerie (voir le chapitre « Le relais web »).</p>
+<figure class="capture" data-capture="captures/relais-35-parametres-smtp-test" data-cibles='[]'>
+  <figcaption>Côté relais : un message de test arrivé au serveur d’essai.</figcaption>
+</figure>
+<figure class="capture" data-capture="captures/relais-36-parametres-smtp-echec" data-cibles='[]'>
+  <figcaption>Côté relais : un échec nommé par son étape.</figcaption>
+</figure>
+<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Échec à l’étape « Authentification » ➔ identifiant ou mot de passe incorrect : les ressaisir (le mot de passe ne se réaffiche jamais).</li><li>Échec à l’étape « Connexion au serveur » ➔ serveur, port ou chiffrement erronés : les confronter aux informations de l’hébergeur.</li></ul></div>
+<h2 id="mere-procedures">2.17 Procédures d’exploitation de la mère</h2>
 <p>Ces procédures reprennent, dans l’ordre où on les fait, les écrans décrits plus haut.</p>
 <h3 id="proc-desactiver">Désactiver le mode mère</h3>
 <p>Désactiver le mode mère arrête le service de synchronisation, libère la place de mère au relais et rend au poste le mode fileul. <b>Les données sont conservées.</b> On le fait quand la machine mère est remplacée ou retirée.</p>
@@ -1307,7 +1424,7 @@
   <li>Le poste redevient un fileul. Si le relais n’a pas pu libérer la place, un avertissement le dit : « Service arrêté, mais la place de mère n’a pas été libérée au relais ». Elle se libère d’elle-même quand la mère reste silencieuse.</li>
 </ol>
 <figure class="capture" data-capture="captures/mere-109-service-desactiver" data-recadrage="386,0,668,536" data-cibles='[{"bouton": "Désactiver le mode mère", "de": "haut", "long": 50, "n": 1, "num": 1}]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>La confirmation « Désactiver le mode mère ? ».</figcaption>
+  <figcaption>La confirmation « Désactiver le mode mère ? ».</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span>La confirmation de la désactivation.</li>
@@ -1343,7 +1460,7 @@
   <li><b>Laisser les fileuls se rattacher</b> : ils renvoient leurs opérations en file.</li>
 </ol>
 <figure class="capture" data-capture="captures/mere-85-sauvegardes-remplacer-la-mere" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>L’onglet « Remplacer la mère » rappelle le principe : on remplace une mère par restauration, jamais en copiant des fichiers.</figcaption>
+  <figcaption>L’onglet « Remplacer la mère » rappelle le principe : on remplace une mère par restauration, jamais en copiant des fichiers.</figcaption>
 </figure>
 <div class="encadre info"><span class="titre">Règles de la restauration</span><ul>
   <li>La restauration écrit toujours dans un dossier neuf et vérifie chaque bloc avant d’écrire. Un bloc altéré ou manquant est refusé et nommé (<code>BLOC_ALTERE</code>, <code>BLOC_MANQUANT</code>, <code>MANIFESTE_ALTERE</code>) : rien n’est restauré à moitié.</li>
@@ -1395,7 +1512,7 @@
   <li>Relire le bilan : fiches archivées par collection, dont les brouillons.</li>
 </ol>
 <figure class="capture" data-capture="captures/mere-97-reinit-remplie" data-cibles='[]'>
-  <figcaption><span class="tag reel">Poste de démonstration</span>Les trois champs remplis, avant de cliquer sur « Archiver le jeu de démonstration ».</figcaption>
+  <figcaption>Les trois champs remplis, avant de cliquer sur « Archiver le jeu de démonstration ».</figcaption>
 </figure>
 <p>L’archivage de la mère passe par des opérations du journal : les fileuls et les mobiles le reçoivent. Les collections que la synchronisation ne porte pas s’archivent poste par poste, à <b>Paramètres système ➔ Jeux de test</b>. Après l’archivage, remplacer les données essentielles écran par écran (personnel, comptes de démonstration, produits et tarifs, répertoire des ambulances, matrice des droits).</p>
 <div class="encadre attention"><span class="titre">Ce qu’il ne faut pas faire</span><ul>

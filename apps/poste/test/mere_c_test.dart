@@ -731,7 +731,7 @@ void main() {
       final service = ServiceMereLocal(ConfigMere(port: port, dbChemin: ':memory:', dossierSauvegardes: '/tmp/sigh-test-sauvegardes-mrc'));
       await service.demarrer();
       try {
-        final s = MrcSourcesReelles(magasin: jeu());
+        final s = MrcSourcesReelles(magasin: jeu(), ecouteReseau: false);
         expect(s.adresseEcoute().valeur, startsWith('127.0.0.1'));
         final externes = await s.adressesLocales();
         for (final a in externes) {

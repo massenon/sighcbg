@@ -1,132 +1,96 @@
-/* Manuel administrateur SIGH-CBG : mise en page A4 épurée, jetons de la charte Baguidi (rouge cœur, bleu santé). */
+/* Manuel administrateur SIGH-CBG : surcharges de la feuille commune (../commun/manuel.css, chargée avant celle-ci).
+   Direction du 21/11/2026 : police agrandie sur toutes les pages (corps >= 12 pt, tableaux >= 11 pt, légendes >= 10,5 pt, titres, pied de page).
+   Les sélecteurs de surcharge sont ÉCRITS À L'IDENTIQUE de ceux de la feuille commune : le contrôle automatique (tools/manuel/controle-manuel.mjs) lit les deux
+   feuilles et retient, pour chaque sélecteur, la dernière valeur. */
 @font-face { font-family: 'Inter'; font-weight: 400; src: url('../../../../apps/poste/assets/polices/Inter-Regular.otf'); }
-@font-face { font-family: 'Inter'; font-weight: 500; src: url('../../../../apps/poste/assets/polices/Inter-Medium.otf'); }
 @font-face { font-family: 'Inter'; font-weight: 600; src: url('../../../../apps/poste/assets/polices/Inter-SemiBold.otf'); }
 @font-face { font-family: 'Inter'; font-weight: 700; src: url('../../../../apps/poste/assets/polices/Inter-Bold.otf'); }
-@font-face { font-family: 'Inter'; font-style: italic; src: url('../../../../apps/poste/assets/polices/Inter-Italic.otf'); }
-@font-face { font-family: 'Montserrat'; font-weight: 700; src: url('../../../../apps/poste/assets/polices/Montserrat-Bold.ttf'); }
 @font-face { font-family: 'Mono'; src: url('../../../../apps/poste/assets/polices/pdf/LiberationMono-Regular.ttf'); }
 
-:root {
-  --rouge: #D32F2F;
-  --rouge-clair: #FDECEC;
-  --bleu: #1565C0;
-  --bleu-fonce: #123A6B;
-  --bleu-clair: #EEF4FC;
-  --vert: #15803D;
-  --vert-clair: #ECFDF3;
-  --orange: #B45309;
-  --orange-clair: #FFF7E6;
-  --violet: #6D28D9;
-  --violet-clair: #F3EEFF;
-  --texte: #1F2937;
-  --gris: #64748B;
-  --filet: #E2E8F0;
-}
+@page { size: A4; margin: 18mm 18mm 24mm 18mm; }
 
-@page { size: A4; margin: 18mm 20mm 18mm 20mm; }
-@page couverture { margin: 0; }
-
-html { font-family: 'Inter', 'Liberation Sans', Arial, sans-serif; font-size: 11pt; line-height: 1.55; color: var(--texte); }
-body { margin: 0; }
-p { margin: 0 0 7pt; }
-strong { font-weight: 600; color: #111827; }
-code { font-family: 'Mono', monospace; font-size: 8.8pt; background: #F1F5F9; padding: 0 3px; border-radius: 3px; color: var(--bleu-fonce); }
-pre { font-family: 'Mono', monospace; font-size: 8.6pt; line-height: 1.45; background: #0F172A; color: #E2E8F0; padding: 9pt 11pt; border-radius: 6px; white-space: pre-wrap; margin: 6pt 0 10pt; break-inside: avoid; }
-pre .c { color: #94A3B8; }
-a { color: var(--bleu); text-decoration: none; }
-.petit { font-size: 8.8pt; color: var(--gris); }
-.marqueur-page { font-size: 1px; line-height: 1px; height: 1px; color: #fff; overflow: hidden; }
-
-/* ---------- Couverture ---------- */
-.couverture { page: couverture; height: 297mm; width: 210mm; position: relative; overflow: hidden; break-after: page; background: #fff; }
-.couverture .bandeau { position: absolute; top: 0; left: 0; right: 0; height: 9mm; background: var(--bleu); }
-.couverture .bandeau::after { content: ''; position: absolute; left: 0; right: 0; bottom: -3mm; height: 3mm; background: var(--rouge); }
-.couverture .contenu { position: absolute; top: 48mm; left: 24mm; right: 24mm; }
-.couverture img.logo { width: 38mm; }
-.couverture .surtitre { margin-top: 18mm; font-size: 11pt; letter-spacing: 0.18em; text-transform: uppercase; color: var(--rouge); font-weight: 600; }
-.couverture h1.titre { break-before: avoid;  font-family: 'Montserrat', 'Inter', sans-serif; font-size: 34pt; line-height: 1.12; color: var(--bleu-fonce); margin: 4mm 0 5mm; border: 0; padding: 0; }
-.couverture .sous { font-size: 13pt; color: var(--gris); max-width: 140mm; }
-.couverture .meta { position: absolute; bottom: 30mm; left: 24mm; right: 24mm; border-top: 1px solid var(--filet); padding-top: 5mm; font-size: 9.5pt; color: var(--gris); display: flex; justify-content: space-between; }
-.couverture .pied { position: absolute; bottom: 0; left: 0; right: 0; height: 6mm; background: var(--rouge); }
-.couverture .pied::before { content: ''; position: absolute; left: 0; right: 0; top: -2.5mm; height: 2.5mm; background: var(--bleu); }
-
-/* ---------- Titres ---------- */
-h1 { font-family: 'Montserrat', 'Inter', sans-serif; font-size: 21pt; line-height: 1.2; color: var(--bleu-fonce); margin: 0 0 4mm; padding: 0 0 3mm; border-bottom: 3px solid var(--rouge); break-before: page; break-after: avoid; }
-h1 .no { color: var(--rouge); margin-right: 4mm; }
-h2 { font-size: 13.5pt; color: var(--bleu); margin: 8mm 0 3mm; break-after: avoid; font-weight: 700; }
-h3 { font-size: 11.5pt; color: var(--bleu-fonce); margin: 5mm 0 2mm; break-after: avoid; font-weight: 600; }
-.chapo { font-size: 11.5pt; color: #334155; margin-bottom: 6mm; }
-
-/* ---------- Listes ---------- */
-ul { list-style: none; padding-left: 5mm; margin: 2pt 0 8pt; }
-ul > li { position: relative; margin-bottom: 3pt; }
-ul > li::before { content: '•'; position: absolute; left: -4.5mm; color: var(--rouge); font-weight: 700; }
-ol.etapes { list-style: none; counter-reset: e; padding-left: 0; margin: 4pt 0 10pt; }
-ol.etapes > li { counter-increment: e; position: relative; padding-left: 9.5mm; margin-bottom: 5pt; min-height: 6.5mm; break-inside: avoid; }
-ol.etapes > li::before { content: counter(e); position: absolute; left: 0; top: 0.2mm; width: 6.2mm; height: 6.2mm; border-radius: 50%; background: var(--bleu); color: #fff; font-weight: 700; font-size: 9pt; display: flex; align-items: center; justify-content: center; }
-.chemin { display: inline; }
-.fleche { color: var(--rouge); font-weight: 700; margin: 0 1.2mm; }
+/* ---------- Texte courant ---------- */
+html { font-family: 'Manuel Sans', Arial, sans-serif; font-size: 12.5pt; line-height: 1.5; color: var(--gris-800); }
+p { margin: 0 0 0.7em; orphans: 3; widows: 3; }
+h1 { font-size: 27pt; font-weight: 700; margin: 0 0 0.6em; padding-bottom: 0.3em; border-bottom: 3px solid var(--coeur); break-before: page; }
+h2 { font-size: 18pt; font-weight: 700; margin: 1.5em 0 0.5em; color: var(--sante); }
+h3 { font-size: 14.5pt; font-weight: 600; margin: 1.2em 0 0.4em; color: var(--sante-900); }
+h4 { font-size: 13pt; font-weight: 600; margin: 1em 0 0.3em; }
+h1 .no { color: var(--coeur); margin-right: 0.35em; }
+.chapo { font-size: 13.5pt; color: #334155; margin-bottom: 1em; }
+.but { font-size: 12.5pt; }
+.prerequis { font-size: 11.5pt; }
+code { font-family: 'Mono', monospace; font-size: 10.5pt; background: #F1F5F9; padding: 0 3px; border-radius: 3px; color: var(--sante-900); }
+pre { font-family: 'Mono', monospace; font-size: 10.5pt; line-height: 1.45; background: #0F172A; color: #E2E8F0; padding: 9pt 11pt; border-radius: 6px; white-space: pre-wrap; word-break: break-all; margin: 8pt 0 12pt; break-inside: avoid; }
+li > pre { margin-top: 6pt; }
+.petit { font-size: 11pt; color: var(--gris-600); }
+.nb { display: inline-block; font-size: 10.5pt; padding: 0 5px; border-radius: 8px; background: var(--orange-50); color: var(--orange-800); font-weight: 600; }
+ol.etapes > li { padding-left: 2.5em; }
+ol.etapes > li::before { width: 1.7em; height: 1.7em; line-height: 1.7em; }
 
 /* ---------- Encadrés ---------- */
-.encadre { display: flex; gap: 4mm; border-radius: 6px; padding: 3.5mm 4.5mm; margin: 4mm 0 5mm; border-left: 4px solid; break-inside: avoid; font-size: 10.2pt; }
-.encadre .ico { flex: 0 0 7mm; height: 7mm; }
-.encadre .ico svg { width: 7mm; height: 7mm; display: block; }
-.encadre .corps > :last-child { margin-bottom: 0; }
-.encadre .titre { font-weight: 700; margin-bottom: 1mm; display: block; }
-.encadre.info { background: var(--bleu-clair); border-color: var(--bleu); }
-.encadre.info .titre { color: var(--bleu); }
-.encadre.attention { background: var(--rouge-clair); border-color: var(--rouge); }
-.encadre.attention .titre { color: var(--rouge); }
-.encadre.bonne { background: var(--vert-clair); border-color: var(--vert); }
-.encadre.bonne .titre { color: var(--vert); }
-.encadre.observer { background: var(--violet-clair); border-color: var(--violet); }
-.encadre.observer .titre { color: var(--violet); }
-.encadre.param { background: var(--orange-clair); border-color: var(--orange); }
-.encadre.param .titre { color: var(--orange); }
+.encadre { font-size: 12pt; padding: 0.7em 0.9em 0.7em 3.2em; }
+.encadre .titre { font-size: 11.5pt; }
 
 /* ---------- Tableaux ---------- */
-table.tableau { width: 100%; border-collapse: collapse; margin: 3mm 0 6mm; font-size: 9.3pt; }
-table.tableau th { text-align: left; background: var(--bleu-clair); color: var(--bleu-fonce); font-weight: 600; padding: 2mm 2.5mm; border-bottom: 2px solid var(--bleu); }
-table.tableau td { padding: 2mm 2.5mm; border-bottom: 1px solid var(--filet); vertical-align: top; }
+table.simple { font-size: 11.5pt; }
+table.tableau { width: 100%; border-collapse: collapse; margin: 3mm 0 6mm; font-size: 11.5pt; }
+table.tableau th { text-align: left; background: var(--sante-50); color: var(--sante-900); font-weight: 700; padding: 2mm 2.5mm; border-bottom: 2px solid var(--sante); }
+table.tableau td { padding: 2mm 2.5mm; border-bottom: 1px solid var(--gris-200); vertical-align: top; }
 table.tableau tr { break-inside: avoid; }
-table.ref { font-size: 8.8pt; }
+table.ref { font-size: 11pt; }
+table.ref code { word-break: break-all; font-size: 10.5pt; }
 h3.famille { margin-top: 6mm; }
-.pastille { display: inline-block; font-size: 7.5pt; padding: 0 5px; border-radius: 8px; background: var(--orange-clair); color: var(--orange); font-weight: 600; }
-.non-verifie { display: inline-block; font-size: 8pt; padding: 0.5mm 2mm; border-radius: 3px; background: #FEF3C7; color: #92400E; font-weight: 600; }
 
-/* ---------- Figures ---------- */
-figure { margin: 4mm 0 6mm; break-inside: avoid; }
-figure .capture-svg, figure > svg.schema { width: 100%; height: auto; display: block; border: 1px solid var(--filet); border-radius: 6px; background: #fff; }
-figure.capture .capture-svg { box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); }
-figcaption { font-size: 8.8pt; color: var(--gris); margin-top: 2mm; }
-figcaption .tag { display: inline-block; font-size: 7.5pt; font-weight: 700; padding: 0 5px; border-radius: 3px; margin-right: 2mm; letter-spacing: 0.04em; }
-figcaption .tag.reel { background: var(--vert-clair); color: var(--vert); }
-figcaption .tag.schema { background: var(--bleu-clair); color: var(--bleu); }
-.legende-fleches { font-size: 9pt; margin: -2mm 0 6mm; padding-left: 0; list-style: none; }
-.legende-fleches li { margin-bottom: 1.2mm; }
-.legende-fleches li::before { content: none; }
-.num-rouge { display: inline-flex; width: 4.6mm; height: 4.6mm; border-radius: 50%; background: var(--rouge); color: #fff; font-size: 7.5pt; font-weight: 700; align-items: center; justify-content: center; margin-right: 1.5mm; vertical-align: 0.2mm; }
+/* ---------- Figures : numérotation « Figure chapitre.n » ---------- */
+main { counter-reset: chap 0 ann 0 fig 0; }
+h1.chap:not(.annexe) { counter-increment: chap; counter-set: fig 0; }
+h1.annexe { counter-increment: ann; counter-set: fig 0; }
+figure { counter-increment: fig; margin: 0.8em 0 1.2em; break-inside: avoid; }
+figure.sans-numero { counter-increment: none; }
+figure figcaption::before { content: 'Figure ' counter(chap) '.' counter(fig) ' · '; font-weight: 700; font-style: normal; color: var(--sante-900); }
+.annexes figure figcaption::before { content: 'Figure ' counter(ann, upper-alpha) '.' counter(fig) ' · '; }
+figure.sans-numero figcaption::before { content: none; }
+figure.capture figcaption { font-size: 11pt; font-style: normal; color: var(--gris-800); margin-top: 0.45em; }
+figure.schema figcaption { font-size: 11pt; font-style: normal; color: var(--gris-800); }
+figure > svg.schema { width: 100%; height: auto; display: block; border: 1px solid var(--gris-200); border-radius: 6px; background: #fff; }
+ul.legende-fleches { font-size: 11.5pt; }
+figcaption .tag { font-size: 10.5pt; }
 
-/* ---------- Table des matières ---------- */
-nav.toc { break-after: page; }
-nav.toc h1 { break-before: auto; }
-nav.toc ol { list-style: none; padding: 0; margin: 0; }
-nav.toc li { margin: 0; }
-nav.toc a { display: flex; align-items: baseline; color: var(--texte); padding: 0.55mm 0; }
-nav.toc a .t { flex: 0 1 auto; }
-nav.toc a .pts { flex: 1 1 auto; border-bottom: 1px dotted #CBD5E1; margin: 0 2mm; transform: translateY(-1mm); }
-nav.toc a .num { flex: 0 0 auto; color: var(--gris); font-variant-numeric: tabular-nums; min-width: 6mm; text-align: right; }
-nav.toc > ol > li > a { font-weight: 600; color: var(--bleu-fonce); margin-top: 1.2mm; font-size: 10pt; }
-nav.toc ol ol a { padding-left: 7mm; font-size: 8.6pt; padding-top: 0.15mm; padding-bottom: 0.15mm; color: #334155; }
+/* ---------- Couverture ---------- */
+.couverture .clinique { font-size: 18pt; }
+.couverture .ville { font-size: 12.5pt; }
+.couverture .devise { font-size: 20pt; }
+.couverture .titre-manuel { font-size: 34pt; }
+.couverture .sous-titre { font-size: 15pt; max-width: 150mm; margin-left: auto; margin-right: auto; }
+.couverture .meta { font-size: 12pt; }
 
-/* ---------- Légende ---------- */
-.grille-legende { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 5mm; }
-.grille-legende .encadre { margin: 0; }
+/* ---------- Parties ---------- */
+h1.partie { break-before: page; break-after: avoid; border: 0; margin: 55mm 0 0; padding: 0; font-size: 34pt; color: var(--sante-900); text-align: left; }
+h1.partie .partie-num { display: block; font-size: 16pt; letter-spacing: 0.2em; text-transform: uppercase; color: var(--coeur); margin-bottom: 4mm; }
+.partie-resume { break-after: page; font-size: 14pt; color: #334155; border-left: 5px solid var(--sante); padding-left: 6mm; margin: 12mm 12mm 0 0; }
+.partie-resume ul { padding-left: 1.2em; }
+
+/* ---------- Sommaire : pages larges et lisibles, deux niveaux plus les parties ---------- */
+.tdm { break-after: page; }
+.tdm h1 { font-size: 30pt; break-before: page; }
+.tdm .tdm-intro { font-size: 13pt; color: var(--gris-600); margin-bottom: 1em; }
+.tdm li { margin: 0; }
+.tdm li.tdm-partie { margin-top: 1.1em; break-after: avoid; }
+.tdm li.tdm-partie > a { display: block; background: var(--sante); color: #fff; font-family: 'Manuel Titre', sans-serif; font-weight: 700; font-size: 15pt; padding: 0.35em 0.7em; border-radius: 5px; }
+.tdm li.tdm-partie > a .points { display: none; }
+.tdm li.tdm-partie > a .t { display: inline; }
+.tdm li.tdm-partie > a .tdm-page { float: right; min-width: 2.2em; text-align: right; }
+.tdm > ol > li > a { font-weight: 700; color: var(--sante-900); font-size: 14pt; }
+.tdm > ol > li.tdm-partie > a { color: #fff; font-size: 15pt; }
+.tdm > ol > li > ol { padding-left: 1.6em; font-size: 12.5pt; }
+.tdm > ol > li > ol > li { margin: 0.18em 0; }
+.tdm > ol > li { margin-top: 0.5em; }
+
+/* ---------- Avis, légende, rôles ---------- */
 .deux-colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
-.carte-role { border: 1px solid var(--filet); border-top: 3px solid var(--bleu); border-radius: 6px; padding: 3mm 4mm; break-inside: avoid; }
-.carte-role h3 { margin-top: 0; }
-.saut { break-before: page; }
-
-table.ref code { word-break: break-all; font-size: 8pt; }
-table.ref td .petit { font-size: 8pt; }
+.carte-role { border: 1px solid var(--gris-200); border-top: 3px solid var(--sante); border-radius: 6px; padding: 3mm 4mm; break-inside: avoid; }
+.carte-role h3 { margin-top: 0; font-size: 13.5pt; }
+.carte-role ul { margin-bottom: 0; }
+.grille-legende { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 5mm; margin: 4mm 0; }
+.grille-legende .encadre { margin: 0; }

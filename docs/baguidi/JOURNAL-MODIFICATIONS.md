@@ -78,3 +78,13 @@ Détail de chaque sujet dans `docs/modifications/`.
 - **Questions de la Direction** : aucune ouverte (décisions du 21/11/2026 validées). Libellés « Assujetti / Exonéré » et liste des régimes d'imposition : à faire confirmer par l'expert-comptable.
 - **Validations en attente (à faire aux écrans, avec auteur, date et motif)** : barème de l'AIB (1 % et 3 % non arrêtés ; 5 % arrêté au 07/09/2026), comptes de l'AIB (4492, 4478, 891, 401000 « à confirmer par l'expert-comptable »), taux fiscaux (CNSS, VPS, barème de l'ITS, TVA), type de versement 521000 (Banque) et opérateurs MTN / Moov / Celtiis (valeurs d'attente), tarifs : tous à poser puisque le jeu n'a plus de prix.
 - **Reste à faire** : suite complète du poste sur l'ensemble final, reconstruction de l'installateur, essai réel mère et fileul sur deux ordinateurs, manuel final.
+
+### Détail de l'assemblage du manuel (rapport de l'agent)
+
+- `docs/manuels/src/admin/manuel.html` réécrit : couverture, avis sur les captures (dit une seule fois), sommaire sur pages agrandies avec numéros de page, « Comment lire ce manuel », quatre parties (I Installer, II Configurer, III Le relais web, IV Annexes), chapitres inclus par `<!-- INCLURE ch-….html -->`, figures numérotées « Figure chapitre.n ». Correspondance avec l'ancien manuel et retraits : `docs/modifications/manuel-assemblage.md`.
+- Police agrandie (corps 12,5 pt, tableaux 11,5 pt, légendes 11 pt, pied de page 10,5 pt) ; mentions « non vérifié » et bloc « 99 / 100 questions » retirés.
+- Nouveau dans le manuel : pare-feu (port 9000) et recherche de l'adresse de la mère, régime de TVA et régime d'imposition en listes, validation d'une fiche d'aide par un autre compte, envois (liaison relais, SMS, courriel de test) avec captures.
+- Écran « Réseau local » de la mère : il annonce l'écoute réelle (réseau local par défaut, `SIGH_ECOUTE=local` pour la restreindre) au lieu de l'ancienne alerte (`mrc_sources.dart`). *Testé (mere_c_test).*
+- `tools/manuel/controle-manuel.mjs` : phrases interdites, captures introuvables, écrans des inventaires sans figure, tailles de police, numéros de page du sommaire dans le PDF.
+- `docs/manuels/generer.mjs` : encadrés à titre (`data-titre`), chemins de menu, annexes `references.json`, parties dans le sommaire, `pdftotext` xpdf reconnu. L'ancien générateur `src/admin/generer.mjs` et les images `src/admin/images/brut` sont supprimés (remplacés).
+

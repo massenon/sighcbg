@@ -206,6 +206,8 @@ class MereDemoC extends c.FauxMrc {
       ParametresPoste(uuidPoste: '0192f4a7-6b3e-7c10-9d58-2a4e1b7f8c03', mode: ModePoste.mere, nomPoste: 'Poste principal, bureau de la Direction', relais: 'https://$adresseRelaisDemo', activeDepuis: _il(const Duration(days: 14)));
 
   @override
+  MrcValeur<String> adresseEcoute() => const MrcValeur.de('0.0.0.0 (tout le réseau local)');
+  @override
   MrcValeur<int> port() => const MrcValeur.de(9000);
   @override
   MrcValeur<String> adresseAdmin() => const MrcValeur.de('http://127.0.0.1:9000');
