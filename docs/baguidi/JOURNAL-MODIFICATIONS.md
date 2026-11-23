@@ -135,6 +135,8 @@ Les captures d'écran envoyées avec les demandes du 21 et du 23/11/2026 sont co
 
 - **Décisions AY, AW et suite de BF** (flux du projet d'origine) consignées dans `docs/prd/DECISIONS-2026-11-21.md` ; les fonctions (plan annuel, planning personnalisé, équipe du Surveillant, factures à un tiers) ne sont pas encore portées dans ce dépôt.
 
+- **Portage décidé (OUI) des fonctions du projet d'origine** : factures à un tiers, planning personnalisé, équipe du Surveillant, plan annuel, puis réglages AX/AV/AG/AF/AO/AN/AP/AM ; décisions consignées dans `docs/prd/DECISIONS-2026-11-21.md`. « Corriger les limites » de la recherche vers les fiches : demandé (allergies liées, documents du fournisseur, fiches prescripteur/analyse/compte, journal d'audit sur patient et agent, annulation d'un certificat depuis sa fiche).
+
 ## En attente
 
 - **Questions de la Direction** : aucune ouverte (décisions du 21/11/2026 validées). Libellés « Assujetti / Exonéré » et liste des régimes d'imposition : à faire confirmer par l'expert-comptable.

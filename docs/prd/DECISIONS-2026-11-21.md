@@ -88,3 +88,35 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | AW | Semaine lue en boucle, mois non | Accepté |
 | AW | Valeurs d'attente du jeu de démonstration | Les quatre valeurs de tous les agents marquées « valeur d'attente » ; un agent créé sans valeur n'en porte aucune ; la confirmation exige un motif |
 | AW | Synchronisation | Le planning personnalisé voyage entre postes ; les régimes individuels voyagent aussi (lot à part) |
+
+## Décisions du 23/11/2026 reprises du projet d'origine (MECeF et imprimante AX, satisfaction AV, inventaire AP, paramètres AO, identité AN, imagerie AM, clôture AG, import AF)
+
+| Réf. | Sujet | Décision |
+|---|---|---|
+| AX | Imprimante de caisse | Droit propre de la fiche RBAC (administrateur, Directrice Administrative) ; liaison inconnue à constater (USB ou Ethernet) puis à régler ; un réglage ne s'insère pas dans le passé (date d'effet aujourd'hui ou à venir) |
+| AX | État de la caisse | Vente encaissée = montant payé positif, comptée tant que sa facture n'est pas normalisée ; avoirs en attente à part ; montant inconnu = total « Non calculable » |
+| AX | Mode démonstration MECeF | On peut l'activer et le désactiver ; désactivé, il n'est plus proposé |
+| AV | Collecte de satisfaction en ligne | ACTIVÉE dès qu'un lien existe |
+| AV | Taux | Satisfaction = notes 4 ou 5 sur les notes valides ; recommandation = « Oui » ou « Plutôt oui » ; taux de réponse « non calculable » tant que les passages à l'accueil ne sont pas comptés |
+| AV | Limites techniques | 10 réponses par adresse par 10 minutes, enveloppe 16 Kio, commentaire de 1 000 caractères, 200 liens ouverts au plus |
+| AV | Sept points de collecte | Accueil, consultation, laboratoire, pharmacie, maternité, hospitalisation, sortie, réglés en base ; appréciation du personnel par catégorie à porter |
+| AV | Navigateurs anciens | La page exige WebCrypto X25519 et le dit sinon, sans repli |
+| AV | Révocation d'un lien | Réponse refusée (`lien_revoque`) si reçue un jour après la révocation, acceptée le jour même |
+| AV | Priorité hors lot | 1) modération des commentaires (puis kiosque hors ligne, langues, alertes SMS) |
+| AP | Inventaire | La case d'une ligne part VIDE (un article non compté reste « non compté ») ; validation avec articles non comptés non bloquante, dite au résumé et au registre |
+| AO | `regler_parametres_clinique` | Administrateur, DAF, COMPTABLE et DIRECTION ; bornes : préavis 1–730 jours, première tranche 1–365, seconde plus grande et au plus 730 ; les états lisent le préavis à la date du jour ; balance âgée des patients : tranches DISTINCTES de celles des assureurs |
+| AN | Identité commune par le contenu | Même budget, bien ou couverture écrit sur deux postes = une fiche ; montants différents : première valeur gardée, conflit nommé |
+| AN | Numéros BG-AAAA-NNN et IM-NNN | Attribués par la MÈRE ; lot de traduction des références au passage du pont à faire |
+| AM | Imagerie | Examen absent du catalogue : refusé (`EXAMEN_INCONNU`) ; examen du catalogue sans tarif : se prescrit ; article sans prix refusé à la composition en caisse manuelle et pharmacie |
+| AG | Circuit de clôture annuelle | Droit `regler_circuit_cloture` : administrateur, DAF, comptable, Direction ; la mère seule écrit, version datée motivée |
+| AG | Comptable | Un comptable PEUT démarrer et clôturer seul |
+| AG | Écritures d'inventaire en clôture | Réglage à liste propre (défaut comptable et administrateur) |
+| AG | Exercice suivant | S'ouvre à partir de décembre (réglable) ; le serveur alerte, le poste ouvre |
+| AG | Postes appairés | Saisie manuelle d'inventaire acceptée en clôture (rôle de l'auteur contrôlé sur son poste) |
+| AG | Réglages « administrateur et DAF » (fichiers, lecture des scans, MECeF) | Un droit PAR RÉGLAGE |
+| AG | Ouverture « inconnue » | Un exercice précédent clos sans à-nouveau affiche « Inconnu », jamais zéro |
+| AF | Référentiel produits importé par un fileul | Peut venir du fileul ; la mère valide EN BLOC (pas un par un) |
+| AF | Collection `catalogueTarifs` | À retirer dans un lot propre |
+| AF | Changement de jour sans tâche de minuit | Projection à l'ouverture d'un écran |
+| AF | Première analyse d'un article sans prestation de prix | Garder le poste ainsi (l'accepte) |
+| Portage | Fonctions du projet d'origine | PORTER dans cette réplique : factures à un tiers (BE), planning personnalisé et équipe du Surveillant (AW, BF), plan annuel (AY), puis les réglages ci-dessus ; ordre : factures à un tiers, planning/Surveillant, plan annuel |
