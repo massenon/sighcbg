@@ -20,10 +20,12 @@ import 'package:sigh_poste/modules/auth/acc_session.dart';
 import 'package:sigh_poste/donnees/base_portable_poste.dart';
 import 'package:sigh_poste/donnees/cle_clinique_poste.dart';
 import 'package:sigh_poste/donnees/maj_poste.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show DroitsGestes, epRoleFileul;
+import 'package:sigh_domaine/sigh_domaine.dart' show DroitsGestes, epRoleFileul, colFichesAide;
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
+import 'package:sigh_poste/sync/config_pair.dart';
+import 'package:sigh_poste/sync/config_smtp.dart';
 import 'package:sigh_poste/shell/coque.dart';
 
 import 'activation_test.dart' show FauxService;
@@ -198,8 +200,97 @@ List<Cap> _brutes() => [
       ..._ref(),
       ..._fisc(),
       ..._sys(),
+      ..._validationEtEnvois(),
     ];
 
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Validation d'une fiche d'aide (deux comptes) et test d'envoi de la messagerie (faux serveur local) : captures ajoutées après les 179 premières.
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+/// Une fiche proposée par UN AUTRE auteur : celui qui est connecté (la Direction) peut donc la valider.
+void _ficheAutreAuteur(Magasin m) => m.collection(colFichesAide).remplacerContenu([
+      {
+        'id': 'FAI-AUTRE',
+        'type': 'aide',
+        'statut': 'proposee',
+        'titre': 'Enregistrer un courrier entrant',
+        'motsCles': ['courrier entrant', 'courrier arrivée'],
+        'roles': <String>[],
+        'ecrans': <String>[],
+        'etapes': ['Ouvrir l’écran du courrier', 'Choisir « arrivée »', 'Enregistrer'],
+        'auteurId': 'U-AUTRE',
+        'auteurNom': 'AGENT01 Démo',
+        'creeLe': '2026-11-16T08:00:00Z',
+      }
+    ]);
+
+/// Un serveur SMTP de démonstration (sans chiffrement ni authentification) sur le port libre de cette machine ; le test d'envoi de l'écran s'y adresse.
+Geste _smtpRemplir({required bool envoyer}) => (t) async {
+      final dossier = Directory.systemTemp.createTempSync('cap-smtp');
+      EtatSmtpPoste.dossier = dossier.path;
+      ConfigPairPoste.cleLocale = List<int>.generate(32, (i) => i + 1);
+      final serveur = (await t.runAsync(() => ServerSocket.bind(InternetAddress.loopbackIPv4, 0)))!;
+      serveur.listen((c) {
+        c.write('220 demo ESMTP\r\n');
+        var donnees = false;
+        c.cast<List<int>>().transform(utf8.decoder).transform(const LineSplitter()).listen((l) {
+          if (donnees) {
+            if (l == '.') {
+              donnees = false;
+              c.write('250 OK\r\n');
+            }
+            return;
+          }
+          final u = l.toUpperCase();
+          if (u.startsWith('EHLO') || u.startsWith('HELO')) {
+            c.write('250-demo\r\n250 8BITMIME\r\n');
+          } else if (u.startsWith('DATA')) {
+            donnees = true;
+            c.write('354 go\r\n');
+          } else if (u.startsWith('QUIT')) {
+            c.write('221 bye\r\n');
+            c.close();
+          } else {
+            c.write('250 OK\r\n');
+          }
+        });
+      });
+      addTearDown(() async {
+        await serveur.close();
+        EtatSmtpPoste.oublierFilesPourTests();
+        EtatSmtpPoste.dossier = null;
+        ConfigPairPoste.cleLocale = null;
+      });
+      await a.saisir(t, 'serveur', '127.0.0.1');
+      await a.saisir(t, 'port', '${serveur.port}');
+      await a.saisir(t, 'expediteur', 'clinique@exemple.test');
+      await a.choisirM14(t, 'chiffrement', 'Aucun (déconseillé)');
+      await a.saisir(t, 'destinataire', 'direction@exemple.test');
+      if (!envoyer) return;
+      await a.toucherM14(t, find.widgetWithText(BoutonSigh, 'Enregistrer la messagerie'));
+      await a.toucherM14(t, find.widgetWithText(BoutonSigh, 'Envoyer un message de test'));
+      for (var i = 0; i < 120 && find.textContaining('Message de test envoyé').evaluate().isEmpty; i++) {
+        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+        await t.pump(const Duration(milliseconds: 50));
+      }
+    };
+
+List<Cap> _validationEtEnvois() => [
+      Cap('fiches-aide-proposee', 'cfg-fiches-aide', role: 'direction', taille: Size(1440, 2300), preparer: _ficheAutreAuteur),
+      Cap('fiches-aide-valider', 'cfg-fiches-aide', role: 'direction', taille: Size(1440, 2300), preparer: _ficheAutreAuteur, gestes: [toucherCle('aide:valider:FAI-AUTRE')]),
+      Cap('fiches-aide-validee', 'cfg-fiches-aide', role: 'direction', taille: Size(1440, 2300), preparer: _ficheAutreAuteur, gestes: [toucherCle('aide:valider:FAI-AUTRE'), toucherCle('aide:valider-ok')]),
+      Cap('fiches-aide-auteur-refus', 'cfg-fiches-aide', role: 'direction', taille: Size(1440, 2300), gestes: [
+        toucherCle('aide:nouvelle'),
+        champ('titre', 'Ma fiche'),
+        champ('motsCles', 'ma fiche'),
+        champ('etapes', 'Une étape'),
+        toucherCle('aide:enregistrer'),
+        toucherClePrefixe('aide:valider:'),
+        toucherCle('aide:valider-ok'),
+      ]),
+      Cap('smtp-rempli', 'cfg-smtp', taille: Size(1440, 1900), gestes: [_smtpRemplir(envoyer: false)]),
+      Cap('smtp-test-envoye', 'cfg-smtp', taille: Size(1440, 2100), gestes: [_smtpRemplir(envoyer: true)]),
+    ];
 // @@BLOCS
 /// Les services d'export, de mise à jour et de clé que le poste branche au démarrage : sur un dossier de données d'exemple.
 Future<void> _servicesBase(Magasin m) async {
