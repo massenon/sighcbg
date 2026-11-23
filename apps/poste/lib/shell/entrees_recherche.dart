@@ -118,6 +118,40 @@ List<EntreeRecherche> entreesDeRecherche(Magasin m, {required AccesSensible acce
         icone: 'file-badge'));
   }
 
+  for (final x in m.collection('soignants').actives) {
+    out.add(EntreeRecherche(
+        type: TypeFiche.prescripteur,
+        id: _t(x['id']),
+        libelle: _t(x['nomComplet']),
+        sousTitre: _joindre([_t(x['poste']), _t(x['qualite'])]),
+        champs: [_t(x['poste']), _t(x['qualite'])],
+        ecran: 'm14-soignant-fiche',
+        icone: 'user-round-cog'));
+  }
+
+  for (final a in TarifsPoste.analyses(m, aujourdhui: aujourdhui)) {
+    out.add(EntreeRecherche(
+        type: TypeFiche.analyse,
+        id: _t(a['id']),
+        libelle: _t(a['designation']),
+        sousTitre: _joindre([_t(a['categorie']), _prix(a['prix']), _t(a['echantillon'])]),
+        champs: [_t(a['code']), _t(a['categorie']), _t(a['echantillon'])],
+        ecran: 'cfg-analyse-fiche',
+        icone: 'flask-conical'));
+  }
+
+  for (final k in m.collection('comptes').actives) {
+    final num = _t(k['num'] ?? k['numero']);
+    out.add(EntreeRecherche(
+        type: TypeFiche.compte,
+        id: _t(k['id']),
+        libelle: '$num : ${_t(k['libelle'] ?? k['intitule'])}',
+        sousTitre: _joindre(['Classe ${_t(k['classe'])}', _t(k['journal'])]),
+        champs: [num, _t(k['libelle'] ?? k['intitule'])],
+        ecran: 'm12-compte-fiche',
+        icone: 'book-open'));
+  }
+
   if (acces.peut('resultats_analyses')) {
     for (final d in m.collection('demandesAnalyses').actives) {
       final saisi = '${d['resultat'] ?? ''}'.trim().isNotEmpty || (d['valeurs'] is List && (d['valeurs'] as List).isNotEmpty);

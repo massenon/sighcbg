@@ -134,7 +134,7 @@ List<GroupeRecherche> rechercheGlobale({
   void famille(String titre, List<Fiche> fiches, bool Function(Fiche) filtre, int max, ResultatRecherche Function(Fiche) vers,
       {String? droit}) {
     // Avec les fiches, les six familles qu'elles remplacent (liste du répertoire) ne s'affichent plus : le résultat ouvre la FICHE, pas la liste.
-    if (avecFiches && const {'Patients', 'Produits', 'Personnel', 'Actes & prestations', 'Fournisseurs', 'Assureurs'}.contains(titre)) return;
+    if (avecFiches && const {'Patients', 'Produits', 'Personnel', 'Actes & prestations', 'Fournisseurs', 'Assureurs', 'Prescripteurs & exécutants', 'Analyses', 'Plan comptable'}.contains(titre)) return;
     if (droit != null && !autorise(droit)) return;
     final l = [
       for (final f in fiches)

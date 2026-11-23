@@ -61,6 +61,9 @@ class DonneesNavigation {
     'cfg-acte-fiche': 'cfg-tarifs',
     'm1-piece-fiche': 'm1-pieces',
     'm5-resultat-fiche': 'm5-resultats',
+    'm14-soignant-fiche': 'm14-soignants',
+    'cfg-analyse-fiche': 'cfg-tarifs',
+    'm12-compte-fiche': 'm12-plan-comptable',
   };
 
   /// « État de caisse par modalité » et « Rapprochement Mobile Money » (Direction, 23/11/2026) : deux écrans de la rangée « Facturation & Caisse » (domaine Finances), absents de la maquette, ajoutés par
@@ -86,6 +89,9 @@ class DonneesNavigation {
     'cfg-acte-fiche': (label: 'Fiche acte / prestation', icone: 'stethoscope', apres: null),
     'm1-piece-fiche': (label: 'Fiche certificat / attestation', icone: 'file-badge', apres: null),
     'm5-resultat-fiche': (label: 'Fiche résultat de laboratoire', icone: 'flask-conical', apres: null),
+    'm14-soignant-fiche': (label: 'Fiche prescripteur / exécutant', icone: 'user-round-cog', apres: null),
+    'cfg-analyse-fiche': (label: 'Fiche analyse', icone: 'flask-conical', apres: null),
+    'm12-compte-fiche': (label: 'Fiche compte comptable', icone: 'book-open', apres: null),
   };
 
   /// Le manifeste de la maquette AUGMENTÉ des écrans que le logiciel ajoute ([ecransAjoutes]) : même libellé de domaine, de module et de rangée que leur modèle. Un modèle absent du

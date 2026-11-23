@@ -10,6 +10,7 @@ import '../../shell/contexte_ecran.dart';
 import 'commun_m1.dart';
 import 'elements_medicaux.dart' show enrichirElementsMedicaux;
 import 'fiche.dart';
+import '../fiches/blocs_fiche.dart' show journalFiche;
 import 'fiche_impression.dart';
 
 /// Les champs du dossier patient (`champs(record)` de `m1-patients.js`) : UNE déclaration pour la modale de modification ET la page d'ouverture.
@@ -646,6 +647,8 @@ class _EtatProfil extends State<EcranPatientProfil> {
                   courant == null
                       ? const VideSigh('Aucun patient enregistré.', icone: LucideIcons.users)
                       : FichePatient(courant, key: ValueKey('${courant['id']}:${courant['_modifieLe']}')),
+                  // Le JOURNAL D'AUDIT filtré sur ce dossier (23/11/2026) : seulement pour le profil qui voit le journal.
+                  if (courant != null) ...[const SizedBox(height: 16), journalFiche(c, [courant['code'], courant['id']])],
                 ]);
               });
         });

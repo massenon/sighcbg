@@ -52,6 +52,8 @@ DelivranceLignes? ecrireDelivrance(BuildContext ecran, ContexteEcran c, Fiche or
       dispensationsExistantes: mag.collection('dispensations').toutes,
       lignes: lignes,
       voie: voie,
+      // Le dossier du patient : ses allergies, comparées aux allergènes des produits (ALLERGIE_PATIENT).
+      patient: mag.collection('patients').parId(ordonnance['patientId']),
       // La méthode de valorisation des sorties est un réglage d'exploitation de la Direction ; le jeu du poste n'en porte pas : prix de vente (= prix d'achat, RG-02).
       methode: 'prixVente',
       utilisateur: acteur(c).nom,
