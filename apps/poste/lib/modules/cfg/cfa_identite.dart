@@ -86,6 +86,7 @@ class _EtatEntetes extends State<EcranEntetes> {
                   ('Formule de politesse des factures', b.formulePolitesse.isEmpty ? cfaMentionARenseigner : b.formulePolitesse),
                   ('Autorisation d’exercice', b.autorisationExercice ?? 'Non imprimée : ${b.autorisationExerciceMotif}'),
                   ('Régime de TVA affiché', b.regimeTva.isEmpty ? cfaMentionARenseigner : _libelleRegime(c, b.regimeTva)),
+                  ('Régime d’imposition', b.regimeImposition.isEmpty ? cfaMentionARenseigner : (regimesImpositionSemence.where((r) => r.id == b.regimeImposition).firstOrNull?.libelle ?? b.regimeImposition)),
                   ('Validation', f?['valideLe'] != null ? 'Validée le ${dateHeure(DateTime.parse('${f!['valideLe']}').toLocal())} par ${f['validePar']}' : 'À valider (écran Paramètres fiscaux)'),
                 ])),
             Wrap(spacing: 8, runSpacing: 8, children: [

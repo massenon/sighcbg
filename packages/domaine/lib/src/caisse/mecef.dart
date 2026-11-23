@@ -39,6 +39,21 @@ const List<RegimeTva> regimesTvaSemence = [
   RegimeTva('normal', 'Taux normal 18 %', paiTvaNormalSemence),
 ];
 
+/// Un régime d'IMPOSITION (le régime sous lequel l'impôt sur le bénéfice est établi : à ne pas confondre avec le traitement de la TVA).
+class RegimeImposition {
+  const RegimeImposition(this.id, this.libelle);
+  final String id;
+  final String libelle;
+}
+
+/// Les régimes d'imposition proposés au choix : SEMENCE du référentiel (la liste officielle est à confirmer avec la DGI et l'expert-comptable ; le choix de la clinique s'enregistre à l'écran des
+/// paramètres fiscaux, par version datée).
+const List<RegimeImposition> regimesImpositionSemence = [
+  RegimeImposition('reel_normal', 'Régime du réel normal'),
+  RegimeImposition('reel_simplifie', 'Régime du réel simplifié'),
+  RegimeImposition('synthetique', 'Régime synthétique'),
+];
+
 /// `D.PARAM_FISCAL`, tel que la maquette le déclare (document : facture SoBAPS n° 26FNA00026 certifiée MECeF).
 class ParamFiscal {
   const ParamFiscal({

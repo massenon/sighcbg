@@ -57,8 +57,8 @@ class EcranFiscalite extends StatefulWidget with EcranMaquette {
 }
 
 /// Les champs que `cfg-fiscalite` écrit (`CHAMPS_FISCAUX`).
-/// Le libellé d'un régime de TVA : « Exonéré » ou « Pas d'exonération — TVA incluse (taux %) » ; le taux est celui du référentiel fiscal en vigueur.
-String libelleRegimeTva(RegimeTva r) => r.taux == 0 ? 'Exonéré' : 'Pas d’exonération — TVA incluse (${r.taux} %)';
+/// Le libellé d'un régime de TVA : « Exonéré de TVA » ou « Assujetti à la TVA » (le taux appliqué est celui du paramètre fiscal daté, pas une partie du libellé).
+String libelleRegimeTva(RegimeTva r) => r.taux == 0 ? 'Exonéré de TVA' : 'Assujetti à la TVA';
 
 /// L'identifiant du régime que porte la valeur enregistrée : l'identifiant lui-même, ou l'ancien texte saisi à la main quand il en reprend le libellé ; sinon vide (à choisir).
 String idRegimeTva(String valeur, List<RegimeTva> regimes) {
@@ -69,7 +69,7 @@ String idRegimeTva(String valeur, List<RegimeTva> regimes) {
   return '';
 }
 
-const List<String> champsFiscaux = ['forme', 'ifu', 'rccm', 'autorisation', 'bp', 'devise', 'codeDevise', 'regimeTva'];
+const List<String> champsFiscaux = ['forme', 'ifu', 'rccm', 'autorisation', 'bp', 'devise', 'codeDevise', 'regimeTva', 'regimeImposition'];
 
 class _EtatFiscalite extends State<EcranFiscalite> {
   ControleurFormulaire? _f;
@@ -112,8 +112,15 @@ class _EtatFiscalite extends State<EcranFiscalite> {
           libelle: 'Régime de TVA',
           type: TypeChamp.select,
           col: ColChamp.tiers,
-          aide: 'Exonéré, ou assujetti à la TVA incluse dans les prix.',
+          aide: 'Par défaut la clinique est exonérée de TVA ; assujettie, elle applique le taux du paramètre fiscal en vigueur.',
           options: [for (final r in regimes) OptionChamp(r.id, libelleRegimeTva(r))]),
+      ChampDef(
+          nom: 'regimeImposition',
+          libelle: 'Régime d’imposition',
+          type: TypeChamp.select,
+          col: ColChamp.tiers,
+          aide: 'Le régime sous lequel l’impôt sur le bénéfice est établi (distinct de la TVA) : à confirmer avec l’expert-comptable.',
+          options: [for (final r in regimesImpositionSemence) OptionChamp(r.id, r.libelle)]),
     ], {
       'nom': i.nom,
       'forme': i.forme,
@@ -124,6 +131,7 @@ class _EtatFiscalite extends State<EcranFiscalite> {
       'devise': i.devise,
       'codeDevise': i.codeDevise,
       'regimeTva': idRegimeTva(i.regimeTva, regimes),
+      'regimeImposition': i.regimeImposition,
     });
   }
 

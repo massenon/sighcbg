@@ -16,10 +16,10 @@ void main() {
   test('les libellés viennent du référentiel : exonéré, ou assujetti avec le taux en vigueur ; un ancien texte libre est reconnu', () {
     final exo = regimesTvaSemence.firstWhere((r) => r.taux == 0);
     final normal = regimesTvaSemence.firstWhere((r) => r.taux != 0);
-    expect(libelleRegimeTva(exo), 'Exonéré');
-    expect(libelleRegimeTva(normal), 'Pas d’exonération — TVA incluse (${normal.taux} %)');
+    expect(libelleRegimeTva(exo), 'Exonéré de TVA');
+    expect(libelleRegimeTva(normal), 'Assujetti à la TVA');
     expect(idRegimeTva('exonere', regimesTvaSemence), exo.id);
-    expect(idRegimeTva('  EXONÉRÉ ', regimesTvaSemence), exo.id);
+    expect(idRegimeTva('  EXONÉRÉ DE TVA ', regimesTvaSemence), exo.id);
     expect(idRegimeTva(libelleRegimeTva(normal), regimesTvaSemence), normal.id);
     expect(idRegimeTva('', regimesTvaSemence), '', reason: 'rien d’enregistré : à choisir');
     expect(idRegimeTva('texte inconnu', regimesTvaSemence), '');
@@ -29,6 +29,8 @@ void main() {
     final m = Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
     await ouvrirM14(t, m, 'cfg-fiscalite', role: 'admin');
     expect(find.byKey(const Key('kit:champ:regimeTva')), findsOneWidget);
+    expect(find.byKey(const Key('kit:champ:regimeImposition')), findsOneWidget, reason: 'le régime d’imposition est un second champ de sélection');
+    expect(find.descendant(of: find.byKey(const Key('kit:champ:regimeImposition')), matching: find.byType(TextField)), findsNothing);
     expect(find.descendant(of: find.byKey(const Key('kit:champ:regimeTva')), matching: find.byType(TextField)), findsNothing, reason: 'une liste, pas une saisie libre');
     expect(find.textContaining('L’identité légale se vérifie et se valide'), findsNothing);
   });
