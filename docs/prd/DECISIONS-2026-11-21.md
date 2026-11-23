@@ -203,3 +203,5 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Appairage | Téléphone déjà appairé sans service | OUI : afficher à l'utilisateur un message lui demandant de RÉAPPAIRER |
 | Administration | Exécutant retrouvé par le nom d'appairage, sinon « exécutant inconnu » | OUI (gardé) |
 | Certificats médicaux (ruban Soins) | Contenu texte éditable ou non selon les rôles | À VÉRIFIER (audit demandé le 23/11/2026) |
+
+| Modèles de rapports | Téléchargeables et éditables ? Éditeur de texte riche type Quill | Constat : 4 modèles FIXES (nom, destinataire, sections), téléchargeables en PDF, NON éditables ; aucun éditeur de texte riche dans le logiciel. DEMANDE : modèles éditables + éditeur de texte riche (type Quill) |
