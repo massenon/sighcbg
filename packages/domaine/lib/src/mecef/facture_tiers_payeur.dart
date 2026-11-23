@@ -107,6 +107,12 @@ VerdictFactureTiers emettreFactureTiersPayeur({
     return non('TIERS_PAYEUR_RESERVE', 'Émettre une facture à une entreprise est un geste réservé (« Émettre une facture à une entreprise ») que votre rôle ne détient pas.',
         'Demander au comptable ou à la DAF, ou faire accorder le geste au rôle dans « Rôles et permissions › Gestes réservés ».');
   }
+  // BE 1 (Direction, 23/11/2026) : le caissier émet, il ne décide JAMAIS de l'AIB. Choisir la situation de l'acheteur est le geste de l'AIB (`aib_tenir`) : sans lui, la pièce se propose en
+  // brouillon (nouvelle pièce, lignes d'un patient) et un détenteur du geste décide ; ici, où la situation se choisit à l'émission, le refus est nommé.
+  if (!(gestes ?? gestesOrigine()).peut(role, gesteAibTenir)) {
+    return non('AIB_DECISION_RESERVEE', 'Choisir la situation d’AIB de l’acheteur est un geste réservé (« Tenir l’AIB ») que votre rôle ne détient pas : le caissier émet, il ne décide jamais de l’AIB.',
+        'Proposer la facture en brouillon (le comptable décide de l’AIB), ou demander la décision à un rôle qui détient le geste.');
+  }
   if (ligne == null || ligne.factures.isEmpty) {
     return non('RELEVE_VIDE', 'Aucune ligne du relevé de M9 ne correspond : le souscripteur n’a aucune facture patient prise en charge sur la période.',
         'Choisir la compagnie, la période et le souscripteur dans le relevé ; la pièce ne se saisit pas à la main.');

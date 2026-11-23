@@ -25,6 +25,7 @@ import '../mecef/mode.dart' show mecefModeleBoitierDefaut;
 import '../sauvegarde/sauvegarde_horssite.dart';
 import '../droits/gestes_reserves.dart' show gesteReglageSms, gesteReglerLimiteExport, gestePtaRegler, gesteFiscalConfirmer, gesteFactureTiersEmettre;
 import '../mecef/facture_tiers_payeur.dart' show factureTiersCleSignataires;
+import '../comptabilite/tiers_payeurs.dart' show cleTiersModeMontantDu, tiersModes, tiersModeBasePlusAib, tiersModeAibSoustrait, cleTiersBalanceBorne1, cleTiersBalanceBorne2;
 import '../sauvegarde/maj_regles.dart' show cleMajSauvegardeMaxHeures, cleMajValiditeAutorisationHeures;
 import '../administration/pta.dart' show ptaCleDecoupage, ptaClePrefixe, ptaCleSeuilRetard, ptaCleSignataires;
 import '../notifications/routage_notifications.dart';
@@ -805,6 +806,47 @@ final List<DefinitionParametre> definitionsParametres = [
     branche: true,
     appliquePar: 'Facture à une entreprise (m9-facture-mere) : impression de la pièce',
     geste: gesteFactureTiersEmettre,
+  ),
+
+  // LES RÉGLAGES DES FACTURES À UN TIERS (Direction de Baguidi, 23/11/2026, BE 2 et BE 7) : le montant dû par le tiers (deux modes, la clinique active celui qu'elle veut) et les tranches de la balance âgée.
+  DefinitionParametre(
+    cle: cleTiersModeMontantDu,
+    famille: 'caisse',
+    type: TypeParametre.choix,
+    choix: tiersModes,
+    libellesChoix: {tiersModeBasePlusAib: "Net à payer = base + AIB (comme le moteur MECeF)", tiersModeAibSoustrait: "Le tiers verse la base moins l'AIB qu'il retient"},
+    defaut: tiersModeBasePlusAib,
+    libelle: 'Facture à un tiers : montant dû et AIB',
+    aide: "Deux modes. « Base + AIB » : le tiers doit le net à payer du moteur MECeF ; l'écriture comptable de la facture et de l'avoir est passée (AIB collecté). « Base moins AIB » : le tiers verse la base diminuée de l'AIB qu'il retient à la source ; l'AIB retenu serait de l'AIB SUBI, dont la décision D4 interdit l'écriture : la créance se calcule mais l'écriture de la facture n'est pas passée tant que le comptable n'a pas tranché. Le mode en vigueur à l'émission est figé sur la pièce. Valeur d'attente « base + AIB », à valider par la Direction.",
+    source: "Décision de la Direction de Baguidi du 23/11/2026 (BE 2) : deux modes, la clinique active celui qu'elle veut ; défaut d'attente à confirmer",
+    branche: true,
+    appliquePar: 'Factures à un tiers : montant dû, créance, écritures',
+  ),
+  DefinitionParametre(
+    cle: cleTiersBalanceBorne1,
+    famille: 'caisse',
+    type: TypeParametre.entier,
+    defaut: 30,
+    min: 1,
+    max: 365,
+    libelle: 'Balance âgée des tiers : première borne (jours)',
+    aide: 'Les créances sur les tiers payeurs sont rangées en trois tranches : jusqu\'à la première borne, jusqu\'à la seconde, au-delà. Entier de 1 à 365, strictement inférieur à la seconde borne ; sinon les valeurs d\'attente (30 et 90) s\'appliquent ensemble. À valider par la Direction.',
+    source: _attente,
+    branche: true,
+    appliquePar: 'Factures à un tiers : créances',
+  ),
+  DefinitionParametre(
+    cle: cleTiersBalanceBorne2,
+    famille: 'caisse',
+    type: TypeParametre.entier,
+    defaut: 90,
+    min: 2,
+    max: 730,
+    libelle: 'Balance âgée des tiers : seconde borne (jours)',
+    aide: 'Voir la première borne. Entier de 2 à 730, strictement supérieur à la première borne. À valider par la Direction.',
+    source: _attente,
+    branche: true,
+    appliquePar: 'Factures à un tiers : créances',
   ),
 
   // LE TARIF D'UNE COURSE D'AMBULANCE SANS MONTANT SAISI (lot 1 de l'inventaire des valeurs en dur) : 5 000 F + 500 F par kilomètre vivaient en dur dans le moteur. Aucun

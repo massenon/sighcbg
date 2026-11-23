@@ -90,7 +90,7 @@ VerdictAvoirTiers emettreAvoirFactureTiers({
     return non('FILEUL_LECTURE_SEULE', 'Ce poste est un fileul : l’avoir d’une facture à une entreprise s’émet depuis le poste mère, qui tient la numérotation et la normalisation.',
         'Déposer la demande d’avoir : la mère l’applique sous votre rôle, la pièce reviendra ici par la synchronisation.');
   }
-  if (role.isEmpty || !(gestes ?? gestesOrigine()).peut(role, gesteFactureTiersEmettre)) {
+  if (role.isEmpty || !(gestes ?? gestesOrigine()).peut(role, gesteCorrigerFactureTiers)) {
     return non('TIERS_PAYEUR_RESERVE', 'Corriger une facture à une entreprise est le geste réservé qui l’émet (« Émettre une facture à une entreprise ») : votre rôle ne le détient pas.',
         'Demander au comptable ou à la DAF, ou faire accorder le geste au rôle dans « Rôles et permissions › Gestes réservés ».');
   }

@@ -169,7 +169,7 @@ void main() {
       expect(refusRetransmissionFactureTiers(piece(), 'comptable'), isNull, reason: 'celui qui émet transmet sa pièce');
       expect(refusRetransmissionFactureTiers({...piece(), 'retransmissions': 3}, 'da'), isNull);
       expect(refusRetransmissionFactureTiers(piece(), 'caissier'), isNull, reason: 'origine : la caisse retransmet une fois');
-      expect(refusRetransmissionFactureTiers({...piece(), 'retransmissions': 1}, 'caissier')!.code, 'RETRANSMISSION_RESERVEE');
+      expect(refusRetransmissionFactureTiers({...piece(), 'retransmissions': 1}, 'caissier'), isNull, reason: 'BE 1 : le caissier émet, il transmet donc sa pièce sans limite');
       expect(refusRetransmissionFactureTiers(piece(), 'infirmier')!.code, 'RETRANSMISSION_INTERDITE');
       expect((refusRetransmissionFactureTiers(piece(statutMecef: 'valide')..['numeroMecef'] = 'N', 'comptable'))!.code, 'DEJA_NORMALISEE');
     });
@@ -194,7 +194,8 @@ void main() {
       expect((f['charge'] as Map)['ifu'], '1201555000123');
     });
     test('refus nommés dès le poste : geste, relevé, IFU, nom, situation d\'AIB jamais présumée', () {
-      expect(deposer(factureTiersActionEmettre, emission, role: 'caissier').refus!.code, 'TIERS_PAYEUR_RESERVE');
+      expect(deposer(factureTiersActionEmettre, emission, role: 'medecin').refus!.code, 'TIERS_PAYEUR_RESERVE');
+      expect(deposer(factureTiersActionEmettre, emission, role: 'caissier').refus!.code, 'AIB_DECISION_RESERVEE', reason: 'le caissier ne décide jamais de l’AIB');
       expect(deposer(factureTiersActionEmettre, {...emission, 'souscripteur': ''}).refus!.code, 'RELEVE_VIDE');
       expect(deposer(factureTiersActionEmettre, {...emission, 'ifu': ''}).refus!.code, 'IFU_ACHETEUR_REQUIS');
       expect(deposer(factureTiersActionEmettre, {...emission, 'ifu': '12'}).refus!.code, 'IFU_INVALIDE');
@@ -216,7 +217,7 @@ void main() {
       expect(deposer(factureTiersActionAvoir, {'factureId': 'FTP00001', 'motif': 'x', 'montant': -3}, facture: p).refus!.code, 'AVOIR_REFUSE');
       expect(deposer(factureTiersActionAvoir, {'factureId': 'ZZ', 'motif': 'x'}).refus!.code, 'FACTURE_TIERS_INTROUVABLE');
       expect(deposer(factureTiersActionTransmettre, {'factureId': 'FTP00001'}, facture: p, role: 'caissier').ok, isTrue);
-      expect(deposer(factureTiersActionTransmettre, {'factureId': 'FTP00001'}, facture: {...p, 'retransmissions': 1}, role: 'caissier').refus!.code, 'RETRANSMISSION_RESERVEE');
+      expect(deposer(factureTiersActionTransmettre, {'factureId': 'FTP00001'}, facture: {...p, 'retransmissions': 1}, role: 'caissier').ok, isTrue);
       expect(deposer(factureTiersActionTransmettre, {'factureId': 'FTP00001'}, facture: {...p, 'retransmissions': 4}).ok, isTrue, reason: 'le comptable transmet sa pièce');
     });
     test('le dernier dépôt ouvert d\'une cible : en attente ou refusé, jamais un dépôt appliqué', () {

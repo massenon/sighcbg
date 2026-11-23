@@ -77,10 +77,14 @@ VerdictDepot factureTiersDeposer({
     return refus('ACTION_INCONNUE', 'La demande « $action » n’existe pas pour une facture à une entreprise.', 'Choisir émission, avoir ou transmission.');
   }
   if (action != factureTiersActionTransmettre) {
-    if (role.isEmpty || !gestes.peut(role, gesteFactureTiersEmettre)) {
+    if (role.isEmpty || !gestes.peut(role, action == factureTiersActionAvoir ? gesteCorrigerFactureTiers : gesteFactureTiersEmettre)) {
       return refus('TIERS_PAYEUR_RESERVE', 'Demander une facture à une entreprise ou son avoir est le geste réservé « Émettre une facture à une entreprise » : votre rôle ne le détient pas.',
           'Demander au comptable ou à la DAF, ou faire accorder le geste au rôle dans « Rôles et permissions › Gestes réservés ».');
     }
+  }
+  // BE 1 : choisir la situation d'AIB est le geste de l'AIB ; le caissier émet mais ne décide jamais.
+  if (action == factureTiersActionEmettre && !gestes.peut(role, gesteAibTenir)) {
+    return refus('AIB_DECISION_RESERVEE', 'Choisir la situation d’AIB de l’acheteur est un geste réservé (« Tenir l’AIB ») que votre rôle ne détient pas.', 'Demander la décision à un rôle qui détient le geste.');
   }
   if (action == factureTiersActionEmettre) {
     for (final (champ, libelle) in [('compagnieCode', 'la compagnie'), ('periode', 'la périodicité'), ('souscripteur', 'le souscripteur')]) {

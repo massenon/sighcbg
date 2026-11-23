@@ -152,6 +152,7 @@ export 'src/rh/rha_regles.dart';
 export 'src/paie/pai_moteur.dart';
 export 'src/paie/pai_baremes.dart';
 export 'src/comptabilite/cpa_referentiels.dart';
+export 'src/comptabilite/tiers_payeurs.dart';
 export 'src/comptabilite/cpa_ecritures.dart';
 export 'src/comptabilite/cpa_depenses.dart';
 export 'src/comptabilite/documents_fiscaux.dart';
