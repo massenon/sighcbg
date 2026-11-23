@@ -6,6 +6,7 @@ import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/shell/choix_exercice.dart';
 
 import 'aide_polices.dart';
+import 'aide_signataires.dart';
 import 'm14_aide.dart';
 
 /// LE PLAN DE TRAVAIL ANNUEL (lot PTA, Direction de Baguidi, 17/11/2026) à l'écran `m13-plan-annuel` : l'exercice vient du SÉLECTEUR de la barre supérieure (aucune année écrite),
@@ -215,10 +216,11 @@ void main() {
     final racine = m.collection('postes').actives.firstWhere((p) => '${p['parentId'] ?? ''}'.isEmpty);
     await ouvrirM14(t, m, 'm13-plan-annuel', role: 'da');
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Imprimer le plan'));
-    expect(find.text('${racine['poste']}'), findsWidgets, reason: 'le poste qui coiffe l’organigramme signe');
-    if ('${racine['titulaire'] ?? ''}'.isNotEmpty) expect(find.text('${racine['titulaire']}'), findsWidgets);
-    expect(find.text('La Directrice Administrative'), findsNothing);
+    // Décision AY (23/11/2026) : sans réglage, la DAF et le Directeur Médical signent ; l'intitulé est celui du poste de l'organigramme (le libellé écrit n'est que le repli).
+    expect(find.text(intituleSigne(m, PaiQualite.daf, 'La Directrice Administrative')), findsWidgets, reason: 'la DAF signe par défaut');
+    expect(find.text(intituleSigne(m, PaiQualite.directeurMedical, 'Le Directeur Médical')), findsWidgets, reason: 'le Directeur Médical signe par défaut');
     expect(find.text('La Direction'), findsNothing);
+    expect(racine['poste'], isNotNull);
     await t.pump(const Duration(seconds: 10));
   });
 

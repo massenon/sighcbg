@@ -51,8 +51,13 @@ class _Contexte {
     decoupage = ptaDecoupageDe(p.valeur(ptaCleDecoupage, dateReglage));
     seuil = ptaSeuilDe(p.valeur(ptaCleSeuilRetard, dateReglage));
     prefixe = ptaPrefixeDe(p.valeur(ptaClePrefixe, dateReglage));
-    // RIEN EN DUR : les signataires du plan et du bilan se lisent à l'organigramme (réglage « signataires du plan », sinon le poste qui coiffe l'organigramme).
-    signataires = [for (final s in ptaSignataires(postes: m.collection('postes').actives, reglage: p.valeur(ptaCleSignataires, dateReglage))) Signature(s.intitule, nom: s.titulaire)];
+    // RIEN EN DUR : les signataires du plan et du bilan se lisent à l'organigramme (réglage « signataires du plan », sinon la DAF et le Directeur Médical : décision AY).
+    final reglageSignataires = '${p.valeur(ptaCleSignataires, dateReglage) ?? ''}'.trim();
+    // Décision AY (23/11/2026) : sans réglage, la DAF et le Directeur Médical signent. Chaque ligne est une QUALITÉ : l'intitulé est celui du poste à l'organigramme, le titulaire est
+    // lu au personnel À L'IMPRESSION (`PieceA4.avecSignatures`) ; le libellé écrit n'est que le repli quand l'organigramme ne porte pas le poste.
+    signataires = reglageSignataires.isEmpty
+        ? const [Signature('La Directrice Administrative', qualite: PaiQualite.daf), Signature('Le Directeur Médical', qualite: PaiQualite.directeurMedical)]
+        : [for (final s in ptaSignataires(postes: m.collection('postes').actives, reglage: reglageSignataires)) Signature(s.intitule, nom: s.titulaire)];
     periodes = ptaPeriodes(exercice, decoupage);
     axes = m.collection(ptaCollectionAxes).toutes;
     etats = m.collection(ptaCollectionEtats).toutes;

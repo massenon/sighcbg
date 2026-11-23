@@ -762,7 +762,7 @@ final List<DefinitionParametre> definitionsParametres = [
     type: TypeParametre.texte,
     defaut: '',
     libelle: 'Postes signataires du plan de travail annuel et de son bilan',
-    aide: 'Les POSTES de l\'organigramme (intitulé ou code, séparés par un point-virgule) dont la signature figure sur le plan et sur son bilan imprimés ; leur titulaire est lu à l\'organigramme, jamais saisi ici. Vide : le poste qui coiffe l\'organigramme signe. Un poste absent de l\'organigramme s\'imprime tel qu\'écrit, sans nom.',
+    aide: 'Les POSTES de l\'organigramme (intitulé ou code, séparés par un point-virgule) dont la signature figure sur le plan et sur son bilan imprimés ; leur titulaire est lu à l\'organigramme, jamais saisi ici. Vide (défaut, décision AY du 23/11/2026) : la Directrice Administrative et le Directeur Médical signent (poste lu à l\'organigramme, titulaire lu au personnel à l\'impression). Un poste absent de l\'organigramme s\'imprime tel qu\'écrit, sans nom.',
     source: 'Décision de la Direction de Baguidi du 16/11/2026 (docs/prd/DECISIONS-16-11-ASSISTANT-AI-AK.md, §9) : rien en dur, signataires lus à l\'organigramme',
     branche: true,
     appliquePar: 'Plan de travail annuel (m13-plan-annuel) : impression du plan et du bilan',
