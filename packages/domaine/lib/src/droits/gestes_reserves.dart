@@ -323,6 +323,12 @@ const String gesteRhEtapeDaf = 'rh_etape_daf';
 /// POINTER UN BADGE à l'écran de vérification. Origine : le surveillant, la DAF, l'administrateur, la Direction et le compte RH.
 const String gesteRhPointerBadge = 'rh_pointer_badge';
 
+/// PROPOSER À LA PAIE LES HEURES DU POINTAGE RAPPROCHÉ des vacations (heures supplémentaires d'un mois) : les déclarations naissent NON VALIDÉES, la validation reste celle de la paie. Origine : le surveillant, la RH, la DAF et l'administrateur (23/11/2026, à valider).
+const String gesteRhExporterPointagePaie = 'rh_exporter_pointage_paie';
+
+/// MODÉRER LES COMMENTAIRES LIBRES de la satisfaction (publier, masquer avec motif) : seul un commentaire publié entre dans un rapport. Origine PROPOSÉE (priorité 1 de la Direction, 23/11/2026) : la Direction, la DAF et l'administrateur ; réglable par la fiche de rôle.
+const String gesteQualiteModerer = 'qualite_moderer_commentaires';
+
 /// CONFIRMER UNE VALEUR D'ATTENTE du dossier d'un agent (salaire, catégorie, date d'embauche, numéro CNSS) : lever son marquage « provisoire » sur motif, journalisé
 /// (RG-12). Saisir la valeur remise l'arrête déjà ; ce geste confirme une valeur d'attente TELLE QUELLE. Origine : la DAF et l'administrateur seulement (BF 3, 23/11/2026).
 const String gesteRhConfirmerValeur = 'rh_confirmer_valeur';
@@ -966,6 +972,20 @@ const List<GesteReserve> gestesReserves = [
       ecran: '',
       rolesDefaut: ['surveillant', 'da', 'admin', 'direction', 'rh'],
       aide: 'Le pointage par badge à l’écran de vérification, quand le réglage est actif. Origine : le surveillant, la DAF, l’administrateur, la Direction et le compte RH.'),
+  GesteReserve(
+      id: gesteRhExporterPointagePaie,
+      libelle: 'Exporter le pointage vers la paie',
+      module: '*',
+      ecran: '',
+      rolesDefaut: ['surveillant', 'rh', 'da', 'admin'],
+      aide: 'Proposer à la paie les heures supplémentaires d’un mois issues du pointage rapproché des vacations : les déclarations naissent non validées, la paie les valide. Origine proposée (à valider) : le surveillant, la RH, la DAF et l’administrateur.'),
+  GesteReserve(
+      id: gesteQualiteModerer,
+      libelle: 'Modérer les commentaires de satisfaction',
+      module: '*',
+      ecran: '',
+      rolesDefaut: ['direction', 'da', 'admin'],
+      aide: 'Publier ou masquer (avec motif) les commentaires libres reçus des patients : seul un commentaire publié paraît dans un rapport ou une impression. Origine proposée (priorité 1 de la Direction, 23/11/2026) : la Direction, la DAF et l’administrateur.'),
   GesteReserve(
       id: gesteRhConfirmerValeur,
       libelle: 'Confirmer une valeur d’attente du dossier d’un agent',

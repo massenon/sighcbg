@@ -25,37 +25,26 @@ void main() {
     }
     expect(d.origine('laborantin', g), 'origine');
     expect(gestesReserves.map((x) => x.id), [
-      g, interim, gesteDeciderPrix, gesteValiderADistance, gesteDaterPrixPasse, gesteProposerPrixAchat, gesteExporter, gesteImprimerTableau, gesteReglerLimiteExport, gesteCircuitCloture, gesteClotureSeul, gesteValiderAchats, gesteNumerotationModifier, gesteReglageFichiers, gesteReglageOcr, gesteReglageMecef, gesteReglageImprimanteCaisse, gesteReglerParametresClinique,
-      // Ligne sans prix (16/11/2026, §7) : le réglage « encaisser le reste » se pose sous un geste réservé, jamais sous un rôle en dur.
-      gesteReglageEncaissementSansPrix,
-      gesteVersementAnnuler,
-      gesteVersementRegler,
-      gesteRapprocherMobileMoney,
-      // Caisse par sessions (Direction, 23/11/2026) : tenir sa caisse, valider une clôture, valider un bon de retour.
-      gesteCaisseSession, gesteCaisseValiderCloture, gesteCaisseValiderBonRetour,
-      // Suites de la caisse (réponses du 23/11/2026, nuit) : les paramètres de caisse et l'autorisation d'une remise exceptionnelle.
-      gesteCaisseParametres, gesteCaisseAutoriserRemise,
-      // Pharmacie et caisse séparables (Direction de Baguidi, 16/11/2026) : le routage des alertes et la retransmission MECeF ne sont plus des listes de rôles en dur.
-      gesteAlertesCaisse, gesteAlertesStock, gesteAlertesSeuilStock, gesteAlertesPeremption, gesteAlertesMecefRejet, gesteMecefRetransmettre, gesteMecefRetransmettreSansLimite,
-      // Aucune liste de rôles en dur (compléments du 16/11/2026) : une décision métier, un geste.
-      gesteAlertesComptable, gesteAlertesDirection, gesteAlertesImagerie, gesteAlertesLaboratoire, gesteAlertesPrescripteur, gesteAlertesSalleSoins, gesteAlertesHospitalisation,
-      gesteAlertesEcheancesFiscales, gesteAlertesCreances, gesteAlertesBesoinsAValider, gesteAlertesEcrituresBrouillon, gesteAlertesDoublonsSync, gesteConflitsTrancher, gesteSyncValiderFlux,
-      gesteSystemeAdministrer, gesteInstallationConduire, gesteDoubleFacteurImpose, gesteComptesReinitialiser, gesteReglageVerrouSecours, gesteReglageHorsSite,
-      // SMS par le relais (ADR-0009, 16/11/2026) : régler la passerelle et tester l'envoi.
-      gesteReglageSms,
-      gesteFiscalValiderConfiguration, gesteAibTenir, gesteFiscalConfirmer,
-      // 17/11/2026 : la facture à une entreprise (tiers payeur) et les écritures d'inventaire en clôture (une case de la fiche de rôle).
-      gesteFactureTiersEmettre, gesteCorrigerFactureTiers, gesteClotureInventaire,
-      gesteValidationsVueComplete, gesteConsulterTableauMobile, gesteValidationsCentreElargi, gesteValiderRefDirection, gesteValiderRefLabo,
-      gesteValiderRefPathologies, gesteValiderRefImagerie, gesteValiderRefBloc, gesteValiderRefRepartition, gesteValiderRefBaremeAib, gesteRhRegler, gesteRhPlanningIndividuel, gesteRhEncadrer,
-      gesteRhEtapeSurveillant, gesteRhEtapeDaf, gesteRhPointerBadge, gesteRhConfirmerValeur, gesteFicheEquipePersonnel, gesteRhPlanningPersonnalise, gesteBlocProgrammer, gesteBlocAnnuler, gesteBlocSignerConsentement, gesteSiglesResoudreCollisions, gesteImagerieExecuter, gesteRubriquesChirurgicales, gesteAchatsRegistre,
-      // Plan de travail annuel (lot PTA, 17/11/2026) : adopter, régler les référentiels, recevoir l'alerte de retard.
-      gestePtaAdopter, gestePtaRegler, gesteAlertesPtaRetard,
-      // Mise à jour du logiciel (17/11/2026) : exporter, importer, lever le blocage.
-      gesteBaseExporter, gesteBaseImporter, gesteMajLeverBlocage, gesteLancerMiseAJour,
-      // Reprise d'identité d'un poste fileul (17/11/2026, décision 12) : émettre le code de reprise.
-      gesteRepriseEmettre,
-      // Import daté de la liasse fiscale et validation des fiches d'aide de l'assistant (17/11/2026).
+      g, interim,
+      gesteDeciderPrix, gesteValiderADistance, gesteDaterPrixPasse, gesteProposerPrixAchat, gesteExporter,
+      gesteImprimerTableau, gesteReglerLimiteExport, gesteCircuitCloture, gesteClotureSeul, gesteValiderAchats,
+      gesteNumerotationModifier, gesteReglageFichiers, gesteReglageOcr, gesteReglageMecef, gesteReglageImprimanteCaisse,
+      gesteReglerParametresClinique, gesteReglageEncaissementSansPrix, gesteVersementAnnuler, gesteVersementRegler, gesteRapprocherMobileMoney,
+      gesteCaisseSession, gesteCaisseValiderCloture, gesteCaisseValiderBonRetour, gesteCaisseParametres, gesteCaisseAutoriserRemise,
+      gesteAlertesCaisse, gesteAlertesStock, gesteAlertesSeuilStock, gesteAlertesPeremption, gesteAlertesMecefRejet,
+      gesteMecefRetransmettre, gesteMecefRetransmettreSansLimite, gesteAlertesComptable, gesteAlertesDirection, gesteAlertesImagerie,
+      gesteAlertesLaboratoire, gesteAlertesPrescripteur, gesteAlertesSalleSoins, gesteAlertesHospitalisation, gesteAlertesEcheancesFiscales,
+      gesteAlertesCreances, gesteAlertesBesoinsAValider, gesteAlertesEcrituresBrouillon, gesteAlertesDoublonsSync, gesteConflitsTrancher,
+      gesteSyncValiderFlux, gesteSystemeAdministrer, gesteInstallationConduire, gesteDoubleFacteurImpose, gesteComptesReinitialiser,
+      gesteReglageVerrouSecours, gesteReglageHorsSite, gesteReglageSms, gesteFiscalValiderConfiguration, gesteAibTenir,
+      gesteFiscalConfirmer, gesteFactureTiersEmettre, gesteCorrigerFactureTiers, gesteClotureInventaire, gesteValidationsVueComplete,
+      gesteConsulterTableauMobile, gesteValidationsCentreElargi, gesteValiderRefDirection, gesteValiderRefLabo, gesteValiderRefPathologies,
+      gesteValiderRefImagerie, gesteValiderRefBloc, gesteValiderRefRepartition, gesteValiderRefBaremeAib, gesteRhRegler,
+      gesteRhPlanningIndividuel, gesteRhEncadrer, gesteRhEtapeSurveillant, gesteRhEtapeDaf, gesteRhPointerBadge,
+      gesteRhExporterPointagePaie, gesteQualiteModerer, gesteRhConfirmerValeur, gesteFicheEquipePersonnel, gesteRhPlanningPersonnalise,
+      gesteBlocProgrammer, gesteBlocAnnuler, gesteBlocSignerConsentement, gesteSiglesResoudreCollisions, gesteImagerieExecuter,
+      gesteRubriquesChirurgicales, gesteAchatsRegistre, gestePtaAdopter, gestePtaRegler, gesteAlertesPtaRetard,
+      gesteBaseExporter, gesteBaseImporter, gesteMajLeverBlocage, gesteLancerMiseAJour, gesteRepriseEmettre,
       gesteDocumentsFiscauxImporter, gesteFichesAideValider,
     ]);
     expect(gestesReserves.map((x) => x.id).toSet().length, gestesReserves.length, reason: 'un identifiant par geste');

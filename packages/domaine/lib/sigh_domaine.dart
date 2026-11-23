@@ -140,6 +140,7 @@ export 'src/numerotation/plages.dart';
 export 'src/qualite/qual_enquetes.dart';
 export 'src/qualite/qual_en_ligne.dart';
 export 'src/qualite/qual_points_collecte.dart';
+export 'src/qualite/qual_rapports.dart';
 export 'src/qualite/qual_validations.dart';
 export 'src/qualite/qual_ged.dart';
 // Moteur de validation commun des référentiels (Direction, 07/11/2026) : registre des 14 familles, compte lu, geste unitaire, remise à valider.
@@ -197,6 +198,7 @@ export 'src/rh/planning_synchro.dart';
 export 'src/rh/regime_individuel.dart';
 export 'src/rh/double_paiement_prime.dart';
 export 'src/rh/pointage_badge.dart';
+export 'src/rh/pointage_vacation.dart';
 export 'src/rh/rhc_regles.dart';
 export 'src/tableaux_de_bord/tbb_regles.dart';
 export 'src/pilotage/pil_vue.dart';

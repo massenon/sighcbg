@@ -2,7 +2,7 @@
    PUBLIQUE de la clinique. Le relais ne reçoit qu'une enveloppe qu'il ne peut pas lire : la clé privée ne quitte jamais le poste mère, seul à déchiffrer.
 
    Schéma « sat1 » (le même que packages/sync_dart/lib/src/satisfaction_en_ligne.dart, éprouvé par des vecteurs croisés) :
-     1. une paire X25519 ÉPHÉMÈRE est tirée pour CETTE réponse (Web Crypto si le navigateur connaît X25519, sinon l'échelle de Montgomery ci-dessous, en BigInt) ;
+     1. une paire X25519 ÉPHÉMÈRE est tirée pour CETTE réponse par Web Crypto, EXIGÉ (décision AV, 23/11/2026) : sans X25519 la page le dit et refuse, jamais de repli (l'échelle de Montgomery en BigInt ci-dessous ne sert qu'aux essais) ;
      2. secret partagé = X25519(clé éphémère, clé publique de la clinique) ; un secret nul (point de petit ordre) est refusé ;
      3. clé = HKDF-SHA256(secret, sel = clé éphémère publique || clé publique de la clinique, info = « sigh-satisfaction-v1 »), 32 octets ;
      4. AES-256-GCM, nonce de 12 octets tiré au hasard, données authentifiées = « sat1|<kid>|<jeton> » : une enveloppe déplacée vers un autre lien échoue ;
@@ -51,7 +51,7 @@
   }
   var BASE = (function () { var o = new Uint8Array(32); o[0] = 9; return o; })();
 
-  /* Une paire éphémère et le secret partagé avec la clé publique de la clinique. `forcerRepli` sert aux essais (les deux voies doivent s'accorder). */
+  /* Une paire éphémère et le secret partagé avec la clé publique de la clinique. `forcerRepli` sert AUX ESSAIS SEULEMENT (vérifier que l'échelle donne le même secret que Web Crypto) : la page ne l'appelle jamais. Sans Web Crypto X25519, la page refuse (`x25519_indisponible`). */
   async function echange(clePubliqueClinique, forcerRepli) {
     var subtle = racine.crypto.subtle;
     if (!forcerRepli) {
@@ -61,7 +61,12 @@
         var autre = await subtle.importKey('raw', clePubliqueClinique, { name: 'X25519' }, false, []);
         var s = new Uint8Array(await subtle.deriveBits({ name: 'X25519', public: autre }, paire.privateKey, 256));
         return { epk: pub, secret: s, voie: 'webcrypto' };
-      } catch (e) { /* navigateur sans X25519 : repli */ }
+      } catch (e) {
+        /* Décision AV (23/11/2026) : la page EXIGE Web Crypto X25519 et le dit ; elle ne se rabat jamais sur l'échelle en BigInt (non constante en temps). */
+        var erreur = new Error('x25519_indisponible');
+        erreur.code = 'x25519_indisponible';
+        throw erreur;
+      }
     }
     var priv = racine.crypto.getRandomValues(new Uint8Array(32));
     return { epk: scalarMult(priv, BASE), secret: scalarMult(priv, clePubliqueClinique), voie: 'repli' };
@@ -100,6 +105,13 @@
     var etat = doc.getElementById('sat-etat');
     var bouton = form.querySelector('button[type="submit"]');
     function dire(t, classe) { etat.textContent = t; etat.className = 'etat ' + (classe || ''); }
+    function dire(t, classe) { etat.textContent = t; etat.className = 'etat ' + (classe || ''); }
+    var MESSAGE_X25519 = 'Votre navigateur ne peut pas chiffrer votre réponse (Web Crypto X25519 est requis). Mettez-le à jour ou ouvrez ce lien avec un navigateur récent : rien n’est envoyé sans chiffrement.';
+    /* Le dit AVANT que le patient ne remplisse : la clé est testée au chargement, le bouton reste fermé sans X25519. */
+    (async function () {
+      try { await racine.crypto.subtle.generateKey({ name: 'X25519' }, true, ['deriveBits']); }
+      catch (e) { if (bouton) bouton.disabled = true; dire(MESSAGE_X25519, 'erreur'); }
+    })();
     form.hidden = false;
     var sansJs = doc.getElementById('sat-sans-js'); if (sansJs) sansJs.hidden = true;
     form.addEventListener('submit', async function (ev) {
@@ -120,6 +132,7 @@
         var corps = {}; try { corps = await r.json(); } catch (e) { /* corps vide */ }
         dire(corps.motif || 'Votre réponse n’a pas pu être envoyée. Réessayez plus tard.', 'erreur');
       } catch (e) {
+        if (e && e.code === 'x25519_indisponible') { dire(MESSAGE_X25519, 'erreur'); return; }
         dire('Votre réponse n’a pas pu être envoyée : vérifiez votre connexion puis réessayez.', 'erreur');
       }
       bouton.disabled = false;

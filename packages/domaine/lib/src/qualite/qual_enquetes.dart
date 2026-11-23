@@ -3,6 +3,7 @@ import '../format/format_fr.dart';
 import '../format/js.dart';
 import '../format/recherche.dart';
 import '../parametres/enumerations.dart';
+import 'qual_points_collecte.dart' show qualPorteeEnquete, qualCodePoint;
 
 /// ENQUÊTES & SATISFACTION (M13) — règles portées de `prototype_html/assets/js/modules/m13-administration.js` (phase 10, vague 54) et rejouées sur les
 /// vecteurs de la maquette (`test/vecteurs/qualite.json`, engendrés par `prototype_html/build/vecteurs-qualite.js`).
@@ -43,7 +44,7 @@ class QualChamp {
 List<QualFiche> _fiches(Object? v) =>
     [for (final x in (v as List? ?? const [])) (x as Map).cast<String, Object?>()];
 
-/// `champsDepuisModele(enq, opts)` : LE générateur. `pleineLargeur` ne touche que la mise en page — questions, types et contraintes sont identiques des
+/// `champsDepuisModele(enq, opts)` : LE générateur (une question à choix est obligatoire sauf si le modèle la marque `requis: false` : le point de collecte, 23/11/2026). `pleineLargeur` ne touche que la mise en page — questions, types et contraintes sont identiques des
 /// deux côtés.
 List<QualChamp> qualChampsDepuisModele(Object? questions, {bool pleineLargeur = false}) => [
       for (final q in _fiches(questions))
@@ -52,7 +53,7 @@ List<QualChamp> qualChampsDepuisModele(Object? questions, {bool pleineLargeur = 
               requis: true, pleine: pleineLargeur, options: const ['1', '2', '3', '4', '5'])
         else if (q['type'] == 'choix')
           QualChamp('${q['code']}', '${q['libelle']}', 'select',
-              requis: true,
+              requis: q['requis'] != false,
               pleine: pleineLargeur,
               options: [for (final o in (q['options'] as List? ?? const [])) '$o'])
         else
@@ -66,6 +67,8 @@ Map<String, Object?> qualNormaliserReponses(Object? questions, Map<String, Objec
     final code = '${q['code']}';
     if (q['type'] == 'note' && v[code] != null) v[code] = nombreOuZero(v[code]);
   }
+  // Le point de collecte est facultatif : sans réponse, la clé n'est pas écrite (« point non précisé » au rapport).
+  if ('${v[qualCodePoint] ?? ''}'.trim().isEmpty) v.remove(qualCodePoint);
   return v;
 }
 
@@ -283,9 +286,33 @@ QualSatisfaction qualSatisfaction(QualFiche enquete, Iterable<QualFiche> reponse
 
 /// Le modèle de satisfaction d'un poste : la référence `ENQ-SAT`, sinon le premier actif.
 QualFiche? qualEnqueteSatisfaction(Iterable<QualFiche> actifs) {
-  final l = actifs.toList();
+  // L'appréciation du personnel est une collecte distincte : elle n'est jamais « la satisfaction ».
+  final l = [for (final e in actifs) if (qualPorteeEnquete(e) != 'personnel') e];
   for (final e in l) {
     if (e['reference'] == 'ENQ-SAT') return e;
   }
   return l.isEmpty ? null : l.first;
+}
+
+/// Le code de la question « catégorie appréciée » de l'enquête d'appréciation du personnel (23/11/2026, collecte distincte de la satisfaction des patients).
+const String qualCodeCategorie = 'Q_CATEGORIE';
+
+/// Le modèle d'enquête d'appréciation du personnel : une collecte DISTINCTE (portée `personnel`). PROPOSITION à valider par la Direction (aucun document n'en fixe les questions) ;
+/// [categories] : les libellés des catégories du personnel (réglage en base `qualite.categoriesPersonnelAppreciation`), [notes] : les questions notées (réglage en base
+/// `qualite.questionsAppreciationPersonnel`). Aucune question libre (un texte libre sur un agent l'identifierait), aucune question qui nomme un agent.
+Map<String, Object?> qualModeleAppreciationPersonnel(List<String> categories, List<({String code, String libelle})> notes, {required String aujourdhui}) {
+  final modele = <String, Object?>{
+    'reference': 'ENQ-PERS',
+    'titre': 'Appréciation du personnel',
+    'description': 'Appréciation du personnel par catégorie : jamais un nom, jamais un texte libre.',
+    'portee': 'personnel',
+    'aValider': true,
+    'source': 'Proposé (aucun questionnaire aux documents de cadrage) : à valider par la Direction.',
+    'creeLe': aujourdhui,
+    'questions': [
+      {'code': qualCodeCategorie, 'libelle': 'Quelle catégorie du personnel appréciez-vous ?', 'type': 'choix', 'options': categories},
+      for (final n in notes) {'code': n.code, 'libelle': n.libelle, 'type': 'note'},
+    ],
+  };
+  return modele;
 }

@@ -15,6 +15,12 @@ CollectionMagasin colEnquetes(Magasin m) => m.collection('enquetes');
 CollectionMagasin colReponses(Magasin m) => m.collection('reponsesEnquetes');
 CollectionMagasin colJetons(Magasin m) => m.collection('jetonsEnquete');
 
+/// Les POINTS DE COLLECTE en vigueur (décision AV) : lus au registre des paramètres (`qualite.pointsCollecteSatisfaction`, versionné par date), jamais écrits dans un écran.
+List<QualPointCollecte> pointsCollecte(Magasin m, DateTime jour) => qualPointsCollecteA(m.collection('parametres').actives, iso(jour));
+
+/// Les questions d'une enquête TELLES QUE LE FORMULAIRE LES VOIT : pour la satisfaction des patients, la question du point de collecte s'y ajoute.
+List<Map<String, Object?>> questionsDuFormulaire(Magasin m, Fiche enquete, DateTime jour) => qualQuestionsAvecPoints(enquete, pointsCollecte(m, jour));
+
 /// Les icônes de la maquette (Lucide) par leur nom.
 IconData iconeQual(String nom) => switch (nom) {
       'shield-check' => LucideIcons.shieldCheck,

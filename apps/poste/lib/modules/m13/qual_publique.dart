@@ -149,7 +149,7 @@ class _EtatPublique extends State<EcranEnquetePublique> {
     final anonyme = jeton['anonyme'] == true;
     _ctl ??= ControleurFormulaire([
       if (!anonyme) const ChampDef(nom: '_repondant', libelle: 'Votre nom', requis: true, col: ColChamp.plein),
-      ...champsDeModele(enq['questions'], pleineLargeur: true),
+      ...champsDeModele(questionsDuFormulaire(widget.magasin, enq, _maintenant), pleineLargeur: true),
     ]);
     return Container(
         key: const Key('qual:questionnaire'),
