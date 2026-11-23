@@ -423,7 +423,9 @@ class _Textes extends StatelessWidget {
           titreNouveau: 'Nouveau texte de consentement',
           messageVide: 'Aucun texte de consentement : aucun consentement ne peut être signé.',
           valeursInitiales: (_) => const {'validation': blocTexteBrouillon},
-          transformer: (ctx, saisie, ex) => {...saisie, 'validation': ex?['validation'] ?? blocTexteBrouillon, if (ex != null) ...{for (final k in const ['validePar', 'valideLe', 'valideEmpreinte']) if (ex[k] != null) k: ex[k]}},
+          // Le texte est saisi dans l'ÉDITEUR RICHE (Delta JSON, `texteRiche`) ; `texte` en garde la forme BRUTE (empreinte de la signature, recherche, aperçu), recalculée à chaque enregistrement.
+          adapterExistante: (f) => '${f['texteRiche'] ?? ''}'.isNotEmpty ? f : {...f, 'texteRiche': texteRicheDepuisTexte('${f['texte'] ?? ''}')},
+          transformer: (ctx, saisie, ex) => {...saisie, 'texte': texteRicheEnTexte('${saisie['texteRiche'] ?? ''}'), 'validation': ex?['validation'] ?? blocTexteBrouillon, if (ex != null) ...{for (final k in const ['validePar', 'valideLe', 'valideEmpreinte']) if (ex[k] != null) k: ex[k]}},
           actionsSup: (ctx, r) => [
             if (!blocTexteEstValide(r) && gestePeutEcran(c, gesteBlocValiderTexteConsentement))
               BoutonSigh(
@@ -447,6 +449,8 @@ class _Textes extends StatelessWidget {
           ],
           avant: (ctx, v, ex) {
             final tous = c.magasin.collection(colTextesConsentementBloc).actives;
+            final riche = texteRicheRefus('${v['texteRiche'] ?? ''}');
+            if (riche != null) return BlocRefus('${riche.code} : ${riche.motif}', riche.geste);
             if (ex != null && blocTexteEstValide(ex)) {
               return const BlocRefus('TEXTE_VALIDE_FIGE : ce texte est validé, il ne se réécrit pas.', 'Ajouter une nouvelle version, avec sa date d’effet.');
             }
@@ -463,7 +467,7 @@ class _Textes extends StatelessWidget {
             ChampDef(nom: 'version', libelle: 'Version', type: TypeChamp.nombre, requis: true, col: ColChamp.tiers),
             ChampDef(nom: 'dateEffet', libelle: 'En vigueur le', type: TypeChamp.date, requis: true, col: ColChamp.tiers),
             ChampDef(nom: 'acte', libelle: 'Acte concerné (vide : texte général)', col: ColChamp.plein),
-            ChampDef(nom: 'texte', libelle: 'Texte du consentement', type: TypeChamp.textarea, lignes: 8, requis: true, col: ColChamp.plein),
+            ChampDef(nom: 'texteRiche', libelle: 'Texte du consentement', type: TypeChamp.texteRiche, lignes: 8, requis: true, col: ColChamp.plein),
           ],
           colonnes: [
             const ColonneTableau(cle: 'code', libelle: 'Code'),
@@ -481,9 +485,13 @@ class _Textes extends StatelessWidget {
               ('Acte', '${r['acte'] ?? ''}'.isEmpty ? 'général' : r['acte']),
               ('Statut', blocTexteEstValide(r) ? 'Validé le ${dateHeureBloc(r['valideLe'])} par ${r['validePar']}' : 'Brouillon : non signable tant qu’il n’est pas validé'),
             ]),
-            sectionBloc('Texte', texteBloc('${r['texte']}')),
+            // Un texte validé est figé : lecture seule du MÊME composant (jamais d'outils d'édition ici).
+            sectionBloc('Texte', EditeurTexteRiche(key: Key('texte:lecture:${r['id']}'), valeur: _texteRicheDe(r), lectureSeule: true, hauteur: 320, libelle: 'Texte du consentement')),
           ]),
           titreDetail: (r) => '${r['code']} — version ${r['version']}',
         ),
       ]);
 }
+
+/// Le texte riche d'une fiche de texte de consentement : le Delta enregistré, sinon le texte simple d'avant l'éditeur riche (aucune perte).
+String _texteRicheDe(Map<String, Object?> r) => '${r['texteRiche'] ?? ''}'.isNotEmpty ? '${r['texteRiche']}' : texteRicheDepuisTexte('${r['texte'] ?? ''}');

@@ -87,6 +87,36 @@ Future<Uint8List> pdfTicket(EntreeTicket e, String reference, PolicesPdf p,
 }
 
 /// A4 : en-tête légal, titre, filtres, tableaux (total refait), signatures, pied normalisé répété sur chaque page.
+/// Une LIGNE de texte riche au PDF : taille selon le type (titre 1 à 3, texte), puce ou numéro en tête, retrait, alignement, gras / italique / souligné / barré par passage.
+/// Le gabarit officiel n'a qu'une famille de caractères : gras et italique ensemble prennent le gras.
+pw.Widget _ligneRichePdf(LigneRiche l, PolicesPdf p, pw.TextStyle Function(double, {pw.Font? f}) s) {
+  final taille = l.type == TypeLigneRiche.titre ? (l.niveau == 1 ? 11.0 : (l.niveau == 2 ? 9.5 : 8.5)) : 8.0;
+  final tete = switch (l.type) {
+    TypeLigneRiche.puce => '•  ',
+    TypeLigneRiche.numero => '${l.numero}.  ',
+    TypeLigneRiche.citation => '«  ',
+    _ => '',
+  };
+  pw.TextSpan passage(PassageRiche x) {
+    final f = (l.type == TypeLigneRiche.titre || x.gras) ? p.gras : ((x.italique || l.type == TypeLigneRiche.citation) ? p.italique : null);
+    final deco = [if (x.souligne || x.lien != null) pw.TextDecoration.underline, if (x.barre) pw.TextDecoration.lineThrough];
+    return pw.TextSpan(
+        text: x.texte,
+        style: s(taille, f: f).copyWith(decoration: deco.isEmpty ? null : pw.TextDecoration.combine(deco)));
+  }
+
+  final align = switch (l.alignement) { 'centre' => pw.TextAlign.center, 'droite' => pw.TextAlign.right, 'justifie' => pw.TextAlign.justify, _ => pw.TextAlign.left };
+  return pw.Padding(
+      padding: pw.EdgeInsets.only(left: l.retrait * 14.0 + (tete.isEmpty ? 0 : 8), bottom: l.type == TypeLigneRiche.titre ? 3 : 1.5, top: l.type == TypeLigneRiche.titre ? 3 : 0),
+      child: pw.RichText(
+          textAlign: align,
+          text: pw.TextSpan(style: s(taille), children: [
+            if (tete.isNotEmpty) pw.TextSpan(text: tete, style: s(taille)),
+            if (l.passages.isEmpty) pw.TextSpan(text: ' ', style: s(taille)),
+            for (final x in l.passages) passage(x),
+          ])));
+}
+
 Future<Uint8List> pdfA4(PieceA4 x, PolicesPdf p,
     {bool compresser = true}) async {
   final doc = pw.Document(
@@ -265,6 +295,9 @@ Future<Uint8List> pdfA4(PieceA4 x, PolicesPdf p,
             ],
           BlocTexte() => [
               pw.Text(b.texte, style: s(8, f: b.gras ? p.gras : (b.italique ? p.italique : null))),
+            ],
+          BlocRiche() => [
+              for (final l in b.lignes) _ligneRichePdf(l, p, s),
             ],
         },
         pw.SizedBox(height: 10),

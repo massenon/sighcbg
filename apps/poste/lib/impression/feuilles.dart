@@ -202,6 +202,34 @@ class FeuilleA4 extends StatelessWidget {
         ]),
       );
 
+  /// Une ligne de texte riche à l'aperçu : mêmes types, mêmes mises en forme que le PDF (`_ligneRichePdf`).
+  Widget _ligneRiche(LigneRiche l) {
+    final taille = l.type == TypeLigneRiche.titre ? (l.niveau == 1 ? 15.0 : (l.niveau == 2 ? 13.5 : 12.0)) : 11.5;
+    final tete = switch (l.type) {
+      TypeLigneRiche.puce => '•  ',
+      TypeLigneRiche.numero => '${l.numero}.  ',
+      TypeLigneRiche.citation => '«  ',
+      _ => '',
+    };
+    final base = TextStyle(fontSize: taille, height: 1.35, color: JetonsShell.slate800, fontWeight: l.type == TypeLigneRiche.titre ? FontWeight.w700 : FontWeight.w400);
+    final align = switch (l.alignement) { 'centre' => TextAlign.center, 'droite' => TextAlign.right, 'justifie' => TextAlign.justify, _ => TextAlign.left };
+    return Padding(
+        padding: EdgeInsets.only(left: l.retrait * 20.0 + (tete.isEmpty ? 0 : 12), bottom: l.type == TypeLigneRiche.titre ? 4 : 2, top: l.type == TypeLigneRiche.titre ? 4 : 0),
+        child: Text.rich(
+            TextSpan(style: base, children: [
+              if (tete.isNotEmpty) TextSpan(text: tete),
+              if (l.passages.isEmpty) const TextSpan(text: ' '),
+              for (final x in l.passages)
+                TextSpan(
+                    text: x.texte,
+                    style: TextStyle(
+                        fontWeight: x.gras ? FontWeight.w700 : null,
+                        fontStyle: (x.italique || l.type == TypeLigneRiche.citation) ? FontStyle.italic : null,
+                        decoration: TextDecoration.combine([if (x.souligne || x.lien != null) TextDecoration.underline, if (x.barre) TextDecoration.lineThrough]))),
+            ]),
+            textAlign: align));
+  }
+
   Widget _bloc(BlocPiece b) => switch (b) {
         BlocTableau() => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -224,6 +252,7 @@ class FeuilleA4 extends StatelessWidget {
                 fontWeight: b.gras ? FontWeight.w600 : FontWeight.w400,
                 fontStyle: b.italique ? FontStyle.italic : FontStyle.normal,
                 color: JetonsShell.slate800)),
+        BlocRiche() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final l in b.lignes) _ligneRiche(l)]),
       };
 
   /// RÈGLE UNIQUE des tableaux imprimés (aperçu ET PDF) : toutes les cellules d'une rangée ont la hauteur de la plus haute (`intrinsicHeight`),

@@ -258,7 +258,8 @@ const cfbEssentielles = <String>[
 /// définissent aussi ce que la mère DIFFUSE (famille R, « la mère seule écrit ») ; changer la propagation des spécialités n'est pas l'objet de cette correction. Une spécialité n'a pas de fiche fictive.
 /// Poste : `cfbCollectionsConservees`. Mère : elle ne détient pas `specialites` (collection inconnue du moteur) et garde déjà `chambres` (essentielles du moteur).
 // 23/11/2026 : les salles d'opération et les textes de consentement du bloc sont, eux aussi, de l'organisation de l'établissement (jamais vidés avec le jeu de démonstration).
-const cfbConfigurationOrganisation = <String>['specialites', 'chambres', 'lits', 'sallesBloc', 'textesConsentementBloc'];
+// 23/11/2026 : les modèles de rapports éditables sont de la configuration de l'établissement (versions datées, jamais vidées avec le jeu de démonstration).
+const cfbConfigurationOrganisation = <String>['specialites', 'chambres', 'lits', 'sallesBloc', 'textesConsentementBloc', 'modelesRapports'];
 
 /// Les collections CONSERVÉES (essentielles) dont certaines FICHES sont du jeu de démonstration : collection -> champ qui vaut `true` sur une fiche fictive.
 /// Les prestataires externes voyagent comme de la configuration (décision du 14/11/2026), mais les douze vacataires « fictifs de démonstration » du jeu livré
@@ -360,6 +361,7 @@ const cfbLibellesCollections = <String, (String, String)>{
   'interventionsBloc': ('M3', 'Interventions programmées au bloc'),
   'consentementsBloc': ('M3', 'Consentements éclairés du bloc'),
   'textesConsentementBloc': ('M3', 'Textes de consentement du bloc'),
+  'modelesRapports': ('RAP', 'Modèles de rapports'),
   'clichesImagerie': ('M2', 'Clichés d’échographie'),
   'commandes': ('M7', 'Commandes'),
   'comptagesInventaire': ('M6', 'Comptages d’inventaire importés'),

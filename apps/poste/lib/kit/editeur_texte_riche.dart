@@ -1,0 +1,237 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_quill/flutter_quill.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:sigh_domaine/sigh_domaine.dart';
+
+import '../core/jetons_shell.dart';
+
+/// `EditeurTexteRiche` : l'éditeur de texte riche du logiciel (type Quill, paquet `flutter_quill`, licence MIT). Le contenu est un document DELTA en JSON (chaîne) ; le RENDU (texte brut, HTML
+/// assaini, lignes du PDF) est en Dart pur dans le domaine (`texte_riche.dart`). Le composant est HORS LIGNE : il ne charge rien d'Internet (aucune image, aucune police distante ; les liens ne
+/// s'ouvrent pas d'ici).
+///
+///  * barre d'outils dans le style du kit, cibles de 36 × 36 px : gras, italique, souligné, titres 1 à 3, puces, numéros, alignement, annuler / rétablir ; raccourcis Ctrl+B, Ctrl+I, Ctrl+U,
+///    Ctrl+Z, Ctrl+Y (ceux de l'éditeur) ;
+///  * [lectureSeule] : le MÊME composant sans barre d'outils ni curseur, pour un texte figé ou un rôle sans droit (la commande de modification est ABSENTE, pas grisée) ;
+///  * les tableaux ne sont PAS pris en charge : le paquet n'en propose pas dans son noyau (voir la doc `docs/modifications/editeur-texte-riche-modeles-rapports-23-11.md`).
+///
+/// [onChanged] reçoit le document JSON, ou `''` quand le texte est vide.
+class EditeurTexteRiche extends StatefulWidget {
+  const EditeurTexteRiche({
+    super.key,
+    this.valeur = '',
+    this.onChanged,
+    this.lectureSeule = false,
+    this.hauteur = 200,
+    this.indicatif,
+    this.libelle,
+    this.erreur = false,
+  });
+
+  /// Le document Delta (JSON) ; vide : aucun texte. Un contenu illisible s'affiche vide (le refus nommé se dit à l'enregistrement, voir `texteRicheRefus`).
+  final String valeur;
+  final ValueChanged<String>? onChanged;
+  final bool lectureSeule;
+
+  /// Hauteur de la zone d'écriture ; en lecture seule, la zone s'adapte au contenu (bornée par [hauteur]).
+  final double hauteur;
+  final String? indicatif;
+
+  /// Le nom lu par les lecteurs d'écran.
+  final String? libelle;
+  final bool erreur;
+
+  @override
+  State<EditeurTexteRiche> createState() => _EditeurTexteRicheState();
+}
+
+class _EditeurTexteRicheState extends State<EditeurTexteRiche> {
+  late QuillController _c;
+  final FocusNode _focus = FocusNode();
+  final ScrollController _defile = ScrollController();
+  String _dernier = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _c = _creer(widget.valeur);
+    _dernier = widget.valeur;
+  }
+
+  QuillController _creer(String json) {
+    Document doc;
+    try {
+      doc = (texteRicheRefus(json) == null && !texteRicheVide(json)) ? Document.fromJson(_ops(json)) : Document();
+    } catch (_) {
+      doc = Document();
+    }
+    final c = QuillController(document: doc, selection: const TextSelection.collapsed(offset: 0), readOnly: widget.lectureSeule);
+    c.addListener(_surChangement);
+    return c;
+  }
+
+  static List<dynamic> _ops(String json) {
+    final d = jsonDecode(json);
+    return d is Map ? d['ops'] as List : d as List;
+  }
+
+  String _json() {
+    final j = jsonEncode(_c.document.toDelta().toJson());
+    return texteRicheVide(j) ? '' : j;
+  }
+
+  void _surChangement() {
+    if (mounted) setState(() {}); // l'état des boutons suit la sélection
+    final j = _json();
+    if (j == _dernier) return;
+    _dernier = j;
+    widget.onChanged?.call(j);
+  }
+
+  @override
+  void didUpdateWidget(EditeurTexteRiche old) {
+    super.didUpdateWidget(old);
+    if (old.lectureSeule != widget.lectureSeule) _c.readOnly = widget.lectureSeule;
+    // Une valeur posée de l'extérieur (autre version, autre modèle) remplace le contenu ; l'écho de notre propre saisie n'y touche pas.
+    if (widget.valeur != _dernier) {
+      _c.removeListener(_surChangement);
+      _c.dispose();
+      _c = _creer(widget.valeur);
+      _dernier = widget.valeur;
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.removeListener(_surChangement);
+    _c.dispose();
+    _focus.dispose();
+    _defile.dispose();
+    super.dispose();
+  }
+
+  bool _actif(Attribute a) {
+    final s = _c.getSelectionStyle().attributes;
+    final cur = s[a.key];
+    if (cur == null) return false;
+    return a.value == null ? true : cur.value == a.value;
+  }
+
+  void _bascule(Attribute a) => _c.formatSelection(_actif(a) ? Attribute.clone(a, null) : a);
+
+  void _alignement(Attribute a) => _c.formatSelection(_actif(a) ? Attribute.clone(Attribute.leftAlignment, null) : a);
+
+  @override
+  Widget build(BuildContext context) {
+    // La famille de caractères vient du thème (jamais écrite ici) : un style sans famille, hors d'un `Material`, retomberait sur la police d'erreur.
+    final base = Theme.of(context).textTheme.bodyMedium ?? const TextStyle();
+    final styles = DefaultStyles(
+      paragraph: DefaultTextBlockStyle(base.copyWith(color: JetonsShell.slate900, fontSize: 14, height: 20 / 14), HorizontalSpacing.zero, const VerticalSpacing(0, 6), VerticalSpacing.zero, null),
+      lists: DefaultListBlockStyle(base.copyWith(color: JetonsShell.slate900, fontSize: 14, height: 20 / 14), HorizontalSpacing.zero, const VerticalSpacing(0, 2), VerticalSpacing.zero, null, null),
+      h1: DefaultTextBlockStyle(base.copyWith(color: JetonsShell.navy900, fontSize: 20, height: 28 / 20, fontWeight: FontWeight.w700), HorizontalSpacing.zero, const VerticalSpacing(8, 6), VerticalSpacing.zero, null),
+      h2: DefaultTextBlockStyle(base.copyWith(color: JetonsShell.navy900, fontSize: 17, height: 24 / 17, fontWeight: FontWeight.w700), HorizontalSpacing.zero, const VerticalSpacing(6, 4), VerticalSpacing.zero, null),
+      h3: DefaultTextBlockStyle(base.copyWith(color: JetonsShell.slate800, fontSize: 15, height: 22 / 15, fontWeight: FontWeight.w600), HorizontalSpacing.zero, const VerticalSpacing(4, 4), VerticalSpacing.zero, null),
+    );
+    final bordure = widget.erreur ? JetonsShell.danger400 : JetonsShell.slate300;
+    final editeur = QuillEditor(
+      controller: _c,
+      focusNode: _focus,
+      scrollController: _defile,
+      config: QuillEditorConfig(
+        placeholder: widget.indicatif,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        scrollable: !widget.lectureSeule,
+        showCursor: !widget.lectureSeule,
+        enableInteractiveSelection: true,
+        customStyles: styles,
+        // Hors ligne et sans surprise : aucun objet intégré, aucun lien ouvert d'ici.
+        embedBuilders: const [],
+        onLaunchUrl: (_) async {},
+      ),
+    );
+    final zone = widget.lectureSeule
+        ? ConstrainedBox(constraints: BoxConstraints(maxHeight: widget.hauteur), child: SingleChildScrollView(child: editeur))
+        : SizedBox(height: widget.hauteur, child: editeur);
+    return Semantics(
+      container: true,
+      label: widget.libelle,
+      readOnly: widget.lectureSeule,
+      child: Container(
+        key: Key(widget.lectureSeule ? 'kit:texte-riche:lecture' : 'kit:texte-riche'),
+        decoration: BoxDecoration(
+            color: widget.lectureSeule ? JetonsShell.slate50 : Colors.white, borderRadius: BorderRadius.circular(8), border: Border.all(color: bordure)),
+        clipBehavior: Clip.antiAlias,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+          if (!widget.lectureSeule) _barre(),
+          zone,
+        ]),
+      ),
+    );
+  }
+
+  Widget _barre() => Container(
+        decoration: const BoxDecoration(color: JetonsShell.slate50, border: Border(bottom: BorderSide(color: JetonsShell.slate200))),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        child: Wrap(spacing: 2, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          _Outil(cle: 'gras', icone: LucideIcons.bold, aide: 'Gras (Ctrl+B)', actif: _actif(Attribute.bold), onTap: () => _bascule(Attribute.bold)),
+          _Outil(cle: 'italique', icone: LucideIcons.italic, aide: 'Italique (Ctrl+I)', actif: _actif(Attribute.italic), onTap: () => _bascule(Attribute.italic)),
+          _Outil(cle: 'souligne', icone: LucideIcons.underline, aide: 'Souligné (Ctrl+U)', actif: _actif(Attribute.underline), onTap: () => _bascule(Attribute.underline)),
+          const _Separateur(),
+          _Outil(cle: 'titre1', icone: LucideIcons.heading1, aide: 'Titre 1', actif: _actif(Attribute.h1), onTap: () => _bascule(Attribute.h1)),
+          _Outil(cle: 'titre2', icone: LucideIcons.heading2, aide: 'Titre 2', actif: _actif(Attribute.h2), onTap: () => _bascule(Attribute.h2)),
+          _Outil(cle: 'titre3', icone: LucideIcons.heading3, aide: 'Titre 3', actif: _actif(Attribute.h3), onTap: () => _bascule(Attribute.h3)),
+          const _Separateur(),
+          _Outil(cle: 'puces', icone: LucideIcons.list, aide: 'Liste à puces', actif: _actif(Attribute.ul), onTap: () => _bascule(Attribute.ul)),
+          _Outil(cle: 'numeros', icone: LucideIcons.listOrdered, aide: 'Liste numérotée', actif: _actif(Attribute.ol), onTap: () => _bascule(Attribute.ol)),
+          const _Separateur(),
+          _Outil(cle: 'gauche', icone: LucideIcons.textAlignStart, aide: 'Aligner à gauche', actif: !_actif(Attribute.centerAlignment) && !_actif(Attribute.rightAlignment) && !_actif(Attribute.justifyAlignment), onTap: () => _c.formatSelection(Attribute.clone(Attribute.leftAlignment, null))),
+          _Outil(cle: 'centre', icone: LucideIcons.textAlignCenter, aide: 'Centrer', actif: _actif(Attribute.centerAlignment), onTap: () => _alignement(Attribute.centerAlignment)),
+          _Outil(cle: 'droite', icone: LucideIcons.textAlignEnd, aide: 'Aligner à droite', actif: _actif(Attribute.rightAlignment), onTap: () => _alignement(Attribute.rightAlignment)),
+          _Outil(cle: 'justifie', icone: LucideIcons.textAlignJustify, aide: 'Justifier', actif: _actif(Attribute.justifyAlignment), onTap: () => _alignement(Attribute.justifyAlignment)),
+          const _Separateur(),
+          _Outil(cle: 'annuler', icone: LucideIcons.undo2, aide: 'Annuler (Ctrl+Z)', actif: false, onTap: _c.hasUndo ? () => _c.undo() : null),
+          _Outil(cle: 'retablir', icone: LucideIcons.redo2, aide: 'Rétablir (Ctrl+Y)', actif: false, onTap: _c.hasRedo ? () => _c.redo() : null),
+        ]),
+      );
+}
+
+class _Separateur extends StatelessWidget {
+  const _Separateur();
+  @override
+  Widget build(BuildContext context) => Container(width: 1, height: 20, margin: const EdgeInsets.symmetric(horizontal: 4), color: JetonsShell.slate300);
+}
+
+/// Un bouton de la barre : cible 36 × 36 px, état « actif » visible, infobulle qui dit aussi le raccourci.
+class _Outil extends StatelessWidget {
+  const _Outil({required this.cle, required this.icone, required this.aide, required this.actif, required this.onTap});
+  final String cle;
+  final IconData icone;
+  final String aide;
+  final bool actif;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        toggled: actif,
+        enabled: onTap != null,
+        label: aide,
+        excludeSemantics: true,
+        child: Tooltip(
+          message: aide,
+          waitDuration: const Duration(milliseconds: 500),
+          child: InkWell(
+            key: Key('kit:texte-riche:outil:$cle'),
+            borderRadius: BorderRadius.circular(6),
+            onTap: onTap,
+            child: Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(color: actif ? JetonsShell.navy100 : Colors.transparent, borderRadius: BorderRadius.circular(6)),
+              child: Icon(icone, size: 18, color: onTap == null ? JetonsShell.slate300 : (actif ? JetonsShell.navy900 : JetonsShell.slate700)),
+            ),
+          ),
+        ),
+      );
+}

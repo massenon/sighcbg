@@ -76,6 +76,8 @@ const Set<String> collectionsActivite = {
   'interventionsBloc',
   'consentementsBloc',
   'textesConsentementBloc',
+  // LES MODÈLES DE RAPPORTS (23/11/2026) : versions immuables et datées (famille B de la mère) ; jamais vers un téléphone.
+  'modelesRapports',
   // LES ÉLÉMENTS DE RÉFÉRENCE (23/11/2026) : allergies, antécédents, natures de visite ajoutés par saisie libre ou par l'écran « Éléments médicaux » (famille A, fiches descriptives).
   'elementsReference',
   'mouvements',

@@ -25,6 +25,7 @@ class RegistreBloc extends StatefulWidget {
     this.champs,
     this.lignes,
     this.valeursInitiales,
+    this.adapterExistante,
     this.avant,
     this.transformer,
     this.detail,
@@ -52,6 +53,9 @@ class RegistreBloc extends StatefulWidget {
   final List<ChampDef> Function(ContexteEcran, Fiche? existante)? champs;
   final List<Fiche> Function(List<Fiche> actives)? lignes;
   final Map<String, Object?> Function(ContexteEcran)? valeursInitiales;
+
+  /// La fiche existante telle que l'ÉDITEUR la reçoit (migration d'un champ : un texte simple devient un texte riche) ; la fiche en base n'est pas touchée avant l'enregistrement.
+  final Fiche Function(Fiche)? adapterExistante;
 
   /// `opts.avant(v, record)` : le refus NOMMÉ, ou `null`.
   final BlocRefus? Function(ContexteEcran, Map<String, Object?> saisie, Fiche? existante)? avant;
@@ -107,7 +111,7 @@ class _RegistreBlocState extends State<RegistreBloc> {
     final c = ContexteEcran.of(ctx);
     final defs = widget.champs!(c, existante);
     final ctl = ControleurFormulaire(
-        defs, existante != null ? valeursFormulaire(existante) : (widget.valeursInitiales?.call(c) ?? const {}));
+        defs, existante != null ? valeursFormulaire(widget.adapterExistante?.call(existante) ?? existante) : (widget.valeursInitiales?.call(c) ?? const {}));
     afficherModale<void>(ctx,
         titre: existante == null ? widget.titreNouveau ?? 'Nouvel enregistrement' : 'Modifier l’enregistrement',
         sousTitre: existante == null

@@ -13,6 +13,7 @@ import 'package:sigh_domaine/sigh_domaine.dart' as vers show colModalitesVerseme
 import 'package:sigh_domaine/sigh_domaine.dart' show Agent, ElementsReference, colElementsReference, colVersements, gardeVersement, colRapprochementsVersement, gardeRapprochement, DocumentsFiscaux, colDocumentsFiscaux, gardeFicheAide, AssMigrationGaranties, RapportMigrationConstantes, assGardeGarantie, assFactureSousGrille, assMigrerGaranties, hosMigrerConstantes, cpaDoublonsDuPlan, cpcGardeArchives, cpcGardeClotures, cpcGardeEcritures, cpcGardeJournalReserve, gardePresenceValideeRh, gardeRegimeIndividuelRh, gardePlanningPersonnaliseRh, gardeSeuil, tarChampsPrixLecture, tarGardeLecture, tarGardeProduitRg02, tarGardeVersion, cpcGardeBudgets, ptaCollectionActions, ptaCollectionPlans, ptaGardeAction, ptaGardePlan, planningCollectionsSync, DroitsGestes, ContenuDonnees, migrerDonnees, schemaCleMeta, ErreurSchemaDonnees, refusMigrationALancer, blocGardeConsentement, blocGardeTexteConsentement, blocGardeIntervention;
 
 import 'package:sigh_domaine/sigh_domaine.dart' show colMouvementsCaisse, gardeMouvementCaisse, colSessionsCaisse, colBonsRetour, colModelesCertificat, patGardePiece, patGardeModele;
+import 'package:sigh_domaine/sigh_domaine.dart' show colModelesRapports, gardeModeleRapport;
 
 import 'persistance.dart';
 
@@ -613,6 +614,7 @@ class Magasin {
     'interventionsBloc': 'M3',
     'consentementsBloc': 'M3',
     'textesConsentementBloc': 'M3',
+    'modelesRapports': 'RAP',
     'cpa': 'M3',
     'crOperatoires': 'M3',
     'crAnesthesie': 'M3',
@@ -844,7 +846,7 @@ class Magasin {
         // La caisse par sessions (23/11/2026) : un mouvement de caisse (remboursement, alimentation) est une ligne de journal, ajout seul.
         if (nom == colMouvementsCaisse) c.garder(gardeMouvementCaisse);
         // Les fiches d'aide (17/11/2026) portent, comme le planning, l'étiquette du poste dans leur identifiant.
-        if (planningCollectionsSync.contains(nom) || nom == 'fichesAide' || nom == colVersements || nom == colRapprochementsVersement || d.tiersCollectionsAPrefixe.contains(nom) || d.blocCollectionsAPrefixe.contains(nom) || nom == colSessionsCaisse || nom == colMouvementsCaisse || nom == colBonsRetour) c.prefixePoste = () => etiquettePoste;
+        if (planningCollectionsSync.contains(nom) || nom == 'fichesAide' || nom == colVersements || nom == colRapprochementsVersement || d.tiersCollectionsAPrefixe.contains(nom) || d.blocCollectionsAPrefixe.contains(nom) || nom == colModelesRapports || nom == colSessionsCaisse || nom == colMouvementsCaisse || nom == colBonsRetour) c.prefixePoste = () => etiquettePoste;
         // LES FACTURES À UN TIERS (23/11/2026) : une pièce émise née des lignes ne se réécrit jamais ; une version de tiers, un règlement reçu et un lettrage non plus (nouvelle version datée, avoir, délettrage motivé).
         // LA PROGRAMMATION DU BLOC (23/11/2026) : une intervention terminée ou annulée ne se réécrit pas ; un consentement signé non plus (seule la révocation motivée se pose).
         if (nom == 'interventionsBloc') c.garder((op, f) => blocGardeIntervention(op, f, c.parId(f['id'])));
@@ -877,6 +879,8 @@ class Magasin {
         if (nom == 'clotures') c.garder((op, f) => cpcGardeClotures(op));
         // Lots L4 et L5 (planning individuel, circuit de validation) : une version de régime individuel est FIGÉE (elle explique des vacations déjà posées) et un
         // pointage validé ne se modifie pas directement, il se régularise. Tenus AU MOTEUR (`S.garder` de la maquette) : masquer un bouton ne protège rien.
+        // Une version de modèle de rapport (23/11/2026) est figée : une nouvelle version porte tout changement ; l'archivage est une version « archivée » (RG-14).
+        if (nom == colModelesRapports) c.garder((op, f) => gardeModeleRapport(op));
         if (nom == 'regimesIndividuels') c.garder((op, f) => gardeRegimeIndividuelRh(op));
         // AW (23/11/2026) : une version de planning personnalisé est figée comme une version de régime (famille B de la mère).
         if (nom == 'planningsPersonnalises') c.garder((op, f) => gardePlanningPersonnaliseRh(op));
