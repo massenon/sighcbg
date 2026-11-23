@@ -129,11 +129,20 @@ class _EtatFeuille extends State<EcranInventaireFeuille> {
     super.dispose();
   }
 
-  /// Le stock physique compté : l'article jamais touché garde son théorique (écart nul) ; un champ vidé vaut zéro (`Number('') || 0`).
-  Fiche _ligne(Fiche p) => ligneComptage(p, _magasin, _edites.containsKey('${p['id']}') ? _edites['${p['id']}'] : stockTheorique(p, _magasin), nonCompte: _nonComptes.contains('${p['id']}'));
+  /// Une ligne est COMPTÉE quand sa case porte un nombre (décision AP de la Direction, 23/11/2026) : la case part VIDE, et un article dont la case reste vide reste « non compté » (jamais zéro,
+  /// jamais son stock théorique recopié). Une case saisie mais illisible n'est pas un comptage.
+  bool _compte(Fiche p) {
+    final t = (_edites['${p['id']}'] ?? '').trim().replaceAll(',', '.');
+    return t.isNotEmpty && num.tryParse(t) != null;
+  }
 
-  TextEditingController _ctl(Fiche p) =>
-      _saisies.putIfAbsent('${p['id']}', () => TextEditingController(text: _edites['${p['id']}'] ?? nombreBrut(stockTheorique(p, _magasin))));
+  /// Les articles du périmètre que l'agent n'a pas comptés : la case vide, ou la déclaration explicite « non compté ».
+  Set<String> _nonComptesEffectifs() => {for (final p in _cible) if (!_compte(p) || _nonComptes.contains('${p['id']}')) '${p['id']}'};
+
+  Fiche _ligne(Fiche p) => ligneComptage(p, _magasin, _compte(p) ? n(_edites['${p['id']}']!.replaceAll(',', '.')) : stockTheorique(p, _magasin),
+      nonCompte: !_compte(p) || _nonComptes.contains('${p['id']}'));
+
+  TextEditingController _ctl(Fiche p) => _saisies.putIfAbsent('${p['id']}', () => TextEditingController(text: _edites['${p['id']}'] ?? ''));
 
   static String nombreBrut(num v) => v == v.truncate() ? '${v.toInt()}' : '$v';
 
@@ -148,8 +157,8 @@ class _EtatFeuille extends State<EcranInventaireFeuille> {
     final v = validerInventaire(
       entete: {'magasin': _magasin, 'type': _entete.type, 'date': _date, 'perimetre': _entete.perimetre, 'operateur': _operateur},
       cible: _cible,
-      physiques: {for (final e in _edites.entries) e.key: n(e.value)},
-      nonComptes: _nonComptes,
+      physiques: {for (final p in _cible) if (_compte(p)) '${p['id']}': n(_edites['${p['id']}']!.replaceAll(',', '.'))},
+      nonComptes: _nonComptesEffectifs(),
       inventaires: inventaires.toutes,
       mouvements: mouvements.toutes,
     );
@@ -251,6 +260,14 @@ class _EtatFeuille extends State<EcranInventaireFeuille> {
         }
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [principal, const SizedBox(height: 16), aside]);
       }),
+      if (_valide == null && nonComptes > 0) ...[
+        const SizedBox(height: 16),
+        NoteSigh(
+            key: const Key('inv:note-non-comptes'),
+            '${nombre(nonComptes)} article(s) non compté(s) : la validation n’est pas bloquée, ils restent « non comptés » (ni écart, ni régularisation) et le registre le dit. $noteNonCompte',
+            ton: TonSigh.attention,
+            icone: LucideIcons.circleHelp),
+      ],
       const SizedBox(height: 16),
       Container(
         padding: const EdgeInsets.only(top: 16),
@@ -360,7 +377,7 @@ class _EtatFeuille extends State<EcranInventaireFeuille> {
                   child: TextField(
                     key: Key('inv:${pr['code']}'),
                     controller: _ctl(pr),
-                    enabled: !nc,
+                    enabled: !_nonComptes.contains('${pr['id']}'),
                     textAlign: TextAlign.right,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     style: styleSaisie,
