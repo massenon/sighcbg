@@ -28,6 +28,7 @@ dependencies:
   file_picker: any             # sélecteur de fichier natif du téléversement (injectable : aucun test ne dépend du sélecteur)
   file_selector: any           # enregistrement du modèle .xlsx et du rapport d'erreurs, dans le dossier choisi
   window_manager: any          # plein écran de la barre supérieure (Windows, Linux, macOS)
+  flutter_quill: 11.6.0         # éditeur de texte riche (licence MIT) ; hors ligne : aucune ressource tirée d’Internet
 dev_dependencies:
   flutter_test:
     sdk: flutter

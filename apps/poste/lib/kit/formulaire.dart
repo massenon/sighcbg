@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../core/jetons_shell.dart';
+import 'editeur_texte_riche.dart';
 import 'oeil_mot_de_passe.dart';
 
 enum TypeChamp {
@@ -21,7 +22,10 @@ enum TypeChamp {
   section,
 
   /// `type="password"` : la saisie est masquée (M14 — le mot de passe est saisi, il n'est pas gardé).
-  motDePasse
+  motDePasse,
+
+  /// Texte riche (éditeur type Quill, [EditeurTexteRiche]) : la valeur est le document Delta en JSON (chaîne), vide quand le texte est vide.
+  texteRiche
 }
 
 /// Largeur d'un champ dans la grille à SIX colonnes : `demi` (3), `tiers` (2), `plein` (6). Six se divise par deux ET par trois.
@@ -300,6 +304,14 @@ class _Champ extends StatelessWidget {
       TypeChamp.dateHeure => _DateHeure(ctl, def, erreur != null),
       TypeChamp.textarea =>
         _Texte(ctl, def, erreur != null, lignes: def.lignes),
+      TypeChamp.texteRiche => EditeurTexteRiche(
+          key: Key('kit:champ:${def.nom}:riche'),
+          valeur: '${ctl[def.nom] ?? ''}',
+          libelle: def.libelle,
+          indicatif: def.indicatif,
+          erreur: erreur != null,
+          hauteur: (def.lignes * 22.0 + 60).clamp(160.0, 420.0),
+          onChanged: (v) => ctl.poser(def.nom, v)),
       _ => _Texte(ctl, def, erreur != null),
     };
     return Column(

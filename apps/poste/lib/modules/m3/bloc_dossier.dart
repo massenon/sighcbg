@@ -180,7 +180,7 @@ class _Consentement extends StatelessWidget {
               constraints: const BoxConstraints(maxHeight: 220),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(border: Border.all(color: const Color(0xFFE2E8F0)), borderRadius: BorderRadius.circular(8)),
-              child: SingleChildScrollView(child: Text('${texte['texte']}', style: const TextStyle(fontSize: 14, height: 20 / 14)))),
+              child: SingleChildScrollView(child: EditeurTexteRiche(key: const Key('dossier:texte-consentement'), valeur: '${texte['texteRiche'] ?? ''}'.isNotEmpty ? '${texte['texteRiche']}' : texteRicheDepuisTexte('${texte['texte'] ?? ''}'), lectureSeule: true, hauteur: 260, libelle: 'Texte du consentement'))),
           const SizedBox(height: 12),
           FormulaireSigh(controleur: form),
         ]),

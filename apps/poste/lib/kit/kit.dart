@@ -17,6 +17,7 @@ export 'services.dart';
 export 'export_tableau.dart';
 export 'ton.dart';
 export 'detail.dart';
+export 'editeur_texte_riche.dart';
 export 'toast.dart';
 export 'crud.dart';
 export 'tableau_de_bord.dart';

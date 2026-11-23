@@ -377,6 +377,10 @@ const String gesteConsulterServiceMobile = 'consulter_service_mobile';
 /// l'infirmier et la sage-femme (les rôles qui exécutent les soins) ; sans lui, les commandes sont ABSENTES du téléphone.
 const String gesteExecuterServiceMobile = 'executer_service_mobile';
 
+/// ÉDITER LES MODÈLES DE RAPPORTS (Direction, 23/11/2026) : créer, modifier (nouvelle version datée avec motif), dupliquer, archiver et importer un modèle de rapport (nom, destinataire, sections, texte d'introduction
+/// et de conclusion). Origine : la Direction et la DAF ; la fiche de rôle accorde ou retire. Sans lui, la commande « Modifier » est ABSENTE et le texte s'affiche en lecture seule.
+const String gesteRapportsModelesEditer = 'rapports_modeles_editer';
+
 /// EXÉCUTER L'IMAGERIE sans la prescrire : lire tous les comptes rendus, ouvrir celui d'un examen payé, ne jamais créer de demande. Origine : le technicien d'échographie et le
 /// Responsable Radiologie (`rolesExecutantsImagerie`).
 const String gesteImagerieExecuter = 'imagerie_executer';
@@ -1085,6 +1089,13 @@ const List<GesteReserve> gestesReserves = [
       ecran: 'm3-poste-soins',
       rolesDefaut: ['infirmier', 'sage_femme'],
       aide: 'Marquer un soin « Fait » ou « Administrer » un traitement depuis le téléphone : le dépôt est signé et la mère l’applique par les gestes existants, avec leurs refus nommés ; sans ce droit les commandes sont absentes du téléphone. Origine : les rôles qui exécutent les soins.'),
+  GesteReserve(
+      id: gesteRapportsModelesEditer,
+      libelle: 'Éditer les modèles de rapports',
+      module: 'RAP',
+      ecran: 'rapports-generateur',
+      rolesDefaut: ['direction', 'da'],
+      aide: 'Créer, modifier (nouvelle version datée, avec le motif), dupliquer, archiver ou importer un modèle de rapport : nom, destinataire, sections, texte d’introduction et de conclusion. Les quatre modèles d’origine ne sont jamais écrasés ; un rapport déjà généré garde le texte du modèle tel qu’il était. Origine : la Direction et la DAF (demande du 23/11/2026), réglable par rôle.'),
   GesteReserve(
       id: gesteSiglesResoudreCollisions,
       libelle: 'Résoudre les collisions de sigles',

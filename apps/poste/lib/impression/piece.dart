@@ -47,6 +47,13 @@ class BlocTexte extends BlocPiece {
   final bool italique;
 }
 
+/// Un TEXTE RICHE (introduction, conclusion d'un rapport, 23/11/2026) : les lignes typées rendues par le domaine (`texteRicheLignes`) : titres, puces, numéros, citations, gras / italique / souligné,
+/// alignement. Le PDF et l'aperçu partent de la même description, sur le papier à en-tête officiel (aucune police, couleur ou taille libre : le gabarit règle la mise en forme).
+class BlocRiche extends BlocPiece {
+  const BlocRiche(this.lignes);
+  final List<LigneRiche> lignes;
+}
+
 class PieceA4 {
   PieceA4({
     required this.titre,

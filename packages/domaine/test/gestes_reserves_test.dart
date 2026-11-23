@@ -42,7 +42,7 @@ void main() {
       gesteValiderRefImagerie, gesteValiderRefBloc, gesteValiderRefRepartition, gesteValiderRefBaremeAib, gesteRhRegler,
       gesteRhPlanningIndividuel, gesteRhEncadrer, gesteRhEtapeSurveillant, gesteRhEtapeDaf, gesteRhPointerBadge,
       gesteRhExporterPointagePaie, gesteQualiteModerer, gesteRhConfirmerValeur, gesteFicheEquipePersonnel, gesteRhPlanningPersonnalise,
-      gesteBlocProgrammer, gesteBlocAnnuler, gesteBlocSignerConsentement, gesteBlocValiderTexteConsentement, gesteConsulterServiceMobile, gesteExecuterServiceMobile,
+      gesteBlocProgrammer, gesteBlocAnnuler, gesteBlocSignerConsentement, gesteBlocValiderTexteConsentement, gesteConsulterServiceMobile, gesteExecuterServiceMobile, gesteRapportsModelesEditer,
       gesteSiglesResoudreCollisions, gesteImagerieExecuter,
       gesteRubriquesChirurgicales, gesteAchatsRegistre, gestePtaAdopter, gestePtaRegler, gesteAlertesPtaRetard,
       gesteBaseExporter, gesteBaseImporter, gesteMajLeverBlocage, gesteLancerMiseAJour, gesteRepriseEmettre,
