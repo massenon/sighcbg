@@ -9,7 +9,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 ///
 /// Un PDF scanné se lit page par page par le [RendeurPages] du poste ; sans rendeur, le refus nommé `RENDU_PAGES_ABSENT` s'applique (Tesseract ne lit pas les PDF).
 class MoteurTesseract implements MoteurOcr {
-  MoteurTesseract._({required this.exe, required this.tessdata, required this.version, required this.langues, this.delaiProcessus = const Duration(minutes: 5)});
+  MoteurTesseract._({required this.exe, required this.tessdata, required this.version, required this.langues, this.delaiProcessus = const Duration(milliseconds: ocrDelaiDefautMs * 2)});
 
   /// L'identifiant technique du moteur (réglage `reglagesOcr`, fiches de lecture) : il ne change pas.
   static const idMoteur = 'tesseract';
