@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show IdentiteClinique;
+import 'package:sigh_domaine/sigh_domaine.dart' show IdentiteClinique, RefusMobile, mobMessageReappairage;
 
 import '../moteur/moteur_mobile.dart';
 
 /// Appairage : code à usage unique + clé de clinique (scannée par QR sur le vrai téléphone, collée ici) + nom de l'agent. Le profil et la fonction viennent du code.
 class EcranAppairage extends StatefulWidget {
-  const EcranAppairage({super.key, required this.moteur, required this.apres});
+  const EcranAppairage({super.key, required this.moteur, required this.apres, this.reappairage = false, this.agentInitial = ''});
   final MoteurMobile moteur;
   final VoidCallback apres;
+
+  /// RÉAPPAIRAGE (23/11/2026) : un téléphone déjà appairé reprend un NOUVEAU code qui nomme son service ; le nom d'appairage ([agentInitial]) est proposé (l'exécutant d'une administration est retrouvé par lui).
+  final bool reappairage;
+  final String agentInitial;
 
   @override
   State<EcranAppairage> createState() => _EcranAppairageState();
@@ -16,7 +20,7 @@ class EcranAppairage extends StatefulWidget {
 class _EcranAppairageState extends State<EcranAppairage> {
   final _code = TextEditingController();
   final _cle = TextEditingController();
-  final _agent = TextEditingController();
+  late final TextEditingController _agent = TextEditingController(text: widget.agentInitial);
   String? _erreur;
   bool _en = false;
 
@@ -34,8 +38,16 @@ class _EcranAppairageState extends State<EcranAppairage> {
       _erreur = null;
     });
     try {
-      await widget.moteur.appairer(code: _code.text.trim().toUpperCase(), cleClinique: _cle.text.trim(), agent: _agent.text.trim());
+      final m = widget.moteur;
+      if (widget.reappairage && m is ExtensionsSynchro) {
+        await (m as ExtensionsSynchro).reappairer(code: _code.text.trim().toUpperCase(), cleClinique: _cle.text.trim(), agent: _agent.text.trim());
+      } else {
+        await m.appairer(code: _code.text.trim().toUpperCase(), cleClinique: _cle.text.trim(), agent: _agent.text.trim());
+      }
       widget.apres();
+    } on RefusMobile catch (e) {
+      // Un réappairage refusé ne change rien : l'ancienne session reste (phrase sans jargon, geste).
+      if (mounted) setState(() => _erreur = '${e.motif} ${e.geste}');
     } catch (e) {
       if (mounted) setState(() => _erreur = 'Appairage refusé : $e');
     } finally {
@@ -46,8 +58,9 @@ class _EcranAppairageState extends State<EcranAppairage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('${IdentiteClinique.logiciel}, appairage')),
+      appBar: AppBar(title: Text(widget.reappairage ? '${IdentiteClinique.logiciel}, réappairage' : '${IdentiteClinique.logiciel}, appairage')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
+        if (widget.reappairage) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text('$mobMessageReappairage.', key: const Key('reappairage-titre'), style: const TextStyle(fontWeight: FontWeight.w700))),
         const Text('Demandez un code à la mère (DAF / administrateur) : il ne sert qu’une fois. Le profil du téléphone et la fonction du soignant sont fixés par ce code : ils ne se choisissent pas ici.'),
         const SizedBox(height: 12),
         TextField(key: const Key('code'), controller: _code, decoration: const InputDecoration(labelText: 'Code d’appairage')),
@@ -66,7 +79,7 @@ class _EcranAppairageState extends State<EcranAppairage> {
         ),
         if (_erreur != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_erreur!, key: const Key('erreur'), style: TextStyle(color: Theme.of(context).colorScheme.error))),
         const SizedBox(height: 16),
-        FilledButton(key: const Key('appairer'), onPressed: _en ? null : _valider, child: Text(_en ? 'Appairage…' : 'Appairer ce téléphone')),
+        FilledButton(key: const Key('appairer'), onPressed: _en ? null : _valider, child: Text(_en ? 'Appairage…' : (widget.reappairage ? 'Réapparier ce téléphone' : 'Appairer ce téléphone'))),
       ]),
     );
   }

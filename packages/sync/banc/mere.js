@@ -84,6 +84,8 @@ const FAMILLES = {
   sessionsCaisse: 'A', bonsRetour: 'A', mouvementsCaisse: 'B',
   // Programmation du bloc (23/11/2026) : fiches descriptives (A), jamais vers un téléphone.
   sallesBloc: 'A', interventionsBloc: 'A', consentementsBloc: 'A', textesConsentementBloc: 'A',
+  /* L'HOSPITALISATION DES FILEULS (23/11/2026) : miroir de mere.dart. Soins, ordres (`taches` de type `acte`), administrations en famille A ; les prescriptions (C) reçoivent aussi celles des postes. La mère applique `decider` de `hos-fusion.js`. */
+  soins: 'A', taches: 'A', administrations: 'A',
   /* PLANNING INDIVIDUEL (16/11/2026) : une version de régime individuel est immuable et datée (B, ajout seul), jamais vers un téléphone (honoraire de l'agent). Miroir de `mere.dart`. */
   regimesIndividuels: 'B',
   /* PLANNING PERSONNALISÉ (AW, 23/11/2026) : une version du modèle d'un agent est immuable et datée (B, ajout seul), jamais vers un téléphone ; miroir de `sync_dart/lib/src/mere.dart`. */
@@ -315,7 +317,7 @@ function refusActionPta(type, champs, actuelle, plan) {
 /* Les champs que SEULE la mère écrit sur une demande d'import (miroir de `champsVerdictDemandeImport`, packages/domaine/lib/src/import/demande_import.dart). */
 const CHAMPS_VERDICT_DEMANDE_IMPORT = ['resultatCode', 'resultatMotif', 'resultatGeste', 'resultatLot', 'resultatEcrits', 'resultatAdoptee', 'resultatSerie', 'traitePar', 'traiteLe'];
 /* Ce qu'un téléphone ne reçoit JAMAIS de la mère : les lignes d'un fichier d'import (patients, prix, soldes) et leur verdict (RG-13). */
-const MOBILE_JAMAIS = ['fichesAide', 'documentsFiscaux', 'facturesTiers', 'avoirsTiers', 'besoins', 'commandes', 'demandesImport', 'validationsDeposees', 'lecturesOcr', 'reglagesOcr', 'prestataires', 'garanties', 'couverturesAssurance', 'budgets', 'immobilisations', 'versements', 'rapprochementsVersement', 'jetonsEnquete', 'reponsesEnquetes', 'regimesIndividuels', 'planningsPersonnalises', 'instantanesStock', 'planAnnuel', 'plansTravail', 'ptaAxes', 'ptaEtats', 'ptaFinancements', 'planning', 'propositionsPlanning', 'conges', 'missions', 'presences', 'tiersPayeurs', 'reglementsTiers', 'lettragesTiers', 'avoirs', 'import (lignes en clair jusqu', 'sessionsCaisse', 'bonsRetour', 'mouvementsCaisse', 'sallesBloc', 'interventionsBloc', 'consentementsBloc', 'textesConsentementBloc']; /* prestataires : la rémunération ne part jamais vers un téléphone ; garanties et couvertures : donnée conventionnée et nominative (RG-13) *//* Décision du 13/11/2026 : le journal des demandes d'import (lignes en clair jusqu'au verdict) est RÉSERVÉ à la mère et au poste AUTEUR. Une demande est lue (pull) et écrite (push) par
+const MOBILE_JAMAIS = ['soins', 'taches', 'administrations', 'fichesAide', 'documentsFiscaux', 'facturesTiers', 'avoirsTiers', 'besoins', 'commandes', 'demandesImport', 'validationsDeposees', 'lecturesOcr', 'reglagesOcr', 'prestataires', 'garanties', 'couverturesAssurance', 'budgets', 'immobilisations', 'versements', 'rapprochementsVersement', 'jetonsEnquete', 'reponsesEnquetes', 'regimesIndividuels', 'planningsPersonnalises', 'instantanesStock', 'planAnnuel', 'plansTravail', 'ptaAxes', 'ptaEtats', 'ptaFinancements', 'planning', 'propositionsPlanning', 'conges', 'missions', 'presences', 'tiersPayeurs', 'reglementsTiers', 'lettragesTiers', 'avoirs', 'import (lignes en clair jusqu', 'sessionsCaisse', 'bonsRetour', 'mouvementsCaisse', 'sallesBloc', 'interventionsBloc', 'consentementsBloc', 'textesConsentementBloc']; /* prestataires : la rémunération ne part jamais vers un téléphone ; garanties et couvertures : donnée conventionnée et nominative (RG-13) *//* Décision du 13/11/2026 : le journal des demandes d'import (lignes en clair jusqu'au verdict) est RÉSERVÉ à la mère et au poste AUTEUR. Une demande est lue (pull) et écrite (push) par
    la mère et par l'appareil qui l'a CRÉÉE — la fiche d'un autre fileul n'est ni reçue ni modifiable. L'auteur est l'appareil de l'opération `creer` (authentifié), jamais un champ de la fiche. */
 const PORTEE_DEMANDES_IMPORT = "collection='demandesImport'";
 function auteurDemandeImport(fiche) {
@@ -451,6 +453,51 @@ function journaliser(op, champs, appareil) {
 }
 const reserve = (article) => db.prepare('SELECT COALESCE(SUM(reste),0) AS s FROM baux WHERE article=?').get(article).s;
 
+const HOS = require('./hos-fusion.js');
+function traiterHospitalisation(op, app, f) {
+  const refus = (code, motif, geste) => ({ id: op.id, statut: 'refusee', code, motif, geste });
+  const champs = op.champs || (op.champs = {});
+  if (app.role !== 'mere') {
+    const rbac = db.prepare("SELECT data FROM fiches WHERE collection='rbac' AND archive=0").all().map((r) => JSON.parse(r.data));
+    const d = HOS.refusDroit(op.collection, op.type, champs, rbac);
+    if (d) return refus(d[0], d[1], d[2]);
+  }
+  delete champs[HOS.CHAMP_ROLE];
+  const maintenant = new Date().toISOString();
+  let prescription = null; let administrations = [];
+  if (op.collection === 'administrations' || op.collection === 'prescriptions') {
+    const pid = op.collection === 'prescriptions' ? op.fiche : String(champs.prescriptionId || '');
+    if (op.collection === 'administrations') {
+      const p = lire('prescriptions', pid);
+      if (p) prescription = Object.assign({}, p.data, { id: pid }, p.archive ? { statut: 'archive' } : {});
+    }
+    administrations = db.prepare("SELECT data FROM fiches WHERE collection='administrations' AND archive=0 AND json_extract(data,'$.prescriptionId')=?").all(pid).map((r) => JSON.parse(r.data));
+  }
+  const actuel = f ? Object.assign({}, f.data, { id: op.fiche }, f.archive ? { statut: 'archive' } : {}) : null;
+  const fusion = !!f && op.type === 'creer' && op.collection !== 'administrations';
+  const dec = HOS.decider({ collection: op.collection, type: fusion ? 'modifier' : op.type, champs, actuel, maintenant, prescription, administrations });
+  const alertes = dec.alertes.map((a) => Object.assign({}, a, { le: maintenant }));
+  for (const a of dec.alertes) db.prepare('INSERT INTO evenements(quand,niveau,source,message) VALUES(?,?,?,?)').run(Date.now(), 'alerte', 'hospitalisation', a.code + ' : fiche ' + op.fiche + ' (' + op.collection + ')');
+  if (!f) {
+    if (dec.refus) return refus(dec.refus[0], dec.refus[1], dec.refus[2]);
+    Object.assign(champs, dec.ecrire);
+    if (alertes.length) champs.alertesHospitalisation = alertes;
+    return null;
+  }
+  if (op.type === 'archiver') return dec.refus ? refus(dec.refus[0], dec.refus[1], dec.refus[2]) : null;
+  if (op.collection === 'administrations' && op.type === 'creer') return null;
+  const ecrit = Object.assign({}, dec.ecrire);
+  if (alertes.length) ecrit.alertesHospitalisation = [...(Array.isArray(f.data.alertesHospitalisation) ? f.data.alertesHospitalisation : []), ...alertes];
+  let seq = null;
+  if (Object.keys(ecrit).length) {
+    seq = journaliser(op, ecrit, app.uuid);
+    for (const [k, v] of Object.entries(ecrit)) { f.data[k] = v; f.fieldseq[k] = seq; }
+    ecrire(op.collection, op.fiche, f);
+  }
+  if (dec.refus) return refus(dec.refus[0], dec.refus[1], dec.refus[2]);
+  return Object.assign({ id: op.id, statut: 'acceptee', seq: seq === null ? Number(db.prepare('SELECT COALESCE(MAX(seq),0) AS s FROM operations').get().s) : seq }, seq === null ? { rejeu: true } : {}, fusion ? { fusion: true } : {});
+}
+
 /* --- le cœur : une opération → un résultat NOMMÉ ----------------------------- */
 function traiter(op, app) {
   const fam = FAMILLES[op.collection];
@@ -459,6 +506,11 @@ function traiter(op, app) {
   if (op.type === 'supprimer') return refus('suppression_interdite', 'Aucune suppression physique (RG-14).', 'Archiver la fiche');
   if (fam === 'R' && app.role !== 'mere') return refus('droit_refuse', 'Un référentiel ne se modifie qu’à la console de la mère.', 'Demander la modification à l’administrateur');
   const f = lire(op.collection, op.fiche);
+  /* L'HOSPITALISATION D'UN POSTE : la mère relit le droit puis applique les règles du domaine (miroir : hos-fusion.js, mêmes vecteurs que le Dart). */
+  if (HOS.concerne(op.collection, op.champs || {}, f && f.data) && app.role !== 'mobile' && ['creer', 'modifier', 'archiver'].includes(op.type)) {
+    const r = traiterHospitalisation(op, app, f);
+    if (r) return r;
+  }
   /* CIRCUITS D'ACHAT : la mère refait le contrôle de l'état d'un bon (jamais de régression, arbitrage réservé, aval qui suppose l'arbitrage). */
   if (CIRCUIT[op.collection] && app.role !== 'mere' && ((op.type === 'creer' && !f) || op.type === 'modifier')) {
     const r = refusCircuitAchat(op.collection, op.type, op.champs || {}, f && f.data ? f.data[CIRCUIT[op.collection].champ] : undefined);
@@ -870,7 +922,9 @@ const routes = {
     const filtre = exclues.length ? ` AND collection NOT IN (${exclues.map(() => '?').join(',')})` : '';
     /* Un fileul ne reçoit que les demandes d'import qu'il a créées (la mère reçoit tout) : le filtre est dans la requête, comme pour le téléphone. */
     const reserve = app.role === 'mere' ? '' : ` AND NOT (${PORTEE_DEMANDES_IMPORT} AND fiche NOT IN (SELECT fiche FROM operations WHERE collection='demandesImport' AND type='creer' AND appareil=?))`;
-    const ops = db.prepare(`SELECT seq,id,appareil,collection,fiche,type,champs FROM operations WHERE seq>?${filtre}${reserve} ORDER BY seq LIMIT ?`).all(depuis, ...exclues, ...(app.role === 'mere' ? [] : [app.uuid]), limite)
+    /* Un mobile ne voit, parmi les prescriptions, que celles créées par un appareil mobile (jamais celles des postes : hospitalisation, RG-13). */
+    const prescMobile = app.role === 'mobile' ? " AND NOT (collection='prescriptions' AND fiche NOT IN (SELECT o.fiche FROM operations o JOIN appareils a ON a.uuid=o.appareil WHERE o.collection='prescriptions' AND o.type='creer' AND a.role='mobile'))" : '';
+    const ops = db.prepare(`SELECT seq,id,appareil,collection,fiche,type,champs FROM operations WHERE seq>?${filtre}${reserve}${prescMobile} ORDER BY seq LIMIT ?`).all(depuis, ...exclues, ...(app.role === 'mere' ? [] : [app.uuid]), limite)
       .map((o) => Object.assign({}, o, { champs: JSON.parse(o.champs) }));
     db.prepare('UPDATE appareils SET dernier_seq=MAX(dernier_seq,?) WHERE uuid=?').run(depuis, app.uuid);
     return { ops, fin: ops.length < limite, epoch: +meta('epoch'), resync: meta('resync') || null };

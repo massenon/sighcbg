@@ -377,6 +377,16 @@ const String gesteConsulterServiceMobile = 'consulter_service_mobile';
 /// l'infirmier et la sage-femme (les rôles qui exécutent les soins) ; sans lui, les commandes sont ABSENTES du téléphone.
 const String gesteExecuterServiceMobile = 'executer_service_mobile';
 
+/// DÉPOSER DES SOINS ET DES ADMINISTRATIONS depuis un poste rattaché (Direction, 23/11/2026) : la feuille de soins, les soins faits et les administrations de traitements d'un fileul remontent à la mère, qui RELIT ce
+/// geste dans sa matrice pour le rôle de l'auteur (`DROIT_HOSPITALISATION_REQUIS`). Origine PROPOSÉE (à valider) : les rôles qui exécutent les soins et le surveillant.
+const String gesteHosDeposerSoins = 'hos_deposer_soins';
+
+/// DÉPOSER DES ORDRES MÉDICAUX ET DES PRESCRIPTIONS d'hospitalisation depuis un poste rattaché (création, modification, annulation). Origine PROPOSÉE (à valider) : les médecins prescripteurs.
+const String gesteHosDeposerOrdres = 'hos_deposer_ordres';
+
+/// DÉPOSER LE RÈGLEMENT d'un ordre ou d'une prescription (passage de « bloqué » à « en attente », statut de paiement) depuis un poste rattaché. Origine PROPOSÉE (à valider) : la caisse.
+const String gesteHosDeposerReglement = 'hos_deposer_reglement';
+
 /// EXÉCUTER L'IMAGERIE sans la prescrire : lire tous les comptes rendus, ouvrir celui d'un examen payé, ne jamais créer de demande. Origine : le technicien d'échographie et le
 /// Responsable Radiologie (`rolesExecutantsImagerie`).
 const String gesteImagerieExecuter = 'imagerie_executer';
@@ -1085,6 +1095,27 @@ const List<GesteReserve> gestesReserves = [
       ecran: 'm3-poste-soins',
       rolesDefaut: ['infirmier', 'sage_femme'],
       aide: 'Marquer un soin « Fait » ou « Administrer » un traitement depuis le téléphone : le dépôt est signé et la mère l’applique par les gestes existants, avec leurs refus nommés ; sans ce droit les commandes sont absentes du téléphone. Origine : les rôles qui exécutent les soins.'),
+  GesteReserve(
+      id: gesteHosDeposerSoins,
+      libelle: 'Déposer des soins et des administrations depuis un poste',
+      module: 'M3',
+      ecran: 'm3-poste-soins',
+      rolesDefaut: ['infirmier', 'sage_femme', 'surveillant'],
+      aide: 'Les soins faits et les administrations saisis sur un poste rattaché remontent à la mère ; elle relit ce droit pour le rôle de l’auteur. Origine proposée, à valider par la Direction.'),
+  GesteReserve(
+      id: gesteHosDeposerOrdres,
+      libelle: 'Déposer des ordres médicaux et des prescriptions depuis un poste',
+      module: 'M3',
+      ecran: 'm3-poste-soins',
+      rolesDefaut: ['medecin', 'chirurgien', 'anesthesiste', 'dm'],
+      aide: 'Les ordres et prescriptions d’hospitalisation saisis (ou modifiés, ou annulés) sur un poste rattaché remontent à la mère ; elle relit ce droit pour le rôle de l’auteur. Origine proposée, à valider par la Direction.'),
+  GesteReserve(
+      id: gesteHosDeposerReglement,
+      libelle: 'Déposer le règlement d’un ordre ou d’une prescription depuis un poste',
+      module: 'M3',
+      ecran: 'm3-poste-soins',
+      rolesDefaut: ['caissier', 'pharmacien'],
+      aide: 'Le passage d’un ordre de « bloqué » à « en attente » et le statut de paiement d’une prescription, écrits par la caisse d’un poste rattaché, remontent à la mère. Origine proposée, à valider par la Direction.'),
   GesteReserve(
       id: gesteSiglesResoudreCollisions,
       libelle: 'Résoudre les collisions de sigles',

@@ -20,6 +20,7 @@ import 'package:sigh_domaine/sigh_domaine.dart'
         mobDecoderTableauDirection,
         mobProfilDirection,
         mobRefusPublicationSuspendue,
+        mobRefusReappairage,
         mobRoleDroits,
         mobValiderMonService,
         mobValiderTableauDirection,
@@ -43,7 +44,18 @@ export 'service_suite.dart';
 enum ProfilMobile { soignant, receptionSecours, direction }
 
 class EtatMobile {
-  const EtatMobile({this.appaire = false, this.horsLigne = true, this.suspendu = false, this.enAttente = 0, this.aTraiter = 0, this.lotExpire, this.enAttenteClinique = false});
+  const EtatMobile(
+      {this.appaire = false,
+      this.horsLigne = true,
+      this.suspendu = false,
+      this.enAttente = 0,
+      this.aTraiter = 0,
+      this.lotExpire,
+      this.enAttenteClinique = false,
+      this.derniereSyncLe,
+      this.derniereErreur,
+      this.protocole,
+      this.suspendueLe});
   final bool appaire;
 
   /// Appairé au relais, mais la mère n'a pas encore répondu : le profil et la fonction viennent d'elle (code d'appairage), le téléphone ne les devine pas.
@@ -55,6 +67,22 @@ class EtatMobile {
 
   /// Fin de validité du lot de tournée (ms epoch) : passé ce délai, les dossiers de la tournée s'effacent du téléphone.
   final int? lotExpire;
+
+  /// L'écran « Synchronisation » (23/11/2026) : la dernière synchronisation RÉUSSIE (`null` : aucune), la dernière erreur par son code nommé (`null` : aucune), la version du protocole de la clinique et la date
+  /// à laquelle la clinique a suspendu la publication (`null` : ouverte).
+  final DateTime? derniereSyncLe;
+  final String? derniereErreur;
+  final int? protocole;
+  final DateTime? suspendueLe;
+}
+
+/// L'écran « Synchronisation » et le RÉAPPAIRAGE (23/11/2026) : une interface à part pour ne pas changer celle du moteur (les faux des tests de l'interface ne la portent que s'ils la veulent).
+abstract class ExtensionsSynchro {
+  /// « Synchroniser maintenant » : un tour tout de suite (ou celui qui est déjà en cours) ; le résultat se lit dans [MoteurMobile.etat] (date de la dernière réussite, erreur nommée).
+  Future<void> synchroniserMaintenant();
+
+  /// Réappaire ce téléphone avec un NOUVEAU code qui nomme son service. Un code refusé ne change rien (l'ancienne session est gardée) : refus nommé ([RefusMobile], phrase sans jargon).
+  Future<void> reappairer({required String code, required String cleClinique, required String agent});
 }
 
 /// Ce que l'interface sait du moteur. Rien d'autre : en test c'est un faux, en production `MoteurMobileSync`.
@@ -124,7 +152,7 @@ class SourceSync implements SourceMobile {
 }
 
 /// Moteur réel : `packages/sync_dart` (même code que le banc d'essai à plusieurs processus).
-class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDirection, ExtensionsService {
+class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDirection, ExtensionsService, ExtensionsSynchro {
   MoteurMobileSync._(this._m, GraineDroits graine) : _droits = SuiviDroits(graine) {
     _minuterie = Timer.periodic(const Duration(seconds: 2), (_) => actualiser());
     // Un téléphone déjà appairé retrouve son profil, son agent et sa fonction au redémarrage (ils vivent dans la base locale, pas en mémoire). Le profil
@@ -250,10 +278,43 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDire
         enAttente: ((j['en_attente'] ?? 0) as num).toInt(),
         aTraiter: ((j['a_traiter'] ?? const []) as List).length,
         lotExpire: (j['lot_expire'] as num?)?.toInt(),
+        derniereSyncLe: (j['derniere_sync_le'] as num?) == null ? null : DateTime.fromMillisecondsSinceEpoch((j['derniere_sync_le'] as num).toInt()),
+        derniereErreur: j['derniere_erreur'] as String?,
+        protocole: (j['protocole'] as num?)?.toInt(),
+        suspendueLe: (j['suspendue_le'] as num?) == null ? null : DateTime.fromMillisecondsSinceEpoch((j['suspendue_le'] as num).toInt()),
       );
     } catch (_) {
       _etat.value = EtatMobile(appaire: _profil != null, horsLigne: true, enAttenteClinique: _profil == null && (_m.base.meta('jeton') ?? '').isNotEmpty);
     }
+  }
+
+  @override
+  Future<void> synchroniserMaintenant() async {
+    await _m.commande('POST /synchroniser', const {}, const {});
+    await actualiser();
+  }
+
+  @override
+  Future<void> reappairer({required String code, required String cleClinique, required String agent}) async {
+    if (agent.trim().isEmpty) throw mobRefusReappairage('agent_requis');
+    final (statut, corps) = await _m.commande('POST /reappairer', {'code': code, 'cle': cleClinique}, const {});
+    if (statut >= 400) {
+      final c = corps is Map ? corps : const {};
+      throw mobRefusReappairage('${c['code'] ?? 'REAPPAIRAGE_REFUSE'}');
+    }
+    // La session précédente est abandonnée : le profil, la fonction et le service reviennent par la bienvenue de la mère (le nouveau code les nomme) ; les vues déjà reçues sont retirées.
+    _m.base.poserMeta('agent', agent.trim());
+    _profil = null;
+    _soignant = null;
+    _service.value = null;
+    _tableau.value = null;
+    _droitsLusLe = -1;
+    _serviceLuLe = -1;
+    _tableauLuLe = -1;
+    for (var i = 0; i < 40 && !_adopterReponseMere(); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+    await actualiser();
   }
 
   /// Relit les fiches de droits de la mère (`rbac`, `modulesActifs`, gardées dans la base chiffrée du téléphone) quand sa date de réception avance.

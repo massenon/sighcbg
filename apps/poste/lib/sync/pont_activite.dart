@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:sigh_domaine/sigh_domaine.dart' show blocCollectionsAPrefixe, colFichesAide, colVersements, champCauseCompteur, champDepartCompteurs, champEnAttenteMere, assCouverturesEnConflit, champSerieDemande, ficheLocaleAuPoste, collectionsCircuitAchat, fusionnerCircuitAchat, fusionnerPlanTravail, ptaCollectionPlans, planningCollectionsSync, fusionnerPlanningRh, planningAffectationsEnDoublon, facturesTiersCollectionsSync, colAvoirsTiersAncienne, tiersCollectionsAPrefixe, colFacturesTiers, origineFactureTiersLignes, collectionsIdentiteContenu, identiteSyncGestion, commandeIdEstContenu, gestionTraductionsBudget, ptaCollectionActions;
+import 'package:sigh_domaine/sigh_domaine.dart' show hosCollectionsFusion, hosFicheSynchronisable, hosCollectionsIdentiteContenu, hosIdentiteContenu, hosReferencesChamps, hosFusionnerRecu, hosAdministrationsEnDoublon, champRoleAuteur, blocCollectionsAPrefixe, colFichesAide, colVersements, champCauseCompteur, champDepartCompteurs, champEnAttenteMere, assCouverturesEnConflit, champSerieDemande, ficheLocaleAuPoste, collectionsCircuitAchat, fusionnerCircuitAchat, fusionnerPlanTravail, ptaCollectionPlans, planningCollectionsSync, fusionnerPlanningRh, planningAffectationsEnDoublon, facturesTiersCollectionsSync, colAvoirsTiersAncienne, tiersCollectionsAPrefixe, colFacturesTiers, origineFactureTiersLignes, collectionsIdentiteContenu, identiteSyncGestion, commandeIdEstContenu, gestionTraductionsBudget, ptaCollectionActions;
 import '../donnees/magasin.dart';
 import 'fusion_activite.dart';
 import 'reservation_stock.dart';
@@ -78,6 +78,14 @@ const Set<String> collectionsActivite = {
   'textesConsentementBloc',
   // LES ÉLÉMENTS DE RÉFÉRENCE (23/11/2026) : allergies, antécédents, natures de visite ajoutés par saisie libre ou par l'écran « Éléments médicaux » (famille A, fiches descriptives).
   'elementsReference',
+  // L'HOSPITALISATION QUI VOYAGE DES FILEULS (Direction, 23/11/2026) : la feuille de soins, les ordres médicaux (`taches` de type `acte` seulement), les prescriptions des postes et les administrations de
+  // traitements. Identité par le contenu pour un même soin, ordre ou prescription saisi sur deux postes ; une administration garde l'identité de son poste (deux passages = deux fiches, aucune perdue).
+  // La MÈRE applique les règles du domaine (`hosDecider`) ; ici le pont fusionne ce qu'il reçoit (`hosFusionnerRecu`) et traduit les références (patient, prescription, admission, facture) en identités de
+  // synchronisation. Jamais vers un téléphone brut : la vue « Mon service » est établie par la mère.
+  'soins',
+  'taches',
+  'prescriptions',
+  'administrations',
   'mouvements',
   'lots',
   'produits',
@@ -236,6 +244,7 @@ String _j(Object? o) => jsonEncode(o);
 class PontActivite {
   PontActivite(this.magasin, this.transport,
       {required this.etiquette,
+      this.roleAuteur,
       Set<String>? collections,
       this.enLectureSeule = const {},
       this.liaison,
@@ -272,6 +281,9 @@ class PontActivite {
   /// écrite ici, le poste émetteur n'est jamais bloqué. Utilisée par la mère pour les pièces d'un exercice clos ou en clôture.
   final bool Function(String collection, Map<String, Object?> fiche)? gardeEntrante;
   final Duration delai;
+
+  /// Le RÔLE de l'agent connecté, déclaré sur chaque écriture d'hospitalisation (la mère le relit dans SA matrice : `DROIT_HOSPITALISATION_REQUIS`). Par défaut : le rôle de l'acteur de la session du magasin.
+  final String Function()? roleAuteur;
 
   /// La dernière version SYNCHRONISÉE de chaque fiche (clé `collection/idSync`) : sert de base à la fusion champ à champ.
   final Map<String, Map<String, Object?>> _base = {};
@@ -350,7 +362,51 @@ class PontActivite {
     for (final k in champsCompteurs[c] ?? const <String>{}) {
       champs.remove(k);
     }
+    return hosCollectionsFusion.contains(c) ? _referencesVersJournal(c, champs) : champs;
+  }
+
+  /// Un identifiant LOCAL (patient, prescription, admission, facture) ne dit rien sur un autre poste : la fiche d'hospitalisation voyage avec l'IDENTITÉ DE SYNCHRONISATION de la fiche désignée.
+  Map<String, Object?> _referencesVersJournal(String c, Map<String, Object?> champs) {
+    final refs = hosReferencesChamps[c];
+    if (refs == null) return champs;
+    for (final e in refs.entries) {
+      final v = champs[e.key];
+      if (v is! String || v.isEmpty) continue;
+      final sync = magasin.collection(e.value).parId(v)?['idSync'];
+      if (sync is String && sync.isNotEmpty) champs[e.key] = sync;
+    }
     return champs;
+  }
+
+  /// À la réception (et à chaque tour, car la fiche désignée peut arriver après) : l'identité de synchronisation d'une référence redevient l'identifiant LOCAL de la fiche désignée. Idempotent.
+  int _referencesVersLocal() {
+    var n = 0;
+    for (final c in hosCollectionsFusion) {
+      if (!collections.contains(c)) continue;
+      final refs = hosReferencesChamps[c];
+      if (refs == null) continue;
+      final col = magasin.collection(c);
+      for (final f in List<Fiche>.of(col.toutes)) {
+        var change = false;
+        final nouvelle = <String, Object?>{...f};
+        for (final e in refs.entries) {
+          final v = f[e.key];
+          if (v is! String || v.isEmpty) continue;
+          final cible = magasin.collection(e.value);
+          if (cible.parId(v) != null) continue;
+          final local = _parSync(cible, v);
+          if (local != null && '${local['id']}' != v) {
+            nouvelle[e.key] = local['id'];
+            change = true;
+          }
+        }
+        if (change) {
+          col.appliquerDistante(nouvelle);
+          n++;
+        }
+      }
+    }
+    return n;
   }
 
   Map<String, Object?> _sansLocaux(String c, Map<String, Object?> d) => d;
@@ -374,9 +430,13 @@ class PontActivite {
             || (c == 'commandes' && commandeIdEstContenu(f['id']));
         // AN (23/11/2026) : budget, bien et couverture prennent une identité COMMUNE tirée de leur contenu (jamais préfixée du poste) : la même fiche saisie sur deux postes, ou importée deux fois mère
         // coupée, n'est qu'UNE fiche partout. La clé incomplète laisse l'identité propre au poste.
-        final parContenu = identiteCommune || !collectionsIdentiteContenu.contains(c)
+        final parContenu = identiteCommune
             ? null
-            : identiteSyncGestion(c, f, patientSync: '${magasin.collection('patients').parId(f['patientId'])?['idSync'] ?? ''}');
+            : hosCollectionsIdentiteContenu.contains(c)
+                ? (hosFicheSynchronisable(c, f) ? hosIdentiteContenu(c, f) : null)
+                : !collectionsIdentiteContenu.contains(c)
+                    ? null
+                    : identiteSyncGestion(c, f, patientSync: '${magasin.collection('patients').parId(f['patientId'])?['idSync'] ?? ''}');
         f['idSync'] = identiteCommune ? '${f['id']}' : (parContenu ?? '$etiquette-${f['id']}');
       }
     }
@@ -417,6 +477,9 @@ class PontActivite {
         distant ??= await transport.liste(c);
         final cible = distant.where((p) => p.id == cle).firstOrNull;
         final existe = cible != null;
+        // Une écriture d'hospitalisation DÉCLARE le rôle de son auteur : la mère relit le droit dans sa matrice (ce champ n'est jamais gardé sur la fiche).
+        final roleDeclare = hosCollectionsFusion.contains(c) ? (roleAuteur ?? () => magasin.acteur?.role ?? '')() : null;
+        if (roleDeclare != null && roleDeclare.isNotEmpty) diff[champRoleAuteur] = roleDeclare;
         // Ajout seul : la fiche est déjà au journal, sous la même identité commune : rien à envoyer, jamais une modification.
         if (existe && collectionsAjoutSeul.contains(c)) {
           _base['$c/$cle'] = champs;
@@ -495,6 +558,7 @@ class PontActivite {
       for (final p in await transport.liste(c)) {
         final cle = p.id;
         final distant = p.data;
+        if (hosCollectionsFusion.contains(c) && !hosFicheSynchronisable(c, distant)) continue;
         if (_atomique(c)) {
           final brut = distant['atome'];
           if (brut is! String) continue;
@@ -594,6 +658,10 @@ class PontActivite {
         if (collectionsCircuitAchat.contains(c)) {
           fusionnerCircuitAchat(c, fusion, local, recu, refusLocal: motifsRefus.containsKey('$c/$cle'), posteFileul: reservesAuMere);
         }
+        // HOSPITALISATION : un acte fait ne se défait jamais, le premier fait est gardé, la version la plus récente d'un ordre l'emporte avec son historique (`hosFusionnerRecu`).
+        if (hosCollectionsFusion.contains(c)) {
+          hosFusionnerRecu(c, fusion, local, recu);
+        }
         // PLAN DE TRAVAIL ANNUEL : une adoption, une clôture ou un remplacement que le journal porte n'est jamais défait ; un état réservé que le journal ne porte pas cède.
         if (c == ptaCollectionPlans) {
           fusionnerPlanTravail(fusion, local, recu, refusLocal: motifsRefus.containsKey('$c/$cle'), posteFileul: reservesAuMere);
@@ -610,6 +678,7 @@ class PontActivite {
       }
     }
     n += _traduireReferencesBudget();
+    n += _referencesVersLocal();
     recues.value += n;
     return n;
   }
@@ -630,6 +699,8 @@ class PontActivite {
   /// LOT IMP-E : cette fiche ne part pas au journal (voir [ficheLocaleAuPoste]). Un mouvement ou un lot qui s'appuie sur un article propre à ce poste l'est aussi.
   bool _proprePoste(String c, Fiche f) {
     if (ficheLocaleAuPoste(f)) return true;
+    // Hospitalisation : seuls les ordres (`taches` de type `acte`) et les prescriptions des postes voyagent ; une tâche d'encaissement ou une pièce du téléphone reste où elle est.
+    if (hosCollectionsFusion.contains(c) && !hosFicheSynchronisable(c, f)) return true;
     if ((c == 'mouvements' || c == 'lots') && '${f['produitId'] ?? ''}'.isNotEmpty) {
       final p = magasin.collection('produits').parId(f['produitId']);
       if (p != null && ficheLocaleAuPoste(p)) return true;
@@ -909,6 +980,10 @@ class PontActivite {
       _marquer(col, col.toutes, conflits, 'couvertureEnConflit');
       couverturesEnConflitCompte.value = conflits.length;
     }
+    // DOUBLE ADMINISTRATION (23/11/2026) : deux postes ont administré le même passage ; les deux fiches restent, le conflit est compté ici et nommé au soignant par « Mon service ».
+    if (collections.contains('administrations')) {
+      doublesAdministrationsCompte.value = hosAdministrationsEnDoublon(magasin.collection('administrations').actives).length;
+    }
     var neg = 0;
     for (final e in champsCompteurs.entries) {
       if (!collections.contains(e.key)) continue;
@@ -935,6 +1010,9 @@ class PontActivite {
 
   /// Les vacations qui partagent un agent et un jour avec une autre vacation active (deux postes hors ligne ont posé le même jour).
   final ValueNotifier<int> affectationsEnDoublonCompte = ValueNotifier<int>(0);
+
+  /// Les passages d'administration faits deux fois (même prescription, même ligne, même rang) par deux postes : à constater par l'infirmier responsable (aucune administration n'est perdue).
+  final ValueNotifier<int> doublesAdministrationsCompte = ValueNotifier<int>(0);
 
   /// Les admissions actives dont le lit est aussi pris par une autre admission active (un lit, une admission active).
   final ValueNotifier<int> litsEnConflitCompte = ValueNotifier<int>(0);

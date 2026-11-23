@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show mobEcranMonService, mobEcranOuvertAuProfil, mobLibelleEcran, mobLibelleMonService, mobLibellesEcransDirection, mobProfilDe, mobProfilDirection;
+import 'package:sigh_domaine/sigh_domaine.dart' show mobEcranMonService, mobEcranOuvertAuProfil, mobLibelleEcran, mobLibelleMonService, mobLibellesEcransDirection, mobProfilDe, mobProfilDirection, mobReappairageRequis;
 
 import '../moteur/moteur_mobile.dart';
 import 'a_traiter.dart';
@@ -9,6 +9,7 @@ import 'lot.dart';
 import 'mon_service.dart';
 import 'reglages.dart';
 import 'reception.dart';
+import 'synchronisation.dart';
 import 'tournee.dart';
 
 /// Bandeau d'état : ce que le téléphone dit toujours de lui-même — jamais un voyant muet.
@@ -56,6 +57,14 @@ class Accueil extends StatelessWidget {
 
   /// Réglages pour tous les profils ; lot de tournée pour ceux dont le simulateur l'ouvre (la commande est ABSENTE de la réception de secours).
   List<Widget> _actions(BuildContext context) => [
+        // L'écran « Synchronisation » (23/11/2026) : l'appareil lui-même, ouvert à tous les profils du téléphone.
+        if (mobEcranOuvertAuProfil(_profil, 'sync'))
+          IconButton(
+            key: const Key('ouvrir-synchro'),
+            tooltip: mobLibelleEcran('sync'),
+            icon: const Icon(Icons.sync),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EcranSynchronisation(moteur: moteur))),
+          ),
         if (moteur.soignant != null && mobEcranOuvertAuProfil(_profil, 'lot'))
           IconButton(
             key: const Key('ouvrir-lot'),
@@ -114,7 +123,8 @@ class Accueil extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // L'accueil relit la matrice à CHAQUE décision de la mère : un onglet dont le droit de voir est retiré disparaît, sans redémarrer l'application.
-    return ValueListenableBuilder<EtatDroits>(valueListenable: moteur.droits, builder: (c, _, __) => _accueil(c));
+    // (23/11/2026) Le message de réappairage suit aussi l'état de l'appareil : une fois réapparié (service reçu), il disparaît sans redémarrer.
+    return ListenableBuilder(listenable: Listenable.merge([moteur.droits, moteur.etat]), builder: (c, _) => _accueil(c));
   }
 
   Widget _accueil(BuildContext context) {
@@ -130,12 +140,16 @@ class Accueil extends StatelessWidget {
         body: Column(children: [bandeau, Expanded(child: soignant ? Tournee(moteur: moteur) : Reception(moteur: moteur))]),
       );
     }
+    // RÉAPPAIRAGE (23/11/2026) : un téléphone déjà appairé sans service le dit à l'ouverture ; tant qu'il n'est pas réapparié, « Mon service » est ABSENT et le reste fonctionne.
+    final monServiceOuvert = moteur is ExtensionsService && mobEcranOuvertAuProfil(_profil, mobEcranMonService) && droits.peutVoir(mobEcranMonService);
+    final reappairer = mobReappairageRequis(appaire: moteur.etat.value.appaire || moteur.profil != null, ouvreMonService: monServiceOuvert, serviceAffecte: moteur is ExtensionsService ? (moteur as ExtensionsService).serviceAffecte : '');
+    final avis = reappairer ? BandeauReappairage(moteur: moteur, agent: _agent) : const SizedBox.shrink();
     // Soignant : l'agenda du jour d'abord (ce qu'on ouvre en arrivant), puis les dossiers du lot. Chaque onglet suit un droit de voir : sans aucun, la page le DIT.
     final onglets = <(Key, String, Widget)>[
       if (droits.peutVoir('agenda')) (const Key('onglet-agenda'), 'Agenda du jour', AgendaJour(moteur: moteur)),
       if (droits.peutVoir('dossier')) (const Key('onglet-dossiers'), 'Dossiers du lot', Tournee(moteur: moteur)),
       // « Mon service » (23/11/2026) : l'onglet suit la matrice (écran dérivé de la feuille de soins) ET le profil du téléphone ; il est ABSENT sans l'un ou l'autre.
-      if (moteur is ExtensionsService && mobEcranOuvertAuProfil(_profil, mobEcranMonService) && droits.peutVoir(mobEcranMonService))
+      if (monServiceOuvert && !reappairer)
         (const Key('onglet-mon-service'), mobLibelleMonService, MonService(moteur: moteur)),
     ];
     if (onglets.isEmpty) {
@@ -143,6 +157,7 @@ class Accueil extends StatelessWidget {
         appBar: AppBar(title: const Text('Ma tournée'), actions: _actions(context)),
         body: Column(children: [
           bandeau,
+          avis,
           const Expanded(
               child: Center(
                   child: Padding(
@@ -163,6 +178,7 @@ class Accueil extends StatelessWidget {
         ),
         body: Column(children: [
           bandeau,
+          avis,
           Expanded(child: TabBarView(children: [for (final o in onglets) o.$3])),
         ]),
       ),

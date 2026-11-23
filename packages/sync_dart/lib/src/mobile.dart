@@ -71,6 +71,9 @@ class Mobile {
   int? lotPurgeLe;
   HttpServer? _serveur;
 
+  /// La dernière erreur de synchronisation, par son CODE nommé (`reseau`, `jeton_expire`, `trou`…) ; `null` après un tour réussi. L'écran « Synchronisation » du téléphone la traduit sans jargon.
+  String? derniereErreur;
+
   String get uuid => base.meta('uuid')!;
   Enveloppes get _env => Enveloppes(base64.decode(base.meta('cle')!));
 
@@ -345,7 +348,12 @@ class Mobile {
     }
   }
 
-  Future<void> cycle() async {
+  Future<void>? _cycleEnCours;
+
+  /// Un tour de synchronisation. Jamais deux à la fois : le bouton « Synchroniser maintenant » du téléphone et la boucle rejoignent le même tour (un rang n'est alloué qu'une fois).
+  Future<void> cycle() => _cycleEnCours ??= _cycleReel().whenComplete(() => _cycleEnCours = null);
+
+  Future<void> _cycleReel() async {
     if (suspendu || (base.meta('jeton') ?? '').isEmpty) return;
     try {
       purgerLotExpire();
@@ -360,6 +368,7 @@ class Mobile {
           final n = enveloppe['n'] as int;
           if (n != dernier + 1) {
             alertes.add({'type': 'trou', 'attendu': dernier + 1, 'recu': n});
+            derniereErreur = 'trou';
             return;
           }
           Map<String, Object?> p;
@@ -367,6 +376,7 @@ class Mobile {
             p = await _env.dechiffrer(enveloppe);
           } catch (_) {
             alertes.add({'type': 'authentification', 'n': n});
+            derniereErreur = 'authentification';
             return;
           }
           base.tx(() {
@@ -396,11 +406,14 @@ class Mobile {
       }
       horsLigne = false;
       tentatives = 0;
+      derniereErreur = null;
+      base.poserMeta('sync_ok_le', maintenantMs());
     } on _Suspendu {
       return;
-    } catch (_) {
+    } catch (e) {
       horsLigne = true;
       tentatives++;
+      derniereErreur = e is _ErrRelais ? (e.code ?? 'http_${e.statut}') : 'reseau';
     }
   }
 
@@ -433,6 +446,12 @@ class Mobile {
         return (200, {'uuid': uuid});
       case 'GET /secret':
         return (200, {'jeton': base.meta('jeton')});
+      case 'POST /synchroniser':
+        // « Synchroniser maintenant » (23/11/2026) : un tour, tout de suite (ou celui qui est déjà en cours). Le résultat se lit dans l'état : date de la dernière réussite, erreur nommée.
+        await cycle();
+        return (200, {'hors_ligne': horsLigne, 'derniere_erreur': derniereErreur, 'derniere_sync_le': base.metaInt('sync_ok_le') == 0 ? null : base.metaInt('sync_ok_le')});
+      case 'POST /reappairer':
+        return reappairer(b);
       case 'POST /ecrire':
         // Famille R : la configuration (droits, activités fermées, référentiels) est RÉGLÉE SUR LA MÈRE. Le téléphone la reçoit, il ne l'écrit pas : refus nommé,
         // rien n'est mis en file (la mère le refuserait aussi, `droit_refuse`).
@@ -466,6 +485,8 @@ class Mobile {
           'hors_ligne': horsLigne, 'tentatives': tentatives, 'suspendu': suspendu, 'exports': exports, 'alertes': alertes,
           'uuid': uuid, 'bienvenu': base.meta('bienvenu') == '1', 'profil': (base.meta('profil') ?? '').isEmpty ? null : base.meta('profil'), 'fonction': (base.meta('fonction') ?? '').isEmpty ? null : base.meta('fonction'), 'service': (base.meta('service') ?? '').isEmpty ? null : base.meta('service'), 'epoch': base.metaInt('epoch', 1), 'curseur_n': base.metaInt('curseur_n'),
           'lot_expire': base.metaInt('lot_expire'), 'droits_maj_le': base.metaInt('droits_maj_le'),
+          'derniere_sync_le': base.metaInt('sync_ok_le') == 0 ? null : base.metaInt('sync_ok_le'), 'derniere_erreur': derniereErreur, 'protocole': versionProtocole,
+          'suspendue_le': base.metaInt('publication_suspendue_le') == 0 ? null : base.metaInt('publication_suspendue_le'),
           'en_attente': base.select("SELECT COUNT(*) AS n FROM file WHERE etat IN ('en_attente','envoyee')").first['n'],
           'a_traiter': base.select("SELECT resultat FROM file WHERE etat='refusee'").map((r) => jsonDecode(r['resultat'] as String)).toList(),
           'resultats': base.select('SELECT id,etat,resultat FROM file ORDER BY ordre').map((r) => {
@@ -476,6 +497,59 @@ class Mobile {
         });
     }
     return (404, {'code': 'commande_inconnue'});
+  }
+
+  /// Les réglages de session que le RÉAPPAIRAGE remplace (identité de l'appareil comprise) : sauvegardés avant, rendus si le nouveau code est refusé.
+  static const List<String> _metaSession = [
+    'uuid', 'cle', 'jeton', 'epoch', 'suspendu', 'sortie_n', 'curseur_n', 'profil', 'fonction', 'service', 'bienvenu', 'plage_prochain', 'plage_fin', 'plage_annee', 'droits_maj_le', 'lot_expire',
+    'mon_service', 'mon_service_recu_le', 'tableau_direction', 'tableau_direction_avant', 'tableau_direction_recu_le', 'publication_suspendue_le', 'sync_ok_le',
+  ];
+
+  /// RÉAPPAIRAGE (Direction, 23/11/2026) : un téléphone déjà appairé sans service reprend un NOUVEAU code qui nomme son service. Le relais refuse qu'un appareil déjà appairé reprenne un code (il faut un
+  /// nouvel appareil) : le téléphone prend donc une NOUVELLE identité, garde ses saisies non envoyées (elles repartent sous la nouvelle identité, rejouables) et abandonne l'ancienne session. Si le nouveau
+  /// code est refusé, RIEN ne change : l'ancienne session est rendue telle quelle (jamais un téléphone laissé sans appairage par une faute de frappe).
+  Future<(int, Object?)> reappairer(Map<String, Object?> b) async {
+    final avant = {for (final k in _metaSession) k: base.meta(k)};
+    final enveloppes = base.select('SELECT n, enveloppe, depose, ops FROM envois').map((r) => {...r}).toList();
+    void rendre() {
+      for (final e in avant.entries) {
+        if (e.value == null) {
+          base.exec('DELETE FROM meta WHERE k=?', [e.key]);
+        } else {
+          base.poserMeta(e.key, e.value);
+        }
+      }
+      base.exec('DELETE FROM envois');
+      for (final r in enveloppes) {
+        base.exec('INSERT INTO envois(n,enveloppe,depose,ops) VALUES(?,?,?,?)', [r['n'], r['enveloppe'], r['depose'], r['ops']]);
+      }
+      suspendu = base.meta('suspendu') == '1';
+    }
+
+    for (final k in _metaSession) {
+      base.exec('DELETE FROM meta WHERE k=?', [k]);
+    }
+    base.exec('DELETE FROM envois');
+    base.poserMeta('uuid', uuid7());
+    try {
+      final r = await commande('POST /appairer', b, const {});
+      if (r.$1 >= 400) {
+        rendre();
+        return r;
+      }
+      // La session précédente est abandonnée : les envois déjà partis sous l'ancienne identité mais pas acquittés repartent sous la nouvelle.
+      base.exec("UPDATE file SET etat='en_attente' WHERE etat='envoyee'");
+      for (final k in const ['mon_service', 'tableau_direction', 'tableau_direction_avant']) {
+        base.exec('DELETE FROM meta WHERE k=?', [k]);
+      }
+      derniereErreur = null;
+      horsLigne = false;
+      tentatives = 0;
+      return r;
+    } catch (_) {
+      rendre();
+      rethrow;
+    }
   }
 
   Future<void> demarrer() async {
