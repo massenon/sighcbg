@@ -13,6 +13,7 @@ import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
 import '../../sync/configuration_sync.dart' show ApplicateurConfiguration;
 import '../../donnees/facture_tiers_poste.dart' show transmettreFactureTiers;
+import '../../donnees/session_caisse_poste.dart' show SessionCaissePoste;
 import '../../donnees/mecef_poste.dart';
 import '../../donnees/normalisation_mecef.dart';
 import '../m8/commun.dart' show ecrireAvoirEmis, idAvoirSuivant, naturesFactureListe;
@@ -1035,7 +1036,8 @@ class EcranMecefAvoirs extends StatelessWidget with EcranMaquette {
                           facturesMere: mag.collection('facturesMere').actives,
                           idAvoir: idAvoir,
                           jour: iso(c.aujourdhui),
-                          utilisateur: acteur(c).nom);
+                          utilisateur: acteur(c).nom,
+                          compteCreance: SessionCaissePoste.comptes(mag, c.aujourdhui).creditPatient);
                     } on RefusAvoirMecef catch (e) {
                       ToastsSigh.afficher(ctx, 'Avoir refusé.',
                           type: TypeToast.erreur,

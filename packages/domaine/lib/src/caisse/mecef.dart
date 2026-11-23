@@ -411,6 +411,7 @@ AvoirMecefEmis avoirMecef({
   String jour = '',
   String utilisateur = '',
   String? horodatage,
+  String compteCreance = '411000',
 }) {
   bool vide(String k) => '${saisie[k] ?? ''}'.trim().isEmpty;
   if (['factureId', 'date', 'montant', 'motif'].any(vide)) {
@@ -445,6 +446,7 @@ AvoirMecefEmis avoirMecef({
       utilisateur: utilisateur,
       facturesMere: facturesMere,
       avoirs: avoirs,
+      compteCreance: compteCreance,
     );
     return AvoirMecefEmis(
         emission: e, fiche: {...e.avoir, 'mecef': true, 'statutMecef': 'valide'});

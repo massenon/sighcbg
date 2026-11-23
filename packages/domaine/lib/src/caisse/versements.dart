@@ -42,7 +42,7 @@ const String sensContrepassation = 'contrepassation';
 const String modeMixte = 'mixte';
 
 // Refus nommés.
-/// Le type de versement « Crédit patient » (imputation d'un avoir sur une pièce) : intégré, il consomme le crédit du patient au compte client (411), sans mouvement d'espèces.
+/// Le type de versement « Crédit patient » (imputation d'un crédit sur une pièce) : intégré, il consomme le crédit du patient (4191) au profit du produit (706), sans mouvement d'espèces.
 const String codeTypeCreditPatient = 'credit_patient';
 const String compteCreditPatient = compteCreditPatientGraine;
 const String codeVersementsVides = 'VERSEMENTS_VIDES';
@@ -496,7 +496,8 @@ ResultatVersements reglerParVersements(
   if (saisis.isEmpty) return _refus(codeVersementsVides, 'Aucun versement saisi : ajouter au moins un versement (montant et type).');
   final types = {for (final t in typesVersementEnService(typesFiches)) t.code: t};
   // LE CRÉDIT PATIENT (Direction, 23/11/2026, nuit) : un règlement qui consomme le crédit du patient (avoir non remboursé), sans mouvement d'espèces. Offert seulement quand l'appelant connaît le
-  // solde ([creditPatient]) ; plafonné à ce solde ; l'écriture est celle de tout versement (débit du compte du type : ici le 411 où le crédit est dû, crédit des produits).
+  // solde ([creditPatient]) ; plafonné à ce solde ; l'écriture est celle de tout versement (débit du compte du type : ici le 4191 où le crédit est dû, crédit des produits 706).
+  // OPTION A (Direction, 23/11/2026) : le produit est constaté à l'ENCAISSEMENT, jamais à la facturation ; l'imputation d'un crédit EST l'encaissement de la pièce, elle constate donc le 706.
   final credit = saisis.where((s) => s.type == codeTypeCreditPatient).fold<num>(0, (a, s) => a + s.montant);
   if (credit > 0) {
     if (creditPatient == null) return _refus('CREDIT_PATIENT_INDISPONIBLE', 'Le règlement par crédit patient n’est pas offert ici : le solde du crédit du patient n’est pas connu.');
@@ -616,26 +617,9 @@ ResultatVersements reglerParVersements(
     });
     // L'écriture de CE versement : débit du compte du type, crédit des produits ; la créance de l'assureur n'entre qu'au premier versement de la facture (les écritures déjà
     // posées, y compris celles de ce geste, la portent).
-    if (s.type == codeTypeCreditPatient) {
-      // IMPUTATION DU CRÉDIT : le produit (706) est déjà constaté, il ne se double jamais. Le crédit patient (4191) est consommé, la créance sur le patient (411) est soldée ; aucun mouvement d'espèces.
-      final numeroPiece = numeroPieceCaisse(apres, aujourdhui, [...ecritures, ...posees]);
-      final baseImp = <String, Object?>{
-        'numero': numeroPiece,
-        'date': aujourdhui,
-        'journal': 'CAI',
-        'journalLibelle': 'Journal de caisse-dépenses',
-        'libelle': 'Imputation du crédit patient sur la facture $ref — ${facture['patient'] ?? ''}',
-        'pieceId': facture['id'],
-        'pieceNumero': facture['numero'],
-        'origine': 'Automatique — Caisse (imputation du crédit patient)',
-        'statut': 'brouillon',
-      };
-      posees.addAll([
-        {...baseImp, 'compte': t.compte, 'debit': s.montant.toDouble(), 'credit': 0.0},
-        {...baseImp, 'compte': compteClientsPatients, 'debit': 0.0, 'credit': s.montant.toDouble()},
-      ]);
-      continue;
-    }
+    // IMPUTATION DU CRÉDIT (OPTION A) : même écriture que tout versement, le « compte de trésorerie » du type étant le crédit patient : débit 4191 (le crédit est consommé) / crédit 706 (le
+    // même compte de produit que l'encaissement en espèces de cette pièce, [comptePrestations], donc la même ventilation : jamais plus que le montant de la pièce, plafonné ci-dessus) ; la
+    // créance de l'assureur s'y ajoute si c'est le premier versement de la pièce. Aucun mouvement d'espèces.
     posees.addAll(ecritureEncaissementSur(apres, s.montant.toDouble(), aujourdhui, [...ecritures, ...posees],
         compteTresorerie: t.compte, complementLibelle: '${t.libelle}${mod == null ? '' : ' ${mod.libelle}'}'));
   }
@@ -725,10 +709,10 @@ ResultatContrepassation contrepasserReglement(
       'statut': 'brouillon',
     };
     final m = _n(v['montant']);
-    // L'annulation d'une IMPUTATION de crédit rend le crédit au patient : débit 411 (la créance renaît), crédit 4191 ; jamais le 706.
-    final imputation = v['imputationCredit'] == true;
+    // L'annulation d'une IMPUTATION de crédit (OPTION A) rend le crédit au patient : débit 706 (le produit s'annule) / crédit 4191 (le crédit renaît), car `compteTresorerie` de ce versement
+    // EST le compte du crédit patient : c'est l'écriture inverse de l'imputation, sans cas particulier.
     posees.addAll([
-      {...base, 'compte': imputation ? compteClientsPatients : comptePrestations, 'debit': m, 'credit': 0.0},
+      {...base, 'compte': comptePrestations, 'debit': m, 'credit': 0.0},
       {...base, 'compte': '${v['compteTresorerie'] ?? compteCaisse}', 'debit': 0.0, 'credit': m},
     ]);
   }

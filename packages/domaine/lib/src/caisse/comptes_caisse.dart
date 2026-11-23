@@ -5,7 +5,7 @@
 ///  * attente d'écart = compte d'attente (471) : l'écart de caisse y repose TANT QU'IL N'EST PAS QUALIFIÉ ;
 ///  * manquant = charge (658), excédent = produit (758) : la régularisation datée et motivée du comptable ;
 ///  * produit d'avoir = le compte débité par un avoir ou un retour validé (706 par défaut, ou un compte de rabais/avoir) ;
-///  * clients (patients) = 411 : la créance que l'imputation du crédit solde (jamais le 706, déjà constaté).
+///  * OPTION A (Direction, 23/11/2026) : le produit (706) est constaté à l'ENCAISSEMENT ; l'imputation d'un crédit sur une pièce est Dr 4191 / Cr 706 (son annulation Dr 706 / Cr 4191), jamais 411.
 ///
 /// Une valeur vide ou absente ramène la graine ; aucune de ces graines n'est présentée comme arrêtée.
 library;
@@ -24,7 +24,7 @@ const String compteEcartManquantGraine = '658000';
 const String compteEcartExcedentGraine = '758000';
 const String compteProduitAvoirGraine = '706000';
 
-/// La créance sur le patient (clients) : le compte que l'imputation d'un crédit patient solde.
+/// Clients (patients) : plus utilisé par la caisse du patient (option A : aucun 411 écrit à la facturation ni à l'encaissement de la part patient) ; gardé comme défaut des pièces à créance constatée.
 const String compteClientsPatients = '411000';
 
 class ComptesCaisse {

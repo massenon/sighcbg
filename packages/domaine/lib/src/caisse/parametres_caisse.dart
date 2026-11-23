@@ -5,10 +5,11 @@
 ///  * REMISE EXCEPTIONNELLE : au-delà du seuil réglé (`caisse.seuilRemisePct`, PROPOSITION de 10 % à valider), la remise exige l'autorisation d'un rôle qui détient le geste
 ///    `caisse_autoriser_remise` ; refus nommé sans ([refusRemiseExceptionnelle]).
 ///  * CRÉDIT PATIENT : le reliquat d'un patient (trop-perçu, avoir non remboursé) est un CRÉDIT rattaché à son dossier, jamais au caissier. Il se rembourse (bon validé) ou s'IMPUTE sur la
-///    prochaine pièce du patient : un versement de type [codeTypeCreditPatient], sans mouvement d'espèces, écriture équilibrée (débit 4191 : le crédit est consommé, crédit 411 : la créance
-///    sur le patient est soldée ; JAMAIS le 706, déjà constaté : l'imputer deux fois doublerait le chiffre d'affaires), plafonné au solde du crédit ([creditPatientDisponible] en tient compte).
-///    Écritures du crédit (BK, correction du 23/11/2026) : trop-perçu conservé = débit 571 / crédit 4191 ; imputation = débit 4191 / crédit 411 ; remboursement du crédit = débit 4191 / crédit 571 ;
-///    facture payée remboursée sur avoir validé = débit 706 (ou compte de rabais) / crédit 411, puis débit 411 / crédit 571. Les comptes viennent de [ComptesCaisse] (paramètres, graines « à valider »).
+///    prochaine pièce du patient : un versement de type [codeTypeCreditPatient], sans mouvement d'espèces, écriture équilibrée (débit 4191 : le crédit est consommé, crédit 706 : le produit
+///    est constaté à l'ENCAISSEMENT, l'imputation en est un ; jamais de 411, que ce logiciel n'écrit pas pour un patient), plafonné au solde du crédit ([creditPatientDisponible] en tient compte).
+///    Écritures du crédit (OPTION A, Direction, 23/11/2026) : trop-perçu conservé = débit 571 / crédit 4191 ; imputation = débit 4191 / crédit 706, son annulation = débit 706 / crédit 4191 ;
+///    remboursement du crédit = débit 4191 / crédit 571 ; avoir non remboursé en espèces = débit 706 (ou compte de rabais) / crédit 4191, puis remboursement débit 4191 / crédit 571 (net : débit 706 /
+///    crédit 571, sans 411). Les comptes viennent de [ComptesCaisse] (paramètres, graines « à valider »).
 ///  * NATURE « CONSOMMABLE » : la nature de ligne et la nature de facture « Consommables » (graine « à valider ») ventilent le brouillard de caisse.
 ///
 /// Ne confondre : le crédit patient (argent que la clinique DOIT au patient) et le « reliquat » d'une facture (reste dû par le patient) sont deux choses ; l'écran « Reliquats » garde le second sens.
@@ -167,7 +168,7 @@ String _pct(num v) => (v == v.roundToDouble() ? v.round().toString() : v.toStrin
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
 /// Le type de versement « Crédit patient » ([codeTypeCreditPatient], défini avec les versements) : intégré, il n'est pas un choix de la clinique mais une règle de comptabilité (le crédit est une
-/// dette envers le patient, au 411).
+/// dette envers le patient, au 4191).
 const String codeCreditInsuffisant = 'CREDIT_INSUFFISANT';
 const String codeCreditAutrePatient = 'CREDIT_AUTRE_PATIENT';
 const String codeCreditIndisponible = 'CREDIT_PATIENT_INDISPONIBLE';

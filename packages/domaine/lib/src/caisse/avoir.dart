@@ -40,7 +40,7 @@ class AvoirEmis {
   /// La fiche `avoirs` à insérer (sans `ecritureIds`, que l'appelant renseigne après avoir inséré les écritures).
   final Map<String, Object?> avoir;
 
-  /// Les deux lignes plates de la contre-passation, en brouillon (débit 706000 ; crédit 571000 espèces ou 411000 créance).
+  /// Les deux lignes plates de la contre-passation, en brouillon (débit 706000 ; crédit 571000 espèces, sinon le compte de créance ou de crédit patient).
   final List<Map<String, Object?>> ecritures;
 
   /// Le nouveau cumul porté par la facture (`montantAvoirs`) ; l'identifiant de l'avoir s'ajoute à `avoirIds`.
@@ -81,6 +81,7 @@ AvoirEmis emettreAvoir({
   List<Map<String, Object?>> avoirs = const [],
   List<Map<String, Object?>>? avoirsNumerotation,
   String compteProduit = '706000',
+  String compteCreance = '411000',
 }) {
   if (facture == null) throw const RefusAvoir('Facture introuvable.');
   if (facture['type'] == 'Avoir' || _n(facture['montantTTC']) < 0) {
@@ -144,7 +145,10 @@ AvoirEmis emettreAvoir({
     'emisPar': utilisateur,
   };
 
-  // LA CONTRE-PASSATION — écritures PLATES en brouillon : débit 706 (la recette diminue), crédit 571 si l'on rembourse en espèces, 411 sinon.
+  // LA CONTRE-PASSATION — écritures PLATES en brouillon : débit 706 (la recette diminue), crédit 571 si l'on rembourse en espèces, [compteCreance] sinon.
+  // OPTION A (Direction, 23/11/2026) : pour un patient, le logiciel n'écrit jamais de 411 à l'encaissement ; l'avoir non remboursé en espèces est donc une dette envers le patient, le CRÉDIT
+  // PATIENT (4191, `caisse.compteCreditPatient`, passé par l'appelant), que le décaissement solde (débit 4191 / crédit 571) : au total débit 706 / crédit 571, sans 411. Le défaut 411000 reste
+  // pour les pièces dont la créance EST constatée à l'émission (facture à une entreprise).
   final especes = suite == 'especes';
   final base = <String, Object?>{
     'numero': reference,
@@ -167,11 +171,11 @@ AvoirEmis emettreAvoir({
     },
     {
       ...base,
-      'compte': especes ? '571000' : '411000',
-      'compteLibelle': especes ? 'Caisse' : 'Clients',
+      'compte': especes ? '571000' : (compteCreance.trim().isEmpty ? '411000' : compteCreance.trim()),
+      'compteLibelle': especes ? 'Caisse' : (compteCreance == '411000' ? 'Clients' : 'Clients, avances et acomptes reçus'),
       'libelle': especes
           ? 'Remboursement en espèces — avoir $reference'
-          : 'Créance réduite — avoir $reference',
+          : (compteCreance == '411000' ? 'Créance réduite — avoir $reference' : 'Crédit patient — avoir $reference'),
       'debit': 0,
       'credit': montant,
     },
