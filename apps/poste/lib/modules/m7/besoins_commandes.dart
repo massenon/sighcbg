@@ -5,6 +5,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
 import '../../donnees/reglages_clinique_poste.dart';
+import '../../donnees/service_droits.dart';
 import '../../impression/piece.dart';
 import '../../core/plages_codes.dart';
 import '../../core/service_installation.dart';
@@ -26,7 +27,7 @@ PieceA4 pieceCommande(Fiche cm,
     utilisateur: utilisateur,
     edite: edite,
     cartouche: [
-      ('Référence', '${cm['reference']}'),
+      ('Référence', commandeReferenceAffichee(cm['reference'])),
       ('Date', dateDe(cm['date'])),
       ('Fournisseur', '${cm['fournisseurNom'] ?? ''}'),
       ('Délai de livraison', '${cm['delaiLivraison'] ?? '—'} jours'),
@@ -146,8 +147,8 @@ class EcranCommandes extends StatelessWidget with EcranMaquette {
                       cle: 'reference',
                       libelle: 'N° commande',
                       sansCoupure: true,
-                      texte: (x) => '${x['reference']}',
-                      rendu: (_, x) => refMono(x['reference'])),
+                      texte: (x) => commandeReferenceAffichee(x['reference']),
+                      rendu: (_, x) => refMono(commandeReferenceAffichee(x['reference']))),
                   ColonneTableau(
                       cle: 'date',
                       libelle: 'Date',
@@ -272,7 +273,7 @@ void _consulter(BuildContext ecran, Fiche cm) {
       largeurMax: 768,
       corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         DescListeSigh([
-          ('Référence', cm['reference']),
+          ('Référence', commandeReferenceAffichee(cm['reference'])),
           ('Date', dateDe(cm['date'])),
           ('Fournisseur', cm['fournisseurNom']),
           ('Délai de livraison', '${cm['delaiLivraison'] ?? '—'} jours'),
@@ -406,6 +407,23 @@ class _EtatModaleCommande extends State<_ModaleCommande> {
       return;
     }
     final col = c.magasin.collection('commandes');
+    // IDENTITÉ PAR LE CONTENU (Direction, 23/11/2026, BB 1-2) : même fournisseur, même jour, mêmes lignes = UNE commande ; la seconde création se fusionne avec la première.
+    String? idContenu;
+    if (widget.record == null) {
+      final emp = commandeEmpreinte(fournisseur: v['fournisseur'], jour: v['date'] ?? iso(c.aujourdhui), lignes: _lignes);
+      final identique = commandeDeMemeContenu(col.toutes, emp);
+      if (identique != null) {
+        fermer();
+        dire(widget.ecran, 'Cette commande existe déjà (${commandeReferenceAffichee(identique['reference'])}) : même fournisseur, même jour, mêmes lignes. Elle est fusionnée avec la première, aucune seconde commande n’est créée.',
+            type: TypeToast.info, duree: const Duration(seconds: 8));
+        return;
+      }
+      idContenu = commandeIdContenu(emp);
+      if (col.parId(idContenu) != null) {
+        dire(widget.ecran, 'Une commande identique (${commandeReferenceAffichee(col.parId(idContenu)!['reference'])}) est archivée : la restaurer plutôt que d’en créer une autre (RG-14).', type: TypeToast.erreur);
+        return;
+      }
+    }
     final Fiche res;
     try {
       res = commandeEnregistree(
@@ -417,7 +435,10 @@ class _EtatModaleCommande extends State<_ModaleCommande> {
           jour: iso(c.aujourdhui),
           validateur: ReglagesClinique.libelleValidateurAchats(c.magasin, c.aujourdhui),
           peutValider: _estValidateur(c),
-          referenceSuivante: () => PlagesNumeros.de(c.magasin).reference('commandes', 'achats.commandes', col.toutes, date: c.aujourdhui));
+          // Un FILEUL (rattaché ou non) n'attribue que des références PROVISOIRES `BC-<année>-P<poste>-nnnn` : le rang définitif vient de la mère, au rattachement et à la synchronisation.
+          referenceSuivante: () => ServiceInstallation.de(c.magasin).modeFileul || ServiceDroits.de(c.magasin).estFileul
+              ? commandeReferenceProvisoirePoste(date: v['date'] ?? iso(c.aujourdhui), poste: c.magasin.etiquettePoste, commandes: col.toutes)
+              : PlagesNumeros.de(c.magasin).reference('commandes', 'achats.commandes', col.toutes, date: c.aujourdhui));
     } on RefusAchat catch (e) {
       dire(widget.ecran, e.motif, type: TypeToast.erreur);
       return;
@@ -428,9 +449,9 @@ class _EtatModaleCommande extends State<_ModaleCommande> {
       annuler = col.mettreAJour(widget.record!['id'], res);
       message = 'Commande mise à jour.';
     } else {
-      final ins = col.inserer({...res, 'statut': 'actif'}, prefixe: 'COM');
+      final ins = col.inserer({...res, if (idContenu != null) 'id': idContenu, 'statut': 'actif'}, prefixe: 'COM');
       annuler = ins.annuler;
-      message = 'Commande créée — ${res['reference']}';
+      message = 'Commande créée — ${commandeReferenceAffichee(res['reference'])}';
     }
     fermer();
     dire(widget.ecran, message, type: TypeToast.succes, annuler: annuler);

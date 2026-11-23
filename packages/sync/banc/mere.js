@@ -555,6 +555,10 @@ function traiter(op, app) {
     if (f && !f.archive && Object.entries(op.champs || {}).every(([k, v]) => JSON.stringify(f.data[k]) === JSON.stringify(v))) {
       return { id: op.id, statut: 'acceptee', seq: Number(db.prepare('SELECT COALESCE(MAX(seq),0) AS s FROM operations').get().s), rejeu: true };
     }
+    /* BB 1-2 : identité par le contenu (miroir de mere.dart) : la seconde création de la même commande (même empreinte) est FUSIONNÉE, le poste adopte la référence de la mère. */
+    if (f && !f.archive && op.collection === 'commandes' && op.champs && op.champs.empreinte != null && f.data.empreinte === op.champs.empreinte) {
+      return Object.assign({ id: op.id, statut: 'acceptee', seq: Number(db.prepare('SELECT COALESCE(MAX(seq),0) AS s FROM operations').get().s), rejeu: true, fusion: true }, f.data.reference != null ? { numero: f.data.reference } : {}, { champNumero: 'reference' });
+    }
     if (f) return refus('fiche_existe', 'Cette fiche existe déjà.', 'Aucun');
     const champs = Object.assign({}, op.champs);
     let numero;
@@ -586,7 +590,7 @@ function traiter(op, app) {
     }
     /* BB 1-3 : la mère numérote aussi les commandes par le service (miroir de mere.dart) : la référence provisoire `BC-AAAA-PROV-…` reçoit un rang DÉFINITIF tiré du carnet `commandes` de la mère. */
     if (op.collection === 'commandes') {
-      const pm = /^[A-Z]+-(\d{4})-PROV-/.exec(String(champs.reference == null ? '' : champs.reference));
+      const pm = /^[A-Z]+-(\d{4})-(?:PROV-|P[A-Z0-9]+-\d{4,}$)/.exec(String(champs.reference == null ? '' : champs.reference));
       if (pm) {
         const an = +pm[1];
         const pref = String(champs.reference).split('-')[0];

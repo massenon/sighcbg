@@ -704,6 +704,11 @@ class Mere {
       if (f != null && !f.archive && champsOp.entries.every((e) => enJson(f.data[e.key]) == enJson(e.value))) {
         return {'id': id, 'statut': 'acceptee', 'seq': await seqMax(), 'rejeu': true};
       }
+      // BB 1-2 (23/11/2026) : l'identité d'une commande se lit dans son CONTENU (identifiant déduit de l'empreinte). Deux postes qui écrivent la même commande (même fournisseur, même jour, mêmes lignes) font UNE fiche :
+      // la seconde création est FUSIONNÉE (acceptée sans effet) et le poste adopte la référence que la mère détient (`champNumero`). Une empreinte différente sous le même identifiant reste refusée.
+      if (f != null && !f.archive && collection == 'commandes' && champsOp['empreinte'] != null && f.data['empreinte'] == champsOp['empreinte']) {
+        return {'id': id, 'statut': 'acceptee', 'seq': await seqMax(), 'rejeu': true, 'fusion': true, 'numero': ?f.data['reference'], 'champNumero': 'reference'};
+      }
       if (f != null) return refus('fiche_existe', 'Cette fiche existe déjà.', 'Aucun');
       final champs = {...champsOp};
       String? numero;
