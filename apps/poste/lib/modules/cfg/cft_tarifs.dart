@@ -1350,12 +1350,10 @@ void _modaleProposition(BuildContext ctx, ContexteEcran c, Map<String, Object?>?
       titre: ligne != null ? 'Proposer un changement de prix' : 'Nouvelle prestation',
       sousTitre: ligne != null ? '${ligne['code']} : ${ligne['libelle']}' : null,
       corps: cfaPile([
-        NoteSigh(ligne != null
-            ? 'Prix en vigueur aujourd’hui : ${_argent(s?.na)} non assuré. Une proposition ne change rien tant que ${tarProfilsDatePassee(tarifs.profilsDecider)} n’a pas répondu Oui ; les pièces déjà émises gardent leur prix.'
-            : 'La prestation est créée sans prix en vigueur : elle ne se facture qu’après le Oui qui valide sa première version.'),
-        NoteSigh(
-            'Deux états, visibles : « Enregistrer » dépose une proposition (à valider : rien ne change) ; ${peutValider ? '« Valider » la met en vigueur à sa date d’effet, en un geste tracé avec votre rôle.' : '« Valider » est réservé à ${tarProfilsDatePassee(tarifs.profilsDecider)} : leur décision suit votre proposition.'}',
-            icone: LucideIcons.gitCompare),
+        // 23/11/2026 : les deux notes « créée sans prix… » et « Deux états, visibles… » sont retirées (texte seul ; le circuit Enregistrer / Valider est inchangé).
+        if (ligne != null)
+          NoteSigh(
+              'Prix en vigueur aujourd’hui : ${_argent(s?.na)} non assuré. Une proposition ne change rien tant que ${tarProfilsDatePassee(tarifs.profilsDecider)} n’a pas répondu Oui ; les pièces déjà émises gardent leur prix.'),
         // LIGNE SANS PRIX (16/11/2026, §7) : des pièces d'assurés attendent le prix assuré de cet acte ; il se lit à LEUR date, l'écran dit quelle date d'effet les débloque.
         if (ligne != null &&
             guidePiecesEnAttenteDePrix(piecesEnAttenteDePrix(c.magasin.collection('factures').actives, acteCode: p?['codeActe'] ?? ligne['code']), _jour(c)) != null)

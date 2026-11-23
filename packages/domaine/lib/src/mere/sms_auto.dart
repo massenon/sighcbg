@@ -2,8 +2,9 @@
 ///
 /// Règles PURES, rejouables sans base ni relais ; le service de la mère (`PasserelleSms.executerAutomatiques`) y ajoute la lecture des fiches, la trace des dépôts et le dépôt.
 ///
-///  * UNE FOIS PAR JOUR, à l'heure réglée (`sms.heureExecution`) : [smsAutoEstDu] dit si le tour du jour est dû — passé l'heure et pas encore fait aujourd'hui, donc rattrapé
-///    si la mère était éteinte à l'heure dite ;
+///  * À TOUT MOMENT, SANS RESTRICTION D'HEURE (Direction, 23/11/2026, décision AU 3) : [smsAutoEstDu] dit que le tour est dû dès qu'un envoi est ouvert ; la mère le rejoue à chaque
+///    battement. Un rendez-vous pris tard (après la fin de journée) pour le lendemain reçoit donc son rappel de la veille à la première occasion d'envoi, et non plus le lendemain
+///    d'un tour déjà passé. L'ancien réglage `sms.heureExecution` n'a plus d'effet (il reste lu, sans conséquence, pour ne pas migrer les versions datées) ;
 ///  * UN ENVOI PAR PATIENT ET PAR OCCASION : la clé d'un envoi ([SmsAutoCandidat.cle]) est `rappel_rdv:<patient>:<jour du rendez-vous>` ou `anniversaire:<patient>:<année>` ; la mère
 ///    en garde la trace et ne dépose jamais deux fois la même clé, même si le tour est rejoué ;
 ///  * LE MESSAGE est un modèle neutre (jour, heure, clinique) : le nom est retiré, aucune donnée de santé, et le modèle doit être PROPOSABLE au SMS (`smsModeleProposable`) ;
@@ -34,7 +35,7 @@ class SmsAutoReglage {
   final bool rappelRdvActif;
   final bool voeuxAnniversaireActif;
 
-  /// L'heure locale (0 à 23) à partir de laquelle le tour du jour est dû.
+  /// Ancien réglage « heure d'exécution » : lu, SANS EFFET depuis le 23/11/2026 (les envois n'ont plus de fenêtre horaire).
   final int heure;
   final int delaiRappelHeures;
   bool get unEnvoiActif => rappelRdvActif || voeuxAnniversaireActif;
@@ -48,8 +49,9 @@ SmsAutoReglage smsAutoReglageA(Iterable<Map<String, Object?>> fichesParametres, 
       delaiRappelHeures: seuilEntierA(fichesParametres, cleSmsDelaiRappelHeures, date),
     );
 
-/// Le tour du jour est-il DÛ ? Passé l'heure réglée, et pas déjà fait aujourd'hui ([dernierJour] : AAAA-MM-JJ du dernier tour achevé).
-bool smsAutoEstDu(DateTime maintenant, SmsAutoReglage r, String? dernierJour) => r.unEnvoiActif && maintenant.hour >= r.heure && dernierJour != iso(maintenant);
+/// Le tour est-il DÛ ? Dès qu'un envoi automatique est ouvert, à toute heure : aucune fenêtre horaire, aucune limite de « tour du jour » ([dernierJour] n'est plus lu). Rejouer un tour
+/// ne redépose jamais : un envoi est unique par clé (patient, occasion, jour), la trace le retient.
+bool smsAutoEstDu(DateTime maintenant, SmsAutoReglage r, String? dernierJour) => r.unEnvoiActif;
 
 /// Un envoi à faire.
 class SmsAutoCandidat {

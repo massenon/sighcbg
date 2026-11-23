@@ -32,6 +32,9 @@ const _supprimesLe23112026 = <String>[
   'Deux voies, selon le matériel',
   'La planche pose dix badges par feuille',
   'Le prélèvement total s’applique au salaire brut de l’agent',
+  // C. demandes complémentaires du 23/11/2026 (catalogue tarifaire, nouvelle prestation)
+  'La prestation est créée sans prix en vigueur',
+  'Deux états, visibles : « Enregistrer » dépose une proposition',
 ];
 
 void main() {

@@ -14,11 +14,16 @@ import 'centre_notifications.dart';
 ///  - entendre n'est pas traiter : une alerte acquittée ne sonne pas ;
 ///  - une panne audio ne bloque jamais rien.
 class SonAlertes {
-  SonAlertes(this.centre, {DateTime Function()? horloge, Future<bool> Function({bool fort})? jouer, bool Function()? disponible})
+  SonAlertes(this.centre,
+      {DateTime Function()? horloge, Future<bool> Function({bool fort})? jouer, bool Function()? disponible, this.surNouvelles})
       : _horloge = horloge ?? DateTime.now,
         _jouer = jouer,
         _disponible = disponible;
   final CentreNotifications centre;
+
+  /// Appelé avec les alertes pour lesquelles le service vient de sonner (ou aurait sonné, si le canal sonore est indisponible sur ce poste) : la modale
+  /// de notification (`FileModaleAlertes`) s'y accroche. Une seule fois par sonnerie ; le son, lui, n'est joué qu'ici (la modale ne sonne pas).
+  final void Function(List<AlerteNotif> nouvelles)? surNouvelles;
   final DateTime Function() _horloge;
   final Future<bool> Function({bool fort})? _jouer;
   final bool Function()? _disponible;
@@ -49,7 +54,6 @@ class SonAlertes {
 
   void _surChangement() {
     if (!_actif) return;
-    if (!(_disponible ?? CfbAudio.disponible)()) return;
     final p = _params();
     if (p['son'] != true) return;
     final profil = cfbProfilAudio(p['profil']);
@@ -70,8 +74,12 @@ class SonAlertes {
       _dernierSon[a.cle] = maintenant;
     }
     final fort = nouvelles.any((a) => a.priorite == 'critique');
-    sonneries++;
-    _sonner(fort: fort, repetitions: profil.$4 + 1);
+    // Sans canal sonore sur ce poste, l'alerte n'est pas perdue : la modale s'ouvre quand même (le son n'est qu'un canal).
+    if ((_disponible ?? CfbAudio.disponible)()) {
+      sonneries++;
+      _sonner(fort: fort, repetitions: profil.$4 + 1);
+    }
+    surNouvelles?.call(nouvelles);
   }
 
   Future<void> _sonner({required bool fort, required int repetitions}) async {
