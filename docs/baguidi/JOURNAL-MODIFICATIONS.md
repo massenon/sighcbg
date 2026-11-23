@@ -79,6 +79,10 @@ Détail de chaque sujet dans `docs/modifications/`.
 
 - Plafond des versements (`VERSEMENT_SUPERIEUR_AU_DU`, montants entiers, référence toujours exigée pour le Mobile Money), **état de caisse par modalité** (`m8-etat-caisse-modalite`), **rapprochement Mobile Money par référence** (`m8-rapprochement-mm`, geste réservé `rapprocher_mobile_money`, collection `rapprochementsVersement` famille B jamais vers un téléphone). Détail, fichiers et limites : `docs/modifications/caisse-versements-rapprochement.md`. *Testé* (`etat_caisse_rapprochement_test.dart`, `m8_etat_rapprochement_test.dart`) ; non vérifié dans l'application réelle ni au banc de synchronisation.
 
+- **Fenêtre blanche au démarrage de l'installateur (23/11/2026)** : sur la version publiée, la surface de dessin restait blanche tant que la fenêtre n'était pas redimensionnée (le mode de développement n'avait pas le défaut). Correctifs dans le lanceur Windows (`windows/runner`) : la fenêtre naît à la taille de la zone de travail de l'écran (plus de saut de taille) et un redimensionnement d'un pixel, invisible, redessine la surface ; le plein écran logiciel du démarrage est remplacé par cette taille (F11 et la barre supérieure basculent toujours). Vérifié par capture sur le poste de développement.
+- **Écrans d'accès (installation, connexion, verrou, réinitialisation, mot de passe oublié)** : bloc de saisie centré haut/bas et gauche/droite, marge extérieure de 32 px (8 px jugés trop faibles), marge intérieure de 64 px ; note de simulation retirée du formulaire « mot de passe oublié » ; `NoteSigh` sans texte ne s'affiche plus.
+- **Caisse** : état de caisse par modalité, rapprochement Mobile Money (`m8-etat-caisse-modalite`, `m8-rapprochement-mm`), geste `rapprocher_mobile_money`, refus `VERSEMENT_SUPERIEUR_AU_DU` ; définitions « hors jour », rapprochement non annulable et état limité aux versements enregistrés VALIDÉES par la Direction le 23/11/2026.
+
 ## En attente
 
 - **Questions de la Direction** : aucune ouverte (décisions du 21/11/2026 validées). Libellés « Assujetti / Exonéré » et liste des régimes d'imposition : à faire confirmer par l'expert-comptable.
