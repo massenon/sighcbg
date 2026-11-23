@@ -12,6 +12,8 @@ import 'mrb_integrite.dart';
 import 'mrb_journal.dart';
 import 'mrb_reinit.dart';
 import 'mrb_relais.dart';
+import 'mrb_synchronisation.dart';
+import 'synchro_fileul_ecran.dart';
 import 'mrb_sauvegardes.dart';
 import 'mrb_sms.dart';
 import 'mrc_cycle.dart';
@@ -26,6 +28,9 @@ typedef ConstruireEcran = Widget Function(BuildContext contexte, ConfigPoste con
 /// réinitialisation, relais, indicateurs (ils lisent le service par `mrbClientMere`, posé par `ecransPortes`).
 final Map<String, ConstruireEcran> ecransMERE = {
   'mere-supervision': (c, cfg) => const EcranMraSupervision(),
+  // Décision U 12 (23/11/2026) : l'écran « Synchronisation », côté mère puis côté fileul (ajoutés au manifeste par `DonneesNavigation`).
+  'mere-synchronisation': (c, cfg) => const EcranMrbSynchronisation(),
+  'cfg-synchronisation': (c, cfg) => const EcranSynchronisationFileul(),
   'mere-appareils': (c, cfg) => const EcranMraAppareils(),
   'mere-conflits': (c, cfg) => const EcranMraConflits(),
   'mere-a-traiter': (c, cfg) => const EcranMraATraiter(),

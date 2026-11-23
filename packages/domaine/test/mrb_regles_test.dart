@@ -149,7 +149,7 @@ void main() {
   group('indicateurs publiés et opacité du relais', () {
     test('la liste fermée est exactement celle que le moteur publie (pont.dart)', () {
       final src = File('../sync_dart/lib/src/pont.dart').readAsStringSync();
-      final bloc = RegExp(r"'/mere/indicateurs'.*?\}\s*,\s*\}\)", dotAll: true).firstMatch(src)!.group(0)!;
+      final bloc = RegExp(r"indicateursBattement\(\) async \{.*?return \{(.*?)\};", dotAll: true).firstMatch(src)!.group(1)!;
       final cles = RegExp(r"'(\w+)':").allMatches(bloc).map((x) => x.group(1)!).where((k) => k != 'indicateurs').toList();
       expect([...mrbChampsPublies, ...mrbChampsStructures], cles);
     });

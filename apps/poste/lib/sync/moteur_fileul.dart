@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:sigh_sync/sigh_sync.dart';
 
 import 'source_pieces_fileul.dart';
+import 'synchro_fileul.dart';
 import 'source_sync.dart';
 import 'transcription_mobile.dart';
 
@@ -108,6 +109,22 @@ class MoteurFileul {
   Future<List<Map<String, Object?>>> refusees() async {
     final (_, corps) = await _fileul.commande('GET /etat', const {}, const {});
     return [for (final r in ((corps! as Map)['a_traiter'] as List? ?? const [])) (r as Map).cast<String, Object?>()];
+  }
+
+  /// Ce que l'écran « Synchronisation » d'un fileul lit (décision U 12) : les compteurs du moteur, rien de calculé.
+  Future<InstantaneSynchroFileul> synchro() async {
+    final (_, corps) = await _fileul.commande('GET /etat', const {}, const {});
+    final j = (corps! as Map).cast<String, Object?>();
+    return InstantaneSynchroFileul(
+      horsLigne: j['hors_ligne'] == true,
+      suspendu: j['suspendu'] == true,
+      enAttente: ((j['en_attente'] ?? 0) as num).toInt(),
+      refus: [for (final r in (j['a_traiter'] as List? ?? const [])) RefusDeLaMere.depuis((r as Map).cast<String, Object?>())],
+      dernierEchange: dernierSynchro,
+      tentatives: ((j['tentatives'] ?? 0) as num).toInt(),
+      derniereErreur: j['derniere_erreur'] as String?,
+      curseur: (j['curseur'] as num?)?.toInt(),
+    );
   }
 
   Future<InstantaneSync> instantane() async {

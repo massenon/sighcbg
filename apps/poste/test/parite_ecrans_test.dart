@@ -221,7 +221,7 @@ void main() {
   // Écrans de la CIBLE sans équivalent à la maquette (assistant de première installation, récupération administrateur) : hors manifeste, donc hors de la
   // parité N1 ; ils sont couverts par `installation_ecrans_test.dart`. Le test ci-dessous vérifie qu'ils sont bien absents du manifeste.
   // + les écrans que la Direction a ajoutés au ruban (21/11/2026) : opérateurs GSM, tarifs de consultation (couverts par leurs propres tests) ; + 23/11/2026 : état de caisse par modalité et rapprochement Mobile Money (m8_etat_rapprochement_test.dart) ; + « Éléments médicaux » (m1_elements_medicaux_test.dart).
-  const ecransDeLaCible = {'ins-premiere', 'ins-rejoindre', 'auth-secours', 'cfg-operateurs-gsm', 'm2-tarifs-consultation', 'm8-etat-caisse-modalite', 'm8-rapprochement-mm', 'm1-elements-medicaux', 'm8-facture-fiche', 'm7-facture-fournisseur-fiche', 'm7-fournisseur-fiche', 'm9-compagnie-fiche', 'm6-produit-fiche', 'cfg-acte-fiche', 'm1-piece-fiche', 'm5-resultat-fiche', 'm14-soignant-fiche', 'cfg-analyse-fiche', 'm12-compte-fiche'};
+  const ecransDeLaCible = {'ins-premiere', 'ins-rejoindre', 'auth-secours', 'cfg-operateurs-gsm', 'm2-tarifs-consultation', 'm8-etat-caisse-modalite', 'm8-rapprochement-mm', 'm1-elements-medicaux', 'mere-synchronisation', 'cfg-synchronisation', 'm8-facture-fiche', 'm7-facture-fournisseur-fiche', 'm7-fournisseur-fiche', 'm9-compagnie-fiche', 'm6-produit-fiche', 'cfg-acte-fiche', 'm1-piece-fiche', 'm5-resultat-fiche', 'm14-soignant-fiche', 'cfg-analyse-fiche', 'm12-compte-fiche'};
 
   final portes = ecransPortes(
           controleur: ControleurPoste(

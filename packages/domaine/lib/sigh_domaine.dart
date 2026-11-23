@@ -70,7 +70,7 @@ export 'src/achats/fournisseurs_m7.dart';
 export 'src/achats/factures_fournisseurs.dart';
 export 'src/stock/referentiels_stock.dart';
 export 'src/stock/stock.dart';
-// points.dart et mouvements_stock.dart définissent des noms que stock.dart / referentiels_stock.dart définissent aussi (écrits en parallèle) :
+export 'src/stock/instantane_stock.dart';// points.dart et mouvements_stock.dart définissent des noms que stock.dart / referentiels_stock.dart définissent aussi (écrits en parallèle) :
 // le barrel garde UNE version de chacun ; les fichiers qui ont besoin de l'autre l'importent par son chemin.
 export 'src/stock/points.dart' hide etatStock, trierStable;
 export 'src/graphiques/echelle.dart';
@@ -200,7 +200,7 @@ export 'src/mere/mrb_regles.dart';
 export 'src/mere/mrc_regles.dart';
 export 'src/mere/reprise_poste_regles.dart';
 export 'src/mere/synchro_fileuls.dart';
-export 'src/mere/sms.dart';
+export 'src/mere/synchro_sante.dart';export 'src/mere/sms.dart';
 export 'src/mere/sms_auto.dart';
 export 'src/mere/sms_consentement.dart';
 export 'src/mobile/mob_bornes.dart';

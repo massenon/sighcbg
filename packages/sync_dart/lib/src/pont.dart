@@ -18,6 +18,7 @@ import 'depot.dart';
 import 'mere.dart';
 import 'copie_mere.dart';
 import 'indicateurs_clinique.dart';
+import 'synchro_sante.dart';
 import 'satisfaction_en_ligne.dart';
 import 'sms_mere.dart';
 
@@ -269,7 +270,7 @@ class Pont {
       await base.exec('UPDATE codes SET utilise=1 WHERE code=?', [c['code']]);
       // Le profil et la fonction viennent du CODE (table de la mère), jamais du `hello` : un profil déclaré différent est signalé.
       if (p['profil'] != null && p['profil'] != c['profil']) alerter({'type': 'profil_declare_different', 'appareil': uuid, 'declare': '${p['profil']}', 'code': c['profil']});
-      await base.exec("INSERT INTO appareils(uuid,etiquette,role,etat,profil,fonction) VALUES(?,?,'mobile','actif',?,?)", [uuid, c['etiquette'], c['profil'] ?? 'soignant', c['fonction']]);
+      await base.exec("INSERT INTO appareils(uuid,etiquette,role,etat,profil,fonction,appaire_le) VALUES(?,?,'mobile','actif',?,?,?)", [uuid, c['etiquette'], c['profil'] ?? 'soignant', c['fonction'], maintenantMs()]);
       // La plage du téléphone est de l'année en cours (séries annuelles, E3830) : elle ne code que les dossiers créés cette année-là.
       final annee = DateTime.now().year;
       final debut = await mere.reserverRangsPatients(annee, 20, 0);
@@ -319,6 +320,8 @@ class Pont {
         await _sous(() => base.tx(() async {
               await traiterEnveloppe(uuid, p);
               await base.poserMeta('recu_n:$uuid', n);
+              // Un dépôt du téléphone est un signe de vie : l'écran « Synchronisation » le juge sur ce dernier contact.
+              await base.exec('UPDATE appareils SET dernier_contact=? WHERE uuid=?', [maintenantMs(), uuid]);
             }));
       }
     }
@@ -437,6 +440,10 @@ class Pont {
     // Satisfaction en ligne : rien sans relais configuré ; publication à chaque tour, relève au plus chaque minute.
     tour(satisfaction.tour, 5000);
     tour(sms.tour, 5000);
+    // L'historique de l'écran « Synchronisation » : un relevé par intervalle réglé (10 min par défaut), les changements d'état seuls sont inscrits.
+    tour(() async {
+      await releverSynchronisation(mere);
+    }, 5000);
     tour(() async {
       await mere.verrou.executer(() => base.poserMeta('relais_dernier_ok', _dernierOk));
       await rel('POST', '/mere/battement', {});
