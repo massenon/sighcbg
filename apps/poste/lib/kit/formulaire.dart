@@ -56,6 +56,7 @@ class ChampDef {
     this.valider,
     this.recherche,
     this.sansPreselection = false,
+    this.requisSi,
   });
 
   /// Séparateur de section : `col-span-6 border-t pt-3`, libellé 12/16 en 600, majuscules, interlettrage large.
@@ -71,7 +72,8 @@ class ChampDef {
         condition = null,
         valider = null,
         recherche = null,
-        sansPreselection = false;
+        sansPreselection = false,
+        requisSi = null;
 
   final String nom;
   final String libelle;
@@ -93,6 +95,9 @@ class ChampDef {
   /// RIEN EN DUR : un champ obligatoire à liste ne présélectionne PAS sa première entrée (le logiciel n'invente pas une valeur que l'agent n'a pas choisie : sexe,
   /// catégorie…) ; la saisie reste vide et le formulaire l'exige.
   final bool sansPreselection;
+
+  /// Obligatoire SOUS CONDITION (selon les autres valeurs du formulaire) : le titre d'un document de type « Autres ». Le refus est le même que celui d'un champ requis.
+  final bool Function(Map<String, Object?> valeurs)? requisSi;
 }
 
 /// État d'un formulaire. Les valeurs sont des chaînes (texte, date ISO, nombre saisi), des `bool` (case) ou des `List<String>`.
@@ -122,6 +127,15 @@ class ControleurFormulaire extends ChangeNotifier {
 
   Object? operator [](String nom) => _valeurs[nom];
 
+  /// Le champ est-il obligatoire MAINTENANT (`requis`, ou `requisSi` selon les valeurs saisies) ?
+  bool exige(ChampDef c) => c.requis || (c.requisSi?.call(_valeurs) ?? false);
+
+  /// Pose un refus sur un champ (contrôle fait hors du contrôleur, par une règle du domaine) et redessine.
+  void refuser(String nom, String motif) {
+    erreurs[nom] = motif;
+    notifyListeners();
+  }
+
   void poser(String nom, Object? v) {
     _valeurs[nom] = v;
     erreurs.remove(nom);
@@ -145,7 +159,7 @@ class ControleurFormulaire extends ChangeNotifier {
       if (c.type == TypeChamp.section || !visible(c)) continue;
       final v = _valeurs[c.nom];
       final vide = v == null || v == '' || (v is List && v.isEmpty);
-      if (c.requis && (vide || (c.type == TypeChamp.case_ && false))) {
+      if (exige(c) && (vide || (c.type == TypeChamp.case_ && false))) {
         erreurs[c.nom] = 'Ce champ est obligatoire.';
       } else if (c.valider != null && !vide) {
         final m = c.valider!(v, _valeurs);
@@ -280,7 +294,7 @@ class _Champ extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (def.type != TypeChamp.case_)
-            LibelleChamp(def.libelle + (def.requis ? ' *' : '')),
+            LibelleChamp(def.libelle + (ctl.exige(def) ? ' *' : '')),
           corps,
           if (def.aide != null)
             Padding(

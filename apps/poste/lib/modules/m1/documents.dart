@@ -67,7 +67,13 @@ class EcranDocuments extends StatelessWidget with EcranMaquette {
             libelle: 'Type de document',
             type: TypeChamp.select,
             requis: true,
-            options: [for (final t in patTypesDocument) OptionChamp(t)]),
+            options: [for (final t in patTypesDocumentOrdonnes(patTypesDocument)) OptionChamp(t)]),
+        ChampDef(
+            nom: 'titre',
+            libelle: 'Titre du document',
+            col: ColChamp.plein,
+            requisSi: (v) => patTitreDocumentRequis(v['type']),
+            aide: 'Facultatif, sauf pour le type « Autres » : le titre s’affiche dans la liste à la place du nom du fichier, et la recherche en tient compte.'),
         const ChampDef(nom: 'date', libelle: 'Date du document', type: TypeChamp.date, requis: true),
         const ChampDef(
             nom: 'etat',
@@ -88,7 +94,7 @@ class EcranDocuments extends StatelessWidget with EcranMaquette {
     }
     final defs = [
       for (final d in champs(c, null))
-        if (d.nom == 'type') ChampDef(nom: 'type', libelle: 'Type de document', type: TypeChamp.select, requis: true, options: [for (final t in types) OptionChamp(t)]) else d
+        if (d.nom == 'type') ChampDef(nom: 'type', libelle: 'Type de document', type: TypeChamp.select, requis: true, options: [for (final t in patTypesDocumentOrdonnes(types)) OptionChamp(t)]) else d
     ];
     final ctl = ControleurFormulaire(defs, {'date': iso(c.aujourdhui), 'etat': 'en_attente', 'depose': acteur(c).nom});
     ScanChoisi? choix;
@@ -138,6 +144,11 @@ class EcranDocuments extends StatelessWidget with EcranMaquette {
                       ToastsSigh.afficher(ctx, 'Le formulaire comporte des erreurs.', type: TypeToast.erreur);
                       return;
                     }
+                    final refusTitre = patRefusTitreDocument(v['type'], v['titre']);
+                    if (refusTitre != null) {
+                      ctl.refuser('titre', '${refusTitre.motif} ${refusTitre.geste}');
+                      return;
+                    }
                     if (choix == null) {
                       ToastsSigh.afficher(ctx, 'Choisir un fichier à déposer.', type: TypeToast.attention);
                       return;
@@ -147,6 +158,7 @@ class EcranDocuments extends StatelessWidget with EcranMaquette {
                     // La fiche naît D'ABORD (le nom normalisé se calcule de sa référence), puis le fichier part ; un refus du dépôt DÉFAIT la fiche — rien d'écrit à moitié.
                     final r = col.inserer({
                       ...v,
+                      'titre': '${v['titre'] ?? ''}'.trim(),
                       'statut': 'actif',
                       'reference': patReferenceDocument(col.toutes, date: c.aujourdhui),
                       'code': p?['code'],
@@ -159,7 +171,7 @@ class EcranDocuments extends StatelessWidget with EcranMaquette {
                       if (!ctx.mounted) return;
                       ToastsSigh.afficher(ctx, 'Document rattaché au dossier ${r.fiche['code']}.',
                           type: TypeToast.succes,
-                          detail: '${v['type']} — ${d.scan['nomNormalise']}${d.avertissementIndexation != null ? ' — ${d.avertissementIndexation}' : ''}',
+                          detail: '${v['type']}${'${v['titre'] ?? ''}'.trim().isEmpty ? '' : ' « ${'${v['titre']}'.trim()} »'} — ${d.scan['nomNormalise']}${d.avertissementIndexation != null ? ' — ${d.avertissementIndexation}' : ''}',
                           annuler: () {
                             d.annuler();
                             r.annuler();
@@ -179,11 +191,13 @@ class EcranDocuments extends StatelessWidget with EcranMaquette {
   static void _previsualiser(BuildContext ctx, ContexteEcran c, Fiche r) {
     final acces = AccesSensible.de(c);
     afficherTiroir<void>(ctx,
-        titre: '${r['type']}',
+        titre: patVrai(r['titre']) ? '${r['titre']}' : '${r['type']}',
         sousTitre: '${r['reference']} — ${r['patient']} (${r['code']})',
         largeurMax: 768,
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           DescListeSigh([
+            ('Titre', patTitreAffiche(r)),
+            ('Type', '${r['type']}'),
             ('Patient', '${r['patient']}'),
             ('Dossier', '${r['code']}'),
             ('Date du document', dateFrM1(r['date'])),
@@ -199,9 +213,10 @@ class EcranDocuments extends StatelessWidget with EcranMaquette {
                   icone: LucideIcons.printer,
                   variante: VarianteBouton.secondaire,
                   onPressed: () => imprimerM1(ctx,
-                      titre: '${r['type']}',
+                      titre: patVrai(r['titre']) ? '${r['titre']}' : '${r['type']}',
                       sousTitre: '${r['reference']}',
                       cartouche: [
+                        ('Type', '${r['type']}'),
                         ('Patient', '${r['patient']}'),
                         ('Dossier', '${r['code']}'),
                         ('Date', dateFrM1(r['date'])),
@@ -293,7 +308,7 @@ class _CorpsDocumentsState extends State<_CorpsDocuments> {
                         for (final r in toutes)
                           if (docPeutLire(acces.peut, r['type']) && docDansPlage(r['date'], du: _du, au: _au)) r
                       ],
-                      rechercheExtra: (r) => svc.texteDe(r, famille: docFamillePatient, peutCategorie: acces.peut),
+                      rechercheExtra: (r) => '${r['titre'] ?? ''} ${svc.texteDe(r, famille: docFamillePatient, peutCategorie: acces.peut)}',
                       // Le dossier peut changer à l'édition : `code` et `patient` (posés à la création) suivent `patientId`, sinon les colonnes gardent l'ancien patient.
                       transformer: (cc, saisie, existante) {
                         if (existante == null) return saisie;
@@ -329,7 +344,7 @@ class _CorpsDocumentsState extends State<_CorpsDocuments> {
                         BoutonIcone(icone: LucideIcons.eye, libelle: 'Prévisualiser', onPressed: () => EcranDocuments._previsualiser(ctx, c, r)),
                       ],
                       filtres: [
-                        FiltreTableau(nom: 'type', libelle: 'Type de document', options: [for (final t in patTypesDocument) if (docPeutLire(acces.peut, t)) OptionChamp(t)]),
+                        FiltreTableau(nom: 'type', libelle: 'Type de document', options: [for (final t in patTypesDocumentOrdonnes(patTypesDocument)) if (docPeutLire(acces.peut, t)) OptionChamp(t)]),
                         FiltreTableau(
                             nom: 'fichier',
                             libelle: 'Fichier',
@@ -344,6 +359,7 @@ class _CorpsDocumentsState extends State<_CorpsDocuments> {
                         ColonneTableau(cle: 'reference', libelle: 'Référence', sansCoupure: true, rendu: (_, r) => enMono('${r['reference']}'), texte: (r) => '${r['reference']}'),
                         const ColonneTableau(cle: 'code', libelle: 'Dossier', sansCoupure: true),
                         const ColonneTableau(cle: 'patient', libelle: 'Patient'),
+                        ColonneTableau(cle: 'titre', libelle: 'Titre', texte: (r) => patTitreAffiche(r), rendu: (_, r) => Text(patTitreAffiche(r), key: Key('doc:titre:${r['id']}'))),
                         ColonneTableau(cle: 'type', libelle: 'Type', texte: (r) => '${r['type']}', rendu: (_, r) => BadgeSigh('${r['type']}', ton: TonSigh.navy)),
                         ColonneTableau(cle: 'date', libelle: 'Date', sansCoupure: true, texte: (r) => dateFrM1(r['date']), valeur: (r) => r['date']),
                         ColonneTableau(

@@ -192,6 +192,8 @@ const Map<String, List<String>> docCategoriesDesTypes = {
   'Pièce d’identité': ['identite_detaillee'],
   'Carte d’assurance': ['couverture_assurance'],
   'Certificat médical': ['notes_consultation'],
+  // « Autres » (23/11/2026) : document sans type propre, rangé au niveau de l'ordonnance (PROVISOIRE, à valider par la Direction).
+  'Autres': ['notes_consultation'],
 };
 
 const List<String> docCategoriesParDefaut = ['notes_consultation', 'diagnostic_pathologie'];
