@@ -38,3 +38,40 @@ Tests : `packages/domaine/test/spec_travail_autres_test.dart`, `apps/poste/test/
 
 Fichiers : `packages/domaine/lib/src/parametres/elements_reference.dart` (nouveau), `.../patients/pat_patients.dart`, `apps/poste/lib/modules/m1/elements_medicaux.dart` (nouveau), `patients.dart`, `releves.dart`, `registre_m1.dart`, `core/donnees_navigation.dart`, `kit/formulaire.dart`, `donnees/magasin.dart`, `main.dart`.
 Tests : `packages/domaine/test/elements_reference_test.dart`, `apps/poste/test/m1_elements_medicaux_test.dart`, `parite_ecrans_test.dart`.
+
+## 5. Incohérence entre « Certificats médicaux » et « Certificats & attestations »
+
+### Ce que la comparaison a montré
+
+| | « Certificats médicaux » (`cfg-certificats`, ruban Accueil › Tarification & information patient, et Système) | « Certificats & attestations » (`m1-pieces`, ruban Soins › Patients & Dossier médical) |
+|---|---|---|
+| Types | **8 gabarits écrits dans le code** (`cfaTypesCertificat` : repos, grossesse, accouchement, coups et blessures, initial, guérison, prénuptial, aptitude physique) | **collection `typesPiece`** : 14 types d'origine + la fiche d'aptitude (TPC15) + « Certificat d'aptitude » (TPC16, ajouté ensuite), en base, administrables (« Types de pièces certifiantes ») |
+| Registre | collection `certificats` (vide au jeu livré) | collection `pieces` (49 pièces au jeu livré) |
+| Numérotation | `CERT-AAAA-NNNN` (une série pour tout) | `SIGLE n°/n°/CBG/direction/année` (une série par sigle) |
+| Prix et caisse | **aucun** : ni prix, ni facture, ni pièce de caisse | prix de la grille (`tarifCode`), facture et tâche d'encaissement, couverture SOS |
+| Compteurs | « Certificats délivrés » 0, « Types au catalogue » 8, « Délivrés ce mois » comparait le seul numéro du mois (écart E843) | 49 pièces ; « les quatorze pièces » dans la description alors que le référentiel porte quinze types et plus |
+| Droits | admin, DA, Direction | tous les rôles qui voient M1 |
+
+Les deux écrans disaient donc deux nombres de types (8 contre 15 à 16), deux nombres de certificats délivrés (0 contre 49), deux numérotations et deux prix (aucun contre la grille) pour la MÊME réalité : « les certificats que la clinique délivre ». Un certificat délivré par l'un n'apparaissait pas dans l'autre ; l'un contournait la caisse. « Aptitude » existait des deux côtés (TPC04, TPC16 d'un côté, « Certificat d'aptitude physique » de l'autre) ; « repos », « initial » et « guérison » n'existaient que dans les gabarits. Le libellé « quatorze » (types) était lui aussi faux depuis l'ajout des types 15 et 16 (retiré de « Types de pièces certifiantes » le même jour ; retiré ici de « Certificats & attestations »).
+
+### Ce qui est fait : une seule source
+
+- **Source retenue** : `typesPiece` (types, sigles, directions, tarifs) et `pieces` (registre, numérotation, caisse), c'est-à-dire « Certificats & attestations ». Les types se gèrent à « Types de pièces certifiantes », les prix à « Tarifs et prix ».
+- **« Certificats médicaux » devient une VUE de cette source** : mêmes quatre indicateurs, une carte par type du référentiel unique (nombre de pièces délivrées et prix de la grille, « prix à valider » ou « non tarifé » dits tels quels), registre = les pièces du registre unique, « Rééditer » imprime la pièce du registre. La carte d'un type et le bouton « Délivrer une pièce » ouvrent le registre unique, où la pièce se délivre (absents sans le droit d'écrire). « Délivrés ce mois » compare désormais l'année ET le mois.
+- **L'ancien registre n'est pas détruit** (RG-14) : la collection `certificats` reste ; si elle porte des fiches, l'écran les annonce (« Ancien registre ») et les laisse lisibles et rééditables, sans aucune nouvelle délivrance. Au jeu livré elle est vide.
+- Les gabarits de texte (trames, champs, vecteurs `cfa_regles_test`) restent dans le domaine, non supprimés.
+- Écart de parité déclaré : les sept libellés de cartes de la maquette sont retirés par décision (`cfg_parite_test.dart`, `parite_ecrans_test.dart`), comme la description « quatorze » de `m1-pieces` (`m1_test.dart`, `parite_ecrans_test.dart`).
+
+### À décider par la Direction
+
+- Les gabarits de texte « repos », « initial », « guérison », « coups et blessures involontaires » n'ont pas de type dans le registre unique : faut-il les créer comme types de pièce (avec sigle, direction et tarif), et pré-remplir le corps de la pièce avec la trame correspondante ? Rien n'a été inventé.
+- Le réglage « terme maximal d'un certificat de grossesse » (`consultation.termeMaxCertificatSemaines`) n'est plus appliqué par aucun écran (le corps d'une pièce est un texte libre) : conservé, marqué non branché ; à rebrancher si le terme doit être saisi à la délivrance d'une attestation de grossesse.
+
+Fichiers : `apps/poste/lib/modules/cfg/cfa_pieces.dart` (écran), `apps/poste/lib/modules/m1/pieces.dart` (description), `packages/domaine/lib/src/parametres/definitions.dart`.
+Tests : `apps/poste/test/cfg_pieces_test.dart` (groupe réécrit : une seule source, compteurs, ancien registre, droits), `cfg_parite_test.dart`, `parite_ecrans_test.dart`, `m1_test.dart`.
+
+## Vérifications et limites
+
+- Lancés : `dart test` du domaine (tout vert sauf `assistant_mesure_test` « moins de 5 ms par reconnaissance », test de durée qui échoue quand la machine est chargée par d'autres suites ; il n'est pas touché par ces chantiers), `TZ=UTC flutter test` des fichiers touchés, `parite_ecrans_test`, `cfg_parite_test`, `adaptations_navigation_test`, `parite_hubs_test`, `coque_droits_test`, cliquets `controle-identite` (0), `inventaire-en-dur --cliquet`, `roles_en_dur_global_test`.
+- NON vérifié : suite complète du poste, banc de synchronisation (`npm run banc:*`) pour la nouvelle collection `elementsReference` (famille A déclarée dans `mere.dart` et `mere.js`, non rejouée), schéma PostgreSQL de la mère (aucune table `elements_reference` : la mère Dart stocke les collections de façon générique, à confirmer sur PostgreSQL), essai dans l'application réelle, manuels et captures.
+- Les trois chantiers 1 à 4 partagent le kit de formulaire (`requisSi`, `refuser`, `saisieLibre`, `suggestions`) ; les commits sont dans l'ordre 1, 4, 3, 2, 5 (le 4 porte le référentiel que le 3 et le 2 utilisent).

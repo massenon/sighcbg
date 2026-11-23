@@ -20,7 +20,7 @@ Magasin magasin([Map<String, List<Map<String, Object?>>> jeux = const {}]) => Ma
       'rbac': const [],
       'patients': [
         {'id': 'P1', 'code': 'CBG/1/26', 'nom': 'AGORO', 'prenom': 'Awa', 'quartier': 'Akpakpa', 'statut': 'actif'},
-        {'id': 'P2', 'code': 'CBG/2/26', 'nom': 'DOSSOU', 'prenom': 'Jean', 'quartier': 'Zongo', 'statut': 'actif'},
+        {'id': 'P2', 'code': 'CBG/2/26', 'nom': 'ESSAI', 'prenom': 'Patient', 'quartier': 'Zongo', 'statut': 'actif'},
       ],
       for (final e in jeux.entries) e.key: [for (final x in e.value) {...x}],
     }, 'POSTE');

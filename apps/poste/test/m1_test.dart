@@ -137,7 +137,10 @@ void main() {
             : m;
         await ouvrir(t, mm, id);
         final r = comparerContenu(id, f, textesVisibles(t));
-        expect(r.manquants, isEmpty, reason: '$id : ${r.presents}/${r.attendus} — manque ${r.manquants}');
+        // 23/11/2026 : « les quatorze pièces… » devient « les pièces… » (le nombre se calculait mal : le référentiel porte quinze types et plus), comme pour « Types de pièces certifiantes ».
+        const retires = {'m1-pieces': {'délivrance, numérotation et impression des quatorze pièces certifiantes de la clinique.'}};
+        final manquants = [for (final x in r.manquants) if (!(retires[id] ?? const <String>{}).contains(x)) x];
+        expect(manquants, isEmpty, reason: '$id : ${r.presents}/${r.attendus} — manque ${r.manquants}');
         await t.pump(const Duration(seconds: 10));
       });
     }

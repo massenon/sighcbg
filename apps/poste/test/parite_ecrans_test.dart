@@ -316,4 +316,16 @@ const Map<String, Set<String>> _retiresParDecision = {
   'imp-accueil': {'importation du catalogue des actes'},
   // 23/11/2026 : « les quatorze certificats… » devient « les certificats… » (le nombre se calculait mal : 15 types).
   'cfg-types-piece': {'les quatorze certificats et attestations que la clinique délivre.'},
+  // 23/11/2026 : même correction pour « Certificats & attestations » : « les quatorze pièces… » devient « les pièces… ».
+  'm1-pieces': {'délivrance, numérotation et impression des quatorze pièces certifiantes de la clinique.'},
+  // 23/11/2026 : « Certificats médicaux » lit le registre UNIQUE de « Certificats & attestations » : les sept cartes de gabarits de la maquette cèdent la place aux types de `typesPiece` (une source, jamais deux).
+  'cfg-certificats': {
+    'certificat médical de reposaucun délivré',
+    'certificat médical de grossesseaucun délivré',
+    'attestation d’accouchementaucun délivré',
+    'certificat médical initialaucun délivré',
+    'certificat médical de guérisonaucun délivré',
+    'certificat prénuptialaucun délivré',
+    'certificat d’aptitude physiqueaucun délivré',
+  },
 };

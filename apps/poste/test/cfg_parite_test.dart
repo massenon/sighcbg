@@ -60,7 +60,19 @@ void main() {
       // ignore: avoid_print
       print('N1 $id : ${p.presents}/${p.attendus} = ${(p.taux * 100).toStringAsFixed(1)} %');
       // Libellés de la maquette retirés par décision de la Direction (jamais un oubli) : « les quatorze certificats… » devient « les certificats… » (le nombre se calculait mal : 15 types).
-      const retires = {'cfg-types-piece': {'les quatorze certificats et attestations que la clinique délivre.'}};
+      const retires = {
+        'cfg-types-piece': {'les quatorze certificats et attestations que la clinique délivre.'},
+        // 23/11/2026 : les sept cartes de gabarits de la maquette cèdent la place aux types du registre UNIQUE « Certificats & attestations » (une source, jamais deux).
+        'cfg-certificats': {
+          'certificat médical de reposaucun délivré',
+          'certificat médical de grossesseaucun délivré',
+          'attestation d’accouchementaucun délivré',
+          'certificat médical initialaucun délivré',
+          'certificat médical de guérisonaucun délivré',
+          'certificat prénuptialaucun délivré',
+          'certificat d’aptitude physiqueaucun délivré',
+        },
+      };
       final manquants = [for (final m in p.manquants) if (!(retires[id] ?? const <String>{}).contains(m)) m];
       expect(manquants, isEmpty, reason: '$id : il manque $manquants');
       await t.pump(const Duration(seconds: 10));
