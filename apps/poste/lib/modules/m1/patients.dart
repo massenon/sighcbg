@@ -8,6 +8,7 @@ import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'commun_m1.dart';
+import 'elements_medicaux.dart' show enrichirElementsMedicaux;
 import 'fiche.dart';
 import 'fiche_impression.dart';
 
@@ -65,7 +66,9 @@ List<ChampDef> champsPatient(ContexteEcran c, Fiche? r) {
         options: [for (final g in patGroupesSanguins) OptionChamp(g)]),
     const ChampDef.section('Coordonnées'),
     const ChampDef(nom: 'telephone', libelle: 'Téléphone', type: TypeChamp.tel, requis: true),
-    ChampDef(nom: 'quartier', libelle: 'Quartier', type: TypeChamp.select, options: [for (final q in quartiers) OptionChamp(q)]),
+    // Le quartier est une SAISIE LIBRE : un patient peut venir d'ailleurs, aucune liste n'est imposée et rien ne bloque l'ouverture du dossier. Les quartiers déjà connus au répertoire
+    // ne sont que des SUGGESTIONS sous le champ.
+    ChampDef(nom: 'quartier', libelle: 'Quartier', indicatif: 'Quartier ou localité (saisie libre)', suggestions: quartiers),
     const ChampDef(nom: 'adresse', libelle: 'Adresse', col: ColChamp.plein),
     const ChampDef(nom: 'personneAPrevenir', libelle: 'Personne à prévenir', col: ColChamp.plein),
     // E5201 : trois états (vide = non renseigné, jamais présumé consentant). Une modification qui n'y touche pas le laisse intact.
@@ -83,16 +86,18 @@ List<ChampDef> champsPatient(ContexteEcran c, Fiche? r) {
         libelle: 'Antécédents',
         type: TypeChamp.multiselect,
         col: ColChamp.plein,
-        options: [for (final a in patAntecedents) if (a != 'Aucun antécédent notable') OptionChamp(a)],
-        aide: 'Repris automatiquement sur toute prescription et à la dispensation en pharmacie. Laisser vide si aucun antécédent notable.'),
+        options: [for (final a in patAntecedents) if (a != patAucunAntecedent) OptionChamp(a)],
+        saisieLibre: true,
+        aide: 'Repris automatiquement sur toute prescription et à la dispensation en pharmacie. Choisir dans la liste ou saisir un antécédent absent de la liste (il y sera ajouté). Laisser vide si aucun antécédent notable.'),
     const ChampDef(nom: 'antecedentsAutres', libelle: 'Autres antécédents (texte libre)', col: ColChamp.plein),
     ChampDef(
         nom: 'allergies',
         libelle: 'Allergies connues',
         type: TypeChamp.multiselect,
         col: ColChamp.plein,
-        options: [for (final a in patAllergies) if (a != 'Aucune allergie connue') OptionChamp(a)],
-        aide: 'Toute allergie déclarée bloque la délivrance du produit correspondant (M6). Laisser vide si aucune allergie connue.'),
+        options: [for (final a in patAllergies) if (a != patAucuneAllergie) OptionChamp(a)],
+        saisieLibre: true,
+        aide: 'Choisir dans la liste ou saisir une allergie absente de la liste (elle y sera ajoutée pour les saisies suivantes). Laisser vide si aucune allergie connue.'),
     const ChampDef(nom: 'traitementEnCours', libelle: 'Traitement en cours', col: ColChamp.plein),
     const ChampDef.section('Couverture assurance (M9)'),
     ChampDef(
@@ -339,6 +344,7 @@ class EcranPatients extends StatelessWidget with EcranMaquette {
                       triInitial: 'code',
                       transformer: (cc, s, e) {
                         final v = patTransformerPatient(s, e, cc.aujourdhui, assureurs: cc.magasin.collection('assureurs').actives, auteur: cc.utilisateur);
+                        enrichirElementsMedicaux(cc.magasin, allergies: patListe(v['allergies']), antecedents: patListe(v['antecedents']));
                         return v;
                       },
                       detail: (cc, f) => FichePatient(f),
@@ -426,6 +432,8 @@ class _EtatPatientNouveau extends State<EcranPatientNouveau> {
       return;
     }
     final v = patTransformerPatient(convertirSaisie(_champs, brut), null, c.aujourdhui, assureurs: c.magasin.collection('assureurs').actives, auteur: c.utilisateur);
+    // Une allergie ou un antécédent saisi hors liste n'empêche rien : il entre au référentiel pour les saisies suivantes.
+    enrichirElementsMedicaux(c.magasin, allergies: patListe(v['allergies']), antecedents: patListe(v['antecedents']));
     final r = col.inserer({
       'statut': 'actif',
       'code': _code,
@@ -565,6 +573,7 @@ class _EtatProfil extends State<EcranPatientProfil> {
                     }
                     // La MÊME transformation que le répertoire (écart E315).
                     final v = patTransformerPatient(convertirSaisie(defs, brut), p, c.aujourdhui, assureurs: c.magasin.collection('assureurs').actives, auteur: c.utilisateur);
+                    enrichirElementsMedicaux(c.magasin, allergies: patListe(v['allergies']), antecedents: patListe(v['antecedents']));
                     fermer();
                     final annuler = c.magasin.collection('patients').mettreAJour(p['id'], v);
                     ToastsSigh.afficher(ctx, 'Modifications enregistrées.', type: TypeToast.succes, annuler: annuler);
