@@ -28,7 +28,7 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
   @override
   String get titre => 'Types de pièces certifiantes';
   @override
-  String get description => 'Les quatorze certificats et attestations que la clinique délivre.';
+  String get description => 'Les certificats et attestations que la clinique délivre.';
   @override
   String get regle =>
       'Chaque pièce porte son sigle de référence et sa direction émettrice ; toutes s’impriment sous l’en-tête officiel unifié. Les certificats ne sont couverts par aucune assurance à l’exception de SOS — la grille tarifaire le porte en toutes lettres.';

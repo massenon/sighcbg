@@ -74,7 +74,8 @@ void main() {
 
     test('la semence est la version 1, depuis l’ouverture, non validée : les champs sont ceux de C.BRAND_ORIGINE', () {
       // La semence porte en plus les champs propres à Baguidi (nom court, activité, date du RCCM, n° d'enregistrement) : le vecteur de la maquette n'en cite aucun.
-      memes(versions.first, vi['semence'], 'semence', ignorer: {'id', 'creeLe', 'creePar'}, sousEnsemble: true);
+      // Écart voulu (23/11/2026) : la clinique est EXONÉRÉE de TVA par défaut (la maquette laissait le régime vide) et porte un régime d'imposition à renseigner.
+      memes(versions.first, vi['semence'], 'semence', ignorer: {'id', 'creeLe', 'creePar', 'regimeTva', 'regimeImposition'}, sousEnsemble: true);
       expect(cfbIdentiteSemence().keys.toList(), champsIdentiteLegale);
       expect(cfbIdentiteALaDate(versions, aujourdhui)!['version'], 1);
       expect(cfbIdentiteALaDate(const [], aujourdhui), isNull);

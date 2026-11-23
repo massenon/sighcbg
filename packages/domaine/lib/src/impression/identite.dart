@@ -38,13 +38,15 @@ class IdentiteClinique {
     'devise': 'FCFA',
     'codeDevise': 'XOF',
     'logo': 'assets/img/logo.jpeg',
-    'regimeTva': '',
+    // Par défaut la clinique est EXONÉRÉE de TVA (décision de la Direction, 23/11/2026) ; le régime d'imposition reste à renseigner.
+    'regimeTva': 'exonere',
+    'regimeImposition': '',
   };
 
   /// Les champs qu'une surcharge peut porter (les autres clés d'une fiche enregistrée, options d'impression comprises, sont ignorées ici).
   static const champs = [
     'sigle', 'nom', 'nomCourt', 'activite', 'forme', 'slogan', 'adresse', 'bp', 'telephones', 'email', 'ifu', 'ifuDate', 'rccm', 'rccmDate', 'enregistrement', 'autorisation', 'formuleArrete', 'formulePolitesse',
-    'pays', 'telephoneRdv', 'devise', 'codeDevise', 'logo', 'regimeTva'
+    'pays', 'telephoneRdv', 'devise', 'codeDevise', 'logo', 'regimeTva', 'regimeImposition'
   ];
 
   /// Le nom de la clinique que la mère exige en confirmation d'une réinitialisation de production (`_clinique` de `mere.dart`, `nomClinique` du
@@ -103,6 +105,7 @@ class IdentiteClinique {
 
   /// Le régime de TVA tel que `cfg-fiscalite` l'affiche : vide tant que la Direction ne l'a pas renseigné.
   static String get regimeTva => _texte('regimeTva');
+  static String get regimeImposition => _texte('regimeImposition');
 
   static String get sigle => _texte('sigle');
   static String get nom => _texte('nom');
@@ -227,6 +230,7 @@ const List<String> champsIdentiteLegale = [
   'formuleArrete',
   'formulePolitesse',
   'regimeTva',
+  'regimeImposition',
 ];
 
 /// L'identité qu'une PIÈCE imprime : la version en force à sa date, ou la semence.
@@ -265,6 +269,7 @@ class IdentiteImprimee {
     required this.formuleArrete,
     required this.formulePolitesse,
     required this.regimeTva,
+    required this.regimeImposition,
     this.version,
     this.debut,
     this.fin,
@@ -299,6 +304,7 @@ class IdentiteImprimee {
         formuleArrete: IdentiteClinique.formuleArrete,
         formulePolitesse: IdentiteClinique.formulePolitesse,
         regimeTva: IdentiteClinique.regimeTva,
+        regimeImposition: IdentiteClinique.regimeImposition,
         version: 1,
       );
 
@@ -336,6 +342,7 @@ class IdentiteImprimee {
       formuleArrete: t('formuleArrete', semence.formuleArrete),
       formulePolitesse: t('formulePolitesse', semence.formulePolitesse),
       regimeTva: t('regimeTva', semence.regimeTva),
+      regimeImposition: t('regimeImposition', semence.regimeImposition),
       version: f['version'] is num ? (f['version'] as num).toInt() : null,
       debut: f['debut'] == null ? null : '${f['debut']}',
       fin: f['fin'] == null ? null : '${f['fin']}',
@@ -343,7 +350,7 @@ class IdentiteImprimee {
   }
 
   final String sigle, nom, nomCourtFiche, activite, slogan, forme, adresse, bp, pays, telephoneRdv, email, ifu, ifuDate, rccm, rccmDate, enregistrement, autorisation;
-  final String autorisationExerciceMotif, devise, codeDevise, logo, formuleArrete, formulePolitesse, regimeTva;
+  final String autorisationExerciceMotif, devise, codeDevise, logo, formuleArrete, formulePolitesse, regimeTva, regimeImposition;
   final String? autorisationExercice;
   final List<String> telephones;
 
@@ -412,5 +419,6 @@ class IdentiteImprimee {
         'formuleArrete': formuleArrete,
         'formulePolitesse': formulePolitesse,
         'regimeTva': regimeTva,
+        'regimeImposition': regimeImposition,
       };
 }

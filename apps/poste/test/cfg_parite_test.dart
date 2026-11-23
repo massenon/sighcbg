@@ -59,7 +59,10 @@ void main() {
       final p = comparerContenu(id, f, textesVisibles(t));
       // ignore: avoid_print
       print('N1 $id : ${p.presents}/${p.attendus} = ${(p.taux * 100).toStringAsFixed(1)} %');
-      expect(p.manquants, isEmpty, reason: '$id : il manque ${p.manquants}');
+      // Libellés de la maquette retirés par décision de la Direction (jamais un oubli) : « les quatorze certificats… » devient « les certificats… » (le nombre se calculait mal : 15 types).
+      const retires = {'cfg-types-piece': {'les quatorze certificats et attestations que la clinique délivre.'}};
+      final manquants = [for (final m in p.manquants) if (!(retires[id] ?? const <String>{}).contains(m)) m];
+      expect(manquants, isEmpty, reason: '$id : il manque $manquants');
       await t.pump(const Duration(seconds: 10));
     });
   }
