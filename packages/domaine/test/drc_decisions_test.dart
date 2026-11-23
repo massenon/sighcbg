@@ -16,9 +16,12 @@ void main() {
 
   test('Q1/Q5 : le circuit et les trois réglages sont des gestes réservés, administrateur et DAF d\'origine, jamais le caissier ni le comptable', () {
     final d = DroitsGestes(fiches: const []);
-    for (final g in [gesteCircuitCloture, gesteReglageFichiers, gesteReglageOcr, gesteReglageMecef]) {
+    for (final g in [gesteReglageFichiers, gesteReglageOcr, gesteReglageMecef]) {
       expect(d.rolesAvec(g, const ['admin', 'da', 'direction', 'comptable', 'caissier']), ['admin', 'da'], reason: g);
     }
+    // AG (23/11/2026) : le circuit de clôture va aussi au comptable et à la Direction ; « clôturer seul » au comptable seul
+    expect(d.rolesAvec(gesteCircuitCloture, const ['admin', 'da', 'direction', 'comptable', 'caissier']), ['admin', 'da', 'direction', 'comptable']);
+    expect(d.rolesAvec(gesteClotureSeul, const ['admin', 'da', 'direction', 'comptable', 'caissier']), ['comptable']);
     // un droit PAR réglage : en retirer un ne touche pas les autres
     final f = DroitsGestes(fiches: [
       {'role': 'da', 'droitsGestes': {gesteReglageOcr: false}}
@@ -28,15 +31,21 @@ void main() {
     expect(f.peut('da', gesteReglageMecef), isTrue);
   });
 
-  test('Q2 : un comptable seul ne démarre pas ; avec le droit il démarre mais ne clôture jamais ce qu\'il a démarré', () {
-    expect(cpcDemarrerCloture(exo, const [], 2030, acteur: 'C', acteurId: 'U1', role: 'comptable', maintenant: auj).ok, isFalse);
+  test('AG (23/11/2026, remplace Q2) : un comptable démarre ; il clôture seul tant que son rôle a « clôturer seul », sinon la séparation des personnes revient', () {
+    expect(cpcDemarrerCloture(exo, const [], 2030, acteur: 'C', acteurId: 'U1', role: 'comptable', maintenant: auj).ok, isTrue);
+    expect(cpcDemarrerCloture(exo, const [], 2030, acteur: 'C', acteurId: 'U1', role: 'comptable', maintenant: auj, autorise: false).ok, isFalse);
     final r = cpcDemarrerCloture(exo, const [], 2030, acteur: 'C', acteurId: 'U1', role: 'comptable', maintenant: auj, autorise: true);
     expect(r.ok, isTrue);
     final enC = [
       {...exo.first, ...r.patch!}
     ];
-    final v = cpcValiderCloture(enC, const [], 2030, motif: 'Conforme', acteur: 'C', acteurId: 'U1', role: 'comptable', maintenant: auj, autorise: true);
-    expect(v.motif, contains('Signer n’est pas saisir'));
+    final sans = cpcValiderCloture(enC, const [], 2030, motif: 'Conforme', acteur: 'C', acteurId: 'U1', role: 'comptable', maintenant: auj, autorise: true, seul: false);
+    expect(sans.motif, contains('Signer n’est pas saisir'));
+    final avec = cpcValiderCloture(enC, const [], 2030, motif: 'Conforme', acteur: 'C', acteurId: 'U1', role: 'comptable', maintenant: auj, autorise: true);
+    expect(avec.motif ?? '', isNot(contains('Signer n’est pas saisir')), reason: 'le comptable ne se heurte plus à la séparation (les contrôles suivants parlent d\'autre chose)');
+    // la DAF, sans « clôturer seul », reste soumise à la séparation
+    final daf = cpcValiderCloture(enC, const [], 2030, motif: 'Conforme', acteur: 'C', acteurId: 'U1', role: 'da', maintenant: auj);
+    expect(daf.motif, contains('Signer n’est pas saisir'));
   });
 
   test('Q1 : l\'avertissement avant démarrage informe sans bloquer', () {

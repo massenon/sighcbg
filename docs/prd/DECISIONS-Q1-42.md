@@ -5,7 +5,7 @@ Quand une question suppose un mécanisme que Baguidi n'a pas (clôture annuelle,
 
 ## A. Droits et circuits
 1. Qui règle le circuit de clôture (démarrer, clôturer, rouvrir) : l'administrateur et la Directrice Administrative, par un droit réglable de la fiche RBAC.
-2. Un comptable seul NE peut PAS démarrer ET clôturer : la séparation « jamais la personne qui a démarré » reste.
+2. ~~Un comptable seul NE peut PAS démarrer ET clôturer : la séparation « jamais la personne qui a démarré » reste.~~ **Remplacé le 23/11/2026 (décision AG, `DECISIONS-2026-11-21.md`)** : un comptable PEUT démarrer et clôturer seul (droit `cloture_seul`, retirable par fiche de rôle).
 3. Écritures d'inventaire en clôture : un RÉGLAGE de clinique (comptable et administrateur semés).
 4. Validateur des commandes de stock (RG-04) : un RÉGLAGE de clinique, Directrice Administrative semée.
 5. Réglages « réservés à l'administrateur et à la DAF » (fichiers, lecture des scans, MECeF) : un DROIT PAR RÉGLAGE, réglable séparément.

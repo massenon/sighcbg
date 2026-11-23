@@ -101,7 +101,7 @@ class _EtatCloture extends State<EcranCloture> {
     final ok = await confirmerSigh(ctx,
         titre: 'Démarrer la clôture de l’exercice $annee ?',
         message:
-            'Dès maintenant, les modules n’écrivent plus dans $annee : seuls les rôles réglés pour l’inventaire y passent leurs écritures d’inventaire. Rien n’est figé : la saisie peut reprendre tant que la clôture n’est pas prononcée par une autre personne que vous.\n\nÀ regarder avant de continuer (cela ne bloque pas) :\n${avertissements.map((a) => '• $a').join('\n')}',
+            'Dès maintenant, les modules n’écrivent plus dans $annee : seuls les rôles réglés pour l’inventaire y passent leurs écritures d’inventaire. Rien n’est figé : la saisie peut reprendre tant que la clôture n’est pas prononcée (par une autre personne que vous, sauf si votre rôle peut clôturer seul).\n\nÀ regarder avant de continuer (cela ne bloque pas) :\n${avertissements.map((a) => '• $a').join('\n')}',
         libelleOk: 'Démarrer la clôture');
     if (!ok || !ctx.mounted) return;
     final r = cpcDemarrerCloture(c.magasin.collection('exercices').toutes, _ecritures(c), annee,
@@ -176,6 +176,7 @@ class _EtatCloture extends State<EcranCloture> {
                         maintenant: c.aujourdhui,
                         toutesEcritures: ecr.toutes,
                         autorise: gestePeutEcran(c, gesteCircuitCloture),
+                        seul: gestePeutEcran(c, gesteClotureSeul),
                         comptesResultat: c.magasin.collection('comptesResultat').actives);
                     if (!r.ok) {
                       ToastsSigh.afficher(ctx, 'Clôture refusée.', type: TypeToast.erreur, detail: r.motif);

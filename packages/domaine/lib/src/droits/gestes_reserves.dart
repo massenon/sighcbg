@@ -70,8 +70,17 @@ const String gesteImprimerTableau = 'imprimer_tableau';
 const String gesteReglerLimiteExport = 'export_regler_limite';
 /// LE CIRCUIT DE CLÔTURE (Q1 et Q2 de la Direction de Baguidi, 17/11/2026) : démarrer la clôture, clôturer définitivement, reprendre la saisie et rouvrir un exercice sont UN geste réservé de
 /// la fiche de rôle, accordé par rôle et réglable. Origine : l'administrateur et la Directrice Administrative. Le droit ne dispense JAMAIS de la séparation des personnes : celui qui a démarré la
-/// clôture ne la clôture pas (le moteur compare l'identifiant de l'agent), et un comptable seul, sans ce droit, ne démarre ni ne clôture.
+/// clôture ne la clôture pas (le moteur compare l'identifiant de l'agent), sauf pour qui détient aussi [gesteClotureSeul], et un rôle sans ce droit ne démarre ni ne clôture.
+///
+/// DÉCISION AG de la Direction (23/11/2026, reprise du projet d'origine) : le droit va à l'administrateur, à la Directrice Administrative, au COMPTABLE et à la Direction (le comptable n'en
+/// était pas exclu, la séparation « jamais celui qui a démarré » ne vaut plus pour lui, voir [gesteClotureSeul]). L'identifiant technique reste `cloture_circuit` (on ne renomme pas un identifiant) ;
+/// c'est le droit « régler le circuit de clôture » de la décision.
 const String gesteCircuitCloture = 'cloture_circuit';
+
+/// DÉMARRER ET CLÔTURER SEUL (AG, Direction, 23/11/2026) : un comptable PEUT démarrer la clôture d'un exercice et la prononcer lui-même, sans qu'une autre personne signe. Le droit LÈVE la séparation
+/// des personnes « jamais celui qui a démarré » pour le rôle qui le détient ; il ne remplace pas [gesteCircuitCloture] (sans lui, on ne démarre ni ne clôture). Sans ce droit, la séparation
+/// reste exigée : refus nommé `CLOTURE_MEME_PERSONNE`. Origine : le comptable ; une fiche de rôle l'accorde ou le retire. À valider par la Direction si elle veut le retirer.
+const String gesteClotureSeul = 'cloture_seul';
 
 /// MODIFIER UNE SÉRIE DE NUMÉROTATION (lot 2 de l'inventaire des valeurs en dur, 16/11/2026) : préfixe, année, longueur du rang, remise annuelle d'une
 /// série de pièces (`seriesNumerotation`). Une modification est une VERSION DATÉE qui ne s'applique qu'aux pièces à venir. Origine PROPOSÉE (à valider par la
@@ -414,8 +423,15 @@ const List<GesteReserve> gestesReserves = [
       libelle: 'Circuit de clôture : démarrer, clôturer, rouvrir un exercice',
       module: 'M12',
       ecran: 'm12-cloture',
-      rolesDefaut: ['admin', 'da'],
-      aide: 'Démarrer la clôture, la prononcer, reprendre la saisie et rouvrir un exercice clos. Ne dispense pas de la séparation des personnes : celui qui a démarré ne clôture jamais. Origine : l’administrateur et la Directrice Administrative.'),
+      rolesDefaut: ['admin', 'da', 'comptable', 'direction'],
+      aide: 'Démarrer la clôture, la prononcer, reprendre la saisie et rouvrir un exercice clos. Origine (décision AG du 23/11/2026) : l’administrateur, la Directrice Administrative, le comptable et la Direction. Sans le droit « Démarrer et clôturer seul », celui qui a démarré ne clôture jamais.'),
+  GesteReserve(
+      id: gesteClotureSeul,
+      libelle: 'Démarrer et clôturer un exercice seul (sans seconde personne)',
+      module: 'M12',
+      ecran: 'm12-cloture',
+      rolesDefaut: ['comptable'],
+      aide: 'Lève la séparation des personnes « jamais celui qui a démarré la clôture » pour le rôle qui détient ce droit (décision AG du 23/11/2026 : le comptable peut démarrer et clôturer seul). Il ne remplace pas le droit du circuit de clôture. Origine : le comptable.'),
   GesteReserve(
       id: gesteValiderAchats,
       libelle: 'Valider les achats : arbitrer un besoin, valider une commande de stock',
@@ -710,7 +726,7 @@ const List<GesteReserve> gestesReserves = [
       module: '*',
       ecran: '',
       rolesDefaut: ['comptable', 'da'],
-      aide: 'Pendant qu’un exercice est EN CLÔTURE, les modules n’y écrivent plus ; seuls les rôles qui détiennent ce droit y passent leurs écritures d’inventaire, en saisie manuelle (la saisie des dépenses, la garde des écritures et la mise de côté des pièces d’un fileul le lisent). Remplace le réglage « liste de rôles » : une case de la fiche de rôle. Origine PROPOSÉE, à valider par la Direction : le Comptable et la DAF.'),
+      aide: 'Pendant qu’un exercice est EN CLÔTURE, les modules n’y écrivent plus ; seuls les rôles qui détiennent ce droit y passent leurs écritures d’inventaire, en saisie manuelle (la saisie des dépenses, la garde des écritures et la mise de côté des pièces d’un fileul le lisent). Remplace le réglage « liste de rôles » : une case de la fiche de rôle. Origine PROPOSÉE, à valider par la Direction : le Comptable et la DAF (décision AG du 23/11/2026 : liste propre à ce geste, une case de la fiche de rôle).'),
   GesteReserve(
       id: gesteValidationsVueComplete,
       libelle: 'Voir toutes les familles au centre des validations',

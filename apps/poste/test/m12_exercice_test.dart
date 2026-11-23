@@ -59,7 +59,7 @@ void main() {
       expect(find.widgetWithText(BoutonSigh, 'Pré-clôture'), findsOneWidget, reason: 'seul 2026 est ouvert');
     });
 
-    casM14('la pré-clôture NOMME le contrôle en échec et l\'écran où corriger ; elle propose le démarrage — au détenteur du droit du circuit (DAF), pas au comptable seul', (t) async {
+    casM14('la pré-clôture NOMME le contrôle en échec et l\'écran où corriger ; elle propose le démarrage — au détenteur du droit du circuit (DAF), aussi au comptable (AG)', (t) async {
       final m = magasinComplet();
       await ouvrirM14(t, m, 'm12-cloture', role: 'da');
       await toucherM14(t, find.widgetWithText(BoutonSigh, 'Pré-clôture'));
@@ -70,13 +70,13 @@ void main() {
       expect(find.widgetWithText(BoutonSigh, 'Démarrer la clôture'), findsOneWidget, reason: 'démarrer ne dépend pas des contrôles : ils bloquent la clôture définitive, et les rôles d\'inventaire passent leurs écritures entre-temps');
     });
 
-    casM14('un rôle sans le droit du circuit (le comptable seul, Q2) ne voit jamais « Démarrer la clôture », même sans blocage', (t) async {
+    casM14('AG (23/11/2026, remplace Q2) : le comptable détient le droit du circuit et voit « Démarrer la clôture » ; sans le droit il ne le verrait pas', (t) async {
       final m = magasinComplet();
       validerBrouillons(m);
       await ouvrirM14(t, m, 'm12-cloture', role: 'comptable');
       await toucherM14(t, find.widgetWithText(BoutonSigh, 'Pré-clôture'));
       expect(find.text('Conforme'), findsNWidgets(9));
-      expect(find.widgetWithText(BoutonSigh, 'Démarrer la clôture'), findsNothing);
+      expect(find.widgetWithText(BoutonSigh, 'Démarrer la clôture'), findsOneWidget);
     });
 
     casM14('LES GESTES : la DAF DÉMARRE (notification à la Direction, journal), une AUTRE personne clôture, l\'exercice se FIGE, CL et AN sont écrites', (t) async {
