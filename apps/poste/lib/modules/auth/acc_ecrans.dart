@@ -9,6 +9,7 @@ import 'dart:io' show Platform;
 
 import '../../core/identifiants.dart';
 import '../../core/jetons_shell.dart';
+import '../../core/service_parametres.dart' show seuilClinique;
 import '../../donnees/verrou_secours_poste.dart';
 import '../../kit/kit.dart';
 import '../cfg/cfb_commun.dart' show cfbPlanDuSiteActif;
@@ -642,6 +643,8 @@ class _EtatVerrou extends State<EcranVerrou> {
   AccCompte _compte(ContexteAutonome x) =>
       x.session?.compte ?? AccCompte(identifiant: x.config.role, nom: x.libelleRole ?? x.config.role, role: x.config.role);
 
+  int _echecsVerrou = 0;
+
   Future<void> _deverrouiller() async {
     final x = ContexteAutonome.of(context);
     if (_mdp.text.isEmpty) {
@@ -664,6 +667,12 @@ class _EtatVerrou extends State<EcranVerrou> {
           poste: 'Écran verrouillé');
       if (!mounted) return;
       if (!r.accepte) {
+        // Après N mots de passe erronés au verrou (paramètre `securite.echecsDeverrouillageAvantDeconnexion`), déconnexion COMPLÈTE : retour à l'écran de connexion.
+        if (++_echecsVerrou >= seuilClinique(x.magasin, cleEchecsDeverrouillage, x.maintenant)) {
+          x.magasin.journaliser('Déconnexion après échecs au verrou', 'M14', 'Session', c.identifiant, null, {'echecs': _echecsVerrou});
+          _autreCompte();
+          return;
+        }
         setState(() => _erreur = r.decision.message);
         return;
       }

@@ -25,6 +25,7 @@ const String cleFenetreDossiersActifs = 'numerisation.fenetreDossiersActifsMois'
 const String cleDelaiVerrouOrdinaire = 'securite.delaiVerrouOrdinaireMinutes';
 const String cleRenouvellementMotDePasse = 'securite.renouvellementMotDePasseJours';
 const String cleDureeVerrouCompte = 'securite.dureeVerrouCompteMinutes';
+const String cleEchecsDeverrouillage = 'securite.echecsDeverrouillageAvantDeconnexion';
 const String cleDureeBlocageSecours = 'securite.dureeBlocageSecoursMinutes';
 const String cleValiditeMotDePasseTemporaire = 'securite.validiteMotDePasseTemporaireHeures';
 

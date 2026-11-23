@@ -639,6 +639,37 @@ void main() {
       await fin(t);
     });
 
+    cas('après le nombre de mots de passe erronés au verrou (10 d’attente), l’utilisateur est déconnecté complètement', (t) async {
+      final m = poste();
+      final compte = jeu('utilisateurs').firstWhere((u) => u['identifiant'] == 'a.kalou');
+      await mdp(t, m, '${compte['id']}', secret);
+      var maintenant = auj;
+      final seuil = seuilSeme(cleEchecsDeverrouillage);
+      expect(seuil, 10);
+      final s = SessionPoste(
+          exigeConnexion: true,
+          horloge: () => maintenant,
+          compte: AccCompte(identifiant: 'a.kalou', nom: 'KALOU', role: 'reception', agent: Agent(utilisateurId: '${compte['id']}', nom: 'KALOU', role: 'reception')));
+      await monter(t, m, ecran: 'aide-apropos', session: s, horloge: () => maintenant);
+      maintenant = auj.add(const Duration(minutes: 16));
+      await t.pump(const Duration(seconds: 3));
+      expect(s.etat, EtatSession.verrouillee);
+      for (var i = 1; i < seuil; i++) {
+        await saisir(t, 'acces:motdepasse', 'mauvais-$i');
+        await bouton(t, 'Déverrouiller', ms: 100);
+        await calculer(t, ms: 100);
+        expect(s.etat, EtatSession.verrouillee, reason: 'échec $i sur $seuil : encore verrouillée');
+      }
+      await saisir(t, 'acces:motdepasse', 'mauvais-final');
+      await bouton(t, 'Déverrouiller', ms: 100);
+      await calculer(t, ms: 100);
+      expect(s.etat, EtatSession.deconnectee, reason: 'le dernier échec déconnecte complètement');
+      expect(s.compte, isNull);
+      expect(find.byKey(const Key('acces:identifiant')), findsOneWidget);
+      expect(audit(m, 'Déconnexion après échecs au verrou'), hasLength(1));
+      await fin(t);
+    });
+
     cas('sans verrou posé (adresse directe), le déverrouillage ramène à l’accueil du profil', (t) async {
       final s = SessionPoste.ouverte('reception', nom: 'ESEDJOR Odjipiar', horloge: () => auj);
       await monter(t, poste(), ecran: 'auth-lock', session: s);

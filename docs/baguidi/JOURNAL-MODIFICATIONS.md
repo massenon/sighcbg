@@ -73,6 +73,8 @@ Détail de chaque sujet dans `docs/modifications/`.
 - Trois chapitres générés par les tests d'écran et par un vrai relais de démonstration : Poste mère et installation (119 captures, 124 figures), Configuration clinique (179 captures, 75 écrans du domaine Système), Relais web (50 captures réelles, script `tools/manuel/capturer-relais.mjs`). Tests de couverture : un écran sans capture fait échouer le test.
 - Assemblage final en cours : sommaire sur une page agrandie avec numéros de page, police agrandie, mentions « non vérifié » et bloc « 99 / 100 » retirés, contrôle automatique `tools/manuel/controle-manuel.mjs`, captures à refaire (régimes fiscaux, modules, types de pièces) et à ajouter (validation d'une fiche d'aide, envois SMS, courriel, relais).
 
+- **Verrou de session : déconnexion complète** (décision du 23/11/2026) : après 10 mots de passe erronés sur l'écran « Session verrouillée », l'utilisateur est déconnecté complètement et revient à la connexion (journal « Déconnexion après échecs au verrou »). Seuil = paramètre daté `securite.echecsDeverrouillageAvantDeconnexion` (10 d'attente, bornes 1 à 100), réglable et synchronisé du poste vers le relais (un seul réglage). Test `acces_test.dart`.
+
 ## En attente
 
 - **Questions de la Direction** : aucune ouverte (décisions du 21/11/2026 validées). Libellés « Assujetti / Exonéré » et liste des régimes d'imposition : à faire confirmer par l'expert-comptable.
