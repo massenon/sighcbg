@@ -56,6 +56,9 @@ class ChampDef {
     this.valider,
     this.recherche,
     this.sansPreselection = false,
+    this.requisSi,
+    this.saisieLibre = false,
+    this.suggestions = const [],
   });
 
   /// Séparateur de section : `col-span-6 border-t pt-3`, libellé 12/16 en 600, majuscules, interlettrage large.
@@ -71,7 +74,10 @@ class ChampDef {
         condition = null,
         valider = null,
         recherche = null,
-        sansPreselection = false;
+        sansPreselection = false,
+        requisSi = null,
+        saisieLibre = false,
+        suggestions = const [];
 
   final String nom;
   final String libelle;
@@ -93,6 +99,16 @@ class ChampDef {
   /// RIEN EN DUR : un champ obligatoire à liste ne présélectionne PAS sa première entrée (le logiciel n'invente pas une valeur que l'agent n'a pas choisie : sexe,
   /// catégorie…) ; la saisie reste vide et le formulaire l'exige.
   final bool sansPreselection;
+
+  /// Obligatoire SOUS CONDITION (selon les autres valeurs du formulaire) : le titre d'un document de type « Autres ». Le refus est le même que celui d'un champ requis.
+  final bool Function(Map<String, Object?> valeurs)? requisSi;
+
+  /// Liste à choix multiples qui accepte aussi une SAISIE LIBRE (allergie ou antécédent absent de la liste) : une ligne de saisie au bas du panneau ajoute la valeur
+  /// à la sélection. La liste n'est jamais bloquante.
+  final bool saisieLibre;
+
+  /// Champ TEXTE à saisie libre avec suggestions facultatives (quartiers déjà connus) : elles s'offrent sous le champ, jamais imposées.
+  final List<String> suggestions;
 }
 
 /// État d'un formulaire. Les valeurs sont des chaînes (texte, date ISO, nombre saisi), des `bool` (case) ou des `List<String>`.
@@ -122,6 +138,15 @@ class ControleurFormulaire extends ChangeNotifier {
 
   Object? operator [](String nom) => _valeurs[nom];
 
+  /// Le champ est-il obligatoire MAINTENANT (`requis`, ou `requisSi` selon les valeurs saisies) ?
+  bool exige(ChampDef c) => c.requis || (c.requisSi?.call(_valeurs) ?? false);
+
+  /// Pose un refus sur un champ (contrôle fait hors du contrôleur, par une règle du domaine) et redessine.
+  void refuser(String nom, String motif) {
+    erreurs[nom] = motif;
+    notifyListeners();
+  }
+
   void poser(String nom, Object? v) {
     _valeurs[nom] = v;
     erreurs.remove(nom);
@@ -145,7 +170,7 @@ class ControleurFormulaire extends ChangeNotifier {
       if (c.type == TypeChamp.section || !visible(c)) continue;
       final v = _valeurs[c.nom];
       final vide = v == null || v == '' || (v is List && v.isEmpty);
-      if (c.requis && (vide || (c.type == TypeChamp.case_ && false))) {
+      if (exige(c) && (vide || (c.type == TypeChamp.case_ && false))) {
         erreurs[c.nom] = 'Ce champ est obligatoire.';
       } else if (c.valider != null && !vide) {
         final m = c.valider!(v, _valeurs);
@@ -280,7 +305,7 @@ class _Champ extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (def.type != TypeChamp.case_)
-            LibelleChamp(def.libelle + (def.requis ? ' *' : '')),
+            LibelleChamp(def.libelle + (ctl.exige(def) ? ' *' : '')),
           corps,
           if (def.aide != null)
             Padding(
@@ -349,7 +374,7 @@ class _TexteState extends State<_Texte> {
         ),
       );
     }
-    return Semantics(
+    final champ = Semantics(
       textField: true,
       label: d.libelle,
       child: TextField(
@@ -374,6 +399,29 @@ class _TexteState extends State<_Texte> {
         onChanged: (v) => widget.ctl.poser(d.nom, v),
       ),
     );
+    if (d.suggestions.isEmpty) return champ;
+    // Suggestions FACULTATIVES (valeurs déjà connues) : elles se proposent sous le champ, la saisie reste libre.
+    final proposees = [
+      for (final s in d.suggestions)
+        if (s != externe && correspond(s, externe)) s
+    ].take(6).toList();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+      champ,
+      if (proposees.isNotEmpty)
+        Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Wrap(spacing: 6, runSpacing: 4, children: [
+              for (final s in proposees)
+                InkWell(
+                    key: Key('kit:suggestion:${d.nom}:$s'),
+                    borderRadius: BorderRadius.circular(99),
+                    onTap: () => widget.ctl.poser(d.nom, s),
+                    child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                        decoration: BoxDecoration(color: JetonsShell.slate50, borderRadius: BorderRadius.circular(99), border: Border.all(color: JetonsShell.slate200)),
+                        child: Text(s, style: const TextStyle(color: JetonsShell.slate600, fontSize: 12, height: 16 / 12)))),
+            ])),
+    ]);
   }
 }
 
@@ -628,12 +676,37 @@ class _PanneauListe extends StatefulWidget {
 
 class _PanneauListeState extends State<_PanneauListe> {
   String _q = '';
+  final TextEditingController _libre = TextEditingController();
+
+  @override
+  void dispose() {
+    _libre.dispose();
+    super.dispose();
+  }
+
+  /// Saisie libre : la valeur est ajoutée à la sélection (libellé canonique, sans doublon sans accent ni casse) ; une valeur déjà proposée est simplement cochée.
+  void _ajouterLibre() {
+    final d = widget.def;
+    final saisi = refLibelleSaisi(_libre.text);
+    if (saisi.isEmpty) return;
+    final l = [...(widget.ctl[d.nom] as List).cast<String>()];
+    final connue = [...d.options.map((o) => o.valeur), ...l].where((x) => refCle(x) == refCle(saisi)).firstOrNull;
+    final v = connue ?? saisi;
+    if (!l.contains(v)) l.add(v);
+    widget.ctl.poser(d.nom, l);
+    _libre.clear();
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
     final d = widget.def;
-    final options = d.options.where((o) => correspond(o.libelle, _q)).toList();
     final valeur = widget.ctl[d.nom];
+    // Une valeur déjà saisie hors liste (saisie libre d'un autre jour) reste visible et décochable.
+    final horsListe = widget.multi && d.saisieLibre
+        ? [for (final x in (valeur as List).cast<String>()) if (!d.options.any((o) => o.valeur == x)) OptionChamp(x)]
+        : const <OptionChamp>[];
+    final options = [...d.options, ...horsListe].where((o) => correspond(o.libelle, _q)).toList();
     return Material(
       color: Colors.white,
       elevation: 0,
@@ -712,6 +785,24 @@ class _PanneauListeState extends State<_PanneauListe> {
                                       fontSize: 14))),
                       ]),
                 ),
+                if (widget.multi && d.saisieLibre)
+                  Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+                      child: Row(children: [
+                        Expanded(
+                            child: TextField(
+                                key: Key('kit:libre:${d.nom}'),
+                                controller: _libre,
+                                style: styleSaisie,
+                                decoration: decorationChamp(indicatif: 'Autre… (saisir, puis Entrée)'),
+                                onSubmitted: (_) => _ajouterLibre())),
+                        const SizedBox(width: 6),
+                        IconButton(
+                            key: Key('kit:libre-ajouter:${d.nom}'),
+                            tooltip: 'Ajouter à la sélection',
+                            icon: const Icon(LucideIcons.plus, size: 16, color: JetonsShell.navy900),
+                            onPressed: _ajouterLibre),
+                      ])),
               ]),
         ),
       ),

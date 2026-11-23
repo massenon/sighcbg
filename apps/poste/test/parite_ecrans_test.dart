@@ -220,8 +220,8 @@ void main() {
 
   // Écrans de la CIBLE sans équivalent à la maquette (assistant de première installation, récupération administrateur) : hors manifeste, donc hors de la
   // parité N1 ; ils sont couverts par `installation_ecrans_test.dart`. Le test ci-dessous vérifie qu'ils sont bien absents du manifeste.
-  // + les écrans que la Direction a ajoutés au ruban (21/11/2026) : opérateurs GSM, tarifs de consultation (couverts par leurs propres tests) ; + 23/11/2026 : état de caisse par modalité et rapprochement Mobile Money (m8_etat_rapprochement_test.dart).
-  const ecransDeLaCible = {'ins-premiere', 'ins-rejoindre', 'auth-secours', 'cfg-operateurs-gsm', 'm2-tarifs-consultation', 'm8-etat-caisse-modalite', 'm8-rapprochement-mm'};
+  // + les écrans que la Direction a ajoutés au ruban (21/11/2026) : opérateurs GSM, tarifs de consultation (couverts par leurs propres tests) ; + 23/11/2026 : état de caisse par modalité et rapprochement Mobile Money (m8_etat_rapprochement_test.dart) ; + « Éléments médicaux » (m1_elements_medicaux_test.dart).
+  const ecransDeLaCible = {'ins-premiere', 'ins-rejoindre', 'auth-secours', 'cfg-operateurs-gsm', 'm2-tarifs-consultation', 'm8-etat-caisse-modalite', 'm8-rapprochement-mm', 'm1-elements-medicaux'};
 
   final portes = ecransPortes(
           controleur: ControleurPoste(
@@ -323,4 +323,16 @@ const Map<String, Set<String>> _retiresParDecision = {
   // 23/11/2026 : le cadre « Ce que la validation écrit » (3 notes RG-03, magasin compté, article non compté) quitte l’écran de la feuille d’inventaire ; écart voulu.
   'm6-inventaire-feuille': {'ce que la validation écrit'},
   'cfg-types-piece': {'les quatorze certificats et attestations que la clinique délivre.'},
+  // 23/11/2026 : même correction pour « Certificats & attestations » : « les quatorze pièces… » devient « les pièces… ».
+  'm1-pieces': {'délivrance, numérotation et impression des quatorze pièces certifiantes de la clinique.'},
+  // 23/11/2026 : « Certificats médicaux » lit le registre UNIQUE de « Certificats & attestations » : les sept cartes de gabarits de la maquette cèdent la place aux types de `typesPiece` (une source, jamais deux).
+  'cfg-certificats': {
+    'certificat médical de reposaucun délivré',
+    'certificat médical de grossesseaucun délivré',
+    'attestation d’accouchementaucun délivré',
+    'certificat médical initialaucun délivré',
+    'certificat médical de guérisonaucun délivré',
+    'certificat prénuptialaucun délivré',
+    'certificat d’aptitude physiqueaucun délivré',
+  },
 };

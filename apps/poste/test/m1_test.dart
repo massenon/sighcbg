@@ -137,8 +137,12 @@ void main() {
             : m;
         await ouvrir(t, mm, id);
         final r = comparerContenu(id, f, textesVisibles(t));
-        // Écart voulu du 23/11/2026 (Direction) : le cadre « Ce que l’ouverture engage » quitte l’écran d’ouverture d’un dossier patient.
-        final manquants = id == 'm1-patient-nouveau' ? [for (final x in r.manquants) if (x != 'ce que l’ouverture engage') x] : r.manquants;
+        // Écarts voulus du 23/11/2026 (Direction) : le cadre « Ce que l’ouverture engage » quitte l’écran d’ouverture d’un dossier patient ; « les quatorze pièces… » devient « les pièces… » (le référentiel porte quinze types et plus).
+        const retires = {
+          'm1-patient-nouveau': {'ce que l’ouverture engage'},
+          'm1-pieces': {'délivrance, numérotation et impression des quatorze pièces certifiantes de la clinique.'},
+        };
+        final manquants = [for (final x in r.manquants) if (!(retires[id] ?? const <String>{}).contains(x)) x];
         expect(manquants, isEmpty, reason: '$id : ${r.presents}/${r.attendus} — manque ${r.manquants}');
         await t.pump(const Duration(seconds: 10));
       });

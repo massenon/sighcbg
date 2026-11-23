@@ -66,6 +66,8 @@ const Set<String> collectionsActivite = {
   'versements',
   // LE RAPPROCHEMENT MOBILE MONEY (23/11/2026) : une ligne de journal par versement rapproché (famille B, ajout seul), avec les versements ; jamais vers un téléphone.
   'rapprochementsVersement',
+  // LES ÉLÉMENTS DE RÉFÉRENCE (23/11/2026) : allergies, antécédents, natures de visite ajoutés par saisie libre ou par l'écran « Éléments médicaux » (famille A, fiches descriptives).
+  'elementsReference',
   'mouvements',
   'lots',
   'produits',

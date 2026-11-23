@@ -52,6 +52,7 @@ class DonneesNavigation {
     ecranOperateursGsm: 'cfg-natures-facture',
     ecranEtatCaisseModalite: 'm8-recettes',
     ecranRapprochementMobileMoney: 'm8-recettes',
+    ecranElementsMedicaux: 'm1-antecedents',
   };
 
   /// « État de caisse par modalité » et « Rapprochement Mobile Money » (Direction, 23/11/2026) : deux écrans de la rangée « Facturation & Caisse » (domaine Finances), absents de la maquette, ajoutés par
@@ -59,11 +60,16 @@ class DonneesNavigation {
   static const String ecranEtatCaisseModalite = 'm8-etat-caisse-modalite';
   static const String ecranRapprochementMobileMoney = 'm8-rapprochement-mm';
 
+  /// « Éléments médicaux » (Direction, 23/11/2026) : l'écran des référentiels d'allergies et d'antécédents, ajouté à la rangée « Patients & Dossier médical » (domaine Soins) juste après
+  /// « Antécédents & allergies » dont il reçoit les droits (lecture, écriture, archivage) : un écran voisin du même module, sans entrée dans `rbac.json`.
+  static const String ecranElementsMedicaux = 'm1-elements-medicaux';
+
   /// Intitulé, icône et écran APRÈS lequel se range chaque écran ajouté ([ecransAjoutes]) ; l'écran ajouté qui n'y figure pas se range juste après son modèle.
   static const Map<String, ({String label, String icone, String? apres})> _fichesAjoutees = {
     ecranOperateursGsm: (label: 'Opérateurs GSM (Mobile Money)', icone: 'smartphone', apres: null),
     ecranEtatCaisseModalite: (label: 'État de caisse par modalité', icone: 'calculator', apres: null),
     ecranRapprochementMobileMoney: (label: 'Rapprochement Mobile Money', icone: 'clipboard-check', apres: ecranEtatCaisseModalite),
+    ecranElementsMedicaux: (label: 'Éléments médicaux', icone: 'list-checks', apres: null),
   };
 
   /// Le manifeste de la maquette AUGMENTÉ des écrans que le logiciel ajoute ([ecransAjoutes]) : même libellé de domaine, de module et de rangée que leur modèle. Un modèle absent du

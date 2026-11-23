@@ -3,12 +3,14 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
-import '../../core/service_parametres.dart' show seuilClinique;
 import '../../donnees/magasin.dart';
 import '../../donnees/tarifs_poste.dart';
+import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../m1/commun_m1.dart' show dateFrM1;
+import '../m1/pieces.dart' show EcranPieces, typesPiece;
 import 'cfa_commun.dart';
 import 'cft_tarifs.dart' show ouvrirPrixPrestation;
 
@@ -158,11 +160,13 @@ void _prixDuType(BuildContext ctx, ContexteEcran c, Fiche type) {
 // cfg-certificats
 // =============================================================================================================================================
 
-/// `cfg-certificats` — « Certificats médicaux » : génération, numérotation et archivage des certificats délivrés. Un certificat est un acte engageant : en-tête
-/// officielle, nom du praticien signataire, numéro unique, archivé au dossier. Le modèle fournit la trame, le praticien la complète et la signe. RG-14 — un
-/// certificat délivré s'ANNULE par archivage motivé, il ne s'efface pas.
+/// `cfg-certificats` — « Certificats médicaux » : UNE SEULE SOURCE (Direction, 23/11/2026). L'écran montre les certificats et attestations de la clinique tels que le registre unique de
+/// « Certificats & attestations » (M1) les porte : les TYPES sont ceux de « Types de pièces certifiantes » (collection `typesPiece`), les pièces DÉLIVRÉES celles du registre `pieces`, numérotées
+/// par la série annuelle de leur sigle, tarifées par la grille et passées par la caisse. Il les LIT : la délivrance, la réédition et l'annulation motivée (RG-14) se font au registre.
 ///
-/// Écarts portés fidèlement (consignés E842, E843) : l'année du numéro est écrite « 2026 » en dur ; « délivrés ce mois » ne compare que le numéro du mois.
+/// L'ancien registre à huit modèles de cet écran (`certificats`, numérotation « CERT-AAAA-NNNN », sans tarif ni caisse) était une SECONDE source : ses deux listes de types, ses deux numérotations
+/// et ses deux compteurs divergeaient (voir `docs/modifications/formulaires-patient-ged-visites-23-11.md`). Il ne délivre plus rien ; ses fiches éventuelles restent lisibles et rééditables
+/// (« Ancien registre ») : on ne détruit rien (RG-14).
 class EcranCertificats extends StatelessWidget with EcranMaquette {
   const EcranCertificats({super.key});
   @override
@@ -171,50 +175,75 @@ class EcranCertificats extends StatelessWidget with EcranMaquette {
   String get description => 'Génération, numérotation et archivage des certificats délivrés par la clinique.';
   @override
   String get regle =>
-      'Un certificat est un acte engageant : il porte l’en-tête officielle, le nom du praticien signataire, un numéro unique et reste archivé au dossier du patient. Le modèle fournit la trame — le praticien la complète et la signe. RG-14 — un certificat délivré s’annule par archivage motivé, il ne s’efface pas.';
+      'Un seul registre : les types sont ceux de « Types de pièces certifiantes », les pièces délivrées celles de « Certificats & attestations » (Soins › Patients & Dossier médical), numérotées par leur sigle, tarifées par la grille et passées par la caisse. Cet écran les lit ; la délivrance, la réédition et l’annulation motivée (RG-14 — une pièce délivrée s’annule par archivage, elle ne s’efface pas) se font au registre.';
+
+  @override
+  List<Widget> actionsEntete(BuildContext context) {
+    final c = ContexteEcran.of(context);
+    return [
+      if (c.droit.editer)
+        BoutonSigh(libelle: 'Délivrer une pièce', icone: LucideIcons.fileBadge, variante: VarianteBouton.secondaire, onPressed: () => c.aller('m1-pieces')),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
-    final col = c.magasin.collection('certificats');
+    final m = c.magasin;
+    final pieces = m.collection('pieces');
+    final ancien = m.collection('certificats');
     return ListenableBuilder(
-        listenable: col,
+        listenable: Listenable.merge([pieces, ancien, m.collection('typesPiece'), m.collection('versionsTarif'), m.collection('patients')]),
         builder: (ctx, _) {
-          final rows = col.actives;
+          final rows = pieces.actives;
+          final types = typesPiece(m);
+          // « Délivrées ce mois » compare l'ANNÉE ET le mois (la maquette ne comparait que le numéro du mois : écart E843, corrigé).
+          final mois = '${c.aujourdhui.year}-${c.aujourdhui.month.toString().padLeft(2, '0')}';
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             cfaLectureSeule(c),
             cfaKpis(cfaKpisCertificats(
                 delivres: rows.length,
-                types: cfaTypesCertificat.length,
-                ceMois: cfaDelivresCeMois(rows, c.aujourdhui),
-                praticiens: cfaDistincts(rows, 'praticien').length)),
+                types: types.length,
+                ceMois: rows.where((r) => '${r['dateDelivrance']}'.startsWith(mois)).length,
+                praticiens: cfaDistincts(rows, 'medecin').length)),
             const SizedBox(height: 16),
-            CarteSigh(titre: 'Types de certificats — cliquer pour rédiger', child: _grille(ctx, c, rows)),
+            CarteSigh(titre: 'Types de certificats — cliquer pour rédiger', child: _grille(ctx, c, types, rows)),
             const SizedBox(height: 16),
-            _registre(ctx, c, col, rows),
+            _registre(ctx, c, types, rows),
+            if (ancien.actives.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              NoteSigh(
+                  'Ancien registre : ${nombre(ancien.actives.length)} certificat(s) délivré(s) avant l’unification des deux registres. Ils restent lisibles et rééditables ; toute nouvelle pièce se délivre au registre unique de « Certificats & attestations ».',
+                  key: const Key('cfa:ancien-registre'),
+                  ton: TonSigh.attention,
+                  icone: LucideIcons.history),
+              const SizedBox(height: 12),
+              _ancienRegistre(ctx, c, ancien.actives),
+            ],
           ]);
         });
   }
 
-  Widget _grille(BuildContext ctx, ContexteEcran c, List<Fiche> rows) => LayoutBuilder(builder: (_, k) {
+  Widget _grille(BuildContext ctx, ContexteEcran c, List<PatTypePiece> types, List<Fiche> rows) => LayoutBuilder(builder: (_, k) {
         final colonnes = k.maxWidth >= 1024 ? 4 : (k.maxWidth >= 640 ? 2 : 1);
         final l = (k.maxWidth - 12 * (colonnes - 1)) / colonnes - 0.001;
         return Wrap(spacing: 12, runSpacing: 12, children: [
-          for (final t in cfaTypesCertificat)
-            SizedBox(width: l, child: _carte(ctx, c, t, rows.where((r) => r['type'] == t.id).length)),
+          for (final t in types) SizedBox(width: l, child: _carte(ctx, c, t, rows.where((r) => r['typeId'] == t.id).length)),
         ]);
       });
 
-  /// La carte d'un type : libellé et compte sur deux lignes. Le texte lu par l'infobulle est celui du bouton de la maquette (libellé suivi du compte).
-  Widget _carte(BuildContext ctx, ContexteEcran c, CfaTypeCertificat t, int n) {
+  /// La carte d'un type : libellé, nombre de pièces délivrées et prix de la grille (« à valider » tant qu'aucun prix n'est décidé, « non tarifé » sans acte). Le texte lu par l'infobulle est
+  /// celui du bouton (libellé suivi du compte). La carte ouvre le registre unique, où la pièce se délivre : l'écriture est ABSENTE sans le droit.
+  Widget _carte(BuildContext ctx, ContexteEcran c, PatTypePiece t, int n) {
     final sous = n > 0 ? '${nombre(n)} délivré(s)' : 'Aucun délivré';
+    final tarif = cfaVrai(t.tarifCode) ? _tarif(c.magasin, t.tarifCode, c.aujourdhui) : null;
+    final prix = tarif == null ? 'non tarifé' : (tarif['prixNonAssure'] == null ? 'prix à valider' : cfaMoney(tarif['prixNonAssure'], devise: true));
     return Tooltip(
       message: '${t.libelle}$sous',
       child: InkWell(
         key: Key('cfa:type:${t.id}'),
         borderRadius: BorderRadius.circular(12),
-        // Rédiger délivre un certificat : l'écriture est ABSENTE sans le droit (la carte reste lisible, elle ne s'ouvre pas).
-        onTap: c.droit.editer ? () => _rediger(ctx, c, t) : null,
+        onTap: c.droit.editer ? () => c.aller('m1-pieces') : null,
         child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: JetonsShell.slate200)),
@@ -228,25 +257,26 @@ class EcranCertificats extends StatelessWidget with EcranMaquette {
               Text(t.libelle, style: const TextStyle(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600, color: JetonsShell.slate800)),
               const SizedBox(height: 4),
               Text(sous, style: const TextStyle(fontSize: 12, height: 16 / 12, color: JetonsShell.slate400)),
+              Text(prix, key: Key('cfa:prix-type:${t.id}'), style: const TextStyle(fontSize: 12, height: 16 / 12, color: JetonsShell.slate500)),
             ])),
       ),
     );
   }
 
-  Widget _registre(BuildContext ctx, ContexteEcran c, CollectionMagasin col, List<Fiche> rows) {
-    String libelleType(Object? id) => cfaTypeCertificat(id)?.libelle ?? '$id';
+  Widget _registre(BuildContext ctx, ContexteEcran c, List<PatTypePiece> types, List<Fiche> rows) {
+    String libelleType(Fiche r) => '${r['libelle'] ?? types.where((t) => t.id == r['typeId']).map((t) => t.libelle).firstOrNull ?? r['typeId']}';
     return TableauSigh(
       titre: 'Registre des certificats délivrés',
       lignes: rows,
-      triInitial: 'date',
+      triInitial: 'dateDelivrance',
       sensInitial: 'desc',
       taillePage: 15,
       nomExport: 'certificats',
       messageVide: 'Aucun certificat délivré.',
-      filtres: [FiltreTableau(nom: 'type', libelle: 'Type', options: [for (final t in cfaTypesCertificat) OptionChamp(t.id, t.libelle)])],
+      filtres: [FiltreTableau(nom: 'typeId', libelle: 'Type', options: [for (final t in types) OptionChamp(t.id, t.libelle)])],
       colonnes: [
-        ColonneTableau(cle: 'numero', libelle: 'N°', sansCoupure: true, texte: (r) => '${r['numero'] ?? ''}', rendu: (_, r) => cfaCode(r['numero'])),
-        ColonneTableau(cle: 'date', libelle: 'Date', sansCoupure: true, texte: (r) => dateFR(DateTime.parse('${r['date']}'))),
+        ColonneTableau(cle: 'reference', libelle: 'N°', sansCoupure: true, texte: (r) => '${r['reference'] ?? ''}', rendu: (_, r) => cfaCode(r['reference'])),
+        ColonneTableau(cle: 'dateDelivrance', libelle: 'Date', sansCoupure: true, texte: (r) => dateFrM1(r['dateDelivrance']), valeur: (r) => r['dateDelivrance']),
         ColonneTableau(
             cle: 'patient',
             libelle: 'Patient',
@@ -255,29 +285,39 @@ class EcranCertificats extends StatelessWidget with EcranMaquette {
                   Text('${r['patient'] ?? ''}', style: const TextStyle(fontSize: 14, height: 20 / 14, color: JetonsShell.slate800)),
                   cfaCode(r['patientCode']),
                 ])),
-        ColonneTableau(cle: 'type', libelle: 'Type', texte: (r) => libelleType(r['type']), rendu: (_, r) => BadgeSigh(libelleType(r['type']), ton: TonSigh.navy)),
-        const ColonneTableau(cle: 'praticien', libelle: 'Praticien signataire'),
+        ColonneTableau(cle: 'libelle', libelle: 'Type', texte: libelleType, rendu: (_, r) => BadgeSigh(libelleType(r), ton: TonSigh.navy)),
+        const ColonneTableau(cle: 'medecin', libelle: 'Praticien signataire'),
+        ColonneTableau(cle: 'montant', libelle: 'Montant', droite: true, texte: (r) => r['montant'] == null ? '' : '${r['montant']}', rendu: (_, r) => Text(r['montant'] == null ? 'non tarifé' : cfaMoney(r['montant'], devise: true))),
       ],
       actionsLigne: (ctx2, r) => [
-        BoutonIcone(icone: LucideIcons.printer, libelle: 'Rééditer', onPressed: () => _imprimer(ctx2, c, r)),
-        if (c.droit.annuler) BoutonIcone(icone: LucideIcons.archive, libelle: 'Annuler le certificat', onPressed: () => _annuler(ctx2, col, r)),
+        BoutonIcone(icone: LucideIcons.printer, libelle: 'Rééditer', onPressed: () => afficherApercu(ctx2, EcranPieces.piece(ctx2, r))),
+        BoutonIcone(icone: LucideIcons.externalLink, libelle: 'Ouvrir au registre unique', onPressed: () => c.aller('m1-pieces')),
       ],
     );
   }
 
-  Future<void> _annuler(BuildContext ctx, CollectionMagasin col, Fiche r) async {
-    final motif = await confirmerAvecMotif(ctx,
-        titre: 'Annuler le certificat ${r['numero']} ?',
-        message:
-            'Le certificat est archivé, non supprimé (RG-14) : il reste au registre et restaurable. Un certificat déjà remis au patient garde sa valeur — l’annulation doit être motivée.',
-        libelleOk: 'Annuler le certificat',
-        dangereux: true);
-    if (motif == null || !ctx.mounted) return;
-    final annuler = col.archiver(r['id']);
-    ToastsSigh.afficher(ctx, 'Certificat annulé.', type: TypeToast.succes, annuler: annuler);
+  Widget _ancienRegistre(BuildContext ctx, ContexteEcran c, List<Fiche> rows) {
+    String libelleType(Object? id) => cfaTypeCertificat(id)?.libelle ?? '$id';
+    return TableauSigh(
+      titre: 'Ancien registre des certificats (lecture seule)',
+      lignes: rows,
+      triInitial: 'date',
+      sensInitial: 'desc',
+      taillePage: 15,
+      nomExport: 'certificats-ancien-registre',
+      messageVide: 'Aucun certificat.',
+      colonnes: [
+        ColonneTableau(cle: 'numero', libelle: 'N°', sansCoupure: true, texte: (r) => '${r['numero'] ?? ''}', rendu: (_, r) => cfaCode(r['numero'])),
+        ColonneTableau(cle: 'date', libelle: 'Date', sansCoupure: true, texte: (r) => dateFrM1(r['date']), valeur: (r) => r['date']),
+        ColonneTableau(cle: 'patient', libelle: 'Patient', texte: (r) => '${r['patient'] ?? ''} ${r['patientCode'] ?? ''}'),
+        ColonneTableau(cle: 'type', libelle: 'Type', texte: (r) => libelleType(r['type'])),
+        const ColonneTableau(cle: 'praticien', libelle: 'Praticien signataire'),
+      ],
+      actionsLigne: (ctx2, r) => [BoutonIcone(icone: LucideIcons.printer, libelle: 'Rééditer', onPressed: () => _imprimerAncien(ctx2, c, r))],
+    );
   }
 
-  void _imprimer(BuildContext ctx, ContexteEcran c, Fiche r) {
+  void _imprimerAncien(BuildContext ctx, ContexteEcran c, Fiche r) {
     final t = cfaTypeCertificat(r['type']);
     final p = c.magasin.collection('patients').parId(r['patientId']);
     cfaImprimer(ctx,
@@ -287,7 +327,7 @@ class EcranCertificats extends StatelessWidget with EcranMaquette {
           ('Patient', '${r['patient']}'),
           ('Dossier', '${r['patientCode']}'),
           ('Âge', ageTexte(p, c.aujourdhui)),
-          ('Date de délivrance', dateFR(DateTime.parse('${r['date']}'))),
+          ('Date de délivrance', dateFrM1(r['date'])),
           ('Praticien', '${r['praticien']}'),
           ('N° du certificat', '${r['numero']}'),
         ],
@@ -296,104 +336,5 @@ class EcranCertificats extends StatelessWidget with EcranMaquette {
           const BlocTexte('Certificat établi à la demande de l’intéressé(e) et remis en main propre pour servir et valoir ce que de droit.', italique: true),
         ],
         signatures: [Signature('Le praticien', nom: '${r['praticien']}', mention: 'Signature et cachet')]);
-  }
-
-  /// La rédaction : le texte se compose au fil de la saisie ; « Délivrer » numérote, archive au dossier, journalise (RG-12) puis imprime la pièce.
-  void _rediger(BuildContext ctx, ContexteEcran c, CfaTypeCertificat t) {
-    final patients = trierPar(c.magasin.collection('patients').actives, (p) => p['code']);
-    final praticiens = [
-      for (final e in c.magasin.collection('personnel').actives)
-        if (e['fonction'] == 'medecin' || e['fonction'] == 'sage_femme') '${e['nomComplet']}'
-    ];
-    final termeMax = seuilClinique(c.magasin, cfaCleTermeMaxCertificat, c.aujourdhui);
-    final champs = <ChampDef>[
-      ChampDef(
-          nom: 'patientCode',
-          libelle: 'Patient',
-          type: TypeChamp.select,
-          requis: true,
-          col: ColChamp.plein,
-          options: [for (final p in patients) OptionChamp('${p['code']}', '${p['code']} — ${p['nom']} ${p['prenom']}')]),
-      ChampDef(nom: 'praticien', libelle: 'Praticien signataire', type: TypeChamp.select, requis: true, options: [for (final p in praticiens) OptionChamp(p)]),
-      const ChampDef(nom: 'date', libelle: 'Date de délivrance', type: TypeChamp.date, requis: true),
-      for (final k in t.champs) _champ(k, termeMax),
-    ];
-    final ctl = ControleurFormulaire(champs, {'date': iso(c.aujourdhui)});
-
-    Map<String, Object?> valeurs() {
-      final v = <String, Object?>{for (final ch in champs) ch.nom: ctl[ch.nom]};
-      final p = patients.where((x) => x['code'] == v['patientCode']).firstOrNull;
-      v['patient'] = p != null ? '${p['nom']} ${p['prenom']}' : '……………';
-      return v;
-    }
-
-    afficherModale<void>(ctx,
-        titre: t.libelle,
-        sousTitre: 'Le texte se compose au fil de la saisie',
-        taille: TailleModale.lg,
-        corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          FormulaireSigh(controleur: ctl),
-          const SizedBox(height: 12),
-          const Text('APERÇU DU TEXTE', style: TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w600, letterSpacing: 0.6, color: JetonsShell.slate500)),
-          const SizedBox(height: 4),
-          ListenableBuilder(
-              listenable: ctl,
-              builder: (_, __) => Container(
-                  key: const Key('cfa:apercu-certificat'),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: JetonsShell.slate50, borderRadius: BorderRadius.circular(8), border: Border.all(color: JetonsShell.slate200)),
-                  child: Text(cfaComposerCertificat(t.trame, valeurs()), style: const TextStyle(fontSize: 14, height: 1.625, color: JetonsShell.slate700)))),
-          const SizedBox(height: 12),
-          const NoteSigh('Le certificat sera numéroté, archivé au dossier du patient et journalisé (RG-12). Il porte l’en-tête officielle et la signature du praticien.'),
-        ]),
-        pied: (fermer) => [
-              BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
-              BoutonSigh(
-                  libelle: 'Délivrer le certificat',
-                  icone: LucideIcons.fileBadge,
-                  onPressed: () {
-                    final v = ctl.valider();
-                    if (v == null) {
-                      ToastsSigh.afficher(ctx, 'Le formulaire comporte des erreurs.', type: TypeToast.erreur);
-                      return;
-                    }
-                    final col = c.magasin.collection('certificats');
-                    final p = patients.where((x) => x['code'] == v['patientCode']).firstOrNull;
-                    final fiche = <String, Object?>{
-                      for (final e in v.entries) e.key: cfaChampsCertificat[e.key]?.type == 'nombre' ? cfaNombre(e.value) : e.value,
-                    };
-                    fiche['type'] = t.id;
-                    fiche['numero'] = cfaNumeroCertificat(col.toutes, date: c.aujourdhui);
-                    fiche['patientId'] = p?['id'];
-                    fiche['patient'] = p != null ? '${p['nom']} ${p['prenom']}' : '—';
-                    fiche['texte'] = cfaComposerCertificat(t.trame, fiche);
-                    final r = col.inserer({'statut': 'actif', ...fiche, '_creePar': acteur(c).nom, '_creeLe': c.aujourdhui.toIso8601String()}, prefixe: 'CERT');
-                    c.magasin.journaliser('Délivrance de certificat', 'CFG', t.libelle, '${fiche['numero']}', null, {'patient': fiche['patient']});
-                    fermer();
-                    ToastsSigh.afficher(ctx, 'Certificat ${fiche['numero']} délivré.',
-                        type: TypeToast.succes, detail: '${t.libelle} — ${fiche['patient']}', annuler: r.annuler);
-                    _imprimer(ctx, c, r.fiche);
-                  }),
-            ]);
-  }
-
-  static ChampDef _champ(String k, int termeMax) {
-    final d = cfaChampsCertificat[k]!;
-    return ChampDef(
-        nom: k,
-        // Le terme d'un certificat de grossesse est borné par le RÉGLAGE en vigueur (1 à `consultation.termeMaxCertificatSemaines` semaines), plus par un littéral.
-        valider: k == 'termeSemaines' ? (v, _) => cfaErreurTerme(v, termeMax) : null,
-        libelle: d.libelle,
-        requis: true,
-        type: switch (d.type) {
-          'nombre' => TypeChamp.nombre,
-          'date' => TypeChamp.date,
-          'select' => TypeChamp.select,
-          'zone' => TypeChamp.textarea,
-          _ => TypeChamp.texte,
-        },
-        options: [for (final o in d.options) OptionChamp(o)],
-        lignes: d.lignes ?? 3,
-        col: d.plein ? ColChamp.plein : ColChamp.demi);
   }
 }

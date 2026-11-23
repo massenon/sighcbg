@@ -45,7 +45,6 @@ const Map<String, Tolerance> _tolerances = {
   'lib/src/paie/pai_moteur.dart': (sites: 1, motif: 'axe FONCTION : le signataire « comptable » d’une pièce de paie est cherché par la fonction du personnel'),
   'lib/src/rh/rhb_regles.dart': (sites: 8, motif: 'FONCTIONS des règles de planning et colonnes de la grille des primes (NS 132)'),
   'lib/src/tableaux_de_bord/tbb_regles.dart': (sites: 3, motif: 'FONCTIONS paramédicales comptées par le tableau du surveillant'),
-  '../../apps/poste/lib/modules/cfg/cfa_pieces.dart': (sites: 2, motif: 'axe FONCTION du personnel (`fonction`/`qualite` de la fiche de l’agent, D.CAPACITES) : une liste d’options de praticiens, pas une décision de droit sur le RÔLE de la session'),
   '../../apps/poste/lib/modules/m1/pieces.dart': (sites: 1, motif: 'axe FONCTION du personnel (`fonction`/`qualite` de la fiche de l’agent, D.CAPACITES) : une liste d’options de praticiens, pas une décision de droit sur le RÔLE de la session'),
   '../../apps/poste/lib/modules/m10/rhb_planning.dart': (sites: 4, motif: 'FONCTIONS dont la grille de la semaine affiche les agents'),
   '../../apps/poste/lib/modules/m2/ag_commun.dart': (sites: 1, motif: 'axe FONCTION du personnel (`fonction`/`qualite` de la fiche de l’agent, D.CAPACITES) : une liste d’options de praticiens, pas une décision de droit sur le RÔLE de la session'),

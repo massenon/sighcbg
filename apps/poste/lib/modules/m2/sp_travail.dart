@@ -27,6 +27,15 @@ List<Fiche> entreprisesClientes(Magasin m) => [
         if (s['categorie'] == 'entreprise') s
     ];
 
+/// Les natures de visite AJOUTÉES par saisie libre : libellés actifs du référentiel `elementsReference` (liste `naturesVisiteTravail`), en base, jamais dans le code.
+List<String> naturesAjoutees(Magasin m) => [
+      for (final f in m.collection(colElementsReference).actives)
+        if (f['liste'] == refListeNaturesVisiteTravail) '${f['libelle']}'
+    ];
+
+/// Le refus nommé d'une visite, tel qu'il s'affiche : `CODE — motif geste`.
+RefusSpec _refusVisite(MdtRefus r) => RefusSpec('${r.code} — ${r.motif} ${r.geste}');
+
 List<Fiche> visitesTravail(Magasin m) => [
       for (final x in m.collection('consultations').actives)
         if (specDeLaConsultation(x) == _code && x['statut'] == 'terminee') x
@@ -120,10 +129,14 @@ ConsultationEnregistree enregistrerVisiteTravail(ContexteEcran c, Fiche spec, Ma
   final m = c.magasin;
   final patient = patientParCode(m, v['patientCode']);
   if (patient == null) throw RefusSpec('Patient introuvable au répertoire : ${v['patientCode']}.');
-  final nature = mdtNature(v['nature']);
-  if (nature == null) throw const RefusSpec('Choisir la nature de la visite : embauche, périodique ou reprise.');
-  final entreprise = entreprisesClientes(m).where((e) => e['id'] == v['entrepriseId']).firstOrNull;
-  if (entreprise == null) throw const RefusSpec('Choisir l’entreprise cliente du salarié.');
+  // NATURE ET ENTREPRISE : une valeur de la liste, ou « Autre… » avec sa saisie libre. Seul un nom manquant refuse (refus nommé) ; rien d'écrit avant que tout soit net.
+  final ajoutees = naturesAjoutees(m);
+  final rn = mdtResoudreNature(v['nature'], libelleLibre: v['natureAutre'], ajoutees: ajoutees);
+  if (rn.nature == null) throw _refusVisite(rn.refus!);
+  final nature = rn.nature!;
+  final re = mdtResoudreEntreprise(v['entrepriseId'], nomLibre: v['entrepriseAutre'], entreprises: entreprisesClientes(m));
+  if (re.entreprise == null) throw _refusVisite(re.refus!);
+  final choisie = re.entreprise!;
   final refus = specRefusSaisie(spec['modele'], v);
   if (refus != null) throw RefusSpec(refus);
   final saisie = specSeparer(spec['modele'], v);
@@ -133,11 +146,46 @@ ConsultationEnregistree enregistrerVisiteTravail(ContexteEcran c, Fiche spec, Ma
   final col = m.collection('consultations');
   final annulations = <VoidCallback>[];
 
-  // La visite passe par la caisse ; un acte sans tarif est DIT, jamais facturé à zéro.
-  final lg = ligneActe(c, patient, nature.acte, categorie: 'medecine_travail', date: date);
+  // L'entreprise saisie librement devient une ENTREPRISE CLIENTE (souscripteur de catégorie « entreprise », M9) : la fiche naît ici, les visites suivantes la proposent. Si le registre
+  // des souscripteurs refuse l'écriture, le nom reste libre sur la visite : l'enregistrement n'est jamais bloqué.
+  var entrepriseId = choisie.id ?? '';
+  if (choisie.nouvelle) {
+    try {
+      final sous = m.collection('souscripteurs').inserer({
+        'statut': 'actif',
+        'nom': choisie.nom,
+        'categorie': 'entreprise',
+        'assureur': '',
+        'assureurNom': '',
+        'police': '',
+        'contact': '',
+        'effectif': null,
+        'actesExclus': <Object?>[],
+        'produitsExclus': <Object?>[],
+        'accordPrealable': <Object?>[],
+        'source': 'Créée depuis une visite de médecine du travail (23/11/2026) : compagnie, police et convention à compléter en Assurances & créances.',
+      }, prefixe: 'SOU');
+      entrepriseId = '${sous.fiche['id']}';
+      annulations.add(sous.annuler);
+    } catch (_) {
+      entrepriseId = '';
+    }
+  }
+  // La nature saisie librement entre au référentiel des natures (en base) : les visites suivantes la proposent.
+  if (nature.ajoutee) {
+    final r = m.collection(colElementsReference).inserer(
+        {'id': refIdElement(refListeNaturesVisiteTravail, nature.libelle), 'liste': refListeNaturesVisiteTravail, 'libelle': nature.libelle, 'statut': 'actif', 'origine': 'saisie'},
+        prefixe: 'ELR');
+    annulations.add(r.annuler);
+  }
+
+  // La visite passe par la caisse ; un acte sans tarif est DIT, jamais facturé à zéro. Une nature saisie librement n'a pas d'acte tarifé : la visite s'enregistre, sans pièce de caisse, et le dit.
+  final ({Map<String, Object?>? ligne, String? note}) lg = nature.acte == null
+      ? (ligne: null, note: 'Nature « ${nature.libelle} » sans acte tarifé : aucune pièce de caisse n’est émise. Tarifer l’acte dans « Tarifs et prix » pour la facturer.')
+      : ligneActe(c, patient, nature.acte!, categorie: 'medecine_travail', date: date);
   EmissionSpec? emission;
   if (lg.ligne != null) {
-    emission = emettrePiece(c, patient, [lg.ligne!], specTypeMedecineTravail, complement: {'entrepriseId': '${entreprise['id']}', 'specialite': _code});
+    emission = emettrePiece(c, patient, [lg.ligne!], specTypeMedecineTravail, complement: {'entrepriseId': entrepriseId, 'specialite': _code});
     annulations.add(emission.annuler);
   }
   final montant = emission == null ? 0 : emission.factures.fold<num>(0, (a, f) => a + nombreOuZero(f['montantTTC']));
@@ -151,14 +199,16 @@ ConsultationEnregistree enregistrerVisiteTravail(ContexteEcran c, Fiche spec, Ma
       praticienId: praticienId,
       date: date,
       reference: numeroSuivant('consultation.consultations', date: date, existants: col.toutes),
-      motif: '${v['motif'] ?? ''}'.trim().isEmpty ? '${nature.libelle} — ${entreprise['nom']}' : '${v['motif']}'.trim(),
+      motif: '${v['motif'] ?? ''}'.trim().isEmpty ? '${nature.libelle} — ${choisie.nom}' : '${v['motif']}'.trim(),
       tarif: montant);
   final ins = col.inserer({
     ...base,
     'type': specTypeMedecineTravail,
     'natureVisite': nature.code,
-    'entrepriseId': '${entreprise['id']}',
-    'entreprise': '${entreprise['nom']}',
+    // Le libellé d'une nature saisie librement est gardé sur la visite (la liste peut changer, la visite se relit).
+    if (nature.ajoutee || mdtNature(nature.code) == null) 'natureLibelle': nature.libelle,
+    'entrepriseId': entrepriseId,
+    'entreprise': choisie.nom,
     'poste': '${saisie.reponses['poste'] ?? patient['profession'] ?? ''}',
     'aptitude': aptitude,
     if (emission != null) 'factureId': emission.factures.first['id'],
@@ -249,7 +299,11 @@ class EcranMdtVisites extends StatelessWidget with EcranMaquette {
               triInitial: 'date',
               sensInitial: 'desc',
               filtres: [
-                FiltreTableau(nom: 'nature', libelle: 'Nature', options: [for (final x in mdtNatures) OptionChamp(x.code, x.libelle)], correspond: (r, v) => _codeNature(r['natureVisite']) == v),
+                FiltreTableau(
+                    nom: 'nature',
+                    libelle: 'Nature',
+                    options: [for (final x in mdtNaturesProposees(naturesAjoutees(m))) OptionChamp(x.code, x.libelle)],
+                    correspond: (r, v) => (_codeNature(r['natureVisite']) ?? '${r['natureVisite']}') == v),
                 FiltreTableau(nom: 'aptitude', libelle: 'Avis', options: [for (final a in mdtAptitudes) OptionChamp(a)], correspond: (r, v) => r['aptitude'] == v),
               ],
               actions: [
@@ -260,7 +314,7 @@ class EcranMdtVisites extends StatelessWidget with EcranMaquette {
                 ColonneTableau(cle: 'date', libelle: 'Date', valeur: (r) => '${r['date'] ?? ''}', texte: (r) => dateHeureFr(r['date'])),
                 ColonneTableau(cle: 'patient', libelle: 'Salarié', texte: (r) => '${r['patient']} ${r['patientCode'] ?? ''}'),
                 const ColonneTableau(cle: 'entreprise', libelle: 'Entreprise'),
-                ColonneTableau(cle: 'natureVisite', libelle: 'Nature', texte: (r) => mdtNature(r['natureVisite'])?.libelle ?? '${r['natureVisite'] ?? ''}'),
+                ColonneTableau(cle: 'natureVisite', libelle: 'Nature', texte: (r) => mdtLibelleNature(r)),
                 const ColonneTableau(cle: 'poste', libelle: 'Poste'),
                 ColonneTableau(
                     cle: 'aptitude',
@@ -312,14 +366,29 @@ class EcranMdtVisites extends StatelessWidget with EcranMaquette {
           libelle: 'Nature de la visite',
           type: TypeChamp.select,
           requis: true,
-          options: [for (final x in mdtNatures) OptionChamp(x.code, x.libelle)]),
+          // Les natures réglementaires, celles déjà ajoutées (en base), puis « Autre… » : la liste n'est jamais bloquante.
+          options: [for (final x in mdtNaturesProposees(naturesAjoutees(m))) OptionChamp(x.code, x.libelle), const OptionChamp(mdtChoixAutre, 'Autre…')]),
+      const ChampDef(
+          nom: 'natureAutre',
+          libelle: 'Libellé de la nature de la visite',
+          requis: true,
+          col: ColChamp.plein,
+          condition: (controle: 'nature', quand: [mdtChoixAutre]),
+          aide: 'Sans acte tarifé : la visite s’enregistre sans pièce de caisse, et la nature est proposée aux visites suivantes.'),
       ChampDef(
           nom: 'entrepriseId',
           libelle: 'Entreprise cliente',
           type: TypeChamp.select,
           requis: true,
           recherche: true,
-          options: [const OptionChamp('', '— Choisir l’entreprise —'), for (final e in entreprisesClientes(m)) OptionChamp('${e['id']}', '${e['nom']}')]),
+          options: [const OptionChamp('', '— Choisir l’entreprise —'), for (final e in entreprisesClientes(m)) OptionChamp('${e['id']}', '${e['nom']}'), const OptionChamp(mdtChoixAutre, 'Autre entreprise…')]),
+      const ChampDef(
+          nom: 'entrepriseAutre',
+          libelle: 'Nom de l’entreprise',
+          requis: true,
+          col: ColChamp.plein,
+          condition: (controle: 'entrepriseId', quand: [mdtChoixAutre]),
+          aide: 'L’entreprise est enregistrée comme entreprise cliente (compagnie, police et convention à compléter en Assurances & créances) et proposée aux visites suivantes.'),
       for (final f in champsConsultationSpec(m, spec))
         if (f.nom != 'q_entreprise')
           f.nom == 'patientCode'
@@ -378,7 +447,7 @@ class EcranMdtVisites extends StatelessWidget with EcranMaquette {
     final fa = (r['ficheAptitude'] as Map?)?.cast<String, Object?>();
     afficherTiroir<void>(ecran,
         titre: '${r['patient']}',
-        sousTitre: '${r['reference'] ?? ''} — ${mdtNature(r['natureVisite'])?.libelle ?? 'Visite'}',
+        sousTitre: '${r['reference'] ?? ''} — ${mdtLibelleNature(r).isEmpty ? 'Visite' : mdtLibelleNature(r)}',
         largeurMax: 672,
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           DescListeSigh([
@@ -416,7 +485,7 @@ class EcranMdtVisites extends StatelessWidget with EcranMaquette {
                           ('Salarié', '${r['patient']}'),
                           ('Entreprise', '${r['entreprise'] ?? ''}'),
                           ('Poste', '${r['poste'] ?? ''}'),
-                          ('Visite', '${mdtNature(r['natureVisite'])?.libelle ?? ''} du ${_jour(r['date'])}'),
+                          ('Visite', '${mdtLibelleNature(r)} du ${_jour(r['date'])}'),
                         ],
                         blocs: [
                           BlocTexte('Avis : ${fa['conclusion']}', gras: true),

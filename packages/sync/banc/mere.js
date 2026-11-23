@@ -35,6 +35,8 @@ const FAMILLES = {
   patients: 'A', rendezvous: 'A',
   /* les FICHES des scans (courriers, documents du dossier patient) et leur registre par empreinte : des fiches descriptives ; le FICHIER reste chez la mère (voir fichiers-ref.js) */
   courriers: 'A', documentsPatient: 'A', fichiers: 'A',
+  /* LES ÉLÉMENTS DE RÉFÉRENCE (23/11/2026) : allergies, antécédents, natures de visite (A, fiches descriptives) ; miroir de `sync_dart/lib/src/mere.dart`. */
+  elementsReference: 'A',
   /* Lot OCR-C : les LECTURES du texte des scans (lecture machine, correction signée d'une personne) : ajout seul, identité commune, jamais vers un téléphone. Le RÉGLAGE de la lecture est un
      référentiel (R : la mère seule l'écrit, les fileuls le reçoivent). La file de lecture (`fileOcr`) reste locale au poste. */
   lecturesOcr: 'B', reglagesOcr: 'R',

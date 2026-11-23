@@ -36,7 +36,7 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
   const EcranPieces({super.key});
 
   @override
-  String get description => 'Délivrance, numérotation et impression des quatorze pièces certifiantes de la clinique.';
+  String get description => 'Délivrance, numérotation et impression des pièces certifiantes de la clinique.';
 
   @override
   String get regle =>

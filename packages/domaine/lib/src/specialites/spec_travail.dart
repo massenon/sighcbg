@@ -8,6 +8,7 @@
 ///  * la CONVENTION de visites est la seule donnée nouvelle : période, périodicité, nombre de visites prévues — l'entreprise ne s'y recopie pas.
 library;
 
+import '../parametres/elements_reference.dart' show refCle, refCodeNature, refLibelleSaisi;
 import '../parametres/listes_reference.dart' show ListesReference;
 import '../format/format_fr.dart';
 import '../parametres/parametres_clinique.dart' show seuilSeme;
@@ -33,6 +34,92 @@ const mdtNatures = <MdtNature>[
 ];
 
 MdtNature? mdtNature(Object? code) => mdtNatures.where((n) => n.code == code || n.libelle == code).firstOrNull;
+
+/// L'option « Autre… » / « Autre entreprise… » des listes de la visite (23/11/2026) : une valeur d'option, jamais un code de nature ni un identifiant d'entreprise. Elle ouvre la saisie libre.
+const mdtChoixAutre = '__autre__';
+
+/// Un refus nommé de la visite : code, motif lisible, geste de correction.
+typedef MdtRefus = ({String code, String motif, String geste});
+
+/// La nature RETENUE pour une visite : l'une des trois réglementaires (acte et grille), ou une nature ajoutée par saisie libre (`autre-…`), SANS acte tarifé — le logiciel n'invente aucun tarif :
+/// la visite s'enregistre, la caisse DIT qu'aucun acte n'est tarifé pour elle.
+class MdtNatureRetenue {
+  const MdtNatureRetenue(this.code, this.libelle, {this.acte, this.codeTarif, this.ajoutee = false});
+  final String code;
+  final String libelle;
+  final String? acte;
+  final String? codeTarif;
+
+  /// Vrai quand le libellé vient d'une saisie libre (il enrichit alors le référentiel des natures).
+  final bool ajoutee;
+  bool get tarifee => acte != null;
+}
+
+/// Les natures PROPOSÉES : les trois réglementaires, puis les natures ajoutées (libellés du référentiel `elementsReference`, liste `naturesVisiteTravail`), sans doublon.
+List<({String code, String libelle})> mdtNaturesProposees(Iterable<String> ajoutees) {
+  final sortie = <({String code, String libelle})>[for (final n in mdtNatures) (code: n.code, libelle: n.libelle)];
+  final vus = {for (final n in mdtNatures) refCle(n.libelle)};
+  for (final a in ajoutees) {
+    final l = refLibelleSaisi(a);
+    if (l.isNotEmpty && vus.add(refCle(l))) sortie.add((code: refCodeNature(l), libelle: l));
+  }
+  return sortie;
+}
+
+/// Résout le choix de la nature : [choix] est le code d'une option ([mdtNatures] ou une nature ajoutée) ou [mdtChoixAutre] avec le [libelleLibre] saisi. Un libellé libre qui est celui d'une
+/// nature réglementaire (ou déjà ajoutée) la désigne, sans doublon. Aucun refus tant que la nature est nommée.
+({MdtNatureRetenue? nature, MdtRefus? refus}) mdtResoudreNature(Object? choix, {Object? libelleLibre, Iterable<String> ajoutees = const []}) {
+  final reg = mdtNature(choix);
+  if (reg != null) return (nature: MdtNatureRetenue(reg.code, reg.libelle, acte: reg.acte, codeTarif: reg.codeTarif), refus: null);
+  final proposees = mdtNaturesProposees(ajoutees);
+  if (choix == mdtChoixAutre) {
+    final libre = refLibelleSaisi(libelleLibre);
+    if (libre.isEmpty) {
+      return (nature: null, refus: (code: 'NATURE_VISITE_REQUISE', motif: 'La nature « Autre… » demande son libellé.', geste: 'Saisir le libellé de la nature de la visite.'));
+    }
+    final reglementaire = mdtNature(libre) ?? [for (final n in mdtNatures) if (refCle(n.libelle) == refCle(libre)) n].firstOrNull;
+    if (reglementaire != null) {
+      return (nature: MdtNatureRetenue(reglementaire.code, reglementaire.libelle, acte: reglementaire.acte, codeTarif: reglementaire.codeTarif), refus: null);
+    }
+    final connue = proposees.where((p) => refCle(p.libelle) == refCle(libre)).firstOrNull;
+    return (nature: MdtNatureRetenue(connue?.code ?? refCodeNature(libre), connue?.libelle ?? libre, ajoutee: connue == null), refus: null);
+  }
+  final connue = proposees.where((p) => p.code == '$choix').firstOrNull;
+  if (connue != null) return (nature: MdtNatureRetenue(connue.code, connue.libelle), refus: null);
+  return (nature: null, refus: (code: 'NATURE_VISITE_REQUISE', motif: 'Aucune nature de visite choisie.', geste: 'Choisir la nature dans la liste, ou « Autre… » pour la saisir.'));
+}
+
+/// Le libellé d'une nature lue sur la fiche d'une visite : la réglementaire, sinon le libellé gardé sur la visite (`natureLibelle`), sinon la valeur brute.
+String mdtLibelleNature(Map<String, Object?> visite) =>
+    mdtNature(visite['natureVisite'])?.libelle ?? ('${visite['natureLibelle'] ?? ''}'.isNotEmpty ? '${visite['natureLibelle']}' : '${visite['natureVisite'] ?? ''}');
+
+/// L'entreprise RETENUE pour une visite : une entreprise cliente existante (`id`), ou un nom libre ([nouvelle] : la fiche est à créer).
+class MdtEntrepriseRetenue {
+  const MdtEntrepriseRetenue(this.id, this.nom, {this.nouvelle = false});
+  final String? id;
+  final String nom;
+  final bool nouvelle;
+}
+
+/// Résout le choix de l'entreprise : [choix] est l'identifiant d'une entreprise cliente de [entreprises] ou [mdtChoixAutre] avec le [nomLibre] saisi. Un nom libre qui est celui d'une
+/// entreprise existante (sans accent ni casse) la désigne : aucun doublon de fiche. Aucun refus tant que l'entreprise est nommée.
+({MdtEntrepriseRetenue? entreprise, MdtRefus? refus}) mdtResoudreEntreprise(Object? choix, {Object? nomLibre, required Iterable<Map<String, Object?>> entreprises}) {
+  if (choix == mdtChoixAutre) {
+    final nom = refLibelleSaisi(nomLibre);
+    if (nom.isEmpty) {
+      return (entreprise: null, refus: (code: 'ENTREPRISE_NOM_REQUIS', motif: 'L’option « Autre entreprise… » demande le nom de l’entreprise.', geste: 'Saisir le nom de l’entreprise.'));
+    }
+    final connue = entreprises.where((e) => refCle(e['nom']) == refCle(nom)).firstOrNull;
+    return connue != null
+        ? (entreprise: MdtEntrepriseRetenue('${connue['id']}', '${connue['nom']}'), refus: null)
+        : (entreprise: MdtEntrepriseRetenue(null, nom, nouvelle: true), refus: null);
+  }
+  final e = entreprises.where((x) => x['id'] == choix).firstOrNull;
+  if (e == null) {
+    return (entreprise: null, refus: (code: 'ENTREPRISE_REQUISE', motif: 'Aucune entreprise cliente choisie.', geste: 'Choisir l’entreprise dans la liste, ou « Autre entreprise… » pour la saisir.'));
+  }
+  return (entreprise: MdtEntrepriseRetenue('${e['id']}', '${e['nom']}'), refus: null);
+}
 
 /// Les avis d'aptitude. Les trois premiers sont ceux que porte le registre des visites ; l'inaptitude définitive les complète.
 List<String> get mdtAptitudes => ListesReference.valeurs('listes.m2.aptitudesMedecineTravail');

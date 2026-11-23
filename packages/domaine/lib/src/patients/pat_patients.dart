@@ -5,6 +5,7 @@
 /// se lit à la date (moteur `carteValide` de la caisse), jamais sur une copie locale. RG-14 : on archive, on ne supprime pas.
 library;
 
+import '../parametres/elements_reference.dart';
 import '../parametres/listes_reference.dart' show ListesReference;
 import '../caisse/prise_en_charge.dart' show carteValide;
 import '../format/format_fr.dart';
@@ -21,9 +22,12 @@ bool patVrai(Object? v) => v != null && v != '' && v != 0 && v != false;
 const patGroupesSanguins = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
 
 /// `D.ANTECEDENTS` : la dernière entrée est l'absence d'antécédent — elle ne se coche pas, elle se déduit d'une liste vide.
-List<String> get patAntecedents => ListesReference.valeurs('listes.m1.antecedents');
+/// Les listes de choix des antécédents et des allergies : la liste d'attente du paramètre COMPLÉTÉE par les éléments de la collection `elementsReference` (écran « Éléments médicaux »).
+const patAucunAntecedent = 'Aucun antécédent notable';
+const patAucuneAllergie = 'Aucune allergie connue';
+List<String> get patAntecedents => ElementsReference.valeurs(refListeAntecedents, ListesReference.valeurs('listes.m1.antecedents'), enFin: const [patAucunAntecedent]);
 List<String> get patAntecedentsRisque => ListesReference.valeurs('listes.m1.antecedentsARisque');
-List<String> get patAllergies => ListesReference.valeurs('listes.m1.allergies');
+List<String> get patAllergies => ElementsReference.valeurs(refListeAllergies, ListesReference.valeurs('listes.m1.allergies'), enFin: const [patAucuneAllergie]);
 
 
 /// `liste(v)` : antécédents et allergies acceptent une liste OU l'ancienne chaîne unique ; « Aucun… » n'est pas une valeur.
@@ -170,6 +174,32 @@ bool patFiltreAntecedent(FichePat p, String v) => v == 'Aucun antécédent notab
 // Documents numérisés
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
+/// Le type « Autres » (Direction, 23/11/2026) : la DERNIÈRE option de la liste, toujours ; le titre du document y est alors obligatoire ([patTitreDocumentRequis]).
+const patTypeDocumentAutres = 'Autres';
+
+/// Les types proposés au dépôt, « Autres » toujours en dernier quelle que soit la liste reçue.
+List<String> patTypesDocumentOrdonnes(Iterable<String> types) {
+  final l = [for (final t in types) if (t != patTypeDocumentAutres) t];
+  return [...l, patTypeDocumentAutres];
+}
+
+/// Le titre est obligatoire quand le type est « Autres » (sans lui, le document ne se retrouve que par son nom de fichier) ; facultatif sinon.
+bool patTitreDocumentRequis(Object? type) => '${type ?? ''}'.trim() == patTypeDocumentAutres;
+
+/// Le refus nommé d'un titre manquant (`null` : recevable). Code `TITRE_DOCUMENT_REQUIS`, motif et geste de correction.
+({String code, String motif, String geste})? patRefusTitreDocument(Object? type, Object? titre) =>
+    patTitreDocumentRequis(type) && '${titre ?? ''}'.trim().isEmpty
+        ? (code: 'TITRE_DOCUMENT_REQUIS', motif: 'Le type « Autres » exige un titre : sans lui, le document ne se retrouve pas.', geste: 'Renseigner le titre du document.')
+        : null;
+
+/// Le titre à AFFICHER d'un document : son titre quand il est renseigné, sinon le nom du fichier déposé, sinon le type.
+String patTitreAffiche(Map<String, Object?> f) {
+  final t = '${f['titre'] ?? ''}'.trim();
+  if (t.isNotEmpty) return t;
+  final nom = '${f['fichier'] ?? ''}'.trim();
+  return nom.isNotEmpty ? nom : '${f['type'] ?? ''}';
+}
+
 const patTypesDocument = [
   'Ordonnance',
   'Résultat de laboratoire',
@@ -181,6 +211,7 @@ const patTypesDocument = [
   'Pièce d’identité',
   'Carte d’assurance',
   'Certificat médical',
+  patTypeDocumentAutres,
 ];
 
 /// `poidsDoc(o)` : « — », « 2 Ko », « 3.0 Mo » (JS : `toFixed(1)` et `Math.round`).

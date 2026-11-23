@@ -8,6 +8,7 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'commun_m1.dart';
+import 'elements_medicaux.dart' show enrichirElementsMedicaux;
 
 String _t(Object? v, [String vide = '—']) => patVrai(v) ? '$v' : vide;
 
@@ -33,14 +34,16 @@ class EcranAntecedents extends StatelessWidget with EcranMaquette {
             libelle: 'Antécédents',
             type: TypeChamp.multiselect,
             col: ColChamp.plein,
-            options: [for (final a in patAntecedents) if (a != 'Aucun antécédent notable') OptionChamp(a)]),
+            saisieLibre: true,
+            options: [for (final a in patAntecedents) if (a != patAucunAntecedent) OptionChamp(a)]),
         const ChampDef(nom: 'antecedentsAutres', libelle: 'Autres antécédents', col: ColChamp.plein),
         ChampDef(
             nom: 'allergies',
             libelle: 'Allergies connues',
             type: TypeChamp.multiselect,
             col: ColChamp.plein,
-            options: [for (final a in patAllergies) if (a != 'Aucune allergie connue') OptionChamp(a)]),
+            saisieLibre: true,
+            options: [for (final a in patAllergies) if (a != patAucuneAllergie) OptionChamp(a)]),
         const ChampDef(nom: 'traitementEnCours', libelle: 'Traitement en cours', col: ColChamp.plein),
         ChampDef(
             nom: 'groupeSanguin',
@@ -72,6 +75,7 @@ class EcranAntecedents extends StatelessWidget with EcranMaquette {
                       ToastsSigh.afficher(ctx, 'Le formulaire comporte des erreurs.', type: TypeToast.erreur);
                       return;
                     }
+                    enrichirElementsMedicaux(c.magasin, allergies: patListe(v['allergies']), antecedents: patListe(v['antecedents']));
                     fermer();
                     final annuler = c.magasin.collection('patients').mettreAJour(p['id'], v);
                     ToastsSigh.afficher(ctx, 'Éléments médicaux enregistrés.',

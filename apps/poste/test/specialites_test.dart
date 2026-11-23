@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
+import 'package:sigh_poste/modules/m2/sp_travail.dart' show entreprisesClientes, naturesAjoutees;
 
 import 'aide_polices.dart';
 import 'aide_prix.dart';
@@ -460,6 +461,64 @@ void main() {
       expect(m.collection('consultations').toutes, isEmpty);
       expect(m.collection('pieces').toutes, isEmpty);
       expect(m.collection('factures').toutes, isEmpty);
+    });
+
+    cas('une entreprise et une nature absentes des listes : « Autre entreprise… » et « Autre… » enregistrent la visite, créent l\'entreprise cliente et enrichissent les référentiels', (t) async {
+      final m = magasin(patients: 3, consultations: false);
+      await ouvrir(t, m, 'm2-mdt-visites', role: 'medecin');
+      await toucher(t, find.text('Nouvelle visite').first);
+      final ctl = t.widget<FormulaireSigh>(find.byType(FormulaireSigh).last).controleur;
+      expect(ctl.champs.firstWhere((c) => c.nom == 'nature').options.last.valeur, mdtChoixAutre);
+      expect(ctl.champs.firstWhere((c) => c.nom == 'entrepriseId').options.last.libelle, 'Autre entreprise…');
+      await choisir(t, 'nature', 'Autre…');
+      await saisir(t, 'natureAutre', 'visite de pré-reprise');
+      await choisir(t, 'entrepriseId', 'Autre entreprise…');
+      await saisir(t, 'entrepriseAutre', 'Menuiserie du Nord');
+      await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+      await saisir(t, 'q_poste', 'Menuisier');
+      await choisir(t, 'q_aptitude', 'Apte');
+      await saisir(t, 'diagnostic', 'RAS');
+      await toucher(t, find.text('Enregistrer la visite').last);
+      final c = m.collection('consultations').toutes.single;
+      expect(c['natureVisite'], 'autre-visite-de-pre-reprise');
+      expect(c['natureLibelle'], 'Visite de pré-reprise');
+      expect(c['entreprise'], 'Menuiserie du Nord');
+      final sous = m.collection('souscripteurs').toutes.firstWhere((s) => s['nom'] == 'Menuiserie du Nord');
+      expect(sous['categorie'], 'entreprise', reason: 'la fiche entreprise cliente est créée');
+      expect(c['entrepriseId'], sous['id']);
+      final nat = m.collection(colElementsReference).toutes.where((f) => f['liste'] == refListeNaturesVisiteTravail);
+      expect(nat.map((f) => f['libelle']), ['Visite de pré-reprise'], reason: 'la nature enrichit le référentiel (en base)');
+      // sans acte tarifé : aucune pièce de caisse pour la visite elle-même, la fiche d'aptitude reste tarifée
+      expect(m.collection('factures').toutes.where((f) => f['type'] == 'Médecine du travail'), isEmpty);
+      // les visites suivantes proposent l'une et l'autre ; la même entreprise saisie à nouveau ne crée pas de doublon
+      expect(entreprisesClientes(m).map((e) => e['nom']), contains('Menuiserie du Nord'));
+      expect(mdtNaturesProposees(naturesAjoutees(m)).map((n) => n.libelle), contains('Visite de pré-reprise'));
+      await toucher(t, find.text('Nouvelle visite').first);
+      await choisir(t, 'nature', 'Visite de pré-reprise');
+      await choisir(t, 'entrepriseId', 'Autre entreprise…');
+      await saisir(t, 'entrepriseAutre', ' menuiserie DU nord ');
+      await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+      await saisir(t, 'q_poste', 'Menuisier');
+      await choisir(t, 'q_aptitude', 'Apte');
+      await saisir(t, 'diagnostic', 'RAS');
+      await toucher(t, find.text('Enregistrer la visite').last);
+      expect(m.collection('souscripteurs').toutes.where((s) => '${s['nom']}'.toLowerCase().contains('menuiserie')), hasLength(1));
+      expect(m.collection(colElementsReference).toutes.where((f) => f['liste'] == refListeNaturesVisiteTravail), hasLength(1));
+      expect(m.collection('consultations').toutes, hasLength(2));
+    });
+
+    cas('« Autre… » sans libellé : refus, rien d\'écrit', (t) async {
+      final m = magasin(patients: 3, consultations: false);
+      await ouvrir(t, m, 'm2-mdt-visites', role: 'medecin');
+      await toucher(t, find.text('Nouvelle visite').first);
+      await choisir(t, 'nature', 'Autre…');
+      await choisir(t, 'entrepriseId', 'Société Cotonnière du Borgou');
+      await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+      await choisir(t, 'q_aptitude', 'Apte');
+      await saisir(t, 'diagnostic', 'RAS');
+      await toucher(t, find.text('Enregistrer la visite').last);
+      expect(find.text('Le formulaire comporte des erreurs.'), findsOneWidget, reason: 'le libellé de « Autre… » est obligatoire');
+      expect(m.collection('consultations').toutes, isEmpty);
     });
 
     cas('la fiche d\'aptitude d\'une visite qui n\'en a pas se délivre depuis la ligne, une seule fois', (t) async {

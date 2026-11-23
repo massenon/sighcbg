@@ -6,6 +6,7 @@ import 'releves.dart';
 import 'pieces.dart';
 import 'externe.dart';
 import 'documents.dart';
+import 'elements_medicaux.dart';
 
 typedef ConstruireEcran = Widget Function(BuildContext contexte, ConfigPoste config);
 
@@ -16,6 +17,8 @@ final Map<String, ConstruireEcran> ecransM1 = {
   'm1-patient-nouveau': (c, cfg) => const EcranPatientNouveau(),
   'm1-patient-profil': (c, cfg) => const EcranPatientProfil(),
   'm1-antecedents': (c, cfg) => const EcranAntecedents(),
+  // Ajouté au ruban par `DonneesNavigation.adapterManifeste` (Direction, 23/11/2026) : absent de la maquette.
+  'm1-elements-medicaux': (c, cfg) => const EcranElementsMedicaux(),
   'm1-constantes': (c, cfg) => const EcranConstantes(),
   'm1-reference': (c, cfg) => const EcranReference(),
   'm1-contre-reference': (c, cfg) => const EcranContreReference(),

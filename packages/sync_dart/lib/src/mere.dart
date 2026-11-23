@@ -44,6 +44,8 @@ const familleDeBase = <String, String>{
   // Les fiches des SCANS (courriers M13, documents du dossier patient M1) et leur registre par empreinte : des fiches descriptives. Le FICHIER ne voyage pas ici : il reste
   // chez la mère et un fileul le lit par `/sync/fichier/*` (blocs scellés).
   'courriers': 'A', 'documentsPatient': 'A', 'fichiers': 'A',
+  // Les ÉLÉMENTS DE RÉFÉRENCE enrichissables (Direction, 23/11/2026) : allergies, antécédents, natures de visite : des fiches descriptives (A), partagées par tous les postes. Aucune donnée nominative.
+  'elementsReference': 'A',
   // Lot OCR-C : les LECTURES du texte des scans (versions de texte lu par machine et CORRECTIONS signées d'une personne) sont des lignes de journal : ajout seul, identité commune
   // (deux postes qui lisent le même scan avec le même moteur ne font qu'une version : la seconde création est acceptée sans effet), jamais vers un téléphone. Le RÉGLAGE de la lecture
   // (moteur actif, délai, activation) est un référentiel : la MÈRE seule l'écrit, les fileuls le reçoivent. La FILE de lecture (`fileOcr`) reste locale à chaque poste : elle n'est pas ici.

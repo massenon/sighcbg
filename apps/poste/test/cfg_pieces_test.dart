@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/core/service_parametres.dart';
 import 'package:sigh_poste/kit/kit.dart';
+import 'package:sigh_poste/modules/m1/pieces.dart' show typesPiece;
 
 import 'aide_polices.dart';
 import 'm14_aide.dart';
@@ -96,8 +97,13 @@ void main() {
     });
   });
 
-  group('cfg-certificats', () {
-    casM14('ouverture : quatre indicateurs, huit types, registre vide qui le dit', (t) async {
+  group('cfg-certificats : une seule source avec « Certificats & attestations »', () {
+    M piece(String id, String typeId, String libelle, String date, {num? montant}) => {
+          'id': id, 'statut': 'actif', 'reference': 'REF-$id', 'typeId': typeId, 'libelle': libelle, 'dateDelivrance': date, 'patient': 'AGORO Awa', 'patientCode': 'CBG/1/26',
+          'medecin': 'IDOHOU Abraham', 'montant': montant,
+        };
+
+    casM14('ouverture : quatre indicateurs de la maquette, une carte par type du référentiel unique « typesPiece » (et non plus huit modèles à part), registre vide qui le dit', (t) async {
       final m = magasinM14();
       await ouvrirM14(t, m, 'cfg-certificats');
       for (final k in (ce['kpis'] as List).cast<List>()) {
@@ -105,113 +111,68 @@ void main() {
       }
       expect(find.text('Types de certificats — cliquer pour rédiger'), findsOneWidget);
       expect(find.text('Registre des certificats délivrés'), findsOneWidget);
-      for (final t0 in cfaTypesCertificat) {
-        expect(find.text(t0.libelle), findsOneWidget, reason: t0.libelle);
+      final types = m.collection('typesPiece').actives;
+      expect(types, isNotEmpty);
+      for (final ty in types) {
+        expect(find.byKey(Key('cfa:type:${ty['id']}')), findsOneWidget, reason: '${ty['libelle']}');
+        expect(find.text('${ty['libelle']}'), findsWidgets, reason: '${ty['libelle']}');
       }
-      expect(find.text('Aucun délivré'), findsNWidgets(8));
+      expect(find.byKey(const Key('cfa:type:repos')), findsNothing, reason: 'l’ancien gabarit « repos » n’est plus une seconde liste de types');
       expect(find.text('Aucun certificat délivré.'), findsOneWidget);
+      expect(find.byKey(const Key('cfa:ancien-registre')), findsNothing);
     });
 
-    casM14('la rédaction compose le texte au fil de la saisie : points de suspension tant que le champ est vide', (t) async {
+    casM14('les compteurs et le registre sont CEUX du registre unique : une pièce délivrée à « Certificats & attestations » s’y lit aussitôt, avec la même référence et le même prix de grille', (t) async {
       final m = magasinM14();
+      final types = m.collection('typesPiece').actives;
+      final cible = types.firstWhere((x) => x['tarifCode'] != null);
+      m.collection('pieces').inserer(piece('PCE1', '${cible['id']}', '${cible['libelle']}', '2026-10-12', montant: 7000), prefixe: 'PCE');
+      m.collection('pieces').inserer(piece('PCE2', '${cible['id']}', '${cible['libelle']}', '2026-09-12', montant: 7000), prefixe: 'PCE');
       await ouvrirM14(t, m, 'cfg-certificats');
-      await toucherM14(t, find.byKey(const Key('cfa:type:initial')));
-      expect(find.text('Certificat médical initial'), findsWidgets);
-      String apercu() => t.widget<Text>(find.descendant(of: find.byKey(const Key('cfa:apercu-certificat')), matching: find.byType(Text))).data!;
-      expect(apercu(), contains('……………'));
-      expect(apercu(), contains('avoir constaté : ……………. Incapacité totale de travail estimée à …………… jour(s)'));
-      await saisir(t, 'constatations', 'une plaie superficielle du bras');
-      await saisir(t, 'itt', '5');
-      expect(apercu(), contains('avoir constaté : une plaie superficielle du bras. Incapacité totale de travail estimée à 5 jour(s)'));
+      String kpi(String libelle) => t.widget<KpiSigh>(find.byWidgetPredicate((w) => w is KpiSigh && w.libelle == libelle)).valeur;
+      expect(kpi('Certificats délivrés'), '2');
+      expect(kpi('Types au catalogue'), '${typesPiece(m).length}', reason: 'les types sont ceux du référentiel unique, comme au registre de « Certificats & attestations »');
+      expect(kpi('Délivrés ce mois'), '1', reason: 'l’année ET le mois comptent (le 12/09 n’est pas du mois courant)');
+      expect(kpi('Praticiens signataires'), '1');
+      expect(find.text('REF-PCE1'), findsOneWidget);
+      expect(find.textContaining('2 délivré(s)'), findsOneWidget, reason: 'le compteur de la carte du type');
+      expect(m.collection('certificats').toutes, isEmpty, reason: 'aucune seconde collection n’est écrite');
     });
 
-    casM14('délivrance : numérotée, archivée au dossier, journalisée (RG-12), imprimée ; puis annulation MOTIVÉE (RG-14)', (t) async {
+    casM14('la carte d’un type ouvre le registre unique où la pièce se délivre ; « Rééditer » imprime la pièce du registre', (t) async {
       final m = magasinM14();
+      final cible = m.collection('typesPiece').actives.first;
+      m.collection('pieces').inserer(piece('PCE1', '${cible['id']}', '${cible['libelle']}', '2026-10-12'), prefixe: 'PCE');
       await ouvrirM14(t, m, 'cfg-certificats');
-      final patient = m.collection('patients').actives.first;
-      await toucherM14(t, find.byKey(const Key('cfa:type:aptitude')));
-      await choisirM14(t, 'patientCode', '${patient['code']} — ${patient['nom']} ${patient['prenom']}');
-      await saisir(t, 'activite', 'la natation');
-      final journalAvant = m.collection('audit').toutes.length;
-      await toucherM14(t, find.widgetWithText(BoutonSigh, 'Délivrer le certificat'));
-      final col = m.collection('certificats');
-      expect(col.actives.length, 1);
-      final f = col.actives.first;
-      expect(f['numero'], 'CERT-2026-0001');
-      expect(f['type'], 'aptitude');
-      expect(f['patientId'], patient['id']);
-      expect(f['patient'], '${patient['nom']} ${patient['prenom']}');
-      expect('${f['texte']}', contains('n’avoir constaté aucune contre-indication à la pratique de : la natation.'));
-      expect(find.text('Certificat CERT-2026-0001 délivré.'), findsOneWidget);
-      // Le journal porte la délivrance (en plus de la création de la fiche).
-      final journal = m.collection('audit').toutes.take(m.collection('audit').toutes.length - journalAvant).toList();
-      expect(journal.where((j) => j['action'] == 'Délivrance de certificat' && j['reference'] == 'CERT-2026-0001'), hasLength(1));
-      // La pièce s'ouvre à l'impression.
-      expect(find.text('CERTIFICAT D’APTITUDE PHYSIQUE'), findsWidgets);
-      expect(find.textContaining('Signature et cachet'), findsWidgets);
-      await t.pump(const Duration(seconds: 10));
-      Navigator.of(t.element(find.byType(Scaffold).first), rootNavigator: true).maybePop();
-      await t.pump(const Duration(milliseconds: 400));
-      // Annulation : le motif est exigé, la fiche reste au registre.
-      await toucherM14(t, find.byTooltip('Annuler le certificat').first);
-      await t.tap(find.widgetWithText(BoutonSigh, 'Annuler le certificat').last);
-      await t.pump(const Duration(milliseconds: 400));
-      expect(col.archivees, isEmpty, reason: 'sans motif, rien n’est annulé');
-      await t.enterText(find.byType(TextField).last, 'Erreur de patient');
-      await t.pump();
-      await t.tap(find.widgetWithText(BoutonSigh, 'Annuler le certificat').last);
-      await t.pump(const Duration(milliseconds: 400));
-      expect(col.archivees.length, 1);
-      expect(col.toutes.length, 1);
+      expect(find.byTooltip('Rééditer'), findsOneWidget);
+      await toucherM14(t, find.byKey(Key('cfa:type:${cible['id']}')));
+      expect(find.byKey(Key('cfa:type:${cible['id']}')), findsNothing, reason: 'l’écran a cédé la place au registre unique de « Certificats & attestations »');
     });
 
-    casM14('le terme d\'un certificat de grossesse est borné par le RÉGLAGE : 46 refusé à 45 (attente), accepté une fois réglé à 50 ; 51 refusé en nommant la borne', (t) async {
+    casM14('l’ancien registre à huit modèles reste LISIBLE (RG-14) : annoncé, rééditable, sans aucune délivrance possible', (t) async {
       final m = magasinM14();
-      final patient = m.collection('patients').actives.first;
-      Future<void> remplir(String terme) async {
-        await toucherM14(t, find.byKey(const Key('cfa:type:grossesse')));
-        await choisirM14(t, 'patientCode', '${patient['code']} — ${patient['nom']} ${patient['prenom']}');
-        await saisir(t, 'termeSemaines', terme);
-        await toucherM14(t, find.descendant(of: find.byKey(const Key('kit:champ:datePresumee')), matching: find.byType(InkWell)).first);
-        await toucherM14(t, find.text('OK'));
-        await toucherM14(t, find.widgetWithText(BoutonSigh, 'Délivrer le certificat'));
-      }
-
+      m.collection('certificats').inserer({
+        'statut': 'actif', 'numero': 'CERT-2026-0001', 'type': 'repos', 'date': '2026-09-02', 'patientCode': 'CBG/1/26', 'patient': 'AGORO Awa', 'praticien': 'IDOHOU Abraham',
+        'duree': 3, 'dateDebut': '2026-09-02',
+      }, prefixe: 'CERT');
       await ouvrirM14(t, m, 'cfg-certificats');
-      await remplir('46');
-      expect(find.text('Le terme doit être compris entre 1 et 45 semaines d’aménorrhée.'), findsOneWidget);
-      expect(m.collection('certificats').toutes, isEmpty, reason: 'refusé : rien d\'écrit, aucun numéro consommé');
-      // la clinique règle 50 semaines (version datée) : la même saisie est acceptée, 51 est refusée en nommant la NOUVELLE borne
-      serviceParametres(m, auteur: () => 'Test', horloge: () => DateTime(2026, 8, 16, 12))
-        ..semerDefauts()
-        ..regler(cfaCleTermeMaxCertificat, 50, '2026-01-01', motif: 'essai');
-      await ouvrirM14(t, m, 'cfg-certificats');
-      await remplir('51');
-      expect(find.text('Le terme doit être compris entre 1 et 50 semaines d’aménorrhée.'), findsOneWidget);
-      await saisir(t, 'termeSemaines', '46');
-      await toucherM14(t, find.widgetWithText(BoutonSigh, 'Délivrer le certificat'));
-      expect(m.collection('certificats').actives.length, 1);
-      expect(m.collection('certificats').actives.first['termeSemaines'], 46);
+      expect(find.byKey(const Key('cfa:ancien-registre')), findsOneWidget);
+      expect(find.text('Ancien registre des certificats (lecture seule)'), findsOneWidget);
+      expect(find.text('CERT-2026-0001'), findsOneWidget);
+      expect(find.widgetWithText(BoutonSigh, 'Délivrer le certificat'), findsNothing, reason: 'la délivrance n’existe plus ici');
+      expect(find.byTooltip('Annuler le certificat'), findsNothing);
+      expect(m.collection('certificats').actives, hasLength(1), reason: 'rien n’est supprimé');
     });
 
-    casM14('un champ obligatoire vide est REFUSÉ en le nommant : aucun numéro n’est consommé', (t) async {
-      final m = magasinM14();
-      await ouvrirM14(t, m, 'cfg-certificats');
-      await toucherM14(t, find.byKey(const Key('cfa:type:aptitude')));
-      await toucherM14(t, find.widgetWithText(BoutonSigh, 'Délivrer le certificat'));
-      expect(find.text('Le formulaire comporte des erreurs.'), findsOneWidget);
-      expect(find.text('Ce champ est obligatoire.'), findsWidgets);
-      expect(m.collection('certificats').toutes, isEmpty);
-    });
-
-    casM14('droits : sans le droit d’écrire, les types ne s’ouvrent pas ; sans le droit d’annuler, « Annuler le certificat » est ABSENT', (t) async {
+    casM14('droits : sans le droit d’écrire, ni « Délivrer une pièce » ni carte cliquable', (t) async {
       final m = magasinM14();
       await ouvrirM14(t, m, 'cfg-certificats', role: 'admin', donnees: donneesLectureSeule('admin', 'cfg-certificats'));
       expect(find.textContaining('Lecture seule'), findsOneWidget);
-      await t.tap(find.byKey(const Key('cfa:type:aptitude')));
+      expect(find.widgetWithText(BoutonSigh, 'Délivrer une pièce'), findsNothing);
+      final cible = m.collection('typesPiece').actives.first;
+      await t.tap(find.byKey(Key('cfa:type:${cible['id']}')));
       await t.pump(const Duration(milliseconds: 400));
-      expect(find.widgetWithText(BoutonSigh, 'Délivrer le certificat'), findsNothing);
-      expect(find.byTooltip('Annuler le certificat'), findsNothing);
+      expect(find.byKey(Key('cfa:type:${cible['id']}')), findsOneWidget, reason: 'la carte ne navigue pas sans le droit d’écrire');
     });
   });
 }

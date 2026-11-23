@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert' show base64;
-import 'package:sigh_domaine/sigh_domaine.dart' show DroitsGestes, IdentiteClinique, ListesReference, colDocumentsFiscaux, parCollectionParametres, cfbEssentielles, droitsDepuisMatrice, tarCollectionsReferentiel, valCollectionValidations, ErreurSchemaDonnees, parametreDateIso, cleEmpreinte, cleLireTexte, cleMajSauvegardeMaxHeures, cleMajValiditeAutorisationHeures, seuilEntierDe, epRoleMere, epRoleFileul;
+import 'package:sigh_domaine/sigh_domaine.dart' show DroitsGestes, IdentiteClinique, ListesReference, ElementsReference, colElementsReference, colDocumentsFiscaux, parCollectionParametres, cfbEssentielles, droitsDepuisMatrice, tarCollectionsReferentiel, valCollectionValidations, ErreurSchemaDonnees, parametreDateIso, cleEmpreinte, cleLireTexte, cleMajSauvegardeMaxHeures, cleMajValiditeAutorisationHeures, seuilEntierDe, epRoleMere, epRoleFileul;
 import 'core/secret_admin.dart';
 import 'core/service_parametres.dart';
 import 'package:sigh_sync/sigh_sync.dart';
@@ -296,6 +296,8 @@ Future<void> main() async {
   // LES LISTES DE RÉFÉRENCE (lot « listes ») : les listes de libellés métier se lisent au registre des paramètres (versions datées, famille R), jamais d'une constante ;
   // sans fiche (poste jamais semé), la liste d'attente de la définition.
   ListesReference.brancher(() => magasin.collection(parCollectionParametres).toutes, horloge: () => magasin.horloge());
+  // Les éléments de référence enrichissables (allergies, antécédents, natures de visite) : la collection complète la liste d'attente des paramètres.
+  ElementsReference.brancher(() => magasin.collection(colElementsReference).toutes);
   for (final probleme in persistance.problemes) {
     debugPrint(probleme);
   }
