@@ -153,9 +153,22 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | U 7-8 | Publication des fileuls | La mère publie leur état ; nom du poste = étiquette d'appairage (40 caractères, jamais un identifiant de dossier), avec consigne |
 | U 9 | Version du protocole | La mère PUBLIE un numéro de version |
 | U 10 | Accès du panneau du relais | Réservé aux comptes `superadmin` |
-| U 11 | Fileul « jamais vu » | Alerte après 3 jours sans premier contact |
+| U 11 | Fileul « jamais vu » | Alerte après 1 jour sans premier contact (corrigé le 23/11/2026 : 3 jours était trop) |
 | U 12 | Écran « Synchronisation » | À PORTER AU POSTE (la mère a déjà les compteurs) |
 | T | Lecture OCR | ACTIVÉE d'office dès qu'un moteur est installé ; moteur LOCAL installé avec le poste ; texte conservé sans limite ; relance par qui peut écrire sur l'écran de la pièce ; texte lu d'une zone 2 voyage vers tous les fileuls (seul l'affichage est de zone) ; trois scans d'essai (dossier propre au poste, hors dépôt) |
 | S | Fichiers | Même clé que le magasin (une seule clé à sauvegarder) ; pas de transit par le relais en ligne ; PDF ouvert dans l'application du système depuis une copie temporaire en clair (effacée après dix minutes) ; rôle de la zone déclaré par le poste ; le poste mère et son service partagent le dossier des fichiers |
 | R 1 | Grand Stock importé par un fileul | Le gestionnaire de stock peut créer et importer le stock initial (c'est son rôle) ; synchronisation automatique vers les autres postes (à rapprocher de AB ci-dessus) |
 | R 2, 8, 9 | Sorties sur lot en attente, deux fileuls, annulation | Sortie déjà faite sur lot refusé : article chez le fileul seul, « Refusée par la mère », restitution partielle ; même inventaire adopté, cellule qui change refusée `DOUBLON_MAGASIN` ; annulation permise tant que la mère n'a pas statué, refusée après (`MOUVEMENT_POSTERIEUR` pour le Grand Stock) |
+
+## Confirmations du 23/11/2026 (soir)
+
+| Sujet | Décision |
+|---|---|
+| Stock initial par un fileul (AB, R 1) | CONFIRMÉ : le gestionnaire de stock crée et importe le stock initial depuis son poste, synchronisé automatiquement vers la mère et les autres fileuls ; contrôle contre le double comptage au rejeu du journal ; R 2 reste valable (sortie sur lot refusé : « Refusée par la mère », article chez le fileul seul) |
+| Validation à distance par la Direction (AD) | CONFIRMÉ : décision signée appliquée par la mère |
+| Moteur OCR (T) | TESSERACT, embarqué dans l'installateur, activé d'office |
+| Écran « Synchronisation » (U 12) | Au poste, côté MÈRE comme côté FILEUL |
+| Version du protocole (U 9) | La mère la publie : OUI |
+| Alerte d'un fileul « jamais vu » (U 11) | UN JOUR (et non trois) |
+| Instantané daté du stock (AC), horodatage de création des factures (AD) | À faire |
+| Retrait de `catalogueTarifs` (AF) | EN SUSPENS : la Direction demande pourquoi le retirer ; rien n'est retiré tant qu'elle n'a pas tranché |
