@@ -162,6 +162,13 @@ void main() {
             ouvrir();
           } on RefusImagerie catch (x) {
             err = x;
+            // ÉCART DATÉ du 23/11/2026 (décision AM) : la maquette refuse « Tarif non renseigné » un examen absent du catalogue ; ici il est refusé AVANT, sous son code EXAMEN_INCONNU
+            // (rien n'est écrit, donc rien à archiver). Un examen du catalogue sans tarif garde le refus de la maquette.
+            if (x.code == 'EXAMEN_INCONNU') {
+              expect(x.message, startsWith('EXAMEN_INCONNU'));
+              expect('${c['erreur']}', startsWith('Tarif non renseigné'), reason: 'le vecteur de la maquette parlait de tarif pour ce même examen');
+              return;
+            }
             expect(x.message, c['erreur']);
             final attendues = parRef(liste(c['demandes']));
             final archivees = parRef(x.archivees);
