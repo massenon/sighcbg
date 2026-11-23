@@ -34,6 +34,7 @@ import 'm8/avoirs.dart';
 import 'm8/caisse.dart';
 import 'm8/dashboard.dart';
 import 'm8/etat_caisse_modalite.dart';
+import 'm8/factures_tiers.dart';
 import 'm8/rapprochement_mobile_money.dart';
 import 'm8/facturation.dart';
 import 'm8/factures.dart';
@@ -110,6 +111,8 @@ Map<String, ConstruireEcran> ecransPortes(
     'm8-recettes': (c, cfg) => const EcranRecettes(),
     // Ajoutés au ruban par `DonneesNavigation.adapterManifeste` (Direction, 23/11/2026) : absents de la maquette.
     'm8-etat-caisse-modalite': (c, cfg) => const EcranEtatCaisseModalite(),
+    // « Factures à un tiers » (Direction, 23/11/2026, BE 1 à BE 12) : écran ajouté au ruban par `DonneesNavigation.adapterManifeste`.
+    'm8-factures-tiers': (c, cfg) => const EcranFacturesTiers(),
     'm8-rapprochement-mm': (c, cfg) => const EcranRapprochementMobileMoney(),
     'm8-operations': (c, cfg) => const EcranOperations(),
     if (controleur != null)
