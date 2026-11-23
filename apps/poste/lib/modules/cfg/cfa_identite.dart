@@ -188,7 +188,7 @@ class _CarteIdentiteState extends State<_CarteIdentite> {
     const ChampDef.section('Dénomination'),
     const ChampDef(nom: 'nom', libelle: 'Dénomination sociale', requis: true, col: ColChamp.plein),
     const ChampDef(nom: 'nomCourt', libelle: 'Nom court (en-tête des pièces)', requis: true),
-    const ChampDef(nom: 'sigle', libelle: 'Sigle', requis: true, aide: 'Préfixe des codes et des numéros de pièces (CBG/12/26). Les codes déjà attribués ne changent pas.'),
+    const ChampDef(nom: 'sigle', libelle: 'Sigle', requis: true),
     const ChampDef(nom: 'logo', libelle: 'Logo (chemin de la ressource)', aide: 'Un chemin de ressource, pas un fichier : le fichier se dépose dans « Ressources graphiques ».'),
     const ChampDef(nom: 'slogan', libelle: 'Devise ou slogan', col: ColChamp.plein),
     const ChampDef(nom: 'formulePolitesse', libelle: 'Formule de politesse (bas des factures)', col: ColChamp.plein, aide: 'Vide : aucune formule n’est imprimée.'),
@@ -198,7 +198,7 @@ class _CarteIdentiteState extends State<_CarteIdentite> {
     const ChampDef(nom: 'email', libelle: 'Adresse électronique', type: TypeChamp.email),
     const ChampDef(nom: 'telephones', libelle: 'Téléphones (séparés par « / »)', requis: true),
     const ChampDef(nom: 'telephoneRdv', libelle: 'Ligne rendez-vous'),
-    const ChampDef(nom: 'ifuDate', libelle: 'Date de l’IFU (imprimée après le numéro)', aide: 'Texte tel qu’il s’écrit sur le papier : « 26 novembre 2010 ». Vide : l’en-tête n’imprime que le numéro.'),
+    const ChampDef(nom: 'ifuDate', libelle: 'Date de l’IFU (imprimée après le numéro)'),
     const ChampDef.section('Options d’impression (réglages d’exploitation, lus par le moteur d’impression)'),
     const ChampDef(nom: 'filigrane', libelle: 'Filigrane par défaut', type: TypeChamp.select, options: [OptionChamp('', ''), OptionChamp('Document officiel'), OptionChamp('Confidentiel')]),
   ], {

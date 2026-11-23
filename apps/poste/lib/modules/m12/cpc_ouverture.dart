@@ -28,10 +28,6 @@ class EcranOuverture extends StatefulWidget with EcranMaquette {
   String get description => 'Report des soldes de bilan au 1ᵉʳ janvier — les à-nouveaux, écrits au journal AN.';
 
   @override
-  String get regle =>
-      'Seules les classes 1 à 5 se reportent : un compte de charge ou de produit ne passe jamais à l’exercice suivant, il est soldé par le résultat, qui s’inscrit au compte 13 du passif. Le reporter reviendrait à compter deux fois la même dépense. Le report est refusé s’il ne s’équilibre pas : un à-nouveau boiteux propagerait le déséquilibre à toutes les années suivantes. La pièce naît en brouillon — la validation reste un geste humain.';
-
-  @override
   State<EcranOuverture> createState() => _EtatOuverture();
 }
 

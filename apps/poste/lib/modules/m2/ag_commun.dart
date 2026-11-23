@@ -514,13 +514,6 @@ Future<void> passageSansRendezVousAg(BuildContext ecran) {
       titre: 'Enregistrer un passage sans rendez-vous',
       taille: TailleModale.lg,
       corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const NoteSigh(
-            'L’heure d’arrivée est tracée : c’est elle qui mesure l’attente à l’accueil. L’orientation dirige le patient vers le service compétent et prépare sa prise en charge.'),
-        const SizedBox(height: 12),
-        const NoteSigh(
-            'Deux voies, et une seule à la fois : sélectionner un patient du répertoire, ou renseigner nom, prénom, quartier et téléphone d’une personne non enregistrée. Cette seconde voie n’ouvre aucun dossier médical et ne consomme aucun code patient.',
-            icone: LucideIcons.userPlus),
-        const SizedBox(height: 12),
         FormulaireSigh(controleur: ctl),
       ]),
       pied: (fermer) => [

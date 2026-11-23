@@ -22,10 +22,6 @@ class EcranOrganisation extends StatelessWidget with EcranMaquette {
   @override
   String get description => 'Secteurs de la clinique, structure hiérarchique et rôles qui en découlent.';
   @override
-  String get regle =>
-      'Deux référentiels administrables. Les secteurs (NS 145/08/DA/CBG/2026) donnent la maille réelle des habilitations et de l’évaluation des services. L’organigramme pilote la matrice RBAC : chaque poste porte un rôle qui détermine son périmètre d’accès. Retirer un secteur ou un poste l’archive : rien n’est supprimé, tout se restaure.';
-
-  @override
   List<Widget> actionsEntete(BuildContext context) {
     final c = ContexteEcran.of(context);
     return [
@@ -78,9 +74,6 @@ class _OngletSecteurs extends StatelessWidget {
         builder: (ctx, _) {
           final rows = trierPar(col.actives, (s) => s['ordre']);
           return cfaPile([
-            NoteSigh(
-                '${CfaNs145.reference} — ${CfaNs145.objet}, signée le ${dateFR(DateTime.parse(CfaNs145.dateSignature))} par ${paiSignataireLibelle(c.magasin.collection('personnel').actives, PaiQualite.daf, CfaNs145.signataire)}, avec effet au ${dateFR(DateTime.parse(CfaNs145.dateEffet))}. Une note ultérieure se saisit ici : le référentiel est versionné par sa source, pas par le code.',
-                icone: LucideIcons.fileCheck2),
             CfaTableau(
               collection: 'secteurs',
               entite: 'Secteur',

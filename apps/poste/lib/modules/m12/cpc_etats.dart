@@ -31,10 +31,6 @@ class EcranEtatsFinanciers extends StatefulWidget with EcranMaquette {
   String get description => 'Bilan, compte de résultat, flux de trésorerie, disponibilités et fiche de synthèse — au format de la liasse DGI.';
 
   @override
-  String get regle =>
-      'L’écran reproduit les cinq feuillets de la liasse de démonstration (code DEMO) : mêmes références, mêmes libellés, même ordre. La colonne « déposé » CITE le document — elle ne se recalcule pas ; la colonne « exercice en cours » est CALCULÉE depuis le journal, par les préfixes de comptes SYSCOHADA. Une ligne que le journal n’alimente pas reste vide : un zéro y ferait croire à un solde nul là où il n’y a pas de donnée. Les écarts internes du document sont signalés, jamais arbitrés. $cpbMentionDemonstration';
-
-  @override
   State<EcranEtatsFinanciers> createState() => _EtatEtats();
 }
 

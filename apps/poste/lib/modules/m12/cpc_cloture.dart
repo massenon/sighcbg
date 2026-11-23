@@ -33,10 +33,6 @@ class EcranCloture extends StatefulWidget with EcranMaquette {
       'Sélecteur d’exercice, pré-clôture, clôture en deux gestes, à-nouveaux et lettrage des tiers.';
 
   @override
-  String get regle =>
-      'Trois états : ouvert, en clôture (les modules n’écrivent plus), clôturé (lecture seule). Le circuit (démarrer, clôturer, rouvrir) est un droit réglable de la fiche de rôle (d’origine : l’administrateur et la Directrice Administrative) : la clôture définitive vient d’une autre personne que celle qui a démarré, et la réouverture se fait avec un motif, par contre-passation. La caisse continue d’encaisser : une pièce s’enregistre toujours dans l’exercice de sa date.';
-
-  @override
   State<EcranCloture> createState() => _EtatCloture();
 }
 

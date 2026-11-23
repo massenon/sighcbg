@@ -22,18 +22,11 @@ class EcranBadgesImpression extends StatelessWidget with EcranMaquette {
   @override
   String get description => 'Sélection multiple puis pose sur feuille A4 avec repères de découpe, ou impression carte par carte.';
   @override
-  String get regle =>
-      'Deux voies, selon le matériel : l’imprimante à cartes reçoit une carte à la fois, au format CR80 ; la planche A4 en pose dix par feuille, à découper. Un badge retiré n’est jamais proposé à l’impression — réimprimer une carte retirée la remettrait en circulation.';
-
-  @override
   Widget build(BuildContext context) => RhbEcoute(collections: const ['badges', 'modelesBadge', 'personnel'], construire: _corps);
 
   Widget _corps(BuildContext context, ContexteEcran c) {
     final rows = trierPar([for (final b in rhbActives(c, 'badges')) if (rhcEtatBadge(b['etat']).actif) b], (b) => b['agent']);
     return rhbEspace([
-      const NoteSigh(
-          'La planche pose dix badges par feuille (2 × 5 au format CR80). Sélectionner davantage de cartes engendre les feuilles nécessaires, dans l’ordre du tableau.',
-          icone: LucideIcons.printer),
       TableauSigh(
         titre: 'Badges imprimables',
         lignes: rows,

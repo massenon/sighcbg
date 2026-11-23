@@ -39,10 +39,6 @@ class EcranAib extends StatelessWidget with EcranMaquette {
   @override
   String get description => 'Barème de l’AIB retenu à la source, versionné par date d’effet : ce qui est arrêté, ce qui ne l’est pas.';
 
-  @override
-  String get regle =>
-      'L’AIB est un acompte prélevé à la source : ce que la clinique RETIENT est une dette envers l’État (compte d’AIB retenu), reversée le 10 du mois suivant ; ce qu’elle SUBIT sur ses propres factures est une créance (compte d’AIB subi), imputée sur l’impôt sur les bénéfices (compte d’imputation). Les comptes se lisent aux Paramètres (« Validations de l’AIB », onglet « Comptes de l’AIB »). Seule une version ARRÊTÉE par la Direction s’applique ; une version arrêtée ne se réécrit pas : une correction ajoute une version à une date d’effet postérieure.';
-
   static const sourceBareme =
       'Décision de la Direction de Baguidi : taux de 5 % généralisé à compter du 07/09/2026. Les taux de 1 % et de 3 % figurent aux pièces de la clinique d’origine, sans champ d’application arrêté.';
 

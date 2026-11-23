@@ -24,10 +24,6 @@ class EcranEvaluations extends StatelessWidget with EcranMaquette {
       'Évaluation du rendement selon les quatre critères de la note de service, avec calcul automatique du prélèvement sur salaire brut.';
 
   @override
-  String get regle =>
-      'Barème de la note $rhbNs131Reference, en vigueur depuis le ${dateFR(DateTime.parse(rhbNs131DateEffet))}. Le prélèvement total s’applique au salaire brut de l’agent.';
-
-  @override
   Widget build(BuildContext context) => RhbEcoute(
       collections: const ['evaluations', 'baremeNS131', 'historiqueBareme', 'personnel', 'planning', 'reglages'], construire: _corps);
 

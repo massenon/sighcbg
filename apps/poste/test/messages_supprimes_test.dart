@@ -1,0 +1,51 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'rg_non_affiche_test.dart' show litteraux;
+
+/// Garde-fou (Direction, 23/11/2026) : des messages affichés (bandeaux, notes, aides de champ) ont été SUPPRIMÉS du logiciel. On supprime le
+/// texte affiché, jamais la règle de gestion. Cette liste datée empêche qu'un de ces textes revienne dans un littéral de `lib/` ou du domaine.
+/// Le détail (écran d'origine, fichiers modifiés) est dans `docs/modifications/messages-supprimes-23-11.md`.
+const _supprimesLe23112026 = <String>[
+  // A. liste de la Direction
+  'Préfixe des codes et des numéros de pièces',
+  'Répartition des secteurs de la clinique et désignation des responsables, signée le',
+  'Deux référentiels administrables',
+  'Texte tel qu’il s’écrit sur le papier',
+  'Le catalogue tarifaire est le référentiel central',
+  // B. captures du dossier « suppressions »
+  'L’heure d’arrivée est tracée : c’est elle qui mesure l’attente',
+  'Deux voies, et une seule à la fois',
+  'L’écran reproduit le formulaire de la liasse de démonstration',
+  'L’écran reproduit le formulaire déposé (feuillet 8/51)',
+  'Le seuil repose sur une distinction et une seule',
+  'L’écran reproduit les cinq feuillets de la liasse de démonstration',
+  'Le compte de résultat 2025 n’est pas un simple archivage',
+  'Rien n’est inventé ni recalculé : le document est cité',
+  'L’AIB est un acompte prélevé à la source',
+  'Chaque obligation du calendrier est déroulée sur l’exercice',
+  'Trois états : ouvert, en clôture',
+  'Seules les classes 1 à 5 se reportent : un compte de charge ou de produit',
+  'Le badge ne porte aucune couleur en dur',
+  'Un badge se RETIRE, il ne se supprime jamais',
+  'Deux voies, selon le matériel',
+  'La planche pose dix badges par feuille',
+  'Le prélèvement total s’applique au salaire brut de l’agent',
+];
+
+void main() {
+  test('les messages supprimés le 23/11/2026 ne reviennent pas dans les littéraux de lib/ et du domaine', () {
+    final fautes = <String>[];
+    for (final racine in ['lib', '../../packages/domaine/lib']) {
+      for (final f in Directory(racine).listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
+        for (final t in litteraux(f.readAsStringSync())) {
+          for (final x in _supprimesLe23112026) {
+            if (t.contains(x)) fautes.add('${f.path} : $x');
+          }
+        }
+      }
+    }
+    expect(fautes, isEmpty, reason: 'message supprimé par la Direction (23/11/2026) revenu :\n${fautes.join('\n')}');
+  });
+}
