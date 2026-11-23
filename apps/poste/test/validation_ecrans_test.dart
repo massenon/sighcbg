@@ -159,12 +159,11 @@ void main() {
       });
     }
 
-    casM14('les pièces du code : check-listes du bloc, répartition des charges, barème de l’ITS, jeu d’import (fiche VRF-<cible>)', (t) async {
+    casM14('les pièces du code : check-listes du bloc, répartition des charges, barème de l’ITS (fiche VRF-<cible> ; plus de jeu d’import : écart voulu du 23/11/2026)', (t) async {
       final cas = [
         (famille: 'checklists_bloc', ecran: 'm3-bloc-checklist', cible: 'checklist-bloc'),
         (famille: 'repartition_charges', ecran: 'm12-seuil-rentabilite', cible: 'repartition-fixe-variable'),
         (famille: 'bareme_its', ecran: 'cfg-comptabilite', cible: 'bareme-its'),
-        (famille: 'jeux_import', ecran: 'imp-analyses', cible: 'imp-analyses'),
       ];
       for (final c in cas) {
         final famille = valFamille(c.famille)!;

@@ -243,7 +243,7 @@ void main() {
     expect(find.widgetWithText(BoutonSigh, 'Ouvrir'), findsNothing);
     expect(jeuxImport.length, 26);
     expect(find.text('Proposition à valider'), findsNothing);
-    expect(find.text('Supporté'), findsNWidgets(25));
+    expect(find.text('Supporté'), findsNWidgets(26)); // 23/11/2026 : le catalogue des analyses est « Supporté » (plus de validation manuelle)
     expect(find.textContaining('Source : '), findsNothing);
     expect(find.textContaining('Écrit dans : '), findsNothing);
     expect(find.textContaining('Aucun lot à ce jour'), findsNothing);

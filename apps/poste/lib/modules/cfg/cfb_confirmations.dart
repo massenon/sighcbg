@@ -46,10 +46,10 @@ String libelleConfirmation(Map<String, Object?>? f) => f == null
     ? 'Non confirmé : aucune confirmation (motif, auteur, date) n’est enregistrée à ce jour.'
     : 'Confirmé par ${f['confirmePar']} le ${_jourFr(f['confirmeLe'])}, avec effet au ${_jourFr(f['dateEffet'])}. Motif : ${f['motif']}';
 
-/// La modale de confirmation : date d'effet (proposée : [effetPropose], verrouillée quand [effetFige]) et motif, tous deux obligatoires ; avec [texte], le TEXTE CITÉ
-/// (référence du texte qui fonde la valeur) est demandé lui aussi, obligatoire. Rend `(dateEffet, motif, texte)` ou `null`.
-Future<({String dateEffet, String motif, String texte})?> demanderConfirmation(BuildContext context,
-    {required String titre, required String ce, required DateTime effetPropose, bool effetFige = false, bool texte = false}) {
+/// La modale de confirmation : date d'effet (proposée : [effetPropose], verrouillée quand [effetFige]) et motif, tous deux obligatoires. Le champ « Texte cité » obligatoire
+/// est retiré (décision de la Direction du 23/11/2026 : le motif suffit). Rend `(dateEffet, motif)` ou `null`.
+Future<({String dateEffet, String motif})?> demanderConfirmation(BuildContext context,
+    {required String titre, required String ce, required DateTime effetPropose, bool effetFige = false}) {
   final ctl = ControleurFormulaire([
     ChampDef(
         nom: 'dateEffet',
@@ -66,17 +66,10 @@ Future<({String dateEffet, String motif, String texte})?> demanderConfirmation(B
         col: ColChamp.plein,
         requis: true,
         aide: 'Sur quoi repose la confirmation : texte officiel, notification de l’organisme, avis de l’expert-comptable.'),
-    if (texte)
-      const ChampDef(
-          nom: 'texte',
-          libelle: 'Texte cité',
-          col: ColChamp.plein,
-          requis: true,
-          aide: 'La référence du texte qui fonde la valeur (loi de finances, décret, arrêté), avec sa date : sans elle, la valeur reste « à confirmer ».'),
   ], {
     'dateEffet': iso(effetPropose),
   });
-  return afficherModale<({String dateEffet, String motif, String texte})>(context,
+  return afficherModale<({String dateEffet, String motif})>(context,
       titre: titre,
       sousTitre: ce,
       corps: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -100,7 +93,7 @@ Future<({String dateEffet, String motif, String texte})?> demanderConfirmation(B
                         ToastsSigh.afficher(ctx, 'Le formulaire comporte des erreurs.', type: TypeToast.erreur);
                         return;
                       }
-                      Navigator.of(ctx, rootNavigator: true).pop((dateEffet: '${v['dateEffet']}', motif: '${v['motif']}'.trim(), texte: '${v['texte'] ?? ''}'.trim()));
+                      Navigator.of(ctx, rootNavigator: true).pop((dateEffet: '${v['dateEffet']}', motif: '${v['motif']}'.trim()));
                     })),
           ]);
 }
@@ -131,18 +124,16 @@ PaiTauxPaie tauxPaieA(ContexteEcran c, DateTime date) => PaiTauxPaie.aLaDate(_pa
 /// « Confirmer » les taux de la CNSS (part ouvrière, part patronale, plafond — ce qui existe) : la valeur confirmée est celle en vigueur à la date d'effet choisie.
 Future<void> confirmerCnss(BuildContext context, ContexteEcran c) => confirmerTaux(context, c, fcoObjetCnss);
 
-/// « Confirmer » la valeur d'un objet daté (CNSS, VPS, barème de l'ITS) : celle EN VIGUEUR à la date d'effet choisie. Le barème de l'ITS exige le texte cité.
+/// « Confirmer » la valeur d'un objet daté (CNSS, VPS, barème de l'ITS) : celle EN VIGUEUR à la date d'effet choisie. Le texte cité n'est plus demandé (23/11/2026).
 Future<void> confirmerTaux(BuildContext context, ContexteEcran c, String objet) async {
-  final its = objet == fcoObjetBaremeIts;
   final r = await demanderConfirmation(context,
-      titre: objet == fcoObjetCnss ? 'Confirmer les taux de la CNSS' : 'Confirmer : ${_titreObjet(objet)}', ce: fcoLibelleDe(objet, fcoValeursDe(objet, tauxPaieA(c, c.aujourdhui))), effetPropose: c.aujourdhui, texte: its);
+      titre: objet == fcoObjetCnss ? 'Confirmer les taux de la CNSS' : 'Confirmer : ${_titreObjet(objet)}', ce: fcoLibelleDe(objet, fcoValeursDe(objet, tauxPaieA(c, c.aujourdhui))), effetPropose: c.aujourdhui);
   if (r == null || !context.mounted) return;
   final res = fcoConfirmerTaux(
       objet: objet,
       parametres: _parametres(c),
       dateEffet: r.dateEffet,
       motif: r.motif,
-      texte: r.texte,
       role: c.role,
       auteur: acteur(c).nom,
       maintenant: c.magasin.horloge(),
@@ -198,7 +189,7 @@ Future<void> poserVersionTaux(BuildContext context, ContexteEcran c, String obje
     const ChampDef(nom: 'motif', libelle: 'Motif', type: TypeChamp.textarea, lignes: 3, col: ColChamp.plein, requis: true,
         aide: 'Sur quoi repose le changement : texte officiel, notification de l’organisme, avis de l’expert-comptable.'),
     const ChampDef(nom: 'texte', libelle: 'Texte cité (facultatif)', col: ColChamp.plein,
-        aide: 'La référence du texte qui fonde la valeur. Pour le barème de l’ITS, sans texte cité, la version reste « à confirmer ».'),
+        aide: 'La référence du texte qui fonde la valeur (facultatif : le motif suffit).'),
   ];
   final ctl = ControleurFormulaire(champs, {
     if (objet == fcoObjetCnss) ...{'tauxOuvrier': paiNumTexte(t.cnssOuvriere), 'tauxPatronal': paiNumTexte(t.cnssPatronale)},
@@ -408,7 +399,7 @@ class CarteTauxPaie extends StatelessWidget {
               const SizedBox(height: 8),
               if (aConfirmer)
                 NoteSigh(
-                    'À confirmer : aucune confirmation de ce barème ne cite le texte qui le fonde. Il s’applique, mais reste marqué tant qu’un texte n’est pas cité.',
+                    'À confirmer : aucune confirmation de ce barème n’est enregistrée. Il s’applique, mais reste marqué tant qu’il n’est pas confirmé.',
                     key: const Key('fco:bareme_its:aconfirmer'),
                     ton: TonSigh.attention,
                     icone: LucideIcons.triangleAlert),

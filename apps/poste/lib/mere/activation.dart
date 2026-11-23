@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:sigh_sync/sigh_sync.dart';
@@ -48,12 +49,27 @@ class RelaisMereHttp implements RelaisMere {
           'Le relais n’a pas répondu : l’activation exige de le joindre (une seule mère par clinique). Vérifiez l’adresse du relais (sans « https:// ») et la connexion Internet de ce poste.');
     }
     if (r.statusCode == 200) return;
-    final j = r.body.isEmpty ? const {} : (jsonDecode(r.body) as Map);
+    // La réponse d'un site qui n'est pas le relais (page HTML, texte, adresse d'un autre service) ne se lit pas comme du JSON : on le dit en français courant,
+    // sans le texte de l'exception.
+    Map<Object?, Object?> j = const {};
+    try {
+      if (r.body.isNotEmpty) {
+        final lu = jsonDecode(r.body);
+        if (lu is Map) j = lu;
+      }
+    } catch (_) {
+      j = const {};
+    }
     if (r.statusCode == 403)
       throw ActivationRefusee(
           'secret_invalide', 'Le secret de la mère est refusé par le relais.');
-    throw ActivationRefusee('${j['code'] ?? 'http_${r.statusCode}'}',
-        '${j['motif'] ?? 'Refus du relais (${r.statusCode}).'}');
+    final motif = '${j['motif'] ?? ''}'.trim();
+    if (j['code'] == null && motif.isEmpty) {
+      throw ActivationRefusee('relais_refuse',
+          'Le site joint n’a pas accepté la demande : ce n’est probablement pas le relais web. Vérifiez l’adresse du relais (le site hébergé sur Internet, ou un relais local d’essai), puis recommencez.');
+    }
+    throw ActivationRefusee('${j['code'] ?? 'relais_refuse'}',
+        motif.isEmpty ? 'Le relais a refusé la demande. Vérifiez l’adresse et le secret, puis recommencez.' : motif);
   }
 
   @override
@@ -119,14 +135,50 @@ String normaliserAdresseRelais(String saisie) {
   return RegExp(r'^[a-zA-Z][a-zA-Z0-9+.-]*://').hasMatch(s) ? s : 'https://$s';
 }
 
+/// Le port du service de la mère sur ce poste (`ConfigMere.port`, 9000 par défaut).
+const int portMereParDefaut = 9000;
+
+/// L'adresse saisie est-elle celle de CE poste (boucle locale, `localhost`, ou l'une de ses adresses réseau) ? [locales] : les adresses réseau de la machine.
+bool adresseDeCePoste(String hote, Iterable<String> locales) {
+  final h = hote.trim().toLowerCase().replaceAll(RegExp(r'^\[|\]$'), '');
+  if (h == 'localhost' || h == '::1' || h == '0.0.0.0' || h == '::') return true;
+  if (RegExp(r'^127\.\d+\.\d+\.\d+$').hasMatch(h)) return true;
+  return locales.any((a) => a.trim().toLowerCase() == h);
+}
+
+/// Les adresses réseau de cette machine (IPv4 et IPv6), pour reconnaître « l'adresse de la mère » saisie à la place de celle du relais.
+Future<List<String>> adressesReseauDeCePoste() async {
+  try {
+    final l = await NetworkInterface.list(includeLoopback: true);
+    return [for (final i in l) for (final a in i.addresses) a.address];
+  } catch (_) {
+    return const [];
+  }
+}
+
+/// Refus nommé `relais_adresse_de_la_mere` : l'adresse saisie est celle de la mère (cet ordinateur, port du service), pas celle du relais web. Rend `null` si l'adresse convient.
+ActivationRefusee? refusAdresseDeLaMere(Uri relais, Iterable<String> locales, {int portMere = portMereParDefaut}) {
+  if (relais.hasPort && relais.port == portMere && adresseDeCePoste(relais.host, locales)) {
+    return ActivationRefusee('relais_adresse_de_la_mere',
+        'Cette adresse est celle de la mère (le service de synchronisation de cet ordinateur), pas celle du relais web. Saisissez l’adresse du site du relais web.');
+  }
+  return null;
+}
+
 /// Activation et désactivation du MODE MÈRE sur ce poste. Atomique : si le service ne démarre pas, la déclaration au
 /// relais est retirée et le poste reste fileul — jamais « mère déclarée » sans service pour la servir.
 class ActivationMere {
   ActivationMere(
       {required this.stockage,
       required this.service,
-      required this.relaisPour});
+      required this.relaisPour,
+      this.adressesLocales = adressesReseauDeCePoste,
+      this.portMere = portMereParDefaut});
   final StockageParametres stockage;
+
+  /// Les adresses réseau de ce poste (injectable pour les essais) et le port du service de la mère.
+  final Future<List<String>> Function() adressesLocales;
+  final int portMere;
   final ServiceMere service;
 
   /// Fabrique du client relais à partir de l'URL et du secret saisis (le secret n'est jamais conservé ici).
@@ -152,6 +204,8 @@ class ActivationMere {
     if (relais.isEmpty || Uri.tryParse(relais)?.hasScheme != true || !_hoteValide(Uri.tryParse(relais)?.host ?? ''))
       throw ActivationRefusee('relais_invalide',
           'Adresse du relais invalide (ex. sighcbg.exemple.bj).');
+    final refusMere = refusAdresseDeLaMere(Uri.parse(relais), await adressesLocales(), portMere: portMere);
+    if (refusMere != null) throw refusMere;
     if (secretMere.trim().isEmpty)
       throw ActivationRefusee(
           'secret_requis', 'Le secret de la mère est obligatoire.');
@@ -173,7 +227,7 @@ class ActivationMere {
         /* le relais est peut-être injoignable : la déclaration expirera avec le silence de la mère */
       }
       throw ActivationRefusee('service_non_demarre',
-          'Le service de synchronisation n’a pas pu démarrer : $e. Le poste reste fileul.');
+          'Le service de synchronisation n’a pas pu démarrer sur ce poste (le port est peut-être déjà pris par un autre programme). Le poste reste fileul ; fermez l’autre programme puis recommencez.');
     }
     final apres = p.avec(
         mode: ModePoste.mere,

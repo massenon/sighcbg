@@ -4,7 +4,7 @@
 /// LA CONFIRMATION AGIT SUR LES VALEURS (lot 1) : la CNSS, le VPS et le barème de l'ITS sont des PARAMÈTRES DATÉS (`paie/pai_baremes.dart`) que le moteur de paie lit à
 /// la date du bulletin. « Confirmer » atteste la version EN VIGUEUR à la date d'effet ; « Nouvelle version » ([fcoPoserVersion]) pose une valeur nouvelle datée (motif
 /// obligatoire, même geste réservé) et la confirme du même coup. Un bulletin déjà généré garde le taux de sa date ; une version qui contredirait un mois déjà généré
-/// est refusée (`PAIE_DEJA_GENEREE`). Le barème de l'ITS reste « à confirmer » tant qu'aucune confirmation de la valeur en vigueur ne CITE un texte (`TEXTE_REQUIS`).
+/// est refusée (`PAIE_DEJA_GENEREE`). Le barème de l'ITS reste « à confirmer » tant qu'aucune confirmation de la valeur en vigueur n'est enregistrée (le motif suffit : le champ « Texte cité » obligatoire est retiré, décision de la Direction du 23/11/2026 ; le texte reste facultatif).
 ///
 /// Trois règles, et elles commandent tout :
 ///
@@ -143,7 +143,6 @@ FcoRefus? fcoControleDroit({required String role, bool fileul = false, DroitsGes
   DroitsGestes? gestes,
   bool fileul = false,
   String? texte,
-  bool texteRequis = false,
 }) {
   ({FcoRefus? refus, Map<String, Object?>? fiche}) non(FcoRefus r) => (refus: r, fiche: null);
   final d = fcoControleDroit(role: role, fileul: fileul, gestes: gestes);
@@ -153,10 +152,6 @@ FcoRefus? fcoControleDroit({required String role, bool fileul = false, DroitsGes
     return non(const FcoRefus('MOTIF_OBLIGATOIRE', 'Le motif de la confirmation est obligatoire.', 'Dire sur quoi repose la confirmation : texte, notification de l’organisme, avis de l’expert-comptable.'));
   }
   final cite = (texte ?? '').trim();
-  if (texteRequis && cite.isEmpty) {
-    return non(const FcoRefus('TEXTE_REQUIS', 'Cette valeur ne se confirme qu’en citant le texte qui la fonde (loi de finances, décret, arrêté).',
-        'Renseigner le texte cité : sa référence et sa date.'));
-  }
   final effet = _jour(dateEffet);
   if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(effet)) {
     return non(const FcoRefus('DATE_EFFET_REQUISE', 'La date d’effet de la confirmation est obligatoire.', 'Choisir la date à partir de laquelle la valeur est confirmée.'));
@@ -324,15 +319,15 @@ Map<String, Object?>? fcoConfirmationDeLaValeur(Iterable<Map<String, Object?>> e
   return fcoMemeValeur(v is Map ? v : null, valeur) ? c : null;
 }
 
-/// Le barème de l'ITS en vigueur à [date] ([t]) est-il encore « À CONFIRMER » ? Oui tant qu'aucune confirmation de CETTE valeur ne cite un texte : le barème semé est
+/// Le barème de l'ITS en vigueur à [date] ([t]) est-il encore « À CONFIRMER » ? Oui tant qu'aucune confirmation de CETTE valeur n'est enregistrée : le barème semé est
 /// celui de la maquette, « à confirmer par le service comptable ».
 bool fcoBaremeItsAConfirmer(Iterable<Map<String, Object?>> existantes, DateTime date, PaiTauxPaie t) {
   final c = fcoConfirmationDeLaValeur(existantes, fcoObjetBaremeIts, fcoCibleBaremeIts, date, fcoValeursIts(t));
-  return c == null || '${c['texte'] ?? ''}'.trim().isEmpty;
+  return c == null;
 }
 
 /// « CONFIRMER » la valeur d'un objet daté (CNSS, VPS, barème de l'ITS) : la valeur confirmée est celle EN VIGUEUR À LA DATE D'EFFET choisie, lue dans les versions de la
-/// collection `parametres` ([parametres]). Le barème de l'ITS ne se confirme qu'en citant un texte ([texte], `TEXTE_REQUIS`). Rend la fiche à ajouter ou le refus nommé.
+/// collection `parametres` ([parametres]). Le [texte] cité est facultatif. Rend la fiche à ajouter ou le refus nommé.
 ({FcoRefus? refus, Map<String, Object?>? fiche}) fcoConfirmerTaux({
   required String objet,
   required Iterable<Map<String, Object?>> parametres,
@@ -365,8 +360,7 @@ bool fcoBaremeItsAConfirmer(Iterable<Map<String, Object?>> existantes, DateTime 
       existantes: existantes,
       gestes: gestes,
       fileul: fileul,
-      texte: texte,
-      texteRequis: objet == fcoObjetBaremeIts);
+      texte: texte);
 }
 
 /// « NOUVELLE VERSION » d'un objet daté, sous le geste `fiscal_confirmer` : une valeur NOUVELLE à partir d'une date d'effet, avec un motif. Rend les VERSIONS à ajouter à la

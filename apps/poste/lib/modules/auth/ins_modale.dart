@@ -221,7 +221,7 @@ class _EtatCorps extends State<_Corps> {
           requis: true,
           col: ColChamp.plein,
           indicatif: 'sighcbg.exemple.bj',
-          aide: 'L’adresse du site où le relais est installé, sans « https:// » ni rien après le nom (le poste ajoute https://).'),
+          aide: 'C’est le site du RELAIS web (hébergé sur Internet, ou un relais local d’essai), pas l’adresse de cet ordinateur ni de la mère. Sans « https:// » ni rien après le nom (le poste ajoute https://).'),
       ChampDef(
           nom: 'secret',
           libelle: 'Secret de la mère',
