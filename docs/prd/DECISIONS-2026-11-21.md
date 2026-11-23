@@ -139,3 +139,21 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Rôle Pharmacien | À ROUVRIR dans la matrice (l'écran des bons de retour s'ouvre à lui) |
 | Imputation d'un crédit patient | Débit 411 / crédit 706 : VALIDÉ |
 | Consommable : catégorie de garantie | En attente (explication demandée : garder « médicament » ou créer une catégorie « Consommable » distincte) |
+
+## Décisions du 23/11/2026 (caisse BK) et consommable
+
+| Réf. | Sujet | Décision |
+|---|---|---|
+| BK 1 | Vocabulaire | « reliquat » = reste dû d'une facture ; « fond de caisse reporté » = espèces laissées au tiroir ; « crédit patient » = somme due au patient |
+| BK 4 | Verrou | Sans session OUVERTE, l'encaissement est absent et refusé : caisse ET vente de la pharmacie |
+| BK 5 | Coupures du franc CFA | Billets 10 000, 5 000, 2 000, 1 000, 500 ; pièces 500, 250, 100, 50, 25, 10, 5 (graine « à valider » ; à rapprocher de la liste BCEAO : pièces de 200 et de 1 franc) |
+| BK 16 | Crédit patient | CRÉER le crédit patient (rattaché au dossier, jamais au caissier) |
+| BK 2 | Session | Une fiche par vacation ; une fiche close ne se réécrit jamais |
+| BK 3 | Unicité | UNE session par agent et par guichet par défaut ; plusieurs sessions par guichet permises par un RÉGLAGE de clinique |
+| BK 6-7 | Ouverture et fond reporté | Écart d'ouverture nommé et motivé, jamais bloquant, alerte DAF au-delà d'un seuil (vide) ; le caissier déclare le fond laissé, le reste est versé au comptable/régisseur (tracé, signé) |
+| BK 8-9 | Solde théorique et rattachement | Espèces seulement (mobile money et TPE au brouillard) ; « Non calculable » si un montant est inconnu ; pièces d'avant le lot « non rattachées à une session » |
+| BK 10 | Clôture | Le caissier CLÔTURE SEUL (statut EN_ATTENTE_VALIDATION) ; la validation par la DAF ou le comptable (`valider_cloture_caisse`) peut venir APRÈS, jamais l'agent de la session |
+| BK 11 | Brouillard | Par modalité et par catégorie, rouleau 80 mm et A4 |
+| BK 12 | Écart de caisse | Le COMPTABLE peut éditer et valider l'écart (excédent ou manquant) ; écriture équilibrée |
+| BK 13-15 | Remboursements | Bon de retour ou avoir préalablement validé (`valider_remboursement` : pharmacien, DAF, comptable) ; référence obligatoire au reçu d'origine, cumul jamais supérieur ; file « Remboursements à effectuer » à l'ouverture |
+| Consommable | Catégorie de garantie | CRÉER une catégorie « Consommable » distincte : pas de contrôle d'allergie, péremption suivie seulement s'il existe une date, taux de couverture réglé séparément dans les conventions des assureurs |
