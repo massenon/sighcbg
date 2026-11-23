@@ -212,7 +212,7 @@ abstract class MrbSource {
   Future<void> revoquer(String uuid);
   Future<void> ouvrirFenetreReinit(bool ouvrir);
   Future<MrbResultatReinit> reinitialiser({required String confirmation, required String second, String motif = '', bool supprimer = false});
-  Future<MrbCodeMobile> codeMobile(String etiquette, {required String profil, String? fonction});
+  Future<MrbCodeMobile> codeMobile(String etiquette, {required String profil, String? fonction, String? service});
 
   /// Le nom de la clinique que le moteur exige en confirmation (`_clinique` dans `mere.dart`).
   String get nomClinique => IdentiteClinique.confirmationReinit;
@@ -474,8 +474,8 @@ class MrbSourceClient extends MrbSource {
   }
 
   @override
-  Future<MrbCodeMobile> codeMobile(String etiquette, {required String profil, String? fonction}) async {
-    final r = await client.codeMobileEmis(etiquette, profil: profil, fonction: fonction);
+  Future<MrbCodeMobile> codeMobile(String etiquette, {required String profil, String? fonction, String? service}) async {
+    final r = await client.codeMobileEmis(etiquette, profil: profil, fonction: fonction, service: service);
     return MrbCodeMobile(code: r.code, payloadQr: mrbPayloadQrMobile(code: r.code, cleBase64: r.cle), validiteSecondes: r.validiteSecondes);
   }
 }

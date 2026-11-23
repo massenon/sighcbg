@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show IdentiteClinique, mobFonctions, mobFonctionsDirection, mobLibelleFonction, mobLibelleFonctionDirection, mobLibelleProfilDirection, mobProfilDirection, repPhraseValiditeCode;
+import 'package:sigh_domaine/sigh_domaine.dart' show IdentiteClinique, hosServicesDeSoins, mobFonctions, mobFonctionsDirection, mobLibelleFonction, mobLibelleFonctionDirection, mobLibelleProfilDirection, mobProfilDirection, repPhraseValiditeCode;
 
 import '../core/jetons_shell.dart';
 import '../core/theme.dart';
@@ -370,6 +370,7 @@ class _ConsoleMereState extends State<ConsoleMere> {
     var profil = 'soignant';
     var fonction = mobFonctions.first;
     var fonctionDirection = mobFonctionsDirection.isEmpty ? '' : mobFonctionsDirection.first;
+    var service = '';
     final etiquette = await afficherModale<String>(
       context,
       titre: mobile ? 'Appairer un mobile' : 'Appairer un poste',
@@ -401,6 +402,18 @@ class _ConsoleMereState extends State<ConsoleMere> {
               const SizedBox(height: 4),
               const Text('La fonction est fixée par ce code : le téléphone ne peut ni la choisir ni la changer.',
                   style: TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
+              const SizedBox(height: 12),
+              const LibelleChamp('Service du soignant (aile) pour « Mon service »'),
+              SelecteurSigh(
+                key: const Key('console-service'),
+                libelle: 'Service du soignant',
+                valeur: service,
+                options: [const OptionChamp('', 'Aucun service (pas de « Mon service »)'), for (final s in hosServicesDeSoins()) OptionChamp(s, s)],
+                surChange: (v) => majEtat(() => service = v),
+              ),
+              const SizedBox(height: 4),
+              const Text('Le service est fixé par ce code : le téléphone ne reçoit que les patients de ce service.',
+                  style: TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
             ],
             if (profil == mobProfilDirection) ...[
               const SizedBox(height: 12),
@@ -430,7 +443,8 @@ class _ConsoleMereState extends State<ConsoleMere> {
       String? cle;
       int? validite;
       if (mobile) {
-        final r = await widget.client.codeMobileEmis(etiquette, profil: profil, fonction: profil == 'soignant' ? fonction : (profil == mobProfilDirection ? fonctionDirection : null));
+        final r = await widget.client.codeMobileEmis(etiquette,
+            profil: profil, fonction: profil == 'soignant' ? fonction : (profil == mobProfilDirection ? fonctionDirection : null), service: profil == 'soignant' && service.isNotEmpty ? service : null);
         code = r.code;
         cle = r.cle;
         validite = r.validiteSecondes;

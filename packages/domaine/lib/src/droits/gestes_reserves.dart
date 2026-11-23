@@ -365,6 +365,18 @@ const String gesteBlocAnnuler = 'bloc_annuler';
 /// FAIRE SIGNER LE CONSENTEMENT ÉCLAIRÉ d'une intervention (signature du patient ou de son représentant, empreinte) et le révoquer. Origine PROPOSÉE (à valider) : le chirurgien, l'anesthésiste, le médecin et l'infirmier.
 const String gesteBlocSignerConsentement = 'bloc_signer_consentement';
 
+/// VALIDER UN TEXTE DE CONSENTEMENT ÉCLAIRÉ (Direction, 23/11/2026) : les textes sont rédigés et validés par le MÉDECIN RESPONSABLE ; un texte non validé ne peut pas être signé par un patient. Origine : le Directeur
+/// Médical (médecin responsable de la clinique) et le chirurgien ; la fiche de rôle accorde ou retire. Sans lui, la commande « Valider » est ABSENTE. Distinct de [gesteBlocSignerConsentement].
+const String gesteBlocValiderTexteConsentement = 'bloc_valider_texte_consentement';
+
+/// CONSULTER « MON SERVICE » SUR LE TÉLÉPHONE (Direction, 23/11/2026) : recevoir de la mère, par le canal chiffré, les seules données du SERVICE (aile) du soignant : constantes récentes, soins dus, traitements à
+/// administrer, alertes. Origine : l'infirmier, la sage-femme et l'aide-soignante ; la fiche de rôle accorde ou retire. Sans lui, la mère ne diffuse rien à ce téléphone.
+const String gesteConsulterServiceMobile = 'consulter_service_mobile';
+
+/// EXÉCUTER LES SOINS DU SERVICE DEPUIS LE TÉLÉPHONE (« Fait », « Administrer ») : un dépôt signé que la mère applique par les gestes existants (feuille de soins, administrations), avec leurs refus nommés. Origine :
+/// l'infirmier et la sage-femme (les rôles qui exécutent les soins) ; sans lui, les commandes sont ABSENTES du téléphone.
+const String gesteExecuterServiceMobile = 'executer_service_mobile';
+
 /// EXÉCUTER L'IMAGERIE sans la prescrire : lire tous les comptes rendus, ouvrir celui d'un examen payé, ne jamais créer de demande. Origine : le technicien d'échographie et le
 /// Responsable Radiologie (`rolesExecutantsImagerie`).
 const String gesteImagerieExecuter = 'imagerie_executer';
@@ -1052,6 +1064,27 @@ const List<GesteReserve> gestesReserves = [
       ecran: 'm3-bloc-dossier',
       rolesDefaut: ['chirurgien', 'anesthesiste', 'medecin', 'infirmier'],
       aide: 'Enregistrer la signature du patient ou de son représentant (nom, date, empreinte du texte lu) au dossier opératoire, ou la révoquer avec un motif. Origine proposée, à valider par la Direction.'),
+  GesteReserve(
+      id: gesteBlocValiderTexteConsentement,
+      libelle: 'Valider un texte de consentement éclairé',
+      module: 'M3',
+      ecran: 'm3-bloc-programmation',
+      rolesDefaut: ['dm', 'chirurgien'],
+      aide: 'Valider (avec la date et le nom du validateur) un texte de consentement rédigé en brouillon : sans cela, aucun patient ne peut le signer. Une version validée ne se réécrit pas, on en ajoute une nouvelle. Origine : le médecin responsable (Directeur Médical) et le chirurgien (décision du 23/11/2026).'),
+  GesteReserve(
+      id: gesteConsulterServiceMobile,
+      libelle: 'Consulter « Mon service » sur un téléphone',
+      module: 'M3',
+      ecran: 'm3-poste-soins',
+      rolesDefaut: ['infirmier', 'sage_femme', 'aide_soignant'],
+      aide: 'Recevoir sur le téléphone, de la mère et par le canal chiffré, les patients du service du soignant (aile fixée à l’appairage) : constantes récentes, soins dus, traitements à administrer, alertes, avec la date de la donnée. Rien d’un autre service ne part (RG-13). Origine : les soignants (décision du 23/11/2026).'),
+  GesteReserve(
+      id: gesteExecuterServiceMobile,
+      libelle: 'Exécuter les soins du service depuis un téléphone',
+      module: 'M3',
+      ecran: 'm3-poste-soins',
+      rolesDefaut: ['infirmier', 'sage_femme'],
+      aide: 'Marquer un soin « Fait » ou « Administrer » un traitement depuis le téléphone : le dépôt est signé et la mère l’applique par les gestes existants, avec leurs refus nommés ; sans ce droit les commandes sont absentes du téléphone. Origine : les rôles qui exécutent les soins.'),
   GesteReserve(
       id: gesteSiglesResoudreCollisions,
       libelle: 'Résoudre les collisions de sigles',

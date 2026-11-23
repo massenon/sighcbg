@@ -146,6 +146,26 @@ class BlocProgrammationPoste {
     return (fiche: ins.fiche, refus: null);
   }
 
+  /// Le texte en vigueur est-il un brouillon (existant, mais non validé) ? L'écran le DIT au lieu de proposer la signature.
+  static bool texteEnVigueurNonValide(Magasin m, Fiche intervention) {
+    final t = texteEnVigueur(m, intervention);
+    return t != null && !d.blocTexteEstValide(t);
+  }
+
+  /// VALIDE un texte de consentement (geste réservé du médecin responsable, refait à chaque appel) : statut « validé », nom, date et empreinte du texte lu. Un texte validé ne se réécrit plus.
+  static d.RefusProgrammationBloc? validerTexte(Magasin m, Fiche texte, {required String role}) {
+    if (!gestesDuMagasin(m).peut(role, d.gesteBlocValiderTexteConsentement)) return _refusGeste('Valider un texte de consentement éclairé');
+    final col = m.collection(d.colTextesConsentementBloc);
+    final courant = col.parId(texte['id']) ?? texte;
+    final refus = d.blocRefusValidationTexte(courant);
+    if (refus != null) return refus;
+    final maintenant = m.horloge().toUtc().toIso8601String();
+    col.mettreAJour(courant['id'], d.blocFicheValidationTexte(courant, par: m.utilisateur, le: maintenant));
+    m.journaliser('Bloc : texte de consentement validé', 'M3', 'Texte de consentement', '${courant['code']} v${courant['version']}', {'validation': courant['validation'] ?? d.blocTexteBrouillon},
+        {'validation': d.blocTexteValide, 'validePar': m.utilisateur});
+    return null;
+  }
+
   /// RÉVOQUE un consentement signé (le patient retire son accord) : motif obligatoire, la pièce est gardée.
   static d.RefusProgrammationBloc? revoquer(Magasin m, Fiche consentement, {required String role, required String motif}) {
     if (!gestesDuMagasin(m).peut(role, d.gesteBlocSignerConsentement)) return _refusGeste('Faire signer le consentement éclairé d’une intervention');

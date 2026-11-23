@@ -24,6 +24,7 @@ import 'mob_bornes.dart';
 import '../droits/gestes_reserves.dart' show DroitsGestes, gesteConsulterTableauMobile;
 import 'mob_direction.dart' show mobFonctionsDirection, mobProfilDirection;
 import 'mob_donnees.dart';
+import 'mob_service.dart' show mobRefusServiceAffecte;
 
 /// Fiche d'une collection telle que le lot la livre (`data` du journal).
 typedef MobFiche = Map<String, Object?>;
@@ -92,9 +93,17 @@ const mobProfils = ['soignant', 'reception', mobProfilDirection];
 
 /// Le contrôle d'un code d'appairage de mobile, à l'émission par la console : refus NOMMÉ (code, motif, geste) ou `null` quand l'affectation est bonne.
 /// Un soignant porte UNE des fonctions de [mobFonctions] ; la réception de secours n'en porte aucune.
-RefusMobile? mobRefusAffectation(String profil, String fonction, {DroitsGestes? gestes}) {
+RefusMobile? mobRefusAffectation(String profil, String fonction, {DroitsGestes? gestes, String? service}) {
   if (!mobProfils.contains(profil)) {
     return const RefusMobile('profil_requis', 'Choisir le profil du téléphone : soignant ou réception de secours.', 'Choisir un profil avant de générer le code');
+  }
+  // Le service (aile) d'un soignant (23/11/2026) : fixé par le code, jamais par le téléphone ; facultatif, mais inconnu du plan des chambres il est refusé. Seul un soignant porte un service.
+  if ((service ?? '').trim().isNotEmpty && profil != 'soignant') {
+    return const RefusMobile('service_non_applicable', 'Seul un téléphone de soignant porte un service.', 'Laisser le service vide pour ce profil');
+  }
+  if (profil == 'soignant') {
+    final s = mobRefusServiceAffecte(service);
+    if (s != null) return s;
   }
   if (profil == 'reception') {
     return fonction.isEmpty

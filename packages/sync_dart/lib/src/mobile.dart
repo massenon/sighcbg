@@ -9,7 +9,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:sigh_domaine/sigh_domaine.dart' show anneeCreationDossier, codePatient, mobValiderTableauDirection;
+import 'package:sigh_domaine/sigh_domaine.dart' show anneeCreationDossier, codePatient, mobValiderMonService, mobValiderTableauDirection;
 
 import 'commun.dart';
 import 'mere.dart' show collectionsConfigurationPoste, familles;
@@ -203,7 +203,7 @@ class Mobile {
       base.exec('DELETE FROM $t');
     }
     // Le tableau de bord de la Direction s'efface avec l'appairage révoqué (donnée de la clinique).
-    for (final k in ['tableau_direction', 'tableau_direction_avant']) {
+    for (final k in ['tableau_direction', 'tableau_direction_avant', 'mon_service']) {
       base.poserMeta(k, '');
     }
     base.poserMeta('publication_suspendue_le', 0);
@@ -253,6 +253,7 @@ class Mobile {
         base.poserMeta('plage_annee', plage['annee'] ?? 0);
         base.poserMeta('profil', p['profil'] ?? '');
         base.poserMeta('fonction', p['fonction'] ?? '');
+        base.poserMeta('service', p['service'] ?? '');
         base.poserMeta('bienvenu', 1);
       case 'lot':
         base.poserMeta('lot_expire', p['expire']);
@@ -298,6 +299,23 @@ class Mobile {
         }
         base.poserMeta('tableau_direction', enJson(tableau));
         base.poserMeta('tableau_direction_recu_le', maintenantMs());
+      case 'mon_service':
+        // « Mon service » (23/11/2026) : la vue des seuls patients du service du soignant, établie par la mère. RE-VÉRIFIÉE ici (schéma fermé) : un message non conforme n'est jamais rangé. Un message
+        // plus ancien que celui que le téléphone détient est ignoré ; un message antérieur à la notice « publication suspendue » ne revient pas à l'écran.
+        final vue = p['vue'];
+        if (mobValiderMonService(vue).isNotEmpty) {
+          alertes.add({'type': 'mon_service_non_conforme'});
+          break;
+        }
+        final suspendueService = base.metaInt('publication_suspendue_le');
+        if (suspendueService > 0) {
+          if (((vue as Map)['genere_le'] as int) <= suspendueService) break;
+          base.poserMeta('publication_suspendue_le', 0);
+        }
+        final actuelleVue = base.meta('mon_service') ?? '';
+        if (actuelleVue.isNotEmpty && ((jsonDecode(actuelleVue) as Map)['genere_le'] as int) > ((vue as Map)['genere_le'] as int)) break;
+        base.poserMeta('mon_service', enJson(vue));
+        base.poserMeta('mon_service_recu_le', maintenantMs());
       case 'publication_suspendue':
         // La clinique a coupé la publication (23/11/2026) : le téléphone retire ce qu'il détenait (instantané, ventilations, éléments à valider) et le dit à l'écran. La reprise est le prochain tableau.
         final le = p['genere_le'];
@@ -306,10 +324,11 @@ class Mobile {
           break;
         }
         base.poserMeta('publication_suspendue_le', le);
-        for (final k in ['tableau_direction', 'tableau_direction_avant']) {
+        for (final k in ['tableau_direction', 'tableau_direction_avant', 'mon_service']) {
           base.poserMeta(k, '');
         }
         base.poserMeta('tableau_direction_recu_le', maintenantMs());
+        base.poserMeta('mon_service_recu_le', maintenantMs());
       case 'accuse':
         if (p['erreur'] == 'epoch_inconnue') {
           revoque();
@@ -434,10 +453,18 @@ class Mobile {
           'recu_le': base.metaInt('tableau_direction_recu_le'),
           'suspendue_le': base.metaInt('publication_suspendue_le') == 0 ? null : base.metaInt('publication_suspendue_le'),
         });
+      case 'GET /mon-service':
+        // « Mon service » : ce que la mère a diffusé (jamais recalculé ici) et l'heure de réception. `null` : rien reçu.
+        final v = base.meta('mon_service') ?? '';
+        return (200, {
+          'vue': v.isEmpty ? null : jsonDecode(v),
+          'recu_le': base.metaInt('mon_service_recu_le'),
+          'suspendue_le': base.metaInt('publication_suspendue_le') == 0 ? null : base.metaInt('publication_suspendue_le'),
+        });
       case 'GET /etat':
         return (200, {
           'hors_ligne': horsLigne, 'tentatives': tentatives, 'suspendu': suspendu, 'exports': exports, 'alertes': alertes,
-          'uuid': uuid, 'bienvenu': base.meta('bienvenu') == '1', 'profil': (base.meta('profil') ?? '').isEmpty ? null : base.meta('profil'), 'fonction': (base.meta('fonction') ?? '').isEmpty ? null : base.meta('fonction'), 'epoch': base.metaInt('epoch', 1), 'curseur_n': base.metaInt('curseur_n'),
+          'uuid': uuid, 'bienvenu': base.meta('bienvenu') == '1', 'profil': (base.meta('profil') ?? '').isEmpty ? null : base.meta('profil'), 'fonction': (base.meta('fonction') ?? '').isEmpty ? null : base.meta('fonction'), 'service': (base.meta('service') ?? '').isEmpty ? null : base.meta('service'), 'epoch': base.metaInt('epoch', 1), 'curseur_n': base.metaInt('curseur_n'),
           'lot_expire': base.metaInt('lot_expire'), 'droits_maj_le': base.metaInt('droits_maj_le'),
           'en_attente': base.select("SELECT COUNT(*) AS n FROM file WHERE etat IN ('en_attente','envoyee')").first['n'],
           'a_traiter': base.select("SELECT resultat FROM file WHERE etat='refusee'").map((r) => jsonDecode(r['resultat'] as String)).toList(),

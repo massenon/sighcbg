@@ -32,6 +32,7 @@ import 'sync/pieces_mises_de_cote.dart';
 import 'sync/service_demandes_tarif.dart';
 import 'sync/service_circuit_achats.dart';
 import 'sync/service_instantanes_stock.dart';
+import 'sync/service_mon_service_mere.dart';
 import 'sync/service_validations_deposees.dart';
 import 'sync/alerte_decisions_mere.dart';
 import 'donnees/service_droits.dart';
@@ -381,6 +382,9 @@ Future<void> main() async {
         ..demarrerMere();
       // CIRCUITS D'ACHAT (16/11/2026) : les tâches du comptable et du gestionnaire de stock, et le verdict à l'auteur, naissent de l'ÉTAT du bon que ce poste détient.
       ServiceCircuitAchats.de(magasin).demarrer();
+      // « MON SERVICE » SUR LES TÉLÉPHONES DES SOIGNANTS (23/11/2026) : la vue de chaque service est établie ici et remise au service de la mère, qui la livre au seul téléphone de ce service (RG-13), sous le
+      // geste réservé, en suivant l'interrupteur de publication.
+      ServiceMonServiceMere(magasin: magasin, envoyer: envoyerVersMereLocale(port: 9000, admin: secretAdminMere)).demarrer();
       // INSTANTANÉ DATÉ DU STOCK (AC, 23/11/2026) : le lot du soir de la mère fige le stock par article et par lot ; les fileuls reçoivent l'instantané, aucun ne le lance.
       ServiceInstantanesStock.de(magasin).demarrer();
       // AI (16/11/2026) : une décision reçue et non appliquée au-delà du délai réglé s'alerte (validateur concerné et administrateur), sans rien bloquer.

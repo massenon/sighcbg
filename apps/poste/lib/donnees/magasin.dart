@@ -10,7 +10,7 @@ import 'package:sigh_domaine/sigh_domaine.dart' as d show colAvoirsTiersAncienne
 import 'tiers_poste.dart';
 import 'package:sigh_domaine/sigh_domaine.dart' show ServicesClinique, cfbMotifArchivageJeuDemo;
 import 'package:sigh_domaine/sigh_domaine.dart' as vers show colModalitesVersement, colTypesVersement, migrerTypesOperateurs, motifArchivageTypeOperateur, MigrationTypesOperateurs;
-import 'package:sigh_domaine/sigh_domaine.dart' show Agent, ElementsReference, colElementsReference, colVersements, gardeVersement, colRapprochementsVersement, gardeRapprochement, DocumentsFiscaux, colDocumentsFiscaux, gardeFicheAide, AssMigrationGaranties, RapportMigrationConstantes, assGardeGarantie, assFactureSousGrille, assMigrerGaranties, hosMigrerConstantes, cpaDoublonsDuPlan, cpcGardeArchives, cpcGardeClotures, cpcGardeEcritures, cpcGardeJournalReserve, gardePresenceValideeRh, gardeRegimeIndividuelRh, gardePlanningPersonnaliseRh, gardeSeuil, tarChampsPrixLecture, tarGardeLecture, tarGardeProduitRg02, tarGardeVersion, cpcGardeBudgets, ptaCollectionActions, ptaCollectionPlans, ptaGardeAction, ptaGardePlan, planningCollectionsSync, DroitsGestes, ContenuDonnees, migrerDonnees, schemaCleMeta, ErreurSchemaDonnees, refusMigrationALancer, blocGardeConsentement, blocGardeIntervention;
+import 'package:sigh_domaine/sigh_domaine.dart' show Agent, ElementsReference, colElementsReference, colVersements, gardeVersement, colRapprochementsVersement, gardeRapprochement, DocumentsFiscaux, colDocumentsFiscaux, gardeFicheAide, AssMigrationGaranties, RapportMigrationConstantes, assGardeGarantie, assFactureSousGrille, assMigrerGaranties, hosMigrerConstantes, cpaDoublonsDuPlan, cpcGardeArchives, cpcGardeClotures, cpcGardeEcritures, cpcGardeJournalReserve, gardePresenceValideeRh, gardeRegimeIndividuelRh, gardePlanningPersonnaliseRh, gardeSeuil, tarChampsPrixLecture, tarGardeLecture, tarGardeProduitRg02, tarGardeVersion, cpcGardeBudgets, ptaCollectionActions, ptaCollectionPlans, ptaGardeAction, ptaGardePlan, planningCollectionsSync, DroitsGestes, ContenuDonnees, migrerDonnees, schemaCleMeta, ErreurSchemaDonnees, refusMigrationALancer, blocGardeConsentement, blocGardeTexteConsentement, blocGardeIntervention;
 
 import 'package:sigh_domaine/sigh_domaine.dart' show colMouvementsCaisse, gardeMouvementCaisse, colSessionsCaisse, colBonsRetour;
 
@@ -844,6 +844,8 @@ class Magasin {
         // LA PROGRAMMATION DU BLOC (23/11/2026) : une intervention terminée ou annulée ne se réécrit pas ; un consentement signé non plus (seule la révocation motivée se pose).
         if (nom == 'interventionsBloc') c.garder((op, f) => blocGardeIntervention(op, f, c.parId(f['id'])));
         if (nom == 'consentementsBloc') c.garder((op, f) => blocGardeConsentement(op, f, c.parId(f['id'])));
+        // Un texte de consentement VALIDÉ par le médecin responsable (23/11/2026) ne se réécrit pas : une nouvelle version porte la modification.
+        if (nom == 'textesConsentementBloc') c.garder((op, f) => blocGardeTexteConsentement(op, f, c.parId(f['id'])));
         if (nom == 'facturesTiers') c.garder((op, f) => gardeFactureTiersLignes(this, op, f));
         if (nom == 'tiersPayeurs') c.garder((op, f) => gardeFigeeTiers(this, nom, op, f, const ['code', 'version', 'dateEffet', 'nom', 'ifu', 'type', 'delaiPaiementJours']));
         if (nom == 'reglementsTiers') c.garder((op, f) => gardeFigeeTiers(this, nom, op, f, const ['numero', 'tiersCode', 'date', 'montant', 'mode', 'referencePaiement']));

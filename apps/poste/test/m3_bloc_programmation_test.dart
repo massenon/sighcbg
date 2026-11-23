@@ -143,7 +143,7 @@ void main() {
   group('consentement électronique sur le magasin', () {
     Magasin avecTexte() => magasin({
           d.colTextesConsentementBloc: [
-            {'id': 'TCB1', 'statut': 'actif', 'code': 'CONS-GEN', 'version': 1, 'dateEffet': '2026-11-01', 'texte': 'Texte de consentement d’essai.'}
+            {'id': 'TCB1', 'statut': 'actif', 'code': 'CONS-GEN', 'version': 1, 'dateEffet': '2026-11-01', 'texte': 'Texte de consentement d’essai.', 'validation': 'valide'}
           ]
         });
 
@@ -277,7 +277,7 @@ void main() {
       expect(find.byKey(const Key('consentement:sans-texte')), findsOneWidget);
       expect(find.byKey(const Key('consentement:signer')), findsNothing);
 
-      m.collection(d.colTextesConsentementBloc).inserer({'statut': 'actif', 'code': 'CONS-GEN', 'version': 1, 'dateEffet': '2026-11-01', 'texte': 'Texte d’essai.'}, prefixe: 'TCB');
+      m.collection(d.colTextesConsentementBloc).inserer({'statut': 'actif', 'code': 'CONS-GEN', 'version': 1, 'dateEffet': '2026-11-01', 'texte': 'Texte d’essai.', 'validation': 'valide'}, prefixe: 'TCB');
       await t.pump(const Duration(milliseconds: 300));
       expect(find.byKey(const Key('consentement:signer')), findsOneWidget);
       // Le consentement signé apparaît au dossier, et la révocation est offerte.
@@ -291,7 +291,7 @@ void main() {
     testWidgets('sans le geste « faire signer », le dossier le dit au lieu d’offrir la commande', (t) async {
       final m = magasin({
         d.colTextesConsentementBloc: [
-          {'id': 'TCB1', 'statut': 'actif', 'code': 'C', 'version': 1, 'dateEffet': '2026-11-01', 'texte': 'Texte.'}
+          {'id': 'TCB1', 'statut': 'actif', 'code': 'C', 'version': 1, 'dateEffet': '2026-11-01', 'texte': 'Texte.', 'validation': 'valide'}
         ]
       });
       programmer(m);
@@ -300,7 +300,7 @@ void main() {
       expect(find.byKey(const Key('consentement:signer')), findsOneWidget);
       final m2 = magasin({
         d.colTextesConsentementBloc: [
-          {'id': 'TCB1', 'statut': 'actif', 'code': 'C', 'version': 1, 'dateEffet': '2026-11-01', 'texte': 'Texte.'}
+          {'id': 'TCB1', 'statut': 'actif', 'code': 'C', 'version': 1, 'dateEffet': '2026-11-01', 'texte': 'Texte.', 'validation': 'valide'}
         ],
         'rbac': [
           {'id': 'R9', 'role': 'infirmier', 'statut': 'actif', 'droitsGestes': {d.gesteBlocSignerConsentement: false}},

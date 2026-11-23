@@ -213,6 +213,7 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
     final String etiquette;
     String profil = '';
     String? fonction;
+    String? service;
     if (mobile) {
       // E1600 : le profil et la fonction sont affectés ICI, par le code ; le téléphone ne les déclare plus.
       final a = await demanderAffectationMobile(context);
@@ -220,6 +221,7 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
       etiquette = a.etiquette;
       profil = a.profil;
       fonction = a.fonction;
+      service = a.service;
     } else {
       final ctl = ControleurFormulaire(const [
         ChampDef(nom: 'etiquette', libelle: 'Nom de l’appareil (ex. Réception, Dr Yoro)', requis: true, col: ColChamp.plein),
@@ -245,7 +247,7 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
       String? cle;
       int? validite;
       if (mobile) {
-        final r = await s.codeMobileEmis(etiquette, profil: profil, fonction: fonction);
+        final r = await s.codeMobileEmis(etiquette, profil: profil, fonction: fonction, service: service);
         code = r.code;
         cle = r.cle;
         validite = r.validiteSecondes;

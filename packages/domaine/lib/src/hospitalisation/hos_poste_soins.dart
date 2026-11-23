@@ -8,6 +8,7 @@
 /// poste (aucune borne n'est arrêtée par la Direction) ; l'âge de la dernière constante est DIT, et l'absence de constante est signalée.
 library;
 
+import '../parametres/parametres_clinique.dart' show seuilSeme;
 import 'hos_regles.dart';
 
 /// L'état d'un signalement : son code (nommé), ce qui se passe, ce qu'il faut faire.
@@ -24,6 +25,16 @@ const String codePosteConstantesAbsentes = 'CONSTANTES_ABSENTES';
 const String codePosteSoinEnRetard = 'SOIN_EN_RETARD';
 const String codePosteTraitementBloque = 'TRAITEMENT_NON_REGLE';
 const String codePosteOrdreUrgent = 'ORDRE_URGENT';
+
+/// Une constante PÉRIMÉE (décision de la Direction du 23/11/2026) : la dernière constante du patient date de plus de N heures. N est un RÉGLAGE de clinique (`soins.constantePerimeeHeures`,
+/// défaut 4, bornes 1 à 24, valeur à valider) : jamais une constante du code. Ce n'est pas un jugement clinique (aucune borne de valeur n'est arrêtée), seulement l'âge du relevé.
+const String codePosteConstantePerimee = 'CONSTANTE_PERIMEE';
+
+/// La clé du réglage de clinique : le délai, en heures, au-delà duquel une constante est périmée.
+const String cleConstantePerimeeHeures = 'soins.constantePerimeeHeures';
+
+/// Une constante relevée à [releveeLe] est-elle périmée à [maintenant] pour un délai de [heures] ? Un relevé du futur n'est pas périmé.
+bool hosConstantePerimee(DateTime releveeLe, DateTime maintenant, int heures) => maintenant.difference(releveeLe) > Duration(hours: heures);
 
 /// Le secteur du service d'hospitalisation pour la règle du relais des administrations (le même que l'écran « Administration des traitements »).
 const String posteSoinsSecteur = 'hospitalisation';
@@ -112,7 +123,10 @@ List<PatientPosteSoins> hosPosteSoins({
   String? service,
   String? chambre,
   String? infirmier,
+  int? constantePerimeeHeures,
 }) {
+  // Sans réglage fourni : la valeur d'attente de la définition du paramètre (jamais une constante du code).
+  final heuresPerimee = constantePerimeeHeures ?? seuilSeme(cleConstantePerimeeHeures);
   final dus = hosSoinsDuSecteur(posteSoinsSecteur, prescriptions.where(_actif), administrations.where(_actif));
   final out = <PatientPosteSoins>[];
   for (final a in hosEnCours(admissions.where(_actif))) {
@@ -145,7 +159,9 @@ List<PatientPosteSoins> hosPosteSoins({
     final traitements = [for (final d in dus) if (pid.isNotEmpty && _s(d.prescription['patientId']) == pid) d];
     final alertes = <AlertePosteSoins>[
       if (derniere == null)
-        const AlertePosteSoins(codePosteConstantesAbsentes, 'Aucune constante enregistrée pour ce patient.', 'Relever les constantes (écran « Constantes »).'),
+        const AlertePosteSoins(codePosteConstantesAbsentes, 'Aucune constante enregistrée pour ce patient.', 'Relever les constantes (écran « Constantes »).')
+      else if (hosConstantePerimee(hosInstantConstante(derniere)!, maintenant, heuresPerimee))
+        AlertePosteSoins(codePosteConstantePerimee, 'Constante périmée : la dernière date de plus de $heuresPerimee h (${_s(derniere['dateHeure'])}).', 'Relever de nouvelles constantes (écran « Constantes »).'),
       for (final s in planifies)
         if ((hosInstantSoin(s) ?? maintenant.add(const Duration(days: 1))).isBefore(maintenant))
           AlertePosteSoins(codePosteSoinEnRetard, '${s['acte']} prévu le ${_s(s['date'])} à ${_s(s['heure'])} n’est pas fait.', 'Le réaliser à la feuille de soins, ou le replanifier.'),

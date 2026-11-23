@@ -300,17 +300,19 @@ class ClientMere {
   /// Le PROFIL (`soignant` ou `reception`) et la FONCTION du soignant (`medecin`, `sage_femme`, `infirmier`, `aide_soignant`) sont portés par le code :
   /// le téléphone les reçoit de la mère et ne peut plus les déclarer (E1600).
   Future<({String code, String cle})> codeMobile(String etiquette,
-      {required String profil, String? fonction}) async {
-    final r = await codeMobileEmis(etiquette, profil: profil, fonction: fonction);
+      {required String profil, String? fonction, String? service}) async {
+    final r = await codeMobileEmis(etiquette, profil: profil, fonction: fonction, service: service);
     return (code: r.code, cle: r.cle);
   }
 
   /// Le code d'un mobile AVEC la durée de validité que la mère annonce.
-  Future<CodeMobileEmis> codeMobileEmis(String etiquette, {required String profil, String? fonction}) async {
+  Future<CodeMobileEmis> codeMobileEmis(String etiquette, {required String profil, String? fonction, String? service}) async {
     final r = await _appel('POST', '/admin/code-mobile', {
       'etiquette': etiquette,
       'profil': profil,
-      if (fonction != null && fonction.isNotEmpty) 'fonction': fonction
+      if (fonction != null && fonction.isNotEmpty) 'fonction': fonction,
+      // Le SERVICE (aile) d'un soignant, fixé par le code (23/11/2026) : le périmètre de « Mon service » sur son téléphone.
+      if (service != null && service.isNotEmpty) 'service': service
     });
     return CodeMobileEmis(code: '${r['code']}', cle: '${r['cle']}', expireMs: _entierOuNul(r['expire']), validiteSecondes: _entierOuNul(r['validite_s']));
   }

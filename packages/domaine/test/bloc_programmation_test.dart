@@ -134,7 +134,7 @@ void main() {
   });
 
   group('consentement électronique', () {
-    final texte = {'id': 'T1', 'code': 'CONS-GEN', 'version': 2, 'dateEffet': '2026-11-01', 'texte': 'Je déclare avoir compris…', 'statut': 'actif'};
+    final texte = {'id': 'T1', 'code': 'CONS-GEN', 'version': 2, 'dateEffet': '2026-11-01', 'texte': 'Je déclare avoir compris…', 'statut': 'actif', 'validation': 'valide'};
     final i = interv('A');
     test('le texte en vigueur : le plus récent atteint ; celui de l’acte l’emporte ; aucun texte = null', () {
       final textes = [
