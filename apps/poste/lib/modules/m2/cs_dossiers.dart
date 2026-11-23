@@ -833,19 +833,7 @@ class _EtatDossierNouveau extends State<EcranDossierConsultationNouveau> {
               ('Prescription', 'Médicaments, analyses, imagerie — sur la fiche, jamais ici', 'Étape 4', TonSigh.info),
               ('Caisse', 'Facture globale ; l’aval se débloque au règlement (M8)', 'Étape 5', TonSigh.attention),
             ])),
-            const SizedBox(height: 16),
-            const CarteSigh(
-                titre: 'Ce que le dossier engage',
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  NoteSigh(
-                      'Le dossier s’enregistre avant la fiche : celle-ci le refuse tant qu’il n’existe pas, et en fait ensuite le récapitulatif.',
-                      icone: LucideIcons.clipboardCheck),
-                  SizedBox(height: 12),
-                  NoteSigh(
-                      'Les constantes de l’accueil sont reprises et affichées en lecture — jamais ressaisies : deux saisies de la même mesure finiraient par diverger.',
-                      ton: TonSigh.neutre,
-                      icone: LucideIcons.activity),
-                ])),
+            // Direction, 23/11/2026 : la carte de notes « Ce que le dossier engage » est retirée (les règles restent dans le code).
           ]);
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (_record != null) ...[

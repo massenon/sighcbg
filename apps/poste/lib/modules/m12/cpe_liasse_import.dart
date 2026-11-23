@@ -213,23 +213,6 @@ class _EtatLiasseImport extends State<EcranLiasseImport> {
         child: NoteSigh(r.message, key: const Key('liasse:refus'), ton: TonSigh.danger, icone: LucideIcons.ban));
   }
 
-  /// Ce qui fait foi pour un genre, ou « aucune importée » : jamais un zéro qui se lirait comme un solde.
-  Widget _enForce(String genre, String quoi, List<VersionFiscale> versions) {
-    final f = versions.where((v) => v.etat == versionFiscaleEnForce).firstOrNull?.fiche;
-    if (f == null) {
-      return NoteSigh('Aucune $quoi n’est importée : les écrans qui la lisent le disent et n’inventent aucun chiffre. Importer un document ci-dessous (geste réservé), sur le poste mère.',
-          key: Key('liasse:aucune-$genre'), ton: TonSigh.attention, icone: LucideIcons.triangleAlert);
-    }
-    final demo = ((f['contenu'] as Map?)?['DEPOT'] as Map?)?['demonstration'];
-    final estDemo = f['demonstration'] == true || ('${demo ?? ''}'.isNotEmpty);
-    return NoteSigh(
-        'En force : exercice ${f['exercice']}, déposée le ${_jour(f['dateEffet'])}, source « ${f['source']} », importée par ${f['importePar']} le ${_jour(f['importeLe'])}.'
-        '${estDemo ? ' $cpbMentionDemonstration' : ''}',
-        key: Key('liasse:en-force-$genre'),
-        ton: estDemo ? TonSigh.attention : TonSigh.succes,
-        icone: estDemo ? LucideIcons.triangleAlert : LucideIcons.circleCheck);
-  }
-
   /// Les demandes d'import transmises à la mère : en attente, appliquée (avec la référence de la version écrite) ou refusée avec son motif NOMMÉ. Jamais le contenu du document.
   Widget _demandes(List<Map<String, Object?>> demandes) {
     return MiniTableauSigh(colonnes: [
@@ -312,11 +295,7 @@ class _EtatLiasseImport extends State<EcranLiasseImport> {
             const NoteSigh('Lecture seule : importer ou archiver une version est le geste réservé « Importer ou archiver la liasse fiscale déposée et le classeur de baseline » (comptable et DAF d’origine, réglable dans « Rôles et permissions › Gestes réservés »).',
                 key: Key('liasse:lecture'), ton: TonSigh.info, icone: LucideIcons.lock),
           if ((fileul && peut) || !peut) const SizedBox(height: 12),
-          CarteSigh(titre: 'Ce qui fait foi', child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            _enForce(docFiscalLiasse, 'liasse déposée', liasses),
-            const SizedBox(height: 8),
-            _enForce(docFiscalClasseur, 'classeur de baseline', classeurs),
-          ])),
+          // Direction, 23/11/2026 : la carte « Ce qui fait foi » est retirée (la version en force reste lue par le code, `_enForce`).
           if (peut) ...[
             const SizedBox(height: 16),
             CarteSigh(
