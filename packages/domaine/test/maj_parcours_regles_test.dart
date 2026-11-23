@@ -15,10 +15,12 @@ void main() {
       expect(majEcartVersionDefaut, 1);
       expect((majEcartVersionMin, majEcartVersionMax), (0, 5));
       expect(majEcartDeploiementDefaut, 2);
+      expect(majArretMaxDefaut, 60);
+      expect((majArretMaxMin, majArretMaxMax), (5, 480));
     });
     test('le nom du réglage est celui de la décision, tous rangés dans une famille libellée', () {
       expect(cleMajAgeMaxCopieHeures, 'maj.ageMaxCopieHeures');
-      for (final c in [cleMajAgeMaxCopieHeures, cleMajRetourArriereMinutes, cleMajEcartVersionTolere, cleMajEcartVersionDeploiement]) {
+      for (final c in [cleMajAgeMaxCopieHeures, cleMajRetourArriereMinutes, cleMajArretMaxMinutes, cleMajEcartVersionTolere, cleMajEcartVersionDeploiement]) {
         final d = definitionsParametres.where((x) => x.cle == c).single;
         expect(libellesFamillesParametres[d.famille], isNotNull, reason: c);
         expect(d.min, isNotNull);
@@ -26,6 +28,19 @@ void main() {
         expect(d.source, contains('2026'), reason: 'chaque valeur dit sa source');
       }
       expect(definitionsParametres.where((x) => x.cle == 'maj.sauvegardeMaxHeures'), isEmpty, reason: 'un seul réglage, jamais deux');
+    });
+  });
+
+  group('arrêt maximal toléré', () {
+    test('le texte dit le réglage et la fenêtre conseillée', () {
+      expect(majTexteArretPrevu(60), contains('Arrêt prévu : au plus 60 minutes ; fenêtre conseillée : la nuit'));
+      expect(definitionsParametres.where((x) => x.cle == cleMajArretMaxMinutes).single.libelle, contains('à valider'));
+    });
+    test('durée mesurée contre le réglage : ARRET_TROP_LONG au-delà, rien en deçà', () {
+      expect(majAlerteArret(duree: const Duration(minutes: 60), minutesMax: 60), isNull);
+      final a = majAlerteArret(duree: const Duration(minutes: 61), minutesMax: 60, operation: 'La migration')!;
+      expect(a.code, 'ARRET_TROP_LONG');
+      expect(a.plus, {'minutes': 61, 'minutesMax': 60});
     });
   });
 

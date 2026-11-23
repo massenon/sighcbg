@@ -31,7 +31,8 @@ import '../droits/gestes_reserves.dart' show gesteReglerParametresClinique, gest
 import '../mecef/facture_tiers_payeur.dart' show factureTiersCleSignataires;
 import '../comptabilite/tiers_payeurs.dart' show cleTiersModeMontantDu, tiersModes, tiersModeBasePlusAib, tiersModeAibSoustrait, cleTiersBalanceBorne1, cleTiersBalanceBorne2;
 import '../sauvegarde/maj_regles.dart' show cleMajSauvegardeMaxHeures, cleMajValiditeAutorisationHeures;
-import '../sauvegarde/maj_parcours_regles.dart' show cleMajRetourArriereMinutes, cleMajEcartVersionTolere, cleMajEcartVersionDeploiement;
+import '../mere/mere_reglages.dart' show mereCleSauvegardeScansMinutes;
+import '../sauvegarde/maj_parcours_regles.dart' show cleMajRetourArriereMinutes, cleMajArretMaxMinutes, cleMajEcartVersionTolere, cleMajEcartVersionDeploiement;
 import '../administration/pta.dart' show ptaCleDecoupage, ptaClePrefixe, ptaCleSeuilRetard, ptaCleSignataires;
 import '../notifications/routage_notifications.dart';
 import '../paie/pai_baremes.dart';
@@ -483,6 +484,32 @@ final List<DefinitionParametre> definitionsParametres = [
     source: 'Décision de la Direction du 23/11/2026 (BG 9 et BG 16) : 30 minutes visées, mesure sur le matériel de la clinique à faire',
     branche: true,
     appliquePar: 'Parcours « Mise à jour du logiciel » (retour arrière)',
+  ),
+  DefinitionParametre(
+    cle: mereCleSauvegardeScansMinutes,
+    famille: 'fichiers',
+    type: TypeParametre.entier,
+    defaut: 60,
+    min: 15,
+    max: 1440,
+    libelle: 'Période de la copie locale des scans de la mère (minutes)',
+    aide: 'Entier de 15 à 1440. La mère copie le dossier des scans vers son dossier de sauvegarde à cette période : copie INCRÉMENTALE (seuls les fichiers nouveaux ou changés), chaque fichier relu et comparé à son empreinte. 60 par défaut (toutes les heures). Le contrôle d’intégrité de nuit et la copie hors site gardent leurs réglages. Une destination qui disparaît est signalée en alerte.',
+    source: 'Décision de la Direction du 23/11/2026 (validations une à une, nuit) : copie incrémentale vérifiée toutes les heures au lieu de la quotidienne ; bornes 15 à 1440',
+    branche: true,
+    appliquePar: 'Poste mère (planificateur de la copie locale des scans)',
+  ),
+  DefinitionParametre(
+    cle: cleMajArretMaxMinutes,
+    famille: 'maj',
+    type: TypeParametre.entier,
+    defaut: 60,
+    min: 5,
+    max: 480,
+    libelle: 'Arrêt maximal toléré pour une mise à jour (minutes) — à valider',
+    aide: 'Entier de 5 à 480. Durée d’arrêt du logiciel que la clinique accepte pendant une mise à jour ; dite à l’écran avant de lancer (« arrêt prévu : au plus N minutes ; fenêtre conseillée : la nuit ») et comparée à la durée MESURÉE de la migration et du retour arrière (alerte ARRET_TROP_LONG, non bloquante). 60 par défaut : valeur provisoire, à valider par la Direction.',
+    source: 'Décision de la Direction du 23/11/2026 (validations une à une, nuit) : réglage de clinique, 60 minutes par défaut, bornes 5 à 480 ; valeur à valider',
+    branche: true,
+    appliquePar: 'Parcours « Mise à jour du logiciel » et écran de migration au démarrage',
   ),
   DefinitionParametre(
     cle: cleMajEcartVersionTolere,
@@ -3088,6 +3115,7 @@ const Map<String, String> libellesFamillesParametres = {
   'fiscal': 'Calendrier fiscal',
   'securite': 'Sécurité',
   'horssite': 'Sauvegarde hors site',
+  'fichiers': 'Fichiers numérisés : copie locale de la mère',
   'maj': 'Mise à jour du logiciel',
   'assistant': 'Assistant',
   'stock': 'Stock et péremption',

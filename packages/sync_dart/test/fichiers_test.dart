@@ -138,6 +138,20 @@ void main() {
     });
     tearDown(() => mere.arreter());
 
+    test('COPIE LOCALE DES SCANS : incrémentale et vérifiée, à la période du réglage (60 min), jamais avant', () async {
+      final o = pdfDe(50, 3);
+      await mere.stockFichiers!.deposer(octets: o, sha256: docSha256(o), nomNormalise: '2026-11-11_ARR_0001.pdf');
+      final r1 = (await mere.copierScansSiDu())!;
+      expect(r1['copies'], 1);
+      expect(File(chemin('sauvegardes/scans/2026-11-11_ARR_0001.pdf')).readAsBytesSync(), o);
+      expect(await mere.copierScansSiDu(), isNull, reason: 'la période n’est pas écoulée');
+      final r2 = (await mere.copierScansSiDu(force: true))!;
+      expect((r2['copies'], r2['inchanges']), (0, 1), reason: 'incrémentale');
+      expect(seuilSeme(mereCleSauvegardeScansMinutes), 60);
+      expect(definitionDeParametre(mereCleSauvegardeScansMinutes)!.min, 15);
+      expect(definitionDeParametre(mereCleSauvegardeScansMinutes)!.max, 1440);
+    });
+
     Future<Map<String, Object?>> http(String m, String p, [Object? corps, Map<String, String>? ent]) async {
       final c = HttpClient();
       final r = await c.openUrl(m, Uri.parse('$base$p'));

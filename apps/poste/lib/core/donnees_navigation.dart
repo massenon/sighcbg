@@ -101,8 +101,8 @@ class DonneesNavigation {
   static const String ecranParametresCaisse = 'm8-parametres-caisse';
 
   /// Les écrans OUVERTS PAR UN GESTE RÉSERVÉ (écran → geste) : le rôle qui détient le geste lit l'écran même si son profil n'ouvre pas la caisse (le pharmacien qui valide les bons de retour ne touche pas
-  /// au reste de la caisse : il n'a que cet écran, en lecture, et le geste de validation).
-  static const Map<String, String> ecransOuvertsParGeste = {ecranRemboursementsCaisse: gesteCaisseValiderBonRetour};
+  /// au reste de la caisse : il n'a que cet écran, en lecture, et le geste de validation). Le détenteur de « Tenir sa caisse » lit aussi « Sessions de caisse » : c'est là qu'il clôture SA session.
+  static const Map<String, String> ecransOuvertsParGeste = {ecranRemboursementsCaisse: gesteCaisseValiderBonRetour, ecranSessionsCaisse: gesteCaisseSession};
 
   /// Les écrans RÉSERVÉS à un geste (écran → geste) : seuls ses détenteurs les ouvrent, quel que soit le droit de l'écran modèle.
   static const Map<String, String> ecransReservesAGeste = {ecranParametresCaisse: gesteCaisseParametres};

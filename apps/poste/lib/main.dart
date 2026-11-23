@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert' show base64;
-import 'package:sigh_domaine/sigh_domaine.dart' show DroitsGestes, IdentiteClinique, ListesReference, ElementsReference, colElementsReference, colDocumentsFiscaux, parCollectionParametres, cfbEssentielles, droitsDepuisMatrice, tarCollectionsReferentiel, valCollectionValidations, ErreurSchemaDonnees, parametreDateIso, cleEmpreinte, cleLireTexte, cleMajSauvegardeMaxHeures, cleMajValiditeAutorisationHeures, seuilEntierDe, seuilEntierA, schemaDonneesCourant, cleMajRetourArriereMinutes, cleMajAgeMaxCopieHeures, epRoleMere, epRoleFileul;
+import 'package:sigh_domaine/sigh_domaine.dart' show DroitsGestes, IdentiteClinique, ListesReference, ElementsReference, colElementsReference, colDocumentsFiscaux, parCollectionParametres, cfbEssentielles, droitsDepuisMatrice, tarCollectionsReferentiel, valCollectionValidations, ErreurSchemaDonnees, parametreDateIso, cleEmpreinte, cleLireTexte, cleMajSauvegardeMaxHeures, cleMajValiditeAutorisationHeures, seuilEntierDe, seuilEntierA, schemaDonneesCourant, cleMajRetourArriereMinutes, cleMajArretMaxMinutes, cleMajAgeMaxCopieHeures, epRoleMere, epRoleFileul;
 import 'core/secret_admin.dart';
 import 'core/service_parametres.dart';
 import 'package:sigh_sync/sigh_sync.dart';
@@ -260,6 +260,7 @@ Future<void> main() async {
           persistance: persistance,
           dossierDonnees: dossierDonnees,
           ageMaxHeures: () => seuilEntierA(fichesParam, cleMajAgeMaxCopieHeures, parametreDateIso(DateTime.now())),
+          arretMaxMinutes: () => seuilEntierA(fichesParam, cleMajArretMaxMinutes, parametreDateIso(DateTime.now())),
           copieEstExport: params.mode != ModePoste.mere);
       // Tant que la migration n'est pas faite, ce poste déclare à la mère le format de SON magasin (celui d'avant), pas celui du logiciel.
       final formeLue = e.refus.plus['schemaLu'];
@@ -556,6 +557,11 @@ Future<void> main() async {
     return seuilEntierDe(cleMajRetourArriereMinutes, v);
   }
 
+  int arretMaxMinutes() {
+    final v = serviceParametres(magasin, auteur: () => magasin.utilisateur, horloge: () => magasin.horloge()).valeur(cleMajArretMaxMinutes, parametreDateIso(magasin.horloge()));
+    return seuilEntierDe(cleMajArretMaxMinutes, v);
+  }
+
   ParcoursMiseAJour(
       magasin: magasin,
       dossierDonnees: dossierDonnees,
@@ -564,7 +570,8 @@ Future<void> main() async {
       role: roleDuPoste,
       peut: peutGeste,
       ageMaxHeures: maxHeuresMaj,
-      retourArriereMinutes: retourArriereMinutes)
+      retourArriereMinutes: retourArriereMinutes,
+      arretMaxMinutes: arretMaxMinutes)
     .installer();
   ServiceCleClinique(
       magasin: magasin,

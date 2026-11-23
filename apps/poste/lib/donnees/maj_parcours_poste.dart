@@ -107,7 +107,7 @@ class JournalMaj {
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
 class RapportMigrationMaj {
-  RapportMigrationMaj({required this.schemaAvant, required this.schemaApres, required this.pasFaits, required this.comptesAvant, required this.comptesApres, required this.ecarts});
+  RapportMigrationMaj({required this.schemaAvant, required this.schemaApres, required this.pasFaits, required this.comptesAvant, required this.comptesApres, required this.ecarts, this.duree = Duration.zero, this.alerteArret});
   final int schemaAvant;
   final int schemaApres;
 
@@ -119,6 +119,10 @@ class RapportMigrationMaj {
   /// Les écarts de comptes (vide : aucune fiche perdue).
   final Map<String, List<int>> ecarts;
   bool get controleOk => ecarts.isEmpty;
+
+  /// La durée MESURÉE de la migration (de la lecture au contrôle) et, si elle dépasse l'arrêt maximal toléré, l'alerte nommée `ARRET_TROP_LONG` (non bloquante).
+  final Duration duree;
+  final RefusSauvegarde? alerteArret;
 }
 
 /// LA MIGRATION DE FORMAT, lancée EXPLICITEMENT (BG 4 : le démarrage ne migre jamais seul). Elle travaille sur la [Persistance] du magasin AVANT son ouverture, UN PAS À LA FOIS (un pas = une
@@ -136,6 +140,7 @@ class MigrationExplicite {
     List<MigrationDonnees>? chaine,
     DateTime Function()? horloge,
     this.apresMigration,
+    this.arretMaxMinutes,
   })  : chaine = chaine ?? migrationsDonnees,
         horloge = horloge ?? DateTime.now;
 
@@ -152,6 +157,9 @@ class MigrationExplicite {
 
   /// Appelé une fois la chaîne finie et le contrôle réussi (la mère y pose le format de sa base).
   final Future<void> Function(int schema)? apresMigration;
+
+  /// Le réglage `maj.arretMaxMinutes` EN VIGUEUR (lu à la base par l'appelant ; jamais écrit ici). Absent : pas de comparaison.
+  final int Function()? arretMaxMinutes;
 
   PreuvesPoste get preuves => PreuvesPoste(dossierDonnees);
   JournalMaj get journal => JournalMaj(dossierDonnees, horloge: horloge);
@@ -185,6 +193,7 @@ class MigrationExplicite {
       return RapportMigrationMaj(schemaAvant: depart, schemaApres: depart, pasFaits: const [], comptesAvant: avant, comptesApres: avant, ecarts: const {});
     }
     final refus = refusAvant();
+    final debutMesure = horloge();
     if (refus.isNotEmpty) {
       journal.evenement('migration', 'refusee', schemaAvant: depart, schemaApres: cible, code: refus.first.code, ok: false);
       throw ErreurExport(refus.first);
@@ -214,6 +223,10 @@ class MigrationExplicite {
         rethrow;
       }
     }
+    // La durée MESURÉE (sans le contrôle) contre l'arrêt maximal toléré : écrite au journal seulement quand le réglage est branché.
+    final duree = horloge().difference(debutMesure);
+    final alerte = arretMaxMinutes == null ? null : majAlerteArret(duree: duree, minutesMax: arretMaxMinutes!(), operation: 'La migration');
+    if (arretMaxMinutes != null) journal.evenement('migration', alerte == null ? 'duree' : 'duree_trop_longue', dureeSecondes: duree.inSeconds, code: alerte?.code, ok: alerte == null);
     // LE CONTRÔLE après migration : le format atteint est le bon, et AUCUNE fiche n'a disparu (archivées comprises, RG-14).
     final apres = await _lire();
     final cApres = comptes(apres.collections);
@@ -225,7 +238,7 @@ class MigrationExplicite {
       if (_etat.existsSync()) _etat.deleteSync();
       await apresMigration?.call(schemaFinal);
     }
-    return RapportMigrationMaj(schemaAvant: depart, schemaApres: schemaFinal, pasFaits: faits, comptesAvant: avant, comptesApres: cApres, ecarts: ecarts);
+    return RapportMigrationMaj(schemaAvant: depart, schemaApres: schemaFinal, pasFaits: faits, comptesAvant: avant, comptesApres: cApres, ecarts: ecarts, duree: duree, alerteArret: alerte);
   }
 
   /// « FAIRE UNE COPIE MAINTENANT » avant l'ouverture du magasin (le service d'export n'est pas encore là) : les fichiers du magasin sont copiés tels quels (déjà chiffrés) dans
@@ -266,7 +279,7 @@ class MigrationExplicite {
 
 /// Ce que l'écran « Mise à jour du logiciel » affiche.
 class EtatParcours {
-  EtatParcours({required this.etapes, required this.refusAvant, required this.schemaMagasin, required this.schemaCible, required this.peutLancer, required this.retourEnAttente, required this.journal, this.copie, this.export, required this.ageMaxHeures, required this.retourMinutes});
+  EtatParcours({required this.etapes, required this.refusAvant, required this.schemaMagasin, required this.schemaCible, required this.peutLancer, required this.retourEnAttente, required this.journal, this.copie, this.export, required this.ageMaxHeures, required this.retourMinutes, required this.arretMaxMinutes});
   final List<EtapeMaj> etapes;
   final List<RefusSauvegarde> refusAvant;
   final int schemaMagasin;
@@ -280,13 +293,19 @@ class EtatParcours {
   final PreuveMaj? export;
   final int ageMaxHeures;
   final int retourMinutes;
+
+  /// Le réglage `maj.arretMaxMinutes` (arrêt maximal toléré), dit à l'écran avant de lancer.
+  final int arretMaxMinutes;
 }
 
 class RapportRetourArriere {
-  RapportRetourArriere({required this.dossierNeuf, required this.verdict, required this.fiches});
+  RapportRetourArriere({required this.dossierNeuf, required this.verdict, required this.fiches, this.alerteArret});
   final String dossierNeuf;
   final VerdictRetourArriere verdict;
   final int fiches;
+
+  /// Alerte `ARRET_TROP_LONG` si la restauration a duré plus que l'arrêt maximal toléré (non bloquante).
+  final RefusSauvegarde? alerteArret;
 }
 
 class ParcoursMiseAJour {
@@ -299,6 +318,7 @@ class ParcoursMiseAJour {
     required this.peut,
     required this.ageMaxHeures,
     required this.retourArriereMinutes,
+    required this.arretMaxMinutes,
     this.schemaCible = schemaDonneesCourant,
     DateTime Function()? horloge,
   })  : horloge = horloge ?? magasin.horloge,
@@ -317,6 +337,7 @@ class ParcoursMiseAJour {
   final bool Function(String geste) peut;
   final int Function() ageMaxHeures;
   final int Function() retourArriereMinutes;
+  final int Function() arretMaxMinutes;
   final int schemaCible;
   final DateTime Function() horloge;
 
@@ -351,7 +372,8 @@ class ParcoursMiseAJour {
         copie: preuveCopie,
         export: prep.preuveExport,
         ageMaxHeures: ageMaxHeures(),
-        retourMinutes: retourArriereMinutes());
+        retourMinutes: retourArriereMinutes(),
+        arretMaxMinutes: arretMaxMinutes());
   }
 
   /// « FAIRE UNE COPIE MAINTENANT » : sur la mère, la sauvegarde chiffrée de sa base, RELUE ; sur un fileul, l'export portable relu (il tient lieu de copie).
@@ -396,11 +418,12 @@ class ParcoursMiseAJour {
     final r = await base.importer(chemin: nom, dossierNeuf: neuf, migrer: false);
     final duree = horloge().difference(debut);
     final v = majMesurerRetourArriere(duree: duree, minutesVisees: retourArriereMinutes());
+    final alerteArret = majAlerteArret(duree: duree, minutesMax: arretMaxMinutes(), operation: 'Le retour arrière');
     _retour
       ..parent.createSync(recursive: true)
       ..writeAsStringSync(jsonEncode({'neuf': neuf, 'copie': nom.split(RegExp(r'[\\/]')).last, 'le': debut.toUtc().toIso8601String()}));
-    journal.evenement('retour', 'restauree', copie: nom, schemaApres: r.manifeste.schema, dureeSecondes: duree.inSeconds, ok: v.dansLeDelai, code: v.alerte?.code);
-    return RapportRetourArriere(dossierNeuf: neuf, verdict: v, fiches: r.fiches);
+    journal.evenement('retour', 'restauree', copie: nom, schemaApres: r.manifeste.schema, dureeSecondes: duree.inSeconds, ok: v.dansLeDelai && alerteArret == null, code: v.alerte?.code ?? alerteArret?.code);
+    return RapportRetourArriere(dossierNeuf: neuf, verdict: v, fiches: r.fiches, alerteArret: alerteArret);
   }
 
   /// LE RETOUR ARRIÈRE, seconde moitié : la bascule guidée. L'ancien magasin est RENOMMÉ au prochain démarrage (jamais supprimé) ; il faut ensuite réinstaller la version d'avant du logiciel

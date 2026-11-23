@@ -102,6 +102,35 @@ void main() {
       expect(migration(p).interrompue, isFalse);
     });
 
+    test('ARRÊT MAXIMAL : durée de migration mesurée et comparée au réglage (alerte non bloquante), écrite au journal', () async {
+      final p = ancienne();
+      copieEtExportFaits();
+      var t = maintenant;
+      final m = MigrationExplicite(
+          persistance: p, dossierDonnees: tmp.path, ageMaxHeures: () => 24, copieEstExport: false, arretMaxMinutes: () => 5, horloge: () {
+        t = t.add(const Duration(minutes: 3));
+        return t;
+      });
+      final r = await m.migrer(aLeDroit: true);
+      expect(r.controleOk, isTrue);
+      expect(r.duree, greaterThan(const Duration(minutes: 5)));
+      expect(r.alerteArret?.code, 'ARRET_TROP_LONG');
+      expect(JournalMaj(tmp.path).enAttente().any((l) => l['evenement'] == 'duree_trop_longue' && l['code'] == 'ARRET_TROP_LONG'), isTrue);
+    });
+
+    test('un poste en version 1 migre vers 2 explicitement ; un poste NEUF naît en version 2 sans migration', () async {
+      expect(schemaDonneesCourant, 2);
+      final vieux = ancienne();
+      final m = Magasin({'patients': []}, 'POSTE');
+      await expectLater(m.brancherPersistance(vieux, delai: Duration.zero, migrer: false), throwsA(isA<ErreurSchemaDonnees>().having((e) => e.code, 'code', 'MIGRATION_A_LANCER')));
+      expect(vieux.meta['schema'], 1, reason: 'rien n’est écrit au démarrage');
+      final neuf = PersistanceMemoire();
+      await Magasin({'patients': []}, 'POSTE').brancherPersistance(neuf, delai: Duration.zero, migrer: false);
+      expect(neuf.meta['schema'], 2);
+      expect(neuf.avantMigration, isEmpty);
+      expect((neuf.meta['migrations'] as List?) ?? const [], isEmpty, reason: 'aucune migration jouée');
+    });
+
     test('idempotente : relancée sur un magasin déjà migré, elle ne fait aucun pas', () async {
       final p = ancienne();
       copieEtExportFaits();
@@ -133,7 +162,7 @@ void main() {
             appels2++;
             return migrationM002.appliquer(c, ctx);
           });
-      final chaine = [...migrationsDonnees, m2, m3];
+      final chaine = [migrationsDonnees.first, m2, m3];
       await expectLater(migration(p, chaine: chaine).migrer(aLeDroit: true), throwsA(isA<StateError>()));
       expect(p.meta['schema'], 2, reason: 'le pas 2 est acquis, le 3 non');
       expect(migration(p, chaine: chaine).interrompue, isTrue, reason: 'l’écran propose de reprendre');
@@ -160,7 +189,7 @@ void main() {
       copieEtExportFaits();
       final destructive = MigrationDonnees(
           numero: 2, nom: 'perd', libelle: 'perd une fiche', appliquer: (c, ctx) => SortieMigration({'factures': <Map<String, Object?>>[]}, const {}));
-      final r = await migration(p, chaine: [...migrationsDonnees, destructive]).migrer(aLeDroit: true);
+      final r = await migration(p, chaine: [migrationsDonnees.first, destructive]).migrer(aLeDroit: true);
       expect(r.controleOk, isFalse);
       expect(r.ecarts['factures'], [1, 0]);
       expect(JournalMaj(tmp.path).enAttente().last['code'], 'CONTROLE_MIGRATION_ECART');
@@ -223,7 +252,7 @@ void main() {
   });
 
   group('parcours dans l’application : un seul droit, copie, export, retour arrière', () {
-    Future<(Magasin, ParcoursMiseAJour)> monter({bool Function(String)? peut, String role = 'fileul', Duration pas = Duration.zero, int retourMin = 30}) async {
+    Future<(Magasin, ParcoursMiseAJour)> monter({bool Function(String)? peut, String role = 'fileul', Duration pas = Duration.zero, int retourMin = 30, int arretMax = 60}) async {
       final m = Magasin({'patients': [{'id': 'P1', 'statut': 'actif', 'nom': 'X'}]}, 'POSTE');
       await m.brancherPersistance(PersistanceMemoire(), delai: Duration.zero);
       bool p(String g) => peut == null ? true : peut(g);
@@ -235,7 +264,7 @@ void main() {
       }
       final b = ServiceBasePortable(magasin: m, dossierDonnees: tmp.path, role: () => role, cleClinique: () async => cle, peut: p, horloge: h);
       final s = ServiceMiseAJour(magasin: m, dossierDonnees: tmp.path, base: b, role: () => role, peut: p, versionCourante: '0.1.0', horloge: h);
-      return (m, ParcoursMiseAJour(magasin: m, dossierDonnees: tmp.path, base: b, prep: s, role: () => role, peut: p, ageMaxHeures: () => 24, retourArriereMinutes: () => retourMin, horloge: h));
+      return (m, ParcoursMiseAJour(magasin: m, dossierDonnees: tmp.path, base: b, prep: s, role: () => role, peut: p, ageMaxHeures: () => 24, retourArriereMinutes: () => retourMin, arretMaxMinutes: () => arretMax, horloge: h));
     }
 
     test('sans `lancer_mise_a_jour`, tout est refusé, même avec l’ancien droit d’exporter', () async {
@@ -303,6 +332,17 @@ void main() {
       expect(r.verdict.dansLeDelai, isFalse);
       expect(r.verdict.alerte?.code, 'RETOUR_ARRIERE_TROP_LONG');
       expect(pa.journal.enAttente().last['code'], 'RETOUR_ARRIERE_TROP_LONG');
+    });
+
+    test('ARRÊT MAXIMAL : le réglage est dit dans l’état ; une restauration plus longue lève ARRET_TROP_LONG (non bloquante)', () async {
+      final (_, pa) = await monter(pas: const Duration(minutes: 20), retourMin: 480, arretMax: 5);
+      expect(pa.etat().arretMaxMinutes, 5);
+      await pa.exporter();
+      final r = await pa.preparerRetourArriere();
+      expect(r.verdict.dansLeDelai, isTrue);
+      expect(r.alerteArret?.code, 'ARRET_TROP_LONG');
+      expect(pa.journal.enAttente().last['code'], 'ARRET_TROP_LONG');
+      expect(File('${r.dossierNeuf}/IMPORT.json').existsSync(), isTrue, reason: 'la restauration reste faite');
     });
 
     test('sans copie à restaurer : refus nommé', () async {

@@ -53,7 +53,7 @@ void main() {
   group('migration n°1 (constantes) : un magasin d’ancienne forme se relit après migration', () {
     test('tension scindée, diurèse d’accueil convertie UNE fois, journal et schéma posés', () {
       final c = ancien();
-      final r = migrerDonnees(c, horloge: () => t0);
+      final r = migrerDonnees(c, cible: 1, horloge: () => t0);
       expect(r.schemaAvant, 0);
       expect(r.schemaApres, 1);
       final rel1 = r.modifiees['releves']!.firstWhere((f) => f['id'] == 'R1');
@@ -94,10 +94,19 @@ void main() {
 
     test('l’ancienne marque formeConstantes=2 équivaut au schéma 1 : la diurèse n’est pas reconvertie', () {
       final c = ancien(meta: {'formeConstantes': 2});
-      final r = migrerDonnees(c, horloge: () => t0);
+      final r = migrerDonnees(c, cible: 1, horloge: () => t0);
       expect(r.schemaAvant, 1);
       expect(r.aFait, isFalse);
       expect(r.modifiees, isEmpty);
+    });
+
+    test('schéma des données VERSION 2 : un magasin au schéma 1 migre vers 2 (M002), un magasin d’avant la chaîne passe 0 → 2', () {
+      expect(schemaDonneesCourant, 2);
+      final r = migrerDonnees(ancien(meta: {'formeConstantes': 2}), horloge: () => t0);
+      expect(r.schemaAvant, 1);
+      expect(r.schemaApres, 2);
+      expect(r.journal.single['nom'], 'champs-nuls-retires');
+      expect(migrerDonnees(ancien(), horloge: () => t0).journal.map((e) => e['numero']), [1, 2]);
     });
 
     test('un magasin NEUF (vide) naît au schéma courant, sans rien convertir', () {
