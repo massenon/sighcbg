@@ -35,7 +35,7 @@ void main() {
     expect(f['valideLe'], isNotNull);
     expect(f['validePar'], isNotEmpty);
     expect(find.byKey(const Key('cfb:etat:identite:valide')), findsOneWidget);
-    expect(m.collection('audit').toutes.length, avant + 1, reason: 'une seule ligne de journal pour la validation (RG-12)');
+    expect(m.collection('audit').toutes.length, avant + 1, reason: 'une seule ligne de journal pour la validation');
     final j = m.collection('audit').toutes.first;
     expect([j['action'], j['module'], j['entite']], ['Identité légale validée', 'CFG', 'identiteLegale']);
   });

@@ -139,7 +139,7 @@ void main() {
       expect(mof(t.clients), k['Créances clients']);
       expect(mof(t.fournisseurs), k['Dettes fournisseurs']);
       expect(nombre(t.nbEcritures), k['Écritures de l’exercice']);
-      expect(t.equilibre ? 'Équilibré' : mof(t.ecart), k['Équilibre (RG-10)']);
+      expect(t.equilibre ? 'Équilibré' : mof(t.ecart), k['Équilibre']);
     });
     test('l\'alerte : brouillons à valider', () {
       expect(nt((r['alertes'] as List).first), contains('${t.brouillons} écriture(s) en brouillon à valider.'));
@@ -332,7 +332,7 @@ void main() {
         {'compte': '571000', 'debit': 0, 'credit': 4000}
       ];
       memes(saisir('brouillon', 'OD', 'Brouillon déséquilibré', lignes, piece: 'PJ-brouillonDesequilibre'), a);
-      expect(() => saisir('validee', 'OD', 'x', lignes), throwsA(isA<CpaRefus>().having((e) => e.message, 'message', 'RG-10 — écriture déséquilibrée : validation impossible.').having((e) => nt(e.detail), 'détail', 'Écart de ${mof(1000)}.')));
+      expect(() => saisir('validee', 'OD', 'x', lignes), throwsA(isA<CpaRefus>().having((e) => e.message, 'message', 'Écriture déséquilibrée : validation impossible.').having((e) => nt(e.detail), 'détail', 'Écart de ${mof(1000)}.')));
       final t = (cas['validerDesequilibree'] as Map)['toasts'] as List;
       expect(nt(carte(t.first)['detail']), 'Écart de ${mof(1000)}.');
     });
@@ -383,7 +383,7 @@ void main() {
       ];
       expect(cpaValiderPiece(ok, ok[1]).map((x) => x['id']), ['a', 'b']);
       final t = (cas['validerLigneDesequilibree'] as Map)['toasts'] as List;
-      expect(carte(t.first)['message'], 'RG-10 — écriture déséquilibrée : validation impossible.');
+      expect(carte(t.first)['message'], 'Écriture déséquilibrée : validation impossible.');
       expect(((cas['validerPieceEquilibree'] as Map)['nbLignes']), 2);
     });
   });

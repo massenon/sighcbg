@@ -171,7 +171,7 @@ void main() {
       expect(mv.where((x) => x['stockType'] == 'gros').length, 2);
       expect(mv.every((x) => x['justificatif'] == 'Bon de transfert TR-00001'), isTrue);
       expect(m.collection('mouvements').actives.length, mvtAvant + 4);
-      expect(m.collection('audit').toutes.any((e) => e['entite'] == 'transferts' || e['reference'] == 'TR-00001'), isTrue, reason: 'RG-12 : journalisé');
+      expect(m.collection('audit').toutes.any((e) => e['entite'] == 'transferts' || e['reference'] == 'TR-00001'), isTrue, reason: 'Journalisé');
 
       // L'annulation restitue TOUTES les lignes.
       await toucher(t, find.text('Annuler').last);
@@ -182,7 +182,7 @@ void main() {
       expect(m.collection('mouvements').actives.length, mvtAvant);
     });
 
-    cas('RG-03 : une ligne qui dépasse le stock est refusée en NOMMANT l\'article ; « déjà N sur ce bon » ; le même article se cumule', (t) async {
+    cas('Une ligne qui dépasse le stock est refusée en NOMMANT l\'article ; « déjà N sur ce bon » ; le même article se cumule', (t) async {
       final m = magasin();
       final a = article(m);
       final gros = n(a['stockGros']).toInt();
@@ -191,7 +191,7 @@ void main() {
       await choisir(t, 'article', libelleArticle(a), recherche: '${a['designation']}');
       await saisir(t, 'quantite', '${gros + 1}');
       await toucher(t, find.widgetWithText(BoutonSigh, 'Ajouter'));
-      expect(find.textContaining('RG-03 — « ${a['designation']} » : ${nombre(gros)} ${a['unite']} encore disponible(s) au magasin.'), findsOneWidget);
+      expect(find.textContaining('« ${a['designation']} » : ${nombre(gros)} ${a['unite']} encore disponible(s) au magasin.'), findsOneWidget);
       expect(find.textContaining('Aucune ligne sur ce bon'), findsOneWidget);
       await toucher(t, find.text('Annuler').last); // ferme le message ? non : ferme la modale
       ToastsSigh.viderPourTests();
@@ -266,7 +266,7 @@ void main() {
   });
 
   group('mouvements de stock', () {
-    cas('RG-03 : une sortie supérieure au stock concerné est refusée, le disponible est dit ; une entrée s\'enregistre SANS toucher au stock', (t) async {
+    cas('Une sortie supérieure au stock concerné est refusée, le disponible est dit ; une entrée s\'enregistre SANS toucher au stock', (t) async {
       final m = magasin();
       final p = article(m);
       final gros = n(p['stockGros']);
@@ -278,7 +278,7 @@ void main() {
       await saisir(t, 'quantite', '${gros + 1}');
       await saisir(t, 'justificatif', 'FAC-TEST');
       await toucher(t, find.widgetWithText(BoutonSigh, 'Créer'));
-      expect(find.text('RG-03 — sortie de ${gros.toInt() + 1} impossible : stock disponible de ${gros.toInt()} seulement.'), findsOneWidget);
+      expect(find.text('Sortie de ${gros.toInt() + 1} impossible : stock disponible de ${gros.toInt()} seulement.'), findsOneWidget);
       expect(m.collection('mouvements').actives.length, avant);
       // Même formulaire : une ENTRÉE passe, elle porte le rang suivant de la série M et n'écrit rien dans le stock.
       await choisir(t, 'type', 'Entrée');
@@ -375,7 +375,7 @@ void main() {
       await saisir(t, 'justificatif', 'PV-TEST');
       await toucher(t, find.widgetWithText(BoutonSigh, 'Déclarer la perte').last);
       expect(find.text('Perte supérieure au stock.'), findsOneWidget);
-      expect(find.textContaining('${p['designation']} — ${nombre(stock)} en stock, ${nombre(stock.toInt() + 1)} déclaré(s). RG-03'), findsOneWidget);
+      expect(find.textContaining('${p['designation']} — ${nombre(stock)} en stock, ${nombre(stock.toInt() + 1)} déclaré(s). Le stock ne peut pas devenir négatif.'), findsOneWidget);
       expect(m.collection('mouvements').actives.length, avant);
       expect(m.collection('produits').parId(p['id'])!['stock'], stock);
 

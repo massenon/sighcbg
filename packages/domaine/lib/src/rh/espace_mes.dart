@@ -254,7 +254,7 @@ CopiePaie copiePaieAgent({
   final e = a.agent!;
   if (agentIdDemande != null && agentIdDemande != '' && '$agentIdDemande' != '${e['id']}') {
     return const CopiePaie(
-        refus: RefusRh('COPIE_PAIE_AUTRE_AGENT', 'Une copie de fiche de paie ne se délivre qu’à l’agent concerné : celle d’un autre agent n’est jamais descendue (RG-13).', 'L’agent demande sa propre copie depuis son compte.'));
+        refus: RefusRh('COPIE_PAIE_AUTRE_AGENT', 'Une copie de fiche de paie ne se délivre qu’à l’agent concerné : celle d’un autre agent n’est jamais descendue.', 'L’agent demande sa propre copie depuis son compte.'));
   }
   final pieces = [
     for (final b in bulletins)

@@ -171,7 +171,7 @@ class EcranCertificats extends StatelessWidget with EcranMaquette {
   String get description => 'Génération, numérotation et archivage des certificats délivrés par la clinique.';
   @override
   String get regle =>
-      'Un certificat est un acte engageant : il porte l’en-tête officielle, le nom du praticien signataire, un numéro unique et reste archivé au dossier du patient. Le modèle fournit la trame — le praticien la complète et la signe. RG-14 — un certificat délivré s’annule par archivage motivé, il ne s’efface pas.';
+      'Un certificat est un acte engageant : il porte l’en-tête officielle, le nom du praticien signataire, un numéro unique et reste archivé au dossier du patient. Le modèle fournit la trame — le praticien la complète et la signe. Un certificat délivré s’annule par archivage motivé, il ne s’efface pas.';
 
   @override
   Widget build(BuildContext context) {
@@ -269,7 +269,7 @@ class EcranCertificats extends StatelessWidget with EcranMaquette {
     final motif = await confirmerAvecMotif(ctx,
         titre: 'Annuler le certificat ${r['numero']} ?',
         message:
-            'Le certificat est archivé, non supprimé (RG-14) : il reste au registre et restaurable. Un certificat déjà remis au patient garde sa valeur — l’annulation doit être motivée.',
+            'Le certificat est archivé, non supprimé : il reste au registre et restaurable. Un certificat déjà remis au patient garde sa valeur — l’annulation doit être motivée.',
         libelleOk: 'Annuler le certificat',
         dangereux: true);
     if (motif == null || !ctx.mounted) return;
@@ -344,7 +344,7 @@ class EcranCertificats extends StatelessWidget with EcranMaquette {
                   decoration: BoxDecoration(color: JetonsShell.slate50, borderRadius: BorderRadius.circular(8), border: Border.all(color: JetonsShell.slate200)),
                   child: Text(cfaComposerCertificat(t.trame, valeurs()), style: const TextStyle(fontSize: 14, height: 1.625, color: JetonsShell.slate700)))),
           const SizedBox(height: 12),
-          const NoteSigh('Le certificat sera numéroté, archivé au dossier du patient et journalisé (RG-12). Il porte l’en-tête officielle et la signature du praticien.'),
+          const NoteSigh('Le certificat sera numéroté, archivé au dossier du patient et journalisé. Il porte l’en-tête officielle et la signature du praticien.'),
         ]),
         pied: (fermer) => [
               BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),

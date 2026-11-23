@@ -171,7 +171,7 @@ class EcranAntecedents extends StatelessWidget with EcranMaquette {
               ],
             ),
             const SizedBox(height: 12),
-            const Text('Source : Dossier patient — les éléments médicaux sont saisis par le personnel soignant habilité (RG-13).',
+            const Text('Source : Dossier patient — les éléments médicaux sont saisis par le personnel soignant habilité.',
                 style: TextStyle(color: JetonsShell.slate400, fontSize: 12, height: 16 / 12)),
           ]);
         });

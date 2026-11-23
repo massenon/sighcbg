@@ -50,7 +50,7 @@ class EcranDashChirurgien extends StatelessWidget with EcranMaquette {
               EtapeDef('Feuille de température', ecran: 'm3-feuille-temperature'),
               EtapeDef('Résultats de laboratoire', ecran: 'm5-resultats'),
               EtapeDef('Sortie d’hospitalisation',
-                  ecran: 'm3-sorties', poste: 'Caisse', detail: 'Le solde s’apure à la caisse avant la signature de sortie (RG-06).'),
+                  ecran: 'm3-sorties', poste: 'Caisse', detail: 'Le solde s’apure à la caisse avant la signature de sortie.'),
             ]),
           ],
           sections: const [
@@ -161,7 +161,7 @@ class EcranDashAideComptable extends StatelessWidget with EcranMaquette {
             CarteSigh(
                 titre: 'Périmètre du profil',
                 child: NoteSigh(
-                    'Ce profil n’ouvre aucun écran clinique (RG-13) et la clôture annuelle lui est fermée : elle engage l’exercice et reste au '
+                    'Ce profil n’ouvre aucun écran clinique et la clôture annuelle lui est fermée : elle engage l’exercice et reste au '
                     'Comptable principal et à la DAF. Aucune suppression : D est interdit sur toute la matrice de ce rôle.',
                     icone: LucideIcons.shield)),
           ],

@@ -2819,7 +2819,7 @@
      "m7-commandes"
     ],
     "toasts": [],
-    "message": "Transformer en bon de commande ?Le besoin BEB-2097-0107 passe en préparation et l’écran des commandes s’ouvre. RG-04 : la commande devra être validée par la Directrice Administrative avant transmission au fournisseur.AnnulerOuvrir les commandes"
+    "message": "Transformer en bon de commande ?Le besoin BEB-2097-0107 passe en préparation et l’écran des commandes s’ouvre. La commande devra être validée par la Directrice Administrative avant transmission au fournisseur.AnnulerOuvrir les commandes"
    },
    {
     "quoi": "distribuer",

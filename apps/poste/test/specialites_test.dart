@@ -200,7 +200,7 @@ void main() {
       expect(c['factureNumero'], f['numero']);
       expect(c['tarif'], 10000);
       expect(m.collection('ecritures').toutes, isNotEmpty);
-      expect(m.collection('audit').toutes, isNotEmpty, reason: 'RG-12 : le geste est journalisé');
+      expect(m.collection('audit').toutes, isNotEmpty, reason: 'Le geste est journalisé');
       expect(find.text('Consultation enregistrée au dossier de BIO-GUERA Hadjara.'), findsOneWidget);
 
       // Au DOSSIER du patient : la rubrique « Consultations spécialisées » la porte.
@@ -291,7 +291,7 @@ void main() {
       expect(find.textContaining('déjà le code'), findsOneWidget);
     });
 
-    test('une fiche archivée quitte le ruban sans rien perdre (RG-14)', () {
+    test('une fiche archivée quitte le ruban sans rien perdre', () {
       final m = magasin(patients: 3);
       final spec = m.collection('specialites').actives.firstWhere((x) => x['code'] == 'urologie');
       final avant = compte(m, 'urologie');
@@ -400,7 +400,7 @@ void main() {
       await ouvrir(t, m, 'spec-cardiologie-agenda', role: 'reception');
       expect(aBouton('Nouveau rendez-vous'), isTrue);
       expect(find.byTooltip('Reporter'), findsWidgets);
-      expect(find.byTooltip('Consulter (honorer le rendez-vous)'), findsNothing, reason: 'consulter, c\'est ouvrir le formulaire clinique : l\'accueil n\'y entre pas (RG-13)');
+      expect(find.byTooltip('Consulter (honorer le rendez-vous)'), findsNothing, reason: 'consulter, c\'est ouvrir le formulaire clinique : l\'accueil n\'y entre pas');
     });
   });
 

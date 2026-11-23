@@ -268,7 +268,7 @@ void main() {
       }
     });
 
-    cas('« Archiver » exige un MOTIF ; la fiche reste au magasin (RG-14) et l\'archivage s\'annule visiblement',
+    cas('« Archiver » exige un MOTIF ; la fiche reste au magasin et l\'archivage s\'annule visiblement',
         (t) async {
       final m = magasin();
       await ouvrir(t, m, 'm7-fournisseurs');

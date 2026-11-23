@@ -200,7 +200,7 @@ class _PanneauScanState extends State<PanneauScan> {
   Future<void> _retirer(Fiche f) async {
     final ctx = context;
     final motif = await confirmerAvecMotif(ctx,
-        titre: 'Retirer ce scan de la fiche ?', message: 'La pièce quitte la fiche et passe aux versions antérieures ; le fichier reste conservé chez la mère (RG-14). L’opération est annulable.', libelleOk: 'Retirer le scan', dangereux: true);
+        titre: 'Retirer ce scan de la fiche ?', message: 'La pièce quitte la fiche et passe aux versions antérieures ; le fichier reste conservé chez la mère. L’opération est annulable.', libelleOk: 'Retirer le scan', dangereux: true);
     if (motif == null || !ctx.mounted) return;
     try {
       final annuler = _svc(ctx).retirer(famille: widget.famille, ficheId: widget.ficheId, motif: motif);

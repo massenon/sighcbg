@@ -88,7 +88,7 @@ void main() {
         '{"id":"CST1","statut":"actif","reference":"CST-00091","patientCode":"CBG/95/25","patien');
   });
 
-  casM14('RG-12 : toute écriture du poste entre au journal (en tête) ; il est plafonné à 400 entrées, les plus anciennes sortent du tampon', (t) async {
+  casM14('Toute écriture du poste entre au journal (en tête) ; il est plafonné à 400 entrées, les plus anciennes sortent du tampon', (t) async {
     final m = magasinM14();
     m.utilisateur = 'Administrateur système';
     final avant = m.collection('audit').toutes.length;

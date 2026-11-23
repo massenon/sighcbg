@@ -67,10 +67,6 @@ class CarteNumerotation extends StatelessWidget {
           return CarteSigh(
               titre: 'Numérotation des pièces',
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                cfbNote(
-                    'Une SEULE fabrique numérote toutes les pièces du logiciel, à partir de ce référentiel : aucun préfixe ni millésime n’est écrit dans le code, et l’année d’un numéro est celle de la DATE DE LA PIÈCE. '
-                    'Les formats proposés reprennent exactement ceux en service au 16/11/2026 (aucune pièce existante ne change de numéro) : ils restent « à valider » tant que la Direction ne les a pas arrêtés. '
-                    'Une modification est une version datée, au plus tôt aujourd’hui : elle ne s’applique qu’aux pièces à venir.'),
                 if (_depose) ...[
                   const SizedBox(height: 8),
                   cfbNote('Ce poste est rattaché : une modification est transmise à la mère, qui l’applique sous votre rôle ; la nouvelle version revient ici par la synchronisation.'),
@@ -130,7 +126,7 @@ class CarteNumerotation extends StatelessWidget {
                 Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   const Text('Dossier patient :', style: TextStyle(fontSize: 12, color: JetonsShell.slate600)),
                   _mono('${IdentiteClinique.sigle}/[n°]/[AA]'),
-                  const Text('numérotation propre (RG-01), par année civile, attribuée par plages de la mère ; un code attribué ne se modifie jamais.',
+                  const Text('numérotation propre, par année civile, attribuée par plages de la mère ; un code attribué ne se modifie jamais.',
                       style: TextStyle(fontSize: 12, color: JetonsShell.slate600)),
                 ]),
               ]));

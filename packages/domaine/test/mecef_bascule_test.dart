@@ -44,7 +44,7 @@ void main() {
       expect(CfbFermetures.depuis(const <M>[]).mecefEnService, isTrue);
     });
 
-    test('la fiche module entier ferme ; archivée ou réouverte, elle ne ferme plus (RG-14)', () {
+    test('la fiche module entier ferme ; archivée ou réouverte, elle ne ferme plus', () {
       M fiche({bool actif = false, String statut = 'actif'}) => {
             'code': 'MODULE-MECEF',
             'module': 'MECEF',
@@ -129,7 +129,7 @@ void main() {
       expect(r.facture['statutPaiement'], 'soldee');
       expect(r.facture.containsKey('statutMecef'), isFalse);
       expect(r.facture.containsKey('baseMecef'), isFalse);
-      expect(r.ecritures, isNotEmpty, reason: 'l’écriture comptable (RG-10) ne dépend pas de MECeF');
+      expect(r.ecritures, isNotEmpty, reason: 'l’écriture comptable ne dépend pas de MECeF');
     });
 
     test('pièce émise PENDANT que MECeF était ouvert : elle GARDE ses champs, jamais réécrits', () {
@@ -181,7 +181,7 @@ void main() {
       expect(r.avoir['reference'], 'AV-2026-0001');
       expect(r.ecritures, hasLength(2));
       expect(r.ecritures[0]['debit'], r.ecritures[1]['credit'],
-          reason: 'la contre-passation reste équilibrée (RG-10)');
+          reason: 'la contre-passation reste équilibrée');
     });
 
     test('MECeF ouvert (défaut) : l’avoir d’une facture normalisée validée reste « en_attente »', () {

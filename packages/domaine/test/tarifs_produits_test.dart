@@ -43,7 +43,7 @@ void main() {
       expect(v.containsKey('dateEffet'), isFalse);
       expect(v['id'], 'TST-MED@origine@1');
       expect(tarVersionProduit(pb, 1, 'migration')['prixVente'], 260, reason: 'hors médicament, le prix de vente propre vit sur la version');
-      expect(tarVersionProduit(pa, 1, 'migration').containsKey('prixVente'), isFalse, reason: 'un médicament n\'a pas de prix de vente propre (RG-02)');
+      expect(tarVersionProduit(pa, 1, 'migration').containsKey('prixVente'), isFalse, reason: 'un médicament n\'a pas de prix de vente propre');
     });
 
     test('un prix absent ou nul n\'est jamais un tarif : manquant ; l\'article est « à valoriser »', () {
@@ -126,12 +126,12 @@ void main() {
       expect(r.valeur!.version['prixVente'], 260);
     });
 
-    test('RG-02 : un médicament ne se vend ni au-dessus ni au-dessous de son prix d\'achat ; égal est accepté ; refus NOMMÉ', () {
+    test('Un médicament ne se vend ni au-dessus ni au-dessous de son prix d\'achat ; égal est accepté ; refus NOMMÉ', () {
       final h = ref([pa]);
       for (final v in [150, 90]) {
         final r = tarProposerProduit(cx(h), dem('TST-MED', 120, vente: v), produits: [pa]);
         expect(r.refus!.code, 'RG02_MARGE');
-        expect(r.refus!.motif, contains('RG-02'));
+        expect(r.refus!.motif, contains('sans marge'));
         expect(r.refus!.geste, contains('Laisser le prix de vente vide'));
       }
       expect(tarProposerProduit(cx(h), dem('TST-MED', 120, vente: 120), produits: [pa]).ok, isTrue);
@@ -225,7 +225,7 @@ void main() {
     });
 
     test('la garde RG-02 du magasin : médicament avec marge refusé à l\'insertion et à la modification, nommé ; le reste passe', () {
-      expect(tarGardeProduitRg02('inserer', {...pa, 'prixVente': 150}, null), contains('RG-02'));
+      expect(tarGardeProduitRg02('inserer', {...pa, 'prixVente': 150}, null), contains('sans marge'));
       expect(tarGardeProduitRg02('modifier', {...pa, 'prixVente': 150}, pa), contains('TST-MED'));
       expect(tarGardeProduitRg02('modifier', {...pa, 'stock': 5}, pa), isNull);
       expect(tarGardeProduitRg02('inserer', {...pb, 'prixVente': 999}, null), isNull, reason: 'hors médicament le prix de vente propre est libre');

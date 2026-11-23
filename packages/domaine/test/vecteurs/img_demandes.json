@@ -2548,7 +2548,7 @@
   },
   {
    "entree": {
-    "nom": "carte EXPIRÉE : facturé au tarif non assuré (RG-09)",
+    "nom": "carte EXPIRÉE : facturé au tarif non assuré",
     "v": {
      "date": "2026-10-30T09:00:00.000Z",
      "prescripteur": "Dr TEST",

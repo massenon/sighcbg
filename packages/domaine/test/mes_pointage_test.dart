@@ -32,7 +32,7 @@ void main() {
     });
   });
 
-  group('lire une rubrique : l\'agent de la session, et aucun autre (RG-13)', () {
+  group('lire une rubrique : l\'agent de la session, et aucun autre', () {
     for (final c in liste(j['lectures'])) {
       test(c['nom'] as String, () {
         final r = lireMes(rubriqueId: c['rubrique'], acteur: c['acteur'] as String, personnelActif: personnelActif, collections: collections, notes: notes);

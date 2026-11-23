@@ -283,7 +283,7 @@ void main() {
       expect(cmd(m1, c1)!['dateValidation'], '2026-11-16');
       // F1 écrit « validée » lui-même sur l'autre commande (sans dépôt) : refusé en le nommant, la valeur ne reste pas.
       m1.collection('commandes').mettreAJour(cmd(m1, c2)!['id'], {'statutCommande': 'validee', 'valideePar': 'Moi'});
-      await converger(() => cmd(m1, c2)!['statutCommande'] == 'attente_validation', 'RG-04 : un fileul ne se valide pas lui-même');
+      await converger(() => cmd(m1, c2)!['statutCommande'] == 'attente_validation', 'Un fileul ne se valide pas lui-même');
       expect('${await moteur1.refusees()}', contains('arbitrage_reserve'));
       expect(cmd(mm, c2)!['statutCommande'], 'attente_validation');
       // L'aval suit : la commande validée est transmise depuis F1 (la mère détient la validation).

@@ -31,7 +31,7 @@ class EcranGrandLivre extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Écran en lecture seule. Le grand livre est reconstitué depuis les écritures : il ne se modifie pas ici. Toute correction passe par l’écriture d’origine (Écritures comptables), qui doit rester équilibrée (RG-10).';
+      'Écran en lecture seule. Le grand livre est reconstitué depuis les écritures : il ne se modifie pas ici. Toute correction passe par l’écriture d’origine (Écritures comptables), qui doit rester équilibrée.';
 
   @override
   State<EcranGrandLivre> createState() => _EtatGrandLivre();

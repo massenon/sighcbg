@@ -112,7 +112,7 @@ _Commande commandeEnregistree(
       saisie['statutCommande'] != existante?['statutCommande'] &&
       !dejaValideeAvant) {
     throw RefusAchat(
-        'Le statut « ${libelleCommande(saisie['statutCommande'])} » suppose la validation de la commande (RG-04), geste réservé « Valider les achats » (d’origine : la Directrice Administrative) que ce rôle ne détient pas. Laisser la commande « En attente de validation DA ».');
+        'Le statut « ${libelleCommande(saisie['statutCommande'])} » suppose la validation de la commande, geste réservé « Valider les achats » (d’origine : la Directrice Administrative) que ce rôle ne détient pas. Laisser la commande « En attente de validation DA ».');
   }
   final v = {...saisie};
   final four =

@@ -28,7 +28,7 @@ class EcranSessions extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Le registre tient une fiche par session : active, suspendue ou clôturée. Une session ne se crée ni ne se modifie ici : elle se clôture (statut, date, heure et auteur écrits, RG-12). Une session clôturée ne se rouvre pas et ne s’efface pas (RG-14) ; le poste retombe sur la connexion à son prochain geste.';
+      'Le registre tient une fiche par session : active, suspendue ou clôturée. Une session ne se crée ni ne se modifie ici : elle se clôture (statut, date, heure et auteur écrits). Une session clôturée ne se rouvre pas et ne s’efface pas ; le poste retombe sur la connexion à son prochain geste.';
 
   @override
   State<EcranSessions> createState() => _EtatSessions();

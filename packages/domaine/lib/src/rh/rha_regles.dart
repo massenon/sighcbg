@@ -313,7 +313,7 @@ Map<String, Object?> rhaConfirmerValeur({
     return RefusRh('VALEUR_VIDE', 'Le $libelle est vide : une valeur absente se saisit, elle ne se confirme pas.', 'Saisir la valeur remise depuis la fiche de l’agent (elle arrête l’attente).').toJson();
   }
   if (motif.trim().isEmpty) {
-    return RefusRh('MOTIF_OBLIGATOIRE', 'Le motif de la confirmation du $libelle est obligatoire (RG-12).', 'Écrire pourquoi la valeur d’attente est retenue telle quelle.').toJson();
+    return RefusRh('MOTIF_OBLIGATOIRE', 'Le motif de la confirmation du $libelle est obligatoire.', 'Écrire pourquoi la valeur d’attente est retenue telle quelle.').toJson();
   }
   final avant = [for (final x in (agent['confirmationsValeurs'] as List? ?? const [])) x];
   return {

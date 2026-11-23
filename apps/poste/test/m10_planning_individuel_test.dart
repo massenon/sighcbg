@@ -188,7 +188,7 @@ void main() {
     });
   });
 
-  group('l’honoraire de régime recalculé sur le régime EFFECTIF (RG-11)', () {
+  group('l’honoraire de régime recalculé sur le régime EFFECTIF', () {
     casM14('l’écran des primes porte la colonne « Honoraire de régime » et le bulletin calculé le même montant', (t) async {
       final m = _magasin();
       _service(m, DateTime(2026, 12, 1)).poserRegime(

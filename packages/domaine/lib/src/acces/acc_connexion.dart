@@ -24,7 +24,7 @@ String accMessageSaisieVide(int tentative) => tentative >= accTentativesMax
 /// Un refus du serveur ne dit PAS lequel des deux est faux : « identifiant inconnu » et « mot de passe erroné » distingués, c'est un annuaire offert à
 /// qui essaie.
 const String accMessageRefus = 'Identifiant ou mot de passe incorrect.';
-const String accMessageCompteArchive = 'Ce compte a été archivé : il n’ouvre plus de session (RG-14).';
+const String accMessageCompteArchive = 'Ce compte a été archivé : il n’ouvre plus de session.';
 
 /// Motifs consignés dans `tentativesConnexion` (RG-12) — ceux du serveur et de l'écran.
 const String accMotifIdentifiantInconnu = 'Identifiant inconnu';

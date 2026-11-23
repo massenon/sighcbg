@@ -110,7 +110,7 @@ class EcranRlsAppareils extends EcranRls {
   String get description => 'Les appareils appairés : état, dernier contact, boîte aux lettres. Révocation.';
   @override
   String get regle =>
-      'Un appareil révoqué est effacé à son prochain contact s’il s’agit d’un mobile ; sa fiche reste (RG-14). Le jeton n’est jamais conservé en clair '
+      'Un appareil révoqué est effacé à son prochain contact s’il s’agit d’un mobile ; sa fiche reste. Le jeton n’est jamais conservé en clair '
       '(seule son empreinte l’est). La révocation passe par la mère, qui la transmet au relais.';
   @override
   State<EcranRlsAppareils> createState() => _EtatAppareils();
@@ -122,7 +122,7 @@ class _EtatAppareils extends RlsEtatEcran<EcranRlsAppareils> {
     if (s == null) return;
     final ok = await confirmerSigh(contexte,
         titre: 'Révoquer $nom ?',
-        message: 'Action journalisée. L’appareil perd l’accès dès son prochain contact ; sa fiche reste au registre (RG-14).',
+        message: 'Action journalisée. L’appareil perd l’accès dès son prochain contact ; sa fiche reste au registre.',
         libelleOk: 'Révoquer',
         dangereux: true);
     if (ok && contexte.mounted) await geste(contexte, () => s.revoquer(uuid), ok: 'Appareil révoqué : $nom.');

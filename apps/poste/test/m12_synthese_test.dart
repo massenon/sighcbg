@@ -78,7 +78,7 @@ void main() {
       expect(find.text('Affichage de 1 à 13 sur 13 enregistrements'), findsOneWidget);
     });
 
-    casM14('VALIDER UN PAIEMENT : le formulaire refuse en nommant, puis la quittance est écrite, journalisée (RG-12), annulable', (t) async {
+    casM14('VALIDER UN PAIEMENT : le formulaire refuse en nommant, puis la quittance est écrite, journalisée, annulable', (t) async {
       final m = magasinComplet();
       await ouvrirM14(t, m, 'm12-echeances');
       await filtrer(t, 'État', 'en_retard');

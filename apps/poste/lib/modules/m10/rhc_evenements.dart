@@ -326,13 +326,13 @@ class EcranEvenements extends StatelessWidget with EcranMaquette {
     final String message;
     if (b.attendus == 0) {
       message =
-          'Aucune participation n’a encore été engendrée pour cet événement : l’annulation n’a donc aucune conséquence financière. Conformément à RG-14, l’événement est archivé et non supprimé — il reste consultable et restaurable.';
+          'Aucune participation n’a encore été engendrée pour cet événement : l’annulation n’a donc aucune conséquence financière. Conformément aux règles de la clinique, l’événement est archivé et non supprimé — il reste consultable et restaurable.';
     } else if (b.regles == 0) {
       message =
-          '${nombre(b.attendus)} participation(s) ont été engendrées, aucune n’a encore été réglée. L’annulation les archive toutes : rien n’a été encaissé, rien n’est à restituer. Conformément à RG-14, rien n’est supprimé : tout reste consultable et restaurable.';
+          '${nombre(b.attendus)} participation(s) ont été engendrées, aucune n’a encore été réglée. L’annulation les archive toutes : rien n’a été encaissé, rien n’est à restituer. Conformément aux règles de la clinique, rien n’est supprimé : tout reste consultable et restaurable.';
     } else {
       message =
-          'Attention. ${nombre(b.regles)} participation(s) sur ${nombre(b.attendus)} ont déjà été réglées, pour ${money(b.collecte)}. L’annulation archive l’événement et ses participations non réglées ; les sommes déjà encaissées restent tracées et devront être restituées hors application. Conformément à RG-14, rien n’est supprimé : tout reste consultable et restaurable.';
+          'Attention. ${nombre(b.regles)} participation(s) sur ${nombre(b.attendus)} ont déjà été réglées, pour ${money(b.collecte)}. L’annulation archive l’événement et ses participations non réglées ; les sommes déjà encaissées restent tracées et devront être restituées hors application. Conformément aux règles de la clinique, rien n’est supprimé : tout reste consultable et restaurable.';
     }
     final motif = await confirmerAvecMotif(ctx, titre: 'Annuler l’événement « ${evt['libelle']} » ?', message: message, libelleOk: 'Annuler l’événement', dangereux: b.regles > 0);
     if (motif == null || !ctx.mounted) return;

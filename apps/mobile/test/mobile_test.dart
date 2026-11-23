@@ -27,14 +27,14 @@ void main() {
     expect(find.text('Réception de secours'), findsWidgets);
   });
 
-  testWidgets('appairage soignant : l\'agent est obligatoire (RG-12), la fonction est celle du code, jamais une saisie', (t) async {
+  testWidgets('appairage soignant : l\'agent est obligatoire, la fonction est celle du code, jamais une saisie', (t) async {
     final m = FauxMoteur(fonction: 'infirmier');
     await t.pumpWidget(SighMobile(moteur: m));
     await t.enterText(find.byKey(const Key('code')), 'abcd2345');
     await t.enterText(find.byKey(const Key('cle')), 'Y2xl');
     await t.tap(find.byKey(const Key('appairer')));
     await t.pump();
-    expect(find.text('Le nom de l’agent est obligatoire : aucune action anonyme (RG-12).'), findsOneWidget);
+    expect(find.text('Le nom de l’agent est obligatoire : aucune action anonyme.'), findsOneWidget);
     expect(m.codeAppairage, isNull);
 
     await t.enterText(find.byKey(const Key('agent')), 'Dr YORO M’ABEKPIA Foulumi');
@@ -119,7 +119,7 @@ void main() {
     m.arreter();
   });
 
-  test('l\'agent est exigé à l\'appairage (RG-12) : refus avant tout appel réseau ; le profil et la fonction ne sont plus des paramètres du téléphone', () async {
+  test('l\'agent est exigé à l\'appairage : refus avant tout appel réseau ; le profil et la fonction ne sont plus des paramètres du téléphone', () async {
     final m = MoteurMobileSync.creer(dbChemin: ':memory:', relais: 'http://127.0.0.1:1', graine: graineDeTest());
     await expectLater(m.appairer(code: 'ABCD2345', cleClinique: 'Y2xl'), throwsStateError);
     m.arreter();

@@ -66,7 +66,7 @@ void main() {
     expect(droits.droit('medecin', 'spec-cardiologie'), const Droit(voir: true, editer: true, annuler: true));
     expect(droits.droit('medecin', 'spec-cardiologie-stats'), const Droit(voir: true, editer: false, annuler: false));
     expect(droits.droit('reception', 'spec-cardiologie-agenda'), const Droit(voir: true, editer: true, annuler: false));
-    expect(droits.droit('reception', 'spec-cardiologie-consultation'), Droit.aucun, reason: 'clinique : l\'accueil n\'y entre pas (RG-13)');
+    expect(droits.droit('reception', 'spec-cardiologie-consultation'), Droit.aucun, reason: 'clinique : l\'accueil n\'y entre pas');
     expect(droits.droit('reception', 'spec-cardiologie-stats'), Droit.aucun);
   });
 

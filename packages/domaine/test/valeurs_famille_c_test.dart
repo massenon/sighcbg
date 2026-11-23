@@ -84,7 +84,7 @@ void main() {
       expect(avec({mobCleAgeMax: 5}).ageMaxAns, 120);
     });
 
-    test('une version archivée ne s\'applique pas (RG-14) ; une version datée plus récente remplace la précédente', () {
+    test('une version archivée ne s\'applique pas ; une version datée plus récente remplace la précédente', () {
       final archive = {...version('mobile.saisie.reception.ageDeclareMaxAns', 140), 'statut': 'archive'};
       expect(MobBornes.depuisFiches([archive], '2026-06-01').ageMaxAns, 120);
       final v1 = version(mobCleAgeMax, 130, effet: '2026-01-01');

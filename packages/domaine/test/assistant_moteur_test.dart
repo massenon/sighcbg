@@ -247,7 +247,7 @@ void main() {
     });
     test('un seuil non fixé se dit ; un lot FEFO se classe par péremption', () {
       final r = q('Combien reste-t-il de EXEMPLE/Article ?', 'stock');
-      expect(r.tableau!.lignes.first[1], 'LOT-A', reason: 'le lot qui périme le plus tôt sort en premier (RG-05)');
+      expect(r.tableau!.lignes.first[1], 'LOT-A', reason: 'le lot qui périme le plus tôt sort en premier');
       final g = q('Stock de gants chirurgicaux', 'stock');
       expect(tout(g), contains('non fixé'));
     });

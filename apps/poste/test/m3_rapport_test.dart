@@ -129,7 +129,7 @@ void main() {
     expect(find.textContaining('Le Médecin traitant'), findsWidgets);
   });
 
-  cas('rapport : l\'archivage est annulable (RG-14)', (t) async {
+  cas('rapport : l\'archivage est annulable', (t) async {
     final m = magasin();
     await ouvrir(t, m, 'm3-rapport');
     await toucher(t, find.byTooltip('Archiver').at(2)); // RAP-0002

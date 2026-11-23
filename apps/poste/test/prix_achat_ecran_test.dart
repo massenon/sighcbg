@@ -38,7 +38,7 @@ void main() {
     await chercher(t, _code);
     await toucherM14(t, find.byTooltip('Changer le prix d’achat').first);
     expect(find.text('Changer le prix d’achat'), findsWidgets);
-    expect(find.byKey(const Key('kit:champ:prixVente')), findsNothing, reason: 'médicament : le prix de vente se DÉRIVE, il ne se saisit pas (RG-02)');
+    expect(find.byKey(const Key('kit:champ:prixVente')), findsNothing, reason: 'médicament : le prix de vente se DÉRIVE, il ne se saisit pas');
     await saisir(t, 'prixAchat', '${avant + 7}');
     await saisir(t, 'motif', 'Nouveau tarif du fournisseur');
     expect(find.widgetWithText(BoutonSigh, 'Valider'), findsNothing, reason: 'le gestionnaire de stock propose ; valider est le geste de décider');
@@ -125,7 +125,7 @@ void main() {
     await saisir(t, 'prixAchat', '480');
     await saisir(t, 'prixVente', '900');
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Créer'));
-    expect(find.textContaining('RG-02 : un médicament se facture au prix d’achat'), findsOneWidget);
+    expect(find.textContaining('Un médicament se facture au prix d’achat'), findsOneWidget);
     expect(m.collection('produits').actives.where((p) => p['code'] == 'TST-NOUV'), isEmpty);
     await saisir(t, 'prixVente', '');
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Créer'));

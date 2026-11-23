@@ -199,7 +199,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 300));
     await t.tap(find.widgetWithText(BoutonSigh, 'Rouvrir l’activité').last);
     await t.pump(const Duration(milliseconds: 400));
-    expect(m.collection('modulesActifs').toutes.firstWhere((x) => x['module'] == 'M1')['actif'], true, reason: 'rouverte, la fiche reste (RG-14)');
+    expect(m.collection('modulesActifs').toutes.firstWhere((x) => x['module'] == 'M1')['actif'], true, reason: 'rouverte, la fiche reste');
     expect(m.collection('audit').toutes.any((a) => '${a['action']}'.contains('Réouverture')), isTrue, reason: 'RG-12');
     final nav = donnees.aChaud(m);
     expect(nav.matrice.peutVoir('admin', 'm1-patients'), isTrue);
@@ -207,7 +207,7 @@ void main() {
     await t.pump(const Duration(seconds: 10));
   });
 
-  test('LE MÉCANISME, au moteur : une fiche fermant la banque de sang la ferme pour tous, la fiche archivée ne ferme plus rien (RG-14)', () {
+  test('LE MÉCANISME, au moteur : une fiche fermant la banque de sang la ferme pour tous, la fiche archivée ne ferme plus rien', () {
     final m = jeu();
     final col = m.collection('modulesActifs');
     col.inserer({'id': 'MODT', 'module': 'M5', 'ecrans': ['m5-banque-sang'], 'libelle': 'Banque de sang', 'actif': false});

@@ -85,7 +85,7 @@ class EcranRegles extends StatelessWidget with EcranMaquette {
   Widget _tableRegles(BuildContext context, ContexteEcran c) => TableauSigh(
         titre: 'Règles de gestion transversales',
         lignes: [
-          for (final r in cfbReglesGestion) {'code': r.code, 'regle': r.regle, 'module': r.module, 'ecran': r.ecran}
+          for (final r in cfbReglesGestion) {'code': r.code.replaceFirst('RG-', ''), 'regle': r.regle, 'module': r.module, 'ecran': r.ecran}
         ],
         taillePage: 20,
         nomExport: 'regles-gestion',
@@ -140,7 +140,7 @@ class EcranRegles extends StatelessWidget with EcranMaquette {
               ColonneEtat(libelle: 'Règle appliquée', valeur: (l) => l['regle']),
               ColonneEtat(libelle: 'Module', valeur: (l) => l['module']),
             ], lignes: [
-              for (final r in cfbReglesGestion) {'code': r.code, 'regle': r.regle, 'module': r.module}
+              for (final r in cfbReglesGestion) {'code': r.code.replaceFirst('RG-', ''), 'regle': r.regle, 'module': r.module}
             ]),
             titre: 'Règles de gestion transversales'),
       ],

@@ -93,7 +93,7 @@ void main() {
         expect(Parametres.validerFiche(Parametres.semer(d), const [], const []), isNull, reason: d.cle);
       }
     });
-    test('la LISTE BLANCHE du téléphone est explicite : seules les bornes de plausibilité de saisie partent, numériques, bornées, hors famille réservée (RG-13)', () {
+    test('la LISTE BLANCHE du téléphone est explicite : seules les bornes de plausibilité de saisie partent, numériques, bornées, hors famille réservée', () {
       final blanche = {for (final d in mobBornesDefs) ...{d.cleMin, d.cleMax}, mobCleAgeMax};
       final partent = {for (final d in definitionsParametres) if (Parametres.autoriseMobile(Parametres.semer(d).toJson())) d.cle};
       expect(partent, blanche, reason: 'ni une borne de la liste blanche qui ne part pas, ni un autre paramètre qui part');

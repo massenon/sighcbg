@@ -103,10 +103,10 @@ const Map<String, Object?> mobDonnees = {
   ],
   'textes': {
     'consultation': 'Dossier → fiche → prescription : la prescription se fait après l’enregistrement de la fiche. Les constantes relevées ce jour sont reprises, jamais ressaisies.',
-    'prescription': 'Prescrire génère l’ordonnance et la facture de la caisse. Le patient règle à la caisse de la clinique ; la délivrance n’a lieu qu’après paiement (RG-03).',
+    'prescription': 'Prescrire génère l’ordonnance et la facture de la caisse. Le patient règle à la caisse de la clinique ; la délivrance n’a lieu qu’après paiement.',
     'analyses': 'Rien ne se prélève avant le paiement. La demande part par le relais, le patient règle à la caisse, puis passe à la salle de prélèvement.',
     'lot': 'Le lot est chiffré et expire : passé le délai, les dossiers s’effacent du téléphone — sauf ce qui n’est pas encore parti.',
-    'carteNonValide': 'CARTE NON VALIDELa prise en charge ne s’applique pas : facturation intégrale au patient (RG-09).',
+    'carteNonValide': 'CARTE NON VALIDELa prise en charge ne s’applique pas : facturation intégrale au patient.',
     'allergiesAucune': 'Aucune connue.',
     'constantesAucune': 'Aucune saisie sur ce téléphone.',
   },

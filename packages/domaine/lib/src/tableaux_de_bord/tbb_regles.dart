@@ -729,7 +729,7 @@ TbbReleve tbbResponsableAssurance(
       TbbKpi('Créances des assureurs', money(k.creances), 'hand-coins', k.creances > 0 ? 'danger' : 'success'),
       TbbKpi('Assurés', nombre(k.assures), 'id-card', 'navy'),
       TbbKpi('Cartes expirées', nombre(k.expirees), 'shield-alert', k.expirees > 0 ? 'danger' : 'success',
-          indice: 'Facturation intégrale au patient tant que la carte n’est pas renouvelée (RG-09)'),
+          indice: 'Facturation intégrale au patient tant que la carte n’est pas renouvelée'),
       TbbKpi('Compagnies', nombre(k.compagnies), 'building-2', 'info'),
     ],
   );

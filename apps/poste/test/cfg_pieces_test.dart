@@ -125,7 +125,7 @@ void main() {
       expect(apercu(), contains('avoir constaté : une plaie superficielle du bras. Incapacité totale de travail estimée à 5 jour(s)'));
     });
 
-    casM14('délivrance : numérotée, archivée au dossier, journalisée (RG-12), imprimée ; puis annulation MOTIVÉE (RG-14)', (t) async {
+    casM14('délivrance : numérotée, archivée au dossier, journalisée, imprimée ; puis annulation MOTIVÉE', (t) async {
       final m = magasinM14();
       await ouvrirM14(t, m, 'cfg-certificats');
       final patient = m.collection('patients').actives.first;

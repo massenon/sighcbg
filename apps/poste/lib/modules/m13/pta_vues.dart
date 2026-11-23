@@ -128,7 +128,7 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
             if (horsPlan.isNotEmpty) ...[
               const SizedBox(height: 12),
               NoteSigh(
-                  '${nombre(horsPlan.length)} action${horsPlan.length > 1 ? 's' : ''} saisie${horsPlan.length > 1 ? 's' : ''} avant le PTA, sans exercice ni version : rattachée${horsPlan.length > 1 ? 's' : ''} à aucun plan, ni affichée${horsPlan.length > 1 ? 's' : ''} ni comptée${horsPlan.length > 1 ? 's' : ''} ici (RG-14 : rien n’est effacé).',
+                  '${nombre(horsPlan.length)} action${horsPlan.length > 1 ? 's' : ''} saisie${horsPlan.length > 1 ? 's' : ''} avant le PTA, sans exercice ni version : rattachée${horsPlan.length > 1 ? 's' : ''} à aucun plan, ni affichée${horsPlan.length > 1 ? 's' : ''} ni comptée${horsPlan.length > 1 ? 's' : ''} ici (rien n’est effacé).',
                   ton: TonSigh.neutre),
             ],
             const SizedBox(height: 16),

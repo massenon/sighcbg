@@ -298,7 +298,7 @@ void main() {
       await fin(t);
     });
 
-    cas('identifiant inconnu : refus générique, tentative écrite (RG-12), session non ouverte', (t) async {
+    cas('identifiant inconnu : refus générique, tentative écrite, session non ouverte', (t) async {
       final m = poste();
       final s = SessionPoste(exigeConnexion: true, horloge: () => auj);
       await monter(t, m, session: s);
@@ -444,7 +444,7 @@ void main() {
       await fin(t);
     });
 
-    cas('compte archivé : refus nommé (RG-14)', (t) async {
+    cas('compte archivé : refus nommé', (t) async {
       final m = poste(utilisateurs: [
         {'id': 'U1', 'statut': 'archive', 'identifiant': 'a.ferme', 'nomComplet': 'Compte fermé', 'role': 'caissier'}
       ]);
@@ -454,7 +454,7 @@ void main() {
       await saisir(t, 'acces:motdepasse', secret);
       await bouton(t, 'Se connecter');
       await calculer(t);
-      expect(find.text('Ce compte a été archivé : il n’ouvre plus de session (RG-14).'), findsOneWidget);
+      expect(find.text('Ce compte a été archivé : il n’ouvre plus de session.'), findsOneWidget);
       await fin(t);
     });
 
@@ -765,7 +765,7 @@ void main() {
       await fin(t);
     });
 
-    cas('un écran permis s’ouvre dans la coque ; un écran fermé au profil mène à la 403 et la tentative est journalisée (RG-13)', (t) async {
+    cas('un écran permis s’ouvre dans la coque ; un écran fermé au profil mène à la 403 et la tentative est journalisée', (t) async {
       final m = poste();
       await monter(t, m, ecran: 'plan-du-site', role: 'reception', taille: const Size(1600, 30000));
       // m14-audit est fermé à la réception.
@@ -863,7 +863,7 @@ void main() {
       expect(f['type'], 'message');
       expect(f['objet'], 'Question sur la comptabilité');
       expect(f['description'], 'Comment lire la balance ?');
-      expect(f['auteur'], isNotEmpty, reason: 'RG-12 : aucune action anonyme');
+      expect(f['auteur'], isNotEmpty, reason: 'Aucune action anonyme');
       expect(audit(m, 'Création'), isNotEmpty);
       // Le formulaire est vidé, la demande figure au tableau des demandes envoyées.
       expect(t.widget<TextField>(find.descendant(of: find.byKey(const Key('kit:champ:objet')), matching: find.byType(TextField))).controller!.text, isEmpty);

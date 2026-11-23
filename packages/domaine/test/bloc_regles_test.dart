@@ -245,7 +245,7 @@ void main() {
       expect([k1.hospitalises, k1.finalisables, k1.bloquees, k1.realisees], [k(f, 0), k(f, 1), k(f, 2), k(f, 3)]);
     });
 
-    test('RG-07 puis RG-06 : trois signatures, puis dérogation motivée si le solde n’est pas apuré', () {
+    test('RG-07 puis trois signatures, puis dérogation motivée si le solde n’est pas apuré', () {
       String? msg(BlocRefus? r) => r == null ? null : '${r.message} | ${r.detail}';
       String attendu(String cle) {
         final t = ((m(s['refus'])[cle] as Map)['toasts'] as List)[0] as List;
@@ -278,7 +278,7 @@ void main() {
     });
   });
 
-  group('sortie contre avis médical (RG-08)', () {
+  group('sortie contre avis médical', () {
     final a = m(d['avisMedical']);
     final jeu = m(a['jeu']);
 

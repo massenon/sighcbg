@@ -25,7 +25,7 @@ void main() {
     expect(find.text('non désigné'), findsWidgets);
   });
 
-  casM14('création sans code : CC + rang (huitième) ; le toast nomme le centre ; annuler la création l’ARCHIVE (RG-14)', (t) async {
+  casM14('création sans code : CC + rang (huitième) ; le toast nomme le centre ; annuler la création l’ARCHIVE', (t) async {
     final m = magasinM14();
     await ouvrirM14(t, m, 'cfg-centres-couts');
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Nouveau'));

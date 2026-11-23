@@ -202,7 +202,7 @@ class EcranSecuriteEntretien extends StatelessWidget with EcranMaquette {
                       final ok = await confirmerSigh(ctx,
                           titre: 'Retirer cette vacation ?',
                           message:
-                              'La vacation est archivée, pas supprimée (RG-14) : elle reste consultable et l’opération est annulable. Le poste redevient vacant sur la rotation.',
+                              'La vacation est archivée, pas supprimée : elle reste consultable et l’opération est annulable. Le poste redevient vacant sur la rotation.',
                           libelleOk: 'Retirer',
                           dangereux: true);
                       if (!ok || !ctx.mounted) return;

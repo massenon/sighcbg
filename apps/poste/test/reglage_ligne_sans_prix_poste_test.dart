@@ -73,7 +73,7 @@ void main() {
     expect(versions, hasLength(1));
     expect([versions.single['cle'], versions.single['valeur'], versions.single['dateEffet'], versions.single['auteur']], [cleEncaisserResteSansPrix, true, '2026-11-16', 'DAF']);
     expect(ReglagesClinique.encaisserResteSansPrix(mere, auj), isTrue);
-    expect(mere.collection('audit').toutes.any((a) => '${a['action']}'.contains('Réglage d’un paramètre')), isTrue, reason: 'RG-12 : déposé par la DAF, appliqué par la mère');
+    expect(mere.collection('audit').toutes.any((a) => '${a['action']}'.contains('Réglage d’un paramètre')), isTrue, reason: 'Déposé par la DAF, appliqué par la mère');
     // Rejoué (le pont renvoie la même fiche) : rien n'est écrit une seconde fois.
     expect(sm.traiter(), 0);
 

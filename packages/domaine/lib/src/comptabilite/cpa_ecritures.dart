@@ -305,7 +305,7 @@ String cpaNumeroPiece(String journal, int exercice, Iterable<CpaFiche> toutes) {
 void cpaControlerEquilibre(Iterable<CpaFiche> lignes, {String? piece}) {
   final td = _som(lignes, 'debit'), tc = _som(lignes, 'credit');
   if (td != tc) {
-    throw CpaRefus('RG-10 — écriture déséquilibrée : validation impossible.',
+    throw CpaRefus('Écriture déséquilibrée : validation impossible.',
         piece == null ? 'Écart de ${money((td - tc).abs())}.' : 'Pièce $piece : écart de ${money((td - tc).abs())}.');
   }
 }

@@ -615,7 +615,7 @@ class _EtatFeuillet extends State<_EcranFeuillet> {
                   titre: 'Lecture du formulaire',
                   child: pile(const [
                     NoteSigh(
-                        'MARGE COMMERCIALE (XA) — RG-02 facture les médicaments au prix d’achat, sans marge : ce solde doit être nul ou quasi nul, et il l’est à la liasse déposée. S’il cessait de l’être, ce serait un signal, pas une bonne nouvelle.',
+                        'MARGE COMMERCIALE (XA) — les médicaments sont facturés au prix d’achat, sans marge : ce solde doit être nul ou quasi nul, et il l’est à la liasse déposée. S’il cessait de l’être, ce serait un signal, pas une bonne nouvelle.',
                         ton: TonSigh.succes,
                         icone: LucideIcons.circleCheck),
                     NoteSigh(

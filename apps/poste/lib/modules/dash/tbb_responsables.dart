@@ -103,7 +103,7 @@ class EcranDashSageFemme extends StatelessWidget with EcranMaquette {
                 child: NoteSigh(
                     'La maternité (M4) est votre module : vous y écrivez. Les dossiers patients et les consultations se lisent sans se modifier, et vous ne lisez '
                     'que les résultats d’analyses de votre secteur — pas ceux demandés par la chirurgie. Aucun accès financier : ni caisse, ni assurances, ni '
-                    'comptabilité (RG-13).',
+                    'comptabilité.',
                     icone: LucideIcons.shield)),
           ],
         ),
@@ -143,7 +143,7 @@ class EcranDashResponsableAssurance extends StatelessWidget with EcranMaquette {
           ],
           parcours: const [
             ParcoursDef('Recouvrer la part d’un assureur', 'hand-coins', action: 'Créances', detail: 'Une facture assurée est émise.', [
-              EtapeDef('Contrôler la carte de l’assuré', ecran: 'm9-assures', detail: 'Carte non valide à la date : facturation intégrale au patient (RG-09).'),
+              EtapeDef('Contrôler la carte de l’assuré', ecran: 'm9-assures', detail: 'Carte non valide à la date : facturation intégrale au patient.'),
               EtapeDef('Émettre la facture assureur', ecran: 'm9-factures-assureur'),
               EtapeDef('Suivre la créance par ancienneté', ecran: 'm9-creances'),
               EtapeDef('Relancer la compagnie', ecran: 'm9-relances'),
@@ -156,7 +156,7 @@ class EcranDashResponsableAssurance extends StatelessWidget with EcranMaquette {
                 child: NoteSigh(
                     'Les assurances et les créances (M9) sont votre module : vous y écrivez. La facturation se lit sans se modifier ; la caisse et la comptabilité '
                     'ne vous sont pas ouvertes — l’écriture d’un règlement appartient au comptable. Le répertoire des patients se lit sans le dossier médical '
-                    '(RG-13).',
+                    '.',
                     icone: LucideIcons.shield)),
           ],
         ),

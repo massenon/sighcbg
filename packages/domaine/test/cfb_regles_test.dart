@@ -342,7 +342,7 @@ void main() {
       expect([f.ecranActif('m6-pertes', 'M6'), f.ecranActif('m6-lots', 'M6'), f.ecranActif('m6-stock', 'M6')], [o['pertesActif'], o['lotsActif'], o['autreActif']]);
       expect(f.fermeturePour('m6-lots', 'M6')?['motif'], o['fermeturePour']);
     });
-    test('une fiche ARCHIVÉE ne ferme plus rien (RG-14)', () {
+    test('une fiche ARCHIVÉE ne ferme plus rien', () {
       final fe = {'module': 'M6', 'ecrans': ['m6-pertes', 'm6-lots'], 'actif': false, 'statut': 'archive'};
       final f = CfbFermetures.depuis([...fiches, fe]);
       final o = obj(md['archivee']);

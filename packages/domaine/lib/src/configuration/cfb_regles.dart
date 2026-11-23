@@ -64,7 +64,7 @@ CfaFiche cfbFicheCentre(Map<String, Object?> saisie, int nbToutes) {
       ? 'Écart entre les deux méthodes : ${money(a)} sur l’ensemble du stock — un effet d’arrondi, non une différence de méthode.'
       : 'Écart entre les deux méthodes : ${money(a)} sur l’ensemble du stock.';
   final seconde = '${e.divergents} article(s) sur $nbProduits présentent un prix de vente différent du CUMP. '
-      'Tant que RG-02 s’applique — médicaments au prix d’achat, sans marge — les deux valorisations coïncident. '
+      'Tant que la règle s’applique — médicaments au prix d’achat, sans marge — les deux valorisations coïncident. '
       'Elles divergeront le jour où une marge sera appliquée à un article hors médicament.';
   return (premiere, seconde);
 }
@@ -98,7 +98,7 @@ List<CfaKpi> cfbKpisRegles() => [
       CfaKpi('Documents sources', nombre(cfbSourcesVerite.length), 'file-check-2', 'navy'),
       CfaKpi('Intégrés au système', nombre(cfbSourcesVerite.where((s) => s.statut.startsWith('Intégré')).length), 'check-circle-2', 'success'),
       CfaKpi('À importer', nombre(cfbSourcesVerite.where((s) => s.statut.startsWith('À')).length), 'upload', 'warning'),
-      const CfaKpi('Règles de gestion', '14', 'scale', 'info', 'RG-01 à RG-14'),
+      const CfaKpi('Règles de gestion', '14', 'scale', 'info', 'Mémo des règles'),
     ];
 
 /// Le ton du badge de statut d'un document source : « Intégré » vert, sauf partiel / à confirmer (orange) ; tout le reste orange.

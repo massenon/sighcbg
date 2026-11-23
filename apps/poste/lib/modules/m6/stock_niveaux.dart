@@ -23,7 +23,7 @@ class EcranNiveauStock extends StatefulWidget with EcranMaquette {
         descriptionEcran =
             'Situation du magasin central : réceptions fournisseurs et approvisionnement de la pharmacie de détail.',
         note =
-            'Le magasin central reçoit les livraisons fournisseurs. Les sorties s’effectuent par transfert vers le stock de détail, chaque transfert étant tracé (RG-03).';
+            'Le magasin central reçoit les livraisons fournisseurs. Les sorties s’effectuent par transfert vers le stock de détail, chaque transfert étant tracé.';
 
   const EcranNiveauStock.detail({super.key})
       : id = 'm6-stock-detail',
@@ -33,7 +33,7 @@ class EcranNiveauStock extends StatefulWidget with EcranMaquette {
         descriptionEcran =
             'Situation de la pharmacie d’urgence : dispensation aux patients et aux services de soins.',
         note =
-            'La pharmacie de détail dispense aux patients et aux services. Toute sortie est rattachée à une facture ou à un bon de service (RG-03).';
+            'La pharmacie de détail dispense aux patients et aux services. Toute sortie est rattachée à une facture ou à un bon de service.';
 
   final String id;
   final String champ;
@@ -262,7 +262,7 @@ class _EtatNiveauStock extends State<EcranNiveauStock> {
                       droite: true,
                       texte: (m) => '${m['quantite'] ?? ''}'),
                   const ColonneTableau(
-                      cle: 'justificatif', libelle: 'Justificatif (RG-03)'),
+                      cle: 'justificatif', libelle: 'Justificatif'),
                 ],
               ),
             ]);

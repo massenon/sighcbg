@@ -74,7 +74,7 @@ void main() {
       expect(cpaVersionSuivante(fiches, cpaRubriqueBareme), 1);
     });
 
-    test('une version archivée ne s\'applique plus (RG-14), mais son numéro ne se reprend pas', () {
+    test('une version archivée ne s\'applique plus, mais son numéro ne se reprend pas', () {
       final fiches = [
         ...cpaFichesGraine(),
         p(cpaRubriqueBase, 2, {'base': 'facture'}, effet: '2026-10-01', statut: 'archive'),

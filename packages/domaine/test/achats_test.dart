@@ -287,7 +287,7 @@ void main() {
     });
   });
 
-  group('commandes (RG-04)', () {
+  group('commandes', () {
     final produits = liste(cmd['produits']);
     final fournisseurs = liste(rec['fournisseurs']);
     final jour = '${cmd['jour']}';

@@ -40,7 +40,7 @@ void main() {
     expect(r.motif, contains('depuis le poste mère'));
     expect(r.geste, contains('poste mère'));
     expect(garde(fileul: false), isNull, reason: 'la mère ou un poste non rattaché la lance');
-    expect(garde(fileul: true, mode: mrbModeArchiver), isNull, reason: 'archiver reste permis partout (RG-14)');
+    expect(garde(fileul: true, mode: mrbModeArchiver), isNull, reason: 'archiver reste permis partout');
   });
 
   test('une fiche est du jeu si SA collection est listée ET qu\'elle porte le marquage à vrai ; une fiche réelle n\'est jamais désignée', () {

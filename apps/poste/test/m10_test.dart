@@ -70,7 +70,7 @@ void main() {
       await t.pump(const Duration(seconds: 10));
     });
 
-    testWidgets('modification : le nom complet suit le prénom ; archivage : motif exigé, fiche archivée (RG-14), effectif revenu à 44', (t) async {
+    testWidgets('modification : le nom complet suit le prénom ; archivage : motif exigé, fiche archivée, effectif revenu à 44', (t) async {
       final m = poste({});
       await ouvrir(t, m, 'm10-personnel');
       final col = m.collection('personnel');
@@ -211,7 +211,7 @@ void main() {
       await t.pump(const Duration(seconds: 10));
     });
 
-    testWidgets('archivage d’une ligne : fiche archivée (RG-14), jamais supprimée', (t) async {
+    testWidgets('archivage d’une ligne : fiche archivée, jamais supprimée', (t) async {
       final m = poste({'contrats': jeu('contrats')});
       await ouvrir(t, m, 'm10-contrats');
       await chercher(t, 'CT-0003');
@@ -488,7 +488,7 @@ void main() {
       await chercher(t, 'Responsable qualité');
       await archiverLigne(t, 'Doublon');
       expect(col.toutes.firstWhere((x) => x['intitule'] == 'Responsable qualité')['statut'], 'archive');
-      expect(col.toutes.length, n0 + 1, reason: 'jamais supprimée (RG-14)');
+      expect(col.toutes.length, n0 + 1, reason: 'jamais supprimée');
       await chercher(t, '');
       kpisIdentiques(t, obj(f['archivage'])['kpis']);
       await t.pump(const Duration(seconds: 10));

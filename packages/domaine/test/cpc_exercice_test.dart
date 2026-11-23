@@ -84,7 +84,7 @@ void main() {
       expect([for (final x in cpcListeExercices(exo)) x['annee']], [for (final x in att) x['annee']]);
       expect(cpcListeExercices([for (final x in exo) {...x, if (x['annee'] == 2025) 'statut': 'archive'}]).map((x) => x['annee']), [2026, 2024]);
     });
-    test('l\'état de chaque année est celui de la maquette ; une fiche archivée ne ferme rien (RG-14)', () {
+    test('l\'état de chaque année est celui de la maquette ; une fiche archivée ne ferme rien', () {
       final e = carte(v['etats']);
       for (final k in e.keys) {
         expect(cpcEtatExercice(exo, int.parse(k)), e[k], reason: k);
@@ -130,7 +130,7 @@ void main() {
     test('brouillons validés : plus aucun blocage', () {
       verifie('valide2026', valides(actives(ecr)), 2026);
     });
-    test('une ligne validée sans contrepartie : journal ET pièce déséquilibrés (RG-10)', () {
+    test('une ligne validée sans contrepartie : journal ET pièce déséquilibrés', () {
       final l = [
         {'id': 'X-DESEQ', 'numero': 'ODX', 'date': '2026-05-05', 'journal': 'OD', 'compte': '661100', 'debit': 5000, 'credit': 0, 'statut': 'validee'},
         ...valides(actives(ecr))
@@ -546,7 +546,7 @@ void main() {
       expect(cpcCompteResultat(-1), '139000');
       expect(cpcCompteResultat(0), '131000');
     });
-    test('REFUSÉ s\'il ne s\'équilibre pas (RG-10), REFUSÉ une seconde fois (double report) — avec les mots de l\'écran', () {
+    test('REFUSÉ s\'il ne s\'équilibre pas, REFUSÉ une seconde fois (double report) — avec les mots de l\'écran', () {
       final deseq = [
         {'id': 'X-DESEQ', 'numero': 'ODX', 'date': '2026-05-05', 'journal': 'OD', 'compte': '571000', 'compteLibelle': 'Caisse', 'debit': 5000, 'credit': 0, 'statut': 'validee'},
         ...actif

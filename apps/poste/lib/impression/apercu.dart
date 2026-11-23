@@ -163,7 +163,7 @@ Future<void> afficherApercu(BuildContext context, PieceA4 piece0) {
               variante: VarianteBouton.secondaire,
               onPressed: () {
                 magasin.journaliser('Impression', 'RAP', 'Document', piece.reference, null, {'titre': piece.titre});
-                ToastsSigh.afficher(context, 'Édition archivée au journal des éditions (RG-12).', type: TypeToast.succes, detail: 'Réf. ${piece.reference}');
+                ToastsSigh.afficher(context, 'Édition archivée au journal des éditions.', type: TypeToast.succes, detail: 'Réf. ${piece.reference}');
               }),
       ],
     );

@@ -2049,7 +2049,7 @@
   },
   {
    "entree": {
-    "nom": "carte expirée (RG-09) : tout au patient, une pièce",
+    "nom": "carte expirée : tout au patient, une pièce",
     "patient": {
      "id": "PATxmvux6yz9217lu",
      "statut": "actif",
@@ -2180,7 +2180,7 @@
        "montant": 5000,
        "partAssureur": 0,
        "partPatient": 5000,
-       "motifCouverture": "Carte non valide à la date de facturation (RG-09)",
+       "motifCouverture": "Carte non valide à la date de facturation",
        "taux": 0,
        "id": "L001",
        "statutPaiement": "paye",
@@ -2202,7 +2202,7 @@
        "montant": 2000,
        "partAssureur": 0,
        "partPatient": 2000,
-       "motifCouverture": "Carte non valide à la date de facturation (RG-09)",
+       "motifCouverture": "Carte non valide à la date de facturation",
        "taux": 0,
        "id": "L002",
        "statutPaiement": "paye",
@@ -2879,7 +2879,7 @@
   },
   {
    "entree": {
-    "nom": "RG-03 : quantité supérieure au stock en pharmacie → la ligne n'est pas ajoutée, rien à émettre",
+    "nom": "Quantité supérieure au stock en pharmacie → la ligne n'est pas ajoutée, rien à émettre",
     "patient": {
      "id": "PATxmvux6yz9c89is",
      "statut": "actif",
@@ -2922,7 +2922,7 @@
   },
   {
    "entree": {
-    "nom": "RG-03 : deux ajouts du même médicament dont le cumul dépasse le stock → le second est refusé",
+    "nom": "Deux ajouts du même médicament dont le cumul dépasse le stock → le second est refusé",
     "patient": {
      "id": "PATxmvux6yz9c89is",
      "statut": "actif",

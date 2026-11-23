@@ -27,7 +27,7 @@ class EcranBadgesVerification extends StatefulWidget with EcranMaquette {
   String get description => 'Le badge présenté est-il valide ? Réponse immédiate, avec la photo et la fonction — et la vérification est journalisée.';
   @override
   String get regle =>
-      'Le code QR ne portant que le matricule et le numéro de série, la réponse vient du logiciel et non de la carte : lui seul sait si le badge a été retiré. Chaque vérification est journalisée (RG-12) et se retrouve au journal d’audit.';
+      'Le code QR ne portant que le matricule et le numéro de série, la réponse vient du logiciel et non de la carte : lui seul sait si le badge a été retiré. Chaque vérification est journalisée et se retrouve au journal d’audit.';
 
   @override
   State<EcranBadgesVerification> createState() => _EtatVerification();

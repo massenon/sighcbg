@@ -869,33 +869,33 @@ void main() {
       await parite(t, 'm3-sorties');
     });
 
-    cas('la fiche de sortie annonce le solde dû (RG-06) et propose les cinq états', (t) async {
+    cas('la fiche de sortie annonce le solde dû et propose les cinq états', (t) async {
       await ouvrir(t, base(), 'm3-sorties');
       await preparer(t, 0);
       expect(find.text('Sortie d’hospitalisation'), findsWidgets);
-      expect(find.textContaining('RG-06 — vérification financière non satisfaite'), findsOneWidget);
+      expect(find.textContaining('Vérification financière non satisfaite'), findsOneWidget);
       expect(find.textContaining('Solde restant dû'), findsWidgets);
-      expect(find.text('Signatures et constat (RG-07)'.toUpperCase()), findsOneWidget);
+      expect(find.text('Signatures et constat'.toUpperCase()), findsOneWidget);
     });
 
-    cas('RG-07 d\'abord, puis RG-06 : chaque refus est NOMMÉ et rien n\'est écrit', (t) async {
+    cas('RG-07 d\'abord, puis chaque refus est NOMMÉ et rien n\'est écrit', (t) async {
       final m = base();
       await ouvrir(t, m, 'm3-sorties');
       await preparer(t, 0);
       Future<void> finaliser() => toucher(t, find.widgetWithText(BoutonSigh, 'Finaliser la sortie'));
       await finaliser();
-      expect(find.text('RG-07 — les trois signatures sont obligatoires.'), findsOneWidget);
+      expect(find.text('Les trois signatures sont obligatoires.'), findsOneWidget);
       expect(find.text('Patient, infirmier traitant et constat du gardien.'), findsOneWidget);
       await cocher(t, 'sigPatient');
       await cocher(t, 'sigInfirmier');
       await finaliser();
-      expect(find.text('RG-07 — les trois signatures sont obligatoires.'), findsWidgets, reason: 'deux signatures ne suffisent pas');
+      expect(find.text('Les trois signatures sont obligatoires.'), findsWidgets, reason: 'deux signatures ne suffisent pas');
       await cocher(t, 'constatGardien');
       await finaliser();
-      expect(find.text('RG-06 — solde non apuré : une dérogation motivée est requise.'), findsOneWidget);
+      expect(find.text('Solde non apuré : une dérogation motivée est requise.'), findsOneWidget);
       await saisir(t, 'derogation', '   ');
       await finaliser();
-      expect(find.text('RG-06 — solde non apuré : une dérogation motivée est requise.'), findsWidgets, reason: 'une dérogation blanche ne vaut rien');
+      expect(find.text('Solde non apuré : une dérogation motivée est requise.'), findsWidgets, reason: 'une dérogation blanche ne vaut rien');
       expect(adm(m, 'ADM1')['statut'], 'en_cours');
       expect(adm(m, 'ADM1').containsKey('etatSortie'), isFalse);
     });
@@ -926,7 +926,7 @@ void main() {
       final m = base();
       await ouvrir(t, m, 'm3-sorties');
       await preparer(t, 1);
-      expect(find.text('RG-06 — Vérification financière satisfaite : le solde du patient est apuré.'), findsOneWidget);
+      expect(find.text('Vérification financière satisfaite : le solde du patient est apuré.'), findsOneWidget);
       for (final n in ['sigPatient', 'sigInfirmier', 'constatGardien']) {
         await cocher(t, n);
       }

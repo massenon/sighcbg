@@ -260,7 +260,7 @@ void main() {
       await ouvrir(t, m, 'm7-besoins', role: 'stock');
       await onglet(t, 'achats');
       await toucher(t, find.byTooltip('Transformer en bon de commande').first);
-      expect(find.textContaining('RG-04'), findsWidgets);
+      expect(find.textContaining('La commande devra être validée par la Directrice Administrative'), findsWidgets);
       await toucher(t, bouton('Ouvrir les commandes'));
       expect(bon(m, 'BEB-TEST-6')['etape'], 'prepare');
       expect(bon(m, 'BEB-TEST-6')['preparePar'], isNotNull);
@@ -657,7 +657,7 @@ void main() {
       expect(find.text('Bon de livraison créé.'), findsOneWidget);
     });
 
-    cas('archiver un bordereau demande un motif, ne supprime rien (RG-14) et s\'annule', (t) async {
+    cas('archiver un bordereau demande un motif, ne supprime rien et s\'annule', (t) async {
       final m = magasin();
       final l0 = enTete(m.collection('livraisons').actives);
       final avant = m.collection('livraisons').actives.length;

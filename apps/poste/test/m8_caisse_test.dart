@@ -240,7 +240,7 @@ void main() {
     expect(f['reliquat'], premiere['reliquat'],
         reason: 'la créance n’est jamais effacée');
     expect(f['declarePar'], isNotEmpty,
-        reason: 'RG-12 : aucune action anonyme');
+        reason: 'Aucune action anonyme');
     await toucher(t, find.widgetWithText(BoutonSigh, 'Annuler').last);
     expect(
         m.collection('factures').parId(premiere['id'])!['insolvable'], isNull);

@@ -17353,7 +17353,7 @@
       "Archiver"
      ]
     ],
-    "confirmationValider": "Valider ce pointage ? La validation est celle de le surveillant, consignée au journal (RG-12). Circuit en vigueur : Surveillant seul. Annuler Valider",
+    "confirmationValider": "Valider ce pointage ? La validation est celle de le surveillant, consignée au journal. Circuit en vigueur : Surveillant seul. Annuler Valider",
     "valider": {
      "toast": {
       "message": "Pièce validée.",
@@ -22774,7 +22774,7 @@
     "toast": {
      "message": "Prime retirée de la grille.",
      "type": "success",
-     "detail": "Dernier jour : 15/08/2026. Archivage logique (RG-14), restaurable depuis la corbeille."
+     "detail": "Dernier jour : 15/08/2026. Archivage logique, restaurable depuis la corbeille."
     },
     "archivee": {
      "id": "GPR07",
@@ -24223,7 +24223,7 @@
     "toast": {
      "message": "Critère retiré du barème.",
      "type": "success",
-     "detail": "Archivage logique (RG-14) — restaurable depuis la corbeille."
+     "detail": "Archivage logique — restaurable depuis la corbeille."
     },
     "archive": {
      "id": "BARxmsvr7a0noziqo",
@@ -24417,12 +24417,12 @@
     }
    ],
    "archivage": {
-    "message": "Archiver le régime « Agents de sécurité » ? Attention. 123 vacation(s) s’adossent à ce régime. Elles ne sont pas supprimées, mais aucune nouvelle affectation ne pourra s’en réclamer, et les fonctions concernées (1) se retrouveront sans régime codifié tant qu’un autre ne les couvre pas. Conformément à RG-14, l’archivage est logique : le régime reste consultable, restaurable depuis la corbeille, et jamais supprimé définitivement. Motif (consigné dans le journal d’audit) Annuler Archiver le régime",
+    "message": "Archiver le régime « Agents de sécurité » ? Attention. 123 vacation(s) s’adossent à ce régime. Elles ne sont pas supprimées, mais aucune nouvelle affectation ne pourra s’en réclamer, et les fonctions concernées (1) se retrouveront sans régime codifié tant qu’un autre ne les couvre pas. Conformément aux règles de la clinique, l’archivage est logique : le régime reste consultable, restaurable depuis la corbeille, et jamais supprimé définitivement. Motif (consigné dans le journal d’audit) Annuler Archiver le régime",
     "sansMotif": {
      "toast": {
       "message": "Régime archivé.",
       "type": "success",
-      "detail": "Restaurable depuis la corbeille (RG-14)."
+      "detail": "Restaurable depuis la corbeille."
      },
      "dialogueOuvert": false,
      "actifs": 7

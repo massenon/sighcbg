@@ -80,7 +80,7 @@ void main() {
     expect(_prix(m, 'MG01'), '5200', reason: 'le Oui met le prix en vigueur à sa date d\'effet');
     final apres = TarifsPoste.lire(m).versionsDe('MG01').last;
     expect([apres['statut'], apres['roleDecision']], ['valide', 'da']);
-    expect(m.collection('audit').toutes.where((a) => a['action'] == 'Changement de prix : validation').length, 1, reason: 'UNE ligne de journal par transition (RG-12)');
+    expect(m.collection('audit').toutes.where((a) => a['action'] == 'Changement de prix : validation').length, 1, reason: 'UNE ligne de journal par transition');
   });
 
   casM14('un NON exige son motif, le prix ne change pas, la proposition reste lisible à l\'historique', (t) async {
@@ -184,11 +184,11 @@ void main() {
     expect(find.text('Variation du non assuré'), findsOneWidget);
   });
 
-  casM14('Produits : LECTURE SEULE (RG-02), sans commande d\'écriture', (t) async {
+  casM14('Produits : LECTURE SEULE, sans commande d\'écriture', (t) async {
     final m = magasinM14();
     await ouvrirM14(t, m, 'cfg-tarifs', role: 'da');
     await onglet(t, 'produits');
-    expect(find.textContaining('Lecture seule. RG-02'), findsOneWidget);
+    expect(find.textContaining('Lecture seule. Un médicament'), findsOneWidget);
     expect(find.text('Prix d’achat'.toUpperCase()), findsWidgets);
     expect(find.byTooltip('Modifier'), findsNothing);
     expect(find.widgetWithText(BoutonSigh, 'Nouveau'), findsNothing);
@@ -239,7 +239,7 @@ void main() {
     await chercher(t, 'L01');
     expect(find.text('L01'), findsWidgets);
     await onglet(t, 'pharmacie');
-    expect(find.textContaining('RG-02'), findsWidgets);
+    expect(find.textContaining('sans marge'), findsWidgets);
     final premier = m.collection('produits').actives.first;
     await chercher(t, '${premier['code']}');
     expect(find.text('${premier['code']}'), findsWidgets);

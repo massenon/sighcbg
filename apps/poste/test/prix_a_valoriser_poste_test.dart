@@ -178,7 +178,7 @@ void main() {
     expect(c2.lignesReglees, ['${l[0]['id']}', '${l[1]['id']}']);
     final f2 = w.m.collection('factures').parId(fid)!;
     final v = lignes(f2)[1];
-    expect([v['prixUnitaire'], v['montant'], v['statutPaiement']], [420, 840, 'paye'], reason: 'RG-02 : 2 × 420, le prix EN VIGUEUR à la date de la pièce');
+    expect([v['prixUnitaire'], v['montant'], v['statutPaiement']], [420, 840, 'paye'], reason: '2 × 420, le prix EN VIGUEUR à la date de la pièce');
     expect((v['valorisation'] as Map)['regle'], 'a_la_date');
     expect([f2['numero'], f2['date']], [r.facture['numero'], r.facture['date']], reason: 'la pièce est COMPLÉTÉE, jamais renumérotée');
     expect(f2['statutPaiement'], 'soldee');

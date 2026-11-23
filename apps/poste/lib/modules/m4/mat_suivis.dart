@@ -671,7 +671,7 @@ class EcranPtme extends StatelessWidget with EcranMaquette {
   String get description => 'Prévention de la transmission mère-enfant : dépistage, protocole, enfants exposés, dispensation ARV.';
   @override
   String get regle =>
-      'Quatre volets, comme le registre national : 1 dépistage triple (VIH, Ag HBs, syphilis), 2 protocole et allaitement, 3 enfants exposés (PCR-1 à 6 semaines, PCR-2 à 9 mois, sérologie à 18 mois), 4 dispensation mensuelle des ARV. Données parmi les plus sensibles du dossier — le cloisonnement RBAC de M4 s’applique pleinement (RG-13).';
+      'Quatre volets, comme le registre national : 1 dépistage triple (VIH, Ag HBs, syphilis), 2 protocole et allaitement, 3 enfants exposés (PCR-1 à 6 semaines, PCR-2 à 9 mois, sérologie à 18 mois), 4 dispensation mensuelle des ARV. Données parmi les plus sensibles du dossier — le cloisonnement RBAC de M4 s’applique pleinement.';
 
   @override
   Widget build(BuildContext context) {

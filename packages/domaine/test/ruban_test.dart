@@ -73,7 +73,7 @@ void main() {
     expect(mere.length, 26);
   });
 
-  test('un rôle archivé n\'a aucun ruban (RG-14)', () {
+  test('un rôle archivé n\'a aucun ruban', () {
     expect(manifeste.ruban(matrice, 'pharmacien', estMere: true), isEmpty);
   });
 }

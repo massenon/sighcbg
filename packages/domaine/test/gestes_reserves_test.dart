@@ -55,7 +55,7 @@ void main() {
       gesteDocumentsFiscauxImporter, gesteFichesAideValider,
     ]);
     expect(gestesReserves.map((x) => x.id).toSet().length, gestesReserves.length, reason: 'un identifiant par geste');
-    expect(DroitsGestes(fiches: const []).rolesAvec(gesteValiderAchats, const ['admin', 'da', 'direction', 'stock', 'comptable']), ['da'], reason: 'valider les achats (RG-04) : la DAF seule d\'origine, pas l\'administrateur');
+    expect(DroitsGestes(fiches: const []).rolesAvec(gesteValiderAchats, const ['admin', 'da', 'direction', 'stock', 'comptable']), ['da'], reason: 'valider les achats : la DAF seule d\'origine, pas l\'administrateur');
     expect(DroitsGestes(fiches: const []).rolesAvec(gesteDeciderPrix, const ['admin', 'da', 'direction', 'caissier', 'stock']), ['admin', 'da', 'direction'], reason: 'décider un prix : origine de la matrice');
     expect(DroitsGestes(fiches: const []).rolesAvec(gesteDaterPrixPasse, const ['admin', 'da', 'direction']), ['da', 'direction'], reason: 'dater dans le passé : la DAF et la Direction, pas l\'administrateur');
   });

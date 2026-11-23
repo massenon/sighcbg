@@ -101,8 +101,8 @@ String _prioriteDePoste(Fiche n) {
 
 /// Libellés des lignes groupées : [intitulé après le nombre, détail].
 const _libellesGroupe = <String, (String, String)>{
-  'stock_seuil': ('article(s) sous leur seuil d’alerte', 'Établir un bon de commande, validation de la Direction requise (RG-04).'),
-  'lots_peremption': ('lot(s) périmés ou proches de la péremption', 'Appliquer le principe FEFO (RG-05) et déclarer les pertes constatées.'),
+  'stock_seuil': ('article(s) sous leur seuil d’alerte', 'Établir un bon de commande, validation de la Direction requise.'),
+  'lots_peremption': ('lot(s) périmés ou proches de la péremption', 'Appliquer le principe FEFO et déclarer les pertes constatées.'),
   'mecef_rejet': ('facture(s) rejetée(s) par la MECeF', 'Corriger puis réémettre auprès de l’administration fiscale.'),
   'echeance_fiscale': ('échéance(s) fiscale(s) dépassée(s)', 'Une pénalité court sur chacune. Déclarer et payer.'),
   'echeance_proche': ('paiement(s) fiscal(aux) ou social(aux) proche(s)', 'Préparer le règlement avant la date : la date en vigueur est celle des Obligations et règles.'),
@@ -111,7 +111,7 @@ const _libellesGroupe = <String, (String, String)>{
   'labo_a_traiter': ('analyse(s) réglée(s), prélèvement à faire', 'Les patients ont payé : ils peuvent être appelés en salle de prélèvement.'),
   'labo_a_saisir': ('échantillon(s) reçu(s), résultat à saisir', 'Le prescripteur ne verra rien tant que le résultat n’est pas validé.'),
   'a_valider_besoins': ('bon(s) de besoins à valider', 'Arbitrer chaque bon : validé, complément demandé ou rejeté avec son motif.'),
-  'a_valider_ecritures': ('pièce(s) comptable(s) en brouillon', 'Contrôler l’équilibre (RG-10) puis valider.'),
+  'a_valider_ecritures': ('pièce(s) comptable(s) en brouillon', 'Contrôler l’équilibre puis valider.'),
   'pair_conflits': ('champ(s) modifié(s) en même temps sur deux postes', 'Deux valeurs coexistent, la plus récente est retenue provisoirement : la personne habilitée tranche.'),
   'poste': ('notification(s) de poste', 'À consulter dans les écrans concernés.'),
 };
@@ -159,7 +159,7 @@ final List<_Source> _sources = [
                 'stock:${p['id']}',
                 (_num(p['stock']) ?? 0) <= 0 ? 'critique' : 'important',
                 '${p['designation']} : ${nombre(p['stock'])} en stock',
-                'Seuil d’alerte fixé à ${nombre(p['seuilAlerte'])}. Établir un bon de commande, validation de la Direction requise (RG-04).',
+                'Seuil d’alerte fixé à ${nombre(p['seuilAlerte'])}. Établir un bon de commande, validation de la Direction requise.',
                 'm6-alertes',
                 null,
                 geste: gesteAlertesSeuilStock),
@@ -171,7 +171,7 @@ final List<_Source> _sources = [
                 'lot:${l['id']}',
                 l['statut'] == 'perime' ? 'critique' : 'important',
                 l['statut'] == 'perime' ? 'Lot périmé : ${_ou(l['produit'], l['numero'])}' : 'Péremption proche : ${_ou(l['produit'], l['numero'])}',
-                l['statut'] == 'perime' ? 'À sortir du rayon et à déclarer en perte.' : 'Appliquer le principe FEFO (RG-05).',
+                l['statut'] == 'perime' ? 'À sortir du rayon et à déclarer en perte.' : 'Appliquer le principe FEFO.',
                 'm6-lots',
                 null,
                 geste: gesteAlertesPeremption),
@@ -257,7 +257,7 @@ final List<_Source> _sources = [
         ];
     String ou(Object? a, Object? b) => '${a ?? b ?? ''}';
     return [
-      ...par('patients', 'codeEnDoublon', 'dbl-pat', 'Dossier en doublon', 'Deux dossiers portent le même code patient. Le code n’est jamais renuméroté (RG-01) : la Direction décide du dossier à conserver ou à fusionner.', 'm1-patients', (f) => ou(f['code'], f['id'])),
+      ...par('patients', 'codeEnDoublon', 'dbl-pat', 'Dossier en doublon', 'Deux dossiers portent le même code patient. Le code n’est jamais renuméroté : la Direction décide du dossier à conserver ou à fusionner.', 'm1-patients', (f) => ou(f['code'], f['id'])),
       ...par('factures', 'numeroEnDoublon', 'dbl-fac', 'Facture au numéro en double', 'Une pièce émise ne se réécrit pas : régler par avoir et réémission, ou justifier par écrit.', 'm8-factures', (f) => ou(f['numero'], f['id'])),
       ...par('factures', 'encaissementEnDoublon', 'dbl-enc', 'Encaissement en double', 'La même ligne a été encaissée par deux guichets : vérifier la caisse et rembourser par avoir si besoin.', 'm8-factures', (f) => ou(f['numero'], f['id']), 'critique'),
       // Délivrance ligne par ligne (16/11/2026) : deux postes HORS LIGNE ont délivré la même ligne d'ordonnance ; les deux sorties de stock ont eu lieu (RG-03 les
@@ -273,7 +273,7 @@ final List<_Source> _sources = [
             'Deux couvertures sont ouvertes pour le même patient (${assLibelleConflitCouverture(g)}). La plus récente s’applique en attendant ; la DAF clôt l’une des deux, avec un motif, au centre des validations.',
             'adm-validations', null,
             geste: gesteConflitsTrancher),
-      ...par('produits', 'stockNegatifDetecte', 'dbl-stk', 'Stock négatif détecté', 'Deux postes ont sorti le dernier exemplaire hors ligne (RG-03) : régulariser par un inventaire.', 'm6-stock-detail', (f) => ou(f['designation'], f['id']), 'critique'),
+      ...par('produits', 'stockNegatifDetecte', 'dbl-stk', 'Stock négatif détecté', 'Deux postes ont sorti le dernier exemplaire hors ligne : régulariser par un inventaire.', 'm6-stock-detail', (f) => ou(f['designation'], f['id']), 'critique'),
     ];
   }),
   // LE PLAN DE TRAVAIL ANNUEL (lot PTA, 17/11/2026) : une action NON TERMINÉE d'un plan EN VIGUEUR dont la période est échue depuis plus que le seuil réglé (paramètre de clinique, lu à la

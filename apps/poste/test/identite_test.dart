@@ -100,7 +100,7 @@ void main() {
       await t.pump(const Duration(seconds: 10));
     });
 
-    testWidgets('le Magasin reçoit l\'acteur de la session : chaque entrée du journal (RG-12) porte son identifiant de compte et son matricule', (t) async {
+    testWidgets('le Magasin reçoit l\'acteur de la session : chaque entrée du journal porte son identifiant de compte et son matricule', (t) async {
       final m = magasin();
       final a = agentDe(m, 'a.kalou');
       await monter(t, m, 'aide-apropos', session: sessionDe_(a));

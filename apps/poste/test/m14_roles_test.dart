@@ -368,7 +368,7 @@ void main() {
     expect(find.textContaining('Le rôle ouvre les écrans, la fonction décide des données'), findsOneWidget);
     await toucherM14(t, find.textContaining('Rôles archivés').last);
     expect(find.text('COMPTES BLOQUÉS'), findsOneWidget);
-    expect(find.textContaining('RG-14 — l’archivage est logique'), findsOneWidget);
+    expect(find.textContaining('L’archivage est logique'), findsOneWidget);
   });
 
   casM14('« Imprimer la matrice » : cartouche, une ligne par rôle actif, les trois signatures', (t) async {
@@ -380,7 +380,7 @@ void main() {
     // Les signatures portent l'intitulé du POSTE de l'organigramme, qui peut reprendre le libellé d'un rôle de la matrice imprimée : plusieurs occurrences sont normales.
     expect(find.text(intituleSigne(m, PaiQualite.directeurMedical, 'Le Directeur Médical')), findsWidgets);
     expect(find.text(intituleSigne(m, PaiQualite.daf, 'La Directrice Administrative')), findsWidgets);
-    expect(find.textContaining('Conformément à la règle RG-13'), findsOneWidget);
+    expect(find.textContaining('L’accès aux données médicales est réservé'), findsWidgets);
   });
 
   casM14('lecture seule : aucune commande d\'écriture — ni « Nouveau rôle », ni droits, ni écrans, ni renommage, ni archivage', (t) async {
@@ -416,7 +416,7 @@ void main() {
     expect((f['droitsGestes'] as Map)[gesteValiderAchats], isTrue, reason: 'la décision est écrite dans la fiche rbac du rôle');
     expect(DroitsGestes(fiches: m.collection('rbac').actives).peut('admin', gesteValiderAchats), isTrue);
     expect(DroitsGestes(fiches: m.collection('rbac').actives).peut('da', gesteValiderAchats), isTrue, reason: 'la DAF garde son origine');
-    expect(m.collection('audit').toutes.where((a) => a['action'] == 'Geste réservé'), isNotEmpty, reason: 'RG-12 : la décision est journalisée');
+    expect(m.collection('audit').toutes.where((a) => a['action'] == 'Geste réservé'), isNotEmpty, reason: 'La décision est journalisée');
     await t.pump(const Duration(seconds: 10));
   });
 }

@@ -26,8 +26,8 @@ class EcranReinitialisation extends StatefulWidget with EcranMaquette {
   String get description => 'Archiver l’activité de démonstration (mise en service) en gardant les essentiels : tarifs, secteurs, comptes, droits, catalogues.';
   @override
   String get regle =>
-      'Par défaut, la mise en production ARCHIVE l’activité de démonstration (patients, factures, stocks mouvementés, écritures, brouillons compris) : rien n’est supprimé (RG-14) '
-      'et les postes fileuls reçoivent l’archivage. La suppression physique, qui contredit RG-14 et change l’époque, est une porte à part. '
+      'Par défaut, la mise en production ARCHIVE l’activité de démonstration (patients, factures, stocks mouvementés, écritures, brouillons compris) : rien n’est supprimé '
+      'et les postes fileuls reçoivent l’archivage. La suppression physique, qui efface les archives et change l’époque, est une porte à part. '
       'Une sauvegarde chiffrée est toujours faite avant, et ne peut pas être désactivée.';
 
   @override
@@ -114,7 +114,7 @@ class _EtatReinit extends MrbEtatEcran<EcranReinitialisation, MrbEtat> {
         ? await confirmerSigh(contexte,
             titre: 'Suppression physique : dernière confirmation',
             message: 'SUPPRIMER PHYSIQUEMENT l’activité de la clinique ${s.nomClinique} ? Les patients, factures, stocks mouvementés et écritures, ARCHIVÉS COMPRIS, le journal technique et les documents numérisés seront effacés du serveur, '
-                'sans archivage ni retour, et la numérotation repartira du début : cela contredit RG-14. Les référentiels, le paramétrage, les comptes et les tarifs sont conservés ; les postes fileuls reçoivent la suppression (changement d’époque). Une sauvegarde chiffrée est faite avant. '
+                'sans archivage ni retour, et la numérotation repartira du début : rien ne se récupère ensuite. Les référentiels, le paramétrage, les comptes et les tarifs sont conservés ; les postes fileuls reçoivent la suppression (changement d’époque). Une sauvegarde chiffrée est faite avant. '
                 'Second profil confirmant : ${_second.text.trim()}.',
             libelleOk: 'Supprimer physiquement',
             libelleAnnuler: 'Renoncer',
@@ -281,8 +281,8 @@ class _EtatReinit extends MrbEtatEcran<EcranReinitialisation, MrbEtat> {
           _liste('Archivé (par défaut) — vidé seulement par la suppression physique', mrbVideSpec),
           const Text(
               'La liste conservée est une donnée du dictionnaire, pas du code. L’archivage passe chaque fiche d’activité à l’état archivé par une opération du journal, '
-              'propagée aux fileuls : ni purge, ni changement d’époque, ni remise à zéro de la numérotation (RG-01). La suppression physique, elle, vide le journal d’opérations, les fiches, '
-              'les conflits, les plages, les baux et la portée des mobiles, incrémente l’époque et contredit RG-14.',
+              'propagée aux fileuls : ni purge, ni changement d’époque, ni remise à zéro de la numérotation. La suppression physique, elle, vide le journal d’opérations, les fiches, '
+              'les conflits, les plages, les baux et la portée des mobiles, incrémente l’époque et ne se défait pas.',
               style: TextStyle(fontSize: 12, color: JetonsShell.slate500)),
         ]),
       ),

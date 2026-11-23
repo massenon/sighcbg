@@ -216,7 +216,7 @@ void main() {
       expect(liste(c['ecritures']), isEmpty);
     });
 
-    test('actif : écrit EXACTEMENT les pièces listées, deux lignes équilibrées (RG-10) en brouillon par facture ; rejoué, n’en pose aucune de plus', () {
+    test('actif : écrit EXACTEMENT les pièces listées, deux lignes équilibrées en brouillon par facture ; rejoué, n’en pose aucune de plus', () {
       final c = obj(achats['ecriture']);
       final e = obj(c['entree']);
       final avant = aibAchatsAEcrire(donnees(), du: '${e['du']}', au: '${e['au']}', aujourdhui: aujourdhui);

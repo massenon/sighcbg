@@ -60,7 +60,7 @@ void main() {
       expect(find.byTooltip('Valider cette proposition'), findsNothing);
     });
 
-    casM14('l\'agent propose : le planning ne bouge pas, la proposition naît « à valider », il peut la retirer ; chacun ne voit que les siennes (RG-13)', (t) async {
+    casM14('l\'agent propose : le planning ne bouge pas, la proposition naît « à valider », il peut la retirer ; chacun ne voit que les siennes', (t) async {
       final m = _magasin('medecin');
       m.collection('propositionsPlanning').inserer({
         'type': 'ajout', 'employeId': 'EMP01', 'employe': 'BICHIASI Cezoune Sichovian', 'date': '2026-08-30', 'typeVacation': 'garde', 'motif': 'Celle d\'un autre', 'etat': 'proposee',

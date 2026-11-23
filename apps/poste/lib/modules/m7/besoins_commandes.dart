@@ -52,7 +52,7 @@ PieceA4 pieceCommande(Fiche cm,
     signatures: const [
       Signature('Le Gestionnaire de Stock', qualite: PaiQualite.gestionnaireStock),
       Signature('La Directrice Administrative',
-          qualite: PaiQualite.daf, mention: 'Bon pour commande (RG-04)'),
+          qualite: PaiQualite.daf, mention: 'Bon pour commande'),
     ],
   );
 }
@@ -71,7 +71,7 @@ class EcranCommandes extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'RG-04 — toute commande d’achat de stock gros doit être validée par la Directrice Administrative avant transmission au fournisseur.';
+      'Toute commande d’achat de stock gros doit être validée par la Directrice Administrative avant transmission au fournisseur.';
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +89,7 @@ class EcranCommandes extends StatelessWidget with EcranMaquette {
             children: [
               if (attente.isNotEmpty) ...[
                 NoteSigh(
-                    '${attente.length} commande(s) en attente de validation par la Directrice Administrative. Aucune transmission au fournisseur n’est possible avant cette validation (RG-04).',
+                    '${attente.length} commande(s) en attente de validation par la Directrice Administrative. Aucune transmission au fournisseur n’est possible avant cette validation.',
                     ton: TonSigh.attention,
                     icone: LucideIcons.shieldAlert),
                 const SizedBox(height: 16),
@@ -182,7 +182,7 @@ class EcranCommandes extends StatelessWidget with EcranMaquette {
                           ton: tonAchat(toneCommande(x['statutCommande'])))),
                   ColonneTableau(
                       cle: 'valideePar',
-                      libelle: 'Validée par (RG-04)',
+                      libelle: 'Validée par',
                       texte: (x) => '${x['valideePar'] ?? 'En attente'}',
                       rendu: (_, x) => x['valideePar'] != null
                           ? Text('${x['valideePar']}',
@@ -237,13 +237,13 @@ bool _estValidateur(ContexteEcran c) => estArbitre(c.role, droitsGestesEcran(c))
 Future<void> _valider(BuildContext ecran, Fiche cm) async {
   final c = ContexteEcran.of(ecran);
   if (!_estValidateur(c)) {
-    dire(ecran, 'La validation d’une commande (RG-04) est le geste réservé « Valider les achats » (d’origine : la Directrice Administrative) : le rôle « ${c.role} » ne le détient pas.', type: TypeToast.erreur);
+    dire(ecran, 'La validation d’une commande est le geste réservé « Valider les achats » (d’origine : la Directrice Administrative) : le rôle « ${c.role} » ne le détient pas.', type: TypeToast.erreur);
     return;
   }
   final ok = await confirmerSigh(ecran,
       titre: 'Valider la commande ${cm['reference']} ?',
       message:
-          'En application de la règle RG-04, cette validation autorise la transmission au fournisseur ${cm['fournisseurNom']} pour un montant de ${money(cm['montant'])}. L’opération est journalisée.',
+          'Cette validation autorise la transmission au fournisseur ${cm['fournisseurNom']} pour un montant de ${money(cm['montant'])}. L’opération est journalisée.',
       libelleOk: 'Valider la commande');
   if (!ok || !ecran.mounted) return;
   // CONTINUITÉ DES VALIDATIONS (16/11/2026) : sur un fileul rattaché, la validation DA (RG-04) se DÉPOSE ; la mère l'applique sous le rôle de son auteur, contrôles refaits. La commande
@@ -282,7 +282,7 @@ void _consulter(BuildContext ecran, Fiche cm) {
             BadgeSigh(libelleCommande(cm['statutCommande']),
                 ton: tonAchat(toneCommande(cm['statutCommande'])))
           ),
-          ('Validée par (RG-04)', cm['valideePar'] ?? 'En attente'),
+          ('Validée par', cm['valideePar'] ?? 'En attente'),
           (
             'Date de validation',
             cm['dateValidation'] != null ? dateDe(cm['dateValidation']) : '—'
@@ -291,7 +291,7 @@ void _consulter(BuildContext ecran, Fiche cm) {
         if (cm['statutCommande'] == 'attente_validation') ...[
           const SizedBox(height: 16),
           const NoteSigh(
-              'Cette commande ne peut être transmise au fournisseur tant que la Directrice Administrative ne l’a pas validée (RG-04).',
+              'Cette commande ne peut être transmise au fournisseur tant que la Directrice Administrative ne l’a pas validée.',
               ton: TonSigh.attention,
               icone: LucideIcons.shieldAlert),
         ],

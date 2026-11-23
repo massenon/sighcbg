@@ -289,7 +289,7 @@ void main() {
     expect(find.byType(BoutonSigh).evaluate().where((e) => (e.widget as BoutonSigh).libelle.startsWith('Émettre') || (e.widget as BoutonSigh).libelle == 'Transmettre'), isEmpty);
   });
 
-  cas('configuration : l\'enregistrement est journalisé (RG-12) et dit ce qu\'il ne fait pas encore', (t) async {
+  cas('configuration : l\'enregistrement est journalisé et dit ce qu\'il ne fait pas encore', (t) async {
     final m = magasin();
     await ouvrir(t, m, 'mecef-config');
     expect(find.text('Régime de TVA'), findsWidgets);

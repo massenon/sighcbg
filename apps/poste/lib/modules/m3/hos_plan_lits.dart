@@ -131,10 +131,10 @@ class EcranPlanLits extends StatelessWidget with EcranMaquette {
           const SizedBox(height: 16),
           solde > 0
               ? NoteSigh(
-                  'RG-06 — Solde restant dû de ${money(solde)}. La sortie ne pourra être finalisée qu’après apurement, sauf dérogation motivée de la Direction.',
+                  'Solde restant dû de ${money(solde)}. La sortie ne pourra être finalisée qu’après apurement, sauf dérogation motivée de la Direction.',
                   ton: TonSigh.attention,
                   icone: LucideIcons.wallet)
-              : const NoteSigh('RG-06 — Solde apuré : la sortie peut être finalisée.',
+              : const NoteSigh('Solde apuré : la sortie peut être finalisée.',
                   ton: TonSigh.succes, icone: LucideIcons.circleCheck),
         ]),
         pied: (fermer) => [
@@ -269,7 +269,7 @@ class EcranPlanLits extends StatelessWidget with EcranMaquette {
           if (restreint) ...[
             NoteSigh(
                 key: const Key('plan:vue-restreinte'),
-                'Lecture du plan seulement : qui occupe quel lit, depuis quand. Le séjour — diagnostic, prise en charge, soins, solde — relève de la catégorie « ${categorieSensible('hospitalisation_soins')?.libelle} », que ce profil ne lit pas (RG-13).',
+                'Lecture du plan seulement : qui occupe quel lit, depuis quand. Le séjour — diagnostic, prise en charge, soins, solde — relève de la catégorie « ${categorieSensible('hospitalisation_soins')?.libelle} », que ce profil ne lit pas.',
                 icone: LucideIcons.lock),
             const SizedBox(height: 16),
           ],

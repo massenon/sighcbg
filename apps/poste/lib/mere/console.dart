@@ -468,7 +468,7 @@ class _ConsoleMereState extends State<ConsoleMere> {
                     const SizedBox(height: 6),
                     if (c.estDoublon)
                       Text(
-                          'Fiche existante : ${c.a}\nFiche créée : ${c.b}\nLe code patient attribué ne change jamais (RG-01) ; une fusion se fait par une nouvelle opération.')
+                          'Fiche existante : ${c.a}\nFiche créée : ${c.b}\nLe code patient attribué ne change jamais ; une fusion se fait par une nouvelle opération.')
                     else
                       Text(
                           'Version A (déjà enregistrée) : ${c.a}\nVersion B (proposée) : ${c.b}'),
@@ -519,7 +519,7 @@ class _ConsoleMereState extends State<ConsoleMere> {
             Text('Archiver le jeu de démonstration',
                 style: Theme.of(context).textTheme.titleMedium),
             const Text(
-                'Archive l’activité de démonstration (patients, factures, stocks mouvementés, brouillons…) sans rien supprimer (RG-14) et conserve ce qui fait fonctionner le logiciel (référentiels, comptes, droits, tarifs). Une sauvegarde préalable est toujours faite. La commande n’est disponible que pendant une fenêtre ouverte par l’administrateur. La suppression physique se fait à l’écran « Réinitialisation de production ».'),
+                'Archive l’activité de démonstration (patients, factures, stocks mouvementés, brouillons…) sans rien supprimer et conserve ce qui fait fonctionner le logiciel (référentiels, comptes, droits, tarifs). Une sauvegarde préalable est toujours faite. La commande n’est disponible que pendant une fenêtre ouverte par l’administrateur. La suppression physique se fait à l’écran « Réinitialisation de production ».'),
             SwitchListTile(
                 value: e.reinitOuverte,
                 onChanged: (v) =>

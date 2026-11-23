@@ -280,7 +280,7 @@ class _Corps extends StatelessWidget {
       if (p != null && vrai(p['assureur'])) ...[
         const SizedBox(height: 16),
         NoteSigh(
-            'Patient couvert par ${p['assureurNom'] ?? p['assureur']} à hauteur de ${p['tauxPriseEnCharge']} %. La facturation appliquera la répartition patient / assureur (RG-09).',
+            'Patient couvert par ${p['assureurNom'] ?? p['assureur']} à hauteur de ${p['tauxPriseEnCharge']} %. La facturation appliquera la répartition patient / assureur.',
             icone: LucideIcons.shieldCheck),
       ],
     ]);

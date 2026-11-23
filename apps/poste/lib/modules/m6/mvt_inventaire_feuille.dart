@@ -52,7 +52,7 @@ class EcranInventaireFeuille extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Le comptage porte sur un magasin nommé : le stock théorique, l’écart et la régularisation ne concernent que lui. La validation écrit un mouvement de régularisation par écart (RG-03, justificatif = référence de l’inventaire) — le stock ne se corrige jamais sans laisser de trace, et jamais en dessous de zéro.';
+      'Le comptage porte sur un magasin nommé : le stock théorique, l’écart et la régularisation ne concernent que lui. La validation écrit un mouvement de régularisation par écart (justificatif = référence de l’inventaire) — le stock ne se corrige jamais sans laisser de trace, et jamais en dessous de zéro.';
 
   /// « Valider l'inventaire » dans l'en-tête de la page : un raccourci vers la même fonction que le bouton du pied.
   @override
@@ -243,7 +243,7 @@ class _EtatFeuille extends State<EcranInventaireFeuille> {
       CarteSigh(
           titre: 'Ce que la validation écrit',
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: const [
-            NoteSigh('RG-03 — chaque écart engendre un mouvement de stock portant la référence de l’inventaire en justificatif. Le stock ne peut pas devenir négatif.',
+            NoteSigh('Chaque écart engendre un mouvement de stock portant la référence de l’inventaire en justificatif. Le stock ne peut pas devenir négatif.',
                 icone: LucideIcons.shieldCheck),
             SizedBox(height: 12),
             NoteSigh('La régularisation porte sur le magasin compté et sur lui seul.', ton: TonSigh.attention, icone: LucideIcons.package),
@@ -422,7 +422,7 @@ class _EtatFeuille extends State<EcranInventaireFeuille> {
           ]),
           const SizedBox(height: 12),
           const NoteSigh(
-              'Les mouvements de régularisation sont écrits (RG-03). Tant que le message est affiché, « Annuler » revient sur l’opération entière — stocks et mouvements compris.',
+              'Les mouvements de régularisation sont écrits. Tant que le message est affiché, « Annuler » revient sur l’opération entière — stocks et mouvements compris.',
               icone: LucideIcons.undo2),
           const SizedBox(height: 12),
           Align(

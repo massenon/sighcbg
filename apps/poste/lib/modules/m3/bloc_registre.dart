@@ -93,7 +93,7 @@ class _RegistreBlocState extends State<RegistreBloc> {
   Future<void> _archiver(BuildContext ctx, Fiche f) async {
     final motif = await confirmerAvecMotif(ctx,
         titre: 'Archiver cet enregistrement ?',
-        message: 'Archivage logique (RG-14) : la donnée reste consultable et l’opération est annulable.',
+        message: 'Archivage logique : la donnée reste consultable et l’opération est annulable.',
         libelleOk: 'Archiver',
         dangereux: true);
     if (motif == null || !ctx.mounted) return;

@@ -64,7 +64,7 @@ class OcrPoste extends ChangeNotifier {
     magasin.collection(ocrLectures).garder((op, f) {
       final existantes = magasin.collection(ocrLectures).toutes;
       if (op == 'modifier') return 'Une lecture OCR est IMMUABLE : une relance ou une correction AJOUTE une version datée, elle ne réécrit pas l’ancienne.';
-      if (op == 'archiver') return 'Une lecture OCR ne s’archive pas : elle reste lisible (RG-14), une nouvelle version devient la version courante.';
+      if (op == 'archiver') return 'Une lecture OCR ne s’archive pas : elle reste lisible, une nouvelle version devient la version courante.';
       if (op == 'inserer' && existantes.any((x) => x['id'] == f['id'])) return 'La version « ${f['id']} » existe déjà : une version ne se réécrit pas.';
       return null;
     });

@@ -64,7 +64,7 @@ PieceA4 pieceBon(Fiche b,
       const Signature('Le Gestionnaire de Stock',
           qualite: PaiQualite.gestionnaireStock, mention: 'Contrôle de disponibilité'),
       Signature('La Directrice Administrative',
-          qualite: PaiQualite.daf, mention: 'Validation (RG-04)'),
+          qualite: PaiQualite.daf, mention: 'Validation'),
     ],
   );
 }
@@ -133,7 +133,7 @@ class EcranBesoins extends StatelessWidget with EcranMaquette {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const NoteSigh(
-                        'Ces besoins sont accordés par la DAF. Ils deviennent un bon de commande fournisseur (RG-04) ou une distribution directe si l’article est déjà au magasin.',
+                        'Ces besoins sont accordés par la DAF. Ils deviennent un bon de commande fournisseur ou une distribution directe si l’article est déjà au magasin.',
                         ton: TonSigh.succes,
                         icone: LucideIcons.packageCheck),
                     const SizedBox(height: 16),
@@ -633,7 +633,7 @@ Future<void> _versCommande(BuildContext ecran, Fiche b) async {
   final ok = await confirmerSigh(ecran,
       titre: 'Transformer en bon de commande ?',
       message:
-          'Le besoin ${b['reference']} passe en préparation et l’écran des commandes s’ouvre. RG-04 : la commande devra être validée par la Directrice Administrative avant transmission au fournisseur.',
+          'Le besoin ${b['reference']} passe en préparation et l’écran des commandes s’ouvre. La commande devra être validée par la Directrice Administrative avant transmission au fournisseur.',
       libelleOk: 'Ouvrir les commandes');
   if (!ok) return;
   c.magasin.collection('besoins').mettreAJour(
@@ -671,7 +671,7 @@ void _ouvrirBon(BuildContext ecran, Fiche? record) {
           ? 'Modifier le bon ${record['reference']}'
           : 'Nouveau bon d’expression de besoins',
       sousTitre:
-          'La quantité accordée est renseignée après validation de la Directrice Administrative (RG-04).',
+          'La quantité accordée est renseignée après validation de la Directrice Administrative.',
       taille: TailleModale.xl,
       corps: _ModaleBon(contexte: c, ecran: ecran, record: record),
       pied: null);

@@ -168,7 +168,7 @@ void main() {
       m.collection('patients').archiver(p['id']);
     });
 
-    test('les compteurs de numérotation ne reculent pas : un code archivé n\'est jamais réattribué (RG-01)', () {
+    test('les compteurs de numérotation ne reculent pas : un code archivé n\'est jamais réattribué', () {
       expect(patProchainCode(m.collection('patients').toutes, auj), codePatient);
       expect(codePatient, isNot('CBG/1/26'));
       final codes = m.collection('patients').toutes.map((p) => p['code']).toSet();

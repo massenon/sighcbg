@@ -797,7 +797,7 @@ class Magasin {
         // Lot L0 : une version de paramètre ne se réécrit jamais (on en ajoute une, avec sa date d'effet) et un usage est un journal : seule l'insertion passe, tenue
         // AU MOTEUR (masquer un bouton ne protège rien). La réception d'une fiche de la mère (`appliquerDistante`) ne passe pas par les gardes.
         if (nom == 'parametres' || nom == 'usagesParametres') {
-          c.garder((op, f) => op == 'inserer' ? null : 'Une version de paramètre ne se réécrit jamais : ajouter une version avec sa date d’effet (rien n’est supprimé, RG-14).');
+          c.garder((op, f) => op == 'inserer' ? null : 'Une version de paramètre ne se réécrit jamais : ajouter une version avec sa date d’effet (rien n’est supprimé).');
         }
         // Lot A2 : une version de seuil de variation brutale VALIDÉE est immuable (la modifier ajoute une version), tenu AU MOTEUR : masquer un bouton ne protège rien.
         if (nom == 'seuilsDelta') c.garder((op, f) => gardeSeuil(op, f, collection('seuilsDelta').parId(f['id'])));

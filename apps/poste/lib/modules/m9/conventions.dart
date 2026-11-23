@@ -49,7 +49,7 @@ class EcranConventions extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Le taux de couverture n’est pas unique par patient : il varie d’une convention à l’autre et, pour un même assuré, selon la nature de la prestation. Tant qu’une convention n’est pas saisie, la facturation reste intégralement à la charge du patient — et l’écran le dit. RG-09 — la prise en charge ne s’applique que si la carte est valide à la date de facturation.';
+      'Le taux de couverture n’est pas unique par patient : il varie d’une convention à l’autre et, pour un même assuré, selon la nature de la prestation. Tant qu’une convention n’est pas saisie, la facturation reste intégralement à la charge du patient — et l’écran le dit. La prise en charge ne s’applique que si la carte est valide à la date de facturation.';
 
   @override
   List<Widget> actionsEntete(BuildContext context) {
@@ -177,7 +177,7 @@ class EcranConventions extends StatelessWidget with EcranMaquette {
       // Le bouton « Importer » des garanties vit dans l'onglet qu'il alimente : l'en-tête de la page porte déjà quatre commandes.
       if (actionsImporter(ctx0, 'garanties').isNotEmpty) Align(alignment: Alignment.centerRight, child: Padding(padding: const EdgeInsets.only(bottom: 8), child: Wrap(spacing: 8, children: actionsImporter(ctx0, 'garanties')))),
       const NoteSigh(
-          'Une ligne par garantie : la version en vigueur aujourd’hui. Une garantie ne se réécrit jamais — un changement de taux ou de plafond AJOUTE une version avec sa date d’effet, et chaque pièce garde la garantie sous laquelle elle a été émise (RG-09). Cliquer une ligne pour lire son historique.',
+          'Une ligne par garantie : la version en vigueur aujourd’hui. Une garantie ne se réécrit jamais — un changement de taux ou de plafond AJOUTE une version avec sa date d’effet, et chaque pièce garde la garantie sous laquelle elle a été émise. Cliquer une ligne pour lire son historique.',
           icone: LucideIcons.history),
       const SizedBox(height: 12),
       TableauSigh(
@@ -973,7 +973,7 @@ class _EtatSimulateur extends State<_Simulateur> {
           libelle: 'Date de la pièce',
           type: TypeChamp.date,
           col: ColChamp.plein,
-          aide: 'La grille et la couverture se lisent À CETTE DATE (RG-09) : une version de garantie datée après elle ne compte pas.')
+          aide: 'La grille et la couverture se lisent À CETTE DATE : une version de garantie datée après elle ne compte pas.')
     ], {
       'assure': _assures.isEmpty ? '' : '${_assures.first['id']}',
       'date': iso(c.aujourdhui),

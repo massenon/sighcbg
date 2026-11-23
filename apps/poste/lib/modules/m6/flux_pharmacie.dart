@@ -68,7 +68,7 @@ abstract class EcranPharmacie extends StatelessWidget with EcranMaquette {
                 valeur: nombre(st.decouvertes),
                 icone: LucideIcons.triangleAlert,
                 ton: st.decouvertes > 0 ? TonSigh.danger : TonSigh.succes,
-                indice: 'RG-03 : refus nommé'),
+                indice: 'Refus nommé'),
           ]),
           const SizedBox(height: 16),
           NoteSigh(note, ton: TonSigh.info, icone: LucideIcons.route),
@@ -207,7 +207,7 @@ class EcranPharmacieInterne extends EcranPharmacie {
 
   @override
   String get regle =>
-      'Le produit ne quitte pas la clinique : il est délivré à la salle de soins, qui l’administre. Il n’y a pas de vente au comptoir — la sortie de stock est justifiée par une prescription, pas par un ticket. RG-03 s’applique : le refus nomme l’article.';
+      'Le produit ne quitte pas la clinique : il est délivré à la salle de soins, qui l’administre. Il n’y a pas de vente au comptoir — la sortie de stock est justifiée par une prescription, pas par un ticket. Le stock ne devient jamais négatif : le refus nomme l’article.';
 
   @override
   String get note =>
@@ -226,7 +226,7 @@ class EcranPharmacieExterne extends EcranPharmacie {
 
   @override
   String get regle =>
-      'Le patient emporte son traitement. La délivrance suppose une ordonnance réglée — c’est la même règle qu’au laboratoire et en salle de soins. RG-03 : toute sortie porte son justificatif, et le stock ne devient jamais négatif.';
+      'Le patient emporte son traitement. La délivrance suppose une ordonnance réglée — c’est la même règle qu’au laboratoire et en salle de soins. Toute sortie porte son justificatif, et le stock ne devient jamais négatif.';
 
   @override
   String get note =>

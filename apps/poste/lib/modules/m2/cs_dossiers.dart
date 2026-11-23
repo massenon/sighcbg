@@ -41,7 +41,7 @@ class EcranDossiersConsultation extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Le dossier s’enregistre AVANT la fiche de consultation : la fiche en fait le récapitulatif, et c’est elle SEULE qui prescrit (médicaments, analyses, imagerie) vers la caisse. Les constantes sont celles de l’accueil, lues et non ressaisies. Le cycle est ordonné — EN ATTENTE → EN CONSULTATION → EN ATTENTE LABO → CLÔTURÉ — et les sauts sont refusés. L’accueil n’y accède pas (RG-13).';
+      'Le dossier s’enregistre AVANT la fiche de consultation : la fiche en fait le récapitulatif, et c’est elle SEULE qui prescrit (médicaments, analyses, imagerie) vers la caisse. Les constantes sont celles de l’accueil, lues et non ressaisies. Le cycle est ordonné — EN ATTENTE → EN CONSULTATION → EN ATTENTE LABO → CLÔTURÉ — et les sauts sont refusés. L’accueil n’y accède pas.';
 
   @override
   Widget build(BuildContext context) => GardeSensible(categorie: 'notes_consultation', enfant: Builder(builder: _corps));

@@ -71,7 +71,7 @@ class EcranDashReception extends StatelessWidget with EcranMaquette {
 List<ParcoursTba> get _parcours => [
   ParcoursTba('Nouveau patient', 'user-plus', 'Ouvrir un dossier', 'Le patient n’a jamais été reçu à la clinique.', [
     EtapeTba('Créer le dossier patient',
-        ecran: 'm1-patients', detail: 'Code ${IdentiteClinique.sigle}/[n°]/[année] attribué automatiquement — RG-01, non modifiable ensuite.'),
+        ecran: 'm1-patients', detail: 'Code ${IdentiteClinique.sigle}/[n°]/[année] attribué automatiquement ; il n’est plus modifiable ensuite.'),
     EtapeTba('Relever les constantes',
         ecran: 'm1-constantes', detail: 'Température, TA, pouls, SpO₂, poids, taille. Elles alimentent la feuille de surveillance.'),
     EtapeTba('Inscrire à la file d’attente', ecran: 'm2-file-attente'),
@@ -109,14 +109,14 @@ List<ParcoursTba> get _parcours => [
     EtapeTba('Afficher l’écran d’appel en salle d’attente', ecran: 'm2-affichage', detail: 'Numéros seuls — jamais le nom ni le motif du patient.'),
   ]),
   ParcoursTba('Sortie d’hospitalisation', 'log-out', 'Préparer la sortie', 'Le séjour est terminé, le patient rentre chez lui.', [
-    EtapeTba('Vérifier que le solde est apuré', ecran: 'm8-reliquats', detail: 'RG-06 — aucune sortie tant qu’un reliquat subsiste.'),
-    EtapeTba('Établir la fiche de sortie', ecran: 'm3-sorties', detail: 'RG-07 — signature du patient, de l’infirmier et constat du gardien.'),
+    EtapeTba('Vérifier que le solde est apuré', ecran: 'm8-reliquats', detail: 'Aucune sortie tant qu’un reliquat subsiste.'),
+    EtapeTba('Établir la fiche de sortie', ecran: 'm3-sorties', detail: 'Signature du patient, de l’infirmier et constat du gardien.'),
     EtapeTba('Remettre le traitement de sortie', poste: 'Pharmacie'),
     EtapeTba('Programmer le contrôle', ecran: 'm2-rendezvous'),
   ]),
   ParcoursTba('Sortie contre avis médical', 'triangle-alert', 'Enregistrer la sortie', 'Le patient part malgré l’avis du médecin.', [
     EtapeTba('Recueillir la décharge de responsabilité',
-        ecran: 'm3-sortie-avis-medical', detail: 'RG-08 — le motif est obligatoire, l’avis du Procureur consigné le cas échéant.'),
+        ecran: 'm3-sortie-avis-medical', detail: 'Le motif est obligatoire, l’avis du Procureur consigné le cas échéant.'),
     EtapeTba('Faire signer le patient ou son accompagnant', ecran: 'm3-sortie-avis-medical'),
     EtapeTba('Régulariser le solde', ecran: 'm8-reliquats', detail: 'La sortie contre avis n’efface pas la dette.'),
   ]),

@@ -49,7 +49,7 @@ void main() {
     expect(octets.length, greaterThan(1000));
   });
 
-  test('un poste réaffecté : le graphe et la légende suivent ; archivé, il disparaît sans que la fiche soit supprimée (RG-14)', () {
+  test('un poste réaffecté : le graphe et la légende suivent ; archivé, il disparaît sans que la fiche soit supprimée', () {
     final m = livre();
     final avant = scene(m);
     m.collection('postes').mettreAJour('PST003', {'parentId': 'PST010', 'lien': 'direct', 'niveau': 3});

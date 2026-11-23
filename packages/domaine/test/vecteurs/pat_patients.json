@@ -78,7 +78,7 @@
     "attendu": "CBG/5/26"
    },
    {
-    "nom": "un dossier archivé garde son rang (RG-01)",
+    "nom": "un dossier archivé garde son rang",
     "codes": [
      [
       "CBG/40/26",
@@ -530,7 +530,7 @@
    [
     "Cartes expirées",
     "2",
-    "Facturation intégrale (RG-09)"
+    "Facturation intégrale"
    ]
   ],
   "onglets": [

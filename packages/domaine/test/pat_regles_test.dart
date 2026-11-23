@@ -14,7 +14,7 @@ void main() {
   sousLeSigleDeLaMaquette();
   final maintenant = DateTime(2026, 10, 30, 12);
 
-  group('RG-01 — prochain code patient', () {
+  group('Prochain code patient', () {
     final doc = lireVecteurs('pat_patients');
     for (final c in liste((doc['prochainCode'] as Map)['cas'])) {
       test('${c['nom']}', () {

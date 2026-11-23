@@ -15,7 +15,7 @@ const cfbMotifArchivageJeuDemo = 'Jeu de démonstration, mise en production';
 /// Le refus NOMMÉ d'un archivage : la bascule fermée, ou le motif manquant. `null` : le geste peut partir. Un refus muet ferait croire à une panne.
 String? cfbRefusArchivage({required bool autorisee, required String motif}) {
   if (!autorisee) return 'Réinitialisation verrouillée : autoriser d’abord la réinitialisation des jeux de test, à l’onglet « Jeux de test ».';
-  if (motif.trim().isEmpty) return 'Motif obligatoire : dire pourquoi le jeu de démonstration est archivé (journalisé, RG-12).';
+  if (motif.trim().isEmpty) return 'Motif obligatoire : dire pourquoi le jeu de démonstration est archivé (journalisé).';
   return null;
 }
 

@@ -33,7 +33,7 @@ class EcranDepenses extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Une dépense de trésorerie constate une charge et sort de l’argent : elle produit une écriture débit charge / crédit trésorerie, contrôlée équilibrée avant d’être posée (RG-10) et créée en brouillon — la validation comptable reste un geste humain. Le justificatif n’est pas bloquant mais il est compté : une charge sans reçu est une charge contestable.';
+      'Une dépense de trésorerie constate une charge et sort de l’argent : elle produit une écriture débit charge / crédit trésorerie, contrôlée équilibrée avant d’être posée et créée en brouillon — la validation comptable reste un geste humain. Le justificatif n’est pas bloquant mais il est compté : une charge sans reçu est une charge contestable.';
 
   @override
   List<Widget> actionsEntete(BuildContext context) {
@@ -397,7 +397,7 @@ class _EtatDepenses extends State<EcranDepenses> {
     final ok = await confirmerSigh(ctx,
         titre: 'Archiver la dépense ${r['reference']} ?',
         message:
-            'La dépense et son écriture sont archivées, jamais supprimées (RG-14). Elles restent consultables depuis la corbeille.',
+            'La dépense et son écriture sont archivées, jamais supprimées. Elles restent consultables depuis la corbeille.',
         libelleOk: 'Archiver',
         dangereux: true);
     if (!ok || !ctx.mounted) return;
@@ -445,7 +445,7 @@ class _EtatDepenses extends State<EcranDepenses> {
               ], lignes: lignes)),
           const SizedBox(height: 16),
           NoteSigh(
-              'Un débit par ligne de charge, un crédit de trésorerie du total (${tres != null ? tres['compteComptable'] : '571000'}). Écriture équilibrée (RG-10), en brouillon : la validation comptable reste un geste humain.',
+              'Un débit par ligne de charge, un crédit de trésorerie du total (${tres != null ? tres['compteComptable'] : '571000'}). Écriture équilibrée, en brouillon : la validation comptable reste un geste humain.',
               icone: LucideIcons.scale),
         ]),
         pied: (fermer) => [

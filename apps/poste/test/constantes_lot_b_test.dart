@@ -100,7 +100,7 @@ void main() {
       expect(r[0]['tensionDia'], 8);
       expect(r[0].containsKey('tension'), isFalse);
       expect(r[0]['diurese'], 1200, reason: 'la diurèse du lit est déjà en mL');
-      expect(r[1]['statut'], 'archive', reason: 'RG-14 : une fiche archivée est migrée et reste archivée');
+      expect(r[1]['statut'], 'archive', reason: 'Une fiche archivée est migrée et reste archivée');
       expect(r[1]['tensionSys'], 11);
       expect(r[2]['tension'], 'à reprendre', reason: 'jamais inventé');
       expect(r[2].containsKey('tensionSys'), isFalse);

@@ -90,7 +90,7 @@ void main() {
     expect(find.textContaining('état courant du poste, non celui du'), findsOneWidget);
   });
 
-  casM14('« Lancer une sauvegarde manuelle » : confirmation, fichier réellement écrit, journal (RG-12) — volume et durée MESURÉS', (t) async {
+  casM14('« Lancer une sauvegarde manuelle » : confirmation, fichier réellement écrit, journal — volume et durée MESURÉS', (t) async {
     final m = magasinM14();
     await ouvrirM14(t, m, 'm14-sauvegardes');
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Lancer une sauvegarde manuelle'));
@@ -148,7 +148,7 @@ void main() {
     final avant = m.collection('audit').toutes.length;
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Importer par module'));
     expect(find.text('Import par module non porté sur le poste.'), findsOneWidget);
-    expect(find.textContaining('RG-14 : rien ne se supprime'), findsOneWidget);
+    expect(find.textContaining('rien ne se supprime'), findsOneWidget);
     expect(m.collection('audit').toutes.length, avant);
   });
 

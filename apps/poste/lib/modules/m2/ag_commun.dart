@@ -236,7 +236,7 @@ Future<void> marquerNonHonoreAg(BuildContext ecran, Fiche r) async {
   final motif = await confirmerAvecMotif(ecran,
       titre: 'Marquer ce rendez-vous non honoré ?',
       message:
-          'Le rendez-vous reste dans l’agenda, signalé comme non honoré : c’est ce qui permet de rappeler le patient et de mesurer l’absentéisme. Le motif est conservé (RG-12).',
+          'Le rendez-vous reste dans l’agenda, signalé comme non honoré : c’est ce qui permet de rappeler le patient et de mesurer l’absentéisme. Le motif est conservé.',
       libelleOk: 'Marquer non honoré');
   if (motif == null) return;
   c.magasin.collection('consultations').mettreAJour(r['id'], agPatchNonHonore(motif, c.aujourdhui));
@@ -313,7 +313,7 @@ Future<void> archiverRendezVousAg(BuildContext ecran, Fiche r) async {
   final motif = await confirmerAvecMotif(ecran,
       titre: 'Annuler ce rendez-vous ?',
       message:
-          'Le rendez-vous est archivé (RG-14), pas supprimé : il reste consultable et l’opération est annulable.',
+          'Le rendez-vous est archivé, pas supprimé : il reste consultable et l’opération est annulable.',
       libelleOk: 'Annuler le rendez-vous',
       dangereux: true);
   if (motif == null) return;
@@ -518,7 +518,7 @@ Future<void> passageSansRendezVousAg(BuildContext ecran) {
             'L’heure d’arrivée est tracée : c’est elle qui mesure l’attente à l’accueil. L’orientation dirige le patient vers le service compétent et prépare sa prise en charge.'),
         const SizedBox(height: 12),
         const NoteSigh(
-            'Deux voies, et une seule à la fois : sélectionner un patient du répertoire, ou renseigner nom, prénom, quartier et téléphone d’une personne non enregistrée. Cette seconde voie n’ouvre aucun dossier médical et ne consomme aucun code patient (RG-01).',
+            'Deux voies, et une seule à la fois : sélectionner un patient du répertoire, ou renseigner nom, prénom, quartier et téléphone d’une personne non enregistrée. Cette seconde voie n’ouvre aucun dossier médical et ne consomme aucun code patient.',
             icone: LucideIcons.userPlus),
         const SizedBox(height: 12),
         FormulaireSigh(controleur: ctl),

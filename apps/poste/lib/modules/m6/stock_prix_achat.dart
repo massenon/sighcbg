@@ -82,7 +82,7 @@ void modaleChangerPrixAchat(BuildContext ctx, ContexteEcran c, Map<String, Objec
       corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         NoteSigh(
             'Prix d’achat en vigueur aujourd’hui : ${px.absent ? 'non renseigné (à valoriser)' : money(px.achat, avecDevise: false)}${px.absent ? '' : ' (version ${px.version})'}. '
-            '${med ? 'RG-02 : le prix de vente d’un médicament est son prix d’achat, il suit sans marge. ' : ''}'
+            '${med ? 'Le prix de vente d’un médicament est son prix d’achat, il suit sans marge. ' : ''}'
             'Une proposition ne change rien tant qu’un profil qui décide ($qui) n’a pas répondu Oui ; les pièces déjà émises gardent leur prix.'),
         const SizedBox(height: 12),
         NoteSigh(

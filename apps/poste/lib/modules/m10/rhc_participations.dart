@@ -27,7 +27,7 @@ class EcranParticipations extends StatefulWidget with EcranMaquette {
   String get description => 'Participations dues par chaque agent : mode de règlement, encaissement au comptant et retenue sur salaire.';
   @override
   String get regle =>
-      'Deux modes de règlement, au choix de l’agent : imputation sur salaire — la retenue figure au bulletin du mois de paiement — ou paiement au comptant, avec reçu. Une participation déjà réglée ne se modifie plus : elle s’annule, et l’annulation est tracée (RG-12).';
+      'Deux modes de règlement, au choix de l’agent : imputation sur salaire — la retenue figure au bulletin du mois de paiement — ou paiement au comptant, avec reçu. Une participation déjà réglée ne se modifie plus : elle s’annule, et l’annulation est tracée.';
 
   @override
   State<EcranParticipations> createState() => _EtatParticipations();
@@ -285,7 +285,7 @@ class _EtatParticipations extends State<EcranParticipations> {
     final ok = await confirmerSigh(ctx,
         titre: 'Confirmer la retenue sur salaire ?',
         message:
-            'La participation de ${money(x['montant'])} due par ${x['agent']} est portée en retenue sur le bulletin de $mois. Confirmer signifie que la retenue a bien été opérée sur la paie du mois. L’opération reste annulable et journalisée (RG-12).',
+            'La participation de ${money(x['montant'])} due par ${x['agent']} est portée en retenue sur le bulletin de $mois. Confirmer signifie que la retenue a bien été opérée sur la paie du mois. L’opération reste annulable et journalisée.',
         libelleOk: 'Confirmer la retenue');
     if (!ok || !ctx.mounted) return;
     final annuler = c.magasin.collection('participations').mettreAJour(x['id'], {
@@ -301,7 +301,7 @@ class _EtatParticipations extends State<EcranParticipations> {
     final motif = await confirmerAvecMotif(ctx,
         titre: 'Annuler le règlement ?',
         message:
-            'Le règlement de ${money(x['montant'])} par ${x['agent']}${_vrai(x['recu']) ? ' (reçu ${x['recu']})' : ''} est annulé et la participation redevient due. Si des espèces ont été encaissées, leur restitution se fait hors application. L’annulation est journalisée (RG-12).',
+            'Le règlement de ${money(x['montant'])} par ${x['agent']}${_vrai(x['recu']) ? ' (reçu ${x['recu']})' : ''} est annulé et la participation redevient due. Si des espèces ont été encaissées, leur restitution se fait hors application. L’annulation est journalisée.',
         libelleOk: 'Annuler le règlement',
         dangereux: true);
     if (motif == null || !ctx.mounted) return;

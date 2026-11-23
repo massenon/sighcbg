@@ -123,7 +123,7 @@ void main() {
     });
   });
 
-  group('immutabilité (RG-14 : le prix d\'une pièce émise doit pouvoir se relire)', () {
+  group('immutabilité (le prix d\'une pièce émise doit pouvoir se relire)', () {
     test('le prix d\'une version valide ne se réécrit pas ; seule une proposition se décide', () {
       final v = version1('MG01', 5000);
       expect(tarGardeVersion('modifier', {...v, 'prixNonAssure': 1}, v), isNotNull, reason: 'le prix ne bouge pas');

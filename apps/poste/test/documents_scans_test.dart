@@ -153,7 +153,7 @@ void main() {
       f = m.collection('courriers').parId('C1')!;
       expect(docNumerise(f), isFalse);
       expect(docScansAnterieurs(f), hasLength(2));
-      expect(File('${stock.dossier}/2026-11-11_ARR_0042_v2.pdf').existsSync(), isTrue, reason: 'RG-14 : le fichier reste');
+      expect(File('${stock.dossier}/2026-11-11_ARR_0042_v2.pdf').existsSync(), isTrue, reason: 'Le fichier reste');
       annule();
       f = m.collection('courriers').parId('C1')!;
       expect(docNumerise(f), isTrue);

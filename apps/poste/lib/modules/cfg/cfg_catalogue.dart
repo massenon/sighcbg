@@ -135,7 +135,7 @@ const _composantes = [
   _Composante(
       'pharmacie',
       'Pharmacie et consommables',
-      'Médicaments, dispositifs médicaux et fournitures facturables. RG-02 : un médicament se facture au prix d’achat, sans marge ; son prix se décide avec le prix d’achat qui le fonde.',
+      'Médicaments, dispositifs médicaux et fournitures facturables. Un médicament se facture au prix d’achat, sans marge ; son prix se décide avec le prix d’achat qui le fonde.',
       ['PRODUIT'],
       'Aucun produit de santé n’est référencé à ce jour.',
       produits: true),
@@ -305,7 +305,7 @@ void _detail(BuildContext ctx, ContexteEcran c, Map<String, Object?> r, bool peu
           NoteSigh('${r['avenir']} changement(s) de tarif à venir, à leur date d’effet.', ton: TonSigh.info, icone: LucideIcons.calendarClock),
         if (garanties.isEmpty)
           const NoteSigh(
-              'Aucune garantie d’assureur ne vise cette prestation par son libellé. La part prise en charge se calcule à la caisse (RG-09) selon la catégorie de garantie du souscripteur, à la date de la pièce.',
+              'Aucune garantie d’assureur ne vise cette prestation par son libellé. La part prise en charge se calcule à la caisse selon la catégorie de garantie du souscripteur, à la date de la pièce.',
               icone: LucideIcons.shieldQuestionMark)
         else
           DescListeSigh([for (final g in garanties) ('${g['assureur'] ?? 'Assureur'}', 'Taux ${g['taux'] ?? 'non renseigné'} %${g['plafond'] != null ? ', plafond ${g['plafond']}' : ''}')]),

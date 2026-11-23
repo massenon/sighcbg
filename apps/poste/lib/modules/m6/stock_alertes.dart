@@ -216,7 +216,7 @@ class EcranAlertesStock extends StatelessWidget with EcranMaquette {
               ]),
               const SizedBox(height: 16),
               NoteSigh(
-                  'Le seuil d’alerte est paramétrable par article dans le référentiel produits. Le délai de préavis de péremption est de $preavis jours : réglage de clinique (Paramètres, stock), versionné par date (RG-05).'),
+                  'Le seuil d’alerte est paramétrable par article dans le référentiel produits. Le délai de préavis de péremption est de $preavis jours : réglage de clinique (Paramètres, stock), versionné par date.'),
             ]);
       },
     );

@@ -68,7 +68,7 @@ void main() {
 
   setUp(() => monter());
 
-  group('STOCK (RG-03) : des variations additionnées, jamais un stock remplacé', () {
+  group('STOCK : des variations additionnées, jamais un stock remplacé', () {
     test('deux sorties simultanées de deux postes se retranchent TOUTES les deux ; le jeu d’origine n’est pas dupliqué', () async {
       await tour([pm, pa, pb]);
       expect(ma.collection('produits').toutes, hasLength(1), reason: 'la fiche du jeu d’origine garde son identité sur tous les postes');
@@ -100,7 +100,7 @@ void main() {
       expect([stockDe(ma), stockDe(mm), stockDe(mc)], [3, 3, 3]);
     });
 
-    test('deux dernières unités sorties hors ligne par deux postes : le stock devient négatif, c’est DÉTECTÉ et marqué (RG-03), jamais effacé', () async {
+    test('deux dernières unités sorties hors ligne par deux postes : le stock devient négatif, c’est DÉTECTÉ et marqué, jamais effacé', () async {
       await tour([pm, pa, pb]);
       ma.collection('produits').mettreAJour('PRD1', {'stockGros': 2});
       mb.collection('produits').mettreAJour('PRD1', {'stockGros': 2});
@@ -238,7 +238,7 @@ void main() {
     });
   });
 
-  group('RÉSERVATION : la part de chaque poste quand il est hors ligne (RG-03)', () {
+  group('RÉSERVATION : la part de chaque poste quand il est hors ligne', () {
     late bool coupe;
     late DateTime horloge;
     late Magasin x, y;

@@ -53,17 +53,17 @@ void main() {
     expect(find.text('H00006'), findsNothing, reason: 'l\'admission archivée n\'est pas au registre');
   });
 
-  cas('tiroir : le solde dû (RG-06) est annoncé, une situation apurée aussi, une admission sortie n\'en parle pas', (t) async {
+  cas('tiroir : le solde dû est annoncé, une situation apurée aussi, une admission sortie n\'en parle pas', (t) async {
     await ouvrir(t, magasinEssai(), 'm3-admissions');
     await toucher(t, find.text('H00001'));
-    expect(sansEspaces(carte(adm()['tiroirSolde'])['texte']).contains(sansEspaces('RG-06 — Reste à régler : 7 500 FCFA avant finalisation de la sortie.')), isTrue,
+    expect(sansEspaces(carte(adm()['tiroirSolde'])['texte']).contains(sansEspaces('Reste à régler : 7 500 FCFA avant finalisation de la sortie.')), isTrue,
         reason: 'la phrase attendue est bien celle de la maquette');
-    expect(affiche(t, 'RG-06 — Reste à régler : 7 500 FCFA avant finalisation de la sortie.'), isTrue);
+    expect(affiche(t, 'Reste à régler : 7 500 FCFA avant finalisation de la sortie.'), isTrue);
     expect(find.widgetWithText(BoutonSigh, 'Modifier'), findsOneWidget);
     expect(find.widgetWithText(BoutonSigh, 'Archiver'), findsOneWidget);
     await fermerDessus(t);
     await toucher(t, find.text('H00002'));
-    expect(affiche(t, 'RG-06 — Situation financière apurée.'), isTrue);
+    expect(affiche(t, 'Situation financière apurée.'), isTrue);
     expect(affiche(t, 'Reste à régler'), isFalse);
     await fermerDessus(t);
     await toucher(t, find.text('H00003'));
@@ -182,7 +182,7 @@ void main() {
     expect(f['dateSortie'], '2026-08-02');
   });
 
-  cas('archivage annulable : l\'admission passe aux archives, l\'annulation la rend (RG-14)', (t) async {
+  cas('archivage annulable : l\'admission passe aux archives, l\'annulation la rend', (t) async {
     final m = magasinEssai();
     await ouvrir(t, m, 'm3-admissions');
     final col = m.collection('admissions');

@@ -158,7 +158,7 @@ void main() {
       expect(lireCodePatient('PROV-ab12'), isNull);
       expect(lireCodePatient(null), isNull);
     });
-    test('le prochain code compte les codes déjà attribués sous un AUTRE sigle (RG-01 : jamais réutilisé)', () {
+    test('le prochain code compte les codes déjà attribués sous un AUTRE sigle (jamais réutilisé)', () {
       final p = [
         {'code': 'CBG/40/26', 'statut': 'actif'},
         {'code': 'CBG/3/26', 'statut': 'actif'},

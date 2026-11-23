@@ -105,7 +105,7 @@ const _parcours = [
     EtapeTba('Voie orale — le patient emporte', ecran: 'm6-pharmacie-externe'),
     EtapeTba('Urgence — vers la salle de soins',
         ecran: 'm6-pharmacie-interne', detail: 'Le produit ne quitte pas la clinique : c’est le soignant qui l’administre.'),
-    EtapeTba('Le stock est décrémenté avec justificatif', detail: 'RG-03.'),
+    EtapeTba('Le stock est décrémenté avec justificatif', detail: 'Le stock ne devient jamais négatif.'),
   ]),
   ParcoursTba('Arrêter la caisse', 'calculator', 'Arrêté du jour', 'En fin de journée.', [
     EtapeTba('Éditer l’arrêté de caisse', ecran: 'm8-caisse'),

@@ -324,7 +324,7 @@ Widget detailProduit(BuildContext ctx, Fiche p) {
                             couleur: JetonsShell.slate800,
                             poids: FontWeight.w500),
                         if (p['categorie'] == 'medicament')
-                          const BadgeSigh('Sans marge (RG-02)',
+                          const BadgeSigh('Sans marge',
                               ton: TonSigh.info),
                       ])
                 ),

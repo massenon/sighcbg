@@ -411,7 +411,7 @@ void main() {
       expect(find.text('Ajouter un cliché'), findsOneWidget);
     });
 
-    cas('archiver un cliché : confirmation, archivage logique (RG-14), il ne compte plus', (t) async {
+    cas('archiver un cliché : confirmation, archivage logique, il ne compte plus', (t) async {
       final cl = liste(galerie[0]['cliches']).map((x) => {...x, 'fichier': _png}).toList();
       final m = magasin(cliches: cl);
       await ouvrir(t, m, 'm2-echographie-galerie');

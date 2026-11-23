@@ -90,7 +90,7 @@ void main() {
       expect(s.reglage.actif, isFalse);
     });
 
-    test('l\'administrateur et la DAF règlent : nouvelle version datée, seulement ce qui change, journalisé (RG-12) ; un second enregistrement identique n\'ajoute rien', () {
+    test('l\'administrateur et la DAF règlent : nouvelle version datée, seulement ce qui change, journalisé ; un second enregistrement identique n\'ajoute rien', () {
       final m = nouveau();
       final s = HorsSitePoste(m);
       const voulu = ReglageHorsSite(actif: true, frequenceMinutes: 30);

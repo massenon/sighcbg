@@ -69,7 +69,7 @@ void main() {
       expect(a['statut'], 'archive');
       expect(a['motifArchivage'], 'Tarif de la médecine du travail confirmé');
       expect(a['archivePar'], 'LA DIRECTION');
-      expect(m.collection('catalogueTarifs').toutes.where((x) => x['code'] == 'CERT-APT'), hasLength(2), reason: 'RG-14 : rien n’est supprimé');
+      expect(m.collection('catalogueTarifs').toutes.where((x) => x['code'] == 'CERT-APT'), hasLength(2), reason: 'Rien n’est supprimé');
       expect(TarifsPoste.doublonsPrix(m).where((x) => x.code == 'CERT-APT'), isEmpty);
       expect(m.collection('audit').toutes.any((x) => '${x['action']}'.contains('Arbitrage d’un prix en doublon')), isTrue);
       expect(TarifsPoste.parites(m, jour), isEmpty, reason: 'la projection de lecture suit le référentiel');

@@ -34,7 +34,7 @@ class EcranProduitsStock extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'RG-02 — le prix de vente des médicaments est égal au prix d’achat : aucune marge bénéficiaire n’est appliquée, sauf exception validée et tracée par la Direction.';
+      'Le prix de vente des médicaments est égal au prix d’achat : aucune marge bénéficiaire n’est appliquée, sauf exception validée et tracée par la Direction.';
 
   @override
   Widget build(BuildContext context) {
@@ -204,7 +204,7 @@ List<ChampDef> _champs(Magasin m, bool edition) => [
             libelle: 'Prix d’achat (FCFA)',
             type: TypeChamp.nombre,
             requis: true,
-            aide: 'Obligatoire, strictement positif. RG-02 : sert également de prix de vente pour les médicaments. Un article sans prix d’achat ne se crée pas.'),
+            aide: 'Obligatoire, strictement positif. Sert également de prix de vente pour les médicaments. Un article sans prix d’achat ne se crée pas.'),
         const ChampDef(nom: 'prixVente', libelle: 'Prix de vente (FCFA)', type: TypeChamp.nombre, aide: 'Hors médicament seulement. Vide : égal au prix d’achat.'),
       ],
       const ChampDef(nom: 'cump', libelle: 'CUMP (FCFA)', type: TypeChamp.nombre, aide: 'Calculé automatiquement à chaque entrée en stock.'),
@@ -234,7 +234,7 @@ String? _refuserCreation(Map<String, Object?> v) {
     return '${r.code} : ${r.motif}. ${r.geste}';
   }
   if (v['categorie'] == tarCategorieSansMarge && vente != null && vente != achat) {
-    return 'RG-02 : un médicament se facture au prix d’achat, sans marge : son prix de vente (${nombre(vente)}) ne peut pas différer de son prix d’achat (${nombre(achat)}). Laisser le prix de vente vide.';
+    return 'Un médicament se facture au prix d’achat, sans marge : son prix de vente (${nombre(vente)}) ne peut pas différer de son prix d’achat (${nombre(achat)}). Laisser le prix de vente vide.';
   }
   return null;
 }

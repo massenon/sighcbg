@@ -28,7 +28,7 @@ class EcranEcritures extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'RG-10 — toute écriture doit être équilibrée (total débit = total crédit) avant validation dans le journal correspondant.';
+      'Toute écriture doit être équilibrée (total débit = total crédit) avant validation dans le journal correspondant.';
 
   static void _refus(BuildContext ctx, CpaRefus e) =>
       ToastsSigh.afficher(ctx, e.message, type: TypeToast.erreur, detail: e.detail);
@@ -253,7 +253,7 @@ class EcranEcritures extends StatelessWidget with EcranMaquette {
 
     afficherModale<void>(ctx,
         titre: 'Nouvelle écriture comptable',
-        sousTitre: 'Saisie en partie double — contrôle d’équilibre appliqué (RG-10)',
+        sousTitre: 'Saisie en partie double — contrôle d’équilibre appliqué',
         taille: TailleModale.xl,
         corps: StatefulBuilder(builder: (mctx, maj) {
           majModale = maj;

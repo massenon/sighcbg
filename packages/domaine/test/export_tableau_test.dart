@@ -337,7 +337,7 @@ void main() {
     });
   });
 
-  group('le journal (RG-12)', () {
+  group('le journal', () {
     test('qui est écrit : portée, nombre, filtre, colonnes, format — jamais un contenu', () {
       final j = detailJournalExport(portee: PorteeExport.toutAvecFiltre, lignes: 42, filtreActif: true, colonnes: 7, format: FormatExport.xlsx);
       expect(j, {'portee': 'tout_avec_filtre', 'lignes': 42, 'filtre': 'avec', 'colonnes': 7, 'format': 'xlsx'});

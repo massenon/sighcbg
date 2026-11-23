@@ -24,7 +24,7 @@ class EcranPrimes extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Grille de la note $rhbNs132Reference, en vigueur depuis le ${dateFR(DateTime.parse(rhbNs132DateEffet))}. RG-11 — les primes de garde et de permanence sont calculées automatiquement à partir du planning validé.';
+      'Grille de la note $rhbNs132Reference, en vigueur depuis le ${dateFR(DateTime.parse(rhbNs132DateEffet))}. Les primes de garde et de permanence sont calculées automatiquement à partir du planning validé.';
 
   @override
   Widget build(BuildContext context) =>
@@ -143,7 +143,7 @@ class _Grille extends StatelessWidget {
         taille: TailleModale.lg,
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           NoteSigh(
-              'RG-11 — les primes de garde et de permanence sont calculées à partir du planning validé ; ce que l’on règle ici, c’est le montant unitaire par fonction. ${creation ? 'Une prime créée hors note de service devra être couverte par un avenant.' : 'La portée de la modification vous sera demandée à l’enregistrement.'}',
+              'Les primes de garde et de permanence sont calculées à partir du planning validé ; ce que l’on règle ici, c’est le montant unitaire par fonction. ${creation ? 'Une prime créée hors note de service devra être couverte par un avenant.' : 'La portée de la modification vous sera demandée à l’enregistrement.'}',
               ton: TonSigh.attention,
               icone: LucideIcons.shieldAlert),
           const SizedBox(height: 12),
@@ -271,7 +271,7 @@ class _Grille extends StatelessWidget {
         taille: TailleModale.lg,
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           const NoteSigh(
-              'Attention. Cette prime cesse d’être calculée après sa date de fin. Les bulletins déjà édités ne changent pas : les versions antérieures de la grille restent consultables. Conformément à RG-14, la prime est archivée et non supprimée : elle reste restaurable depuis la corbeille. Une prime instituée par note de service ne peut être retirée que par une note qui l’abroge.',
+              'Attention. Cette prime cesse d’être calculée après sa date de fin. Les bulletins déjà édités ne changent pas : les versions antérieures de la grille restent consultables. Conformément aux règles de la clinique, la prime est archivée et non supprimée : elle reste restaurable depuis la corbeille. Une prime instituée par note de service ne peut être retirée que par une note qui l’abroge.',
               ton: TonSigh.attention,
               icone: LucideIcons.shieldAlert),
           const SizedBox(height: 12),
@@ -309,7 +309,7 @@ class _Grille extends StatelessWidget {
                     final annuler = c.magasin.collection('grillePrimes').archiver(prime['id']);
                     ToastsSigh.afficher(ctx, 'Prime retirée de la grille.',
                         type: TypeToast.succes,
-                        detail: 'Dernier jour : ${dateFR(DateTime.parse(dateFin))}. Archivage logique (RG-14), restaurable depuis la corbeille.',
+                        detail: 'Dernier jour : ${dateFR(DateTime.parse(dateFin))}. Archivage logique, restaurable depuis la corbeille.',
                         annuler: annuler);
                   }),
             ]);

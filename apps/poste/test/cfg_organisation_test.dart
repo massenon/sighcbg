@@ -97,7 +97,7 @@ void main() {
     expect(m.collection('secteurs').toutes.length, 14);
   });
 
-  casM14('archivage d’un secteur : motif exigé, la fiche reste (RG-14), le compteur baisse', (t) async {
+  casM14('archivage d’un secteur : motif exigé, la fiche reste, le compteur baisse', (t) async {
     final m = magasinM14();
     await ouvrirM14(t, m, 'cfg-organisation');
     await toucherM14(t, find.byTooltip('Archiver').first);

@@ -140,7 +140,7 @@ void main() {
     expect(p.plagesDe(2026).single['prochain'], 1011, reason: 'la plage garde son état : seule l\u2019année est posée');
     expect(m.collection(PlagesCodes.collection).parId('PLG-3000')!['annee'], isNull, reason: 'aucun code attribué : aucune année devinée');
     expect(m.collection(PlagesCodes.collection).parId('PLG2025-500')!['annee'], 2025, reason: 'une plage qui a une année n\u2019est jamais touchée');
-    expect(m.collection('patients').toutes.map((x) => x['code']), [codePatient(1004, 2026), codePatient(1010, 2026)], reason: 'RG-01 : aucun code réécrit');
+    expect(m.collection('patients').toutes.map((x) => x['code']), [codePatient(1004, 2026), codePatient(1010, 2026)], reason: 'Aucun code réécrit');
     final r2 = p.rattacherAnciennes(maintenant: DateTime(2026, 11, 17));
     expect((r2.rattachees, r2.sansAnnee), (0, 1), reason: 'idempotent');
   });

@@ -35,7 +35,7 @@ void main() {
 
   // --- stock ---------------------------------------------------------------------------------------------------------------------------------
 
-  test('150 produits : 120 sur cinq familles et 30 réactifs et consommables de laboratoire, prix de vente égal au prix d\'achat (RG-02), valorisation provisoire', () {
+  test('150 produits : 120 sur cinq familles et 30 réactifs et consommables de laboratoire, prix de vente égal au prix d\'achat, valorisation provisoire', () {
     expect(produits.length, 150);
     final familles = <String, int>{};
     for (final p in produits) {
@@ -159,7 +159,7 @@ void main() {
     for (final m in mouvements.where((m) => m['type'] != 'entree')) {
       sorties++;
       final j = '${m['justificatif'] ?? ''}';
-      expect(j, isNotEmpty, reason: 'mouvement ${m['reference']} sans justificatif (RG-03)');
+      expect(j, isNotEmpty, reason: 'mouvement ${m['reference']} sans justificatif');
       if (m['type'] == 'sortie' && j.startsWith('Facture ')) {
         expect(numerosFactures.contains(j.substring('Facture '.length)), isTrue, reason: j);
       } else if (m['type'] == 'perte' || m['type'] == 'casse' || m['type'] == 'peremption') {
@@ -181,7 +181,7 @@ void main() {
     }
   });
 
-  test('FEFO (RG-05) rejoué : chaque sortie vide le premier lot à périmer, jamais un lot périmé ; chaque lot se réconcilie avec ses sorties', () {
+  test('FEFO rejoué : chaque sortie vide le premier lot à périmer, jamais un lot périmé ; chaque lot se réconcilie avec ses sorties', () {
     final parNumero = {for (final l in lots) '${l['numeroLot']}': l};
     expect(parNumero.length, lots.length, reason: 'numéros de lot uniques');
     final restant = <String, num>{};
@@ -376,7 +376,7 @@ void main() {
     expect(notifications.map((x) => x['poste']).toSet(), {'comptable', 'stock'});
   });
 
-  test('8 commandes toutes validées par la Direction AVANT transmission (RG-04), 6 livraisons, 6 procès-verbaux dont un avec réserves nommées', () {
+  test('8 commandes toutes validées par la Direction AVANT transmission, 6 livraisons, 6 procès-verbaux dont un avec réserves nommées', () {
     final cmd = c('commandes');
     expect(cmd.length, 8);
     for (final x in cmd) {
@@ -485,14 +485,14 @@ void main() {
       final detail = n(p['stockDetail']);
       expect(
           () => d.ligneSaisie(nature: 'medicament', designation: '${p['designation']}', quantite: detail + 1, prixUnitaire: n(p['prixVente']), produitId: '${p['id']}', stockDetail: detail),
-          throwsA(isA<d.RefusEmission>().having((e) => e.code, 'code', 'RG03_STOCK').having((e) => e.motif, 'motif', contains('RG-03'))));
+          throwsA(isA<d.RefusEmission>().having((e) => e.code, 'code', 'RG03_STOCK').having((e) => e.motif, 'motif', matches(RegExp('[Ss]tock')))));
       // La même quantité, mais répartie sur deux lignes d'une même pièce, est refusée aussi.
       expect(
           () => d.ligneSaisie(
               nature: 'medicament', designation: '${p['designation']}', quantite: 2, prixUnitaire: n(p['prixVente']), produitId: '${p['id']}', stockDetail: detail, dejaSurLaFacture: detail - 1),
           throwsA(isA<d.RefusEmission>()));
       // Le contrôle d'une sortie saisie à la main refuse aussi, en nommant le disponible.
-      expect(d.controleMouvement(produit: p, type: 'sortie', stockType: 'detail', quantite: detail + 1), contains('RG-03'));
+      expect(d.controleMouvement(produit: p, type: 'sortie', stockType: 'detail', quantite: detail + 1), matches(RegExp('[Ss]tock')));
     }
     expect(factures.length, nbFactures);
     expect(mouvements.length, nbMouvements);
@@ -503,7 +503,7 @@ void main() {
 
   // --- comptabilité ----------------------------------------------------------------------------------------------------------------------------
 
-  test('chaque pièce comptable est équilibrée (RG-10) et une ligne n\'a qu\'un sens, sur TOUT le journal (clinique, paie, achats, ventes, dépenses)', () {
+  test('chaque pièce comptable est équilibrée et une ligne n\'a qu\'un sens, sur TOUT le journal (clinique, paie, achats, ventes, dépenses)', () {
     final pieces = <String, List<F>>{};
     for (final e in ecritures) {
       expect(n(e['debit']) > 0 && n(e['credit']) > 0, isFalse, reason: 'ligne à deux sens : ${e['numero']} ${e['compte']}');

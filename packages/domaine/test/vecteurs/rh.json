@@ -9054,7 +9054,7 @@
     "Modifier",
     "Archiver"
    ],
-   "confirmation": "Valider cette demande de congé ? La validation est celle de le surveillant, consignée au journal (RG-12). Circuit en vigueur : Surveillant seul. Annuler Valider",
+   "confirmation": "Valider cette demande de congé ? La validation est celle de le surveillant, consignée au journal. Circuit en vigueur : Surveillant seul. Annuler Valider",
    "valider": {
     "toasts": [
      [
@@ -9764,7 +9764,7 @@
     "Modifier",
     "Archiver"
    ],
-   "modale": "Valider cet ordre de mission ? La validation est celle de le surveillant, consignée au journal (RG-12). Circuit en vigueur : Surveillant seul. Annuler Valider",
+   "modale": "Valider cet ordre de mission ? La validation est celle de le surveillant, consignée au journal. Circuit en vigueur : Surveillant seul. Annuler Valider",
    "sansAvis": {
     "toasts": [
      [

@@ -112,10 +112,10 @@ class EcranAdmissions extends StatelessWidget with EcranMaquette {
         const SizedBox(height: 16),
         solde > 0
             ? NoteSigh(
-                'RG-06 — Reste à régler : ${money(solde)} avant finalisation de la sortie.',
+                'Reste à régler : ${money(solde)} avant finalisation de la sortie.',
                 ton: TonSigh.attention,
                 icone: LucideIcons.wallet)
-            : const NoteSigh('RG-06 — Situation financière apurée.',
+            : const NoteSigh('Situation financière apurée.',
                 ton: TonSigh.succes, icone: LucideIcons.circleCheck),
       ],
     ]);

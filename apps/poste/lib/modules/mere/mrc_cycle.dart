@@ -365,7 +365,7 @@ class _EtatImport extends MrcEtatEcran<EcranMereImport> {
               vide: 'Aucun lot importé ni refusé sur ce poste.')),
       const SizedBox(height: 16),
       const NoteSigh(
-          'Profil disponible : inventaire SAGE (Grand Stock). Colonnes : reference; designation; quantite; pr_unitaire; categorie (unite facultative). Le prix de revient nul signale un article non valorisé, jamais valorisé d’office ; le prix de vente reprend le prix d’achat (RG-02) ; aucun seuil d’alerte n’est inventé. Les classeurs Excel ne se lisent pas encore : les exporter en CSV. Le sélecteur de fichier natif est absent (D5) : on saisit le chemin.',
+          'Profil disponible : inventaire SAGE (Grand Stock). Colonnes : reference; designation; quantite; pr_unitaire; categorie (unite facultative). Le prix de revient nul signale un article non valorisé, jamais valorisé d’office ; le prix de vente reprend le prix d’achat ; aucun seuil d’alerte n’est inventé. Les classeurs Excel ne se lisent pas encore : les exporter en CSV. Le sélecteur de fichier natif est absent (D5) : on saisit le chemin.',
           icone: LucideIcons.info),
     ]);
   }
@@ -422,7 +422,7 @@ class _EtatModaleImport extends State<_ModaleImport> {
     final ok = await confirmerSigh(context,
         titre: 'Valider et importer ce lot ?',
         message:
-            '${a.lignes.length} ligne(s) du fichier « $_fichier » vont s’écrire dans « ${a.profil.collection} » en un seul geste, au nom de ${widget.par} (validé par). Un article importé s’archive, il ne se supprime pas (RG-14).',
+            '${a.lignes.length} ligne(s) du fichier « $_fichier » vont s’écrire dans « ${a.profil.collection} » en un seul geste, au nom de ${widget.par} (validé par). Un article importé s’archive, il ne se supprime pas.',
         libelleOk: 'Valider et importer');
     if (!ok || !mounted) return;
     setState(() => _occupe = true);

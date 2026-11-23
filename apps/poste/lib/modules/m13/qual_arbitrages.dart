@@ -60,7 +60,7 @@ List<Widget> arbitragesARendre(BuildContext context, ContexteEcran c) {
                 cle: Key('arb:doublon:${d.cle}'),
                 titre: 'Prix en doublon à arbitrer : ${d.code}',
                 detail:
-                    'Le même code porte ${d.candidats.length} lignes aux prix différents. En attendant, la caisse lit la première ligne, sans blocage. « Garder celui-ci » archive les autres (RG-14, rien n’est supprimé) avec votre motif${peutPrix ? '' : ' : le choix revient au profil qui décide les prix'}.',
+                    'Le même code porte ${d.candidats.length} lignes aux prix différents. En attendant, la caisse lit la première ligne, sans blocage. « Garder celui-ci » archive les autres (rien n’est supprimé) avec votre motif${peutPrix ? '' : ' : le choix revient au profil qui décide les prix'}.',
                 lignes: [
                   for (final f in d.candidats)
                     candidat(
@@ -122,7 +122,7 @@ List<Widget> arbitragesARendre(BuildContext context, ContexteEcran c) {
 Future<void> _garder(BuildContext ctx, ContexteEcran c, TarifsPoste tarifs, TarDoublonPrix d, Fiche f) async {
   final motif = await confirmerAvecMotif(ctx,
       titre: 'Garder ce prix pour ${d.code} ?',
-      message: 'La ligne « ${f['libelle'] ?? d.code} » reste ; les autres lignes de ce code sont archivées avec votre motif (rien n’est supprimé, RG-14). Si ce prix diffère de celui que la caisse lit, il est mis en vigueur aujourd’hui.',
+      message: 'La ligne « ${f['libelle'] ?? d.code} » reste ; les autres lignes de ce code sont archivées avec votre motif (rien n’est supprimé). Si ce prix diffère de celui que la caisse lit, il est mis en vigueur aujourd’hui.',
       libelleOk: 'Garder celui-ci');
   if (motif == null || !ctx.mounted) return;
   final r = tarifs.arbitrerDoublon(d, f['id'], motif);
@@ -154,7 +154,7 @@ Future<void> _distinctes(BuildContext ctx, ContexteEcran c, TarifsPoste tarifs, 
 Future<void> _clore(BuildContext ctx, ContexteEcran c, Object? patientId, Fiche f) async {
   final motif = await confirmerAvecMotif(ctx,
       titre: 'Clore cette couverture ?',
-      message: 'La couverture « ${f['assureurNom'] ?? f['assureur'] ?? '?'} » est close avec votre motif ; elle reste écrite (RG-14), les pièces émises sous elle la gardent. L’autre couverture reste seule en force.',
+      message: 'La couverture « ${f['assureurNom'] ?? f['assureur'] ?? '?'} » est close avec votre motif ; elle reste écrite, les pièces émises sous elle la gardent. L’autre couverture reste seule en force.',
       libelleOk: 'Clore celle-ci',
       dangereux: true);
   if (motif == null || !ctx.mounted) return;

@@ -134,7 +134,7 @@ List<Map<String, Object?>> cpdEcrituresRetenueAib({
   ];
   final d = lignes.fold<num>(0, (s, l) => s + (l['debit'] as num));
   final c = lignes.fold<num>(0, (s, l) => s + (l['credit'] as num));
-  if (d != c) throw RefusRetenueAib('Écriture déséquilibrée (débit $d ≠ crédit $c) : retenue refusée (RG-10).');
+  if (d != c) throw RefusRetenueAib('Écriture déséquilibrée (débit $d ≠ crédit $c) : retenue refusée.');
   return lignes;
 }
 

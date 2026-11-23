@@ -300,7 +300,7 @@ ReponseAst _i02(ContexteAst cx, ReconnaissanceAst r, String q) {
     'Police : ${c['numeroPolice'] ?? '—'}',
     if (c['tauxPriseEnCharge'] != null) 'Taux de prise en charge : ${c['tauxPriseEnCharge']} %',
     exp == null || '$exp'.isEmpty ? 'Expiration : non renseignée (la carte ne peut pas être dite valide).' : 'Expire le : ${_d(exp)}',
-    if (!valide) 'RG-09 : sans carte valide à la date de facturation, la facture est intégralement au patient.',
+    if (!valide) 'Sans carte valide à la date de facturation, la facture est intégralement au patient.',
   ], src);
 }
 
@@ -635,7 +635,7 @@ ReponseAst _i05(ContexteAst cx, ReconnaissanceAst r, String q) {
       if (prods.length == 1) {
         final p = prods.first;
         return _rep('I05', '${p['designation']} — ${money(p['prixVente'])}', [
-          'Prix de vente (RG-02 : prix d’achat, sans marge). Valorisation du jour : la grille des actes ne couvre pas les produits.',
+          'Prix de vente (prix d’achat, sans marge). Valorisation du jour : la grille des actes ne couvre pas les produits.',
           if (p['valorisationProvisoire'] == true) 'Valeur d’attente : à confirmer par la Direction.',
         ], const [SourceAst('m6-produits', 'produits')]);
       }
@@ -747,7 +747,7 @@ ReponseAst _i07(ContexteAst cx, ReconnaissanceAst r, String q) {
   var tableau;
   if (cx.peutVoirEcran('m6-lots')) {
     final lots = ordreFefo([for (final l in cx.col('lots')) if (l['produitId'] == p['id']) l]);
-    lignes.add(lots.isEmpty ? 'Aucun lot avec du stock (ordre FEFO sans objet).' : 'Ordre de sortie FEFO (RG-05) : le premier lot est celui qui périme le plus tôt.');
+    lignes.add(lots.isEmpty ? 'Aucun lot avec du stock (ordre FEFO sans objet).' : 'Ordre de sortie FEFO : le premier lot est celui qui périme le plus tôt.');
     if (lots.isNotEmpty) {
       tableau = TableauAst(['Rang', 'Lot', 'Péremption', 'Quantité'], [
         for (var i = 0; i < lots.length && i < 8; i++) ['${i + 1}', '${lots[i]['numeroLot']}', _d(lots[i]['datePeremption']), '${lots[i]['quantiteRestante']}']
@@ -1089,7 +1089,7 @@ ReponseAst _i13Etat(ContexteAst cx, String q) {
   }
   final enCours = l.where((c) => !const ['livree', 'soldee'].contains(c['statutCommande'])).length;
   return _rep('I13', '${l.length} commande(s)${reactifs ? ' de réactifs' : ''} au registre, dont $enCours en cours', [
-    'L’état est celui du registre des commandes ; une commande « en attente de validation DA » n’est pas partie chez le fournisseur (RG-04).',
+    'L’état est celui du registre des commandes ; une commande « en attente de validation DA » n’est pas partie chez le fournisseur.',
   ], src, tableau: TableauAst(['Commande', 'Fournisseur', 'Date', 'État'], [for (final c in l.take(10)) ['${c['reference'] ?? '—'}', '${c['fournisseurNom'] ?? c['fournisseur']}', _d(c['date']), libelleCommande(c['statutCommande'])]]));
 }
 
@@ -1108,9 +1108,9 @@ ReponseAst _i13(ContexteAst cx, ReconnaissanceAst r, String q) {
   final moi = cx.detient(gesteValiderAchats) == true;
   final lignes = [
     moi
-        ? 'Vous détenez le geste réservé « $geste » (RG-04) : ces commandes attendent VOTRE validation, à poser vous-même à l’écran des commandes.'
+        ? 'Vous détenez le geste réservé « $geste » : ces commandes attendent VOTRE validation, à poser vous-même à l’écran des commandes.'
         : 'SUIVI : vous ne détenez pas le geste réservé « $geste » ; ces commandes attendent la validation $qui. Elles ne sont pas à valider par vous.',
-    if (val.isNotEmpty) 'Dernières validations (RG-04) : ${val.take(3).map((c) => '${c['reference']} par ${c['valideePar']} le ${_d(c['dateValidation'])}').join(' ; ')}.',
+    if (val.isNotEmpty) 'Dernières validations : ${val.take(3).map((c) => '${c['reference']} par ${c['valideePar']} le ${_d(c['dateValidation'])}').join(' ; ')}.',
   ];
   if (att.isEmpty) return _vide('I13', 'Aucune commande n’attend de validation', lignes, src);
   final titre = moi
@@ -1368,7 +1368,7 @@ ReponseAst _i19(ContexteAst cx, ReconnaissanceAst r, String q) {
   if (statutSeul) {
     final rendus = demandes.where((d) => resultatRendu('${d['etatAnalyse']}')).length;
     return _rep('I19', titre, [
-      'Résultat rendu : ${rendus == demandes.length ? 'Oui' : (rendus == 0 ? 'Non, en attente' : 'en partie ($rendus sur ${demandes.length})')} — le STATUT seul : le contenu d’un résultat se lit au laboratoire et chez le prescripteur, sous leurs habilitations (RG-13).',
+      'Résultat rendu : ${rendus == demandes.length ? 'Oui' : (rendus == 0 ? 'Non, en attente' : 'en partie ($rendus sur ${demandes.length})')} — le STATUT seul : le contenu d’un résultat se lit au laboratoire et chez le prescripteur, sous leurs habilitations.',
     ], const [SourceAst('m1-externe', 'demandesAnalyses')], tableau: TableauAst(['Code', 'Analyse', 'Rendu'], [for (final d in demandes.take(10)) ['${d['codeAnalyse'] ?? d['reference']}', '${d['analyse'] ?? '—'}', resultatRendu('${d['etatAnalyse']}') ? 'Oui' : 'En attente']]));
   }
   for (final d in demandes.take(10)) {
@@ -1689,7 +1689,7 @@ ReponseAst _i30(ContexteAst cx, ReconnaissanceAst r, String q) {
   String libelle(String n) => cpaPlanComptable.where((x) => x.$1 == n).map((x) => x.$2).firstOrNull ?? 'compte hors plan statique';
   final gros = comptes.entries.toList()..sort((a, b) => (b.value.d + b.value.c).compareTo(a.value.d + a.value.c));
   return _rep('I30', 'Balance des comptes, ${pl.libelle} : ${comptes.length} compte(s) mouvementé(s)', [
-    'Total débit : ${money(td)} ; total crédit : ${money(tc)} — ${equilibre ? 'balance équilibrée (RG-10).' : 'DÉSÉQUILIBRÉE de ${money((td - tc).abs())} : une écriture validée ne s’équilibre pas, à corriger à l’écran des écritures (RG-10).'}',
+    'Total débit : ${money(td)} ; total crédit : ${money(tc)} — ${equilibre ? 'balance équilibrée.' : 'DÉSÉQUILIBRÉE de ${money((td - tc).abs())} : une écriture validée ne s’équilibre pas, à corriger à l’écran des écritures.'}',
     'Seules les écritures VALIDÉES datées de la période sont comptées${br > 0 ? ' ; $br brouillon(s) écarté(s)' : ''}.',
     'Les plus mouvementés : ${gros.take(3).map((x) => '${x.key} ${libelle(x.key)}').join(' ; ')}. Le détail compte par compte se lit à l’écran de la balance.',
   ], src, tableau: TableauAst(['Classe', 'Débit', 'Crédit', 'Solde'], [for (final c in classes) ['Classe $c', money(parClasse[c]!.d), money(parClasse[c]!.c), money(parClasse[c]!.d - parClasse[c]!.c)]]));

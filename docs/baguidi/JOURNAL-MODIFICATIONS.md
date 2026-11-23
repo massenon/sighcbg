@@ -87,6 +87,10 @@ Détail de chaque sujet dans `docs/modifications/`.
 - **Manuels** : mission d'actualisation confiée à l'agent d'assemblage (recaptures des écrans d'accès et de l'état de caisse, textes, sommaire, PDF) ; rapport dans `docs/modifications/manuel-assemblage.md`.
 - **Essai sur ce poste (23/11/2026, piloté devant la Direction)** : installateur reconstruit et installé ; première installation → compte administrateur (`essai.admin`, poste d'essai) → code de secours → tableau de bord → assistant « Configurations à faire avant l'utilisation » → « Activer la mère » (relais injoignable : refus nommé et « Reporter l'activation » : conforme) → « Paramètres fiscaux » : régime de TVA et régime d'imposition en listes, enregistrés puis identité légale validée (journal RG-12). Écarts trouvés et corrigés : le régime de TVA n'était pas proposé « Exonéré » par défaut (corrigé) ; le message d'injoignabilité du relais affichait l'exception technique (remplacé par une phrase lisible). Reste à faire : second administrateur, comptes des agents, tarifs, validations AIB/comptes, activation réelle de la mère avec un relais, appairage du fileul (second ordinateur).
 
+## 23/11/2026 : textes nettoyés
+
+- **Textes retirés à la demande de la Direction** : bandeau « Une SEULE fabrique numérote… » (Numérotation des pièces), bandeau « se paie par anticipation » et notes « Précisions du comptable » (échéances et obligations fiscales), locution « confirmé par la Direction le JJ/MM/AAAA » (domaine, données semées, vecteurs), sigles « RG-01 » à « RG-14 » de tous les textes visibles (reformulés en français courant ; colonne « N° » dans les règles de gestion). Hors périmètre : écrans d'importation. Détail : `docs/modifications/textes-nettoyes-23-11.md`. *Testé : nouveau garde-fou `apps/poste/test/rg_non_affiche_test.dart`, domaine 5225 tests, cliquets.*
+
 ## En attente
 
 - **Questions de la Direction** : aucune ouverte (décisions du 21/11/2026 validées). Libellés « Assujetti / Exonéré » et liste des régimes d'imposition : à faire confirmer par l'expert-comptable.

@@ -181,7 +181,7 @@ void main() {
       final v = valider(creer(saisie(), auteur: 'U-MEME'), id: 'U-MEME');
       expect(v.refus!.code, 'AUTEUR_NE_VALIDE_PAS');
     });
-    test('un validateur anonyme est refusé (RG-12) ; une fiche sans auteur connu ne se valide pas', () {
+    test('un validateur anonyme est refusé ; une fiche sans auteur connu ne se valide pas', () {
       expect(valider(creer(saisie()), id: '', nom: '').refus!.code, 'VALIDATEUR_ABSENT');
       expect(valider({...creer(saisie()), 'auteurId': ''}).refus!.code, 'AUTEUR_INCONNU');
     });

@@ -289,7 +289,7 @@ void main() {
       expect(bouton('Actualiser'), findsOneWidget);
     });
 
-    cas('un rôle qui n’administre pas la mère ne lit RIEN du service (RG-13)', (t) async {
+    cas('un rôle qui n’administre pas la mère ne lit RIEN du service', (t) async {
       final f = FauxMrc(etatV: etat(), santeV: sante([]));
       Mrc.fabrique = (_) => f;
       addTearDown(() => Mrc.fabrique = null);
@@ -475,7 +475,7 @@ void main() {
       expect(find.text('Critique'), findsOneWidget);
       expect(find.text('À surveiller'), findsOneWidget);
       expect(find.text('Inconnue'), findsOneWidget);
-      expect(find.text('Admin, DAF'), findsNWidgets(3), reason: 'destinataires = rôles auxquels le manifeste ouvre l’écran (RG-13)');
+      expect(find.text('Admin, DAF'), findsNWidgets(3), reason: 'destinataires = rôles auxquels le manifeste ouvre l’écran');
       expect(find.text('non disponible'), findsWidgets, reason: 'le moteur ne date pas l’ouverture');
     });
 
@@ -537,7 +537,7 @@ void main() {
       await toucher(t, ok);
       final consigne = f.appels.where((a) => a.startsWith('consigner')).single;
       expect(consigne, startsWith('consigner:jeu_depart:essentiels:'));
-      expect(consigne.split(':').last, isNotEmpty, reason: 'aucune action anonyme (RG-12)');
+      expect(consigne.split(':').last, isNotEmpty, reason: 'aucune action anonyme');
       expect(kpi(t, 'Étapes faites'), '1 sur 5');
     });
   });
@@ -632,7 +632,7 @@ void main() {
       expect(refus.length, 2);
       expect(refus[0], contains('Ligne 3'));
       expect(refus[0], contains('quantite'));
-      expect(refus[0], contains('RG-03'));
+      expect(refus[0], contains('le stock ne peut jamais devenir négatif'));
       expect(refus[1], contains('Ligne 4'));
       expect(find.textContaining('Fichier refusé en entier : 2 ligne(s) fautive(s). Rien n’a été écrit.'), findsOneWidget);
       expect(m.collection('produits').toutes.length, avant, reason: 'la ligne A1, valide, n’est PAS écrite non plus');

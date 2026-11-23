@@ -109,7 +109,7 @@ RepRepriseFaite? repLireRepriseFaite(Object? brut) {
 String repPhraseRepriseFaite(RepRepriseFaite r) {
   String s(int n, String un, String plusieurs) => '$n ${n > 1 ? plusieurs : un}';
   return 'Reprise d’identité : ce poste remplace le poste ${r.de}. La mère lui a passé ${s(r.plages, 'plage de numéros', 'plages de numéros')} et ${s(r.baux, 'bail de stock', 'baux de stock')}, '
-      'et a révoqué l’ancien poste (il reste au registre, RG-14). Les saisies de la file de l’ancien poste, si son export a été repris ici, partent à la mère sans doublon.';
+      'et a révoqué l’ancien poste (il reste au registre). Les saisies de la file de l’ancien poste, si son export a été repris ici, partent à la mère sans doublon.';
 }
 
 /// Ce que le poste mère écrit au JOURNAL quand un code de reprise est émis : QUI est repris, jusqu'à quand le code vaut. JAMAIS le code lui-même, ni rien dont on le déduirait.

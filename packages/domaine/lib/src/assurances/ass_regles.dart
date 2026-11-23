@@ -228,7 +228,7 @@ AssChangement assChangerCouverture(AssFiche? patient,
   }
   if (!_vrai(v['motif'])) {
     return const AssChangement.refus(
-        'Le motif du changement est obligatoire (RG-12) — c’est lui qu’on relit quand une compagnie conteste une prise en charge.');
+        'Le motif du changement est obligatoire — c’est lui qu’on relit quand une compagnie conteste une prise en charge.');
   }
   final dateEffet = '${v['dateEffet']}';
   final hist = [...historique]..sort((a, b) =>

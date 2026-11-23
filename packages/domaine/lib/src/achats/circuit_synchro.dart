@@ -217,7 +217,7 @@ Map<String, Object?>? _trouver(Iterable<Map<String, Object?>> fiches, String cib
   if (!estArbitre(role, gestes)) {
     return (
       refus: r('VALIDATION_RESERVEE',
-          'Arbitrer un besoin ou valider une commande (RG-04) est un geste réservé de la fiche de rôle (« Valider les achats », d’origine : la Directrice Administrative) : le rôle « $role » ne le détient pas.',
+          'Arbitrer un besoin ou valider une commande est un geste réservé de la fiche de rôle (« Valider les achats », d’origine : la Directrice Administrative) : le rôle « $role » ne le détient pas.',
           'Demander à un rôle qui détient le geste, ou à la Direction de l’accorder dans Rôles et permissions › Gestes réservés'),
       sansEffet: false,
       bon: null
@@ -376,7 +376,7 @@ ApplicationCircuit? circuitAppliquer(
           collection: 'commandes',
           ficheId: '${bon['id']}',
           patch: patch,
-          action: 'Validation de la commande (RG-04)',
+          action: 'Validation de la commande',
           entite: 'Commande',
           reference: '${bon['reference']}',
           apres: {'statut': 'validee', 'validée par': acteur}));

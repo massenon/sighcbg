@@ -413,11 +413,11 @@ const List<GesteReserve> gestesReserves = [
       aide: 'Démarrer la clôture, la prononcer, reprendre la saisie et rouvrir un exercice clos. Ne dispense pas de la séparation des personnes : celui qui a démarré ne clôture jamais. Origine : l’administrateur et la Directrice Administrative.'),
   GesteReserve(
       id: gesteValiderAchats,
-      libelle: 'Valider les achats : arbitrer un besoin, valider une commande de stock (RG-04)',
+      libelle: 'Valider les achats : arbitrer un besoin, valider une commande de stock',
       module: 'M7',
       ecran: '',
       rolesDefaut: ['da'],
-      aide: 'Écrans « Expression des besoins » (vue d’arbitrage) et « Commandes ». Accorder, rejeter ou renvoyer en complément un bon d’expression de besoins, et valider une commande de stock avant sa transmission au fournisseur (RG-04). Origine : la Directrice Administrative seule ; l’administrateur système ne l’a pas d’origine. Depuis un poste rattaché, le geste est transmis à la mère, qui le rejoue sous le rôle de son auteur.'),
+      aide: 'Écrans « Expression des besoins » (vue d’arbitrage) et « Commandes ». Accorder, rejeter ou renvoyer en complément un bon d’expression de besoins, et valider une commande de stock avant sa transmission au fournisseur. Origine : la Directrice Administrative seule ; l’administrateur système ne l’a pas d’origine. Depuis un poste rattaché, le geste est transmis à la mère, qui le rejoue sous le rôle de son auteur.'),
   GesteReserve(
       id: gesteNumerotationModifier,
       libelle: 'Modifier une série de numérotation des pièces',
@@ -600,7 +600,7 @@ const List<GesteReserve> gestesReserves = [
       module: '*',
       ecran: '',
       rolesDefaut: ['comptable', 'da', 'aide_comptable'],
-      aide: 'Une pièce comptable en brouillon à contrôler (RG-10). Origine : le Comptable, la DAF et l’Assistant Comptable.'),
+      aide: 'Une pièce comptable en brouillon à contrôler. Origine : le Comptable, la DAF et l’Assistant Comptable.'),
   GesteReserve(
       id: gesteAlertesDoublonsSync,
       libelle: 'Recevoir l’alerte « doublon détecté par la synchronisation »',

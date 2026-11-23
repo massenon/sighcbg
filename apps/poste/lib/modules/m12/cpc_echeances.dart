@@ -41,7 +41,7 @@ class EcranEcheances extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Chaque obligation du calendrier est déroulée sur l’exercice. Une échéance dépassée et non réglée est signalée à l’ouverture de l’écran — une pénalité se constate rarement à temps. La validation d’un paiement porte son auteur, sa date et sa référence de quittance (RG-12).';
+      'Chaque obligation du calendrier est déroulée sur l’exercice. Une échéance dépassée et non réglée est signalée à l’ouverture de l’écran — une pénalité se constate rarement à temps. La validation d’un paiement porte son auteur, sa date et sa référence de quittance.';
 
   @override
   List<Widget> actionsEntete(BuildContext context) => [
@@ -209,7 +209,7 @@ class _EtatEcheances extends State<EcranEcheances> {
               ? NoteSigh('Échéance dépassée de ${j.abs()} jour(s). Une pénalité de retard peut s’appliquer : la consigner en observation.',
                   ton: TonSigh.danger, icone: LucideIcons.alarmClock)
               : const NoteSigh(
-                  'La validation est journalisée avec son auteur, sa date et sa référence de quittance (RG-12). Elle reste annulable.'),
+                  'La validation est journalisée avec son auteur, sa date et sa référence de quittance. Elle reste annulable.'),
         ]),
         pied: (fermer) => [
               BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),

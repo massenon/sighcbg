@@ -29,7 +29,7 @@ class EcranMes extends StatefulWidget with EcranMaquette {
       'Mes informations d’agent, en lecture : poste, paie, contrat, planning, présences, congés, missions, primes, événements, assurance, notes de service, agenda.';
   @override
   String get regle =>
-      'Cet espace montre vos données et celles d’aucun autre agent (RG-13). Il se lit, il ne se saisit pas : chaque demande reste à son écran. Sur un poste partagé, ouvrez votre propre session ; le compte d’un poste n’a pas d’espace « Mes ». À la déconnexion, l’affichage est vidé ; au verrou, seule la rubrique ouverte est gardée. La fiche de paie est la pièce émise, jamais recalculée.';
+      'Cet espace montre vos données et celles d’aucun autre agent. Il se lit, il ne se saisit pas : chaque demande reste à son écran. Sur un poste partagé, ouvrez votre propre session ; le compte d’un poste n’a pas d’espace « Mes ». À la déconnexion, l’affichage est vidé ; au verrou, seule la rubrique ouverte est gardée. La fiche de paie est la pièce émise, jamais recalculée.';
 
   @override
   State<EcranMes> createState() => _EtatMes();

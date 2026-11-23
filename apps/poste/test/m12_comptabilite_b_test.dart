@@ -138,10 +138,10 @@ void main() {
   }
 
   group('m12-compte-resultat : la lecture du formulaire et les contrôles', () {
-    casM14('la marge commerciale (RG-02), l\'EBE et le résultat financier sont expliqués', (t) async {
+    casM14('la marge commerciale, l\'EBE et le résultat financier sont expliqués', (t) async {
       final m = magasinComplet();
       await ouvrir(t, m, 'm12-compte-resultat');
-      expect(find.textContaining('MARGE COMMERCIALE (XA) — RG-02'), findsOneWidget);
+      expect(find.textContaining('MARGE COMMERCIALE (XA) — les médicaments sont facturés'), findsOneWidget);
       expect(find.textContaining('EXCÉDENT BRUT D’EXPLOITATION (XD)'), findsOneWidget);
       expect(find.textContaining('RÉSULTAT FINANCIER (XF)'), findsOneWidget);
     });
@@ -204,7 +204,7 @@ void main() {
       expect(find.textContaining('Le seuil n’est pas atteint sur la période retenue.'), findsOneWidget);
     });
 
-    casM14('basculer un compte : le seuil se recalcule, la décision est écrite au magasin ET journalisée (RG-12)', (t) async {
+    casM14('basculer un compte : le seuil se recalcule, la décision est écrite au magasin ET journalisée', (t) async {
       final m = magasinComplet();
       await ouvrir(t, m, 'm12-seuil-rentabilite');
       final avant = cpbSeuilRentabilite(m.collection('ecritures').actives, bornes('annee', DateTime(2026, 10, 30)), libelleCompte: cpaCompteLibelle);
@@ -385,7 +385,7 @@ void main() {
       expect(find.text('Modifications enregistrées.'), findsOneWidget);
     });
 
-    casM14('archiver : motif obligatoire, annulable, jamais supprimé (RG-14)', (t) async {
+    casM14('archiver : motif obligatoire, annulable, jamais supprimé', (t) async {
       final m = magasinComplet();
       await ouvrir(t, m, 'm12-budgets');
       await toucherM14(t, find.byTooltip('Archiver').first);
@@ -525,7 +525,7 @@ void main() {
       expect(f['fournisseur'], 'Nouveau fournisseur');
     });
 
-    casM14('archiver : motif obligatoire, annulable, jamais supprimé (RG-14)', (t) async {
+    casM14('archiver : motif obligatoire, annulable, jamais supprimé', (t) async {
       final m = magasinComplet();
       await ouvrir(t, m, 'm12-immobilisations');
       await toucherM14(t, find.byTooltip('Archiver').first);
@@ -608,7 +608,7 @@ void main() {
       expect(find.text('Clôturé'), findsWidgets);
     });
 
-    casM14('archiver un compte : motif obligatoire consigné au journal, jamais supprimé (RG-14)', (t) async {
+    casM14('archiver un compte : motif obligatoire consigné au journal, jamais supprimé', (t) async {
       final m = magasinComplet();
       await ouvrir(t, m, 'm12-banques');
       await toucherM14(t, find.byTooltip('Archiver').first);

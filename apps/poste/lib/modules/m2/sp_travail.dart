@@ -207,7 +207,7 @@ class EcranMdtVisites extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'La visite s’écrit au dossier du patient et passe par la caisse (acte de la grille : embauche, périodique ou reprise). La fiche d’aptitude est une pièce certifiante : numérotée, tarifée sur la grille MT-FAP et inscrite au registre des pièces. Une fiche s’archive avec sa visite, elle ne se supprime pas (RG-14).';
+      'La visite s’écrit au dossier du patient et passe par la caisse (acte de la grille : embauche, périodique ou reprise). La fiche d’aptitude est une pièce certifiante : numérotée, tarifée sur la grille MT-FAP et inscrite au registre des pièces. Une fiche s’archive avec sa visite, elle ne se supprime pas.';
 
   @override
   Widget build(BuildContext context) {
@@ -432,7 +432,7 @@ class EcranMdtVisites extends StatelessWidget with EcranMaquette {
                       fermer();
                       final motif = await confirmerAvecMotif(ecran,
                           titre: 'Archiver cette visite ?',
-                          message: 'Archivage logique (RG-14) : la visite quitte le registre courant, elle ne disparaît pas. L’opération est annulable.',
+                          message: 'Archivage logique : la visite quitte le registre courant, elle ne disparaît pas. L’opération est annulable.',
                           libelleOk: 'Archiver',
                           dangereux: true);
                       if (motif == null || !ecran.mounted) return;
@@ -614,7 +614,7 @@ class EcranMdtConventions extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Une convention sans date de fin se reconduit. Le décompte oppose les visites prévues à l’année aux visites réalisées pour l’entreprise. Une convention s’archive (RG-14), elle ne se supprime pas ; les tarifs restent ceux de la grille de la clinique.';
+      'Une convention sans date de fin se reconduit. Le décompte oppose les visites prévues à l’année aux visites réalisées pour l’entreprise. Une convention s’archive, elle ne se supprime pas ; les tarifs restent ceux de la grille de la clinique.';
 
   @override
   Widget build(BuildContext context) {

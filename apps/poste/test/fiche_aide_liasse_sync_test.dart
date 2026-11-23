@@ -157,7 +157,7 @@ void main() {
     expect(ficheAideCitable(validee), isTrue);
     expect(mm.collection(valCollectionDepots).toutes.single['etat'], valDepotAppliquee);
     expect(mm.collection(valCollectionDepots).toutes.single['signeLe'], isNotNull);
-    expect(mm.collection('audit').toutes.any((x) => x['action'] == 'Validation de fiche d’aide (geste réservé)' && (x['apres'] as Map)['appliquée par'] != null), isTrue, reason: 'RG-12 : déposée par X, appliquée par la mère');
+    expect(mm.collection('audit').toutes.any((x) => x['action'] == 'Validation de fiche d’aide (geste réservé)' && (x['apres'] as Map)['appliquée par'] != null), isTrue, reason: 'Déposée par X, appliquée par la mère');
     expect(sm.traiter(), 0, reason: 'un dépôt traité n\'est jamais rejoué');
     await tour();
     for (final m in [f1, f2]) {

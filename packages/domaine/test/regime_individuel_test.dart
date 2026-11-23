@@ -196,7 +196,7 @@ void main() {
     });
   });
 
-  group('l’honoraire de régime, recalculé sur le régime EFFECTIF (RG-11)', () {
+  group('l’honoraire de régime, recalculé sur le régime EFFECTIF', () {
     final planning = <F>[
       {'id': 'PLN-1', 'employeId': 'AG-TEST', 'date': '2026-11-03', 'type': 'garde'},
       {'id': 'PLN-2', 'employeId': 'AG-TEST', 'date': '2026-11-10', 'type': 'soiree'},

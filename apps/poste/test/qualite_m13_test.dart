@@ -239,7 +239,7 @@ void main() {
       expect(rep['Q_RECO'], 'Plutôt oui');
       expect(rep['Q_NEUF'], 'Oui');
       expect(rep['Q_LIBRE'], 'Mieux indiquer la salle');
-      expect(r['saisiPar'], isNotEmpty, reason: 'RG-12 : aucune action anonyme');
+      expect(r['saisiPar'], isNotEmpty, reason: 'Aucune action anonyme');
       expect(find.text('Réponse recueillie.'), findsOneWidget);
     });
 

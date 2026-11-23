@@ -259,7 +259,7 @@ void main() {
     });
 
     casM14(
-        '« Éditer l\'état » : cartouche, filtres en force, tableau et CUMUL GLOBAL calculé, deux signatures — puis « Archiver » au journal (RG-12)',
+        '« Éditer l\'état » : cartouche, filtres en force, tableau et CUMUL GLOBAL calculé, deux signatures — puis « Archiver » au journal',
         (t) async {
       final m = _m();
       await _ouvrir(t, m, 'rapports-direction');
@@ -517,7 +517,7 @@ void main() {
       expect(find.text('États les plus édités'), findsOneWidget);
       expect(
           find.textContaining(
-              'conformément à l’exigence de traçabilité (RG-12)'),
+              'conformément à l’exigence de traçabilité'),
           findsOneWidget);
       // La première ligne est la plus récente du vecteur.
       expect(
@@ -559,7 +559,7 @@ void main() {
     });
 
     casM14(
-        'de bout en bout : imprimer un état, l\'archiver, le retrouver à l\'historique (RG-12)',
+        'de bout en bout : imprimer un état, l\'archiver, le retrouver à l\'historique',
         (t) async {
       final m = _m();
       await _ouvrir(t, m, 'rapports-generateur');

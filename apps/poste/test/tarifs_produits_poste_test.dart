@@ -57,7 +57,7 @@ void main() {
   });
 
   group('changer le prix d\'achat', () {
-    test('une version AJOUTÉE ; la fiche ne bouge pas à la proposition ; au Oui elle suit, et le prix de vente d\'un médicament suit (RG-02)', () {
+    test('une version AJOUTÉE ; la fiche ne bouge pas à la proposition ; au Oui elle suit, et le prix de vente d\'un médicament suit', () {
       final m = jeu();
       final p = article(m, 'medicament');
       final achat = p['prixAchat'] as num;
@@ -72,7 +72,7 @@ void main() {
       final da = poste(m, 'da', nom: 'DAF');
       expect(da.decider(id, 'oui').ok, isTrue);
       final apres = m.collection('produits').parId(p['id'])!;
-      expect([apres['prixAchat'], apres['prixVente']], [achat + 10, achat + 10], reason: 'RG-02 : le prix de vente SUIT le prix d\'achat, il ne se saisit pas');
+      expect([apres['prixAchat'], apres['prixVente']], [achat + 10, achat + 10], reason: 'Le prix de vente SUIT le prix d\'achat, il ne se saisit pas');
       expect(TarifsPoste.prixProduit(m, apres, aujourdhui: auj, date: '2020-01-01').achat, achat, reason: 'la pièce d\'hier garde son prix');
       expect(TarifsPoste.prixProduit(m, apres, aujourdhui: auj).achat, achat + 10);
     });

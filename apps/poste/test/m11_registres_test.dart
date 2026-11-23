@@ -180,11 +180,11 @@ void main() {
       await toucher(t, find.text('Annuler').last);
       expect(col.actives.where((b) => b['periode'] == 'Mai 2026').every((b) => b['statutBulletin'] == 'a_valider'), true);
       expect(m.collection('ecritures').actives.where((e) => e['pieceId'] == 'PAIE-Mai 2026'), isEmpty);
-      expect(m.collection('ecritures').toutes.where((e) => e['pieceId'] == 'PAIE-Mai 2026').length, attendues.length, reason: 'rien n’est supprimé (RG-14)');
+      expect(m.collection('ecritures').toutes.where((e) => e['pieceId'] == 'PAIE-Mai 2026').length, attendues.length, reason: 'rien n’est supprimé');
       expect(col.actives.length, 88, reason: 'rien n’est supprimé');
     });
 
-    cas('A2 : celui qui a généré ne valide pas (refus nommé, rien d’écrit) ; un lot déséquilibré est refusé avant toute écriture (RG-10) ; un second lot de la même période aussi', (t) async {
+    cas('A2 : celui qui a généré ne valide pas (refus nommé, rien d’écrit) ; un lot déséquilibré est refusé avant toute écriture ; un second lot de la même période aussi', (t) async {
       final m = magasin();
       poserBulletins(m);
       await ouvrir(t, m, 'm11-validation');
@@ -216,7 +216,7 @@ void main() {
       await t.pumpAndSettle();
       await toucher(t, find.text('Valider la paie'));
       await t.pumpAndSettle();
-      expect(find.textContaining('n’est pas équilibrée (RG-10)'), findsOneWidget);
+      expect(find.textContaining('n’est pas équilibrée'), findsOneWidget);
       expect(textes(t).any((x) => x.contains('écart ${sp(money(777))}')), true);
       expect(col.actives.where((b) => b['periode'] == 'Mai 2026').every((b) => b['statutBulletin'] == 'a_valider'), true);
       expect(m.collection('ecritures').toutes.where((e) => '${e['pieceId']}'.startsWith('PAIE-')), isEmpty);
@@ -375,7 +375,7 @@ void main() {
       expect(find.text('Modifications enregistrées.'), findsOneWidget);
     });
 
-    cas('l’archivage demande un MOTIF, est annulable et ne supprime rien (RG-14) ; la déclaration quitte les KPI', (t) async {
+    cas('l’archivage demande un MOTIF, est annulable et ne supprime rien ; la déclaration quitte les KPI', (t) async {
       final m = magasin();
       await ouvrir(t, m, 'm11-heures-sup');
       final avant = m.collection('heuresSup').actives.length;
@@ -558,7 +558,7 @@ void main() {
       }
     });
 
-    cas('modifier le nombre d’échéances recalcule l’échéancier ; archiver demande un motif, ne supprime pas (RG-14) et sort le prêt des KPI', (t) async {
+    cas('modifier le nombre d’échéances recalcule l’échéancier ; archiver demande un motif, ne supprime pas et sort le prêt des KPI', (t) async {
       final m = magasin();
       await ouvrir(t, m, 'm11-prets-etudes');
       final avant = m.collection('pretsEtudes').actives.length;

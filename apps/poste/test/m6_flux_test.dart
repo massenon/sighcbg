@@ -140,7 +140,7 @@ void main() {
       await toucher(t, find.widgetWithText(BoutonSigh, 'Délivrer').last);
       expect(m.collection('produits').parId('CP')!['stock'], 30);
       final mv = m.collection('mouvements').actives.single;
-      expect(mv['justificatif'], 'Ordonnance ORD-1', reason: 'RG-03 : le justificatif est le numéro d\'ordonnance');
+      expect(mv['justificatif'], 'Ordonnance ORD-1', reason: 'Le justificatif est le numéro d\'ordonnance');
       // Délivrance ligne par ligne (16/11/2026) : un mouvement de SORTIE (le type que lisent stocks, BFR et tableaux), le circuit de la pharmacie à côté.
       expect(mv['type'], 'sortie');
       expect(mv['circuit'], 'delivrance_externe');
@@ -169,7 +169,7 @@ void main() {
       expect(m.collection('produits').parId('CP')!['stock'], 40);
     });
 
-    cas('stock insuffisant : refus NOMMÉ (RG-03), aucun mouvement, aucune modale', (t) async {
+    cas('stock insuffisant : refus NOMMÉ, aucun mouvement, aucune modale', (t) async {
       final rare = prod('RARE', 'AMOXICILLINE 500 MG', 1);
       final m = magasin(produits: [rare], ordonnances: [
         ordo('ORD-3', 'soldee', [ligne(rare, 4)])
@@ -288,7 +288,7 @@ void main() {
       await ouvrir(t, m, 'm6-dispensation');
       await toucher(t, find.byTooltip('Délivrer'));
       expect(find.text('Délivrer ORD-D1'), findsOneWidget);
-      expect(find.text('La sortie portera le numéro d’ordonnance comme justificatif (RG-03) et sera valorisée au prix d’achat (RG-02).'), findsOneWidget);
+      expect(find.text('La sortie portera le numéro d’ordonnance comme justificatif et sera valorisée au prix d’achat.'), findsOneWidget);
       await toucher(t, find.widgetWithText(BoutonSigh, 'Confirmer la délivrance'));
       final mvs = m.collection('mouvements').actives;
       expect(mvs.length, 2);
@@ -301,7 +301,7 @@ void main() {
       expect(m.collection('audit').toutes.any((e) => e['action'] == 'Dispensation' && e['reference'] == 'ORD-D1'), isTrue);
     });
 
-    cas('une ligne non couverte : la modale refuse de confirmer et renvoie aux transferts (RG-03)', (t) async {
+    cas('une ligne non couverte : la modale refuse de confirmer et renvoie aux transferts', (t) async {
       final o = ordo('ORD-D2', 'soldee', [ligne(b, 4), ligne(rare, 6)]);
       final m = magasin(produits: [b, rare], ordonnances: [o], taches: [tache(o, 'en_attente')]);
       await ouvrir(t, m, 'm6-dispensation');
@@ -309,7 +309,7 @@ void main() {
       expect(find.text('Stock insuffisant'), findsWidgets);
       expect(find.widgetWithText(BoutonSigh, 'Confirmer la délivrance'), findsNothing);
       expect(find.widgetWithText(BoutonSigh, 'Aller aux transferts'), findsOneWidget);
-      expect(find.textContaining('RG-03 — le stock ne peut pas devenir négatif.'), findsOneWidget);
+      expect(find.textContaining('Le stock ne peut pas devenir négatif.'), findsOneWidget);
       expect(m.collection('mouvements').actives, isEmpty);
     });
 
@@ -543,7 +543,7 @@ void main() {
       expect(e['source'], 'Créé dans l’application le 30/10/2026');
       expect(find.text('Emplacement créé.'), findsOneWidget);
       await toucher(t, find.text('Annuler').last);
-      expect(m.collection('emplacements').actives.length, 1, reason: 'annuler archive la fiche (RG-14), ne la supprime pas');
+      expect(m.collection('emplacements').actives.length, 1, reason: 'annuler archive la fiche, ne la supprime pas');
       expect(m.collection('emplacements').toutes.length, 2);
     });
 
@@ -625,7 +625,7 @@ void main() {
       expect(find.byTooltip('Valoriser'), findsNothing);
     });
 
-    cas('valider la reprise : confirmée, journalisée (RG-12), le document n\'est pas modifié', (t) async {
+    cas('valider la reprise : confirmée, journalisée, le document n\'est pas modifié', (t) async {
       final m = magasin();
       await ouvrir(t, m, 'm6-import-grand-stock');
       await toucher(t, find.widgetWithText(BoutonSigh, 'Valider la reprise'));

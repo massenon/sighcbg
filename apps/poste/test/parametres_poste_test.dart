@@ -19,7 +19,7 @@ void main() {
   const circuit = 'planning.circuitPresences';
 
   group('service branché sur le magasin', () {
-    test('la mère sème un défaut par définition, une seule fois, et le journal le dit (RG-12)', () {
+    test('la mère sème un défaut par définition, une seule fois, et le journal le dit', () {
       final m = vide();
       final s = serviceParametres(m, auteur: () => 'Poste mère');
       expect(s.semerDefauts(), definitionsParametres.length);
@@ -51,7 +51,7 @@ void main() {
       expect(m.collection(parCollectionParametres).toutes.length, avant);
     });
 
-    test('une version ne se modifie ni ne s\'archive : la garde du moteur refuse (RG-14, immuabilité)', () {
+    test('une version ne se modifie ni ne s\'archive : la garde du moteur refuse (immuabilité)', () {
       final m = vide();
       final s = serviceParametres(m, auteur: () => 'AGBUZIA Kiafour');
       s.semerDefauts();

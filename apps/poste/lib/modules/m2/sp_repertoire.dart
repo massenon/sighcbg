@@ -57,7 +57,7 @@ class EcranSpecialites extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Une spécialité est une DONNÉE, pas un module : sa fiche engendre son entrée du ruban, son hub, le formulaire de consultation (du modèle), l’agenda et la file, et les statistiques. Gynécologie, chirurgie et imagerie ont déjà leurs écrans : leur fiche y renvoie, rien n’est dupliqué. Une fiche s’archive, elle ne se supprime pas (RG-14) : ses consultations restent lisibles.';
+      'Une spécialité est une DONNÉE, pas un module : sa fiche engendre son entrée du ruban, son hub, le formulaire de consultation (du modèle), l’agenda et la file, et les statistiques. Gynécologie, chirurgie et imagerie ont déjà leurs écrans : leur fiche y renvoie, rien n’est dupliqué. Une fiche s’archive, elle ne se supprime pas : ses consultations restent lisibles.';
 
   @override
   Widget build(BuildContext context) {
@@ -238,7 +238,7 @@ class EcranSpecialites extends StatelessWidget with EcranMaquette {
     final motif = await confirmerAvecMotif(ecran,
         titre: 'Archiver la spécialité « ${r['libelle']} » ?',
         message:
-            'Archivage logique (RG-14) : la spécialité quitte le ruban, ses consultations restent lisibles au dossier des patients. L’opération est annulable.',
+            'Archivage logique : la spécialité quitte le ruban, ses consultations restent lisibles au dossier des patients. L’opération est annulable.',
         libelleOk: 'Archiver',
         dangereux: true);
     if (motif == null || !ecran.mounted) return;

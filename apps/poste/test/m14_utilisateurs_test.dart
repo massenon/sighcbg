@@ -151,7 +151,7 @@ void main() {
     await t.enterText(find.byType(TextField).last, 'Poste supprimé');
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Archiver').last);
     expect(m.collection('utilisateurs').archivees.single['identifiant'], 'admin.systeme');
-    expect(m.collection('utilisateurs').toutes.length, 48, reason: 'RG-14 : rien n\'est supprimé');
+    expect(m.collection('utilisateurs').toutes.length, 48, reason: 'Rien n\'est supprimé');
     expect(m.collection('audit').toutes.any((a) => a['action'] == 'Motif d’archivage' && '${a['apres']}'.contains('Poste supprimé')), isTrue);
   });
 

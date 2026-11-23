@@ -118,7 +118,7 @@ void main() {
     await t.tap(find.text('Archiver').last);
     await t.pump(const Duration(milliseconds: 400));
     expect(m.collection('visitesHospi').parId('VIS0004')!['statut'], 'archive');
-    expect(m.collection('visitesHospi').toutes.length, 5, reason: 'RG-14 : jamais supprimée');
+    expect(m.collection('visitesHospi').toutes.length, 5, reason: 'Jamais supprimée');
     await toucher(t, find.text('Annuler').last);
     expect(m.collection('visitesHospi').parId('VIS0004')!['statut'], 'actif');
   });

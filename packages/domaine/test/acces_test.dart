@@ -63,8 +63,8 @@ void main() {
       expect(d.motif, 'Identifiant inconnu');
     });
 
-    test('compte archivé → refus nommé (RG-14) ; rôle archivé → refus nommé avec le profil', () {
-      expect(eval('a.ferme').message, 'Ce compte a été archivé : il n’ouvre plus de session (RG-14).');
+    test('compte archivé → refus nommé ; rôle archivé → refus nommé avec le profil', () {
+      expect(eval('a.ferme').message, 'Ce compte a été archivé : il n’ouvre plus de session.');
       final r = eval('p.pharma');
       expect(r.issue, AccIssue.roleArchive);
       expect(r.message, 'Connexion refusée — le profil « Pharmacien » a été retiré.');

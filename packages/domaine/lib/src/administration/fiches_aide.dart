@@ -216,7 +216,7 @@ VerdictFicheAide creerFicheAide({
   Iterable<String>? ecransConnus,
 }) {
   if (!_plein(auteurId) || !_plein(auteurNom)) {
-    return VerdictFicheAide.refus('AUTEUR_ABSENT', 'Aucune action anonyme (RG-12) : une fiche porte son auteur.', 'Ouvrir une session nominative.');
+    return VerdictFicheAide.refus('AUTEUR_ABSENT', 'Aucune action anonyme : une fiche porte son auteur.', 'Ouvrir une session nominative.');
   }
   final contenu = contenuFicheAide(saisie);
   final r = controlerContenuFicheAide(contenu, rolesConnus: rolesConnus, ecransConnus: ecransConnus);
@@ -305,7 +305,7 @@ VerdictFicheAide validerFicheAide({
     return non('GESTE_RESERVE', 'Valider une fiche d’aide est le geste réservé « Valider une fiche d’aide de l’assistant » : votre rôle ne le détient pas.',
         'Demander à la Direction ou à la DAF, ou faire accorder le geste au rôle dans « Rôles et permissions › Gestes réservés ».');
   }
-  if (!_plein(validateurId) || !_plein(validateurNom)) return non('VALIDATEUR_ABSENT', 'Aucune action anonyme (RG-12) : la validation porte le nom du validateur.', 'Ouvrir une session nominative.');
+  if (!_plein(validateurId) || !_plein(validateurNom)) return non('VALIDATEUR_ABSENT', 'Aucune action anonyme : la validation porte le nom du validateur.', 'Ouvrir une session nominative.');
   if (!_plein(fiche['auteurId'])) {
     return non('AUTEUR_INCONNU', 'Cette fiche ne porte pas son auteur : on ne peut pas vérifier que le validateur n’est pas aussi l’auteur.', 'La réécrire depuis l’écran (l’auteur est alors enregistré).');
   }
@@ -343,7 +343,7 @@ VerdictFicheAide archiverFicheAide({required Map<String, Object?>? fiche, requir
   if (fiche == null) return VerdictFicheAide.refus('FICHE_INCONNUE', 'Cette fiche n’existe pas.', 'Choisir une fiche de la liste.');
   if (fiche['statut'] == ficheAideArchivee) return VerdictFicheAide.refus('DEJA_ARCHIVEE', 'Cette fiche est déjà archivée.', 'Aucun.');
   if (!_plein(motif)) return VerdictFicheAide.refus('MOTIF_ABSENT', 'Archiver une fiche se motive : on relira pourquoi elle n’est plus citée.', 'Saisir le motif.');
-  if (!_plein(auteurNom)) return VerdictFicheAide.refus('AUTEUR_ABSENT', 'Aucune action anonyme (RG-12) : l’archivage porte son auteur.', 'Ouvrir une session nominative.');
+  if (!_plein(auteurNom)) return VerdictFicheAide.refus('AUTEUR_ABSENT', 'Aucune action anonyme : l’archivage porte son auteur.', 'Ouvrir une session nominative.');
   return VerdictFicheAide.ok({
     'statutAvantArchivage': fiche['statut'],
     'statut': ficheAideArchivee,

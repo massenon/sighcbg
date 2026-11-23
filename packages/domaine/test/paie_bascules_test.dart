@@ -91,7 +91,7 @@ void main() {
       expect(paiActivites([fiche(paiBasculeNs132.code, paiBasculeNs132.ecrans)]), (primesNs132: false, sanctionsNs131: true));
       expect(paiActivites([fiche(paiBasculeNs131.code, paiBasculeNs131.ecrans)]), (primesNs132: true, sanctionsNs131: false));
     });
-    test('une fiche rouverte ou ARCHIVÉE ne ferme rien (RG-14)', () {
+    test('une fiche rouverte ou ARCHIVÉE ne ferme rien', () {
       expect(paiActivites([fiche(paiBasculeNs132.code, paiBasculeNs132.ecrans, actif: true)]).primesNs132, true);
       expect(paiActivites([fiche(paiBasculeNs132.code, paiBasculeNs132.ecrans, statut: 'archive')]).primesNs132, true);
     });

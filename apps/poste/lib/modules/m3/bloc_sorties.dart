@@ -32,7 +32,7 @@ class EcranSorties extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'RG-06 — la sortie n’est finalisable que si le solde du patient est apuré, sauf dérogation motivée et tracée. RG-07 — elle requiert la signature du patient, celle de l’infirmier traitant et le constat du gardien.';
+      'La sortie n’est finalisable que si le solde du patient est apuré, sauf dérogation motivée et tracée. Elle requiert la signature du patient, celle de l’infirmier traitant et le constat du gardien.';
 
   static List<ChampDef> champs() => [
         const ChampDef(
@@ -52,7 +52,7 @@ class EcranSorties extends StatelessWidget with EcranMaquette {
             type: TypeChamp.textarea,
             lignes: 2,
             col: ColChamp.plein),
-        const ChampDef.section('Signatures et constat (RG-07)'),
+        const ChampDef.section('Signatures et constat'),
         const ChampDef(
             nom: 'sigPatient',
             libelle: 'Signature du patient recueillie',
@@ -107,7 +107,7 @@ class EcranSorties extends StatelessWidget with EcranMaquette {
               {'k': 'État à la sortie', 'v': ou(v['etatSortie'], '—')},
               {'k': 'Consignes de sortie', 'v': ou(v['consignes'], '—')},
               {
-                'k': 'Vérification financière (RG-06)',
+                'k': 'Vérification financière',
                 'v': s > 0 ? 'Solde restant dû : ${money(s)}' : 'Solde apuré'
               },
               {
@@ -116,7 +116,7 @@ class EcranSorties extends StatelessWidget with EcranMaquette {
               },
             ])),
             const BlocTexte(
-                'Conformément à la règle RG-07, la présente sortie requiert la signature du patient, celle de l’infirmier traitant et le constat du gardien.',
+                'La présente sortie requiert la signature du patient, celle de l’infirmier traitant et le constat du gardien.',
                 italique: true),
           ],
           signatures: [
@@ -165,11 +165,11 @@ class EcranSorties extends StatelessWidget with EcranMaquette {
           const SizedBox(height: 16),
           s > 0
               ? NoteSigh(
-                  'RG-06 — vérification financière non satisfaite. Solde restant dû : ${money(s)}. La sortie exige soit l’encaissement du solde à la caisse, soit une dérogation motivée de la Direction, qui sera tracée dans le journal d’audit.',
+                  'Vérification financière non satisfaite. Solde restant dû : ${money(s)}. La sortie exige soit l’encaissement du solde à la caisse, soit une dérogation motivée de la Direction, qui sera tracée dans le journal d’audit.',
                   ton: TonSigh.danger,
                   icone: LucideIcons.wallet)
               : const NoteSigh(
-                  'RG-06 — Vérification financière satisfaite : le solde du patient est apuré.',
+                  'Vérification financière satisfaite : le solde du patient est apuré.',
                   ton: TonSigh.succes,
                   icone: LucideIcons.circleCheck),
           const SizedBox(height: 16),
@@ -242,7 +242,7 @@ class EcranSorties extends StatelessWidget with EcranMaquette {
                     valeur: nombre(k.bloquees),
                     icone: LucideIcons.wallet,
                     ton: TonSigh.danger,
-                    indice: 'RG-06'),
+                    indice: 'Solde apuré'),
                 KpiSigh(
                     libelle: 'Sorties réalisées',
                     valeur: nombre(k.realisees),
@@ -312,7 +312,7 @@ class EcranSorties extends StatelessWidget with EcranMaquette {
                   AccesSensible.de(c).colonne('diagnostic_pathologie', 'diagnosticEntree', 'Diagnostic'),
                   ColonneTableau(
                       cle: 'solde',
-                      libelle: 'Solde (RG-06)',
+                      libelle: 'Solde',
                       droite: true,
                       valeur: (a) => solde(c.magasin, a),
                       texte: (a) => solde(c.magasin, a) > 0

@@ -83,7 +83,7 @@ List<Widget> rhbCommandesValidation(BuildContext ctx, ContexteEcran c, String no
         onPressed: () async {
           final ok = await confirmerSigh(ctx,
               titre: 'Valider $def ?',
-              message: 'La validation est celle de $etape, consignée au journal (RG-12). Circuit en vigueur : ${libellesCircuitsRh[p.circuit()]}.',
+              message: 'La validation est celle de $etape, consignée au journal. Circuit en vigueur : ${libellesCircuitsRh[p.circuit()]}.',
               libelleOk: 'Valider');
           if (!ok || !ctx.mounted) return;
           final res = p.trancher(nom, r['id'], 'valider');

@@ -106,7 +106,7 @@ List<ChampDef> champsPatient(ContexteEcran c, Fiche? r) {
         nom: 'carteExpiration',
         libelle: 'Expiration de la carte',
         type: TypeChamp.date,
-        aide: 'RG-09 — au-delà de cette date, la facturation est intégrale au patient.'),
+        aide: 'Au-delà de cette date, la facturation est intégrale au patient.'),
   ];
   // On ne saisit ni ne modifie ce qu'on n'a pas le droit de lire : un champ dont la catégorie est refusée au profil ne figure pas au formulaire (le papier de la
   // modale ne doit pas montrer ce que la fiche masque). Une section dont tous les champs ont disparu disparaît aussi.
@@ -147,7 +147,7 @@ Widget enteteCode(String code) => Padding(
           child: Text(code, key: const Key('m1:code'), style: monoM1.copyWith(fontSize: 14, color: JetonsShell.slate900))),
       Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Text('RG-01 — attribué automatiquement au format ${IdentiteClinique.sigle}/[n° d’ordre]/[année] ; non modifiable après création.',
+          child: Text('Attribué automatiquement au format ${IdentiteClinique.sigle}/[n° d’ordre]/[année] ; non modifiable après création.',
               style: const TextStyle(color: JetonsShell.slate400, fontSize: 12, height: 16 / 12))),
     ]));
 
@@ -164,7 +164,7 @@ class EcranPatients extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'RG-01 — Chaque patient est identifié par un code unique au format ${IdentiteClinique.sigle}/[n° d’ordre]/[année], généré automatiquement et non modifiable après création.';
+      'Chaque patient est identifié par un code unique au format ${IdentiteClinique.sigle}/[n° d’ordre]/[année], généré automatiquement et non modifiable après création.';
 
   @override
   List<Widget> actionsEntete(BuildContext context) {
@@ -316,7 +316,7 @@ class EcranPatients extends StatelessWidget with EcranMaquette {
                     valeur: nombre(k.expirees),
                     icone: LucideIcons.shieldAlert,
                     ton: k.expirees > 0 ? TonSigh.danger : TonSigh.neutre,
-                    indice: 'Facturation intégrale (RG-09)'),
+                    indice: 'Facturation intégrale'),
               ],
             ]),
             const SizedBox(height: 16),
@@ -379,7 +379,7 @@ class EcranPatientNouveau extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'RG-01 — le code ${IdentiteClinique.sigle}/[n° d’ordre]/[année] est attribué d’office et ne se modifie plus. Il est réservé à l’ouverture de l’écran : deux guichets qui saisissent en même temps n’obtiennent pas le même numéro.';
+      'Le code ${IdentiteClinique.sigle}/[n° d’ordre]/[année] est attribué d’office et ne se modifie plus. Il est réservé à l’ouverture de l’écran : deux guichets qui saisissent en même temps n’obtiennent pas le même numéro.';
 
   @override
   State<EcranPatientNouveau> createState() => _EtatPatientNouveau();
@@ -443,7 +443,7 @@ class _EtatPatientNouveau extends State<EcranPatientNouveau> {
     if (!c.droit.editer) {
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const NoteSigh(
-            'Votre profil consulte le répertoire sans y ouvrir de dossier. L’ouverture appartient à l’accueil (RG-13).',
+            'Votre profil consulte le répertoire sans y ouvrir de dossier. L’ouverture appartient à l’accueil.',
             ton: TonSigh.attention,
             icone: LucideIcons.lock),
         const SizedBox(height: 12),
@@ -476,11 +476,11 @@ class _EtatPatientNouveau extends State<EcranPatientNouveau> {
           titre: 'Ce que l’ouverture engage',
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             NoteSigh(
-                'RG-01 — le code est unique et non modifiable. Les dossiers antérieurs gardent l’ancien format : renuméroter romprait le lien avec l’archive papier.',
+                'Le code est unique et non modifiable. Les dossiers antérieurs gardent l’ancien format : renuméroter romprait le lien avec l’archive papier.',
                 icone: LucideIcons.idCard),
             SizedBox(height: 12),
             NoteSigh(
-                'RG-09 — une carte d’assurance n’ouvre droit à la prise en charge que si elle est valide à la date de facturation. Saisir la validité ici évite un litige au guichet.',
+                'Une carte d’assurance n’ouvre droit à la prise en charge que si elle est valide à la date de facturation. Saisir la validité ici évite un litige au guichet.',
                 ton: TonSigh.attention,
                 icone: LucideIcons.shieldAlert),
             SizedBox(height: 12),

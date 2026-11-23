@@ -157,7 +157,7 @@ void main() {
       await fermerToasts(t);
     });
 
-    testWidgets('retrait : motif et date obligatoires, « perte » et « vol » → perdu, le reste → retiré ; le badge reste au registre (RG-14) et passe aux « Retirés »', (t) async {
+    testWidgets('retrait : motif et date obligatoires, « perte » et « vol » → perdu, le reste → retiré ; le badge reste au registre et passe aux « Retirés »', (t) async {
       final m = posteRhc();
       await ouvrir(t, m, 'm10-badges');
       final col = m.collection('badges');
@@ -167,7 +167,7 @@ void main() {
         await cliquer(t, find.byTooltip('Retirer le badge').first);
         expect('${formulaire(t)['motifRetrait']}', '${r['motifDefaut']}');
         expect('${formulaire(t)['retireLe']}', '${r['defaut']}');
-        expect(find.textContaining('Un badge se retire, il ne se supprime pas (RG-14).'), findsOneWidget);
+        expect(find.textContaining('Un badge se retire, il ne se supprime pas.'), findsOneWidget);
         poser(t, {'motifRetrait': motif, 'observation': 'Signalé à la RH.'});
         await t.tap(find.widgetWithText(BoutonSigh, 'Retirer le badge'));
         await t.pump(const Duration(milliseconds: 400));
@@ -349,7 +349,7 @@ void main() {
       expect(col.toutes.where((x) => x['defaut'] == true).length, 2);
       await archiverLigne(t, 'Doublon');
       expect(col.archivees.length, 1);
-      expect(col.toutes.length, 2, reason: 'RG-14 : rien n’est supprimé');
+      expect(col.toutes.length, 2, reason: 'Rien n’est supprimé');
       await fermerToasts(t);
     });
   });

@@ -42,7 +42,7 @@ void main() {
     expect(m.roleConnu('role-invente'), isFalse);
   });
 
-  test('rôles archivés (RG-14) : aucun écran, mais le rôle reste connu', () {
+  test('rôles archivés : aucun écran, mais le rôle reste connu', () {
     for (final r in ['pharmacien', 'rh']) {
       expect(m.roleConnu(r), isTrue, reason: r);
       expect(m.estArchive(r), isTrue, reason: r);

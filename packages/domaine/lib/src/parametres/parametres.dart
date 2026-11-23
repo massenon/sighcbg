@@ -275,7 +275,7 @@ class Parametres {
     for (final k in const ['cle', 'famille', 'type', 'auteur']) {
       final v = c[k];
       if (v is! String || v.trim().isEmpty) {
-        return _r(k == 'auteur' ? 'auteur_manquant' : 'champ_manquant', 'Le champ « $k » est obligatoire${k == 'auteur' ? ' (RG-12 : aucune action anonyme)' : ''}.', 'Renseigner le champ');
+        return _r(k == 'auteur' ? 'auteur_manquant' : 'champ_manquant', 'Le champ « $k » est obligatoire${k == 'auteur' ? ' (aucune action anonyme)' : ''}.', 'Renseigner le champ');
       }
     }
     final type = TypeParametre.depuis(c['type']);
@@ -310,7 +310,7 @@ class Parametres {
       }
     }
     if (c['mobile'] == true && (c['sensible'] == true || parFamillesJamaisMobile.contains(c['famille']))) {
-      return _r('mobile_interdit', '« $cle » ne peut pas aller sur un téléphone : ${c['sensible'] == true ? 'paramètre sensible' : 'famille « ${c['famille']} » réservée'} (RG-13).', 'Retirer l\'envoi au téléphone de la définition');
+      return _r('mobile_interdit', '« $cle » ne peut pas aller sur un téléphone : ${c['sensible'] == true ? 'paramètre sensible' : 'famille « ${c['famille']} » réservée'}.', 'Retirer l\'envoi au téléphone de la définition');
     }
     return null;
   }

@@ -67,7 +67,7 @@ class EcranRemboursements extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Toute annulation ou tout remboursement est motivé et journalisé (RG-12). L’annulation d’une facture normalisée déclenche l’émission d’un avoir MECeF.';
+      'Toute annulation ou tout remboursement est motivé et journalisé. L’annulation d’une facture normalisée déclenche l’émission d’un avoir MECeF.';
 
   @override
   Widget build(BuildContext context) {
@@ -256,7 +256,7 @@ class EcranRemboursements extends StatelessWidget with EcranMaquette {
           requis: true,
           col: ColChamp.plein,
           lignes: 2,
-          aide: 'Obligatoire — consigné au journal d’audit (RG-12).'),
+          aide: 'Obligatoire — consigné au journal d’audit.'),
       const ChampDef(nom: 'autorisePar', libelle: 'Autorisé par', requis: true),
     ], {
       'date': iso(c.aujourdhui),

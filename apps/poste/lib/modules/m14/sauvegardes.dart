@@ -225,7 +225,7 @@ class _VueSauvegardesState extends State<_VueSauvegardes> {
     ToastsSigh.afficher(ctx, 'Import par module non porté sur le poste.',
         type: TypeToast.attention,
         detail:
-            'Le magasin du poste n’a pas d’opération de remplacement d’une table (RG-14 : rien ne se supprime) ; reprendre une base entière exige une restauration, pas un import.');
+            'Le magasin du poste n’a pas d’opération de remplacement d’une table (rien ne se supprime) ; reprendre une base entière exige une restauration, pas un import.');
   }
 
   Future<void> _restaurer(BuildContext ctx, ContexteEcran c, Fiche r) async {

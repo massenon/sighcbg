@@ -163,7 +163,7 @@ List<FicheStock> ajouterLigneTransfert({
   final reste = disponibleRestant(pr, lignes, produitId);
   if (qte > reste) {
     final gros = _n(pr['stockGros']);
-    throw RefusStock('RG-03 — « ${pr['designation']} » : ${nombre(reste)} ${pr['unite']} encore disponible(s) au magasin'
+    throw RefusStock('« ${pr['designation']} » : ${nombre(reste)} ${pr['unite']} encore disponible(s) au magasin'
         '${reste < gros ? ' (déjà ${nombre(gros - reste)} sur ce bon)' : ''}.');
   }
   final sortie = [for (final l in lignes) {...l}];
@@ -203,7 +203,7 @@ List<FicheStock> modifierQuantiteLigne({
   final reste = disponibleRestant(_produitDe(produits, l['produitId']), lignes, l['produitId'], saufIndex: rang);
   final q = _n(quantite);
   if (q > reste) {
-    throw RefusStock('RG-03 — « ${l['produit']} » : ${nombre(reste)} ${l['unite']} disponible(s) seulement.');
+    throw RefusStock('« ${l['produit']} » : ${nombre(reste)} ${l['unite']} disponible(s) seulement.');
   }
   return [
     for (var k = 0; k < lignes.length; k++) k == rang ? {...lignes[k], 'quantite': q} : lignes[k]
@@ -219,7 +219,7 @@ void controlerBonAvantEcriture(List<FicheStock> lignes, List<FicheStock> produit
     if (pr == null || _n(l['quantite']) > _n(pr['stockGros'])) faute = l;
   }
   if (faute != null) {
-    throw RefusStock('RG-03 — « ${faute['produit']} » : le stock du magasin ne couvre plus ${nombre(faute['quantite'])} ${faute['unite']}.');
+    throw RefusStock('« ${faute['produit']} » : le stock du magasin ne couvre plus ${nombre(faute['quantite'])} ${faute['unite']}.');
   }
 }
 
@@ -318,7 +318,7 @@ String? controleMouvement({
     final dispo = stockType == 'gros' ? _n(produit['stockGros']) : _n(produit['stockDetail']);
     final q = quantite is num ? quantite : (num.tryParse('$quantite') ?? 0);
     if (_n(q) > dispo) {
-      return 'RG-03 — sortie de ${_js(q)} impossible : stock disponible de ${_js(dispo)} seulement.';
+      return 'Sortie de ${_js(q)} impossible : stock disponible de ${_js(dispo)} seulement.';
     }
   }
   return null;
@@ -513,7 +513,7 @@ PerteDeclaree declarerPerte({
   final dispo = produit['stock'] != null ? _n(produit['stock']) : 0.0;
   if (q > dispo) {
     throw RefusStock('Perte supérieure au stock.',
-        detail: '${produit['designation']} — ${nombre(dispo)} en stock, ${nombre(q)} déclaré(s). RG-03 : le stock ne peut pas devenir négatif.');
+        detail: '${produit['designation']} — ${nombre(dispo)} en stock, ${nombre(q)} déclaré(s). Le stock ne peut pas devenir négatif.');
   }
   final valeur = q * _n(produit['cump']);
   final obs = (observation ?? '').isEmpty ? null : observation;

@@ -50,7 +50,7 @@ void main() {
         }
       });
     }
-    test('une demande archivée ne compte pas (RG-14)', () {
+    test('une demande archivée ne compte pas', () {
       final d = liste(liste(v['registre'])[0]['demandes']);
       final avec = [...d, {...d.first, 'statut': 'archive'}];
       expect(comptesParEtat(avec), comptesParEtat(d));
@@ -197,7 +197,7 @@ void main() {
         expect(r.tacheExamen['factureId'], r.facture['id']);
       });
     }
-    test('RG-09 : carte expirée → tarif non assuré ET aucune part à l’assureur', () {
+    test('Carte expirée → tarif non assuré ET aucune part à l’assureur', () {
       final c = liste(v['ouverture'])[2];
       final f = liste(c['factures']).single;
       expect(f['partAssurance'], 0);
@@ -237,7 +237,7 @@ void main() {
     });
   });
 
-  group('prix d’un examen (RG-09) — tout le catalogue tarifaire de la maquette', () {
+  group('prix d’un examen — tout le catalogue tarifaire de la maquette', () {
     final cas = liste(v['tarifPrix']);
     test('${cas.length} entrées, non assuré et assuré', () {
       expect(cas.length, greaterThan(100));

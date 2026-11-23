@@ -178,7 +178,7 @@ void main() {
         if (DateTime.now().isAfter(fin)) fail('pas de code attribué : ${pf.erreur.value}');
         await Future<void>.delayed(const Duration(milliseconds: 200));
       }
-      expect(codeDe('VEILLE'), c1, reason: 'un code attribué ne change pas (RG-01)');
+      expect(codeDe('VEILLE'), c1, reason: 'un code attribué ne change pas');
       expect(codeDe('LENDEMAIN'), endsWith('/27'), reason: 'la mère code à l\'année de création, pas à celle de la synchronisation');
       if (DateTime.now().year != 2027) expect(codeDe('LENDEMAIN').split('/')[1], '1', reason: 'la série 2027 repart à 1');
     } finally {

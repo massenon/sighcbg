@@ -444,7 +444,7 @@ void main() {
       expect(kpi(t, 'Empreinte (SHA-256, 8 premiers)'), 'non disponible');
     });
 
-    testWidgets('l’attestation exige détenteur, scellé et contrôleur (refus nommé), puis s’enregistre au journal du poste (RG-12)', (t) async {
+    testWidgets('l’attestation exige détenteur, scellé et contrôleur (refus nommé), puis s’enregistre au journal du poste', (t) async {
       final m = await ouvrir(t, 'mere-cle-clinique', Faux());
       await t.tap(bouton('Enregistrer l’attestation'));
       await pomper(t);
@@ -464,7 +464,7 @@ void main() {
       expect(kpi(t, 'Copie papier'), 'Attestée le 31/10/2026');
       expect(find.textContaining('Détenteur de la copie papier non désigné'), findsNothing);
       expect(m.collection('audit').toutes.any((a) => a['action'] == 'Création' && a['entite'] == mrbCollectionAttestations), isTrue,
-          reason: 'RG-12 : l’attestation est journalisée avec son auteur');
+          reason: 'L’attestation est journalisée avec son auteur');
       await t.pump(const Duration(seconds: 10));
     });
 
@@ -721,7 +721,7 @@ void main() {
       await t.tap(find.byKey(const Key('mrb:suppression-physique')));
       await pomper(t);
       expect(find.text('Suppression physique : dernière confirmation'), findsOneWidget);
-      expect(find.textContaining('contredit RG-14'), findsWidgets);
+      expect(find.textContaining('rien ne se récupère ensuite'), findsWidgets);
       expect(f.appels.where((a) => a.startsWith('reinit')), isEmpty, reason: 'rien ne part avant la confirmation nommée');
       await t.tap(bouton('Supprimer physiquement'));
       await pomper(t);

@@ -30,7 +30,7 @@ void main() {
       'statut': 'brouillon'
     });
     await ouvrir(t, m, 'dash-comptable', role: 'comptable');
-    expect(kpis(t).last, ('Équilibre (RG-10)', '1 234 FCFA'));
+    expect(kpis(t).last, ('Équilibre', '1 234 FCFA'));
     expect(find.text('Écart à régulariser'), findsOneWidget);
     expect(find.text('Débit = Crédit'), findsNothing);
     await finir(t);

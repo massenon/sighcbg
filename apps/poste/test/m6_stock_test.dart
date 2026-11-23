@@ -287,7 +287,7 @@ void main() {
       await t.pump();
     }
 
-    cas('un médicament créé se vend au prix d\'achat (RG-02), le stock est la somme gros + détail, la fiche est insérée en tête et le geste est annulable',
+    cas('un médicament créé se vend au prix d\'achat, le stock est la somme gros + détail, la fiche est insérée en tête et le geste est annulable',
         (t) async {
       final m = magasinEssai();
       await ouvrir(t, m, 'm6-produits');
@@ -303,7 +303,7 @@ void main() {
       await saisir(t, 'stockDetail', '4');
       await toucher(t, find.widgetWithText(BoutonSigh, 'Créer'));
       // RG-02 s'écrit désormais : un prix de vente différent est REFUSÉ en le nommant (il ne s'aligne plus en silence) ; rien n'est écrit.
-      expect(find.textContaining('RG-02 : un médicament se facture au prix d’achat'), findsOneWidget);
+      expect(find.textContaining('Un médicament se facture au prix d’achat'), findsOneWidget);
       expect(col.actives.length, avant);
       await saisir(t, 'prixVente', '');
       await toucher(t, find.widgetWithText(BoutonSigh, 'Créer'));
@@ -311,7 +311,7 @@ void main() {
       final p = col.actives.first;
       expect(p['code'], 'NOUV');
       expect(p['prixVente'], 500,
-          reason: 'RG-02 : pas de marge sur un médicament');
+          reason: 'Pas de marge sur un médicament');
       expect(p['cump'], 500);
       expect(p['stock'], 7);
       expect(p['seuilAlerte'], 10);
@@ -322,11 +322,11 @@ void main() {
       await t.pump(const Duration(milliseconds: 300));
       expect(col.actives.length, avant);
       expect(col.parId(p['id']), isNotNull,
-          reason: 'RG-14 : l\'annulation archive, elle ne supprime pas');
+          reason: 'L\'annulation archive, elle ne supprime pas');
       expect(find.text('Action annulée.'), findsOneWidget);
     });
 
-    cas('RG-03 : un stock négatif est REFUSÉ en le disant, rien n\'est écrit',
+    cas('Un stock négatif est REFUSÉ en le disant, rien n\'est écrit',
         (t) async {
       final m = magasinEssai();
       await ouvrir(t, m, 'm6-produits');
@@ -338,7 +338,7 @@ void main() {
       await saisir(t, 'prixAchat', '100');
       await saisir(t, 'stockGros', '-1');
       await toucher(t, find.widgetWithText(BoutonSigh, 'Créer'));
-      expect(find.text('RG-03 — le stock ne peut pas devenir négatif.'),
+      expect(find.text('Le stock ne peut pas devenir négatif.'),
           findsOneWidget);
       expect(col.toutes.length, avant);
       expect(find.text('Nouveau produit'), findsOneWidget,
@@ -386,7 +386,7 @@ void main() {
       expect(find.text('Action annulée.'), findsOneWidget);
     });
 
-    cas('archiver est confirmé, visible et ANNULABLE ; la fiche reste au magasin (RG-14)',
+    cas('archiver est confirmé, visible et ANNULABLE ; la fiche reste au magasin',
         (t) async {
       final m = magasinEssai();
       await ouvrir(t, m, 'm6-produits');
@@ -480,7 +480,7 @@ void main() {
       expect(ligneAffichee(t, 'LOT-D04'), contains('Dans 1 j'));
     });
 
-    cas('le statut d\'un lot suit la date du jour (RG-05) : le même lot est « proche » le 16/08, « périmé » deux mois plus tard',
+    cas('le statut d\'un lot suit la date du jour : le même lot est « proche » le 16/08, « périmé » deux mois plus tard',
         (t) async {
       await ouvrir(t, magasinEssai(), 'm6-lots', le: DateTime(2026, 10, 30));
       // LOT-D04 périmait le 17/08 : il est périmé à la date du jour, quel que soit le statut figé du jeu
@@ -501,7 +501,7 @@ void main() {
       expect(find.textContaining('Fiche produit'), findsOneWidget);
       expect(find.textContaining('Lots (FEFO)'), findsOneWidget);
       expect(find.textContaining('Mouvements'), findsWidgets);
-      expect(find.text('Sans marge (RG-02)'), findsOneWidget);
+      expect(find.text('Sans marge'), findsOneWidget);
       expect(find.widgetWithText(BoutonSigh, 'Imprimer'), findsOneWidget);
       expect(find.widgetWithText(BoutonSigh, 'Modifier'), findsOneWidget);
       expect(find.widgetWithText(BoutonSigh, 'Archiver'), findsOneWidget);

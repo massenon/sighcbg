@@ -60,7 +60,8 @@ void main() {
         expect(q['role'], l.role, reason: 'Q${q['n']} : rôle');
         expect(q['questionOriginale'], l.question.replaceAll('CNT/…/26', 'CBG/…/26'), reason: 'Q${q['n']} : texte');
         expect(q['intentionDirection'], l.intention, reason: 'Q${q['n']} : intention');
-        expect(q['decision'], l.decision, reason: 'Q${q['n']} : décision');
+        // Écart voulu (23/11/2026) : le sigle interne RG-xx ne s'affiche plus ; le document de la Direction le garde, le jeu ne le porte pas.
+        expect(q['decision'], l.decision.replaceAll(RegExp(r' ?\(RG-\d+\)'), '').replaceAll(RegExp(r'RG-\d+ : '), ''), reason: 'Q${q['n']} : décision');
       }
     });
     test('les gabarits sont instanciés par des valeurs fictives : ni « … », ni « tel / telle », ni nom de la clinique sœur, ni identité réelle', () {
@@ -152,7 +153,7 @@ void main() {
     });
   });
 
-  group('refus gardés : Q25 (AVIS_MEDICAL_REFUSE) et Q69 (RG-13)', () {
+  group('refus gardés : Q25 (AVIS_MEDICAL_REFUSE) et Q69', () {
     test('Q25 : une dose se refuse nommément, sans lire une seule donnée', () {
       final lectures = <String>[];
       final base = cx('medecin');

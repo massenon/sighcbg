@@ -32,7 +32,7 @@ class EcranDocuments extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Un document se dépose depuis cet écran — PDF, PNG ou JPEG — et reste rattaché au dossier du patient. Le fichier est rangé chez la mère, sous un nom normalisé, avec son empreinte SHA-256 ; il ne passe jamais par le relais. RG-14 — retirer un document l’archive : il reste restaurable depuis la corbeille.';
+      'Un document se dépose depuis cet écran — PDF, PNG ou JPEG — et reste rattaché au dossier du patient. Le fichier est rangé chez la mère, sous un nom normalisé, avec son empreinte SHA-256 ; il ne passe jamais par le relais. Retirer un document l’archive : il reste restaurable depuis la corbeille.';
 
   @override
   List<Widget> actionsEntete(BuildContext context) {

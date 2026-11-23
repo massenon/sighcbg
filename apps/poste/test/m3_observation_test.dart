@@ -254,7 +254,7 @@ void main() {
     expect(m.collection('admissions').toutes, isEmpty);
     expect(find.text('Orientation enregistrée — Sortie définitive — retour à domicile.'), findsOneWidget);
     expect(m.collection('audit').actives.any((l) => l['action'] == 'Orientation d’observation' && l['reference'] == 'OBS-2026-0003'), isTrue,
-        reason: 'RG-12 : la décision est journalisée');
+        reason: 'La décision est journalisée');
   });
 
   cas('orientation « hospitalisation complète » : une admission s\'ouvre (origine = l\'observation), les deux restent distinctes ; annuler défait les deux', (t) async {
@@ -283,7 +283,7 @@ void main() {
     }
     await toucher(t, find.text('Annuler'));
     expect(col.parId('OBS0001')!['statutObservation'], 'en_cours');
-    expect(adm.actives, isEmpty, reason: 'l\'annulation archive l\'admission ouverte (RG-14)');
+    expect(adm.actives, isEmpty, reason: 'l\'annulation archive l\'admission ouverte');
   });
 
   cas('prescription pendant l\'observation : l\'ordonnance, la demande d\'analyse (secteur = l\'unité) et la facture naissent d\'un geste ; rien de choisi → refus dit', (t) async {

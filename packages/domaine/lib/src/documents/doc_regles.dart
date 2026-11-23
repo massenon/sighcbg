@@ -70,7 +70,7 @@ DocErreur? docControlerReglageTaille(Object? octets, String motif) {
   if (n < docTaillePlancher || n > docTaillePlafond) {
     return DocErreur('TAILLE_HORS_BORNES', 'La taille maximale doit rester entre ${docPoids(docTaillePlancher)} et ${docPoids(docTaillePlafond)}.', 'Saisir une valeur dans ces bornes.');
   }
-  if (motif.trim().isEmpty) return const DocErreur('MOTIF_REQUIS', 'Le motif du changement est obligatoire (journal RG-12).', 'Renseigner le motif.');
+  if (motif.trim().isEmpty) return const DocErreur('MOTIF_REQUIS', 'Le motif du changement est obligatoire.', 'Renseigner le motif.');
   return null;
 }
 

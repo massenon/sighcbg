@@ -141,7 +141,7 @@ void main() {
       expect(trace!['echec'], isNull);
       final anciens = Directory(dossierB).listSync().whereType<Directory>().where((d) => d.path.contains('magasin.avant-import-')).toList();
       expect(anciens, hasLength(1));
-      expect(File('${anciens.single.path}/vieux.txt').readAsStringSync(), 'ancien magasin', reason: 'jamais supprimé (RG-14)');
+      expect(File('${anciens.single.path}/vieux.txt').readAsStringSync(), 'ancien magasin', reason: 'jamais supprimé');
       expect(File('$dossierB/magasin/vieux.txt').existsSync(), isFalse);
       expect((await PersistanceFichiers('$dossierB/magasin').lireTout())['patients']!.length, 5);
       expect(File('$dossierB/${ServiceBasePortable.fichierMiseEnService}').existsSync(), isFalse);

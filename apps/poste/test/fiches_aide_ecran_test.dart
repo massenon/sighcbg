@@ -77,7 +77,7 @@ void main() {
     expect(f['titre'], 'Enregistrer un courrier entrant');
     expect(f['motsCles'], ['courrier entrant', 'courrier arrivée']);
     expect(f['etapes'], ['Ouvrir l’écran du courrier', 'Choisir « arrivée »']);
-    expect('${f['auteurId']}', isNotEmpty, reason: 'l’auteur est nommé (RG-12) : sa comparaison au validateur se fait sur l’identifiant');
+    expect('${f['auteurId']}', isNotEmpty, reason: 'l’auteur est nommé : sa comparaison au validateur se fait sur l’identifiant');
     expect(f.containsKey('validePar'), isFalse);
     expect('${f['id']}', startsWith('FAI'), reason: 'identifiant attribué par la collection du poste');
     expect(find.text('Proposée'), findsOneWidget);

@@ -171,7 +171,7 @@ class ServiceFichiers {
     if (f == null) {
       throw const DocErreur('REGLAGE_RESERVE_A_LA_MERE', 'Le dossier des scans se règle sur le poste mère : les fichiers y vivent.', 'Faire le réglage depuis le poste mère.');
     }
-    if (motif.trim().isEmpty) throw const DocErreur('MOTIF_REQUIS', 'Le motif du changement est obligatoire (journal RG-12).', 'Renseigner le motif.');
+    if (motif.trim().isEmpty) throw const DocErreur('MOTIF_REQUIS', 'Le motif du changement est obligatoire.', 'Renseigner le motif.');
     final avant = await cheminDesScans();
     final r = await f(chemin);
     _memoriserChemin('${r['nouveau']}');

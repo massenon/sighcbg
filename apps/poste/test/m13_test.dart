@@ -186,7 +186,7 @@ void main() {
       await t.pump(const Duration(seconds: 10));
     });
 
-    testWidgets('archivage : le motif est exigé, la fiche passe aux « Archivés » (RG-14), jamais supprimée', (t) async {
+    testWidgets('archivage : le motif est exigé, la fiche passe aux « Archivés », jamais supprimée', (t) async {
       final m = poste({'courriers': liste(c['jeu'])});
       await ouvrir(t, m, 'm13-courriers');
       await chercher(t, 'DEP-2026-0005');
