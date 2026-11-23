@@ -37,7 +37,16 @@ Magasin magasin({bool vide = false}) {
   return Magasin({
     'audit': const <M>[],
     'rbac': fl(jsonDecode(File('test/fixtures/jeu_reference/rbac.json').readAsStringSync())),
-    if (!vide) for (final e in jeu.entries) e.key: fl(e.value),
+    // ÉCART DATÉ 23/11/2026 : la notification « Les choses à renseigner » (personnel sans catégorie ni CNSS) n'existe pas dans la maquette ; la sonde porte des agents COMPLETS
+    // pour que le compte du badge reste celui de la maquette (la notification a son test : `personnel_a_renseigner_notif_test.dart`).
+    if (!vide)
+      for (final e in jeu.entries)
+        e.key: e.key == 'personnel'
+            ? [
+                for (final a in fl(e.value))
+                  {...a, for (final c in const ['salaireBase', 'dateEmbauche', 'categorie', 'cnss']) c: (a[c] ?? '').toString().trim().isEmpty ? 'x' : a[c]}
+              ]
+            : fl(e.value),
   }, 'POSTE', ref);
 }
 
