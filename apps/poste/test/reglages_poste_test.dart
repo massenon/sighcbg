@@ -7,8 +7,10 @@ import 'package:sigh_poste/core/controleur_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/core/parametres_poste.dart';
 import 'package:sigh_poste/main.dart';
+import 'package:sigh_poste/modules/reglages_poste.dart';
 import 'package:sigh_poste/mere/activation.dart';
 import 'package:sigh_poste/mere/client_mere.dart';
+import 'package:sigh_poste/sync/etat_sync.dart';
 
 import 'activation_test.dart' show FauxService;
 
@@ -42,13 +44,14 @@ ControleurPoste controleur(
       config: const ConfigPoste(mode: ModePoste.fileul, role: 'admin'));
 }
 
-Future<void> monter(WidgetTester t, ControleurPoste c) async {
-  t.view.physicalSize = const Size(1800, 1400);
+Future<void> monter(WidgetTester t, ControleurPoste c, {Size taille = const Size(1800, 1400), SourceEtatSync? etat}) async {
+  t.view.physicalSize = taille;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.resetPhysicalSize);
   await t.pumpWidget(SighPoste(
       donnees: donnees,
       controleur: c,
+      etatSync: etat,
       client: ClientMere(base: Uri.parse('http://x'), secretAdmin: 's')));
   await t.pump();
 }
@@ -168,5 +171,44 @@ void main() {
     expect(find.byKey(const Key('domaine-Système')), findsNothing,
         reason: 'le caissier n\'a pas « Ce poste »');
     expect(find.byKey(const Key('domaine-Finances')), findsOneWidget);
+  });
+
+  /// L'écran seul (sans la coque) à une largeur donnée.
+  Future<void> monterSeul(WidgetTester t, double largeur, {SourceEtatSync? etat}) async {
+    t.view.physicalSize = Size(largeur, 1800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    await t.pumpWidget(MaterialApp(home: Scaffold(body: ReglagesPoste(controleur: controleur(), etatSync: etat))));
+    await t.pump();
+  }
+
+  testWidgets('mise en page : deux blocs côte à côte sur 1200 px, formulaire à gauche, santé de la synchronisation à droite', (t) async {
+    final etat = ValueNotifier(EtatSync(niveau: NiveauSync.horsLigne, enAttente: 3, depuis: DateTime.now().subtract(const Duration(minutes: 5))));
+    await monterSeul(t, 1200, etat: etat);
+    final g = t.getRect(find.byKey(const Key('reglages:bloc-formulaire')));
+    final d = t.getRect(find.byKey(const Key('reglages:bloc-sante')));
+    expect(g.right, lessThanOrEqualTo(d.left));
+    expect((g.top - d.top).abs(), lessThan(1));
+    expect(find.descendant(of: find.byKey(const Key('reglages:bloc-formulaire')), matching: find.byKey(const Key('activer'))), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('reglages:bloc-sante')), matching: find.text('État de santé de la synchronisation')), findsOneWidget);
+    expect(find.text('Hors ligne'), findsOneWidget);
+    expect(find.text('3 opération(s) en attente'), findsOneWidget);
+    expect(find.text('Pas sur ce poste'), findsOneWidget);
+    etat.dispose();
+  });
+
+  testWidgets('mise en page : les deux blocs s’empilent sur 700 px, formulaire d’abord', (t) async {
+    await monterSeul(t, 700, etat: ValueNotifier(const EtatSync(niveau: NiveauSync.synchronise)));
+    final g = t.getRect(find.byKey(const Key('reglages:bloc-formulaire')));
+    final d = t.getRect(find.byKey(const Key('reglages:bloc-sante')));
+    expect(g.bottom, lessThanOrEqualTo(d.top));
+    expect(find.text('Synchronisé'), findsOneWidget);
+    expect(find.text('Vide'), findsOneWidget);
+  });
+
+  testWidgets('sans source d’état, le bloc de santé le dit au lieu d’inventer une valeur', (t) async {
+    await monterSeul(t, 1200);
+    expect(find.byKey(const Key('sante:lien')), findsNothing);
+    expect(find.textContaining('n’est pas disponible'), findsOneWidget);
   });
 }

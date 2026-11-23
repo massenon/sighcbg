@@ -43,6 +43,7 @@ import 'm8/recettes.dart';
 import 'm8/remboursements.dart';
 import 'm8/reliquats.dart';
 import '../shell/ecran_hub.dart';
+import '../sync/etat_sync.dart';
 import 'reglages_poste.dart';
 
 typedef ConstruireEcran = Widget Function(
@@ -56,7 +57,7 @@ typedef ConstruireEcran = Widget Function(
 ///
 /// Les droits ne sont PAS décidés ici : le ruban n'affiche que ce que la matrice RBAC ouvre au rôle.
 Map<String, ConstruireEcran> ecransPortes(
-    {ControleurPoste? controleur, ClientMere? client}) {
+    {ControleurPoste? controleur, ClientMere? client, SourceEtatSync? etatSync}) {
   // Le lot (b) de la console mère lit le service par ce client (voir mere/mrb_source.dart).
   mrbClientMere = client;
   Widget console(SectionMere s) => ConsoleMere(client: client!, section: s);
@@ -110,7 +111,7 @@ Map<String, ConstruireEcran> ecransPortes(
     'm8-rapprochement-mm': (c, cfg) => const EcranRapprochementMobileMoney(),
     'm8-operations': (c, cfg) => const EcranOperations(),
     if (controleur != null)
-      'cfg-poste': (c, cfg) => ReglagesPoste(controleur: controleur),
+      'cfg-poste': (c, cfg) => ReglagesPoste(controleur: controleur, etatSync: etatSync),
     // Modules complémentaires de la MÈRE (le domaine « Poste mère » n'existe que sur la mère, voir Manifeste.ruban).
     if (client != null) ...{
       ...ecransMEREPour(client),

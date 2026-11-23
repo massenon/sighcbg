@@ -246,6 +246,21 @@ void main() {
   });
 
   // ============================================================================================================================ CONNEXION
+  group('panneau bleu centré (Direction, 23/11/2026)', () {
+    cas('le contenu du panneau est centré verticalement et horizontalement, marges homogènes', (t) async {
+      await monter(t, poste(), ecran: 'auth-forgot', taille: const Size(1600, 1000));
+      final contenu = t.getRect(find.byKey(const Key('acces:panneau-contenu')));
+      final carte = t.getRect(find.byKey(const Key('acces:carte')));
+      // Le panneau occupe la hauteur de la scène : le bloc de saisie, centré lui aussi, en donne le centre vertical.
+      expect((contenu.center.dy - carte.center.dy).abs(), lessThan(6), reason: 'même axe horizontal que le bloc de saisie de droite');
+      final nom = t.getRect(find.byKey(const Key('acces:nom-clinique')));
+      expect(nom.top - contenu.top, lessThan(80), reason: 'le logo et le nom sont en tête du bloc');
+      expect(contenu.top, greaterThan(40), reason: 'marge haute');
+      expect(contenu.left, greaterThanOrEqualTo(40 + 32), reason: 'marge gauche');
+      await fin(t);
+    });
+  });
+
   group('index — connexion', () {
     cas('personne n’est connecté : la coque ne sert que la connexion, avec les textes de la maquette', (t) async {
       final s = SessionPoste(exigeConnexion: true, horloge: () => auj);
