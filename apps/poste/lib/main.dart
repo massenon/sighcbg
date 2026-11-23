@@ -660,6 +660,7 @@ class SighPoste extends StatelessWidget {
         ? (client ??
             ClientMere(base: Uri.parse(adresseMere), secretAdmin: secretAdminMere))
         : null;
+    final SourceEtatSync source = etatSync ?? ValueNotifier(const EtatSync(niveau: NiveauSync.horsLigne));
     return CoquePoste(
       key: ValueKey(cfg.mode),
       config: cfg,
@@ -669,11 +670,10 @@ class SighPoste extends StatelessWidget {
       fenetre: fenetre,
       parametres: parametres,
       ouvrirTrancher: ouvrirTrancher,
-      ecrans: ecransPortes(controleur: ctl, client: cl),
+      ecrans: ecransPortes(controleur: ctl, client: cl, etatSync: source),
       magasin: magasin,
       horloge: horloge,
-      etatSync: etatSync ??
-          ValueNotifier(const EtatSync(niveau: NiveauSync.horsLigne)),
+      etatSync: source,
     );
   }
 }

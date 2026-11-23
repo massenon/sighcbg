@@ -96,9 +96,20 @@ class SceneAcces extends StatelessWidget {
       ]));
 
   // Le panneau défile si la saisie est plus courte que lui : rien ne déborde, rien ne se perd.
-  Widget _panneau() => _fondPanneau(SingleChildScrollView(
-      padding: const EdgeInsets.all(40),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  // Le contenu est CENTRÉ (haut/bas et gauche/droite) dans le panneau, marges homogènes de 40 px au moins (Direction, 23/11/2026).
+  Widget _panneau() => _fondPanneau(LayoutBuilder(
+      builder: (context, c) => SingleChildScrollView(
+          child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: c.maxHeight),
+              child: Center(
+                  child: Padding(
+                      padding: const EdgeInsets.all(40),
+                      child: ConstrainedBox(
+                          key: const Key('acces:panneau-contenu'),
+                          constraints: const BoxConstraints(maxWidth: 560),
+                          child: _contenuPanneau())))))));
+
+  Widget _contenuPanneau() => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         _marque(),
         const SizedBox(height: 24),
         ConstrainedBox(
@@ -135,7 +146,7 @@ class SceneAcces extends StatelessWidget {
             ])),
         const SizedBox(height: 24),
         Text(IdentiteClinique.mentionLegale, style: const TextStyle(color: JetonsShell.sante200, fontSize: 12, height: 16 / 12)),
-      ])));
+      ]);
 
   /// Sous la largeur d'une tablette, le panneau bleu passe AU-DESSUS de la saisie, réduit à l'en-tête et au titre.
   Widget _panneauReduit() => _fondPanneau(Padding(
