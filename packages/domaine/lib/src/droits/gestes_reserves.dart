@@ -102,6 +102,11 @@ const String gesteReglageMecef = 'reglage_mecef';
 /// inconnue se CONSTATE d'abord à l'arrière de l'appareil (USB ou Ethernet), puis se règle. Se règle sur la poste mère.
 const String gesteReglageImprimanteCaisse = 'reglage_imprimante_caisse';
 
+/// Régler les PARAMÈTRES DE CLINIQUE que les règles lisent : préavis de péremption, durée des articles immobiles, bornes des tranches de la balance âgée des patients et des assureurs
+/// (décision AO de la Direction, 23/11/2026). Origine : l'administrateur, la Directrice Administrative, le COMPTABLE et la Direction. Chaque réglage est une version datée, bornée (préavis 1 à 730 jours ;
+/// première tranche 1 à 365, seconde plus grande et au plus 730) ; les états lisent la valeur À LA DATE DU JOUR. Le droit n'ouvre pas l'écran : l'écran se règle à part (« Régler écran par écran »).
+const String gesteReglerParametresClinique = 'regler_parametres_clinique';
+
 /// VALIDER LES ACHATS (RG-04, Direction de Baguidi du 16/11/2026, qui remplace le réglage de clinique `achats.rolesValidateurs` de la v20) : arbitrer un bon d'expression de besoins (accorder,
 /// rejeter, demander un complément) et valider une commande de stock avant sa transmission au fournisseur. Origine : la Directrice Administrative SEULE (RG-04) ; la Direction l'étend à un autre
 /// rôle dans « Rôles et permissions › Gestes réservés », décision tracée. L'administrateur système ne l'a PAS d'origine. Depuis un poste rattaché, le geste se DÉPOSE et la mère le rejoue sous
@@ -479,6 +484,13 @@ const List<GesteReserve> gestesReserves = [
       ecran: 'mecef-config',
       rolesDefaut: ['admin', 'da'],
       aide: 'Modèle, largeur du papier, interface et « imprimante intégrée au boîtier » (écran « Configuration fiscale »). Droit propre, distinct de la configuration MECeF (décision AX du 23/11/2026). Un réglage prend effet aujourd’hui, jamais dans le passé. Se règle sur le poste mère. Origine : l’administrateur et la Directrice Administrative.'),
+  GesteReserve(
+      id: gesteReglerParametresClinique,
+      libelle: 'Régler les paramètres de clinique (préavis de péremption, tranches des balances âgées)',
+      module: 'CFG',
+      ecran: 'cfg-systeme',
+      rolesDefaut: ['admin', 'da', 'comptable', 'direction'],
+      aide: 'Préavis de péremption (1 à 730 jours), durée des articles immobiles, bornes des balances âgées des patients et des assureurs (première tranche 1 à 365, seconde plus grande et au plus 730). Chaque réglage est une version datée ; les états lisent la valeur à la date du jour. Origine (décision AO du 23/11/2026) : l’administrateur, la Directrice Administrative, le comptable et la Direction.'),
   GesteReserve(
       id: gesteReglageEncaissementSansPrix,
       libelle: 'Régler l’encaissement d’une facture qui a une ligne sans prix',

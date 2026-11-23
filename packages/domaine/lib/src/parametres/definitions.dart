@@ -23,7 +23,7 @@ import '../mecef/imprimante_caisse.dart' show cleImprimanteModele, cleImprimante
 import '../acces/acc_support.dart' show accEditeurAuteurSemence, accEditeurEmailsSemence, accEditeurTelephoneSemence, accEditeurHorairesSemence, accEditeurVersionSemence;
 import '../mecef/mode.dart' show mecefModeleBoitierDefaut;
 import '../sauvegarde/sauvegarde_horssite.dart';
-import '../droits/gestes_reserves.dart' show gesteReglageImprimanteCaisse, gesteReglageSms, gesteReglerLimiteExport, gestePtaRegler, gesteFiscalConfirmer, gesteFactureTiersEmettre;
+import '../droits/gestes_reserves.dart' show gesteReglerParametresClinique, gesteReglageImprimanteCaisse, gesteReglageSms, gesteReglerLimiteExport, gestePtaRegler, gesteFiscalConfirmer, gesteFactureTiersEmettre;
 import '../mecef/facture_tiers_payeur.dart' show factureTiersCleSignataires;
 import '../sauvegarde/maj_regles.dart' show cleMajSauvegardeMaxHeures, cleMajValiditeAutorisationHeures;
 import '../administration/pta.dart' show ptaCleDecoupage, ptaClePrefixe, ptaCleSeuilRetard, ptaCleSignataires;
@@ -529,10 +529,14 @@ final List<DefinitionParametre> definitionsParametres = [
     famille: 'stock',
     type: TypeParametre.entier,
     defaut: 90,
+    min: 1,
+    max: 730,
     libelle: 'Préavis de péremption (jours)',
     aide: 'Un lot est « à péremption proche » quand sa date tombe dans ce nombre de jours. Entier de 1 à 730 ; une valeur hors bornes retombe sur 90. Se règle par une NOUVELLE VERSION datée (jamais écrasée) ; lu par les lots, les alertes, les tableaux de bord et l\'assistant.',
     source: 'Décision de la Direction du 15/11/2026 (Q10, DECISIONS-Q1-42) : 90 jours semés, versionné par date',
     branche: true,
+    geste: gesteReglerParametresClinique,
+    bornesStrictes: true,
     appliquePar: 'Lot AST-2 (péremption, assistant)',
   ),
   // Relecture des 100 questions d'agents (Direction, 16/11/2026) : la durée sans sortie qui fait d'un article un « article immobile » était un littéral de l'assistant (30 jours).
@@ -541,10 +545,14 @@ final List<DefinitionParametre> definitionsParametres = [
     famille: 'stock',
     type: TypeParametre.entier,
     defaut: 30,
+    min: 1,
+    max: 730,
     libelle: 'Articles immobiles : durée sans sortie (jours)',
     aide: 'Un article en stock est « immobile » (ne tourne plus) quand il n\'a eu aucune sortie depuis ce nombre de jours. Entier de 1 à 730 ; une valeur hors bornes retombe sur 30. Lu par l\'assistant quand la question ne dit pas la durée ; versionné par date. Valeur d\'attente, à valider.',
     source: 'Décision de la Direction du 16/11/2026 (relecture des questions d\'agents, DECISIONS-16-11) : 30 jours d\'attente, à valider',
     branche: true,
+    geste: gesteReglerParametresClinique,
+    bornesStrictes: true,
     appliquePar: 'Lot assistant (articles immobiles)',
   ),
   // Q14 : les bornes de la balance âgée des patients (30 et 90 jours) sont un réglage de clinique, plus un littéral d'écran ni d'assistant.
@@ -553,10 +561,14 @@ final List<DefinitionParametre> definitionsParametres = [
     famille: 'comptabilite',
     type: TypeParametre.entier,
     defaut: 30,
+    min: 1,
+    max: 365,
     libelle: 'Balance âgée des patients : première borne (jours)',
     aide: 'Les impayés patients sont rangés en quatre tranches : jusqu\'à la première borne, jusqu\'à la seconde, au-delà de la seconde. Entier de 1 à 365, strictement inférieur à la seconde borne ; sinon les valeurs semées (30 et 90) s\'appliquent. À valider par la Direction.',
     source: 'Décision de la Direction du 15/11/2026 (Q14, DECISIONS-Q1-42) : 30 et 90 jours semés — valeur d\'attente, à valider',
     branche: true,
+    geste: gesteReglerParametresClinique,
+    bornesStrictes: true,
     appliquePar: 'Lot AST-2 (balance âgée patients, assistant)',
   ),
   DefinitionParametre(
@@ -564,10 +576,14 @@ final List<DefinitionParametre> definitionsParametres = [
     famille: 'comptabilite',
     type: TypeParametre.entier,
     defaut: 90,
+    min: 2,
+    max: 730,
     libelle: 'Balance âgée des patients : seconde borne (jours)',
     aide: 'Voir la première borne. Entier de 2 à 730, strictement supérieur à la première borne. À valider par la Direction.',
     source: 'Décision de la Direction du 15/11/2026 (Q14, DECISIONS-Q1-42) : 30 et 90 jours semés — valeur d\'attente, à valider',
     branche: true,
+    geste: gesteReglerParametresClinique,
+    bornesStrictes: true,
     appliquePar: 'Lot AST-2 (balance âgée patients, assistant)',
   ),
   DefinitionParametre(
@@ -2549,6 +2565,8 @@ final List<DefinitionParametre> definitionsParametres = [
     aide: 'Les créances sur les compagnies sont rangées en trois tranches : jusqu\'à la première borne, jusqu\'à la seconde, au-delà. Entier de 1 à 365, strictement inférieur à la seconde borne ; sinon les valeurs d\'attente (30 et 90) s\'appliquent ensemble. Les libellés des tranches s\'écrivent À PARTIR de ces bornes. À valider par la Direction.',
     source: _attente,
     branche: true,
+    geste: gesteReglerParametresClinique,
+    bornesStrictes: true,
     appliquePar: 'Balance âgée des assureurs (M9) et assistant',
   ),
   DefinitionParametre(
@@ -2562,6 +2580,8 @@ final List<DefinitionParametre> definitionsParametres = [
     aide: 'Voir la première borne. Entier de 2 à 730, strictement supérieur à la première borne. À valider par la Direction.',
     source: _attente,
     branche: true,
+    geste: gesteReglerParametresClinique,
+    bornesStrictes: true,
     appliquePar: 'Balance âgée des assureurs (M9) et assistant',
   ),
   DefinitionParametre(
