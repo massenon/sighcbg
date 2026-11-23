@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:sigh_domaine/sigh_domaine.dart' show collectionInstantanesStock;
 import 'package:sigh_domaine/sigh_domaine.dart' as dom show metaMigree;
-import 'package:sigh_domaine/sigh_domaine.dart' as d show colAvoirsTiersAncienne, typeAvoirFactureTiers, tiersCollectionsAPrefixe;
+import 'package:sigh_domaine/sigh_domaine.dart' as d show colAvoirsTiersAncienne, typeAvoirFactureTiers, tiersCollectionsAPrefixe, natureFactureConsommablesSemence;
 import 'tiers_poste.dart';
 import 'package:sigh_domaine/sigh_domaine.dart' show ServicesClinique, cfbMotifArchivageJeuDemo;
 import 'package:sigh_domaine/sigh_domaine.dart' as vers show colModalitesVersement, colTypesVersement, migrerTypesOperateurs, motifArchivageTypeOperateur, MigrationTypesOperateurs;
@@ -743,6 +743,11 @@ class Magasin {
       for (final d in cpaDoublonsDuPlan(col.actives)) {
         col.archiver(d.$1);
       }
+    }
+    // LA NATURE DE FACTURE « CONSOMMABLES » (Direction, 23/11/2026, nuit) : une graine « à valider », ajoutée à la création de la collection si la clinique n'a ni cette nature ni une nature archivée du même
+    // code. Identifiant fixe, aucune opération émise : la mère et chaque fileul aboutissent au même état. La clinique la renomme ou l'archive (RG-14) comme toute nature.
+    if (neuve && nom == 'naturesFacture' && !col.toutes.any((f) => '${f['code']}' == 'CSMB' || '${f['libelle']}' == 'Consommables')) {
+      col.ajouterSansJournal({'id': 'NATCSMB', 'statut': 'actif', ...d.natureFactureConsommablesSemence(ordre: col.toutes.length + 1)}, notifier: false);
     }
     // BE 12 (Direction, 23/11/2026) : « UNE SEULE collection d'avoirs ». Un poste qui porte encore l'ancienne collection `avoirsTiers` (v33) la verse dans `avoirs` à l'ouverture : chaque avoir est COPIÉ
     // (même identifiant, type `avoir_tiers_payeur`), l'ancienne fiche est ARCHIVÉE (RG-14, jamais supprimée), le journal le dit. Idempotente (un avoir déjà copié n'est pas recopié) et déterministe : la mère

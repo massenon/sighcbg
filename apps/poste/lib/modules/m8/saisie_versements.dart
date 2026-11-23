@@ -11,12 +11,19 @@ import 'commun.dart';
 /// faut (type, modalité éventuelle, référence saisie à la main, montant) ; la liste des versements saisis et le RESTE À RÉPARTIR se recalculent à chaque ajout ; la validation finale se
 /// fait au pied de la modale de la porte. Aucun type ni modalité n'est écrit ici : les listes viennent des paramètres (`typesVersement`, `modalitesVersement`).
 class SaisieVersements {
-  SaisieVersements({required Magasin magasin, required this.aRepartir, this.toast}) : _magasin = magasin {
-    types = typesVersementEnService(magasin.collection(colTypesVersement).toutes);
+  SaisieVersements({required Magasin magasin, required this.aRepartir, this.toast, this.creditPatient = 0}) : _magasin = magasin {
+    // LE CRÉDIT PATIENT (Direction, 23/11/2026, nuit) : quand le patient de la pièce a un crédit (avoir non remboursé), « Crédit patient » s'offre comme type de versement : aucun mouvement d'espèces,
+    // débit du solde de l'avoir ; plafonné au solde.
+    types = [...typesVersementEnService(magasin.collection(colTypesVersement).toutes), if (creditPatient > 0) typeCreditPatient()];
     final modalites = modalitesVersementEnService(magasin.collection(colModalitesVersement).toutes);
     form = ControleurFormulaire([
       // Un type encore « à confirmer » (valeur d'attente) se dit dans la liste elle-même (Direction, 21/11/2026).
-      ChampDef(nom: 'versement_type', libelle: 'Type de versement', type: TypeChamp.select, requis: true, options: [for (final t in types) OptionChamp(t.code, libelleTypeAvecStatut(t))]),
+      ChampDef(
+          nom: 'versement_type',
+          libelle: 'Type de versement',
+          type: TypeChamp.select,
+          requis: true,
+          options: [for (final t in types) OptionChamp(t.code, t.code == codeTypeCreditPatient ? '${t.libelle} — solde ${money(creditPatient)}' : libelleTypeAvecStatut(t))]),
       // Une liste de modalités PAR type qui en a (le champ n'apparaît que pour son type) : la liste vient des paramètres. Pour le type Mobile Money, c'est la liste des OPÉRATEURS GSM
       // (écran « Opérateurs GSM (Mobile Money) ») ; la référence de la transaction, elle, reste saisie à la main.
       for (final t in types)
@@ -37,6 +44,9 @@ class SaisieVersements {
   }
 
   final Magasin _magasin;
+
+  /// Le solde du crédit du patient de la pièce (0 : le type « Crédit patient » n'est pas offert).
+  final num creditPatient;
 
   /// Ce que les versements doivent totaliser (le total des prestations cochées, ou le reste dû d'une pièce sans lignes) : lu à chaque affichage.
   final num Function() aRepartir;
@@ -81,6 +91,8 @@ class SaisieVersements {
       refus = 'Choisir un type de versement.';
     } else if (!(v.montant > 0) || v.montant != v.montant.truncate()) {
       refus = '$codeVersementMontant : le montant du versement doit être un nombre entier de francs, supérieur à zéro (rien à répartir ?).';
+    } else if (v.type == codeTypeCreditPatient && saisis.where((x) => x.type == codeTypeCreditPatient).fold<num>(0, (a, x) => a + x.montant) + v.montant > creditPatient) {
+      refus = '$codeCreditInsuffisant : le crédit du patient (${money(creditPatient)}) ne couvre pas cette imputation : elle ne dépasse jamais le solde de l’avoir.';
     } else if (v.montant > reste + 0.5) {
       refus = '$codeVersementSuperieurAuDu : ce versement (${money(v.montant)}) dépasse le reste à répartir (${money(reste)}) : un versement ne dépasse jamais le dû (trop-perçu refusé).';
     } else if (t.referenceExigee && v.reference.trim().isEmpty) {

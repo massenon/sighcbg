@@ -130,6 +130,39 @@ class MatriceDroits {
     return MatriceDroits._(parRole, _archives, _libelles, _accueils, rolesBruts, fermetures);
   }
 
+  /// Les rôles de [roles] reçoivent la LECTURE de [ecran] s'ils ne l'ont pas déjà (ce qu'ils ont de plus, éditer ou annuler, est conservé) : un écran OUVERT PAR UN GESTE RÉSERVÉ (le pharmacien qui
+  /// valide les bons de retour lit l'écran des bons sans ouvrir le reste de la caisse). Un rôle inconnu de la matrice est ignoré.
+  MatriceDroits avecLectureAccordee(String ecran, Iterable<String> roles) {
+    final sel = roles.toSet();
+    final parRole = <String, Map<String, Droit>>{};
+    _parRole.forEach((role, ecrans) {
+      final nouveau = {...ecrans};
+      if (sel.contains(role) && !(ecrans[ecran]?.voir ?? false)) nouveau[ecran] = const Droit(voir: true, editer: false, annuler: false);
+      parRole[role] = nouveau;
+    });
+    return MatriceDroits._(parRole, _archives, _libelles, _accueils, rolesBruts, fermetures);
+  }
+
+  /// [ecran] n'est ouvert QU'aux rôles de [roles] (droit complet pour eux, aucun droit pour les autres, même s'ils en avaient par dérivation de son écran modèle) : un écran réservé à un geste
+  /// (les paramètres de caisse).
+  MatriceDroits avecEcranReserveAuxRoles(String ecran, Iterable<String> roles) {
+    final sel = roles.toSet();
+    final parRole = <String, Map<String, Droit>>{};
+    _parRole.forEach((role, ecrans) {
+      final nouveau = {...ecrans};
+      if (sel.contains(role)) {
+        nouveau[ecran] = const Droit(voir: true, editer: true, annuler: false);
+      } else {
+        nouveau.remove(ecran);
+      }
+      parRole[role] = nouveau;
+    });
+    return MatriceDroits._(parRole, _archives, _libelles, _accueils, rolesBruts, fermetures);
+  }
+
+  /// Les identifiants des rôles que la matrice connaît (archivés compris).
+  Iterable<String> get roles => _parRole.keys;
+
   /// Un rôle archivé n'ouvre aucune session (RG-14) : il n'a jamais d'écran.
   bool estArchive(String role) => _archives.contains(role);
 

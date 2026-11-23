@@ -20,6 +20,7 @@ const _naturesLigne = [
   OptionChamp('acte', 'Acte / consultation'),
   OptionChamp('analyse', 'Analyse de laboratoire'),
   OptionChamp('medicament', 'Médicament'),
+  OptionChamp(natureLigneConsommable, 'Consommable'),
   OptionChamp('hospitalisation', 'Journée d’hospitalisation'),
   OptionChamp('libre', 'Ligne libre'),
 ];
@@ -28,6 +29,7 @@ const _libellesNature = {
   'acte': 'Acte',
   'analyse': 'Analyse',
   'medicament': 'Médicament',
+  natureLigneConsommable: 'Consommable',
   'hospitalisation': 'Hospitalisation',
   'libre': 'Divers',
 };
@@ -139,7 +141,7 @@ class _EtatFacturation extends State<EcranFacturation> {
           recherche: true,
           condition: (
             controle: 'nature',
-            quand: ['acte', 'analyse', 'medicament', 'hospitalisation']
+            quand: ['acte', 'analyse', 'medicament', natureLigneConsommable, 'hospitalisation']
           )),
       const ChampDef(
           nom: 'designation',
@@ -274,8 +276,11 @@ class _EtatFacturation extends State<EcranFacturation> {
           ));
         }
       case 'medicament':
+      case natureLigneConsommable:
+        // Le stock nomme ses consommables (catégorie de produit) : la nature « Consommable » les propose, « Médicament » ne les propose plus (le brouillard de caisse les ventile à part).
         for (final p in m.collection('produits').actives) {
           if (n(p['stockDetail']) <= 0) continue;
+          if (produitEstConsommable(p) != (nature == natureLigneConsommable)) continue;
           liste.add((
             libelle:
                 '${p['designation']} (${nombre(p['stockDetail'])} ${p['unite']})',
@@ -440,6 +445,44 @@ class _EtatFacturation extends State<EcranFacturation> {
     );
   }
 
+  /// Le nom du responsable qui a autorisé la remise exceptionnelle de la pièce en cours (vide : aucune autorisation donnée).
+  String _remiseAutorisePar = '';
+
+  /// Le refus nommé de la remise au-delà du seuil ; s'il existe des responsables autorisés, la modale permet de poser leur autorisation (nommée, tracée sur la pièce), puis l'émission reprend.
+  void _demanderAutorisationRemise(RefusSession refus) {
+    final m = _c!.magasin;
+    final autorisateurs = SessionCaissePoste.autorisateursRemise(m);
+    ToastsSigh.afficher(context, '${refus.code} : ${refus.motif}', type: TypeToast.erreur, detail: refus.geste, duree: const Duration(seconds: 12));
+    if (autorisateurs.isEmpty) return;
+    final form = ControleurFormulaire([
+      ChampDef(
+          nom: 'autorisePar',
+          libelle: 'Remise autorisée par',
+          type: TypeChamp.select,
+          requis: true,
+          col: ColChamp.plein,
+          options: [for (final a in autorisateurs) OptionChamp(a.nom, a.nom)]),
+    ], {'autorisePar': autorisateurs.first.nom});
+    afficherModale<void>(context,
+        titre: 'Remise exceptionnelle : autorisation',
+        sousTitre: 'Seul un responsable qui détient le geste « Autoriser une remise exceptionnelle » peut l’autoriser',
+        corps: FormulaireSigh(controleur: form),
+        pied: (fermer) => [
+              BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+              BoutonSigh(
+                  key: const Key('remise:autoriser'),
+                  libelle: 'Autoriser et émettre',
+                  icone: LucideIcons.badgeCheck,
+                  onPressed: () {
+                    final v = form.valider();
+                    if (v == null) return;
+                    _remiseAutorisePar = '${v['autorisePar']}';
+                    fermer();
+                    _enregistrer(false);
+                  }),
+            ]);
+  }
+
   void _enregistrer(bool proforma) {
     if (_lignes.isEmpty || _patientCourant == null) {
       ToastsSigh.afficher(context, 'Ajouter au moins une prestation.',
@@ -453,6 +496,19 @@ class _EtatFacturation extends State<EcranFacturation> {
           type: TypeToast.erreur, detail: 'Le client libre n’a pas de dossier : choisir un patient du répertoire.');
       return;
     }
+    // LA REMISE EXCEPTIONNELLE (Direction, 23/11/2026, nuit) : au-delà du seuil réglé aux paramètres de caisse (proposition de 10 % de la pièce, à valider), l'émission exige l'autorisation d'un
+    // rôle qui détient le geste `caisse_autoriser_remise` : refus nommé sans.
+    if (!proforma) {
+      final t = _totaux();
+      final refus = SessionCaissePoste.controlerRemise(m, role: c.role, brut: t.brut, remises: t.remises, date: c.aujourdhui, autorisePar: _remiseAutorisePar);
+      if (refus != null) {
+        _remiseAutorisePar = '';
+        _demanderAutorisationRemise(refus);
+        return;
+      }
+    }
+    final remiseAutorisePar = _remiseAutorisePar;
+    _remiseAutorisePar = '';
     // La facture d'un PATIENT ne porte ni acheteur ni AIB (Direction de Baguidi, 16/11/2026, E3770) : plus de fenêtre « Facture normalisée » à contrôler.
     final r = _emettre(proforma);
     final annulations = <VoidCallback>[];
@@ -463,6 +519,7 @@ class _EtatFacturation extends State<EcranFacturation> {
       // Le numéro fiscal vient de la NORMALISATION, jamais d'un tirage à l'émission : une vente non soldée n'en porte pas (E2299).
       final aNormaliser = p['mecef'] == true;
       final fiche = {...p}..remove('mecef');
+      if (!proforma && _totaux().remises > 0) fiche['remiseAutorisePar'] = remiseAutorisePar.isEmpty ? m.utilisateur : remiseAutorisePar;
       if (_clientLibre) {
         fiche['clientLibre'] = true;
         fiche['venteComptoir'] = true;

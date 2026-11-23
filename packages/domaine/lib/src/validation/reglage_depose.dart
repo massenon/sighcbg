@@ -24,6 +24,11 @@ const String valGenreReglage = 'reglage_clinique';
 /// Les réglages qui se posent sous un GESTE RÉSERVÉ (clé du paramètre → geste). Une donnée : ajouter un réglage ici suffit à le rendre déposable depuis un fileul.
 const Map<String, String> reglagesSousGeste = {
   cleEncaisserResteSansPrix: gesteReglageEncaissementSansPrix,
+  // Les paramètres de caisse (23/11/2026, nuit) : compte du coffre, fond fixe, réserve de liquidité, seuil de remise.
+  cleCaisseFondFixe: gesteCaisseParametres,
+  cleCaisseReserveLiquidite: gesteCaisseParametres,
+  cleCaisseCompteCoffre: gesteCaisseParametres,
+  cleCaisseSeuilRemisePct: gesteCaisseParametres,
   // Le plan de travail annuel (lot PTA, 17/11/2026) : découpage, seuil de retard et préfixe de numérotation.
   ptaCleDecoupage: gestePtaRegler,
   ptaCleSeuilRetard: gestePtaRegler,

@@ -1,0 +1,188 @@
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:sigh_domaine/sigh_domaine.dart';
+
+import '../../donnees/parcours_caisse.dart';
+import '../../donnees/session_caisse_poste.dart';
+import '../../kit/kit.dart';
+import '../../shell/contexte_ecran.dart';
+import '../../shell/gestes_ecran.dart';
+import 'commun.dart';
+
+/// `m8-credits-patients` — « Crédits patients (avoirs à rendre) » (Direction de Baguidi, réponses du 23/11/2026, nuit) : le reliquat DU PATIENT, c'est-à-dire ce que la clinique lui doit (trop-perçu,
+/// avoir non remboursé, utilisable plus tard). Il est rattaché au DOSSIER du patient, jamais au caissier. Pour chaque patient : le solde, l'historique (avoir, bon, remboursement, imputation), le
+/// remboursement (un bon, qui se valide, puis se paie en espèces dans la session) et l'IMPUTATION sur une pièce du patient (aucun mouvement d'espèces, débit du solde d'avoir, écriture équilibrée).
+///
+/// À ne pas confondre avec « Reliquats » (`m8-reliquats`), le RESTE DÛ d'une facture : là, c'est le patient qui doit à la clinique ; ici, c'est la clinique qui doit au patient.
+class EcranCreditsPatients extends StatelessWidget with EcranMaquette {
+  const EcranCreditsPatients({super.key});
+
+  @override
+  String get titre => 'Crédits patients (avoirs à rendre)';
+
+  @override
+  String get description => 'Ce que la clinique doit aux patients (trop-perçu, avoir utilisable plus tard) : solde, historique, remboursement, imputation sur une pièce.';
+
+  @override
+  String get regle =>
+      'Le crédit d’un patient naît d’un avoir qui n’a pas été remboursé en espèces. Il reste attaché au dossier du patient, jamais au caissier. Il se rembourse (un bon de retour validé par un rôle autorisé, puis payé en espèces dans la session ouverte) ou il s’impute sur une pièce du patient : l’imputation ne remue aucune espèce, débite le solde de l’avoir et pose une écriture équilibrée. À ne pas confondre avec « Reliquats », le reste dû d’une facture.';
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ContexteEcran.of(context);
+    final mg = c.magasin;
+    return ListenableBuilder(
+        listenable: Listenable.merge([mg.collection('avoirs'), mg.collection(colBonsRetour), mg.collection(colMouvementsCaisse), mg.collection(colVersements), mg.collection(colSessionsCaisse), mg.collection('factures')]),
+        builder: (ctx, _) {
+          final avoirs = mg.collection('avoirs').actives;
+          final lignes = <Map<String, Object?>>[];
+          for (final id in patientsAvecCredit(avoirs)) {
+            final a = avoirs.firstWhere((x) => '${x['patientId']}' == id);
+            final solde = SessionCaissePoste.creditDuPatient(mg, id);
+            lignes.add({'id': id, 'patientId': id, 'patient': a['patient'] ?? '—', 'patientCode': a['patientCode'] ?? '', 'solde': solde, 'avoirs': avoirs.where((x) => '${x['patientId']}' == id && x['remboursement'] != 'especes').length});
+          }
+          final total = lignes.fold<num>(0, (a, l) => a + n(l['solde']));
+          final g = gestesEcran(c);
+          final peutTenir = g.peut(c.role, gesteCaisseSession);
+          final ouverte = SessionCaissePoste.ouverte(mg);
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const NoteSigh('Crédits patients : ce que la clinique DOIT aux patients. Le reste dû d’une facture (ce que le patient doit) est à « Reliquats de factures ».', key: Key('credits:note'), ton: TonSigh.info, icone: LucideIcons.info),
+            const SizedBox(height: 12),
+            KpiGrilleSigh(kpis: [
+              KpiSigh(libelle: 'Patients avec un crédit', valeur: nombre(lignes.where((l) => n(l['solde']) > 0).length), icone: LucideIcons.wallet),
+              KpiSigh(libelle: 'Crédit total à rendre', valeur: money(total < 0 ? 0 : total), icone: LucideIcons.coins, ton: total > 0 ? TonSigh.attention : TonSigh.succes),
+            ]),
+            const SizedBox(height: 16),
+            TableauSigh(
+              titre: 'Crédits par patient',
+              lignes: lignes,
+              taillePage: 15,
+              triInitial: 'solde',
+              sensInitial: 'desc',
+              nomExport: 'credits-patients',
+              messageVide: 'Aucun crédit patient.',
+              selectionnable: false,
+              actionsLigne: (context, l) => [
+                BoutonSigh(key: Key('credits:historique:${l['id']}'), libelle: 'Historique', icone: LucideIcons.history, taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _historique(context, c, l)),
+                if (c.droit.editer && n(l['solde']) > 0)
+                  BoutonSigh(key: Key('credits:rembourser:${l['id']}'), libelle: 'Proposer un remboursement', icone: LucideIcons.handCoins, taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _proposer(context, c, l)),
+                if (peutTenir && ouverte != null && n(l['solde']) > 0)
+                  BoutonSigh(key: Key('credits:imputer:${l['id']}'), libelle: 'Imputer sur une pièce', icone: LucideIcons.receipt, taille: TailleBouton.sm, onPressed: () => _imputer(context, c, l)),
+              ],
+              colonnes: [
+                ColonneTableau(cle: 'patientCode', libelle: 'Dossier', sansCoupure: true),
+                ColonneTableau(cle: 'patient', libelle: 'Patient'),
+                ColonneTableau(cle: 'avoirs', libelle: 'Avoirs', droite: true, texte: (l) => nombre(l['avoirs'])),
+                ColonneTableau(cle: 'solde', libelle: 'Solde du crédit', droite: true, texte: (l) => m(l['solde'])),
+              ],
+            ),
+          ]);
+        });
+  }
+
+  void _historique(BuildContext ctx, ContexteEcran c, Map<String, Object?> l) {
+    final mg = c.magasin;
+    final h = historiqueCredit('${l['patientId']}',
+        avoirs: mg.collection('avoirs').actives, bons: mg.collection(colBonsRetour).toutes, mouvements: mg.collection(colMouvementsCaisse).toutes, versements: mg.collection(colVersements).toutes);
+    afficherModale<void>(ctx,
+        titre: 'Historique du crédit',
+        sousTitre: '${l['patient']} — solde ${money(l['solde'])}',
+        corps: Column(key: const Key('credits:historique'), crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          if (h.isEmpty) const Text('Aucun mouvement.'),
+          for (final e in h)
+            Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Text('${e.date} — ${e.libelle}${e.montant == 0 ? '' : ' : ${e.montant > 0 ? '+' : '−'}${money(e.montant.abs())}'}', style: const TextStyle(fontSize: 14))),
+        ]),
+        pied: (fermer) => [BoutonSigh(libelle: 'Fermer', variante: VarianteBouton.secondaire, onPressed: fermer)]);
+  }
+
+  /// Le remboursement d'un crédit : un BON de retour sur l'un des avoirs du patient (le bon se valide, puis se paie à « Bons de retour et remboursements »).
+  void _proposer(BuildContext ctx, ContexteEcran c, Map<String, Object?> l) {
+    final avoirs = c.magasin.collection('avoirs').actives.where((a) => '${a['patientId']}' == '${l['patientId']}' && a['remboursement'] != 'especes').toList();
+    final form = ControleurFormulaire([
+      ChampDef(
+          nom: 'avoir',
+          libelle: 'Avoir',
+          type: TypeChamp.select,
+          requis: true,
+          col: ColChamp.plein,
+          options: [for (final a in avoirs) OptionChamp('${a['id']}', '${a['reference']} — ${a['factureNumero']} — ${money(a['montant'])}')]),
+      ChampDef(nom: 'motif', libelle: 'Motif', type: TypeChamp.select, requis: true, options: [for (final e in motifsRemboursement.entries) OptionChamp(e.key, e.value)]),
+      const ChampDef(nom: 'montant', libelle: 'Montant à rembourser (FCFA)', type: TypeChamp.nombre, requis: true),
+    ], {'montant': '${l['solde']}'});
+    afficherModale<void>(ctx,
+        titre: 'Proposer un remboursement du crédit',
+        sousTitre: '${l['patient']} — solde ${money(l['solde'])}',
+        corps: FormulaireSigh(controleur: form),
+        pied: (fermer) => [
+              BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+              BoutonSigh(
+                  key: const Key('credits:proposer:valider'),
+                  libelle: 'Proposer le bon',
+                  icone: LucideIcons.send,
+                  onPressed: () {
+                    final v = form.valider();
+                    if (v == null) return;
+                    final r = SessionCaissePoste.proposerBon(c.magasin, '${v['avoir']}',
+                        montant: n(num.tryParse('${v['montant']}'.replaceAll(RegExp(r'\s'), '').replaceAll(',', '.'))), motifCode: '${v['motif']}', maintenant: c.magasin.horloge());
+                    if (!r.ok) {
+                      ToastsSigh.afficher(ctx, '${r.refus!.code} : ${r.refus!.motif}', type: TypeToast.erreur, detail: r.refus!.geste, duree: const Duration(seconds: 10));
+                      return;
+                    }
+                    fermer();
+                    ToastsSigh.afficher(ctx, 'Bon ${r.fiche!['numero']} proposé : en attente de validation.', type: TypeToast.succes);
+                  }),
+            ]);
+  }
+
+  /// L'IMPUTATION du crédit sur une pièce du patient (la prochaine) : un versement « Crédit patient », sans mouvement d'espèces, dans la session ouverte.
+  void _imputer(BuildContext ctx, ContexteEcran c, Map<String, Object?> l) {
+    final factures = [
+      for (final f in c.magasin.collection('factures').actives)
+        if ('${f['patientId']}' == '${l['patientId']}' && f['type'] != 'Avoir' && n(f['reliquat']) > 0 && f['proforma'] != true) f
+    ];
+    if (factures.isEmpty) {
+      ToastsSigh.afficher(ctx, 'Aucune pièce à régler pour ce patient.', type: TypeToast.info, detail: 'Le crédit s’imputera sur sa prochaine pièce, à l’encaissement (type de versement « Crédit patient »).');
+      return;
+    }
+    final form = ControleurFormulaire([
+      ChampDef(
+          nom: 'facture',
+          libelle: 'Pièce à régler',
+          type: TypeChamp.select,
+          requis: true,
+          col: ColChamp.plein,
+          options: [for (final f in factures) OptionChamp('${f['id']}', '${f['numero']} — reste ${money(f['reliquat'])}')]),
+      const ChampDef(nom: 'montant', libelle: 'Montant imputé (FCFA)', type: TypeChamp.nombre, requis: true, aide: 'Au plus le solde du crédit et le reste de la pièce ; une prestation ne se règle qu’en entier.'),
+    ], {'facture': '${factures.first['id']}', 'montant': '${[n(l['solde']), n(factures.first['reliquat'])].reduce((a, b) => a < b ? a : b)}'});
+    afficherModale<void>(ctx,
+        titre: 'Imputer le crédit sur une pièce',
+        sousTitre: '${l['patient']} — solde ${money(l['solde'])}',
+        corps: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const NoteSigh('Aucun mouvement d’espèces : le solde de l’avoir est débité, la pièce est réglée, l’écriture est équilibrée (débit des clients, crédit des prestations).', ton: TonSigh.info),
+          const SizedBox(height: 8),
+          FormulaireSigh(controleur: form),
+        ]),
+        pied: (fermer) => [
+              BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+              BoutonSigh(
+                  key: const Key('credits:imputer:valider'),
+                  libelle: 'Imputer',
+                  icone: LucideIcons.receipt,
+                  onPressed: () {
+                    final v = form.valider();
+                    if (v == null) return;
+                    final montant = n(num.tryParse('${v['montant']}'.replaceAll(RegExp(r'\s'), '').replaceAll(',', '.')));
+                    try {
+                      final r = encaisserFacture(c.magasin, '${v['facture']}',
+                          montant: montant, versements: [VersementSaisi(montant: montant, type: codeTypeCreditPatient)], maintenant: c.aujourdhui);
+                      fermer();
+                      ToastsSigh.afficher(ctx, 'Crédit imputé : ${money(r.montantRegle)} sur la pièce.', type: TypeToast.succes, detail: 'Aucun mouvement d’espèces ; écriture équilibrée posée en brouillon.');
+                    } on RefusCaisse catch (e) {
+                      ToastsSigh.afficher(ctx, '${e.code} : ${e.motif}', type: TypeToast.erreur, duree: const Duration(seconds: 10));
+                    }
+                  }),
+            ]);
+  }
+}

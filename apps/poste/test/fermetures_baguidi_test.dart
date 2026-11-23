@@ -135,7 +135,9 @@ void main() {
         for (final code in modulesOuverts) {
           final hub = manifeste.ecran('hub-${code.toLowerCase()}');
           if (hub == null) continue;
-          final attendu = manifeste.tousLesEcrans.any((e) => !e.hub && e.module == code && o.peutVoir(role, e.id));
+          // + 23/11/2026 : un écran ouvert PAR UN GESTE RÉSERVÉ (le détenteur du geste de validation des bons de retour lit l'écran des bons) ouvre aussi la page d'accueil de son module.
+          final parGeste = DonneesNavigation.ecransOuvertsParGeste.keys.any((id) => manifeste.ecran(id)?.module == code && nav.matrice.peutVoir(role, id));
+          final attendu = parGeste || manifeste.tousLesEcrans.any((e) => !e.hub && e.module == code && o.peutVoir(role, e.id));
           // Une page d'accueil de module ne s'ouvre jamais hors de la matrice d'origine (celle d'un module décidé à chaud n'est pas relue : choix existant).
           if (ecranOuvertAuRole(nav, role, hub.id)) expect(attendu, isTrue, reason: '$role : hub-$code ouvert sans écran visible');
         }

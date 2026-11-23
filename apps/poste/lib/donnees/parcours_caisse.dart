@@ -222,7 +222,9 @@ ResultatCaisse encaisserFacture(
         ecritures: ecrituresActives,
         versementsExistants: versementsExistants,
         typesFiches: typesFiches,
-        modalitesFiches: modalitesFiches);
+        modalitesFiches: modalitesFiches,
+        // L'imputation du crédit du patient sur cette pièce : le solde est calculé ICI, depuis ses avoirs, ses remboursements, ses bons et ses imputations (jamais lu d'un écran).
+        creditPatient: SessionCaissePoste.creditDuPatient(m, '${facAct['patientId'] ?? ''}'));
     if (!rv.ok) {
       defaire();
       throw RefusCaisse(rv.refusCode ?? 'VERSEMENT_REFUSE', rv.refus!, lignes: rv.encaissement?.lignesRefusees ?? const []);

@@ -37,6 +37,8 @@ import 'm8/etat_caisse_modalite.dart';
 import 'm8/factures_tiers.dart';
 import 'm8/rapprochement_mobile_money.dart';
 import 'm8/session_ecrans.dart';
+import 'm8/credits_patients.dart';
+import 'm8/parametres_caisse.dart';
 import 'm8/facturation.dart';
 import 'm8/factures.dart';
 import 'm8/operations.dart';
@@ -117,6 +119,8 @@ Map<String, ConstruireEcran> ecransPortes(
     'm8-rapprochement-mm': (c, cfg) => const EcranRapprochementMobileMoney(),
     'm8-sessions-caisse': (c, cfg) => const EcranSessionsCaisse(),
     'm8-remboursements-caisse': (c, cfg) => const EcranRemboursementsCaisse(),
+    'm8-credits-patients': (c, cfg) => const EcranCreditsPatients(),
+    'm8-parametres-caisse': (c, cfg) => const EcranParametresCaisse(),
     'm8-operations': (c, cfg) => const EcranOperations(),
     if (controleur != null)
       'cfg-poste': (c, cfg) => ReglagesPoste(controleur: controleur, etatSync: etatSync),

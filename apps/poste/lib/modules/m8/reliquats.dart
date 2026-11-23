@@ -16,13 +16,17 @@ import 'impression.dart';
 class EcranReliquats extends StatelessWidget with EcranMaquette {
   const EcranReliquats({super.key});
 
+  /// Le titre dit CE QUE C'EST : le reste dû d'une facture (la clinique est créancière). Le crédit d'un patient (la clinique lui doit de l'argent) est à « Crédits patients ».
+  @override
+  String get titre => 'Reliquats de factures (restes dus)';
+
   @override
   String get description =>
       'Suivi des règlements différés et des écarts à régulariser, y compris par Mobile Money.';
 
   @override
   String get regle =>
-      'Le reliquat est enregistré à l’ouverture puis régularisé au règlement différé. Le patient qui ne peut pas payer prend un engagement écrit chez le comptable, avec une date ou un échéancier. Faute de règlement, il bascule en client insolvable : la créance reste due et tracée, elle n’est jamais effacée.';
+      'Reste dû d’une facture : le patient doit à la clinique (le crédit d’un patient, ce que la clinique lui doit, est à « Crédits patients »). Le reliquat est enregistré à l’ouverture puis régularisé au règlement différé. Le patient qui ne peut pas payer prend un engagement écrit chez le comptable, avec une date ou un échéancier. Faute de règlement, il bascule en client insolvable : la créance reste due et tracée, elle n’est jamais effacée.';
 
   static int _jours(Fiche f, DateTime auj) {
     final d = DateTime.tryParse('${f['date']}');
