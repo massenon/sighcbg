@@ -24,10 +24,6 @@ class EcranBadges extends StatefulWidget with EcranMaquette {
   @override
   String get description => 'Un badge par agent : émission, remise, validité, retrait — et le code de contrôle qui permet de le vérifier.';
   @override
-  String get regle =>
-      'Un badge se RETIRE, il ne se supprime jamais : la fiche d’un badge perdu est précisément celle qu’on ressort le jour où quelqu’un se présente avec. Le code QR ne porte que le matricule et le numéro de série — ni nom, ni fonction : un badge se photographie dans un couloir, et la vérification doit passer par le logiciel, seul à savoir si le badge est encore valide.';
-
-  @override
   State<EcranBadges> createState() => _EtatBadges();
 }
 

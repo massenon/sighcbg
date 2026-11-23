@@ -64,12 +64,6 @@ class EcranCatalogueTarifaire extends StatelessWidget with EcranMaquette {
           final provisoires = toutes.where((r) => r['etat'] == 'Provisoire').length;
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             cfaLectureSeule(c),
-            const NoteSigh(
-                'Le catalogue tarifaire est le référentiel central qui associe chaque prestation, acte ou produit de santé à un tarif, des règles de facturation et des modalités de prise en charge. '
-                'Il relie l’activité médicale (consultations, actes techniques, séjours, examens, pharmacie) à la facturation du patient et au financement de l’établissement. '
-                'Les tarifs affichés sont ceux du moteur des prix, au jour de l’écran : ils ne se saisissent pas ici.',
-                icone: LucideIcons.bookMarked),
-            const SizedBox(height: 12),
             KpiGrilleSigh(kpis: [
               KpiSigh(libelle: 'Lignes du catalogue', valeur: nombre(toutes.length), icone: LucideIcons.bookMarked, indice: 'au jour du ${dateFR(c.aujourdhui)}'),
               KpiSigh(libelle: 'Prix en vigueur', valeur: nombre(toutes.length - sansPrix), icone: LucideIcons.badgeCheck, ton: TonSigh.succes),

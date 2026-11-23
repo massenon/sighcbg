@@ -40,10 +40,6 @@ class EcranEcheances extends StatefulWidget with EcranMaquette {
   String get description => 'Suivi des obligations fiscales et sociales : ce qui est dû, ce qui approche, ce qui est réglé.';
 
   @override
-  String get regle =>
-      'Chaque obligation du calendrier est déroulée sur l’exercice. Une échéance dépassée et non réglée est signalée à l’ouverture de l’écran — une pénalité se constate rarement à temps. La validation d’un paiement porte son auteur, sa date et sa référence de quittance.';
-
-  @override
   List<Widget> actionsEntete(BuildContext context) => [
         BoutonSigh(
             libelle: 'Obligations & règles',

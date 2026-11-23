@@ -29,10 +29,6 @@ class EcranSeuilRentabilite extends StatefulWidget with EcranMaquette {
   String get description => 'Charges fixes et variables, marge sur coût variable, seuil, point mort et marge de sécurité.';
 
   @override
-  String get regle =>
-      'Le seuil repose sur une distinction et une seule : les charges qui suivent l’activité et celles qui tombent qu’on travaille ou non. Cette répartition est un jugement de gestion, pas une donnée du plan comptable : elle est proposée, affichée et corrigeable compte par compte. La cacher donnerait un seuil qui a l’air d’un fait alors qu’il dépend d’un choix.';
-
-  @override
   List<Widget> actionsEntete(BuildContext context) {
     final c = ContexteEcran.of(context);
     return [
