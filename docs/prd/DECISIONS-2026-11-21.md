@@ -178,3 +178,18 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Pointage | Tolérances et seuils | RÉGLABLES (valeurs d'attente à valider par la clinique) |
 | Import produits (AF) | Référentiel produits par un fileul | OUI, à lancer : tout fileul qui a le droit peut déposer ; vérification et validation AUTOMATIQUES ; la mère applique EN UN SEUL BLOC |
 | Sauvegarde locale | Scans de la mère | Copie incrémentale TOUTES LES HEURES (comme la copie hors site) |
+
+## Dossier de la clinique d'origine (PRD session de caisse) rapproché, 23/11/2026
+
+Écart assumé : la clinique d'origine a archivé le rôle pharmacien (valideurs : gestionnaire de stock, DAF, comptable) ; ici le pharmacien est rouvert (D. du 23/11) et valide aussi, les autres valideurs se règlent par RBAC.
+
+| Réf. | Sujet | Décision |
+|---|---|---|
+| BK Q1/Q4 | Validation et enchaînement | Personne ne valide sa propre session ; une session en attente de validation n'empêche pas d'en ouvrir une autre |
+| BK Q5 | Trop-perçu | Le caissier CHOISIT, tracé : rendre en espèces ou laisser au crédit patient ; pas de péremption (état de vieillissement pour le comptable) |
+| BK Q5b | Crédit patient et sortie d'hospitalisation | Le crédit peut solder une facture, sortie comprise (RG-06 : seul le solde change) ; refus nommés crédit insuffisant / autre patient |
+| BK Q6b | Catégorie de ligne | Ajouter `consommable` (brouillard par catégorie) |
+| BK Q7 | Écran Remboursements & annulations | ÉTENDU (session, versement d'origine, à valider / validé / payé), collection gardée |
+| BK Q8 | Acompte non affecté / crédit patient | Deux concepts |
+| BK 17-18 | Alimentation de caisse, synchronisation | `approvisionner_caisse` (DAF, comptable), alerte de liquidité (seuil vide) ; session sur un poste, numéro SC-AAAA-nnnn, jamais au téléphone, rejeu refusé dans une session clôturée |
+| BK 23 | Modules du catalogue externe | Écartés : Power BI, interfaçage assureurs, ERP externes, résultats de laboratoire par courriel ; à mesurer : consentement/complétude du dossier, planning des salles du bloc, majorations horaires des tarifs |
