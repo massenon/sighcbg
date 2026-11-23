@@ -216,6 +216,8 @@ class DonneesNavigation {
   DonneesNavigation avecSpecialites(Iterable<Map<String, Object?>> fiches) {
     final actives = [for (final f in fiches) if (f['statut'] != 'archive' && '${f['code'] ?? ''}'.isNotEmpty) f];
     if (actives.isEmpty) return this;
+    // Le domaine où la rangée « Spécialités » se trouve au manifeste ADAPTÉ (le nouveau ruban depuis le 23/11/2026) ; à défaut, celui de la maquette.
+    final domaineSpec = manifeste.rangees.where((r) => r.code == specModule && r.label == specRangeeLibelle).map((r) => r.domaine).firstOrNull ?? specDomaine;
     final ecrans = <EcranNav>[];
     final descriptions = {..._descriptions};
     final modeles = <String, String>{};
@@ -231,7 +233,7 @@ class DonneesNavigation {
             icone: v == SpecVue.hub ? '${f['icone'] ?? 'stethoscope'}' : ['clipboard-list', 'calendar-days', 'chart-column'][v.index - 1],
             module: specModule,
             moduleLabel: specRangeeLibelle,
-            domaine: specDomaine,
+            domaine: domaineSpec,
             hub: false,
             standalone: false,
             roles: modele?.roles));
@@ -245,7 +247,7 @@ class DonneesNavigation {
     return DonneesNavigation(
         manifeste: manifeste.avecEcrans(
             ecrans: ecrans,
-            domaine: specDomaine,
+            domaine: domaineSpec,
             code: specModule,
             libelleRangee: specRangeeLibelle,
             icone: 'stethoscope',
@@ -329,20 +331,38 @@ class DonneesNavigation {
     // 4. Nouveau ruban (nom : [nomRubanServicesCliniquesParDefaut], Direction, 23/11/2026) : Hospitalisation (M3), Maternité, Naissances & Décès (M4) et Laboratoire (M5) quittent le ruban « Soins » pour un ruban à part. Seul le
     //    RATTACHEMENT change (domaine des rangées et des écrans) : identifiants d'écrans, modules, rôles et collections restent ceux de la maquette, les droits aussi (ils se résolvent par écran).
     //    Idempotent : une fois déplacées, les rangées ne sont plus du domaine « Soins ».
-    final deplacees = <Object?>{
+    bool deplace(Object? domaine, Object? code, Object? label, {required bool alias, required bool secondaire}) =>
+        domaine == domaineSourceServicesCliniques &&
+        !alias &&
+        (modulesServicesCliniques.contains(code) || (code == moduleRangeesServicesCliniques && secondaire && rangeesServicesCliniques.contains(label)));
+    final deplacees = [
       for (final m in modules)
-        if (m['domaine'] == domaineSourceServicesCliniques && modulesServicesCliniques.contains(m['code']) && m['secondaire'] != true && m['alias'] != true) m['code']
-    };
+        if (deplace(m['domaine'], m['code'], m['label'], alias: m['alias'] == true, secondaire: m['secondaire'] == true)) m
+    ];
     if (deplacees.isNotEmpty) {
-      for (final m in modules) {
-        if (m['domaine'] == domaineSourceServicesCliniques && deplacees.contains(m['code']) && m['secondaire'] != true && m['alias'] != true) m['domaine'] = nomRubanServicesCliniques;
+      final libelles = {for (final m in deplacees) '${m['code']}|${m['label']}'};
+      for (final m in deplacees) {
+        m['domaine'] = nomRubanServicesCliniques;
       }
       for (final e in ecrans) {
-        if (e['domaine'] == domaineSourceServicesCliniques && deplacees.contains(e['module'])) e['domaine'] = nomRubanServicesCliniques;
+        if (e['domaine'] == domaineSourceServicesCliniques && libelles.contains('${e['module']}|${e['moduleLabel']}')) e['domaine'] = nomRubanServicesCliniques;
       }
       if (!domaines.any((d) => d['nom'] == nomRubanServicesCliniques)) {
         final i = domaines.indexWhere((d) => d['nom'] == domaineSourceServicesCliniques);
         domaines.insert(i >= 0 ? i + 1 : domaines.length, {'nom': nomRubanServicesCliniques, 'icone': iconeRubanServicesCliniques});
+      }
+      // L'ORDRE du méga-menu est celui de la capture de la Direction : Spécialités, Médecine du travail, Hospitalisation, Maternité, Laboratoire.
+      final ordre = [for (final m in modules) m['domaine'] == nomRubanServicesCliniques];
+      final cibles = [for (final m in modules) if (m['domaine'] == nomRubanServicesCliniques) m];
+      int rang(Map<String, Object?> m) {
+        final i = [for (final l in rangeesServicesCliniques) l].indexOf('${m['label']}');
+        if (m['code'] == moduleRangeesServicesCliniques && i >= 0) return i;
+        return rangeesServicesCliniques.length + ['M3', 'M4', 'M5'].indexOf('${m['code']}');
+      }
+      cibles.sort((a, b) => rang(a).compareTo(rang(b)));
+      var k = 0;
+      for (var p = 0; p < modules.length; p++) {
+        if (ordre[p]) modules[p] = cibles[k++];
       }
     }
     return {...j, 'domaines': domaines, 'modules': modules, 'ecrans': ecrans};
@@ -356,8 +376,11 @@ class DonneesNavigation {
   static const iconeRubanServicesCliniques = 'heart-pulse';
   static const domaineSourceServicesCliniques = 'Soins';
 
-  /// Les modules (identifiants techniques, inchangés) dont la rangée principale passe au nouveau ruban : Hospitalisation, Maternité, Naissances & Décès, Laboratoire.
-  static const modulesServicesCliniques = {'M3', 'M4', 'M5'};
+  /// Ce qui passe au nouveau ruban (capture de la Direction du 23/11/2026, dans cet ordre) : les rangées SECONDAIRES de M2 « Spécialités » et « Médecine du travail » ([rangeesServicesCliniques]), puis les
+  /// rangées principales des modules M3 (Hospitalisation) et M4 (Maternité, Naissances & Décès). Le Laboratoire (M5) RESTE dans « Soins » (Direction, 23/11/2026) : la section entière, avec banque de sang et donneurs. Identifiants techniques inchangés ; « Soins » garde Patients, Consultations & prescriptions, Imagerie médicale et Laboratoire.
+  static const modulesServicesCliniques = {'M3', 'M4'};
+  static const moduleRangeesServicesCliniques = 'M2';
+  static const rangeesServicesCliniques = ['Spécialités', 'Médecine du travail'];
 
   /// Tranche de portage (1 à 6) d'un écran, ou `null`.
   int? tranche(String id) => (_parite[id]?['tranche'] as num?)?.toInt();

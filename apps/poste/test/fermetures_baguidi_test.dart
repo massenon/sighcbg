@@ -155,16 +155,16 @@ void main() {
     await t.pump(const Duration(seconds: 10));
   });
 
-  testWidgets('RUBAN : l\'administrateur retrouve le ruban des services cliniques avec la banque de sang et les donneurs', (t) async {
+  testWidgets('RUBAN : l\'administrateur retrouve le domaine Soins avec la banque de sang et les donneurs', (t) async {
     await monter(t, jeu());
     for (final d in ['Accueil', 'Soins', DonneesNavigation.nomRubanServicesCliniquesParDefaut, 'Logistique', 'Finances', 'RH', 'Administration', 'Système', 'Pilotage']) {
       expect(find.byKey(Key('domaine-$d')), findsOneWidget, reason: d);
     }
-    // Depuis le 23/11/2026 (Direction), le laboratoire a son ruban : « Hospitalisation » (le nom est un réglage, lu dans DonneesNavigation).
-    await t.tap(find.byKey(Key('domaine-${DonneesNavigation.nomRubanServicesCliniquesParDefaut}')));
+    // Le laboratoire (banque de sang, donneurs) reste dans « Soins » (Direction, 23/11/2026) ; le ruban « Hospitalisation » existe à côté.
+    await t.tap(find.byKey(const Key('domaine-Soins')));
     await t.pump();
     if (find.byKey(const Key('panneau-ruban')).evaluate().isEmpty) {
-      await t.tap(find.byKey(Key('domaine-${DonneesNavigation.nomRubanServicesCliniquesParDefaut}')));
+      await t.tap(find.byKey(const Key('domaine-Soins')));
       await t.pump();
     }
     expect(find.byKey(const Key('pastille-m5-banque-sang')), findsOneWidget);
