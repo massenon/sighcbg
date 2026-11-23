@@ -47,6 +47,10 @@ const String gesteValiderSeuilInterim = 'valider_seuil_labo_interim';
 /// une fiche de rôle accorde ou retire. Proposer reste le droit d'ÉDITER l'écran.
 const String gesteDeciderPrix = 'tarif_decider';
 
+/// VALIDER À DISTANCE (décision AD du 23/11/2026, confirmée le soir) : sur un poste rattaché, un « Oui » vaut PROPOSITION (même celui de la Direction) ; ce geste réservé permet en plus de
+/// déposer une DÉCISION SIGNÉE (auteur, rôle, date, motif, empreinte) que la MÈRE applique sous le rôle de l'auteur, après avoir contrôlé ce droit chez elle. Origine : la Direction.
+const String gesteValiderADistance = 'valider_a_distance';
+
 /// Dater un prix dans le PASSÉ (T6, Direction) : la DAF et la Direction seulement d'origine, avec motif ; refusé dès qu'une pièce a utilisé la prestation depuis la date.
 const String gesteDaterPrixPasse = 'tarif_dater_passe';
 
@@ -372,6 +376,13 @@ const List<GesteReserve> gestesReserves = [
       ecran: 'cfg-tarifs',
       rolesDefaut: ['admin', 'da', 'direction'],
       aide: 'Une proposition de prix ne change rien avant le Oui. Proposer est le droit d’éditer l’écran « Tarifs et prix » ; décider est celui-ci. Origine : l’administrateur, la DAF, la Direction.'),
+  GesteReserve(
+      id: gesteValiderADistance,
+      libelle: 'Valider à distance par une décision signée',
+      module: 'CFG',
+      ecran: 'cfg-tarifs',
+      rolesDefaut: ['direction'],
+      aide: 'Depuis un poste rattaché, un Oui vaut proposition ; ce droit permet en plus de déposer une décision signée (auteur, rôle, date, motif, empreinte) que la mère applique sous votre rôle, après avoir contrôlé ce droit chez elle. Origine : la Direction.'),
   GesteReserve(
       id: gesteDaterPrixPasse,
       libelle: 'Dater un prix dans le passé',
