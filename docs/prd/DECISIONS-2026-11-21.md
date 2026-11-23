@@ -172,3 +172,16 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Alerte d'un fileul « jamais vu » (U 11) | UN JOUR (et non trois) |
 | Instantané daté du stock (AC), horodatage de création des factures (AD) | À faire |
 | Retrait de `catalogueTarifs` (AF) | EN SUSPENS : la Direction demande pourquoi le retirer ; rien n'est retiré tant qu'elle n'a pas tranché |
+
+## Décisions du 23/11/2026 (suite : Q, P, S, R, arbitrages, caisse par sessions)
+
+| Réf. | Sujet | Décision |
+|---|---|---|
+| Q | Seuils d'alerte de variation du laboratoire | Jugés au seuil validé en vigueur à la date de la VALIDATION BIOLOGIQUE (jamais en arrière) ; seuil relatif non évalué si la valeur précédente est nulle (seul l'absolu l'est) ; l'alerte se voit du médecin au comparatif ; les seuils ne sont pas au centre « Validations en attente » (geste propre Enregistré puis Validé, motif obligatoire) |
+| P | Import de résultats par un fileul | La mère confirme seulement si elle écrit EXACTEMENT les mêmes lignes (`RESULTAT_DIFFERENT`) ; fiche utilisée par un acte émis non archivée si la mère refuse ; annulation du lot chez le fileul permise tant que la mère n'a pas statué ; jeu restreint de configuration : ÉTENDRE AU PERSONNEL (les lignes voyagent dans la demande : droit paie exigé de l'auteur, refus nommé sinon) |
+| S, R | Fichiers, Grand Stock | Confirmés (voir tableaux précédents) |
+| AM | Article sans prix | REFUSÉ À LA COMPOSITION (remplace la décision locale du 16/11 « prix à valoriser ») |
+| AG | Écritures d'inventaire en clôture | Piloté par le RBAC : défaut comptable et DAF, l'administrateur peut l'ajouter par la fiche de rôle |
+| Caisse | Sessions de caisse (vacations) | À IMPLÉMENTER après analyse de l'existant : ouverture obligatoire avec fond de caisse et billetage, comparaison au solde de clôture précédent, une seule session active par caissier et poste, facturation/encaissement verrouillés sans session OUVERTE, rattachement de chaque reçu à la session, clôture avec montant théorique / réel / écart et brouillard de caisse par mode et par catégorie, statuts OUVERTE / EN_ATTENTE_VALIDATION / CLOTUREE |
+| Caisse | Reliquats et remboursements | Reliquat de caisse (report de fond), reliquat patient (avoir) rattaché au dossier du patient et non au caissier, remboursement avec bon d'avoir ou de retour validé et lien obligatoire avec le reçu d'origine, alimentation de caisse (mouvement interne), file « Remboursements à effectuer » à l'ouverture, alerte de liquidité |
+| Règles métier | Stock, audit, retours, remises | Disponibilité vérifiée en temps réel avec alerte au seuil minimal ; sortie FEFO ; circuit de retour avec réintégration contrôlée et avoir tracé en caisse ; calcul de la part assurance et du reste à charge, remises exceptionnelles soumises à autorisation ; journalisation (utilisateur, horodatage, motif) de chaque facture, encaissement, annulation, modification de stock |
