@@ -12,6 +12,7 @@ import 'ag_commun.dart';
 import 'ag_rendezvous.dart' show EcranCrudAg;
 import 'sp_commun.dart';
 import 'sp_natures_travail.dart';
+import 'sp_prestataire_externe.dart';
 import 'sp_ecrans.dart' show dateHeureFr, specVrai;
 
 /// LA MÉDECINE DU TRAVAIL — cœur de métier de la clinique et seule spécialité aux écrans propres : les visites (embauche, périodique, reprise) et la
@@ -203,8 +204,11 @@ ConsultationEnregistree enregistrerVisiteTravail(ContexteEcran c, Fiche spec, Ma
     annulations.add(emission.annuler);
   }
   final montant = emission == null ? 0 : emission.factures.fold<num>(0, (a, f) => a + nombreOuZero(f['montantTTC']));
-  final praticien = '${v['medecin'] ?? ''}';
-  final praticienId = m.collection('personnel').actives.where((e) => e['nomComplet'] == praticien).map((e) => '${e['id']}').firstOrNull;
+  // Visite réalisée par un prestataire externe : résolue avant toute écriture (refus nommé), écrite avec la visite.
+  final externe = resoudrePrestationExterne(m, v);
+  final praticien = externe?.nom ?? '${v['medecin'] ?? ''}';
+  final praticienId = externe != null ? null : m.collection('personnel').actives.where((e) => e['nomComplet'] == praticien).map((e) => '${e['id']}').firstOrNull;
+  final champsExterne = externe == null ? const <String, Object?>{} : ecrirePrestationExterne(m, externe, specialite: 'Médecine du travail', date: date, annulations: annulations);
   final base = specNouvelleConsultation(
       fiche: spec,
       patient: patient,
@@ -225,6 +229,7 @@ ConsultationEnregistree enregistrerVisiteTravail(ContexteEcran c, Fiche spec, Ma
     'entreprise': choisie.nom,
     'poste': '${saisie.reponses['poste'] ?? patient['profession'] ?? ''}',
     'aptitude': aptitude,
+    ...champsExterne,
     if (emission != null) 'factureId': emission.factures.first['id'],
     if (emission != null) 'factureNumero': emission.factures.first['numero'],
   }, prefixe: 'CON');
@@ -388,7 +393,7 @@ class EcranMdtVisites extends StatelessWidget with EcranMaquette {
           requis: true,
           col: ColChamp.plein,
           condition: (controle: 'nature', quand: [mdtChoixAutre]),
-          aide: 'Sans acte tarifé : la visite s’enregistre sans pièce de caisse, et la nature est proposée aux visites suivantes.'),
+          aide: 'La nature reçoit son acte au catalogue tarifaire, prix à valider (« Tarifs et prix ») : la visite génère sa pièce de caisse dès que le prix est validé. Elle est proposée aux visites suivantes.'),
       ChampDef(
           nom: 'entrepriseId',
           libelle: 'Entreprise cliente',
@@ -470,6 +475,7 @@ class EcranMdtVisites extends StatelessWidget with EcranMaquette {
             ('Poste', r['poste']),
             ('Date', dateHeureFr(r['date'])),
             ('Médecin du travail', r['medecin']),
+            if (specLibelleRealisePar(r) != null) ('Réalisée par', specLibelleRealisePar(r)),
             ('Avis d’aptitude', r['aptitude']),
             ('Diagnostic', r['diagnostic']),
             if (fa != null) ('Fiche d’aptitude', '${fa['reference']}${fa['valableJusqua'] != null ? ' — valable jusqu’au ${_jour(fa['valableJusqua'])}' : ''}'),

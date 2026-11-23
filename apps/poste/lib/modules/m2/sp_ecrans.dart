@@ -282,6 +282,7 @@ class EcranSpecialiteConsultation extends StatelessWidget with EcranMaquette {
             ('Patient', '${r['patient']} — ${r['patientCode']}'),
             ('Date', dateHeureFr(r['date'])),
             ('Praticien', r['medecin']),
+            if (specLibelleRealisePar(r) != null) ('Réalisée par', specLibelleRealisePar(r)),
             ('Motif', r['motif']),
             ('Diagnostic', r['diagnostic']),
             if (specVrai(r['conduite'])) ('Conduite à tenir', r['conduite']),

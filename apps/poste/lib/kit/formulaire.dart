@@ -156,6 +156,9 @@ class ControleurFormulaire extends ChangeNotifier {
   bool visible(ChampDef c) {
     final cond = c.condition;
     if (cond == null) return true;
+    // Un champ qui dépend d'un champ MASQUÉ est masqué aussi (la valeur oubliée d'un champ caché ne fait pas reparaître ses dépendants).
+    final pere = champs.where((x) => x.nom == cond.controle && x.condition != null).firstOrNull;
+    if (pere != null && !visible(pere)) return false;
     final v = _valeurs[cond.controle];
     return v is List
         ? v.any((x) => cond.quand.contains(x))

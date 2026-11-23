@@ -170,6 +170,113 @@ void main() {
   });
 
   group('la consultation spécialisée : le formulaire naît du modèle', () {
+    // Direction, 23/11/2026 : « Prestation réalisée par » — une personne de la clinique ou un prestataire externe (modèle et liste de M10 « Prestataires externes », une seule source).
+    Future<ControleurFormulaire> ouvrirNouvelle(WidgetTester t, Magasin m) async {
+      await ouvrir(t, m, 'spec-cardiologie-consultation', role: 'medecin');
+      await toucher(t, find.text('Nouvelle consultation').first);
+      return t.widget<FormulaireSigh>(find.byType(FormulaireSigh).last).controleur;
+    }
+
+    cas('prestation réalisée par un prestataire externe de la liste : le prestataire signe, la rémunération suit son tarif par acte, son compteur d\'actes avance', (t) async {
+      final m = magasin(consultations: false, seulement: 'CBG/2/26');
+      final col = m.collection('prestataires');
+      final p = col.inserer({'statut': 'actif', 'reference': 'PE-9001', 'nom': 'Cardiologue Test', 'specialite': 'Cardiologie', 'tarifActe': 12000, 'tarifAFournir': false, 'actesRealises': 4, 'factureNormalisee': true}, prefixe: 'PRE').fiche;
+      final ctl = await ouvrirNouvelle(t, m);
+      expect(ctl.champs.firstWhere((c) => c.nom == 'realisePar').options.map((o) => o.libelle), ['Une personne de la clinique', 'Un prestataire externe']);
+      expect(find.byKey(const Key('kit:champ:prestataireId')), findsNothing, reason: 'par défaut : une personne de la clinique');
+      expect(find.byKey(const Key('kit:champ:medecin')), findsOneWidget);
+      ctl.poser('realisePar', 'externe');
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const Key('kit:champ:medecin')), findsNothing, reason: 'le praticien de la clinique ne se choisit plus');
+      expect(ctl.champs.firstWhere((c) => c.nom == 'prestataireId').options.last.libelle, 'Autre prestataire…');
+      expect(find.byKey(const Key('kit:champ:remunerationPrestataire')), findsOneWidget);
+      expect(find.byKey(const Key('kit:champ:referencePrestataire')), findsOneWidget);
+      ctl.poser('patientCode', 'CBG/2/26');
+      ctl.poser('prestataireId', '${p['id']}');
+      ctl.poser('referencePrestataire', 'FAC-EXT-17');
+      ctl.poser('diagnostic', 'Hypertension artérielle');
+      await toucher(t, find.text('Enregistrer la consultation').last);
+      final c = m.collection('consultations').toutes.single;
+      expect([c['realisePar'], c['prestataireId'], c['prestataireNom'], c['medecin']], ['externe', p['id'], 'Cardiologue Test', 'Cardiologue Test']);
+      expect([c['remunerationPrestataire'], c['remunerationAValider'], c['referencePrestataire']], [12000, false, 'FAC-EXT-17']);
+      expect(col.parId(p['id'])!['actesRealises'], 5, reason: 'montant dû = tarif par acte × actes réalisés (M10)');
+      expect(m.collection('factures').toutes, hasLength(1), reason: 'le patient est facturé comme toujours');
+    });
+
+    cas('« Autre prestataire… » : la fiche est créée (tarif par acte à fournir, jamais zéro), la rémunération est « à valider », un nom déjà connu ne crée aucun doublon', (t) async {
+      final m = magasin(consultations: false, seulement: 'CBG/2/26');
+      final col = m.collection('prestataires');
+      final avant = col.toutes.length;
+      var ctl = await ouvrirNouvelle(t, m);
+      ctl.poser('realisePar', 'externe');
+      ctl.poser('prestataireId', '__autre__');
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const Key('kit:champ:prestataireAutre')), findsOneWidget);
+      ctl.poser('realisePar', 'clinique');
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const Key('kit:champ:prestataireAutre')), findsNothing, reason: 'masqué avec son parent : la valeur oubliée ne le fait pas reparaître');
+      ctl.poser('realisePar', 'externe');
+      ctl.poser('patientCode', 'CBG/2/26');
+      ctl.poser('prestataireAutre', 'Dr Nouveau Intervenant');
+      ctl.poser('diagnostic', 'RAS');
+      await toucher(t, find.text('Enregistrer la consultation').last);
+      expect(col.toutes.length, avant + 1);
+      final f = col.toutes.firstWhere((x) => x['nom'] == 'Dr Nouveau Intervenant');
+      expect([f['tarifAFournir'], f['tarifActe'], f['actesRealises'], f['statut']], [true, 0, 1, 'actif']);
+      expect('${f['reference']}', startsWith('PE-'));
+      final c = m.collection('consultations').toutes.single;
+      expect([c['prestataireId'], c['remunerationPrestataire'], c['remunerationAValider']], [f['id'], null, true]);
+      // la même saisie (sans accent ni casse) retrouve la fiche : aucun doublon, le compteur avance
+      ctl = await ouvrirNouvelle(t, m);
+      ctl.poser('realisePar', 'externe');
+      ctl.poser('prestataireId', '__autre__');
+      ctl.poser('patientCode', 'CBG/2/26');
+      ctl.poser('prestataireAutre', ' dr nouveau intervenant ');
+      ctl.poser('diagnostic', 'RAS');
+      await toucher(t, find.text('Enregistrer la consultation').last);
+      expect(col.toutes.length, avant + 1);
+      expect(col.parId(f['id'])!['actesRealises'], 2);
+    });
+
+    cas('prestataire externe sans choix, sans nom, ou rémunération illisible : refus, rien d\'écrit', (t) async {
+      final m = magasin(consultations: false, seulement: 'CBG/2/26');
+      final avant = m.collection('prestataires').toutes.length;
+      final ctl = await ouvrirNouvelle(t, m);
+      ctl.poser('realisePar', 'externe');
+      ctl.poser('patientCode', 'CBG/2/26');
+      ctl.poser('diagnostic', 'RAS');
+      await toucher(t, find.text('Enregistrer la consultation').last);
+      expect(find.text('Le formulaire comporte des erreurs.'), findsOneWidget, reason: 'le prestataire est obligatoire');
+      ctl.poser('prestataireId', '__autre__');
+      ctl.poser('prestataireAutre', 'Dr Pressé');
+      ctl.poser('remunerationPrestataire', '-5');
+      await toucher(t, find.text('Enregistrer la consultation').last);
+      expect(find.textContaining('REMUNERATION_INVALIDE'), findsWidgets);
+      expect(m.collection('consultations').toutes, isEmpty);
+      expect(m.collection('prestataires').toutes.length, avant, reason: 'rien n\'est créé tant que tout n\'est pas net');
+    });
+
+    cas('une visite de médecine du travail réalisée par un prestataire externe : mêmes champs, mêmes effets', (t) async {
+      final m = magasin(patients: 3, consultations: false);
+      await ouvrir(t, m, 'm2-mdt-visites', role: 'medecin');
+      await toucher(t, find.text('Nouvelle visite').first);
+      final ctl = t.widget<FormulaireSigh>(find.byType(FormulaireSigh).last).controleur;
+      expect(ctl.champs.map((c) => c.nom), containsAll(['realisePar', 'prestataireId', 'prestataireAutre', 'remunerationPrestataire', 'referencePrestataire']));
+      ctl.poser('realisePar', 'externe');
+      ctl.poser('prestataireId', '__autre__');
+      ctl.poser('prestataireAutre', 'Médecin du travail vacataire');
+      await choisir(t, 'nature', 'Visite médicale d’embauche');
+      await choisir(t, 'entrepriseId', 'Société Cotonnière du Borgou');
+      await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+      await saisir(t, 'q_poste', 'Imprimeur');
+      await choisir(t, 'q_aptitude', 'Apte');
+      await saisir(t, 'diagnostic', 'Apte');
+      await toucher(t, find.text('Enregistrer la visite').last);
+      final c = m.collection('consultations').toutes.single;
+      expect([c['realisePar'], c['prestataireNom']], ['externe', 'Médecin du travail vacataire']);
+      expect(m.collection('prestataires').toutes.where((p) => p['nom'] == 'Médecin du travail vacataire'), hasLength(1));
+    });
+
     cas('on crée une consultation de cardiologie, elle passe par la caisse et se retrouve au dossier du patient', (t) async {
       final m = magasin(consultations: false, seulement: 'CBG/2/26');
       await ouvrir(t, m, 'spec-cardiologie-consultation', role: 'medecin');
