@@ -27,6 +27,29 @@ void main() {
       expect(allergenesEnConflit(p, null), isEmpty);
       expect(allergenesEnConflit(produit('P2'), {'allergies': ['Latex']}), isEmpty);
     });
+
+    test('un CONSOMMABLE (conso_medical, petit_materiel) n\'a aucun contrôle d\'allergie à la délivrance (catégorie distincte, 23/11/2026)', () {
+      for (final cat in ['conso_medical', 'petit_materiel']) {
+        final c = {...produit('C1', allergenes: ['Latex']), 'categorie': cat};
+        expect(allergenesEnConflit(c, {'allergies': ['Latex']}), isEmpty, reason: cat);
+      }
+      final med = {...produit('M1', allergenes: ['Latex']), 'categorie': 'medicament'};
+      expect(allergenesEnConflit(med, {'allergies': ['Latex']}), ['Latex']);
+    });
+
+    test('la péremption d\'un consommable ne se suit que s\'il existe une date : un lot sans date reste délivrable', () {
+      final lots = [
+        {'id': 'L1', 'produitId': 'C1', 'quantiteRestante': 10, 'datePeremption': '2026-01-01'},
+        {'id': 'L2', 'produitId': 'C1', 'quantiteRestante': 10},
+      ];
+      expect(lotFefo('C1', lots, '2026-11-23')!['id'], 'L2', reason: 'le lot périmé est écarté, le lot sans date reste délivrable');
+      expect(lotFefo('C1', [lots.last], '2026-11-23')!['id'], 'L2');
+    });
+
+    test('catégorie de garantie : « consommable » est distincte de « médicament », réglée séparément dans la convention', () {
+      expect(categorieLigne('consommable', 'Gants stériles'), 'consommable');
+      expect(categorieLigne('medicament', 'Paracétamol'), 'medicament');
+    });
   });
 
   group('la délivrance s\'appuie sur le lien', () {

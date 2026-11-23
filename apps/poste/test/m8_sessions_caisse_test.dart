@@ -78,7 +78,7 @@ void main() {
       expect(rangee.ecrans.sublist(i + 1, i + 3), ['m8-sessions-caisse', 'm8-remboursements-caisse']);
       expect(gesteReserve(gesteCaisseSession)!.rolesDefaut, ['caissier']);
       expect(gesteReserve(gesteCaisseValiderCloture)!.rolesDefaut, unorderedEquals(['comptable', 'da', 'admin']));
-      expect(gesteReserve(gesteCaisseValiderBonRetour)!.rolesDefaut, unorderedEquals(['pharmacien', 'comptable']));
+      expect(gesteReserve(gesteCaisseValiderBonRetour)!.rolesDefaut, unorderedEquals(['pharmacien', 'comptable', 'da']));
     });
   });
 
@@ -157,9 +157,13 @@ void main() {
       expect(s['montantTheorique'], 22000);
       expect(s['montantReel'], 21000);
       expect(s['ecart'], -1000);
-      // Le caissier ne valide pas ; le comptable valide.
+      // L'agent de la session ne valide jamais sa propre clôture, même s'il est comptable (BK 10) ; un autre agent sans le geste est refusé ; le comptable d'un autre agent valide.
+      expect(SessionCaissePoste.validerCloture(m, s, role: 'comptable', maintenant: auj).refus!.code, codeClotureValideeParSonAgent);
+      final agentDeLaSession = m.utilisateur;
+      m.utilisateur = 'Autre agent';
       expect(SessionCaissePoste.validerCloture(m, s, role: 'caissier', maintenant: auj).refus!.code, codeSessionGesteReserve);
       expect(SessionCaissePoste.validerCloture(m, s, role: 'comptable', maintenant: auj).ok, isTrue);
+      m.utilisateur = agentDeLaSession;
       expect(m.collection(colSessionsCaisse).parId(o['id'])!['statut'], statutSessionCloturee);
       // Le verrou revient : la session est fermée.
       expect(SessionCaissePoste.verrou(m)!.code, codeSessionRequise);
@@ -213,7 +217,8 @@ void main() {
       expect(SessionCaissePoste.rembourser(m, valide, role: 'caissier', maintenant: auj).refus!.code, codeRemboursementEspecesInsuffisantes);
       // Liquidité : 500 en caisse pour 1 500 attendus.
       expect(SessionCaissePoste.liquidite(m, auj).alerte!.code, codeAlertLiquidite);
-      expect(SessionCaissePoste.alimenter(m, role: 'caissier', montant: 5000, maintenant: auj).refus!.code, codeAlimentationCompteCoffre);
+      expect(SessionCaissePoste.alimenter(m, role: 'comptable', montant: 5000, maintenant: auj).refus!.code, codeAlimentationCompteCoffre);
+      expect(SessionCaissePoste.alimenter(m, role: 'caissier', montant: 5000, maintenant: auj).refus!.code, codeSessionGesteReserve, reason: 'le caissier n’approvisionne pas sans le geste approvisionner_caisse');
     });
 
     test('alimentation avec le compte du coffre réglé : mouvement interne équilibré, l’alerte de liquidité tombe', () {
@@ -228,10 +233,10 @@ void main() {
       final cible = SessionCaissePoste.compteCoffre(m, auj);
       if (cible.isEmpty) {
         // Le jeu minimal de ce test ne porte pas la fiche de paramètre sous la forme attendue : le refus nommé tient (couvert ci-dessus).
-        expect(SessionCaissePoste.alimenter(m, role: 'caissier', montant: 5000, maintenant: auj).refus!.code, codeAlimentationCompteCoffre);
+        expect(SessionCaissePoste.alimenter(m, role: 'comptable', montant: 5000, maintenant: auj).refus!.code, codeAlimentationCompteCoffre);
         return;
       }
-      final r = SessionCaissePoste.alimenter(m, role: 'caissier', montant: 5000, maintenant: auj);
+      final r = SessionCaissePoste.alimenter(m, role: 'comptable', montant: 5000, maintenant: auj);
       expect(r.ok, isTrue, reason: '${r.refus}');
       final ecr = m.collection('ecritures').toutes;
       expect(som(ecr, 'debit'), som(ecr, 'credit'));

@@ -4,6 +4,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
+import '../../donnees/session_caisse_poste.dart';
 import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
@@ -311,7 +312,8 @@ class EcranRemboursements extends StatelessWidget with EcranMaquette {
                     }
                     annulations.add(m
                         .collection('remboursements')
-                        .inserer({...op.remboursement, 'statut': 'actif'},
+                        // Écran étendu (BK) : l'opération porte la SESSION de caisse ouverte (rattachement), la fiche reste dans sa collection gardée (RG-14).
+                        .inserer({...op.remboursement, 'statut': 'actif', if (SessionCaissePoste.ouverte(m) != null) 'sessionId': SessionCaissePoste.ouverte(m)!['id']},
                             prefixe: 'RBT')
                         .annuler);
                     if (op.patchFacture != null && fac != null) {

@@ -143,8 +143,18 @@ const String gesteCaisseSession = 'caisse_session';
 /// VALIDER LA CLÔTURE D'UNE SESSION DE CAISSE (EN_ATTENTE_VALIDATION devient CLOTUREE) : après le comptage du caissier et le brouillard. Origine : le Comptable, la Directrice Administrative et l'administrateur.
 const String gesteCaisseValiderCloture = 'caisse_valider_cloture';
 
-/// VALIDER UN BON DE RETOUR OU D'AVOIR : sans bon validé, aucun remboursement n'est payé en caisse. Origine : le Pharmacien et le Comptable (chef comptable) ; une fiche de rôle accorde ou retire.
+/// VALIDER UN REMBOURSEMENT (bon de retour ou d'avoir) : sans bon validé, aucun remboursement n'est payé en caisse. C'est LE geste « valider_remboursement » de la Direction (BK 13), un seul : son
+/// identifiant technique `caisse_valider_bon_retour` ne change pas. Retour de médicament : le pharmacien ; les autres motifs : la validation financière (DAF, comptable). Origine : le Pharmacien, le
+/// Comptable et la Directrice Administrative ; une fiche de rôle accorde ou retire.
 const String gesteCaisseValiderBonRetour = 'caisse_valider_bon_retour';
+
+/// APPROVISIONNER LA CAISSE depuis le coffre (BK, Direction, 23/11/2026 : geste `approvisionner_caisse`) : un mouvement interne tracé, signé par son auteur, équilibré (débit caisse, crédit du compte du coffre).
+/// Origine : la Directrice Administrative et le Comptable ; une fiche de rôle accorde ou retire (par exemple au gestionnaire de stock ou au caissier).
+const String gesteApprovisionnerCaisse = 'approvisionner_caisse';
+
+/// QUALIFIER ET VALIDER UN ÉCART DE CAISSE (BK 12, Direction, 23/11/2026) : dire si l'écart d'une session close est un manquant (charge) ou un excédent (produit) et poser l'écriture de régularisation datée
+/// et motivée. L'agent de la session ne qualifie jamais son propre écart. Origine : le Comptable ; une fiche de rôle accorde ou retire.
+const String gesteCaisseQualifierEcart = 'caisse_qualifier_ecart';
 
 /// RÉGLER LES PARAMÈTRES DE CAISSE (Direction, 23/11/2026 nuit) : le compte du coffre, le fond de caisse fixe, la réserve de liquidité, le seuil de remise exceptionnelle et les coupures du franc CFA.
 /// Origine : l'administrateur et la Directrice Administrative d'origine ; une fiche de rôle accorde ou retire.
@@ -602,11 +612,25 @@ const List<GesteReserve> gestesReserves = [
       aide: 'Passer une session clôturée par le caissier (EN_ATTENTE_VALIDATION) à CLOTUREE, après lecture du comptage, de l’écart et du brouillard de caisse. Origine : le Comptable, la Directrice Administrative et l’administrateur.'),
   GesteReserve(
       id: gesteCaisseValiderBonRetour,
-      libelle: 'Valider un bon de retour ou d’avoir',
+      libelle: 'Valider un remboursement (bon de retour ou d’avoir)',
       module: 'M8',
       ecran: 'm8-remboursements-caisse',
-      rolesDefaut: ['pharmacien', 'comptable'],
-      aide: 'Valider (ou refuser, avec motif) le bon qui autorise un remboursement en espèces sur retour de médicament, erreur de facturation ou prise en charge tardive. Sans bon validé, la caisse ne rembourse pas. Origine : le Pharmacien et le Comptable.'),
+      rolesDefaut: ['pharmacien', 'comptable', 'da'],
+      aide: 'Valider (ou refuser, avec motif) le bon qui autorise un remboursement en espèces. Retour de médicament : le pharmacien suffit ; erreur de facturation, prise en charge tardive, restitution de crédit : la validation financière (DAF, comptable) est aussi requise. Sans bon validé, la caisse ne rembourse pas. Origine : le Pharmacien, le Comptable et la Directrice Administrative.'),
+  GesteReserve(
+      id: gesteApprovisionnerCaisse,
+      libelle: 'Approvisionner la caisse depuis le coffre',
+      module: 'M8',
+      ecran: 'm8-remboursements-caisse',
+      rolesDefaut: ['da', 'comptable'],
+      aide: 'Verser des espèces du coffre dans la session ouverte d’un caissier : mouvement interne (aucune recette), tracé, signé par son auteur, écriture équilibrée (débit de la caisse, crédit du compte du coffre réglé aux paramètres). L’alerte de liquidité se lève sous le seuil de clinique (vide par défaut). Origine : la Directrice Administrative et le Comptable ; une fiche de rôle accorde ou retire.'),
+  GesteReserve(
+      id: gesteCaisseQualifierEcart,
+      libelle: 'Qualifier et valider un écart de caisse',
+      module: 'M8',
+      ecran: 'm8-sessions-caisse',
+      rolesDefaut: ['comptable'],
+      aide: 'Dire si l’écart d’une session clôturée est un manquant (charge) ou un excédent (produit) et poser l’écriture de régularisation datée et motivée, qui solde le compte d’attente. L’agent de la session ne qualifie jamais son propre écart ; la session close n’est jamais réécrite. Origine : le Comptable.'),
   GesteReserve(
       id: gesteCaisseParametres,
       libelle: 'Régler les paramètres de caisse',

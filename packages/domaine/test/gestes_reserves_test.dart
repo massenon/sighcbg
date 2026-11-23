@@ -30,7 +30,7 @@ void main() {
       gesteImprimerTableau, gesteReglerLimiteExport, gesteCircuitCloture, gesteClotureSeul, gesteValiderAchats,
       gesteNumerotationModifier, gesteReglageFichiers, gesteReglageOcr, gesteReglageMecef, gesteReglageImprimanteCaisse,
       gesteReglerParametresClinique, gesteReglageEncaissementSansPrix, gesteVersementAnnuler, gesteVersementRegler, gesteRapprocherMobileMoney,
-      gesteCaisseSession, gesteCaisseValiderCloture, gesteCaisseValiderBonRetour, gesteCaisseParametres, gesteCaisseAutoriserRemise,
+      gesteCaisseSession, gesteCaisseValiderCloture, gesteCaisseValiderBonRetour, gesteApprovisionnerCaisse, gesteCaisseQualifierEcart, gesteCaisseParametres, gesteCaisseAutoriserRemise,
       gesteAlertesCaisse, gesteAlertesStock, gesteAlertesSeuilStock, gesteAlertesPeremption, gesteAlertesMecefRejet,
       gesteMecefRetransmettre, gesteMecefRetransmettreSansLimite, gesteAlertesComptable, gesteAlertesDirection, gesteAlertesImagerie,
       gesteAlertesLaboratoire, gesteAlertesPrescripteur, gesteAlertesSalleSoins, gesteAlertesHospitalisation, gesteAlertesEcheancesFiscales,

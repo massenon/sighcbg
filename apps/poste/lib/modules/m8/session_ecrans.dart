@@ -39,7 +39,11 @@ class GardeSessionCaisse extends StatelessWidget {
               const SizedBox(height: 12),
               Align(
                   alignment: Alignment.centerLeft,
-                  child: BoutonSigh(key: const Key('caisse:ouvrir'), libelle: 'Ouvrir ma caisse', icone: LucideIcons.lockOpen, onPressed: () => afficherOuvertureCaisse(ctx))),
+                  child: Wrap(spacing: 8, runSpacing: 8, children: [
+                    BoutonSigh(key: const Key('caisse:ouvrir'), libelle: 'Ouvrir ma caisse', icone: LucideIcons.lockOpen, onPressed: () => afficherOuvertureCaisse(ctx)),
+                    // BK 7 : un encaissement urgent n'est jamais bloqué : ouverture rapide, fond 0, motif obligatoire.
+                    BoutonSigh(key: const Key('caisse:ouvrir-rapide'), libelle: 'Ouverture rapide (urgence)', icone: LucideIcons.zap, variante: VarianteBouton.secondaire, onPressed: () => afficherOuvertureRapide(ctx)),
+                  ])),
             ],
           ]);
         });
@@ -67,23 +71,30 @@ num _total(ControleurFormulaire f, List<Coupure> coupures) {
   return r.ok ? r.total : 0;
 }
 
-/// OUVRIR MA CAISSE : le billetage du fond, comparé au montant attendu (clôture précédente du poste ou fond fixe réglé) ; l'écart est dit dès la validation.
+/// OUVRIR MA CAISSE : le billetage du fond de caisse reporté, comparé au montant attendu (clôture précédente du poste ou fond fixe réglé) ; l'écart est dit dès la validation. Avec le réglage
+/// « plusieurs sessions par guichet », le tiroir (identifiant propre à la session) se saisit ici.
 void afficherOuvertureCaisse(BuildContext ctx) {
   final c = ContexteEcran.of(ctx);
   final coupures = SessionCaissePoste.coupures(c.magasin);
+  final plusieurs = SessionCaissePoste.plusieursParGuichet(c.magasin, c.aujourdhui);
   final attendu = montantAttenduOuverture(c.magasin.collection(colSessionsCaisse).toutes, poste: c.magasin.poste, fondFixe: SessionCaissePoste.fondFixe(c.magasin, c.aujourdhui));
-  final form = _formBilletage(coupures, avecMotif: true, libelleMotif: 'Motif de l’écart d’ouverture (facultatif)');
+  final form = ControleurFormulaire([
+    if (plusieurs) const ChampDef(nom: 'tiroir', libelle: 'Tiroir (identifiant propre à cette session)', col: ColChamp.plein, aide: 'Un tiroir = une session : obligatoire quand le guichet porte déjà une session.'),
+    for (final cp in coupures) ChampDef(nom: cp.id, libelle: cp.libelle, type: TypeChamp.nombre, col: ColChamp.tiers),
+    const ChampDef(nom: 'motif', libelle: 'Motif de l’écart d’ouverture (facultatif)', type: TypeChamp.textarea, lignes: 2, col: ColChamp.plein),
+  ], {for (final cp in coupures) cp.id: ''});
   final aTraiter = RemboursementsAttendus.de(c);
   afficherModale<void>(ctx,
       titre: 'Ouvrir ma caisse',
-      sousTitre: 'Déclarer le fond de caisse en espèces, par coupure',
+      sousTitre: 'Déclarer le fond de caisse reporté (espèces laissées au tiroir), par coupure',
       taille: TailleModale.lg,
       corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         NoteSigh(
             attendu.montant == null
                 ? 'Aucune clôture précédente à ce poste et aucun fond fixe réglé : rien à comparer.'
-                : 'Montant attendu : ${money(attendu.montant)} (${attendu.source == 'fond_fixe' ? 'fond fixe réglé' : 'montant compté à la dernière clôture de ce poste'}).',
-            key: const Key('ouverture:attendu')),
+                : 'Fond de caisse reporté attendu : ${money(attendu.montant)} (${attendu.source == 'fond_fixe' ? 'fond fixe réglé' : 'montant compté à la dernière clôture de ce poste'})${attendu.aConfirmer ? ' — À CONFIRMER : la clôture précédente n’est pas encore validée par la DAF ou le comptable.' : '.'}',
+            key: const Key('ouverture:attendu'),
+            ton: attendu.aConfirmer ? TonSigh.attention : TonSigh.info),
         if (aTraiter.nombre > 0) ...[
           const SizedBox(height: 8),
           NoteSigh('Remboursements à effectuer : ${nombre(aTraiter.nombre)} bon(s) validé(s) pour ${money(aTraiter.montant)}.', key: const Key('ouverture:remboursements'), ton: TonSigh.attention, icone: LucideIcons.handCoins),
@@ -96,7 +107,7 @@ void afficherOuvertureCaisse(BuildContext ctx) {
             builder: (_, __) {
               final t = _total(form, coupures);
               final ecart = attendu.montant == null ? null : t - attendu.montant!;
-              return Text('Fond déclaré : ${money(t)}${ecart == null || t == 0 ? '' : ecart == 0 ? ' — conforme au montant attendu.' : ' — écart de ${money(ecart)} avec le montant attendu.'}',
+              return Text('Fond de caisse reporté déclaré : ${money(t)}${ecart == null || t == 0 ? '' : ecart == 0 ? ' — conforme au montant attendu.' : ' — écart de ${money(ecart)} avec le montant attendu.'}',
                   key: const Key('ouverture:total'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: JetonsShell.slate800));
             }),
       ]),
@@ -107,16 +118,50 @@ void afficherOuvertureCaisse(BuildContext ctx) {
                 libelle: 'Ouvrir la session',
                 icone: LucideIcons.lockOpen,
                 onPressed: () {
-                  final r = SessionCaissePoste.ouvrir(c.magasin, role: c.role, billetage: _billetageSaisi(form, coupures), maintenant: c.magasin.horloge(), motifEcart: '${form['motif'] ?? ''}');
+                  final r = SessionCaissePoste.ouvrir(c.magasin,
+                      role: c.role, billetage: _billetageSaisi(form, coupures), maintenant: c.magasin.horloge(), motifEcart: '${form['motif'] ?? ''}', tiroir: plusieurs ? '${form['tiroir'] ?? ''}'.trim() : '');
                   if (!r.ok) {
                     ToastsSigh.afficher(ctx, '${r.refus!.code} : ${r.refus!.motif}', type: TypeToast.erreur, detail: r.refus!.geste, duree: const Duration(seconds: 10));
                     return;
                   }
                   fermer();
-                  ToastsSigh.afficher(ctx, 'Session ${r.fiche!['numero']} ouverte.', type: TypeToast.succes, detail: 'Fond ${money(r.fiche!['montantOuverture'])}.');
+                  ToastsSigh.afficher(ctx, 'Session ${r.fiche!['numero']} ouverte.', type: TypeToast.succes, detail: 'Fond de caisse reporté ${money(r.fiche!['montantOuverture'])}.');
                   for (final a in r.alertes) {
                     ToastsSigh.afficher(ctx, '${a.code} : ${a.motif}', type: TypeToast.attention, detail: a.geste, duree: const Duration(seconds: 12));
                   }
+                }),
+          ]);
+}
+
+/// OUVERTURE RAPIDE (BK 7) : fond 0, motif obligatoire, pour ne jamais bloquer un encaissement urgent ; le fond de caisse reporté se déclare ensuite au comptable.
+void afficherOuvertureRapide(BuildContext ctx) {
+  final c = ContexteEcran.of(ctx);
+  final plusieurs = SessionCaissePoste.plusieursParGuichet(c.magasin, c.aujourdhui);
+  final form = ControleurFormulaire([
+    if (plusieurs) const ChampDef(nom: 'tiroir', libelle: 'Tiroir (identifiant propre à cette session)', col: ColChamp.plein),
+    const ChampDef(nom: 'motif', libelle: 'Motif de l’ouverture rapide', type: TypeChamp.textarea, lignes: 2, col: ColChamp.plein, requis: true, aide: 'Pourquoi l’encaissement ne pouvait pas attendre le comptage du tiroir.'),
+  ], {});
+  afficherModale<void>(ctx,
+      titre: 'Ouverture rapide',
+      sousTitre: 'Fond de caisse reporté déclaré à 0 FCFA : à compter dès que possible',
+      corps: FormulaireSigh(controleur: form),
+      pied: (fermer) => [
+            BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+            BoutonSigh(
+                key: const Key('ouverture-rapide:valider'),
+                libelle: 'Ouvrir maintenant',
+                icone: LucideIcons.zap,
+                onPressed: () {
+                  final v = form.valider();
+                  if (v == null) return;
+                  final r = SessionCaissePoste.ouvrir(c.magasin,
+                      role: c.role, billetage: const {}, maintenant: c.magasin.horloge(), rapide: true, motifRapide: '${v['motif']}', tiroir: plusieurs ? '${v['tiroir'] ?? ''}'.trim() : '');
+                  if (!r.ok) {
+                    ToastsSigh.afficher(ctx, '${r.refus!.code} : ${r.refus!.motif}', type: TypeToast.erreur, detail: r.refus!.geste, duree: const Duration(seconds: 10));
+                    return;
+                  }
+                  fermer();
+                  ToastsSigh.afficher(ctx, 'Session ${r.fiche!['numero']} ouverte (ouverture rapide).', type: TypeToast.succes, detail: 'Fond de caisse reporté à déclarer dès que possible.');
                 }),
           ]);
 }
@@ -158,7 +203,8 @@ void afficherClotureCaisse(BuildContext ctx, Fiche session) {
                     return;
                   }
                   fermer();
-                  ToastsSigh.afficher(ctx, 'Session ${session['numero']} clôturée : en attente de validation.', type: TypeToast.succes, detail: 'Écart ${money(r.fiche!['ecart'])}.');
+                  ToastsSigh.afficher(ctx, 'Session ${session['numero']} clôturée : en attente de validation.', type: TypeToast.succes,
+                      detail: 'Écart ${money(r.fiche!['ecart'])}${n(r.fiche!['ecart']) == 0 ? '' : ' : il repose au compte d’attente jusqu’à sa qualification par le comptable'}. Vous ne validez pas votre propre clôture.');
                   imprimerBrouillard(ctx, r.fiche!);
                 }),
           ]);
@@ -203,7 +249,7 @@ void imprimerBrouillard(BuildContext ctx, Fiche session) {
           ('Poste', '${session['poste'] ?? '—'}'),
           ('Ouverte le', '${session['ouvreLe'] ?? '—'}'),
           ('Fermée le', '${session['fermeLe'] ?? 'session en cours'}'),
-          ('Fond d’ouverture', money(session['montantOuverture'])),
+          ('Fond de caisse reporté', money(session['montantOuverture'])),
           ('Théorique espèces', money(termine ? session['montantTheorique'] : t.theorique)),
           ('Compté', termine ? money(session['montantReel']) : '—'),
           ('Écart', termine ? money(session['ecart']) : '—'),
@@ -244,7 +290,7 @@ class EcranSessionsCaisse extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Le caissier ouvre sa session en déclarant le fond en espèces par coupure ; le système le compare au montant compté à la dernière clôture du poste (ou au fond fixe réglé) et signale l’écart. Une seule session ouverte par caissier et par poste ; sans session, la facturation et l’encaissement sont verrouillés. À la clôture, le caissier compte : le théorique est le fond plus les encaissements espèces moins les remboursements plus les alimentations ; un écart se motive. La session attend alors sa validation par un rôle autorisé.';
+      'Le caissier ouvre sa session en déclarant le fond de caisse reporté par coupure ; le système le compare au montant compté à la dernière clôture du poste (ou au fond fixe réglé) et signale l’écart ; si la clôture précédente n’est pas encore validée, le fond attendu est « à confirmer » (l’ouverture n’est jamais bloquée). Une seule session ouverte par agent et par guichet (plusieurs par guichet seulement si le réglage de clinique le permet, chaque session avec son tiroir) ; sans session, la facturation, l’encaissement et la vente de la pharmacie sont verrouillés ; l’ouverture rapide (fond 0, motif) ne bloque jamais un encaissement urgent. À la clôture, le caissier clôture SEUL : le théorique est le fond plus les encaissements espèces plus les trop-perçus conservés moins les remboursements plus les alimentations ; un écart se motive et repose au compte d’attente. La validation par la DAF ou le comptable vient après, jamais par l’agent de la session ; le comptable qualifie l’écart (manquant en charge, excédent en produit) par une écriture de régularisation datée et motivée, sans réécrire la session.';
 
   @override
   Widget build(BuildContext context) {
@@ -256,10 +302,13 @@ class EcranSessionsCaisse extends StatelessWidget with EcranMaquette {
           final g = gestesEcran(c);
           final peutTenir = g.peut(c.role, gesteCaisseSession);
           final peutValider = g.peut(c.role, gesteCaisseValiderCloture);
+          final peutQualifier = g.peut(c.role, gesteCaisseQualifierEcart);
+          final mvts = c.magasin.collection(colMouvementsCaisse).toutes;
           final ouverte = SessionCaissePoste.ouverte(c.magasin);
           final liq = SessionCaissePoste.liquidite(c.magasin, c.aujourdhui);
           final sessions = [...col.actives]..sort((a, b) => '${b['ouvreLe']}'.compareTo('${a['ouvreLe']}'));
           final enAttente = sessions.where((s) => s['statut'] == statutSessionEnAttente).length;
+          final ecartsAQualifier_ = ecartsAQualifier(sessions, mvts).length;
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (ouverte == null)
               NoteSigh('Aucune session ouverte à votre nom : la facturation et l’encaissement sont verrouillés.', key: const Key('sessions:aucune'), ton: TonSigh.attention, icone: LucideIcons.lock)
@@ -270,8 +319,10 @@ class EcranSessionsCaisse extends StatelessWidget with EcranMaquette {
                     DescListeSigh([
                       ('Poste', ouverte['poste']),
                       ('Ouverte le', ouverte['ouvreLe']),
-                      ('Fond déclaré', money(ouverte['montantOuverture'])),
-                      ('Montant attendu', ouverte['montantAttenduOuverture'] == null ? 'Aucun terme de comparaison' : money(ouverte['montantAttenduOuverture'])),
+                      ('Fond de caisse reporté', money(ouverte['montantOuverture'])),
+                      if ('${ouverte['tiroir'] ?? ''}'.isNotEmpty) ('Tiroir', ouverte['tiroir']),
+                      if (ouverte['ouvertureRapide'] == true) ('Ouverture rapide', ouverte['motifOuvertureRapide']),
+                      ('Montant attendu', ouverte['montantAttenduOuverture'] == null ? 'Aucun terme de comparaison' : '${money(ouverte['montantAttenduOuverture'])}${ouverte['attenduAConfirmer'] == true ? ' (à confirmer : clôture précédente non validée)' : ''}'),
                       ('Écart à l’ouverture', ouverte['ecartOuverture'] == null ? '—' : money(ouverte['ecartOuverture'])),
                       ('Espèces théoriques', money(liq.especes)),
                     ]),
@@ -293,6 +344,7 @@ class EcranSessionsCaisse extends StatelessWidget with EcranMaquette {
             KpiGrilleSigh(kpis: [
               KpiSigh(libelle: 'Sessions', valeur: nombre(sessions.length), icone: LucideIcons.clock),
               KpiSigh(libelle: 'En attente de validation', valeur: nombre(enAttente), icone: LucideIcons.hourglass, ton: enAttente == 0 ? TonSigh.succes : TonSigh.attention),
+              KpiSigh(libelle: 'Écarts à qualifier', valeur: nombre(ecartsAQualifier_), icone: LucideIcons.scale, ton: ecartsAQualifier_ == 0 ? TonSigh.succes : TonSigh.attention),
             ]),
             const SizedBox(height: 16),
             TableauSigh(
@@ -306,23 +358,71 @@ class EcranSessionsCaisse extends StatelessWidget with EcranMaquette {
               selectionnable: false,
               actionsLigne: (context, s) => [
                 BoutonIcone(icone: LucideIcons.printer, libelle: 'Brouillard de caisse', onPressed: () => imprimerBrouillard(context, s)),
-                if (peutValider && s['statut'] == statutSessionEnAttente)
+                // La validation et la qualification de l'écart sont ABSENTES (pas grisées) pour l'agent de la session : il ne valide ni ne qualifie jamais sa propre caisse.
+                if (peutValider && s['statut'] == statutSessionEnAttente && '${s['utilisateur']}' != c.magasin.cleActeur)
                   BoutonSigh(key: Key('sessions:valider:${s['id']}'), libelle: 'Valider la clôture', icone: LucideIcons.circleCheck, taille: TailleBouton.sm, onPressed: () => _valider(context, c, s)),
+                if (peutQualifier && statutEcart(s, mvts) == ecartEnAttenteQualification && '${s['utilisateur']}' != c.magasin.cleActeur)
+                  BoutonSigh(
+                      key: Key('sessions:qualifier:${s['id']}'), libelle: 'Qualifier l’écart', icone: LucideIcons.scale, taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _qualifier(context, c, s)),
               ],
               colonnes: [
                 ColonneTableau(cle: 'numero', libelle: 'Session', sansCoupure: true),
                 ColonneTableau(cle: 'utilisateurNom', libelle: 'Caissier', texte: (s) => '${s['utilisateurNom'] ?? s['utilisateur']}'),
                 ColonneTableau(cle: 'poste', libelle: 'Poste', texte: (s) => '${s['poste'] ?? '—'}'),
                 ColonneTableau(cle: 'ouvreLe', libelle: 'Ouverte le', texte: (s) => '${s['ouvreLe'] ?? ''}'),
-                ColonneTableau(cle: 'montantOuverture', libelle: 'Fond', droite: true, texte: (s) => m(s['montantOuverture'])),
+                ColonneTableau(cle: 'tiroir', libelle: 'Tiroir', texte: (s) => '${s['tiroir'] ?? '—'}'),
+                ColonneTableau(cle: 'montantOuverture', libelle: 'Fond reporté', droite: true, texte: (s) => m(s['montantOuverture'])),
                 ColonneTableau(cle: 'montantTheorique', libelle: 'Théorique', droite: true, texte: (s) => s['montantTheorique'] == null ? '—' : m(s['montantTheorique'])),
                 ColonneTableau(cle: 'montantReel', libelle: 'Compté', droite: true, texte: (s) => s['montantReel'] == null ? '—' : m(s['montantReel'])),
                 ColonneTableau(cle: 'ecart', libelle: 'Écart', droite: true, texte: (s) => s['ecart'] == null ? '—' : m(s['ecart'])),
                 ColonneTableau(cle: 'statut', libelle: 'Statut'),
+                ColonneTableau(
+                    cle: 'ecartStatut',
+                    libelle: 'Écart',
+                    texte: (s) {
+                      final st = statutEcart(s, mvts);
+                      return st == null ? 'Sans écart' : (st == ecartEnAttenteQualification ? 'À qualifier (compte d’attente)' : 'Qualifié : ${regularisationDeEcart(s, mvts)?['qualification'] == qualificationManquant ? 'manquant' : 'excédent'}');
+                    }),
               ],
             ),
           ]);
         });
+  }
+
+  /// QUALIFIER L'ÉCART (comptable) : manquant (charge) ou excédent (produit), écriture de régularisation datée et motivée ; la session close n'est pas réécrite.
+  void _qualifier(BuildContext ctx, ContexteEcran c, Fiche s) {
+    final ecart = n(s['ecart']);
+    final form = ControleurFormulaire([
+      ChampDef(
+          nom: 'qualification',
+          libelle: 'Qualification',
+          type: TypeChamp.select,
+          requis: true,
+          options: const [OptionChamp(qualificationManquant, 'Manquant (charge)'), OptionChamp(qualificationExcedent, 'Excédent (produit)')]),
+      const ChampDef(nom: 'motif', libelle: 'Motif de la régularisation', type: TypeChamp.textarea, requis: true, lignes: 2, col: ColChamp.plein),
+    ], {'qualification': ecart < 0 ? qualificationManquant : qualificationExcedent});
+    afficherModale<void>(ctx,
+        titre: 'Qualifier l’écart de caisse',
+        sousTitre: 'Session ${s['numero']} — écart ${money(ecart)} (motif du caissier : ${s['motifEcart'] ?? '—'})',
+        corps: FormulaireSigh(controleur: form),
+        pied: (fermer) => [
+              BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+              BoutonSigh(
+                  key: const Key('ecart:qualifier:valider'),
+                  libelle: 'Qualifier et valider',
+                  icone: LucideIcons.scale,
+                  onPressed: () {
+                    final v = form.valider();
+                    if (v == null) return;
+                    final r = SessionCaissePoste.qualifierEcart(c.magasin, s, role: c.role, qualification: '${v['qualification']}', motif: '${v['motif']}', maintenant: c.magasin.horloge());
+                    if (!r.ok) {
+                      ToastsSigh.afficher(ctx, '${r.refus!.code} : ${r.refus!.motif}', type: TypeToast.erreur, detail: r.refus!.geste, duree: const Duration(seconds: 10));
+                      return;
+                    }
+                    fermer();
+                    ToastsSigh.afficher(ctx, 'Écart de la session ${s['numero']} régularisé.', type: TypeToast.succes, detail: 'Écriture de régularisation équilibrée posée en brouillon ; la session n’est pas réécrite.');
+                  }),
+            ]);
   }
 
   void _valider(BuildContext ctx, ContexteEcran c, Fiche s) {
@@ -353,7 +453,7 @@ class EcranRemboursementsCaisse extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Un remboursement exige un bon de retour ou d’avoir validé par le pharmacien ou le comptable, rattaché à un avoir donc au reçu d’origine : un même avoir ne se rembourse jamais deux fois. Le remboursement est un décaissement d’espèces de la session ouverte ; l’écriture est équilibrée (débit des clients, crédit de la caisse). Le crédit d’un patient reste attaché à son dossier, jamais au caissier. L’alimentation depuis le coffre est un mouvement interne ; le compte du coffre se règle aux paramètres de clinique.';
+      'Un remboursement exige un bon de retour ou d’avoir validé (un seul geste, « valider un remboursement » : le pharmacien pour un retour de médicament, la DAF ou le comptable pour les autres motifs), rattaché à un avoir ou à un trop-perçu conservé, donc au reçu d’origine : un même reçu ne se rembourse jamais deux fois. Le remboursement est un décaissement d’espèces de la session ouverte ; l’écriture est équilibrée : débit des clients (411) pour une facture payée remboursée sur avoir, débit du crédit patient (4191) pour la restitution d’un crédit, crédit de la caisse. Le crédit d’un patient reste attaché à son dossier, jamais au caissier. L’alimentation depuis le coffre est un mouvement interne ; le compte du coffre se règle aux paramètres de clinique.';
 
   @override
   Widget build(BuildContext context) {
@@ -364,7 +464,9 @@ class EcranRemboursementsCaisse extends StatelessWidget with EcranMaquette {
         builder: (ctx, _) {
           final g = gestesEcran(c);
           final peutTenir = g.peut(c.role, gesteCaisseSession);
+          final peutApprovisionner = g.peut(c.role, gesteApprovisionnerCaisse);
           final peutValider = g.peut(c.role, gesteCaisseValiderBonRetour);
+          final peutFinancier = g.peut(c.role, gesteCaisseValiderCloture);
           final ouverte = SessionCaissePoste.ouverte(mg);
           final bons = [...mg.collection(colBonsRetour).actives]..sort((a, b) => '${b['propositionLe']}'.compareTo('${a['propositionLe']}'));
           final file = remboursementsAEffectuer(bons, mg.collection(colMouvementsCaisse).toutes);
@@ -387,7 +489,8 @@ class EcranRemboursementsCaisse extends StatelessWidget with EcranMaquette {
             Wrap(spacing: 8, runSpacing: 8, children: [
               if (c.droit.editer)
                 BoutonSigh(key: const Key('remboursements:proposer'), libelle: 'Proposer un bon de retour', icone: LucideIcons.filePlus, onPressed: () => _proposer(ctx, c, avoirs)),
-              if (peutTenir && ouverte != null) BoutonSigh(key: const Key('remboursements:alimenter'), libelle: 'Alimenter la caisse depuis le coffre', icone: LucideIcons.landmark, variante: VarianteBouton.secondaire, onPressed: () => _alimenter(ctx, c)),
+              if (peutApprovisionner && mg.collection(colSessionsCaisse).actives.any((s) => s['statut'] == statutSessionOuverte))
+                BoutonSigh(key: const Key('remboursements:alimenter'), libelle: 'Approvisionner la caisse depuis le coffre', icone: LucideIcons.landmark, variante: VarianteBouton.secondaire, onPressed: () => _alimenter(ctx, c)),
             ]),
             const SizedBox(height: 16),
             TableauSigh(
@@ -400,7 +503,8 @@ class EcranRemboursementsCaisse extends StatelessWidget with EcranMaquette {
               messageVide: 'Aucun bon de retour.',
               selectionnable: false,
               actionsLigne: (context, b) => [
-                if (peutValider && b['statut'] == statutBonPropose) ...[
+                // Un motif autre que le retour de médicament relève de la validation financière : la commande est absente pour qui ne la détient pas.
+                if (peutValider && b['statut'] == statutBonPropose && (b['motifCode'] == motifRetourMedicament || peutFinancier)) ...[
                   BoutonSigh(key: Key('bons:valider:${b['id']}'), libelle: 'Valider', icone: LucideIcons.circleCheck, taille: TailleBouton.sm, onPressed: () => _decider(context, c, b, refuser: false)),
                   BoutonSigh(key: Key('bons:refuser:${b['id']}'), libelle: 'Refuser', variante: VarianteBouton.secondaire, taille: TailleBouton.sm, onPressed: () => _decider(context, c, b, refuser: true)),
                 ],
@@ -409,7 +513,7 @@ class EcranRemboursementsCaisse extends StatelessWidget with EcranMaquette {
               ],
               colonnes: [
                 ColonneTableau(cle: 'numero', libelle: 'Bon', sansCoupure: true),
-                ColonneTableau(cle: 'avoirReference', libelle: 'Avoir', sansCoupure: true),
+                ColonneTableau(cle: 'avoirReference', libelle: 'Avoir ou trop-perçu', sansCoupure: true, texte: (b) => '${b['avoirReference'] ?? b['tropPercuNumero'] ?? '—'}'),
                 ColonneTableau(cle: 'factureNumero', libelle: 'Reçu d’origine', sansCoupure: true),
                 ColonneTableau(cle: 'patient', libelle: 'Patient', texte: (b) => '${b['patient'] ?? '—'}'),
                 ColonneTableau(cle: 'motif', libelle: 'Motif'),
@@ -505,13 +609,21 @@ class EcranRemboursementsCaisse extends StatelessWidget with EcranMaquette {
   }
 
   void _alimenter(BuildContext ctx, ContexteEcran c) {
-    final form = ControleurFormulaire(const [
-      ChampDef(nom: 'montant', libelle: 'Montant (FCFA)', type: TypeChamp.nombre, requis: true),
-      ChampDef(nom: 'motif', libelle: 'Motif (facultatif)', type: TypeChamp.textarea, lignes: 2, col: ColChamp.plein),
-    ], {});
+    final ouvertes = [for (final s in c.magasin.collection(colSessionsCaisse).actives) if (s['statut'] == statutSessionOuverte) s];
+    final form = ControleurFormulaire([
+      ChampDef(
+          nom: 'session',
+          libelle: 'Session à approvisionner',
+          type: TypeChamp.select,
+          requis: true,
+          col: ColChamp.plein,
+          options: [for (final s in ouvertes) OptionChamp('${s['id']}', '${s['numero']} — ${s['utilisateurNom'] ?? s['utilisateur']} — poste ${s['poste'] ?? '—'}${'${s['tiroir'] ?? ''}'.isEmpty ? '' : ' — tiroir ${s['tiroir']}'}')]),
+      const ChampDef(nom: 'montant', libelle: 'Montant (FCFA)', type: TypeChamp.nombre, requis: true),
+      const ChampDef(nom: 'motif', libelle: 'Motif (facultatif)', type: TypeChamp.textarea, lignes: 2, col: ColChamp.plein),
+    ], {'session': ouvertes.isEmpty ? '' : '${ouvertes.first['id']}'});
     afficherModale<void>(ctx,
-        titre: 'Alimenter la caisse depuis le coffre',
-        sousTitre: 'Mouvement interne : aucune recette',
+        titre: 'Approvisionner la caisse depuis le coffre',
+        sousTitre: 'Mouvement interne tracé et signé : aucune recette',
         corps: FormulaireSigh(controleur: form),
         pied: (fermer) => [
               BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
@@ -523,13 +635,14 @@ class EcranRemboursementsCaisse extends StatelessWidget with EcranMaquette {
                     final v = form.valider();
                     if (v == null) return;
                     final r = SessionCaissePoste.alimenter(c.magasin,
+                        session: c.magasin.collection(colSessionsCaisse).parId('${v['session']}'),
                         role: c.role, montant: n(num.tryParse('${v['montant']}'.replaceAll(RegExp(r'\s'), '').replaceAll(',', '.'))), maintenant: c.magasin.horloge(), motif: '${v['motif'] ?? ''}');
                     if (!r.ok) {
                       ToastsSigh.afficher(ctx, '${r.refus!.code} : ${r.refus!.motif}', type: TypeToast.erreur, detail: r.refus!.geste, duree: const Duration(seconds: 10));
                       return;
                     }
                     fermer();
-                    ToastsSigh.afficher(ctx, 'Caisse alimentée de ${money(r.mouvement!['montant'])}.', type: TypeToast.succes, detail: 'Écriture équilibrée posée en brouillon.');
+                    ToastsSigh.afficher(ctx, 'Caisse approvisionnée de ${money(r.mouvement!['montant'])}.', type: TypeToast.succes, detail: 'Mouvement signé par ${acteur(c).nom} ; écriture équilibrée posée en brouillon.');
                   }),
             ]);
   }

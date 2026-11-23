@@ -172,7 +172,7 @@ void main() {
     final f = m.collection('factures').actives.first;
     final l = (f['lignes'] as List).cast<Map>().first;
     expect(l['nature'], natureLigneConsommable);
-    expect(l['categorie'], 'medicament', reason: 'la prise en charge ne change pas');
+    expect(l['categorie'], 'consommable', reason: 'catégorie de garantie distincte (Direction, 23/11/2026) : taux réglé séparément par assureur');
     expect(produitEstConsommable(prod.parId(l['produitId'])!), isTrue);
   });
 }

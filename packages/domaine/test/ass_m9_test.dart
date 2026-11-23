@@ -340,7 +340,8 @@ void main() {
     test('libellés : unités de plafond et catégories de garantie', () {
       expect(assLibelleUnite('personne_2ans'), 'par personne, tous les deux ans');
       expect(assLibelleCategorie('maternite'), 'Maternité et accouchements');
-      expect(assCategoriesGarantie.length, 16);
+      expect(assCategoriesGarantie.length, 17, reason: 'la catégorie « consommable » est distincte (Direction, 23/11/2026)');
+      expect(assLibelleCategorie('consommable'), 'Consommables et petit matériel');
     });
   });
 

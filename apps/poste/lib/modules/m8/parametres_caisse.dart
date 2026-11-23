@@ -31,7 +31,18 @@ class EcranParametresCaisse extends StatelessWidget with EcranMaquette {
   String get regle =>
       'Ces valeurs ne sont écrites dans aucune règle : elles se lisent ici, en base, avec un défaut, et se versionnent par date. Le seuil de remise est une PROPOSITION de 10 % de la pièce, jamais arrêtée : la Direction la valide ou la remplace. Le compte du coffre est vide tant que le comptable ne l’a pas arrêté : l’alimentation de caisse est alors refusée en le disant. Les coupures du franc CFA sont des valeurs d’attente, à confirmer par la Direction.';
 
-  static const _cles = [cleCaisseCompteCoffre, cleCaisseFondFixe, cleCaisseReserveLiquidite, cleCaisseSeuilRemisePct];
+  static const _cles = [
+    cleCaisseCompteCoffre,
+    cleCaisseFondFixe,
+    cleCaisseReserveLiquidite,
+    cleCaisseSeuilRemisePct,
+    cleCaissePlusieursSessionsParGuichet,
+    cleCaisseCompteCreditPatient,
+    cleCaisseCompteAttenteEcart,
+    cleCaisseCompteEcartManquant,
+    cleCaisseCompteEcartExcedent,
+    cleCaisseCompteProduitAvoir,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +74,12 @@ class EcranParametresCaisse extends StatelessWidget with EcranMaquette {
   }
 }
 
+/// Les paramètres dont la valeur est un NUMÉRO DE COMPTE du plan comptable (graine « à valider » par le comptable).
+const Set<String> _clesComptes = {cleCaisseCompteCreditPatient, cleCaisseCompteAttenteEcart, cleCaisseCompteEcartManquant, cleCaisseCompteEcartExcedent, cleCaisseCompteProduitAvoir};
+
 String _valeur(DefinitionParametre d, Object? v) {
+  if (d.type == TypeParametre.booleen) return v == true ? 'Oui' : 'Non';
+  if (_clesComptes.contains(d.cle)) return 'Compte $v';
   if (d.cle == cleCaisseCompteCoffre) return '$v'.isEmpty ? 'Non réglé (alimentation refusée)' : '$v';
   if (d.cle == cleCaisseSeuilRemisePct) return '${v is num && v == v.roundToDouble() ? v.round() : v} % de la pièce';
   return v is num ? money(v) : '$v';
@@ -105,6 +121,8 @@ class _CarteParametre extends StatelessWidget {
   void _regler(BuildContext ctx) {
     final mg = c.magasin;
     final estCompte = d.cle == cleCaisseCompteCoffre;
+    final estNumeroCompte = _clesComptes.contains(d.cle);
+    final estBool = d.type == TypeParametre.booleen;
     final plan = mg.collection('comptes').actives;
     final comptes = comptesTresorerieDuPlan(plan).where((x) => x.num != compteCaisse).toList();
     final ctl = ControleurFormulaire([
@@ -118,11 +136,15 @@ class _CarteParametre extends StatelessWidget {
             indicatif: 'Aucun (alimentation refusée)',
             options: [for (final x in comptes) OptionChamp(x.num, '${x.num} — ${x.libelle}')],
             aide: 'À arrêter par le comptable. Jamais le compte de la caisse ($compteCaisse).')
+      else if (estBool)
+        const ChampDef(nom: 'valeur', libelle: 'Valeur', type: TypeChamp.select, requis: true, options: [OptionChamp('non', 'Non'), OptionChamp('oui', 'Oui')])
+      else if (estNumeroCompte)
+        const ChampDef(nom: 'valeur', libelle: 'Numéro de compte du plan comptable', requis: true, aide: 'À arrêter par le comptable : la valeur d’attente est une graine « à valider ».')
       else
         ChampDef(nom: 'valeur', libelle: d.cle == cleCaisseSeuilRemisePct ? 'Nouveau seuil (% du brut de la pièce, de 0 à 100)' : 'Nouvelle valeur (FCFA)', type: TypeChamp.nombre, requis: true),
       const ChampDef(nom: 'dateEffet', libelle: 'Effective à partir du', type: TypeChamp.date, requis: true, aide: 'Les pièces émises à cette date ou après l’utiliseront.'),
       const ChampDef(nom: 'motif', libelle: 'Motif', type: TypeChamp.textarea, lignes: 2, col: ColChamp.plein),
-    ], {'valeur': estCompte ? '${p.valeur}' : '${p.valeur}', 'dateEffet': parametreDateIso(c.aujourdhui)});
+    ], {'valeur': estBool ? (p.valeur == true ? 'oui' : 'non') : '${p.valeur}', 'dateEffet': parametreDateIso(c.aujourdhui)});
     afficherModale<void>(ctx,
         titre: 'Régler : ${d.libelle}',
         sousTitre: 'Valeur actuelle : ${_valeur(d, p.valeur)}',
@@ -145,6 +167,14 @@ class _CarteParametre extends StatelessWidget {
                       final refus = refusCompteCoffre('$valeur', plan);
                       if (refus != null) {
                         ToastsSigh.afficher(ctx, '${refus.code} : ${refus.motif}', type: TypeToast.erreur, detail: refus.geste, duree: const Duration(seconds: 10));
+                        return;
+                      }
+                    } else if (estBool) {
+                      valeur = '${v['valeur']}' == 'oui';
+                    } else if (estNumeroCompte) {
+                      valeur = '${v['valeur'] ?? ''}'.trim();
+                      if ('$valeur'.isEmpty) {
+                        ToastsSigh.afficher(ctx, 'Le numéro de compte est vide.', type: TypeToast.erreur);
                         return;
                       }
                     } else {

@@ -47,6 +47,7 @@ export 'src/format/diacritiques.dart' show sansDiacritiques;
 export 'src/navigation/manifeste.dart';
 export 'src/caisse/prise_en_charge.dart';
 export 'src/caisse/encaissement.dart';
+export 'src/caisse/comptes_caisse.dart';
 export 'src/caisse/session_caisse.dart';
 export 'src/caisse/parametres_caisse.dart';
 export 'src/caisse/versements.dart';

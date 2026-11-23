@@ -72,7 +72,7 @@ const Map<String, (String base, String attendu)> ancien = {
   'caisse.reglements-tiers': ('', 'RGT-2026-0012'), // série créée le 23/11/2026 : le règlement reçu d'un tiers payeur
   'caisse.avoirs': ('', 'AV-2026-0012'),
   'caisse.pieces': ('', 'CAI-2026-00012'),
-  'caisse.sessions': ('', 'SES-2026-00012'), // séries créées le 23/11/2026 : sessions de caisse, mouvements de caisse, bons de retour
+  'caisse.sessions': ('', 'SC-2026-0012'), // séries créées le 23/11/2026 : sessions de caisse, mouvements de caisse, bons de retour
   'caisse.mouvements': ('', 'MVC-2026-00012'),
   'caisse.bons-retour': ('', 'BRT-2026-00012'),
   'caisse.remboursements': ('', 'RB-00012'),

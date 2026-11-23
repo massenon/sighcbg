@@ -21,7 +21,8 @@
 /// Les fiches de journal (`mouvementsCaisse`) sont en ajout seul (RG-14) ; une session ne se supprime jamais (statut).
 library;
 
-import '../droits/gestes_reserves.dart' show DroitsGestes, gesteCaisseSession, gesteCaisseValiderBonRetour, gesteCaisseValiderCloture;
+import '../droits/gestes_reserves.dart' show DroitsGestes, gesteApprovisionnerCaisse, gesteCaisseQualifierEcart, gesteCaisseSession, gesteCaisseValiderBonRetour, gesteCaisseValiderCloture;
+import 'comptes_caisse.dart';
 import '../format/js.dart';
 import '../numerotation/numerotation.dart';
 import 'encaissement.dart' show compteCaisse;
@@ -40,6 +41,20 @@ const String statutSessionCloturee = 'CLOTUREE';
 // Sens d'un mouvement de caisse (journal).
 const String sensRemboursement = 'remboursement';
 const String sensAlimentation = 'alimentation';
+
+/// Un TROP-PERÇU CONSERVÉ : le patient laisse plus que le dû, la clinique le garde comme crédit (4191, jamais un produit). Entrée d'espèces de la session.
+const String sensTropPercu = 'trop_percu';
+
+/// La RÉGULARISATION d'un écart de caisse (écriture datée et motivée du comptable) : un mouvement de journal, sans espèces, qui ne réécrit jamais la session close.
+const String sensRegularisationEcart = 'regularisation_ecart';
+
+// Qualification d'un écart de caisse.
+const String qualificationManquant = 'manquant';
+const String qualificationExcedent = 'excedent';
+
+// Statuts de l'écart d'une session close.
+const String ecartEnAttenteQualification = 'EN_ATTENTE_QUALIFICATION';
+const String ecartQualifie = 'QUALIFIE';
 
 // Statuts d'un bon de retour.
 const String statutBonPropose = 'PROPOSE';
@@ -73,6 +88,23 @@ const String codeAlimentationCompteCoffre = 'ALIMENTATION_COMPTE_COFFRE_A_REGLER
 const String codeAlertLiquidite = 'LIQUIDITE_FAIBLE';
 const String codeOuvertureEcart = 'OUVERTURE_ECART';
 const String codeMouvementNonModifiable = 'MOUVEMENT_CAISSE_NON_MODIFIABLE';
+const String codeSessionTiroirRequis = 'SESSION_TIROIR_REQUIS';
+const String codeSessionTiroirDejaUtilise = 'SESSION_TIROIR_DEJA_UTILISE';
+const String codeOuvertureRapideMotif = 'OUVERTURE_RAPIDE_MOTIF_REQUIS';
+const String codeOuvertureRapide = 'OUVERTURE_RAPIDE';
+const String codeClotureValideeParSonAgent = 'CLOTURE_VALIDEE_PAR_SON_AGENT';
+const String codeFondAConfirmer = 'FOND_ATTENDU_A_CONFIRMER';
+const String codeEcartGesteReserve = 'ECART_GESTE_RESERVE';
+const String codeEcartParSonAgent = 'ECART_QUALIFIE_PAR_SON_AGENT';
+const String codeEcartNul = 'ECART_NUL';
+const String codeEcartDejaQualifie = 'ECART_DEJA_QUALIFIE';
+const String codeEcartSessionOuverte = 'ECART_SESSION_OUVERTE';
+const String codeEcartMotifRequis = 'ECART_MOTIF_REQUIS';
+const String codeEcartQualificationIncoherente = 'ECART_QUALIFICATION_INCOHERENTE';
+const String codeTropPercuMontant = 'TROP_PERCU_MONTANT_INVALIDE';
+const String codeTropPercuDossier = 'TROP_PERCU_DOSSIER_REQUIS';
+const String codeBonRecuRequis = 'BON_RECU_REQUIS';
+const String codeBonValidationFinanciere = 'BON_VALIDATION_MOTIF_FINANCIER';
 
 /// Un refus nommé : le code, ce qui s'est passé, le geste qui corrige (RG : un refus se nomme).
 class RefusSession {
@@ -119,7 +151,6 @@ List<Map<String, Object?>> coupuresCaisseSemence() => [
         ('billet', 500),
         ('piece', 500),
         ('piece', 250),
-        ('piece', 200),
         ('piece', 100),
         ('piece', 50),
         ('piece', 25),
@@ -214,22 +245,30 @@ RefusSession? refusSessionRequise(Iterable<Map<String, Object?>> sessions, {requ
         : const RefusSession(codeSessionRequise, 'Aucune session de caisse n’est ouverte à votre nom : la facturation et l’encaissement sont verrouillés.',
             geste: 'Ouvrir ma caisse : déclarer le fond de caisse par billetage.');
 
-/// Le montant que le fond devrait avoir à l'ouverture : le fond FIXE réglé s'il y en a un (> 0), sinon le montant réel compté à la dernière clôture de ce poste ; `null` : rien à comparer.
-({int? montant, String source, String? sessionPrecedente}) montantAttenduOuverture(Iterable<Map<String, Object?>> sessions, {required String poste, int fondFixe = 0}) {
-  if (fondFixe > 0) return (montant: fondFixe, source: 'fond_fixe', sessionPrecedente: null);
+/// Le montant que le fond devrait avoir à l'ouverture : le fond FIXE réglé s'il y en a un (> 0), sinon le montant réel compté à la dernière clôture de ce poste (de ce TIROIR s'il en est un) ;
+/// `null` : rien à comparer. [aConfirmer] : la clôture précédente n'est pas encore VALIDÉE (EN_ATTENTE_VALIDATION) : le fond attendu est « à confirmer » (BK 10), l'ouverture n'est jamais bloquée.
+({int? montant, String source, String? sessionPrecedente, bool aConfirmer}) montantAttenduOuverture(Iterable<Map<String, Object?>> sessions, {required String poste, int fondFixe = 0, String tiroir = ''}) {
+  if (fondFixe > 0) return (montant: fondFixe, source: 'fond_fixe', sessionPrecedente: null, aConfirmer: false);
   Map<String, Object?>? derniere;
   for (final s in sessions) {
     if (!_actif(s) || s['statut'] == statutSessionOuverte || s['montantReel'] == null) continue;
-    if (poste.isNotEmpty && '${s['poste'] ?? ''}' != poste) continue;
+    if (tiroir.isNotEmpty) {
+      if ('${s['tiroir'] ?? ''}' != tiroir) continue;
+    } else if (poste.isNotEmpty && '${s['poste'] ?? ''}' != poste) {
+      continue;
+    }
     if (derniere == null || '${s['fermeLe'] ?? ''}'.compareTo('${derniere['fermeLe'] ?? ''}') > 0) derniere = s;
   }
-  if (derniere == null) return (montant: null, source: 'aucun', sessionPrecedente: null);
-  return (montant: _n(derniere['montantReel']).toInt(), source: 'cloture_precedente', sessionPrecedente: '${derniere['id']}');
+  if (derniere == null) return (montant: null, source: 'aucun', sessionPrecedente: null, aConfirmer: false);
+  return (montant: _n(derniere['montantReel']).toInt(), source: 'cloture_precedente', sessionPrecedente: '${derniere['id']}', aConfirmer: derniere['statut'] == statutSessionEnAttente);
 }
 
 class ResultatSession {
-  const ResultatSession({this.fiche, this.refus, this.alertes = const []});
+  const ResultatSession({this.fiche, this.refus, this.alertes = const [], this.ecritures = const []});
   final Map<String, Object?>? fiche;
+
+  /// Les écritures à poser avec la fiche (l'écart de caisse repose au compte d'attente tant qu'il n'est pas qualifié).
+  final List<Map<String, Object?>> ecritures;
   final RefusSession? refus;
 
   /// Ce que l'on SIGNALE sans refuser (écart d'ouverture, écart de clôture).
@@ -239,7 +278,11 @@ class ResultatSession {
 
 ResultatSession _r(String code, String motif, {String? geste}) => ResultatSession(refus: RefusSession(code, motif, geste: geste));
 
-/// OUVRE la caisse. [billetage] : `{idCoupure: nombre}` du fond de caisse déclaré. [fondFixe] : le montant fixe réglé (0 = comparer à la clôture précédente).
+/// OUVRE la caisse. [billetage] : `{idCoupure: nombre}` du fond de caisse déclaré (le « fond de caisse reporté » du tiroir). [fondFixe] : le montant fixe réglé (0 = comparer à la clôture précédente).
+///
+/// UNE session par agent et par guichet par défaut. Avec le réglage de clinique `caisse.plusieursSessionsParGuichet` ([plusieursParGuichet]), un guichet peut en porter plusieurs SEULEMENT si chacune
+/// porte son propre identifiant de [tiroir] (un tiroir = une session, pour garder la traçabilité des espèces). [rapide] : OUVERTURE RAPIDE (fond 0, motif obligatoire) pour ne jamais bloquer
+/// un encaissement urgent.
 ResultatSession ouvrirSession({
   required Iterable<Map<String, Object?>> sessions,
   required String id,
@@ -253,6 +296,10 @@ ResultatSession ouvrirSession({
   required String maintenant,
   int fondFixe = 0,
   String motifEcart = '',
+  bool plusieursParGuichet = false,
+  String tiroir = '',
+  bool rapide = false,
+  String motifRapide = '',
 }) {
   if (!gestes.peut(role, gesteCaisseSession)) {
     return _r(codeSessionGesteReserve, 'Ouvrir ou clôturer une session de caisse est le geste réservé « Tenir sa caisse » : votre rôle ne le détient pas.', geste: gesteCaisseSession);
@@ -261,18 +308,42 @@ ResultatSession ouvrirSession({
   if (deja != null) {
     return _r(codeSessionDejaOuverte, 'Vous avez déjà une session ouverte (${deja['numero'] ?? deja['id']}${'${deja['poste'] ?? ''}'.isEmpty ? '' : ' au poste ${deja['poste']}'}) : une seule à la fois.', geste: 'Clôturer la session ouverte avant d’en ouvrir une autre.');
   }
-  if (poste.isNotEmpty) {
+  final tiroirId = tiroir.trim();
+  if (rapide && motifRapide.trim().isEmpty) {
+    return _r(codeOuvertureRapideMotif, 'Une ouverture rapide (fond 0) se motive : le motif dit pourquoi l’encaissement ne pouvait pas attendre le comptage.', geste: 'Écrire le motif de l’ouverture rapide.');
+  }
+  if (tiroirId.isNotEmpty) {
     for (final s in sessions) {
-      if (_actif(s) && s['statut'] == statutSessionOuverte && '${s['poste'] ?? ''}' == poste) {
-        return _r(codePosteDejaOuvert, 'Ce poste a déjà une session ouverte (${s['numero'] ?? s['id']}, ${s['utilisateurNom'] ?? s['utilisateur']}) : un guichet n’a qu’une session à la fois.', geste: 'Faire clôturer la session en cours à ce poste.');
+      if (_actif(s) && s['statut'] == statutSessionOuverte && '${s['tiroir'] ?? ''}' == tiroirId) {
+        return _r(codeSessionTiroirDejaUtilise, 'Le tiroir « $tiroirId » porte déjà la session ${s['numero'] ?? s['id']} (${s['utilisateurNom'] ?? s['utilisateur']}) : un tiroir n’a qu’une session à la fois.', geste: 'Choisir un autre tiroir, ou faire clôturer la session en cours.');
       }
     }
   }
-  final b = totalBilletage(billetage, coupures);
+  if (poste.isNotEmpty) {
+    for (final s in sessions) {
+      if (_actif(s) && s['statut'] == statutSessionOuverte && '${s['poste'] ?? ''}' == poste) {
+        if (!plusieursParGuichet) {
+          return _r(codePosteDejaOuvert, 'Ce poste a déjà une session ouverte (${s['numero'] ?? s['id']}, ${s['utilisateurNom'] ?? s['utilisateur']}) : un guichet n’a qu’une session à la fois.',
+              geste: 'Faire clôturer la session en cours à ce poste, ou autoriser plusieurs sessions par guichet (réglage de clinique « caisse.plusieursSessionsParGuichet », chaque session avec son tiroir).');
+        }
+        if (tiroirId.isEmpty) {
+          return _r(codeSessionTiroirRequis, 'Ce guichet porte déjà la session ${s['numero'] ?? s['id']} : une deuxième session n’y est permise qu’avec son propre tiroir (un tiroir = une session).', geste: 'Renseigner l’identifiant du tiroir.');
+        }
+        if ('${s['tiroir'] ?? ''}'.isEmpty) {
+          return _r(codeSessionTiroirRequis, 'La session ${s['numero'] ?? s['id']} de ce guichet n’a pas de tiroir identifié : on ne partage pas un tiroir inconnu entre deux sessions.', geste: 'Faire clôturer la session en cours à ce poste.');
+        }
+      }
+    }
+  }
+  final b = rapide ? const ResultatBilletage() : totalBilletage(billetage, coupures);
   if (!b.ok) return ResultatSession(refus: b.refus);
-  final attendu = montantAttenduOuverture(sessions, poste: poste, fondFixe: fondFixe);
-  final ecart = attendu.montant == null ? null : b.total - attendu.montant!;
+  final attendu = montantAttenduOuverture(sessions, poste: poste, fondFixe: fondFixe, tiroir: tiroirId);
+  final ecart = rapide || attendu.montant == null ? null : b.total - attendu.montant!;
   final alertes = <RefusSession>[
+    if (rapide)
+      RefusSession(codeOuvertureRapide, 'Ouverture rapide : fond déclaré 0 FCFA (motif : ${motifRapide.trim()}). Le fond de caisse reporté se déclare dès que possible.', geste: 'Compter le tiroir et le déclarer au comptable.'),
+    if (attendu.aConfirmer && attendu.montant != null)
+      RefusSession(codeFondAConfirmer, 'Le fond attendu (${_fcfa(attendu.montant!)}) vient d’une clôture que le DAF ou le comptable n’a pas encore validée : il est « à confirmer ».', geste: 'Faire valider la clôture précédente.'),
     if (ecart != null && ecart != 0)
       RefusSession(codeOuvertureEcart,
           'Fond déclaré ${_fcfa(b.total)} contre ${_fcfa(attendu.montant!)} attendu (${attendu.source == 'fond_fixe' ? 'fond fixe réglé' : 'montant compté à la dernière clôture'}) : écart de ${_fcfa(ecart)}.',
@@ -288,10 +359,14 @@ ResultatSession ouvrirSession({
     'poste': poste,
     'ouvreLe': maintenant,
     'date': date,
+    if (tiroirId.isNotEmpty) 'tiroir': tiroirId,
     'montantOuverture': b.total,
     'billetageOuverture': b.lignes,
     'montantAttenduOuverture': attendu.montant,
     'sourceAttenduOuverture': attendu.source,
+    if (attendu.aConfirmer) 'attenduAConfirmer': true,
+    if (rapide) 'ouvertureRapide': true,
+    if (rapide) 'motifOuvertureRapide': motifRapide.trim(),
     if (attendu.sessionPrecedente != null) 'sessionPrecedente': attendu.sessionPrecedente,
     'ecartOuverture': ecart,
     if (motifEcart.trim().isNotEmpty) 'motifEcartOuverture': motifEcart.trim(),
@@ -315,8 +390,11 @@ String _fcfa(num v) {
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
 class TotauxSession {
-  const TotauxSession({required this.ouverture, required this.encaissementsEspeces, required this.contrepassationsEspeces, required this.remboursementsEspeces, required this.alimentations, required this.parMode});
+  const TotauxSession({required this.ouverture, required this.encaissementsEspeces, required this.contrepassationsEspeces, required this.remboursementsEspeces, required this.alimentations, required this.parMode, this.tropPercus = 0});
   final num ouverture;
+
+  /// Les trop-perçus conservés (entrées d'espèces gardées comme crédit patient).
+  final num tropPercus;
   final num encaissementsEspeces;
   final num contrepassationsEspeces;
   final num remboursementsEspeces;
@@ -325,8 +403,8 @@ class TotauxSession {
   /// Net encaissé par type de versement (libellé, contre-passations déduites), tous modes.
   final Map<String, num> parMode;
 
-  /// ouverture + encaissements espèces − contre-passations espèces − remboursements espèces + alimentations.
-  num get theorique => ouverture + encaissementsEspeces - contrepassationsEspeces - remboursementsEspeces + alimentations;
+  /// ouverture + encaissements espèces + trop-perçus conservés − contre-passations espèces − remboursements espèces + alimentations.
+  num get theorique => ouverture + encaissementsEspeces + tropPercus - contrepassationsEspeces - remboursementsEspeces + alimentations;
   num get totalEncaisse => parMode.values.fold<num>(0, (a, v) => a + v);
 }
 
@@ -339,7 +417,7 @@ TotauxSession totauxSession(
 }) {
   final id = '${session['id']}';
   final especes = codesTypesEspeces(typesFiches);
-  num enc = 0, contre = 0, remb = 0, alim = 0;
+  num enc = 0, contre = 0, remb = 0, alim = 0, trop = 0;
   final parMode = <String, num>{};
   for (final v in versements) {
     if ('${v['sessionId']}' != id || v['statut'] == 'archive') continue;
@@ -359,8 +437,9 @@ TotauxSession totauxSession(
     if ('${x['sessionId']}' != id || x['statut'] == 'archive') continue;
     if (x['sens'] == sensRemboursement) remb += _n(x['montant']);
     if (x['sens'] == sensAlimentation) alim += _n(x['montant']);
+    if (x['sens'] == sensTropPercu) trop += _n(x['montant']);
   }
-  return TotauxSession(ouverture: _n(session['montantOuverture']), encaissementsEspeces: enc, contrepassationsEspeces: contre, remboursementsEspeces: remb, alimentations: alim, parMode: parMode);
+  return TotauxSession(ouverture: _n(session['montantOuverture']), encaissementsEspeces: enc, contrepassationsEspeces: contre, remboursementsEspeces: remb, alimentations: alim, parMode: parMode, tropPercus: trop);
 }
 
 /// Les catégories du brouillard : les clés sont stables, les libellés se lisent ici (un affichage, pas une règle de clinique).
@@ -447,6 +526,7 @@ ResultatSession cloturerSession({
   Iterable<Map<String, Object?>> mouvements = const [],
   Iterable<Map<String, Object?>> typesFiches = const [],
   String motifEcart = '',
+  ComptesCaisse comptes = const ComptesCaisse(),
 }) {
   if (!gestes.peut(role, gesteCaisseSession)) {
     return _r(codeSessionGesteReserve, 'Clôturer une session de caisse est le geste réservé « Tenir sa caisse » : votre rôle ne le détient pas.', geste: gesteCaisseSession);
@@ -476,9 +556,16 @@ ResultatSession cloturerSession({
     'contrepassationsEspeces': t.contrepassationsEspeces,
     'remboursementsEspeces': t.remboursementsEspeces,
     'alimentations': t.alimentations,
+    'tropPercus': t.tropPercus,
+    if (ecart != 0) 'ecartStatut': ecartEnAttenteQualification,
     'statut': statutSessionEnAttente,
-  }, alertes: [
-    if (ecart != 0) RefusSession(codeOuvertureEcart, 'Écart de clôture de ${_fcfa(ecart)} : la session part en validation avec son motif.', geste: 'Le comptable valide ou conteste.')
+  }, ecritures: [
+    // L'ÉCART repose au compte d'ATTENTE tant que le comptable ne l'a pas qualifié (BK 12) : excédent = la caisse reçoit (débit 571) contre l'attente ; manquant = l'attente reçoit contre la caisse.
+    if (ecart != 0)
+      ..._ecrituresMouvement('${session['numero']}-ECART', _jour(maintenant), 'Écart de caisse ${session['numero']} (${ecart > 0 ? 'excédent' : 'manquant'}) en attente de qualification',
+          ecart > 0 ? compteCaisse : comptes.attenteEcart, ecart > 0 ? comptes.attenteEcart : compteCaisse, ecart.abs(), pieceId: '${session['id']}'),
+  ], alertes: [
+    if (ecart != 0) RefusSession(codeOuvertureEcart, 'Écart de clôture de ${_fcfa(ecart)} : la session part en validation avec son motif ; l’écart repose au compte d’attente jusqu’à sa qualification par le comptable.', geste: 'Le comptable qualifie l’écart (manquant ou excédent) et valide.')
   ]);
 }
 
@@ -490,7 +577,11 @@ ResultatSession validerCloture({
   required DroitsGestes gestes,
   required String maintenant,
   String observation = '',
+  String nomUtilisateur = '',
 }) {
+  if ('${session['utilisateur']}' == utilisateur) {
+    return _r(codeClotureValideeParSonAgent, 'La session ${session['numero'] ?? session['id']} est la vôtre : on ne valide jamais sa propre clôture (le caissier clôture seul, le DAF ou le comptable valide).', geste: 'Faire valider par le DAF ou le comptable.');
+  }
   if (!gestes.peut(role, gesteCaisseValiderCloture)) {
     return _r(codeSessionGesteReserve, 'Valider la clôture d’une session de caisse est le geste réservé « Valider une clôture de caisse » : votre rôle ne le détient pas.', geste: gesteCaisseValiderCloture);
   }
@@ -500,7 +591,8 @@ ResultatSession validerCloture({
   return ResultatSession(fiche: {
     ...session,
     'statut': statutSessionCloturee,
-    'valideePar': utilisateur,
+    'valideePar': nomUtilisateur.isEmpty ? utilisateur : nomUtilisateur,
+    'valideeParCle': utilisateur,
     'valideeLe': maintenant,
     if (observation.trim().isNotEmpty) 'observationValidation': observation.trim(),
   });
@@ -520,7 +612,11 @@ const Map<String, String> motifsRemboursement = {
   'retour_medicament': 'Retour de médicament',
   'erreur_facturation': 'Erreur de facturation',
   'prise_en_charge_tardive': 'Prise en charge tardive',
+  'restitution_credit': 'Restitution d’un crédit patient',
 };
+
+/// Le motif qui relève du PHARMACIEN (retour de médicament) : les autres motifs relèvent de la validation financière (DAF, comptable) : voir [validerBon].
+const String motifRetourMedicament = 'retour_medicament';
 
 class ResultatBon {
   const ResultatBon({this.fiche, this.refus});
@@ -604,6 +700,11 @@ ResultatBon validerBon({
   if (!gestes.peut(role, gesteCaisseValiderBonRetour)) {
     return _rb(codeBonGesteReserve, 'Valider un bon de retour est le geste réservé « Valider un bon de retour » : votre rôle ne le détient pas.', geste: gesteCaisseValiderBonRetour);
   }
+  // BK 13 : un SEUL geste (valider un remboursement) ; le retour de médicament se valide par lui seul (pharmacien), les autres motifs exigent en plus la validation financière
+  // (le geste de valider une clôture de caisse : DAF, comptable) : aucun nom de rôle n'est écrit ici.
+  if (bon['motifCode'] != motifRetourMedicament && !gestes.peut(role, gesteCaisseValiderCloture)) {
+    return _rb(codeBonValidationFinanciere, 'Ce bon n’est pas un retour de médicament (${bon['motif'] ?? bon['motifCode']}) : sa validation relève de la direction financière (DAF, comptable), pas du pharmacien.', geste: gesteCaisseValiderCloture);
+  }
   if (bon['statut'] != statutBonPropose) {
     return _rb(codeBonNonPropose, 'Le bon ${bon['id']} n’est pas à valider (${bon['statut']}).', geste: 'Choisir un bon proposé.');
   }
@@ -674,7 +775,8 @@ ResultatMouvement rembourserBon({
   required String id,
   required String maintenant,
   num? montant,
-  String comptePatients = '411000',
+  String comptePatients = compteClientsPatients,
+  ComptesCaisse comptes = const ComptesCaisse(),
 }) {
   if (session == null || session['statut'] != statutSessionOuverte || '${session['utilisateur']}' != utilisateur) {
     return _rm(codeSessionRequise, 'Un remboursement se paie dans une session ouverte à votre nom.', geste: 'Ouvrir ma caisse.');
@@ -719,7 +821,9 @@ ResultatMouvement rembourserBon({
     'dateHeure': maintenant,
     'statut': 'actif',
   };
-  final ecr = _ecrituresMouvement(numero, jour, 'Remboursement ${bon['avoirReference'] ?? ''} — reçu ${bon['factureNumero'] ?? ''} (${bon['motif'] ?? ''})', comptePatients, compteCaisse, m, pieceId: id);
+  // (c) le remboursement d'un CRÉDIT (trop-perçu conservé) solde le compte du crédit (4191) ; (d) celui d'une facture payée sur avoir validé solde la créance que l'avoir a réduite (411).
+  final surCredit = bon['source'] == 'credit';
+  final ecr = _ecrituresMouvement(numero, jour, 'Remboursement ${bon['avoirReference'] ?? bon['tropPercuNumero'] ?? ''} — reçu ${bon['factureNumero'] ?? ''} (${bon['motif'] ?? ''})', surCredit ? comptes.creditPatient : comptePatients, compteCaisse, m, pieceId: id);
   return ResultatMouvement(mouvement: mouvement, ecritures: ecr);
 }
 
@@ -736,11 +840,11 @@ ResultatMouvement alimenterCaisse({
   required String maintenant,
   String motif = '',
 }) {
-  if (session == null || session['statut'] != statutSessionOuverte || '${session['utilisateur']}' != utilisateur) {
-    return _rm(codeSessionRequise, 'Une alimentation se pose dans une session ouverte à votre nom.', geste: 'Ouvrir ma caisse.');
+  if (session == null || session['statut'] != statutSessionOuverte) {
+    return _rm(codeSessionRequise, 'Une alimentation se verse dans une session OUVERTE : le caissier doit avoir ouvert sa caisse.', geste: 'Faire ouvrir la caisse du caissier.');
   }
-  if (!gestes.peut(role, gesteCaisseSession)) {
-    return _rm(codeSessionGesteReserve, 'Alimenter la caisse relève du geste réservé « Tenir sa caisse » : votre rôle ne le détient pas.', geste: gesteCaisseSession);
+  if (!gestes.peut(role, gesteApprovisionnerCaisse)) {
+    return _rm(codeSessionGesteReserve, 'Approvisionner la caisse relève du geste réservé « Approvisionner la caisse depuis le coffre » : votre rôle ne le détient pas.', geste: gesteApprovisionnerCaisse);
   }
   if (!(montant > 0) || montant != montant.truncate()) {
     return _rm(codeAlimentationMontant, 'Le montant de l’alimentation est un entier strictement supérieur à 0 FCFA.', geste: 'Corriger le montant.');
@@ -759,6 +863,8 @@ ResultatMouvement alimenterCaisse({
       'sessionId': session['id'],
       'utilisateur': utilisateur,
       'compteCoffre': compteCoffre.trim(),
+      'approuvePar': utilisateur,
+      'caissier': session['utilisateur'],
       if (motif.trim().isNotEmpty) 'motif': motif.trim(),
       'date': jour,
       'dateHeure': maintenant,
@@ -796,6 +902,7 @@ num creditPatientDisponible(String patientId, Iterable<Map<String, Object?>> avo
     }
   }
   for (final x in mouvements) {
+    if (x['sens'] == sensTropPercu && '${x['patientId']}' == patientId && x['statut'] != 'archive') credit += _n(x['montant']);
     if (x['sens'] == sensRemboursement && '${x['patientId']}' == patientId && x['statut'] != 'archive' && !bonsRetenus.contains('${x['bonId']}')) credit -= _n(x['montant']);
   }
   if (versements != null) {
@@ -805,4 +912,312 @@ num creditPatientDisponible(String patientId, Iterable<Map<String, Object?>> avo
     }
   }
   return credit;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// TROP-PERÇU CONSERVÉ ET BON DE RESTITUTION DU CRÉDIT (BK 16 et correction des écritures du crédit patient, 23/11/2026)
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+/// CONSERVE un TROP-PERÇU : le patient laisse plus que le dû, la clinique le garde comme CRÉDIT PATIENT, rattaché à son DOSSIER (jamais au caissier). Ce n'est pas un produit : l'écriture
+/// est débit caisse (571) contre crédit « clients, avances et acomptes reçus » (4191, compte lu du paramètre). L'argent entre dans les espèces de la session. [factureId] et [factureNumero] :
+/// le reçu d'origine, que tout remboursement ultérieur référence.
+ResultatMouvement conserverTropPercu({
+  required Map<String, Object?>? session,
+  required String utilisateur,
+  required String role,
+  required DroitsGestes gestes,
+  required Iterable<Map<String, Object?>> mouvements,
+  required String id,
+  required num montant,
+  required String patientId,
+  String patient = '',
+  String patientCode = '',
+  String factureId = '',
+  String factureNumero = '',
+  required String maintenant,
+  ComptesCaisse comptes = const ComptesCaisse(),
+  String motif = '',
+}) {
+  if (session == null || session['statut'] != statutSessionOuverte || '${session['utilisateur']}' != utilisateur) {
+    return _rm(codeSessionRequise, 'Un trop-perçu se conserve dans une session ouverte à votre nom.', geste: 'Ouvrir ma caisse.');
+  }
+  if (!gestes.peut(role, gesteCaisseSession)) {
+    return _rm(codeSessionGesteReserve, 'Conserver un trop-perçu relève du geste réservé « Tenir sa caisse » : votre rôle ne le détient pas.', geste: gesteCaisseSession);
+  }
+  if (patientId.trim().isEmpty) {
+    return _rm(codeTropPercuDossier, 'Un crédit patient se rattache à un dossier : un client libre (sans dossier) n’a pas de crédit.', geste: 'Ouvrir le dossier du patient, ou rendre la monnaie.');
+  }
+  if (!(montant > 0) || montant != montant.truncate()) {
+    return _rm(codeTropPercuMontant, 'Le trop-perçu est un entier de francs strictement supérieur à 0.', geste: 'Corriger le montant.');
+  }
+  final jour = _jour(maintenant);
+  final numero = numeroSuivant('caisse.mouvements', date: jour, existants: mouvements);
+  return ResultatMouvement(
+    mouvement: {
+      'id': id,
+      'numero': numero,
+      'sens': sensTropPercu,
+      'montant': montant,
+      'sessionId': session['id'],
+      'utilisateur': utilisateur,
+      'patientId': patientId,
+      'patient': patient,
+      'patientCode': patientCode,
+      if (factureId.isNotEmpty) 'factureId': factureId,
+      if (factureNumero.isNotEmpty) 'factureNumero': factureNumero,
+      'compteCredit': comptes.creditPatient,
+      if (motif.trim().isNotEmpty) 'motif': motif.trim(),
+      'date': jour,
+      'dateHeure': maintenant,
+      'statut': 'actif',
+    },
+    ecritures: _ecrituresMouvement(numero, jour, 'Trop-perçu conservé en crédit patient${patient.isEmpty ? '' : ' — $patient'}${factureNumero.isEmpty ? '' : ' (reçu $factureNumero)'}', compteCaisse, comptes.creditPatient, montant, pieceId: id),
+  );
+}
+
+/// PROPOSE un bon de RESTITUTION d'un crédit (trop-perçu conservé) : il se rattache au mouvement du trop-perçu, donc au reçu d'origine ; cumul des bons jamais supérieur à ce trop-perçu, ni au
+/// crédit disponible du patient.
+ResultatBon proposerBonCredit({
+  required Map<String, Object?>? tropPercu,
+  required Iterable<Map<String, Object?>> bons,
+  required String id,
+  required num montant,
+  required String motifCode,
+  required String utilisateur,
+  required String maintenant,
+  required num creditDisponible,
+  String observations = '',
+}) {
+  if (tropPercu == null || tropPercu['sens'] != sensTropPercu || tropPercu['statut'] == 'archive') {
+    return _rb(codeBonRecuRequis, 'Une restitution se rattache au trop-perçu conservé, donc au reçu d’origine : aucun trop-perçu désigné.', geste: 'Choisir le trop-perçu du patient.');
+  }
+  if (!motifsRemboursement.containsKey(motifCode)) {
+    return _rb(codeBonMotifInconnu, 'Motif « $motifCode » inconnu.', geste: 'Choisir un motif de la liste.');
+  }
+  if (!(montant > 0) || montant != montant.truncate()) {
+    return _rb(codeBonMontantInvalide, 'Le montant du bon est un entier strictement supérieur à 0 FCFA.', geste: 'Corriger le montant.');
+  }
+  final tid = '${tropPercu['id']}';
+  final engage = bons.where((b) => '${b['tropPercuId']}' == tid && b['statut'] != statutBonRefuse && b['statut'] != 'archive').fold<num>(0, (a, b) => a + _n(b['montant']));
+  final reste = _n(tropPercu['montant']) - engage;
+  if (montant > reste) {
+    return _rb(codeBonDepasseAvoir, 'Le bon (${_fcfa(montant)}) dépasse ce que le trop-perçu ${tropPercu['numero']} laisse à restituer (${_fcfa(reste < 0 ? 0 : reste)}) : pas de double remboursement.', geste: 'Réduire le montant.');
+  }
+  if (montant > creditDisponible) {
+    return _rb(codeBonDepasseCredit, 'Le bon (${_fcfa(montant)}) dépasse le crédit disponible du patient (${_fcfa(creditDisponible < 0 ? 0 : creditDisponible)}).', geste: 'Réduire le montant.');
+  }
+  return ResultatBon(fiche: {
+    'id': id,
+    'numero': numeroSuivant('caisse.bons-retour', date: _jour(maintenant), existants: bons),
+    'source': 'credit',
+    'tropPercuId': tid,
+    'tropPercuNumero': tropPercu['numero'],
+    'factureId': tropPercu['factureId'],
+    'factureNumero': tropPercu['factureNumero'],
+    'patientId': tropPercu['patientId'],
+    'patient': tropPercu['patient'],
+    'patientCode': tropPercu['patientCode'],
+    'montant': montant,
+    'motifCode': motifCode,
+    'motif': motifsRemboursement[motifCode],
+    if (observations.trim().isNotEmpty) 'observations': observations.trim(),
+    'propositionPar': utilisateur,
+    'propositionLe': maintenant,
+    'statut': statutBonPropose,
+  });
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// ÉCART DE CAISSE : QUALIFICATION ET RÉGULARISATION (BK 12)
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+/// La régularisation déjà posée sur l'écart d'une session (le mouvement du journal), ou `null`. La session close n'est JAMAIS réécrite : sa qualification se lit ici.
+Map<String, Object?>? regularisationDeEcart(Map<String, Object?> session, Iterable<Map<String, Object?>> mouvements) {
+  for (final x in mouvements) {
+    if (x['sens'] == sensRegularisationEcart && '${x['sessionId']}' == '${session['id']}' && x['statut'] != 'archive') return x;
+  }
+  return null;
+}
+
+/// Le statut lisible de l'écart d'une session : `null` (aucun écart), EN_ATTENTE_QUALIFICATION, ou QUALIFIE.
+String? statutEcart(Map<String, Object?> session, Iterable<Map<String, Object?>> mouvements) {
+  if (session['ecart'] == null || _n(session['ecart']) == 0) return null;
+  return regularisationDeEcart(session, mouvements) == null ? ecartEnAttenteQualification : ecartQualifie;
+}
+
+/// Les sessions closes dont l'écart attend sa qualification (la file du comptable).
+List<Map<String, Object?>> ecartsAQualifier(Iterable<Map<String, Object?>> sessions, Iterable<Map<String, Object?>> mouvements) => [
+      for (final s in sessions)
+        if (_actif(s) && s['statut'] != statutSessionOuverte && statutEcart(s, mouvements) == ecartEnAttenteQualification) s
+    ];
+
+/// QUALIFIE et VALIDE l'écart d'une session clôturée : le COMPTABLE (geste réservé, réglable par la fiche de rôle) dit s'il s'agit d'un MANQUANT (charge, compte réglé aux paramètres) ou d'un
+/// EXCÉDENT (produit, compte réglé), par une écriture de RÉGULARISATION datée et motivée qui solde le compte d'attente. L'agent de la session ne qualifie jamais son propre écart. Rien n'est réécrit
+/// sur la session.
+ResultatMouvement qualifierEcart({
+  required Map<String, Object?> session,
+  required String qualification,
+  required String motif,
+  required String utilisateur,
+  required String role,
+  required DroitsGestes gestes,
+  required Iterable<Map<String, Object?>> mouvements,
+  required String id,
+  required String maintenant,
+  ComptesCaisse comptes = const ComptesCaisse(),
+}) {
+  if (!gestes.peut(role, gesteCaisseQualifierEcart)) {
+    return _rm(codeEcartGesteReserve, 'Qualifier un écart de caisse est le geste réservé « Qualifier un écart de caisse » : votre rôle ne le détient pas.', geste: gesteCaisseQualifierEcart);
+  }
+  if ('${session['utilisateur']}' == utilisateur) {
+    return _rm(codeEcartParSonAgent, 'L’écart de la session ${session['numero'] ?? session['id']} est celui de votre propre caisse : l’agent de la session ne qualifie jamais son écart.', geste: 'Faire qualifier l’écart par le comptable.');
+  }
+  if (session['statut'] == statutSessionOuverte) {
+    return _rm(codeEcartSessionOuverte, 'La session ${session['numero'] ?? session['id']} est encore ouverte : son écart n’existe qu’à la clôture.', geste: 'Attendre la clôture.');
+  }
+  final ecart = _n(session['ecart']);
+  if (ecart == 0) {
+    return _rm(codeEcartNul, 'La session ${session['numero'] ?? session['id']} n’a pas d’écart à qualifier.', geste: 'Choisir une session avec écart.');
+  }
+  if (regularisationDeEcart(session, mouvements) != null) {
+    return _rm(codeEcartDejaQualifie, 'L’écart de la session ${session['numero'] ?? session['id']} est déjà qualifié : une régularisation ne se rejoue pas (pour corriger, passer une écriture inverse motivée).', geste: 'Choisir une autre session.');
+  }
+  if (qualification != qualificationManquant && qualification != qualificationExcedent) {
+    return _rm(codeEcartQualificationIncoherente, 'La qualification d’un écart est « manquant » (charge) ou « excédent » (produit).', geste: 'Choisir manquant ou excédent.');
+  }
+  if ((ecart < 0) != (qualification == qualificationManquant)) {
+    return _rm(codeEcartQualificationIncoherente, 'L’écart de ${_fcfa(ecart)} est ${ecart < 0 ? 'un manquant' : 'un excédent'} : il ne peut pas être qualifié ${qualification == qualificationManquant ? 'manquant' : 'excédent'}.', geste: 'Qualifier selon le signe de l’écart.');
+  }
+  if (motif.trim().isEmpty) {
+    return _rm(codeEcartMotifRequis, 'La régularisation d’un écart de caisse se motive.', geste: 'Écrire le motif de la régularisation.');
+  }
+  final jour = _jour(maintenant);
+  final numero = numeroSuivant('caisse.mouvements', date: jour, existants: mouvements);
+  final m = ecart.abs();
+  final manquant = qualification == qualificationManquant;
+  return ResultatMouvement(
+    mouvement: {
+      'id': id,
+      'numero': numero,
+      'sens': sensRegularisationEcart,
+      'montant': m,
+      'sessionId': session['id'],
+      'sessionNumero': session['numero'],
+      'agentSession': session['utilisateur'],
+      'qualification': qualification,
+      'compteRegularisation': manquant ? comptes.ecartManquant : comptes.ecartExcedent,
+      'motif': motif.trim(),
+      'utilisateur': utilisateur,
+      'date': jour,
+      'dateHeure': maintenant,
+      'statut': 'actif',
+    },
+    ecritures: manquant
+        ? _ecrituresMouvement(numero, jour, 'Régularisation du manquant de caisse ${session['numero'] ?? ''} — ${motif.trim()}', comptes.ecartManquant, comptes.attenteEcart, m, pieceId: id)
+        : _ecrituresMouvement(numero, jour, 'Régularisation de l’excédent de caisse ${session['numero'] ?? ''} — ${motif.trim()}', comptes.attenteEcart, comptes.ecartExcedent, m, pieceId: id),
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// TROP-PERÇU RENDU, VIEILLISSEMENT DES CRÉDITS, REJEU APRÈS CLÔTURE (compléments BK, 23/11/2026)
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+/// Le choix TRACÉ du caissier devant un trop-perçu : [choixLaisserAuCredit] (crédit patient, [conserverTropPercu]) ou [choixRendre] ([rendreTropPercu]).
+const String choixLaisserAuCredit = 'laisser_au_credit';
+const String choixRendre = 'rendre';
+
+/// Le trop-perçu RENDU en espèces : aucun crédit n'est créé, aucune écriture (la monnaie rendue défait l'excédent reçu) ; la décision est TRACÉE (mouvement de journal) pour que l'écart de
+/// caisse n'ait pas à l'expliquer. Même session, même geste que [conserverTropPercu].
+ResultatMouvement rendreTropPercu({
+  required Map<String, Object?>? session,
+  required String utilisateur,
+  required String role,
+  required DroitsGestes gestes,
+  required Iterable<Map<String, Object?>> mouvements,
+  required String id,
+  required num montant,
+  required String maintenant,
+  String factureNumero = '',
+  String motif = '',
+}) {
+  if (session == null || session['statut'] != statutSessionOuverte || '${session['utilisateur']}' != utilisateur) {
+    return _rm(codeSessionRequise, 'Un trop-perçu se rend dans une session ouverte à votre nom.', geste: 'Ouvrir ma caisse.');
+  }
+  if (!gestes.peut(role, gesteCaisseSession)) {
+    return _rm(codeSessionGesteReserve, 'Rendre un trop-perçu relève du geste réservé « Tenir sa caisse » : votre rôle ne le détient pas.', geste: gesteCaisseSession);
+  }
+  if (!(montant > 0) || montant != montant.truncate()) {
+    return _rm(codeTropPercuMontant, 'Le trop-perçu est un entier de francs strictement supérieur à 0.', geste: 'Corriger le montant.');
+  }
+  final jour = _jour(maintenant);
+  return ResultatMouvement(mouvement: {
+    'id': id,
+    'numero': numeroSuivant('caisse.mouvements', date: jour, existants: mouvements),
+    'sens': sensTropPercuRendu,
+    'montant': montant,
+    'sessionId': session['id'],
+    'utilisateur': utilisateur,
+    'choix': choixRendre,
+    if (factureNumero.isNotEmpty) 'factureNumero': factureNumero,
+    if (motif.trim().isNotEmpty) 'motif': motif.trim(),
+    'date': jour,
+    'dateHeure': maintenant,
+    'statut': 'actif',
+  });
+}
+
+/// Un trop-perçu rendu : un mouvement de journal, sans espèces ni crédit.
+const String sensTropPercuRendu = 'trop_percu_rendu';
+
+/// L'ÉTAT DE VIEILLISSEMENT des crédits patients (le comptable) : un crédit ne périme jamais ; on montre, par patient au solde positif, l'âge du plus ancien crédit (avoir non remboursé en
+/// espèces ou trop-perçu conservé). [jour] : `AAAA-MM-JJ`.
+List<({String patientId, String patient, num solde, int plusAncienJours, String depuis})> vieillissementCredits({
+  required Iterable<Map<String, Object?>> avoirs,
+  required Iterable<Map<String, Object?>> mouvements,
+  required String jour,
+  Iterable<Map<String, Object?>> bons = const [],
+  Iterable<Map<String, Object?>> versements = const [],
+}) {
+  final dates = <String, String>{};
+  final noms = <String, String>{};
+  void noter(Object? pid, Object? date, Object? nom) {
+    final p = '${pid ?? ''}';
+    if (p.isEmpty) return;
+    final dj = _jour(date);
+    if (dj.isEmpty) return;
+    if (!dates.containsKey(p) || dj.compareTo(dates[p]!) < 0) dates[p] = dj;
+    noms[p] = '${nom ?? noms[p] ?? ''}';
+  }
+
+  for (final a in avoirs) {
+    if (a['statut'] != 'archive' && a['remboursement'] != 'especes') noter(a['patientId'], a['date'], a['patient']);
+  }
+  for (final x in mouvements) {
+    if (x['sens'] == sensTropPercu && x['statut'] != 'archive') noter(x['patientId'], x['date'], x['patient']);
+  }
+  final aujourdhui = DateTime.tryParse(jour);
+  final l = <({String patientId, String patient, num solde, int plusAncienJours, String depuis})>[];
+  for (final e in dates.entries) {
+    final solde = creditPatientDisponible(e.key, avoirs, mouvements, versements: versements, bons: bons);
+    if (solde <= 0) continue;
+    final d0 = DateTime.tryParse(e.value);
+    l.add((patientId: e.key, patient: noms[e.key] ?? '', solde: solde, plusAncienJours: aujourdhui == null || d0 == null ? 0 : aujourdhui.difference(d0).inDays, depuis: e.value));
+  }
+  l.sort((a, b) => b.plusAncienJours.compareTo(a.plusAncienJours));
+  return l;
+}
+
+const String codeSessionCloturee = 'SESSION_CLOTUREE_REJEU';
+
+/// La MÈRE refuse au rejeu un encaissement (versement ou mouvement de caisse) daté APRÈS la clôture de sa session : une session close ne reçoit plus rien. [session] : la fiche de la session
+/// que l'opération nomme, telle que la mère la détient (`null` : inconnue, rien à juger). La régularisation d'écart du comptable, posée après coup, n'est pas un encaissement : elle passe.
+RefusSession? refusRejeuSessionCloturee(String collection, Map<String, Object?> champs, Map<String, Object?>? session) {
+  if (collection != 'versements' && collection != colMouvementsCaisse) return null;
+  if (session == null || session['statut'] == statutSessionOuverte || '${session['fermeLe'] ?? ''}'.isEmpty) return null;
+  if (champs['sens'] == sensRegularisationEcart) return null;
+  final quand = '${champs['dateHeure'] ?? ''}';
+  if (quand.isEmpty || quand.compareTo('${session['fermeLe']}') <= 0) return null;
+  return RefusSession(codeSessionCloturee,
+      'La session ${session['numero'] ?? session['id']} est close depuis le ${session['fermeLe']} : un encaissement daté du $quand ne s’y rattache plus (une session close ne se réécrit jamais).',
+      geste: 'Rattacher l’opération à la session ouverte du caissier.');
 }

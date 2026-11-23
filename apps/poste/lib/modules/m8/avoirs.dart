@@ -4,6 +4,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
+import '../../donnees/session_caisse_poste.dart';
 import '../../impression/apercu.dart';
 import '../../impression/identite_poste.dart';
 import '../../impression/piece.dart';
@@ -434,6 +435,8 @@ class _EtatModaleAvoir extends State<_ModaleAvoir> {
         mecefActif: mecefEnService(m),
         facturesMere: m.collection('facturesMere').actives,
         avoirs: avoirs.actives,
+        // (d) L'avoir débite le compte de produit (706) ou le compte de rabais/avoir que le comptable a réglé aux paramètres de caisse.
+        compteProduit: SessionCaissePoste.comptes(m, c.aujourdhui).produitAvoir,
       );
     } on RefusAvoir catch (e) {
       ToastsSigh.afficher(widget.ecran, 'Avoir refusé.',

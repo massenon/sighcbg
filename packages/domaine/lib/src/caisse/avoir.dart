@@ -80,6 +80,7 @@ AvoirEmis emettreAvoir({
   List<Map<String, Object?>> facturesMere = const [],
   List<Map<String, Object?>> avoirs = const [],
   List<Map<String, Object?>>? avoirsNumerotation,
+  String compteProduit = '706000',
 }) {
   if (facture == null) throw const RefusAvoir('Facture introuvable.');
   if (facture['type'] == 'Avoir' || _n(facture['montantTTC']) < 0) {
@@ -158,8 +159,8 @@ AvoirEmis emettreAvoir({
   final ecritures = [
     {
       ...base,
-      'compte': '706000',
-      'compteLibelle': 'Prestations de services',
+      'compte': compteProduit.trim().isEmpty ? '706000' : compteProduit.trim(),
+      'compteLibelle': compteProduit.trim().isEmpty || compteProduit.trim() == '706000' ? 'Prestations de services' : 'Rabais et avoirs accordés',
       'libelle': 'Contre-passation — ${facture['numero']} ($motif)',
       'debit': montant,
       'credit': 0,
