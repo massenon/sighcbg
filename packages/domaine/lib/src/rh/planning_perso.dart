@@ -236,3 +236,8 @@ int? joursDePeriodeRh(String du, String au) {
   }
   return (refus: null, lignes: lignes);
 }
+
+/// Une version de planning personnalisé ne se réécrit ni ne s'archive : les vacations qu'elle a produites se lisent sous elle. `null` : l'opération passe (l'insertion seule).
+String? gardePlanningPersonnaliseRh(String operation) => operation == 'modifier' || operation == 'archiver'
+    ? 'PLANNING_PERSO_FIGE : une version de planning personnalisé ne se réécrit ni ne s’archive. Ajouter une nouvelle version à une date d’effet postérieure.'
+    : null;
