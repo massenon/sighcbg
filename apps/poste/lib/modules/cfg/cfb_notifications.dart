@@ -21,34 +21,69 @@ class CfbAudio {
   const CfbAudio._();
   static bool Function() disponible = () => Platform.isWindows || Platform.isMacOS;
 
-  /// Joue UN son : [fort] pour une alerte grave, court sinon. Le son sort par le système (Windows : sons du système lus par PowerShell ; macOS : `afplay`),
-  /// et à défaut par le bip de la plateforme. Rend faux si rien n'a pu être lancé. Injectable : un test ne joue pas de son.
-  static Future<bool> Function({bool fort}) jouer = ({bool fort = false}) async {
+  /// Code du refus quand le son n'a pas pu être joué (le test de la sonorisation le nomme).
+  static const codeRefus = 'SON_NON_JOUE';
+
+  /// Délai maximal d'une lecture (le son dure moins d'une seconde ; le démarrage de PowerShell peut être lent la première fois).
+  static Duration delaiMax = const Duration(seconds: 20);
+
+  /// Lance un processus, attend sa FIN (code retour réel) et le tue passé [delai]. Injectable : un test ne lance aucun processus.
+  /// Rend `code` -1 si le processus n'a pu démarrer ou a dépassé le délai, avec la raison courte dans `sortie`.
+  static Future<({int code, String sortie})> Function(String exe, List<String> args, Duration delai) lanceur = (exe, args, delai) async {
+    try {
+      final p = await Process.start(exe, args);
+      final sortie = StringBuffer();
+      p.stdout.transform(const SystemEncoding().decoder).listen(sortie.write, onError: (_) {});
+      p.stderr.transform(const SystemEncoding().decoder).listen(sortie.write, onError: (_) {});
+      final code = await p.exitCode.timeout(delai, onTimeout: () {
+        p.kill();
+        return -1;
+      });
+      return (code: code, sortie: code == -1 && sortie.isEmpty ? 'délai dépassé' : sortie.toString().trim());
+    } catch (e) {
+      return (code: -1, sortie: 'lecture impossible à lancer');
+    }
+  };
+
+  static String _raisonCourte(String brut) {
+    final l = brut.split(RegExp(r'[\r\n]+')).map((s) => s.trim()).where((s) => s.isNotEmpty).firstOrNull ?? 'raison inconnue';
+    return l.length > 90 ? '${l.substring(0, 90)}…' : l;
+  }
+
+  static ({bool joue, String? motif}) _refus(String raison) =>
+      (joue: false, motif: 'Le son n’a pas pu être joué sur ce poste (${_raisonCourte(raison)}) : vérifiez le volume et le périphérique de sortie de Windows.');
+
+  /// Joue UN son et rend SON RÉSULTAT RÉEL : [fort] pour une alerte grave, court sinon. Windows : un WAV engendré par le poste, lu par `SoundPlayer` dans un
+  /// PowerShell dont on ATTEND la fin (code retour 0 = lu) ; macOS : `afplay` ; ailleurs, le bip de la plateforme. Jamais de « émis » sans lecture réussie.
+  static Future<({bool joue, String? motif})> jouerDetail({bool fort = false}) async {
     try {
       if (Platform.isWindows) {
-        // Un son ENGENDRÉ par le poste (fichier WAV temporaire) et joué par le lecteur du système : il ne dépend pas du schéma de sons de Windows
-        // (« Aucun son » est un réglage courant, et les sons du système, eux, se taisent alors sans erreur).
+        // Un son ENGENDRÉ par le poste (WAV) et joué par le lecteur du système : il ne dépend pas du schéma de sons de Windows (« Aucun son » est un réglage
+        // courant, et les sons du système, eux, se taisent alors sans erreur). Le fichier est réécrit s'il manque ou s'il n'a pas la bonne taille.
+        final octets = sonWav(fort: fort);
         final f = File('${Directory.systemTemp.path}${Platform.pathSeparator}sigh_alerte_${fort ? 'grave' : 'simple'}.wav');
-        if (!f.existsSync()) f.writeAsBytesSync(sonWav(fort: fort), flush: true);
+        if (!f.existsSync() || f.lengthSync() != octets.length) f.writeAsBytesSync(octets, flush: true);
         final chemin = f.path.replaceAll("'", "''");
-        await Process.start('powershell', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', "(New-Object System.Media.SoundPlayer '$chemin').PlaySync()"],
-            mode: ProcessStartMode.detached);
-        return true;
+        final r = await lanceur('powershell', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', "\$ErrorActionPreference='Stop'; (New-Object System.Media.SoundPlayer '$chemin').PlaySync()"], delaiMax);
+        return r.code == 0 ? (joue: true, motif: null) : _refus(r.sortie);
       }
       if (Platform.isMacOS) {
-        await Process.start('afplay', [fort ? '/System/Library/Sounds/Basso.aiff' : '/System/Library/Sounds/Ping.aiff'], mode: ProcessStartMode.detached);
-        return true;
+        final r = await lanceur('afplay', [fort ? '/System/Library/Sounds/Basso.aiff' : '/System/Library/Sounds/Ping.aiff'], delaiMax);
+        return r.code == 0 ? (joue: true, motif: null) : _refus(r.sortie);
       }
-    } catch (_) {
-      // On retombe sur le bip de la plateforme.
+    } catch (e) {
+      return _refus('$e');
     }
     try {
       await SystemSound.play(SystemSoundType.alert);
-      return true;
+      return (joue: true, motif: null);
     } catch (_) {
-      return false;
+      return _refus('aucun canal sonore');
     }
-  };
+  }
+
+  /// Joue UN son (voir [jouerDetail]). Rend faux si la lecture n'a pas réussi. Injectable : un test ne joue pas de son.
+  static Future<bool> Function({bool fort}) jouer = ({bool fort = false}) async => (await jouerDetail(fort: fort)).joue;
 
   /// Le son de l'alerte, en WAV (PCM 16 bits, mono, 22 050 Hz) : deux notes montantes pour une alerte ordinaire ; trois notes graves et appuyées pour une alerte
   /// grave. Un fondu de quelques millisecondes à chaque note évite le claquement.
@@ -92,8 +127,7 @@ class CfbAudio {
 
   static Future<({bool joue, String? motif})> Function() tester = () async {
     if (!disponible()) return (joue: false, motif: 'Aucun périphérique audio détecté.');
-    final ok = await jouer(fort: false);
-    return ok ? (joue: true, motif: null) : (joue: false, motif: 'Le système a refusé la lecture, réessayer.');
+    return jouerDetail(fort: false);
   };
 }
 

@@ -58,8 +58,21 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
               libelleNouveau: 'Nouveau type de pièce',
               titreCreation: 'Type de pièce certifiante',
               prefixeId: 'TPC',
+              // Règle « sigle unique » : même sigle + même nom + même sens = doublon refusé ; même sigle, autre pièce = collision signalée, sigle CMA-1, CMA-2…
+              sigle: const SigleUnique(champ: 'sigle', champLibelle: 'libelle', champsSens: [_champSens], entite: 'type de pièce'),
               messageVide: 'Aucun type de pièce enregistré.',
               nomExport: 'types-piece',
+              actions: [
+                // Réservé à qui peut écrire sur l'écran (ABSENT sinon, jamais grisé) ; absent aussi quand il n'y a plus de collision.
+                if (c.droit.editer && enCollision.isNotEmpty)
+                  BoutonSigh(
+                      key: const Key('cfa:resoudre-collisions'),
+                      libelle: 'Résoudre les collisions',
+                      icone: LucideIcons.triangleAlert,
+                      variante: VarianteBouton.secondaire,
+                      taille: TailleBouton.sm,
+                      onPressed: () => _resoudreCollisions(ctx, c, col, pieces)),
+              ],
               lignes: (a) => trierPar(a, (r) => r['libelle']),
               colonnes: [
                 ColonneTableau(
@@ -110,7 +123,7 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
                   if (enCollision.containsKey(cfaSigle(r['sigle']))) ...[
                     const SizedBox(height: 16),
                     NoteSigh(
-                        'Le sigle ${r['sigle']} est aussi celui de : ${[for (final x in enCollision[cfaSigle(r['sigle'])]!) if (x['id'] != r['id']) '${x['libelle']}'].join(', ')}. Modifier l’un des deux sigles lève la collision.',
+                        'Le sigle ${r['sigle']} est aussi celui de : ${[for (final x in enCollision[cfaSigle(r['sigle'])]!) if (x['id'] != r['id']) '${x['libelle']}'].join(', ')}. Le sigle libre suivant est ${sigleSuivantLibre('${r['sigle']}'.trim(), col.toutes.map((x) => '${x['sigle'] ?? ''}'))} : modifiez ce type pour le prendre, ou utilisez « Résoudre les collisions » (les types déjà utilisés par des pièces gardent leur sigle).',
                         ton: TonSigh.attention,
                         icone: LucideIcons.triangleAlert),
                   ],
@@ -127,6 +140,45 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
           ]);
         });
   }
+}
+
+/// Le champ qui fait qu'un même intitulé n'est pas la même pièce : l'émetteur du numéro de référence.
+const _champSens = 'direction';
+
+/// Un type de pièce est UTILISÉ quand une pièce délivrée (archivée comprise) porte son sigle et son intitulé, ou le désigne par son identifiant : son sigle ne se touche plus jamais.
+bool _typeUtilise(Iterable<Fiche> pieces, Fiche t) =>
+    pieces.any((p) => (p['typeId'] != null && p['typeId'] == t['id']) || (cfaSigle(p['sigle']) == cfaSigle(t['sigle']) && '${p['libelle']}' == '${t['libelle']}'));
+
+/// « Résoudre les collisions » : le plan vient de la règle du domaine ([sigleResoudre]) ; les types NON utilisés reçoivent le sigle suivant libre (CMA-1…), les types
+/// déjà utilisés par des pièces délivrées gardent le leur et l'utilisateur en est informé. Une confirmation d'abord, un journal par sigle, annulable ; jamais de renumérotation d'une pièce.
+Future<void> _resoudreCollisions(BuildContext ctx, ContexteEcran c, CollectionMagasin col, CollectionMagasin pieces) async {
+  final plan = sigleResoudre(actifs: col.actives, tous: col.toutes, estUtilise: (t) => _typeUtilise(pieces.toutes, t));
+  final gardes = plan.conserves.isEmpty ? '' : ' Déjà utilisés par des pièces délivrées, ces types gardent leur sigle partagé : ${plan.conserves.map((x) => '« ${x.libelle} » (${x.sigle})').join(', ')}.';
+  if (plan.changements.isEmpty) {
+    ToastsSigh.afficher(ctx, 'Aucun sigle à ré-attribuer.',
+        type: TypeToast.attention,
+        detail: 'Les types en collision sont tous déjà utilisés par des pièces délivrées : leur sigle ne se renumérote jamais.$gardes',
+        duree: const Duration(seconds: 10));
+    return;
+  }
+  final ok = await confirmerSigh(ctx,
+      titre: 'Résoudre les collisions de sigles ?',
+      message: '${plan.changements.map((x) => '« ${x.libelle} » : ${x.ancien} devient ${x.nouveau}').join(' ; ')}.$gardes Aucune pièce déjà délivrée n’est renumérotée ; l’opération est journalisée et annulable.',
+      libelleOk: 'Ré-attribuer les sigles');
+  if (!ok || !ctx.mounted) return;
+  final annulations = [for (final x in plan.changements) col.mettreAJour(x.id, {'sigle': x.nouveau, 'ancienSigle': x.ancien})];
+  c.magasin.journaliser('Résolution des collisions de sigles', 'CFG', col.entite ?? col.nom, '${plan.changements.length} sigle(s)', null,
+      {for (final x in plan.changements) '${x.id}': '${x.ancien} -> ${x.nouveau}'});
+  ToastsSigh.afficher(ctx, '${plan.changements.length} sigle(s) ré-attribué(s).',
+      type: TypeToast.succes,
+      detail: '${plan.changements.map((x) => '${x.ancien} devient ${x.nouveau}').join(' ; ')}.$gardes',
+      annuler: () {
+        for (final u in annulations) {
+          u();
+        }
+      },
+      messageAnnulation: 'Sigles restitués.',
+      duree: const Duration(seconds: 12));
 }
 
 /// Le sigle comparé : sans espaces ni casse (« cma » et « CMA » sont le même sigle).

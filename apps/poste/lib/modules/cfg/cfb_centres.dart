@@ -82,6 +82,8 @@ class EcranCentresCouts extends StatelessWidget with EcranMaquette {
                 ],
                 valeursInitiales: () => {'type': 'exploitation', 'source': 'Décision de la Direction'},
                 fiche: (s, e) => e == null ? cfbFicheCentre(s, col.toutes.length) : {...s},
+                // Règle « sigle unique » : le code (saisi ou attribué) est comparé à tous les centres, archivés compris.
+                sigle: const SigleUnique(champ: 'code', champLibelle: 'libelle', champsSens: ['type'], entite: 'centre'),
               ),
             ]));
   }

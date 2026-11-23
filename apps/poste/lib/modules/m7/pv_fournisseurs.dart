@@ -207,6 +207,8 @@ class EcranFournisseurs extends StatelessWidget with EcranMaquette {
               'Facture fournisseur SoBAPS et retours CAME identifiés au cadrage.',
           champs: champsFournisseur,
           versFiche: valeursFournisseur,
+          // Règle « sigle unique » : le code fournisseur est comparé à tous les fournisseurs, archivés compris.
+          sigle: const SigleUnique(champ: 'code', champLibelle: 'nom', entite: 'fournisseur'),
           colonnes: [
             ColonneTableau(
                 cle: 'code',
