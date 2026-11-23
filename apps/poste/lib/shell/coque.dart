@@ -589,17 +589,14 @@ class _CoquePosteState extends State<CoquePoste> {
                         ])))));
   }
 
-  /// Les écrans d'ACCÈS (installation du poste, connexion, session verrouillée) s'affichent en plein écran ; la session ouverte retrouve la fenêtre maximisée.
-  /// Seule une TRANSITION agit : un poste qui s'ouvre directement sur une session garde sa fenêtre, et F11 reste libre pendant le travail.
+  /// Les écrans d'ACCÈS (installation du poste, connexion, session verrouillée) gardent la fenêtre telle quelle (zone de travail, barre des tâches visible).
   bool? _accesVu;
   void _suivreAcces(bool acces) {
     final avant = _accesVu;
     if (avant == acces) return;
     _accesVu = acces;
     if (avant == null && !acces) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _fenetre.definirPleinEcran(acces);
-    });
+    // Direction, 23/11/2026 : le plein écran n'est JAMAIS l'état de départ (la barre des tâches reste visible, écrans d'accès compris) ; seuls F11 et la barre supérieure le demandent.
   }
 
   @override
