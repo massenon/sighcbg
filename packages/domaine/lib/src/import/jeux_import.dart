@@ -24,7 +24,7 @@ import '../stock/mouvements_stock.dart' show controlerBonAvantEcriture, emettreT
 import '../droits/gestes_reserves.dart' show gesteDeciderPrix;
 import '../referentiels/regles.dart' show codePatient, reCodePatient;
 import '../tarifs/tarifs.dart';
-import 'demande_import.dart' show champDepartCompteurs, champRefuseeParMere;
+import 'demande_import.dart' show causesDeCompteur, champDepartCompteurs, champRefuseeParMere;
 import 'donnees_import.dart';
 import 'moteur_import.dart';
 import '../numerotation/numerotation.dart';

@@ -206,6 +206,8 @@ class ApplicateurConfiguration {
           final compteurs = champsCompteurs[nom];
           if (compteurs != null) {
             final depart = f[champDepartCompteurs];
+            // AB / R 1 : la cause d'un stock initial pas encore publié est un marqueur LOCAL au poste : la fiche de la mère ne l'efface pas.
+            if (local != null && local[champCauseCompteur] != null) f[champCauseCompteur] = local[champCauseCompteur];
             for (final k in compteurs) {
               if (local != null && local.containsKey(k)) {
                 f[k] = local[k];

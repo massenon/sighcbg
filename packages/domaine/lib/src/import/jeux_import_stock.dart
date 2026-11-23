@@ -116,7 +116,9 @@ final JeuImport jeuProduits = JeuImport(
 final JeuImport jeuStockDetail = JeuImport(
   id: 'stock-detail',
   restreint: true,
-  reserveMere: true,
+  // Décision AB / R 1 du 23/11/2026 (remplace Q25) : le GESTIONNAIRE DE STOCK le fait depuis son poste, un fileul compris ; le journal le porte à la mère et aux autres fileuls. Le double comptage
+  // est contrôlé par l'identité de CONTENU du lot (W 1) : mêmes identifiants de fiche chez tous les postes, `LOT_DEJA_IMPORTE`, et une cause sur chaque compteur (voir `causesDeCompteur`).
+  lotParIdentite: true,
   octetsMaxDefaut: octetsMaxImportCourt,
   ecran: 'imp-stock-detail',
   libelle: 'Importation du stock détail initial',
@@ -182,7 +184,8 @@ final JeuImport jeuStockDetail = JeuImport(
         'justificatif': 'Import ${lot['reference']} (stock détail initial)',
         'utilisateur': port.utilisateur,
       });
-      port.mettreAJour('produits', p['id'], {'stockDetail': q, 'stock': _num(p['stockGros']) + q});
+      final patch = {'stockDetail': q, 'stock': _num(p['stockGros']) + q};
+      port.mettreAJour('produits', p['id'], {...patch, ...causesDeCompteur(port, patch.keys)});
     }
   },
   // Le lot a posé du stock au détail : il ne s'efface pas, il se corrige par un mouvement ou un inventaire.
@@ -195,7 +198,8 @@ final JeuImport jeuStockDetail = JeuImport(
 final JeuImport jeuTransferts = JeuImport(
   id: 'transferts',
   restreint: true,
-  reserveMere: true,
+  // Décision AB / R 1 du 23/11/2026 : comme le stock détail initial, fait par le gestionnaire de stock depuis son poste (voir plus haut).
+  lotParIdentite: true,
   octetsMaxDefaut: octetsMaxImportCourt,
   ecran: 'imp-transferts',
   libelle: 'Importation d’un transfert gros → détail',
@@ -279,7 +283,8 @@ final JeuImport jeuTransferts = JeuImport(
     }
     for (final x in emis.produits) {
       final p = produits.firstWhere((e) => '${e['id']}' == x.id);
-      port.mettreAJour('produits', p['id'], {...x.patch, 'stock': _num(x.patch['stockGros']) + _num(x.patch['stockDetail'])});
+      final patch = {...x.patch, 'stock': _num(x.patch['stockGros']) + _num(x.patch['stockDetail'])};
+      port.mettreAJour('produits', p['id'], {...patch, ...causesDeCompteur(port, patch.keys)});
     }
   },
   dependances: (lot, port) => const DependanceImport('TRANSFERT_EMIS', 'ce lot a émis un bon de transfert qui a déjà déplacé le stock du magasin vers la pharmacie',

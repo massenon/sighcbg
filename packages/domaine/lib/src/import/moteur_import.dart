@@ -279,6 +279,7 @@ class JeuImport {
     this.ignorable = false,
     this.restreint = false,
     this.reserveMere = false,
+    this.lotParIdentite = false,
     this.colonnesReservees = const {},
     this.octetsMaxDefaut = octetsMaxImportDefaut,
     this.restituer,
@@ -303,6 +304,10 @@ class JeuImport {
   /// Q25 (Direction, 16/11/2026) : le jeu s'importe AU POSTE DE LA MÈRE seulement, même quand aucune de ses cibles n'est de la configuration : le stock détail initial et le bon de transfert écrivent des
   /// MOUVEMENTS de stock (RG-03 : le stock ne devient jamais négatif, un justificatif par sortie) ; deux postes qui les écriraient chacun de leur côté romprait l'unicité de la situation de départ.
   final bool reserveMere;
+
+  /// Décision AB / R 1 / W 1 du 23/11/2026 : le jeu s'écrit DIRECTEMENT au poste (même sur un fileul) sous l'IDENTITÉ DE CONTENU de son lot (même série d'identifiants chez tous les postes, fiches
+  /// qui se fondent au rejeu du journal) ; un fichier de même contenu déjà tenu est ignoré et nommé `LOT_DEJA_IMPORTE`, même quand aucune ligne n'« existe » (stock détail initial, bon de transfert).
+  final bool lotParIdentite;
 
   /// Les colonnes qu'un seul profil peut importer (le salaire de base : droit paie). Le droit se lit dans la matrice ; sans lui la colonne est absente du
   /// modèle et, présente dans le fichier, REJETÉE en la nommant.
@@ -624,7 +629,7 @@ AnalyseImport analyserLignes(JeuImport j, List<List<Object?>> lignes, String fic
         }
       }
       final existe = j.existe(ligne.v, ctx);
-      if (existe != null && lotTenu != null && doublon == null) {
+      if ((existe != null || j.lotParIdentite) && lotTenu != null && doublon == null) {
         ligne.ignoree = true;
         ligne.problemes.add(ProblemeImport(
             n: n,

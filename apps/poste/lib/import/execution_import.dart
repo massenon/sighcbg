@@ -55,6 +55,12 @@ OptionsImport optionsImport(ContexteEcran c, JeuImport j, {bool ignorerExistants
     );
   }
   if (svc.passeParUneDemande(j)) return svc.importerEtDemander(j, a, profil: profilImportDe(c), nomAgent: c.agent.nom);
+  // Décision AB / R 1 du 23/11/2026 : le stock initial (stock détail, bon de transfert) s'écrit sous l'IDENTITÉ DE CONTENU du lot, même sur un fileul : mêmes identifiants chez tous les postes,
+  // le journal le porte à la mère et aux autres fileuls, une cause sur chaque compteur évite le double comptage au rejeu.
+  if (j.lotParIdentite) {
+    final base = PortMagasin(c.magasin, aujourdhui: () => c.aujourdhui, nomAgent: c.agent.nom, profil: profilImportDe(c), gardesLevees: svc.estFileul);
+    return (resultat: appliquerStockInitial(j, a, base), demande: null);
+  }
   final r = appliquer(j, a, portImport(c));
   // Une version validée à l'import prend effet à sa date : les listes de lecture (projection) sont refaites aussitôt, comme après une décision à l'écran.
   if (r.ok && (j.id == 'tarifs' || j.id == 'tarifs-produits')) TarifsPoste.projeter(c.magasin, c.aujourdhui);
@@ -66,6 +72,13 @@ OptionsImport optionsImport(ContexteEcran c, JeuImport j, {bool ignorerExistants
   // Une analyse créée par un import ouvre son identité de prix « sans prix, à valider » (mère seule) et prévient la DAF.
   if (r.ok && j.cibles.contains('analyses') && !ServiceInstallation.de(c.magasin).rattache) TarifsPoste.assurerAnalyses(c.magasin);
   return (resultat: r, demande: null);
+}
+
+/// Écrit un jeu de STOCK INITIAL (stock détail, bon de transfert) sous l'identité de CONTENU de son lot : la série des identifiants de fiche dérive du contenu normalisé du fichier, donc la
+/// même chez tous les postes ; un rejeu du même lot n'écrit rien de plus. Les compteurs portent leur cause (voir `causesDeCompteur`) : le pont ne les publie qu'une fois.
+ResultatImport appliquerStockInitial(JeuImport j, AnalyseImport a, PortImport base) {
+  final prep = preparerLotImport(j, a.lignesBrutes, base);
+  return appliquerDemande(j, a, PortDemandeImport(base, demandeId: prep.serie, identiteLot: prep.identite));
 }
 
 /// Le texte de la voie que suivra l'import sur CE poste, dit AVANT l'envoi : `null` quand c'est l'import ordinaire.
