@@ -89,6 +89,9 @@ const FAMILLES = {
   /* LA FACTURE À UNE ENTREPRISE (17/11/2026, point 2) : la pièce émise et son avoir, fiches d'identité commune lues par tous les postes (A) ; l'ÉMISSION reste à la mère (refus nommé à un poste,
      `refusEcritureFactureTiers`), un fileul dépose une demande (`validationsDeposees`, genre `facture_tiers`) ; jamais vers un téléphone. Miroir de `mere.dart`. */
   facturesTiers: 'A', avoirsTiers: 'A',
+  /* 23/11/2026 (BE 4, 7, 8, 12) : fiche du tiers, règlement reçu et lettrage, fiches d'identité commune (A) ; la pièce née des LIGNES s'écrit sur le poste émetteur sous un numéro PROVISOIRE que la mère remplace par le rang
+     DÉFINITIF à la création ; l'avoir d'un tiers est dans `avoirs`, qui ne part plus vers un téléphone. Miroir de `mere.dart`. */
+  tiersPayeurs: 'A', reglementsTiers: 'A', lettragesTiers: 'A',
   /* LES FICHES D'AIDE DE L'ASSISTANT (17/11/2026) : fiches descriptives écrites depuis n'importe quel poste (A) ; la VALIDATION ne s'écrit que par la mère : un fileul la DÉPOSE (`validationsDeposees`, genre
      `fiche_aide_valider`, 18/11/2026) et la mère l'applique ; une fiche validée ne se réécrit pas (`refusEcritureFicheAide`) ; jamais vers un téléphone. Miroir de `mere.dart`. */
   fichesAide: 'A',
@@ -104,11 +107,48 @@ function refusFicheAideEcriture(type, champs, actuelle) {
   if (actuelle && actuelle.statut === 'validee' && FICHE_AIDE_CHAMPS_CONTENU.some(change)) return ['fiche_validee', 'Une fiche validée ne se réécrit pas : ce que la Direction a relu est ce que l’assistant cite.', 'La réviser : une fiche nouvelle la remplacera quand elle sera validée à son tour.'];
   return null;
 }
-/* Miroir de `packages/domaine/lib/src/mecef/facture_tiers_synchro.dart` (`refusEcritureFactureTiers`) : un poste n'écrit ni la facture à une entreprise ni son avoir, la mère seule émet. */
-const FACTURES_TIERS_COLLECTIONS = ['facturesTiers', 'avoirsTiers'];
-function refusFactureTiersEcriture(collection, mere) {
+/* Miroir de `packages/domaine/lib/src/mecef/facture_tiers_synchro.dart` (`refusEcritureFactureTiers`) : la pièce née du RELEVÉ de M9 et l'ancienne collection d'avoirs ne s'écrivent que sur la mère ; la pièce née des LIGNES
+   (origine `lignes`) s'écrit sur le poste émetteur, seul le numéro MECeF du boîtier lui est refusé ; tiers, règlements et lettrages s'écrivent sur tout poste. */
+const FACTURES_TIERS_COLLECTIONS = ['facturesTiers', 'tiersPayeurs', 'reglementsTiers', 'lettragesTiers', 'avoirsTiers'];
+const TIERS_LIBRES = ['tiersPayeurs', 'reglementsTiers', 'lettragesTiers'];
+function refusFactureTiersEcriture(collection, mere, champs, actuelle) {
   if (mere || !FACTURES_TIERS_COLLECTIONS.includes(collection)) return null;
-  return ['emission_reservee_mere', 'Une facture à une entreprise et son avoir ne s’écrivent que sur le poste mère : elle seule tient la numérotation et la normalisation fiscale.', 'Déposer une demande (« Émettre une facture à une entreprise ») : la mère l’applique sous votre rôle.'];
+  if (TIERS_LIBRES.includes(collection)) return null;
+  if (collection === 'facturesTiers') {
+    const origine = (champs && champs.origine) || (actuelle && actuelle.origine);
+    if (origine === 'lignes') {
+      if (champs && champs.numeroMecef != null && String(champs.numeroMecef) !== '' && champs.numeroMecef !== (actuelle && actuelle.numeroMecef)) {
+        return ['emission_reservee_mere', 'Le numéro MECeF d’une facture à un tiers est posé par le boîtier de la mère : un poste ne le certifie pas.', 'Laisser la mère transmettre la pièce au dispositif fiscal.'];
+      }
+      return null;
+    }
+  }
+  return ['emission_reservee_mere', 'Une facture à une entreprise née du relevé de M9 ne s’écrit que sur le poste mère : elle seule tient la numérotation et la normalisation fiscale.', 'Déposer une demande (« Émettre une facture à une entreprise ») : la mère l’applique sous votre rôle.'];
+}
+/* Miroir de `packages/domaine/lib/src/comptabilite/tiers_payeurs.dart` (`tiersNumeroProvisoire`, `tiersNumeroDefinitifDe`, `tiersRefusRejeu`). Le format du rang définitif est celui de la série `caisse.factures-tiers` (préfixe FT, année, 5 chiffres). */
+const TIERS_CHAMPS_FIGES = ['tiersCode', 'tiersVersionId', 'tiersVersion', 'tiersNom', 'acheteurIfu', 'acheteurNom', 'tiersAdresse', 'delaiPaiementJours', 'date', 'lignes', 'base', 'montantHT', 'tva', 'montantTTC', 'aibDecision', 'aibTaux', 'aibMontant', 'netAPayer', 'montantDu', 'modeMontantDu', 'partPatientRestante', 'sourcesCle', 'patients'];
+const tiersNumeroProvisoire = (n) => /^[A-Z]+-\d{4}-PROV-/.test(String(n == null ? '' : n));
+function tiersNumeroDefinitifDe(provisoire, numeros) {
+  const m = /^([A-Z]+)-(\d{4})-PROV-/.exec(String(provisoire));
+  if (!m) return null;
+  let max = 0;
+  for (const n of numeros) { const d = new RegExp('^' + m[1] + '-' + m[2] + '-(\\d+)$').exec(String(n == null ? '' : n)); if (d && +d[1] > max) max = +d[1]; }
+  return m[1] + '-' + m[2] + '-' + String(max + 1).padStart(5, '0');
+}
+function tiersRefusRejeu(avant, apres) {
+  if (!avant || avant.statut !== 'actif' || avant.origine !== 'lignes') return null;
+  const j = (o) => (o === null || o === undefined ? '' : (typeof o === 'object' ? JSON.stringify(o) : String(o)));
+  for (const k of TIERS_CHAMPS_FIGES) if (Object.prototype.hasOwnProperty.call(avant, k) && j(avant[k]) !== j(apres[k])) {
+    return ['FACTURE_TIERS_FIGEE', 'La facture à un tiers ' + j(avant.numero) + ' est émise : le champ « ' + k + ' » ne se réécrit jamais (une pièce émise se corrige par un avoir).', 'Émettre un avoir, puis refaire la facture.'];
+  }
+  const na = j(avant.numero), nb = j(apres.numero);
+  if (na !== nb) {
+    const an = /^[A-Z]+-(\d{4})-/.exec(na);
+    const ok = tiersNumeroProvisoire(na) && !tiersNumeroProvisoire(nb) && an && new RegExp('^[A-Z]+-' + an[1] + '-\\d+$').test(nb);
+    if (!ok) return ['FACTURE_TIERS_NUMERO_FIGE', 'Le numéro ' + na + ' est posé : seul le rang définitif de la mère remplace un numéro provisoire.', 'Laisser le numéro tel que la mère l’a attribué.'];
+  }
+  if (j(avant.numeroMecef) !== '' && j(avant.numeroMecef) !== j(apres.numeroMecef)) return ['FACTURE_TIERS_NUMERO_MECEF_FIGE', 'Un numéro MECeF posé ne se réécrit jamais.', 'Laisser le numéro tel que l’appareil l’a rendu.'];
+  return null;
 }
 /* Miroir de `packages/domaine/lib/src/rh/planning_synchro.dart` (`refusPlanningRh`) : la mère REFAIT le contrôle d'une pièce du planning écrite par un poste (jamais validée par lui, une validation
    ne se défait pas, une vacation validée ne se réécrit pas). */
@@ -267,7 +307,7 @@ function refusActionPta(type, champs, actuelle, plan) {
 /* Les champs que SEULE la mère écrit sur une demande d'import (miroir de `champsVerdictDemandeImport`, packages/domaine/lib/src/import/demande_import.dart). */
 const CHAMPS_VERDICT_DEMANDE_IMPORT = ['resultatCode', 'resultatMotif', 'resultatGeste', 'resultatLot', 'resultatEcrits', 'resultatAdoptee', 'resultatSerie', 'traitePar', 'traiteLe'];
 /* Ce qu'un téléphone ne reçoit JAMAIS de la mère : les lignes d'un fichier d'import (patients, prix, soldes) et leur verdict (RG-13). */
-const MOBILE_JAMAIS = ['fichesAide', 'documentsFiscaux', 'facturesTiers', 'avoirsTiers', 'besoins', 'commandes', 'demandesImport', 'validationsDeposees', 'lecturesOcr', 'reglagesOcr', 'prestataires', 'garanties', 'couverturesAssurance', 'budgets', 'immobilisations', 'versements', 'rapprochementsVersement', 'jetonsEnquete', 'reponsesEnquetes', 'regimesIndividuels', 'planAnnuel', 'plansTravail', 'ptaAxes', 'ptaEtats', 'ptaFinancements', 'planning', 'propositionsPlanning', 'conges', 'missions', 'presences']; /* prestataires : la rémunération ne part jamais vers un téléphone ; garanties et couvertures : donnée conventionnée et nominative (RG-13) */
+const MOBILE_JAMAIS = ['fichesAide', 'documentsFiscaux', 'facturesTiers', 'avoirsTiers', 'tiersPayeurs', 'reglementsTiers', 'lettragesTiers', 'avoirs', 'besoins', 'commandes', 'demandesImport', 'validationsDeposees', 'lecturesOcr', 'reglagesOcr', 'prestataires', 'garanties', 'couverturesAssurance', 'budgets', 'immobilisations', 'versements', 'rapprochementsVersement', 'jetonsEnquete', 'reponsesEnquetes', 'regimesIndividuels', 'planAnnuel', 'plansTravail', 'ptaAxes', 'ptaEtats', 'ptaFinancements', 'planning', 'propositionsPlanning', 'conges', 'missions', 'presences']; /* prestataires : la rémunération ne part jamais vers un téléphone ; garanties et couvertures : donnée conventionnée et nominative (RG-13) */
 /* Décision du 13/11/2026 : le journal des demandes d'import (lignes en clair jusqu'au verdict) est RÉSERVÉ à la mère et au poste AUTEUR. Une demande est lue (pull) et écrite (push) par
    la mère et par l'appareil qui l'a CRÉÉE — la fiche d'un autre fileul n'est ni reçue ni modifiable. L'auteur est l'appareil de l'opération `creer` (authentifié), jamais un champ de la fiche. */
 const PORTEE_DEMANDES_IMPORT = "collection='demandesImport'";
@@ -435,8 +475,13 @@ function traiter(op, app) {
     if (r) return refus(r[0], r[1], r[2]);
   }
   /* LA FACTURE À UNE ENTREPRISE : la mère seule l'écrit (refus nommé à un poste, qui dépose une demande). */
-  const reserveFT = refusFactureTiersEcriture(op.collection, app.role === 'mere');
+  const reserveFT = refusFactureTiersEcriture(op.collection, app.role === 'mere', op.champs || {}, f && f.data ? f.data : undefined);
   if (reserveFT) return refus(reserveFT[0], reserveFT[1], reserveFT[2]);
+  /* BE 8 : une pièce émise née des lignes ne se réécrit jamais ; son numéro ne change que de provisoire à définitif, une fois. */
+  if (op.collection === 'facturesTiers' && op.type === 'modifier' && f && f.data) {
+    const rj = tiersRefusRejeu(f.data, Object.assign({}, f.data, op.champs || {}));
+    if (rj) return refus(rj[0], rj[1], rj[2]);
+  }
   /* LE PLANNING : la mère refait le contrôle d'un poste (pièce jamais créée validée, validation non écrite par un poste ni défaite, vacation validée non réécrite). */
   if (PLANNING_COLLECTIONS.includes(op.collection) && app.role !== 'mere' && ((op.type === 'creer' && !f) || op.type === 'modifier')) {
     const r = refusPlanningRh(op.collection, op.type, op.champs || {}, f && f.data ? f.data : undefined);
@@ -527,6 +572,13 @@ function traiter(op, app) {
       const dup = db.prepare("SELECT 1 FROM fiches WHERE collection='patients' AND json_extract(data,'$.code')=?").get(champs.code);
       if (dup) return refus('doublon_numero', 'Code patient déjà attribué : ' + champs.code, 'Demander une nouvelle plage');
     }
+    /* BE 8 : la mère attribue le rang DÉFINITIF d'une facture à un tiers créée sur un poste (numéro provisoire). */
+    let champNumero;
+    if (op.collection === 'facturesTiers' && tiersNumeroProvisoire(champs.numero)) {
+      const refs = db.prepare("SELECT data FROM fiches WHERE collection='facturesTiers'").all().map((r) => JSON.parse(r.data).numero);
+      const def = tiersNumeroDefinitifDe(champs.numero, refs);
+      if (def) { champs.numero = def; numero = def; champNumero = 'numero'; }
+    }
     let doublon = null;
     if (op.collection === 'patients' && champs.nom && champs.naissance) {
       const nomK = String(champs.nom).trim().toLowerCase();
@@ -538,7 +590,7 @@ function traiter(op, app) {
     const seq = journaliser(op, champs, app.uuid);
     ecrire(op.collection, op.fiche, { data: champs, fieldseq: Object.fromEntries(Object.keys(champs).map((k) => [k, seq])), archive: false });
     if (doublon) db.prepare('INSERT INTO conflits(collection,fiche,champ,a,b,appareil) VALUES(?,?,?,?,?,?)').run(op.collection, op.fiche, 'doublon_possible', JSON.stringify(doublon), JSON.stringify(op.fiche), app.uuid);
-    return Object.assign({ id: op.id, statut: 'acceptee', seq }, numero ? { numero } : {}, doublon ? { doublon_possible: doublon } : {});
+    return Object.assign({ id: op.id, statut: 'acceptee', seq }, numero ? { numero } : {}, champNumero ? { champNumero } : {}, doublon ? { doublon_possible: doublon } : {});
   }
   if (!f) return refus('fiche_inconnue', 'Fiche inconnue : ' + op.fiche, 'Rafraîchir le poste');
   if (op.type === 'archiver' || op.type === 'restaurer') {

@@ -80,4 +80,52 @@ module.exports = ({ monde, verifier, attendre, dormir, titre }) => ({
     verifier('un téléphone ne reçoit ni la facture à une entreprise, ni son avoir, ni la demande d\'un fileul (IFU et nom d\'entreprise, souscripteur : RG-13)', Object.values(vus).every((n) => n === 0), vus);
     await m.fermer();
   },
+
+  /* Scénario FTR2 (Direction de Baguidi, 23/11/2026, BE 4, 7, 8, 12) : la facture à un TIERS née des LIGNES des patients. Miroir de `sync_dart/lib/src/mere.dart` (`tiersNumeroDefinitifDe`, `tiersRefusRejeu`) :
+     · un fileul écrit SA pièce, émise hors ligne sous un numéro PROVISOIRE (`FT-AAAA-PROV-<poste>-nnnn`) ; la mère lui donne le rang DÉFINITIF, jamais le même à deux postes, et le fileul le relit ;
+     · une pièce émise ne se réécrit pas (montant figé : `FACTURE_TIERS_FIGEE` ; numéro définitif posé : `FACTURE_TIERS_NUMERO_FIGE`) ; seul le numéro MECeF du boîtier est refusé à un poste (`emission_reservee_mere`) ;
+     · la fiche du tiers, le règlement reçu et le lettrage s'écrivent sur tout poste et voyagent ;
+     · rien de tout cela, ni l'avoir d'un tiers (collection `avoirs`), ne part vers un téléphone (RG-13). */
+  async FTR2() {
+    titre('FTR-FTR2 · facture à un tiers : rang provisoire du poste, rang définitif de la mère, pièce figée, tiers/règlement/lettrage partout, rien vers un téléphone');
+    const m = await monde({ relais: true });
+    const f1 = await m.fileul('F1');
+    const f2 = await m.fileul('F2');
+    const refus = async (f, code) => (await f.etat()).a_traiter.some((x) => x.code === code);
+    const chez = async (f, c, id) => { const l = (await f.liste(c)).find((x) => x.id === id); return l && l.data; };
+    const chezMere = async (c, id) => { const r = (await m.mere.admin('GET', '/admin/fiche?collection=' + c + '&id=' + encodeURIComponent(id))).json; return r && !r.absente ? r.data : undefined; };
+    const piece = (poste) => ({ numero: 'FT-2031-PROV-' + poste + '-0001', type: 'tiers_payeur', origine: 'lignes', statut: 'actif', tiersCode: 'TP-001', acheteurIfu: '1201555000123', acheteurNom: 'Entreprise Fictive SARL', date: '2031-03-10', base: 24000, montantTTC: 24000, montantDu: 24000, lignes: [] });
+
+    /* 1. Deux fileuls hors ligne émettent chacun SA pièce sous un numéro provisoire ; la mère donne deux rangs définitifs distincts. */
+    await f1.ecrire({ type: 'creer', collection: 'facturesTiers', fiche: 'F1-FTP00001', champs: piece('F1') });
+    await f2.ecrire({ type: 'creer', collection: 'facturesTiers', fiche: 'F2-FTP00001', champs: piece('F2') });
+    verifier('la mère accepte les deux pièces des fileuls (origine « lignes ») et leur donne deux rangs DÉFINITIFS distincts',
+      await attendre(async () => { const a = await chezMere('facturesTiers', 'F1-FTP00001'), b = await chezMere('facturesTiers', 'F2-FTP00001'); return !!a && !!b && !String(a.numero).includes('PROV') && !String(b.numero).includes('PROV') && a.numero !== b.numero && /^FT-2031-\d{5}$/.test(a.numero) && /^FT-2031-\d{5}$/.test(b.numero); }, 20000));
+    const n1 = (await chezMere('facturesTiers', 'F1-FTP00001')).numero;
+    verifier('le fileul auteur lit son numéro DÉFINITIF (plus de provisoire), l\'autre poste aussi',
+      await attendre(async () => ((await chez(f1, 'facturesTiers', 'F1-FTP00001')) || {}).numero === n1 && ((await chez(f2, 'facturesTiers', 'F1-FTP00001')) || {}).numero === n1, 20000));
+
+    /* 2. Une pièce émise ne se réécrit pas ; le numéro MECeF est celui du boîtier de la mère. */
+    await dormir(1200);
+    await f1.ecrire({ type: 'modifier', collection: 'facturesTiers', fiche: 'F1-FTP00001', champs: { base: 1 }, vu: {} });
+    verifier('un poste ne réécrit pas le montant d\'une pièce émise : refus nommé (FACTURE_TIERS_FIGEE), la mère garde 24 000', await attendre(() => refus(f1, 'FACTURE_TIERS_FIGEE'), 15000) && ((await chezMere('facturesTiers', 'F1-FTP00001')) || {}).base === 24000);
+    await f2.ecrire({ type: 'modifier', collection: 'facturesTiers', fiche: 'F2-FTP00001', champs: { numeroMecef: 'FAUX-NIM' }, vu: {} });
+    verifier('un poste ne certifie pas la pièce : refus nommé (emission_reservee_mere), aucun numéro MECeF fabriqué', await attendre(() => refus(f2, 'emission_reservee_mere'), 15000) && !((await chezMere('facturesTiers', 'F2-FTP00001')) || {}).numeroMecef);
+
+    /* 3. Le tiers, le règlement et le lettrage s'écrivent sur tout poste et voyagent. */
+    await f1.ecrire({ type: 'creer', collection: 'tiersPayeurs', fiche: 'F1-TPY00001', champs: { code: 'TP-001', version: 1, nom: 'Entreprise Fictive SARL', ifu: '1201555000123', type: 'entreprise', dateEffet: '2031-01-01' } });
+    await f2.ecrire({ type: 'creer', collection: 'reglementsTiers', fiche: 'F2-RTP00001', champs: { numero: 'RGT-2031-0001', tiersCode: 'TP-001', montant: 10000, referencePaiement: 'VIR-1' } });
+    await f2.ecrire({ type: 'creer', collection: 'lettragesTiers', fiche: 'F2-LTP00001', champs: { reglementId: 'F2-RTP00001', factureTiersId: 'F1-FTP00001', montant: 10000, tiersCode: 'TP-001' } });
+    verifier('la fiche du tiers, le règlement et le lettrage écrits par des fileuls arrivent à la mère ET à l\'autre fileul',
+      await attendre(async () => !!(await chezMere('tiersPayeurs', 'F1-TPY00001')) && !!(await chezMere('lettragesTiers', 'F2-LTP00001')) && !!(await chez(f1, 'reglementsTiers', 'F2-RTP00001')) && !!(await chez(f2, 'tiersPayeurs', 'F1-TPY00001')), 25000));
+
+    /* 4. Rien vers un téléphone, ni l'avoir d'un tiers (collection `avoirs`). */
+    await m.mere.admin('POST', '/admin/referentiel', { collection: 'avoirs', fiche: 'AVT-T1', champs: { reference: 'AV-2031-0001', factureId: 'F1-FTP00001', montant: 5000, type: 'avoir_tiers_payeur', statut: 'actif' } });
+    const mob = await m.mobile('T1', { profil: 'soignant', fonction: 'infirmier' });
+    await dormir(1500);
+    const vus = {};
+    for (const c of ['facturesTiers', 'tiersPayeurs', 'reglementsTiers', 'lettragesTiers', 'avoirs']) vus[c] = (await mob.liste(c)).length;
+    verifier('un téléphone ne reçoit ni les pièces, ni les tiers, ni les règlements, ni les lettrages, ni l\'avoir d\'un tiers (IFU et nom d\'entreprise : RG-13)', Object.values(vus).every((n) => n === 0), vus);
+    await m.fermer();
+  },
 });
