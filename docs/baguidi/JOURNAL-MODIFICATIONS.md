@@ -52,6 +52,16 @@ Détail de chaque sujet dans `docs/modifications/`.
 
 - **Vidage du jeu de démonstration** (`vidage-jeu-demonstration.md`) : les 12 prestataires externes fictifs sont archivés (archivage) ou effacés (suppression physique) via la donnée `cfbFichesDuJeuConservees` ; 11 collections d'activité créées à l'usage entrent dans l'archivage et le vidage (`cfbActiviteHorsJeu`) ; « Régénérer le jeu » REMET les données de test (le dit désormais) ; la suppression physique du poste exige le nom de la clinique, un second profil et le motif, après une sauvegarde ; celle de la mère garde la configuration, efface archives, journal technique et scans. *Testé ; non vérifié à l'écran ni sur une mère réelle.*
 
+## 23/11/2026
+
+### Manuel administrateur refait pour un non-informaticien
+- `docs/manuels/src/admin/manuel.html` réécrit : couverture, avis sur les captures (dit une seule fois), sommaire sur pages agrandies avec numéros de page, « Comment lire ce manuel », quatre parties (I Installer, II Configurer, III Le relais web, IV Annexes), chapitres inclus par `<!-- INCLURE ch-….html -->`, figures numérotées « Figure chapitre.n ». Correspondance avec l'ancien manuel et retraits : `docs/modifications/manuel-assemblage.md`.
+- Police agrandie (corps 12,5 pt, tableaux 11,5 pt, légendes 11 pt, pied de page 10,5 pt) ; mentions « non vérifié » et bloc « 99 / 100 questions » retirés.
+- Nouveau dans le manuel : pare-feu (port 9000) et recherche de l'adresse de la mère, régime de TVA et régime d'imposition en listes, validation d'une fiche d'aide par un autre compte, envois (liaison relais, SMS, courriel de test) avec captures.
+- Écran « Réseau local » de la mère : il annonce l'écoute réelle (réseau local par défaut, `SIGH_ECOUTE=local` pour la restreindre) au lieu de l'ancienne alerte (`mrc_sources.dart`). *Testé (mere_c_test).*
+- `tools/manuel/controle-manuel.mjs` : phrases interdites, captures introuvables, écrans des inventaires sans figure, tailles de police, numéros de page du sommaire dans le PDF.
+- `docs/manuels/generer.mjs` : encadrés à titre (`data-titre`), chemins de menu, annexes `references.json`, parties dans le sommaire, `pdftotext` xpdf reconnu. L'ancien générateur `src/admin/generer.mjs` et les images `src/admin/images/brut` sont supprimés (remplacés).
+
 ## En cours
 
 Prix provisoires du jeu et validation en lot (agent encore au travail), manuel administrateur avec captures, essai réel mère et fileul.

@@ -290,6 +290,7 @@ List<Cap> _validationEtEnvois() => [
       ]),
       Cap('smtp-rempli', 'cfg-smtp', taille: Size(1440, 1900), gestes: [_smtpRemplir(envoyer: false)]),
       Cap('smtp-test-envoye', 'cfg-smtp', taille: Size(1440, 2100), gestes: [_smtpRemplir(envoyer: true)]),
+      Cap('fiscalite-regimes-choisis', 'cfg-fiscalite', taille: _grand, gestes: [liste('regimeTva', 'Exonéré de TVA'), liste('regimeImposition', 'Régime du réel simplifié'), vers('Dénomination sociale')]),
     ];
 // @@BLOCS
 /// Les services d'export, de mise à jour et de clé que le poste branche au démarrage : sur un dossier de données d'exemple.

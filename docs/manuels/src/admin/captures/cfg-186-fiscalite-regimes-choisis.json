@@ -1,0 +1,1084 @@
+{
+ "nom": "cfg-186-fiscalite-regimes-choisis",
+ "ecran": "cfg-fiscalite",
+ "ecrans": [
+  "cfg-fiscalite"
+ ],
+ "role": "admin",
+ "taille": [
+  1440.0,
+  3600.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Enregistrer",
+   "rect": [
+    45.0,
+    740.0,
+    128.3,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Valider l’identité légale",
+   "rect": [
+    181.3,
+    740.0,
+    209.7,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Configuration MECeF",
+   "rect": [
+    399.0,
+    740.0,
+    173.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    722.0,
+    1181.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    832.3,
+    1181.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "rect": [
+    1286.1,
+    1291.0,
+    95.9,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "rect": [
+    1286.1,
+    1342.0,
+    95.9,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "rect": [
+    1286.1,
+    1393.0,
+    95.9,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "rect": [
+    1286.1,
+    1449.0,
+    95.9,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "rect": [
+    1286.1,
+    1510.0,
+    95.9,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "rect": [
+    1286.1,
+    1571.0,
+    95.9,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "rect": [
+    1286.1,
+    1632.0,
+    95.9,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "rect": [
+    1286.1,
+    1693.0,
+    95.9,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "rect": [
+    1286.1,
+    1754.0,
+    95.9,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "rect": [
+    1286.1,
+    1815.0,
+    95.9,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "rect": [
+    1286.1,
+    1876.0,
+    95.9,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "rect": [
+    1286.1,
+    1937.0,
+    95.9,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "rect": [
+    1286.1,
+    1998.0,
+    95.9,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "rect": [
+    1286.1,
+    2059.0,
+    95.9,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "rect": [
+    1286.1,
+    2120.0,
+    95.9,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Page précédente",
+   "rect": [
+    1133.6,
+    2179.0,
+    38.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "1",
+   "rect": [
+    1175.6,
+    2180.0,
+    25.2,
+    28.0
+   ]
+  },
+  {
+   "libelle": "2",
+   "rect": [
+    1204.8,
+    2179.0,
+    29.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "3",
+   "rect": [
+    1238.4,
+    2179.0,
+    29.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "4",
+   "rect": [
+    1272.2,
+    2179.0,
+    30.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "5",
+   "rect": [
+    1306.3,
+    2179.0,
+    29.7,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Page suivante",
+   "rect": [
+    1340.0,
+    2179.0,
+    38.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "rect": [
+    1087.1,
+    2400.0,
+    56.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "rect": [
+    1087.1,
+    2450.0,
+    56.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "rect": [
+    1087.1,
+    2500.0,
+    56.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "rect": [
+    1087.1,
+    2555.0,
+    56.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "rect": [
+    1087.1,
+    2615.0,
+    56.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "rect": [
+    1087.1,
+    2670.0,
+    56.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "rect": [
+    1087.1,
+    2720.0,
+    56.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    771.0,
+    2986.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    881.2,
+    2986.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    1298.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    1349.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    1400.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    1456.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    1517.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    1578.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    1639.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    1700.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    1761.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    1822.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    1883.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    1944.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    2005.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    2066.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    2127.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    3118.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    3209.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    3300.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    3401.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    3502.0,
+    16.0,
+    16.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-cfg": [
+   0.0,
+   0.0,
+   1440.0,
+   3600.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   3600.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   270.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   294.0,
+   10.0,
+   310.6,
+   36.0
+  ],
+  "barre-actions": [
+   917.2,
+   10.0,
+   99.4,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   1020.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-cloche": [
+   1170.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-profil": [
+   1216.0,
+   0.0,
+   212.0,
+   56.0
+  ],
+  "nom-courant": [
+   1262.0,
+   14.5,
+   144.0,
+   14.0
+  ],
+  "role-courant": [
+   1262.0,
+   28.5,
+   122.8,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   105.4,
+   36.0
+  ],
+  "domaine-Soins": [
+   113.4,
+   60.0,
+   92.2,
+   36.0
+  ],
+  "domaine-Logistique": [
+   205.7,
+   60.0,
+   126.2,
+   36.0
+  ],
+  "domaine-Finances": [
+   331.9,
+   60.0,
+   116.4,
+   36.0
+  ],
+  "domaine-RH": [
+   448.3,
+   60.0,
+   74.0,
+   36.0
+  ],
+  "domaine-Administration": [
+   522.3,
+   60.0,
+   154.7,
+   36.0
+  ],
+  "domaine-Système": [
+   676.9,
+   60.0,
+   114.8,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   791.7,
+   60.0,
+   110.2,
+   36.0
+  ],
+  "raccourci-Patients": [
+   918.9,
+   60.0,
+   99.1,
+   36.0
+  ],
+  "raccourci-Consultations": [
+   1019.9,
+   60.0,
+   137.3,
+   36.0
+  ],
+  "raccourci-Pharmacie": [
+   1159.2,
+   60.0,
+   115.9,
+   36.0
+  ],
+  "raccourci-Facturation": [
+   1277.1,
+   60.0,
+   120.7,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "cfg-fiscalite|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   3471.0
+  ],
+  "kit:carte-entete": [
+   25.0,
+   15.0,
+   1390.0,
+   49.0
+  ],
+  "kit:carte-titre": [
+   45.0,
+   29.0,
+   1350.0,
+   20.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   64.0,
+   1390.0,
+   732.0
+  ],
+  "kit:formulaire": [
+   45.0,
+   84.0,
+   1350.0,
+   640.0
+  ],
+  "kit:section": [
+   45.0,
+   84.0,
+   1350.0,
+   16.0
+  ],
+  "kit:champ:nom": [
+   45.0,
+   116.0,
+   1350.0,
+   80.0
+  ],
+  "kit:champ:forme": [
+   45.0,
+   212.0,
+   1350.0,
+   60.0
+  ],
+  "kit:champ:ifu": [
+   45.0,
+   288.0,
+   667.0,
+   60.0
+  ],
+  "kit:champ:rccm": [
+   728.0,
+   288.0,
+   667.0,
+   60.0
+  ],
+  "kit:champ:autorisation": [
+   45.0,
+   364.0,
+   1350.0,
+   60.0
+  ],
+  "kit:champ:bp": [
+   45.0,
+   440.0,
+   1350.0,
+   60.0
+  ],
+  "kit:champ:devise": [
+   45.0,
+   516.0,
+   439.3,
+   60.0
+  ],
+  "kit:champ:codeDevise": [
+   500.3,
+   516.0,
+   439.3,
+   60.0
+  ],
+  "kit:champ:regimeTva": [
+   955.7,
+   516.0,
+   439.3,
+   96.0
+  ],
+  "kit:champ:regimeImposition": [
+   45.0,
+   628.0,
+   439.3,
+   96.0
+  ],
+  "cfb:fiscalite:enregistrer": [
+   45.0,
+   740.0,
+   128.3,
+   36.0
+  ],
+  "cfb:valider:identite": [
+   181.3,
+   740.0,
+   209.7,
+   36.0
+  ],
+  "kit:note": [
+   45.0,
+   1086.0,
+   1350.0,
+   66.0
+  ],
+  "cfb:numerotation": [
+   45.0,
+   1164.0,
+   1350.0,
+   1058.0
+  ],
+  "kit:tableau": [
+   45.0,
+   1164.0,
+   1350.0,
+   1058.0
+  ],
+  "kit:tableau-barre": [
+   46.0,
+   1165.0,
+   1348.0,
+   63.0
+  ],
+  "kit:tableau-recherche": [
+   62.0,
+   1177.0,
+   320.0,
+   38.0
+  ],
+  "kit:tableau-table": [
+   46.0,
+   1228.0,
+   1348.0,
+   938.0
+  ],
+  "kit:tableau-entete": [
+   86.0,
+   1236.0,
+   264.6,
+   37.0
+  ],
+  "kit:tableau-ligne": [
+   1270.1,
+   1281.0,
+   123.9,
+   51.0
+  ],
+  "cfb:numerotation:modifier:caisse.factures": [
+   1286.1,
+   1291.0,
+   95.9,
+   30.0
+  ],
+  "cfb:numerotation:modifier:caisse.proformas": [
+   1286.1,
+   1342.0,
+   95.9,
+   30.0
+  ],
+  "cfb:numerotation:modifier:caisse.avoirs": [
+   1286.1,
+   1393.0,
+   95.9,
+   30.0
+  ],
+  "cfb:numerotation:modifier:patients.constantes": [
+   1286.1,
+   1449.0,
+   95.9,
+   30.0
+  ],
+  "cfb:numerotation:modifier:patients.documents": [
+   1286.1,
+   1510.0,
+   95.9,
+   30.0
+  ],
+  "cfb:numerotation:modifier:patients.fiches-reference": [
+   1286.1,
+   1571.0,
+   95.9,
+   30.0
+  ],
+  "cfb:numerotation:modifier:patients.contre-references": [
+   1286.1,
+   1632.0,
+   95.9,
+   30.0
+  ],
+  "cfb:numerotation:modifier:patients.factures-certificats": [
+   1286.1,
+   1693.0,
+   95.9,
+   30.0
+  ],
+  "cfb:numerotation:modifier:patients.factures-externes": [
+   1286.1,
+   1754.0,
+   95.9,
+   30.0
+  ],
+  "cfb:numerotation:modifier:consultation.dossiers": [
+   1286.1,
+   1815.0,
+   95.9,
+   30.0
+  ],
+  "cfb:numerotation:modifier:consultation.consultations": [
+   1286.1,
+   1876.0,
+   95.9,
+   30.0
+  ],
+  "cfb:numerotation:modifier:agenda.rendezvous": [
+   1286.1,
+   1937.0,
+   95.9,
+   30.0
+  ],
+  "cfb:numerotation:modifier:agenda.appels": [
+   1286.1,
+   1998.0,
+   95.9,
+   30.0
+  ],
+  "cfb:numerotation:modifier:consultation.ordonnances": [
+   1286.1,
+   2059.0,
+   95.9,
+   30.0
+  ],
+  "cfb:numerotation:modifier:consultation.factures": [
+   1286.1,
+   2120.0,
+   95.9,
+   30.0
+  ],
+  "kit:tableau-pied": [
+   46.0,
+   2166.0,
+   1348.0,
+   55.0
+  ],
+  "kit:kpi": [
+   24.0,
+   2797.0,
+   339.0,
+   86.0
+  ],
+  "kit:kpi-libelle": [
+   41.0,
+   2814.0,
+   110.6,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   41.0,
+   2834.0,
+   29.9,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   310.0,
+   2814.0,
+   36.0,
+   36.0
+  ],
+  "pied-legal": [
+   0.0,
+   3571.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   3578.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    917.2,
+    10.0,
+    99.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    1020.6,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Notifications : aucune alerte en attente",
+   "rect": [
+    1170.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1216.0,
+    0.0,
+    212.0,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Module",
+   "rect": [
+    390.0,
+    1177.0,
+    144.0,
+    38.0
+   ]
+  },
+  {
+   "message": "État",
+   "rect": [
+    542.0,
+    1177.0,
+    172.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Périodicité",
+   "rect": [
+    563.0,
+    2982.0,
+    200.0,
+    38.0
+   ]
+  }
+ ],
+ "onglets": []
+}

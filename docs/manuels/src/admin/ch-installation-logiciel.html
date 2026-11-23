@@ -1,0 +1,50 @@
+<!-- Chapitre 1 : installer le logiciel sur une machine (repris de l’ancien manuel, mis à jour). Fragment inclus par manuel.html. -->
+<h1 class="chap" id="installer"><span class="no">1.</span> Installer le logiciel sur une machine</h1>
+<p class="chapo">Un seul installateur sert la mère et les fileuls. Le mode se choisit après l’installation.</p>
+<h2 id="installer-prerequis">1.1 Vérifier les prérequis</h2>
+<ul>
+<li>Windows 64 bits (l’installateur n’accepte que x64).</li>
+<li>Un compte administrateur Windows pour installer (privilèges demandés par l’installateur).</li>
+<li>Le « Microsoft Visual C++ Redistributable 2015-2022 x64 » : sans lui, l’application ne démarre pas.</li>
+<li>Pour le poste mère : une machine allumée en permanence, sur le réseau local, avec un accès Internet vers le relais.</li>
+</ul>
+<h2 id="installer-construire">1.2 Construire l’installateur</h2>
+<p>L’installateur se construit sur un poste de développement Windows qui dispose de Flutter (Desktop Windows), de Visual Studio 2022 (C++) et d’Inno Setup 6.</p>
+<ol class="etapes">
+<li>Ouvrir une invite de commandes dans <code>apps\poste</code>.</li>
+<li>Définir le <b>secret d’administration</b> dans la variable d’environnement <code>SIGH_ADMIN</code> : <b>16 caractères au moins</b>, jamais <code>admin-local</code>. Le script l’exige (encadré ci-dessous).</li>
+<li>Lancer <code>build_windows.bat</code>. Le script enchaîne neuf étapes et s’arrête à la première qui échoue, en la nommant.</li>
+<li>Récupérer <code>build\installer\SIGH_Poste_Setup_&lt;version&gt;.exe</code> et son fichier <code>.sha256</code>.</li>
+</ol>
+<pre>cd apps\poste
+set SIGH_ADMIN=&lt;secret-d-administration-de-16-caracteres-au-moins&gt;
+build_windows.bat</pre>
+<div class="encadre attention" data-titre="Attention : le secret d’administration est obligatoire">
+<ul>
+<li>À la première étape, le script <b>s’arrête</b> en nommant <code>SIGH_ADMIN</code> si la variable est <b>absente</b>, si elle vaut <code>admin-local</code> (valeur de développement) ou si elle compte <b>moins de 16 caractères</b>. Aucun installateur n’est alors produit.</li>
+<li>Le secret est transmis à la compilation (<code>--dart-define=SIGH_ADMIN</code>) et <b>n’est jamais affiché</b> ni écrit dans le dépôt. Il est compilé dans le programme : tous les postes installés avec cet installateur partagent le même secret, et c’est lui qu’emploient la mère et les écrans qui lui parlent (appairage, reprise d’un poste, supervision).</li>
+<li>Éviter <code>&amp;</code>, <code>%</code>, <code>^</code> et les guillemets dans le secret : l’invite de commandes les interprète.</li>
+<li>Le conserver <b>hors du dépôt</b>, dans le gestionnaire de secrets de la clinique, au même titre que la clé de clinique. Le perdre oblige à reconstruire l’installateur (donc à réinstaller les postes).</li>
+<li>Un programme de production construit autrement (sans secret solide) <b>refuse de démarrer en mère</b> : refus <code>SECRET_ADMIN_FAIBLE</code> (2.5, annexe J). Le mode fileul n’est pas concerné.</li>
+</ul>
+</div>
+
+<h2 id="installer-empreinte">1.3 Contrôler l’empreinte</h2>
+<ol class="etapes">
+<li>Copier l’installateur et son fichier <code>.sha256</code> sur le poste cible.</li>
+<li>Calculer l’empreinte de l’installateur dans PowerShell : <code>Get-FileHash .\SIGH_Poste_Setup_&lt;version&gt;.exe -Algorithm SHA256</code>.</li>
+<li>Comparer le résultat au contenu du fichier <code>.sha256</code>. Ne pas installer en cas d’écart.</li>
+</ol>
+<h2 id="installer-lancer">1.4 Installer sur chaque poste</h2>
+<ol class="etapes">
+<li>Double-cliquer sur <code>SIGH_Poste_Setup_&lt;version&gt;.exe</code>.</li>
+<li>Suivre l’assistant en français. Cocher l’icône de bureau si besoin.</li>
+<li>Lancer l’application à la fin de l’installation.</li>
+</ol>
+<p>Les données du poste vivent dans <code>%LOCALAPPDATA%\SIGHCBG\donnees</code> : base, magasin, clé de chiffrement du poste et, sur la mère, ses sauvegardes.</p>
+<div class="encadre attention" data-titre="Attention : une mise à jour est bloquée sans autorisation">
+<p>Sur une machine qui porte déjà des données (dossier <code>magasin</code> ou fichier <code>mere.db</code>), l’installateur <b>refuse</b> de s’exécuter tant que le poste n’a pas écrit son autorisation de mise à jour : message « Mise à jour BLOQUÉE ». La première installation d’un poste neuf passe sans condition. La procédure est en F.7.</p>
+</div>
+<div class="encadre attention">
+<p>La désinstallation supprime aussi <b>toutes les données du poste</b>. L’installateur propose d’abord une sauvegarde, puis demande une confirmation explicite. Les saisies non encore synchronisées sont perdues. Sur la mère, la base est la copie de référence de la clinique : les fileuls ne la reconstituent pas entièrement.</p>
+</div>

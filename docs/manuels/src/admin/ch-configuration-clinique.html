@@ -1,11 +1,8 @@
 <!-- Chapitre « Système : la configuration de la clinique » du manuel administrateur. Fragment à inclure : INCLURE ch-configuration-clinique.html.
      Les captures (captures/cfg-NN-sujet.png et .json) sont engendrées par apps/poste/test/capture_manuel_config_test.dart sur le jeu de démonstration. -->
-<h1 id="cfg-chapitre"><span class="no">C.</span> Système : la configuration de la clinique, écran par écran</h1>
+<h1 id="cfg-chapitre" class="chap"><span class="no">3.</span> Système : la configuration de la clinique, écran par écran</h1>
 <p class="chapo">Ce chapitre fait le tour de tout ce que l’onglet <b>Système</b> du ruban ouvre : la rangée <b>Configuration Clinique</b> (26 écrans), la rangée <b>Sécurité &amp; Utilisateurs</b> (8 écrans), l’importation de données et la page de cartes « Paramètres système ». Il est écrit pour la personne qui <b>n’est pas informaticienne</b> : chaque écran est expliqué zone par zone, chaque réglage important a sa procédure numérotée, et chaque étape a sa capture.</p>
-<h2 id="cfg-lire">Comment lire ce chapitre</h2>
-<div class="encadre attention" data-titre="Données de démonstration">
-  <p>Toutes les captures de ce chapitre sont fabriquées par le logiciel lui-même, sur le <b>jeu de données de démonstration</b> livré avec lui : les noms d’agents sont remplacés par « AGENTnn Démo », les prix de la clinique ne sont pas ceux de la clinique (le jeu livré <b>n’a plus aucun prix</b> : là où une capture montre des montants, ils ont été posés pour l’illustration, par exemple 5 000 FCFA pour la consultation généraliste). Ce ne sont jamais des chiffres officiels. Aucune capture ne montre une personne réelle ni une valeur fiscale arrêtée par la Direction.</p>
-</div>
+<h2 id="cfg-lire">3.1 Comment lire ce chapitre</h2>
 <ul>
   <li><b>Un cadre rouge et une flèche numérotée</b> désignent sur la capture l’endroit où cliquer ; la liste sous la capture explique chaque numéro.</li>
   <li><b>Une procédure numérotée</b> (« 1. Cliquer sur… ») se lit dans l’ordre, sans sauter d’étape.</li>
@@ -13,7 +10,7 @@
   <li><b>Un refus se nomme</b> : le logiciel ne se contente jamais de « erreur » ; il dit ce qui manque, et le plus souvent où le corriger.</li>
   <li><b>Une commande interdite est absente</b> de l’écran, elle n’est pas grisée : si un bouton décrit ici n’apparaît pas chez vous, c’est que votre rôle n’a pas le droit correspondant (voir « Qui peut faire quoi », plus bas).</li>
 </ul>
-<h2 id="cfg-qui">Qui peut faire quoi : les rôles et les gestes réservés</h2>
+<h2 id="cfg-qui">3.2 Qui peut faire quoi : les rôles et les gestes réservés</h2>
 <p>Deux niveaux de droits se superposent. Le premier est le <b>droit d’écran</b> : voir, éditer, annuler (arrêter ou archiver) sur chaque écran, par rôle. Le second est le <b>geste réservé</b> : un geste qui engage une personne nommée (décider un prix, confirmer un taux fiscal, exporter toute la base…) et qui ne se déduit d’aucun droit d’écran. Les deux se règlent dans <span class="ch">Système ➔ Sécurité &amp; Utilisateurs ➔ Rôles &amp; permissions (RBAC)</span> (voir la section « Rôles et permissions »). Pour la configuration de la clinique, retenir ce tableau (origines proposées, à valider par la Direction) :</p>
 <table class="tableau">
   <thead><tr><th style="width:46%">Ce que l’on fait</th><th style="width:24%">Geste réservé</th><th style="width:30%">Qui le détient d’origine</th></tr></thead>
@@ -32,7 +29,7 @@
 <div class="encadre info">
   <p>L’onglet <b>Système</b> du ruban n’est affiché qu’à l’administrateur système et à la DAF (geste <code>systeme_administrer</code>). Les autres profils retrouvent ce que leurs droits ouvrent par la page de cartes « Paramètres système ».</p>
 </div>
-<h2 id="cfg-ruban">Le ruban Système et le méga-menu « Configuration Clinique »</h2>
+<h2 id="cfg-ruban">3.3 Le ruban Système et le méga-menu « Configuration Clinique »</h2>
 <p class="chapo">Le <b>ruban</b> est la barre sombre en haut de chaque écran. Chaque onglet (Accueil, Soins, Logistique, Finances, RH, Administration, <b>Système</b>, Pilotage…) ouvre un <b>méga-menu</b> : un panneau blanc qui classe les écrans par rangée.</p>
 <h3 id="cfg-ruban-ouvrir">Ouvrir le méga-menu Système</h3>
 <ol class="etapes">
@@ -43,7 +40,7 @@
   <li>Pour replier le panneau sans rien ouvrir, cliquer sur la flèche à l’extrémité droite du ruban (infobulle « Replier le menu »).</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-01-ruban-systeme" data-recadrage="0,0,1440,300" data-cibles='[{"cle": "domaine-Système", "de": "bas", "num": 1}, {"rect": [0.0, 56.0, 240.0, 26.0], "de": "bas", "num": 2}, {"rect": [0.0, 134.0, 240.0, 26.0], "de": "bas", "num": 3}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-1.</b> Le ruban : l’onglet Système ouvert montre ses deux rangées, Sécurité &amp; Utilisateurs puis Configuration Clinique.</figcaption>
+<figcaption>Le ruban : l’onglet Système ouvert montre ses deux rangées, Sécurité &amp; Utilisateurs puis Configuration Clinique.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>L’onglet <b>Système</b> : il n’est visible qu’avec le geste réservé <code>systeme_administrer</code>.</li>
@@ -60,33 +57,33 @@
   <li><b>Rangée « Importation de données » (IMP)</b> : elle n’est plus dessinée au ruban. On l’ouvre par le lien « Importation de données IMP » du domaine Administration, ou par la page de cartes « Paramètres système » (voir la section Importation de données).</li>
   <li><b>Écrans ajoutés par la clinique</b> : <b>Opérateurs GSM (Mobile Money)</b> et <b>Tarifs de consultation</b> sont rangés dans « Configuration Clinique » ; ils ne figurent pas dans la maquette d’origine, le logiciel les ajoute (ils suivent les droits de lecture de leur écran voisin).</li>
 </ul>
-<h2 id="cfg-accueil">Pages d’accueil de module et « Paramètres système » (cartes)</h2>
+<h2 id="cfg-accueil">3.4 Pages d’accueil de module et « Paramètres système » (cartes)</h2>
 <p class="chapo">Une <b>page d’accueil de module</b> (on dit aussi « hub ») ne fait rien d’elle-même : elle présente chaque écran du module sous forme de carte, avec son titre, une phrase d’explication et une flèche. C’est le moyen le plus lisible de découvrir un module.</p>
 <figure class="capture" data-capture="captures/cfg-02-hub-configuration" data-recadrage="0,0,1440,900" data-cibles='[{"cle": "titre-page", "de": "bas", "num": 1}, {"bouton": "Tarifs et prix", "de": "bas", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-2.</b> La page d’accueil « Configuration Clinique » : une carte par écran.</figcaption>
+<figcaption>La page d’accueil « Configuration Clinique » : une carte par écran.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Titre du module et phrase d’aide.</li>
 <li><span class="num-rouge">2</span>Raccourcis du module : les trois écrans les plus utilisés.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-03-hub-securite" data-recadrage="0,0,1440,681" data-cibles='[{"cle": "hub-voisin:hub-cfg:Configuration Clinique", "de": "haut", "num": 1}, {"cle": "hub-voisin:hub-imp:Importation de données", "de": "haut", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-3.</b> La page d’accueil « Sécurité &amp; Utilisateurs ». En bas, les liens vers les autres modules du domaine Système.</figcaption>
+<figcaption>La page d’accueil « Sécurité &amp; Utilisateurs ». En bas, les liens vers les autres modules du domaine Système.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Lien vers le module voisin : Configuration Clinique.</li>
 <li><span class="num-rouge">2</span>Lien vers l’importation de données.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-04-hub-importation" data-recadrage="0,0,1440,1500" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-4.</b> La page d’accueil « Importation de données » : une carte par jeu d’import.</figcaption>
+<figcaption>La page d’accueil « Importation de données » : une carte par jeu d’import.</figcaption>
 </figure>
 <p>La page <b>Paramètres système</b> réunit, en un seul endroit, les cartes de <b>tous les écrans du domaine Système que votre profil peut ouvrir</b> : sécurité et utilisateurs, configuration clinique, importation. Elle remplace une longue liste de menus pour qui préfère chercher par carte.</p>
 <figure class="capture" data-capture="captures/cfg-05-cartes-parametres" data-recadrage="0,0,1440,2250" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-5.</b> La page de cartes « Paramètres système », vue par un administrateur système (toutes les cartes). Un autre profil n’y voit que ce que ses droits ouvrent.</figcaption>
+<figcaption>La page de cartes « Paramètres système », vue par un administrateur système (toutes les cartes). Un autre profil n’y voit que ce que ses droits ouvrent.</figcaption>
 </figure>
 <div class="encadre info">
   <p>Un écran qui n’est pas porté sur un poste, ou dont le module est fermé, affiche un avis (« Cet écran n’est pas disponible sur ce poste » ou « Activité fermée ») à la place de son contenu : l’avis nomme l’écran et le module, ce qui permet de signaler le cas à l’administrateur.</p>
 </div>
-<h2 id="cfg-organisation">Organisation &amp; organigramme : les services de la clinique</h2>
+<h2 id="cfg-organisation">3.5 Organisation &amp; organigramme : les services de la clinique</h2>
 <p class="chapo">Cet écran dit <b>comment la clinique est organisée</b> : ses secteurs (les services), ses postes de travail, qui les occupe, et quel <b>rôle du logiciel</b> chaque poste reçoit. C’est la source unique de la liste de services du logiciel.</p>
 <ul>
   <li><b>Quatre cartes chiffrées</b> : nombre de secteurs, de postes de l’organigramme, effectif porté, nombre de rôles RBAC.</li>
@@ -96,7 +93,7 @@
   <li><b>Boutons de la page</b> : <b>Personnel</b> (liste du personnel), <b>Rôles &amp; permissions</b> (la matrice des droits), <b>Tarifs et prix</b>.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-30-organisation-secteurs" data-recadrage="0,0,1440,966" data-cibles='[{"cle": "kit:onglet:secteurs:actif", "de": "bas", "num": 1}, {"bouton": "Nouveau", "de": "bas", "num": 2}, {"bouton": "Imprimer la répartition", "de": "bas", "num": 3}, {"bouton": "Modifier", "de": "gauche", "num": 4}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-6.</b> Organisation &amp; organigramme, onglet « Secteurs (NS 145) ».</figcaption>
+<figcaption>Organisation &amp; organigramme, onglet « Secteurs (NS 145) ».</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>L’onglet actif. Les deux autres montrent l’organigramme et le lien poste → rôle → accès.</li>
@@ -119,7 +116,7 @@
   <li>Cliquer sur <b>Créer</b> (repère 3). Un message vert « Secteur créé » apparaît, avec un lien pour <b>annuler</b> la création (la fiche est alors archivée).</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-31-organisation-nouveau-vide" data-recadrage="200,0,1040,1000" data-cibles='[{"cle": "kit:champ:libelle", "de": "gauche", "num": 1}, {"cle": "kit:champ:role", "de": "gauche", "num": 2}, {"bouton": "Créer", "de": "haut", "num": 3}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-7.</b> La fenêtre « Nouveau secteur » à l’ouverture.</figcaption>
+<figcaption>La fenêtre « Nouveau secteur » à l’ouverture.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Le nom du secteur : obligatoire.</li>
@@ -127,19 +124,19 @@
 <li><span class="num-rouge">3</span>Enregistre le secteur.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-32-organisation-nouveau-refus" data-recadrage="200,0,1240,1000" data-cibles='[{"cle": "kit:champ:libelle", "de": "gauche", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-8.</b> Refus nommé : « Le formulaire comporte des erreurs ». Le champ obligatoire est entouré de rouge et dit « Ce champ est obligatoire ».</figcaption>
+<figcaption>Refus nommé : « Le formulaire comporte des erreurs ». Le champ obligatoire est entouré de rouge et dit « Ce champ est obligatoire ».</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Le champ en cause.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-33-organisation-nouveau-rempli" data-recadrage="200,0,1040,1000" data-cibles='[{"bouton": "Créer", "de": "haut", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-9.</b> La fenêtre remplie, prête à être créée.</figcaption>
+<figcaption>La fenêtre remplie, prête à être créée.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Cliquer ici pour créer le secteur.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-34-organisation-nouveau-cree" data-recadrage="0,0,1440,966" data-cibles='[{"bouton": "Annuler", "de": "gauche", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-10.</b> Le secteur « Bloc opératoire » apparaît dans la liste ; le message vert propose d’annuler.</figcaption>
+<figcaption>Le secteur « Bloc opératoire » apparaît dans la liste ; le message vert propose d’annuler.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Le message de confirmation propose d’annuler la création.</li>
@@ -151,7 +148,7 @@
   <li>Saisir le <b>motif</b> (obligatoire), puis cliquer sur <b>Archiver</b>.</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-35-organisation-archiver" data-recadrage="200,0,1040,700" data-cibles='[{"bouton": "Archiver", "de": "haut", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-11.</b> La confirmation d’archivage demande un motif.</figcaption>
+<figcaption>La confirmation d’archivage demande un motif.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Confirme l’archivage.</li>
@@ -167,7 +164,7 @@
   </ul>
 </div>
 <figure class="capture" data-capture="captures/cfg-38-services-liste-unique" data-recadrage="200,0,1040,1100" data-cibles='[{"cle": "kit:champ:service", "de": "gauche", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-12.</b> La liste « Service » d’un nouvel utilisateur : les secteurs de la clinique (ici « Bloc opératoire », créé plus haut) et les spécialités, en une seule liste triée.</figcaption>
+<figcaption>La liste « Service » d’un nouvel utilisateur : les secteurs de la clinique (ici « Bloc opératoire », créé plus haut) et les spécialités, en une seule liste triée.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Le champ Service : même liste sur tous les écrans.</li>
@@ -175,21 +172,21 @@
 <h3 id="cfg-organisation-organigramme">L’organigramme et le lien poste → rôle → accès</h3>
 <p>L’onglet <b>Organigramme</b> dessine les postes de la clinique ; on y crée, réaffecte ou archive un poste (un poste archivé réaffecte ses sous-postes), on en imprime l’organigramme et la liste. L’onglet <b>Poste → rôle → accès</b> sert à vérifier, sans rien modifier, ce qu’ouvre chaque poste. Ces deux onglets sont la source de la matrice des droits : <b>un poste porte un rôle, un rôle porte des accès</b>.</p>
 <figure class="capture" data-capture="captures/cfg-36-organisation-organigramme" data-recadrage="0,0,1440,1466" data-cibles='[{"bouton": "Imprimer l’organigramme", "de": "bas", "num": 1}, {"bouton": "Imprimer la liste des postes", "de": "bas", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-13.</b> Onglet « Organigramme » : les postes, avec leur rattachement, leur titulaire et leur rôle.</figcaption>
+<figcaption>Onglet « Organigramme » : les postes, avec leur rattachement, leur titulaire et leur rôle.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Imprimer l’organigramme (fiche avec cartouche).</li>
 <li><span class="num-rouge">2</span>Imprimer la liste des postes.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-37-organisation-roles" data-recadrage="0,0,1440,558" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-14.</b> Onglet « Poste → rôle → accès ».</figcaption>
+<figcaption>Onglet « Poste → rôle → accès ».</figcaption>
 </figure>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
     <li><b>Un poste est « vacant ».</b> Aucun agent du personnel n’y est rattaché : c’est une information, pas une erreur. Rattacher l’agent depuis la fiche du personnel.</li>
   </ul>
 </div>
-<h2 id="cfg-identite">Identité &amp; papier à en-tête</h2>
+<h2 id="cfg-identite">3.6 Identité &amp; papier à en-tête</h2>
 <p class="chapo">Cet écran fixe <b>ce qui s’imprime en haut de chaque pièce</b> de la clinique (facture, ordonnance, bulletin de paie, bon de sortie, état comptable) : logo, nom, devise, adresse, téléphones, identifiants légaux. L’identité est <b>unique</b> : toutes les pièces impriment la même. Une modification ne s’applique qu’aux documents émis à partir de sa date d’effet ; les pièces déjà émises gardent leur en-tête.</p>
 <ul>
   <li><b>Carte « Paramètres de l’identité (part visible) »</b> : dénomination sociale, nom court (en-tête des pièces), sigle (préfixe des numéros : CBG/12/26), logo, devise, formule de politesse du bas des factures, adresse, pays, courriel, téléphones, ligne rendez-vous, date de l’IFU, filigrane par défaut.</li>
@@ -198,7 +195,7 @@
   <li><b>Boutons</b> : <b>Enregistrer</b> (écrit une nouvelle version d’identité), <b>Prévisualiser un état</b> (aperçu d’un document type), <b>Déposer une ressource</b>.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-39-identite-formulaire" data-recadrage="0,0,1440,1551" data-cibles='[{"bouton": "Enregistrer", "de": "haut", "num": 1}, {"bouton": "Prévisualiser un état", "de": "haut", "num": 2}, {"bouton": "Déposer une ressource", "de": "bas", "num": 3}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-15.</b> Identité &amp; papier à en-tête : le formulaire à gauche, l’aperçu du papier et les ressources graphiques à droite.</figcaption>
+<figcaption>Identité &amp; papier à en-tête : le formulaire à gauche, l’aperçu du papier et les ressources graphiques à droite.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Enregistre les modifications en une <b>nouvelle version</b> (l’ancienne reste lisible).</li>
@@ -215,13 +212,13 @@
   <li>Vérifier l’aperçu du papier à en-tête, ou cliquer sur <b>Prévisualiser un état</b>.</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-40-identite-ressources" data-recadrage="0,0,1440,1300" data-cibles='[{"bouton": "Annuler", "de": "bas", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-16.</b> La fenêtre « Déposer une ressource ».</figcaption>
+<figcaption>La fenêtre « Déposer une ressource ».</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Fermer sans déposer.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-41-identite-apercu" data-recadrage="0,0,1440,1300" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-17.</b> L’aperçu d’un état avec l’en-tête officiel.</figcaption>
+<figcaption>L’aperçu d’un état avec l’en-tête officiel.</figcaption>
 </figure>
 <div class="encadre attention">
   <p><b>Ne pas modifier le sigle à la légère.</b> Il préfixe les numéros de pièces et les codes de dossiers : les codes déjà attribués ne changent jamais (RG-01), mais les nouveaux porteraient le nouveau sigle. Une valeur inventée ne remplace pas une valeur officielle : l’IFU et le RCCM se corrigent à l’écran « Paramètres fiscaux », qui les valide.</p>
@@ -232,10 +229,10 @@
     <li><b>Le bouton Enregistrer est absent.</b> Lecture seule pour votre profil. L’identité légale s’écrit sous le droit d’éditer l’écran.</li>
   </ul>
 </div>
-<h2 id="cfg-entetes">Papier à en-tête officiel</h2>
+<h2 id="cfg-entetes">3.7 Papier à en-tête officiel</h2>
 <p class="chapo">Cet écran est <b>la vue de contrôle</b> de l’identité imprimée : il montre, en lecture, les mentions légales que chaque état reprendra (dénomination, devise, IFU, RCCM, adresse, téléphones, régime de TVA, autorisations) et la version en force. On le consulte pour <b>vérifier avant d’imprimer</b> ; on corrige à « Identité &amp; papier à en-tête » ou « Paramètres fiscaux ».</p>
 <figure class="capture" data-capture="captures/cfg-42-entete-officiel" data-recadrage="0,0,1440,1100" data-cibles='[{"bouton": "Paramètres fiscaux et validation", "de": "bas", "num": 1}, {"bouton": "Identité & papier à en-tête", "de": "bas", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-18.</b> Papier à en-tête officiel : quatre indicateurs (IFU imprimé, RCCM imprimé, version en force, états alimentés) et les mentions légales.</figcaption>
+<figcaption>Papier à en-tête officiel : quatre indicateurs (IFU imprimé, RCCM imprimé, version en force, états alimentés) et les mentions légales.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Aller corriger et valider l’identité légale.</li>
@@ -245,7 +242,7 @@
   <p>Une mention « À renseigner par la Direction (non imprimée tant qu’elle est vide) » n’est pas une erreur : une mention vide n’est jamais imprimée, et rien n’est inventé à sa place.</p>
 </div>
 
-<h2 id="cfg-tarifs">Tarifs et prix</h2>
+<h2 id="cfg-tarifs">3.8 Tarifs et prix</h2>
 <p class="chapo">C’est <b>la seule liste de prix</b> de la clinique : prestations, analyses, imagerie, certificats. La caisse, la prescription, les soins et l’imagerie lisent tous ce même prix. Un prix se <b>propose</b>, puis se <b>décide</b> (« Oui » ou « Non ») ; un prix absent se dit « à valider », <b>jamais zéro</b>.</p>
 <div class="encadre info" data-titre="Les règles du prix">
   <p>Trois règles à retenir : (1) un changement de prix <b>ne touche jamais une pièce déjà émise</b> (une facture garde le prix du jour où elle a été faite) ; (2) proposer et décider sont <b>deux droits distincts</b> : proposer est le droit d’éditer l’écran, décider est le geste réservé <code>tarif_decider</code> ; (3) le jeu de démonstration livré <b>n’a plus aucun prix</b> : au premier jour, toutes les lignes sont « Sans prix en vigueur » et c’est à la clinique de les tarifer.</p>
@@ -267,7 +264,7 @@
   </tbody>
 </table>
 <figure class="capture" data-capture="captures/cfg-06-tarifs-sans-prix" data-recadrage="0,0,1440,889" data-cibles='[{"cle": "kit:kpi", "de": "bas", "num": 1}, {"cle": "kit:onglet:sansprix", "de": "bas", "num": 2}, {"bouton": "Tarifer", "de": "gauche", "num": 3}, {"bouton": "Nouvelle prestation", "de": "bas", "num": 4}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-19.</b> Tarifs et prix sur le jeu livré : aucune ligne n’a de prix, toutes se disent « à valider ».</figcaption>
+<figcaption>Tarifs et prix sur le jeu livré : aucune ligne n’a de prix, toutes se disent « à valider ».</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Les cartes chiffrées : « Sans prix en vigueur » compte toutes les lignes.</li>
@@ -276,7 +273,7 @@
 <li><span class="num-rouge">4</span>Créer une prestation absente du référentiel.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-07-tarifs-onglet-sans-prix" data-recadrage="0,0,1440,966" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-20.</b> L’onglet « Sans prix » : chaque ligne dit pourquoi elle n’a pas de prix, avec un relevé par cause.</figcaption>
+<figcaption>L’onglet « Sans prix » : chaque ligne dit pourquoi elle n’a pas de prix, avec un relevé par cause.</figcaption>
 </figure>
 <h3 id="cfg-tarifs-tarifer">Tarifer une prestation (poser un premier prix)</h3>
 <ol class="etapes">
@@ -291,7 +288,7 @@
   <li>Cliquer sur <b>Enregistrer</b> pour <b>proposer</b> le prix (repère 2), ou sur <b>Valider</b> pour le <b>mettre en vigueur</b> tout de suite (repère 3, si vous décidez les prix).</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-08-tarifs-tarifer-vide" data-recadrage="200,0,1040,760" data-cibles='[{"cle": "kit:champ:prixNonAssure", "de": "gauche", "num": 1}, {"cle": "kit:champ:motif", "de": "gauche", "num": 2}, {"bouton": "Enregistrer", "de": "haut", "num": 3}, {"bouton": "Valider", "de": "haut", "num": 4}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-21.</b> La fenêtre « Proposer un changement de prix » pour la consultation généraliste (MG01). Le secteur est déjà posé.</figcaption>
+<figcaption>La fenêtre « Proposer un changement de prix » pour la consultation généraliste (MG01). Le secteur est déjà posé.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Prix non assuré : un montant entier.</li>
@@ -300,20 +297,20 @@
 <li><span class="num-rouge">4</span>Met le prix en vigueur à sa date d’effet.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-09-tarifs-tarifer-refus" data-recadrage="200,0,1240,760" data-cibles='[{"cle": "kit:champ:prixNonAssure", "de": "gauche", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-22.</b> Refus nommé : sans prix ni motif, « Le formulaire comporte des erreurs » ; chaque champ en cause dit « Ce champ est obligatoire ». Rien n’est enregistré.</figcaption>
+<figcaption>Refus nommé : sans prix ni motif, « Le formulaire comporte des erreurs » ; chaque champ en cause dit « Ce champ est obligatoire ». Rien n’est enregistré.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Champ en erreur.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-10-tarifs-tarifer-rempli" data-recadrage="200,0,1040,760" data-cibles='[{"bouton": "Enregistrer", "de": "haut", "num": 1}, {"bouton": "Valider", "de": "haut", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-23.</b> La fenêtre remplie : 5 000 FCFA non assuré, 3 000 FCFA assuré, motif saisi.</figcaption>
+<figcaption>La fenêtre remplie : 5 000 FCFA non assuré, 3 000 FCFA assuré, motif saisi.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Proposer.</li>
 <li><span class="num-rouge">2</span>Valider.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-11-tarifs-proposition-en-attente" data-recadrage="0,0,1440,858" data-cibles='[{"bouton": "Oui", "de": "haut", "num": 1}, {"bouton": "Non", "de": "haut", "num": 2}, {"bouton": "Oui à tout", "de": "bas", "num": 3}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-24.</b> Après « Enregistrer » : la carte « Propositions en attente » passe à 1 et l’onglet <b>Alertes</b> liste la proposition, avec ses boutons Oui et Non.</figcaption>
+<figcaption>Après « Enregistrer » : la carte « Propositions en attente » passe à 1 et l’onglet <b>Alertes</b> liste la proposition, avec ses boutons Oui et Non.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Accepter : le prix entre en vigueur à sa date d’effet.</li>
@@ -329,7 +326,7 @@
   <li>Pour accepter d’un coup plusieurs propositions, cliquer sur <b>Oui à tout</b> : une comparaison ligne à ligne s’affiche avant toute acceptation en bloc (la fenêtre porte son propre « Oui à tout (n) »).</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-12-tarifs-oui-confirmation" data-recadrage="0,0,1440,760" data-cibles='[{"bouton": "Oui, valider", "de": "haut", "num": 1}, {"bouton": "Annuler", "de": "haut", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-25.</b> La fenêtre « Valider ce changement de prix ? ».</figcaption>
+<figcaption>La fenêtre « Valider ce changement de prix ? ».</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Confirme : une version de plus est écrite, rien n’est écrasé.</li>
@@ -356,27 +353,27 @@
   <li>Cliquer sur <b>Valider</b>. Un message vert dit « Prix confirmé : “Consultation généraliste” n’est plus provisoire ». Le compteur du bouton de lot baisse d’une unité.</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-13-tarifs-provisoires" data-recadrage="0,0,1440,939" data-cibles='[{"cle": "cft:valider-lot", "de": "bas", "num": 1}, {"bouton": "Valider le prix provisoire", "de": "gauche", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-26.</b> Cinq prix provisoires posés pour l’exemple : le bouton « Valider les prix provisoires (5) » apparaît sous les cartes chiffrées, et chaque ligne provisoire porte un bouclier.</figcaption>
+<figcaption>Cinq prix provisoires posés pour l’exemple : le bouton « Valider les prix provisoires (5) » apparaît sous les cartes chiffrées, et chaque ligne provisoire porte un bouclier.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Valider tous les prix provisoires en une seule fois.</li>
 <li><span class="num-rouge">2</span>Valider ce prix provisoire seul.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-14-tarifs-provisoire-modale" data-recadrage="200,0,1040,600" data-cibles='[{"cle": "kit:champ:motif", "de": "gauche", "num": 1}, {"bouton": "Valider", "de": "haut", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-27.</b> La fenêtre « Valider le prix provisoire ».</figcaption>
+<figcaption>La fenêtre « Valider le prix provisoire ».</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Le motif, obligatoire.</li>
 <li><span class="num-rouge">2</span>Confirme le prix.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-15-tarifs-provisoire-rempli" data-recadrage="200,0,1040,600" data-cibles='[{"bouton": "Valider", "de": "haut", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-28.</b> Motif saisi, prêt à valider.</figcaption>
+<figcaption>Motif saisi, prêt à valider.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Confirme le prix.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-16-tarifs-provisoire-valide" data-recadrage="0,0,1440,760" data-cibles='[{"bouton": "Valider les prix provisoires (4)", "de": "bas", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-29.</b> Après la validation : le message vert, et MG01 passe à « En vigueur », version v2 ; le bouton de lot ne compte plus que 4 prix.</figcaption>
+<figcaption>Après la validation : le message vert, et MG01 passe à « En vigueur », version v2 ; le bouton de lot ne compte plus que 4 prix.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Le compteur a baissé.</li>
@@ -392,38 +389,38 @@
   <li>Lire le <b>récapitulatif</b> : « 5 prix validé(s), 0 refusé(s) », et, s’il y en a, chaque ligne refusée avec sa cause.</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-17-tarifs-lot-modale" data-recadrage="100,0,1240,1000" data-cibles='[{"cle": "cft:lot:tout-cocher", "de": "bas", "num": 1}, {"cle": "cft:lot:valider", "de": "haut", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-30.</b> La fenêtre « Valider les prix provisoires » : aucune ligne n’est cochée au départ.</figcaption>
+<figcaption>La fenêtre « Valider les prix provisoires » : aucune ligne n’est cochée au départ.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Tout cocher.</li>
 <li><span class="num-rouge">2</span>Valider les prix cochés.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-18-tarifs-lot-coche" data-recadrage="100,0,1240,1000" data-cibles='[{"cle": "cft:lot:case:ABCG", "de": "gauche", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-31.</b> Les cinq prix cochés. ABCG n’a pas de secteur : la ligne le dit en rouge (« à renseigner »).</figcaption>
+<figcaption>Les cinq prix cochés. ABCG n’a pas de secteur : la ligne le dit en rouge (« à renseigner »).</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Case de la ligne ABCG.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-19-tarifs-lot-refus" data-recadrage="100,0,1240,1000" data-cibles='[{"cle": "cft:lot:valider", "de": "haut", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-32.</b> Refus nommé 1 : sans motif, « Renseignez le motif. » ; rien n’est validé.</figcaption>
+<figcaption>Refus nommé 1 : sans motif, « Renseignez le motif. » ; rien n’est validé.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Le bouton qui a déclenché le refus.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-20-tarifs-lot-secteur" data-recadrage="100,0,1240,1000" data-cibles='[{"cle": "kit:champ:secteur", "de": "gauche", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-33.</b> Refus nommé 2 : motif saisi mais secteur manquant : « Le secteur manque pour 1 ligne(s) cochée(s) ». <b>Aucune ligne n’est écrite</b> tant que le secteur manque.</figcaption>
+<figcaption>Refus nommé 2 : motif saisi mais secteur manquant : « Le secteur manque pour 1 ligne(s) cochée(s) ». <b>Aucune ligne n’est écrite</b> tant que le secteur manque.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Choisir ici le secteur des lignes qui n’en ont pas.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-21-tarifs-lot-recapitulatif" data-recadrage="100,0,1240,1000" data-cibles='[{"cle": "cft:lot:recap", "de": "gauche", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-34.</b> Le récapitulatif de la validation en lot.</figcaption>
+<figcaption>Le récapitulatif de la validation en lot.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Combien de prix validés, combien refusés, et pourquoi.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-22-tarifs-apres-lot" data-recadrage="0,0,1440,760" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-35.</b> Après la validation : « Prix en vigueur » compte les prix confirmés et le bouton de lot a disparu (plus rien de provisoire).</figcaption>
+<figcaption>Après la validation : « Prix en vigueur » compte les prix confirmés et le bouton de lot a disparu (plus rien de provisoire).</figcaption>
 </figure>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
@@ -436,28 +433,28 @@
 </div>
 <h3 id="cfg-tarifs-onglets">Les autres onglets de « Tarifs et prix »</h3>
 <figure class="capture" data-capture="captures/cfg-24-tarifs-analyses" data-recadrage="0,0,1440,760" data-cibles='[{"bouton": "Ouvrir le catalogue des analyses", "de": "bas", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-36.</b> Onglet « Analyses » : les examens de laboratoire et leur prix.</figcaption>
+<figcaption>Onglet « Analyses » : les examens de laboratoire et leur prix.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Aller au catalogue des analyses du laboratoire.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-25-tarifs-imagerie" data-recadrage="0,0,1440,760" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-37.</b> Onglet « Imagerie » : les examens d’imagerie.</figcaption>
+<figcaption>Onglet « Imagerie » : les examens d’imagerie.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-26-tarifs-certificats-a-confirmer" data-recadrage="0,0,1440,760" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-38.</b> Onglet « Certificats à confirmer » : les certificats à prix unique et couverture SOS seule, à relire par la Direction.</figcaption>
+<figcaption>Onglet « Certificats à confirmer » : les certificats à prix unique et couverture SOS seule, à relire par la Direction.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-27-tarifs-produits" data-recadrage="0,0,1440,760" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-39.</b> Onglet « Produits » : prix d’achat, prix de vente et marge, en lecture. Les prix des produits se modifient à la pharmacie, pas ici.</figcaption>
+<figcaption>Onglet « Produits » : prix d’achat, prix de vente et marge, en lecture. Les prix des produits se modifient à la pharmacie, pas ici.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-23-tarifs-historique" data-recadrage="0,0,1440,760" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-40.</b> Onglet « Historique » : toutes les versions de chaque prix, avec la possibilité de comparer deux versions.</figcaption>
+<figcaption>Onglet « Historique » : toutes les versions de chaque prix, avec la possibilité de comparer deux versions.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-29-tarifs-detail" data-recadrage="0,0,1440,900" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-41.</b> Le détail d’une prestation (icône « Consulter ») : ses versions successives, qui a proposé, qui a décidé, avec quel motif.</figcaption>
+<figcaption>Le détail d’une prestation (icône « Consulter ») : ses versions successives, qui a proposé, qui a décidé, avec quel motif.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-28-tarifs-nouvelle-prestation" data-recadrage="0,0,1440,1200" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-42.</b> La fenêtre « Nouvelle prestation » : pour une prestation absente du référentiel, on saisit un code, un libellé, une famille puis un premier prix. Pour la famille CONSULTATION, un champ « Spécialité rattachée » relie la prestation à sa spécialité sans double saisie.</figcaption>
+<figcaption>La fenêtre « Nouvelle prestation » : pour une prestation absente du référentiel, on saisit un code, un libellé, une famille puis un premier prix. Pour la famille CONSULTATION, un champ « Spécialité rattachée » relie la prestation à sa spécialité sans double saisie.</figcaption>
 </figure>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
@@ -465,7 +462,7 @@
     <li><b>Un import de grille est refusé « PRIX_INCHANGE ».</b> La ligne importée porte le même prix que celui en vigueur : rien à changer ; seul « Valider le prix provisoire » confirme un prix provisoire en l’état.</li>
   </ul>
 </div>
-<h2 id="cfg-catalogue">Catalogue tarifaire</h2>
+<h2 id="cfg-catalogue">3.9 Catalogue tarifaire</h2>
 <p class="chapo">Le catalogue est <b>la vue de lecture</b> du référentiel des prix : il associe chaque prestation, acte ou produit à son tarif, à ses <b>règles de facturation</b> et à ses <b>modalités de prise en charge</b>. On le lit pour répondre à « combien et comment facture-t-on cela ? » ; on ne saisit rien ici : le prix se décide à « Tarifs et prix ».</p>
 <ul>
   <li><b>Cartes chiffrées</b> : lignes du catalogue, prix en vigueur, prix provisoires, sans prix en vigueur.</li>
@@ -474,7 +471,7 @@
   <li><b>Boutons</b> : <b>Imprimer le catalogue</b> ; <b>Ouvrir « Tarifs et prix »</b> ; sur chaque ligne l’œil <b>Consulter</b> et l’étiquette <b>Modifier le prix</b> (elle ouvre la fenêtre de prix de « Tarifs et prix » ; pour un produit, elle renvoie au référentiel des produits).</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-43-catalogue-actes" data-recadrage="0,0,1440,900" data-cibles='[{"cle": "kit:onglet:sejours", "de": "bas", "num": 1}, {"bouton": "Imprimer le catalogue", "de": "bas", "num": 2}, {"bouton": "Ouvrir « Tarifs et prix »", "de": "bas", "num": 3}, {"bouton": "Modifier le prix", "de": "gauche", "num": 4}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-43.</b> Catalogue tarifaire, composante « Actes médicaux et techniques », avant tout prix : les lignes disent « à valider ».</figcaption>
+<figcaption>Catalogue tarifaire, composante « Actes médicaux et techniques », avant tout prix : les lignes disent « à valider ».</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Les quatre composantes sont des onglets.</li>
@@ -483,24 +480,24 @@
 <li><span class="num-rouge">4</span>Ouvre la fenêtre de prix (écran Tarifs et prix).</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-44-catalogue-sejours" data-recadrage="0,0,1440,700" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-44.</b> Composante « Séjours et forfaits ».</figcaption>
+<figcaption>Composante « Séjours et forfaits ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-45-catalogue-examens" data-recadrage="0,0,1440,900" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-45.</b> Composante « Examens médico-techniques ».</figcaption>
+<figcaption>Composante « Examens médico-techniques ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-46-catalogue-pharmacie" data-recadrage="0,0,1440,900" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-46.</b> Composante « Pharmacie et consommables » : le prix lit le référentiel des produits.</figcaption>
+<figcaption>Composante « Pharmacie et consommables » : le prix lit le référentiel des produits.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-47-catalogue-apres-prix" data-recadrage="0,0,1440,700" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-47.</b> Après avoir posé des prix à « Tarifs et prix » : la ligne MG01 affiche 5 000 / 3 000 FCFA, « En vigueur ».</figcaption>
+<figcaption>Après avoir posé des prix à « Tarifs et prix » : la ligne MG01 affiche 5 000 / 3 000 FCFA, « En vigueur ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-48-catalogue-detail" data-recadrage="0,0,1440,900" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-48.</b> Le détail d’une ligne du catalogue (icône « Consulter »).</figcaption>
+<figcaption>Le détail d’une ligne du catalogue (icône « Consulter »).</figcaption>
 </figure>
 <div class="encadre info">
   <p>Le catalogue n’a pas de prix propre : si une ligne dit « à valider », il faut aller la tarifer à « Tarifs et prix » (bouton <b>Ouvrir « Tarifs et prix »</b>). Les tarifs affichés sont ceux du moteur de prix, au jour de l’écran.</p>
 </div>
-<h2 id="cfg-imagerie">Catalogue de l’imagerie</h2>
+<h2 id="cfg-imagerie">3.10 Catalogue de l’imagerie</h2>
 <p class="chapo">Cet écran tient la liste des <b>examens d’imagerie</b> de la clinique (échographie, radiographie…) et, pour chacun, les <b>variables de son compte rendu</b> (listes de choix, mesures, rubriques). Les listes pré-insérées viennent du brouillon manuscrit de l’échographiste et des cinq comptes rendus réels : <b>une variable se ferme sans se supprimer</b>.</p>
 <ul>
   <li><b>Onglet « Examens »</b> : code, intitulé, modalité (échographie, radiographie…), origine (<b>Documenté</b> : issu d’un document ; <b>Validé</b> : validé par la clinique), voie d’abord, nombre de variables.</li>
@@ -508,33 +505,33 @@
   <li><b>Boutons</b> : <b>Importer</b> (jeu d’import du catalogue de l’imagerie), <b>Tarifs et prix</b>, <b>Tarification &amp; information patient</b>, <b>Nouvel examen</b>.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-49-imagerie-examens" data-recadrage="0,0,1440,966" data-cibles='[{"bouton": "Nouvel examen", "de": "bas", "num": 1}, {"bouton": "Importer", "de": "bas", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-49.</b> Catalogue de l’imagerie, onglet « Examens ».</figcaption>
+<figcaption>Catalogue de l’imagerie, onglet « Examens ».</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Créer un examen.</li>
 <li><span class="num-rouge">2</span>Importer un jeu de catalogue.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-50-imagerie-variables" data-recadrage="0,0,1440,966" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-50.</b> Onglet « Variables » : plus de 200 variables de compte rendu.</figcaption>
+<figcaption>Onglet « Variables » : plus de 200 variables de compte rendu.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-51-imagerie-nouvel-examen" data-recadrage="0,0,1440,1100" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-51.</b> La fenêtre « Examen d’imagerie ».</figcaption>
+<figcaption>La fenêtre « Examen d’imagerie ».</figcaption>
 </figure>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
     <li><b>Un examen manque.</b> Le créer avec « Nouvel examen », puis lui donner un prix à « Tarifs et prix » (onglet Imagerie).</li>
   </ul>
 </div>
-<h2 id="cfg-pieces">Types de pièces certifiantes</h2>
+<h2 id="cfg-pieces">3.11 Types de pièces certifiantes</h2>
 <p class="chapo">Les <b>pièces certifiantes</b> sont les certificats et attestations que la clinique délivre (certificat médical de décès, attestation de grossesse, certificat d’aptitude…). Chaque type porte un <b>sigle</b>, un <b>intitulé</b>, une <b>direction émettrice</b> et, quand il se facture, une <b>prestation CERTIFICAT</b> qui porte son prix.</p>
 <ul>
   <li><b>Cartes chiffrées</b> : types de pièces ; tarifés au catalogue ; sigles en collision ; pièces délivrées.</li>
   <li><b>Mention « collision »</b> : deux types portent le même sigle. La collision est <b>calculée</b> : modifier l’un des deux sigles la lève d’elle-même. Un sigle en collision prête à confusion sur le papier : le corriger.</li>
-  <li><b>Colonne « Tarif »</b> : le prix de la pièce lu au moteur de prix, ou « — » quand le type n’a pas de prestation. Un « 0 FCFA » sur un type dont la prestation existe mais n’a pas encore de prix veut dire <b>« pas de prix posé »</b>, jamais « gratuit » : il faut tarifer le type.</li>
+  <li><b>Colonne « Tarif »</b> : le prix de la pièce lu au moteur de prix, ou « — » quand le type n’a pas de prestation. Un type rattaché à une prestation qui n’a pas encore de prix affiche <b>« à valider »</b> (jamais « 0 FCFA » ni « gratuit ») : il faut tarifer le type.</li>
   <li><b>Icônes de ligne</b> : <b>Consulter</b> (l’œil), <b>Tarifer</b> / <b>Modifier le prix</b> (l’étiquette), <b>Modifier</b> (le crayon), <b>Archiver</b>.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-52-pieces-liste" data-recadrage="0,0,1440,1100" data-cibles='[{"bouton": "Nouveau type de pièce", "de": "bas", "num": 1}, {"bouton": "Tarifer", "de": "gauche", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-52.</b> Types de pièces certifiantes : liste, sigles en collision et tarifs.</figcaption>
+<figcaption>Types de pièces certifiantes : liste, sigles en collision et tarifs.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Créer un type de pièce.</li>
@@ -549,23 +546,23 @@
   <li>Le tarif de la ligne apparaît ; le type est rattaché à sa prestation (code CERT-…). Pour le changer plus tard : <b>Modifier le prix</b>.</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-53-pieces-tarifer" data-recadrage="200,0,1040,760" data-cibles='[{"cle": "kit:champ:prixNonAssure", "de": "gauche", "num": 1}, {"bouton": "Valider", "de": "haut", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-53.</b> Tarifer le type « Certificat prénuptial » : la fenêtre « Proposer un changement de prix ».</figcaption>
+<figcaption>Tarifer le type « Certificat prénuptial » : la fenêtre « Proposer un changement de prix ».</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Prix du certificat.</li>
 <li><span class="num-rouge">2</span>Met le prix en vigueur.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-54-pieces-tarifer-rempli" data-recadrage="200,0,1040,760" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-54.</b> Prix et motif saisis.</figcaption>
+<figcaption>Prix et motif saisis.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-55-pieces-tarife" data-recadrage="0,0,1440,700" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-55.</b> Le type est tarifé : sa ligne affiche son prix.</figcaption>
+<figcaption>Le type est tarifé : sa ligne affiche son prix.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-56-pieces-nouveau" data-recadrage="0,0,1440,966" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-56.</b> La fenêtre « Type de pièce certifiante » : sigle, intitulé, direction émettrice ; plus de champ « Acte du catalogue ».</figcaption>
+<figcaption>La fenêtre « Type de pièce certifiante » : sigle, intitulé, direction émettrice ; plus de champ « Acte du catalogue ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-57-pieces-collision" data-recadrage="0,0,1440,700" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-57.</b> Recherche « CMA » : deux types portent le sigle CMA, la mention « collision » les signale.</figcaption>
+<figcaption>Recherche « CMA » : deux types portent le sigle CMA, la mention « collision » les signale.</figcaption>
 </figure>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
@@ -574,7 +571,7 @@
     <li><b>Le bouton Tarifer est absent.</b> Votre rôle ne détient pas le geste <code>tarif_decider</code>.</li>
   </ul>
 </div>
-<h2 id="cfg-certificats">Certificats médicaux</h2>
+<h2 id="cfg-certificats">3.12 Certificats médicaux</h2>
 <p class="chapo">Cet écran <b>génère, numérote et archive</b> les certificats délivrés. Un certificat est un acte engageant : il porte l’en-tête officiel, le nom du praticien signataire, un numéro unique, et reste archivé au dossier du patient ; <b>un certificat délivré s’annule par archivage motivé, il ne s’efface pas</b>.</p>
 <ul>
   <li><b>Cartes chiffrées</b> : certificats délivrés, types au catalogue, délivrés ce mois, praticiens signataires.</li>
@@ -582,14 +579,14 @@
   <li><b>« Registre des certificats délivrés »</b> : tableau de tous les certificats, avec recherche, filtre par type, colonnes et export.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-62-certificats-types" data-recadrage="0,0,1440,900" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-58.</b> Certificats médicaux : les types de certificats et le registre (vide ici : aucun certificat délivré dans le jeu de démonstration).</figcaption>
+<figcaption>Certificats médicaux : les types de certificats et le registre (vide ici : aucun certificat délivré dans le jeu de démonstration).</figcaption>
 </figure>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
     <li><b>Un type de certificat manque.</b> Il se crée dans « Types de pièces certifiantes ».</li>
   </ul>
 </div>
-<h2 id="cfg-consultation">Tarifs de consultation</h2>
+<h2 id="cfg-consultation">3.13 Tarifs de consultation</h2>
 <p class="chapo">Chaque <b>type de consultation</b> (consultation généraliste, spécialiste, domicile… et une consultation par <b>spécialité</b> active) a son prix. Cet écran les liste avec leur code de prix, leur état et la date depuis laquelle ils sont en vigueur. À la création d’une consultation, le <b>tarif est une sélection</b> (jamais une saisie libre) : un type sans prix est refusé, avec un message qui renvoie ici.</p>
 <ul>
   <li><b>Colonnes</b> : type de consultation, origine (prestation ou spécialité), code de prix, prix non assuré, prix assuré, état, en vigueur depuis.</li>
@@ -597,16 +594,16 @@
   <li><b>Spécialité créée</b> : à la création d’une spécialité, sa prestation de consultation <b>CONS-&lt;CODE&gt;</b> est créée <b>sans aucun prix</b> (« à valider », jamais zéro) et la DAF est notifiée.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-76-consultation-tarifs" data-recadrage="0,0,1440,900" data-cibles='[{"bouton": "Proposer / Modifier le prix", "de": "gauche", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-59.</b> Tarifs de consultation sur le jeu livré : aucun type n’a de prix.</figcaption>
+<figcaption>Tarifs de consultation sur le jeu livré : aucun type n’a de prix.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Poser ou changer le prix du type.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-78-consultation-proposer" data-recadrage="200,0,1040,760" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-60.</b> La fenêtre de prix ouverte depuis la ligne.</figcaption>
+<figcaption>La fenêtre de prix ouverte depuis la ligne.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-77-consultation-tarifs-apres" data-recadrage="0,0,1440,900" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-61.</b> Après avoir posé des prix à « Tarifs et prix » : les types prennent leur prix.</figcaption>
+<figcaption>Après avoir posé des prix à « Tarifs et prix » : les types prennent leur prix.</figcaption>
 </figure>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
@@ -614,7 +611,7 @@
   </ul>
 </div>
 
-<h2 id="cfg-rappels">Rappels &amp; messages</h2>
+<h2 id="cfg-rappels">3.14 Rappels &amp; messages</h2>
 <p class="chapo">Cet écran tient les <b>modèles de messages</b> de la clinique (rappel de rendez-vous, vœux, résultat disponible, rappel de règlement) et les <b>rappels préparés</b> à partir d’eux. Le modèle s’écrit <b>une seule fois</b> ; le rappel est ensuite préparé sans qu’il faille réécrire le texte à chaque occasion.</p>
 <div class="encadre attention" data-titre="Préparer n’est pas envoyer">
   <p>Le logiciel <b>prépare</b> le message et le met en file ; l’envoi réel par SMS se fait par l’écran « Passerelle SMS » de la mère, qui dépose le message au relais. Un poste sans mère, ou un relais sans fournisseur réglé, n’envoie rien : le message reste en file.</p>
@@ -626,7 +623,7 @@
   <li><b>Bouton « Valider »</b> : sur un modèle « À valider » : la Direction (ou le profil habilité) confirme le texte ; un modèle non validé ne part pas par SMS.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-58-rappels-modeles" data-recadrage="0,0,1440,1250" data-cibles='[{"bouton": "Nouveau modèle", "de": "bas", "num": 1}, {"bouton": "Valider", "de": "gauche", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-62.</b> Rappels &amp; messages, onglet « Modèles de message ».</figcaption>
+<figcaption>Rappels &amp; messages, onglet « Modèles de message ».</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Écrire un nouveau modèle.</li>
@@ -641,16 +638,16 @@
   <li>Cliquer sur <b>Créer</b>. Le modèle est « À valider » : le faire <b>valider</b> avant usage.</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-59-rappels-nouveau" data-recadrage="0,0,1440,1250" data-cibles='[{"bouton": "Créer", "de": "haut", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-63.</b> La fenêtre « Modèle de message ».</figcaption>
+<figcaption>La fenêtre « Modèle de message ».</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Enregistre le modèle.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-60-rappels-prepares" data-recadrage="0,0,1440,923" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-64.</b> Onglet « Rappels préparés » : aucun dans le jeu de démonstration.</figcaption>
+<figcaption>Onglet « Rappels préparés » : aucun dans le jeu de démonstration.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-61-rappels-variables" data-recadrage="0,0,1440,894" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-65.</b> Onglet « Variables » : la liste des variables disponibles.</figcaption>
+<figcaption>Onglet « Variables » : la liste des variables disponibles.</figcaption>
 </figure>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
@@ -658,7 +655,7 @@
     <li><b>Rien ne part.</b> Voir l’écran « Passerelle SMS » (poste mère) : le fournisseur doit être réglé au relais.</li>
   </ul>
 </div>
-<h2 id="cfg-natures">Natures de facture</h2>
+<h2 id="cfg-natures">3.15 Natures de facture</h2>
 <p class="chapo">La <b>nature de facture</b> est ce que la caisse choisit au moment d’émettre une facture (consultation généraliste, hospitalisation, laboratoire, pharmacie…). Cet écran contient trois onglets : <b>Natures de facture</b>, <b>Types de versement</b> et <b>Modalités de versement</b> (le règlement en plusieurs versements).</p>
 <ul>
   <li><b>Onglet « Natures de facture »</b> : code, nature, secteur émetteur, origine. Ajouter une nature la rend <b>immédiatement disponible</b> à l’émission, sans intervention sur le logiciel (« Nouveau »). Archivable, restaurable depuis la Corbeille.</li>
@@ -667,14 +664,14 @@
   <li><b>Colonne « Statut »</b> : <b>À confirmer</b> (valeur d’attente que la Direction n’a pas encore arrêtée) ou <b>Confirmé</b>.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-63-natures-liste" data-recadrage="0,0,1440,1350" data-cibles='[{"bouton": "Nouveau", "de": "bas", "num": 1}, {"cle": "kit:onglet:types-versement", "de": "bas", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-66.</b> Natures de facture : la liste proposée à la caisse.</figcaption>
+<figcaption>Natures de facture : la liste proposée à la caisse.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Ajouter une nature de facture.</li>
 <li><span class="num-rouge">2</span>Onglet des types de versement.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-64-natures-nouvelle" data-recadrage="0,0,1440,1100" data-cibles='[{"bouton": "Créer", "de": "haut", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-67.</b> La fenêtre « Nouvelle nature de facture ».</figcaption>
+<figcaption>La fenêtre « Nouvelle nature de facture ».</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Enregistrer.</li>
@@ -690,29 +687,29 @@
   <li>Cliquer sur <b>Valider</b> (repère 2). La ligne passe à « Confirmé », avec la date et l’auteur ; la confirmation <b>s’ajoute</b> à l’historique, rien n’est écrasé.</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-65-versement-types" data-recadrage="0,0,1440,800" data-cibles='[{"bouton": "Valider", "de": "gauche", "num": 1}, {"bouton": "Nouveau type", "de": "bas", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-68.</b> Types de versement : tous « À confirmer ».</figcaption>
+<figcaption>Types de versement : tous « À confirmer ».</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Confirmer la valeur d’attente.</li>
 <li><span class="num-rouge">2</span>Ajouter un type de versement.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-66-versement-type-valider" data-recadrage="200,0,1040,800" data-cibles='[{"bouton": "Valider", "de": "haut", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-69.</b> La fenêtre de confirmation d’un type.</figcaption>
+<figcaption>La fenêtre de confirmation d’un type.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Confirmer.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-67-versement-type-refus" data-recadrage="200,0,1240,800" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-70.</b> Refus nommé : sans motif, « Le formulaire comporte des erreurs ».</figcaption>
+<figcaption>Refus nommé : sans motif, « Le formulaire comporte des erreurs ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-68-versement-type-rempli" data-recadrage="200,0,1040,800" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-71.</b> Motif saisi.</figcaption>
+<figcaption>Motif saisi.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-69-versement-type-confirme" data-recadrage="0,0,1440,800" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-72.</b> Le type est confirmé : statut « Confirmé », date et auteur affichés.</figcaption>
+<figcaption>Le type est confirmé : statut « Confirmé », date et auteur affichés.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-70-versement-modalites" data-recadrage="0,0,1440,800" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-73.</b> Onglet « Modalités de versement ».</figcaption>
+<figcaption>Onglet « Modalités de versement ».</figcaption>
 </figure>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
@@ -721,7 +718,7 @@
     <li><b>Un ancien type « MTN » ou « Moov » a disparu.</b> Il a été archivé (jamais supprimé) : il n’existe qu’un type « Mobile Money » dont MTN, Moov et Celtiis sont des opérateurs.</li>
   </ul>
 </div>
-<h2 id="cfg-operateurs">Opérateurs GSM (Mobile Money)</h2>
+<h2 id="cfg-operateurs">3.16 Opérateurs GSM (Mobile Money)</h2>
 <p class="chapo">La liste des <b>opérateurs de téléphonie mobile</b> acceptés pour un règlement Mobile Money (MTN, Moov, Celtiis). Un seul type « Mobile Money » existe ; les opérateurs en sont des variantes. Au guichet, le caissier choisit l’opérateur dans cette liste ; la <b>référence de la transaction</b> reste saisie à la main.</p>
 <ul>
   <li><b>Colonnes</b> : opérateur, état (« En service »), statut (<b>À confirmer</b> ou confirmé), date et auteur de la confirmation.</li>
@@ -729,17 +726,17 @@
   <li><b>Bouton « Nouvel opérateur »</b> : ajoute un opérateur, « à confirmer » jusqu’au geste « Valider ».</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-71-operateurs-liste" data-recadrage="0,0,1440,866" data-cibles='[{"bouton": "Nouvel opérateur", "de": "bas", "num": 1}, {"bouton": "Valider", "de": "gauche", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-74.</b> Opérateurs GSM : trois opérateurs en service, valeurs d’attente « À confirmer ».</figcaption>
+<figcaption>Opérateurs GSM : trois opérateurs en service, valeurs d’attente « À confirmer ».</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Ajouter un opérateur.</li>
 <li><span class="num-rouge">2</span>Confirmer la liste de l’opérateur.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-72-operateurs-nouveau" data-recadrage="0,0,1440,866" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-75.</b> La fenêtre « Opérateur GSM ».</figcaption>
+<figcaption>La fenêtre « Opérateur GSM ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-73-operateurs-valider" data-recadrage="0,0,1440,900" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-76.</b> La confirmation d’un opérateur : motif obligatoire, tracé avec votre compte et la date.</figcaption>
+<figcaption>La confirmation d’un opérateur : motif obligatoire, tracé avec votre compte et la date.</figcaption>
 </figure>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
@@ -747,7 +744,7 @@
     <li><b>Valider est refusé.</b> Même geste que pour les types : <code>versement_regler</code>.</li>
   </ul>
 </div>
-<h2 id="cfg-centres">Centres de coûts</h2>
+<h2 id="cfg-centres">3.17 Centres de coûts</h2>
 <p class="chapo">Les <b>axes d’imputation analytique</b> des écritures comptables : chaque écriture peut être imputée à un centre de coûts, ce qui permet de mesurer ce que coûte et ce que rapporte chaque service. La liste se complète ici, ou directement depuis la saisie des écritures.</p>
 <ul>
   <li><b>Cartes chiffrées</b> : centres de coûts, d’exploitation, de support, sans responsable.</li>
@@ -755,36 +752,37 @@
   <li><b>Boutons</b> : <b>Nouveau</b>, <b>Importer</b>, <b>Saisie des écritures</b>, <b>Comptabilité analytique</b>.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-74-centres-liste" data-recadrage="0,0,1440,961" data-cibles='[{"bouton": "Nouveau", "de": "bas", "num": 1}, {"bouton": "Importer", "de": "bas", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-77.</b> Centres de coûts.</figcaption>
+<figcaption>Centres de coûts.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Ajouter un centre de coûts.</li>
 <li><span class="num-rouge">2</span>Importer une liste de centres.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-75-centres-nouveau" data-recadrage="0,0,1440,800" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-78.</b> La fenêtre « Nouveau centre de coûts ».</figcaption>
+<figcaption>La fenêtre « Nouveau centre de coûts ».</figcaption>
 </figure>
-<h2 id="cfg-regles">Règles métier versionnées</h2>
+<h2 id="cfg-regles">3.18 Règles métier versionnées</h2>
 <p class="chapo">Une <b>règle de gestion</b> (par exemple « les sorties de stock se valorisent au prix de vente ») est <b>rattachée au document de cadrage qui la fonde</b>. Chaque donnée issue d’un document est reliée à sa source ; une nouvelle note de service crée une nouvelle version, l’historique antérieur demeure intact. Cet écran se lit : il sert à répondre « d’où vient cette règle ? ».</p>
 <ul>
   <li><b>« Valorisation des sorties de stock »</b> : le choix en vigueur (prix de vente, ou coût unitaire moyen pondéré) et l’<b>effet mesuré</b> sur le stock détenu (écart entre les deux méthodes).</li>
   <li><b>« Groupes et familles d’articles »</b> : le classement des articles du stock en groupes et familles, avec nombre d’articles, quantités et valeur.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-100-regles-metier" data-recadrage="0,0,1440,1500" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-79.</b> Règles métier versionnées.</figcaption>
+<figcaption>Règles métier versionnées.</figcaption>
 </figure>
-<h2 id="cfg-fiscalite">Paramètres fiscaux (IFU / RCCM)</h2>
+<h2 id="cfg-fiscalite">3.19 Paramètres fiscaux (IFU / RCCM)</h2>
 <p class="chapo">L’<b>identité légale</b> de la clinique (celle qui s’imprime sur les factures et les états), la <b>numérotation des pièces</b> et le calendrier des documents. Elle se valide à la première configuration, puis se modifie <b>par versions datées</b> : une pièce émise garde l’en-tête de sa date. La validation appartient à la Direction, à la DAF ou à l’administrateur système, et est journalisée (RG-12).</p>
 <ul>
   <li><b>Bandeau d’état</b> : orange « Identité légale à valider (première configuration) » tant que la validation n’est pas faite ; vert une fois validée.</li>
-  <li><b>Carte « Identification fiscale de l’établissement »</b> : dénomination sociale, forme juridique, <b>IFU (13 chiffres)</b>, <b>RCCM</b>, autorisation d’ouverture, adresse fiscale, devise (FCFA) et son code ISO (XOF), <b>régime de TVA</b>.</li>
-  <li><b>Champ « Régime »</b> : c’est une <b>liste à choisir</b> : exonéré ou non exonéré, TVA incluse. Le choix s’applique à l’en-tête et à la facture normalisée ; il ne s’écrit pas à la main.</li>
+  <li><b>Carte « Identification fiscale de l’établissement »</b> : dénomination sociale, forme juridique, <b>IFU (13 chiffres)</b>, <b>RCCM</b>, autorisation d’ouverture, adresse fiscale, devise (FCFA) et son code ISO (XOF), <b>régime de TVA</b> et <b>régime d’imposition</b>.</li>
+  <li><b>Régime de TVA</b> : une <b>liste à deux choix</b>, « Assujetti à la TVA » ou « Exonéré de TVA ». <b>La clinique est exonérée par défaut</b> ; si elle devient assujettie, elle applique le taux du paramètre fiscal en vigueur (une version datée). Le choix s’applique à l’en-tête et à la facture normalisée ; il ne s’écrit pas à la main.</li>
+  <li><b>Régime d’imposition</b> : une <b>liste</b> à trois choix, « Régime du réel normal », « Régime du réel simplifié » et « Régime synthétique » : le régime sous lequel l’impôt sur le bénéfice est établi, <b>distinct de la TVA</b>. Il se choisit avec l’expert-comptable de la clinique.</li>
   <li><b>Boutons</b> : <b>Enregistrer</b> (écrit une version), <b>Valider l’identité légale</b> (la Direction l’arrête), <b>Configuration MECeF</b> (renvoie à l’écran des factures normalisées).</li>
   <li><b>Tableau « Versions de l’identité légale »</b> : chaque version : en force du… au…, IFU / RCCM, validée ou « À valider », motif.</li>
   <li><b>Carte « Numérotation des pièces »</b> : les séries de numéros (voir plus bas).</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-79-fiscalite-complete" data-recadrage="0,0,1440,1200" data-cibles='[{"cle": "cfb:valider:identite", "de": "bas", "num": 1}, {"bouton": "Enregistrer", "de": "bas", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-80.</b> Paramètres fiscaux : l’identité légale en haut, les versions, puis la numérotation des pièces.</figcaption>
+<figcaption>Paramètres fiscaux : l’identité légale en haut, les versions, puis la numérotation des pièces.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Valider l’identité légale.</li>
@@ -794,19 +792,26 @@
 <ol class="etapes">
   <li>Ouvrir <span class="ch">Système ➔ Configuration Clinique ➔ Paramètres fiscaux (IFU / RCCM)</span>.</li>
   <li>Relire la <b>Dénomination sociale</b>, l’<b>IFU (13 chiffres)</b>, le <b>RCCM</b> et l’<b>Adresse fiscale</b> avec le document officiel sous les yeux.</li>
-  <li>Choisir le <b>Régime de TVA</b> dans la liste (exonéré ou non exonéré, TVA incluse).</li>
+  <li>Choisir le <b>Régime de TVA</b> dans la liste (« Assujetti à la TVA » ou « Exonéré de TVA ») puis le <b>Régime d’imposition</b> (repères 1 et 2 de la figure suivante).</li>
   <li>Corriger ce qui doit l’être, puis cliquer sur <b>Enregistrer</b>.</li>
   <li>Cliquer sur <b>Valider l’identité légale</b> (repère 1). Une fenêtre de confirmation rappelle ce que la validation atteste ; elle est journalisée (RG-12) et ne modifie aucune valeur.</li>
   <li>Confirmer par <b>Valider</b>. Toute modification ultérieure crée une version datée et remet la configuration à l’état « à revalider ». Le bandeau passe au vert ; la nouvelle version apparaît dans le tableau des versions.</li>
 </ol>
+<figure class="capture" data-capture="captures/cfg-186-fiscalite-regimes-choisis" data-recadrage="0,380,1440,560" data-cibles='[{"cle": "kit:champ:regimeTva", "de": "haut", "long": 50, "num": 1}, {"cle": "kit:champ:regimeImposition", "de": "bas", "long": 50, "num": 2}]'>
+  <figcaption>Les deux listes : « Régime de TVA » et « Régime d’imposition ».</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">1</span>Régime de TVA : assujetti ou exonéré (exonéré par défaut).</li>
+  <li><span class="num-rouge">2</span>Régime d’imposition : réel normal, réel simplifié ou synthétique.</li>
+</ul>
 <figure class="capture" data-capture="captures/cfg-80-fiscalite-identite-valider" data-recadrage="0,0,1440,1100" data-cibles='[{"bouton": "Valider", "de": "haut", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-81.</b> La fenêtre de confirmation : elle rappelle que la validation atteste que chaque mention a été vérifiée, qu’elle est journalisée et qu’elle ne modifie aucune valeur.</figcaption>
+<figcaption>La fenêtre de confirmation : elle rappelle que la validation atteste que chaque mention a été vérifiée, qu’elle est journalisée et qu’elle ne modifie aucune valeur.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Confirme la validation.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-81-fiscalite-identite-validee" data-recadrage="0,0,1440,1100" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-82.</b> Après la validation : le bandeau passe au vert (« Identité légale validée ») et la version v1 est datée et signée dans le tableau des versions.</figcaption>
+<figcaption>Après la validation : le bandeau passe au vert (« Identité légale validée ») et la version v1 est datée et signée dans le tableau des versions.</figcaption>
 </figure>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
@@ -831,13 +836,13 @@
   <li>Cliquer sur <b>Enregistrer</b>. Une version à venir s’affiche sur la ligne ; elle ne s’applique qu’aux pièces à venir.</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-82-fiscalite-numerotation-modifier" data-recadrage="0,0,1440,1500" data-cibles='[{"cle": "cfb:numerotation:enregistrer", "de": "haut", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-83.</b> La fenêtre de modification d’une série.</figcaption>
+<figcaption>La fenêtre de modification d’une série.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Enregistrer la version.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-83-fiscalite-numerotation-refus" data-recadrage="0,0,1440,1500" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-84.</b> Refus nommé : sans motif, « Le formulaire comporte des erreurs ».</figcaption>
+<figcaption>Refus nommé : sans motif, « Le formulaire comporte des erreurs ».</figcaption>
 </figure>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
@@ -846,7 +851,7 @@
     <li><b>Sur un poste fileul, « déposé ».</b> La mère rejoue la modification avec ses propres contrôles ; la version revient par la synchronisation.</li>
   </ul>
 </div>
-<h2 id="cfg-comptabilite">Paramètres comptables &amp; obligations</h2>
+<h2 id="cfg-comptabilite">3.20 Paramètres comptables &amp; obligations</h2>
 <p class="chapo">La <b>référence des obligations fiscales et sociales</b> de la clinique : périodicité, jour d’échéance, tranches, déclarations préalables, redevances, <b>taux fiscaux</b> (CNSS, VPS, ITS, ancienneté, TVA). Cet écran ne calcule ni ne paie : le suivi des paiements se tient à « Échéances fiscales &amp; paiements ». Une obligation se modifie à une date d’effet ; les échéances payées sont conservées, les autres sont recalculées, et toute échéance tombant un week-end est reportée au jour ouvrable suivant.</p>
 <ul>
   <li><b>Boutons</b> : <b>Nouvelle obligation</b>, <b>Valider les obligations</b>, <b>Suivi des échéances</b>.</li>
@@ -855,7 +860,7 @@
   <li><b>Mention « Date non arrêtée, à valider »</b> : une date que la Direction n’a pas encore arrêtée (par exemple le versement CNSS) : elle figure au calendrier mais reste marquée jusqu’à décision.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-84-comptabilite-complete" data-recadrage="0,0,1440,1300" data-cibles='[{"bouton": "Nouvelle obligation", "de": "bas", "num": 1}, {"bouton": "Valider les obligations", "de": "bas", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-85.</b> Paramètres comptables &amp; obligations.</figcaption>
+<figcaption>Paramètres comptables &amp; obligations.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Ajouter une obligation.</li>
@@ -870,16 +875,16 @@
   <li>Valider par <b>Confirmer</b> ou <b>Poser la version</b>. La confirmation s’<b>ajoute</b> à l’historique.</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-85-comptabilite-taux-confirmer" data-recadrage="0,0,1440,1200" data-cibles='[{"cle": "fco:confirmer:valider", "de": "haut", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-86.</b> La fenêtre « Confirmer » d’un taux de la CNSS.</figcaption>
+<figcaption>La fenêtre « Confirmer » d’un taux de la CNSS.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Valide la confirmation.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-86-comptabilite-taux-refus" data-recadrage="0,0,1440,1200" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-87.</b> Refus nommé : sans motif, la confirmation est refusée.</figcaption>
+<figcaption>Refus nommé : sans motif, la confirmation est refusée.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-87-comptabilite-taux-version" data-recadrage="0,0,1440,1200" data-cibles='[{"cle": "fco:version:valider", "de": "haut", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-88.</b> La fenêtre « Nouvelle version » du taux du VPS.</figcaption>
+<figcaption>La fenêtre « Nouvelle version » du taux du VPS.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Pose la version.</li>
@@ -894,7 +899,7 @@
     <li><b>TEXTE_REQUIS (barème de l’ITS).</b> Citer le texte réglementaire qui fonde le barème, dans le champ « Texte cité ».</li>
   </ul>
 </div>
-<h2 id="cfg-aib">Validations de l’AIB</h2>
+<h2 id="cfg-aib">3.21 Validations de l’AIB</h2>
 <p class="chapo">L’<b>acompte sur impôt (AIB)</b> est un impôt retenu sur certaines factures. Le logiciel ne l’arrête <b>jamais de lui-même</b> : un taux, une base, un compte se <b>valident</b> ici, chacun par une décision datée, motivée et tracée. Rien n’est écrasé : chaque validation ajoute une <b>version datée</b> ; la version « graine » (d’origine) reste lisible.</p>
 <ul>
   <li><b>Cadre « Où en est la validation de l’AIB »</b> : les quatre étapes (comptes, base, branchement de l’IFU, barème) et leur statut : « À valider (graine) », « Validés : Direction le 30/10/2026 », « 1 arrêtée sur 5 ». Il change aussitôt après chaque validation.</li>
@@ -903,7 +908,7 @@
   <li><b>Boutons</b> : <b>Arrêter ce taux</b> (sur chaque version de barème non arrêtée) ; <b>Valider cette version</b> (base, IFU, comptes, tant que la version en vigueur est la graine) ; <b>Enregistrer la validation</b> (formulaire).</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-88-aib-synthese" data-recadrage="0,0,1440,1500" data-cibles='[{"cle": "aib:synthese", "de": "bas", "num": 1}, {"cle": "aib:droits", "de": "bas", "num": 2}, {"bouton": "Arrêter ce taux", "de": "gauche", "num": 3}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-89.</b> Validations de l’AIB : le cadre des quatre étapes, la phrase des droits et l’onglet « Barème AIB ». Le taux de 5 % (sans IFU actif) est arrêté ; 1 % et 3 % restent « non arrêtés, à valider ».</figcaption>
+<figcaption>Validations de l’AIB : le cadre des quatre étapes, la phrase des droits et l’onglet « Barème AIB ». Le taux de 5 % (sans IFU actif) est arrêté ; 1 % et 3 % restent « non arrêtés, à valider ».</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Où en est la validation : les quatre étapes.</li>
@@ -929,49 +934,49 @@
   <li>Relire le cadre de synthèse : les statuts ont changé aussitôt.</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-89-aib-bareme-arreter" data-recadrage="0,0,1440,2000" data-cibles='[{"cle": "aib:valider:bareme", "de": "haut", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-90.</b> Étape 4 : « Arrêter ce taux » a choisi la version et amené au formulaire « Validation du barème AIB ».</figcaption>
+<figcaption>Étape 4 : « Arrêter ce taux » a choisi la version et amené au formulaire « Validation du barème AIB ».</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Enregistrer la validation du barème.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-90-aib-bareme-refus" data-recadrage="0,0,1440,2000" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-91.</b> Refus nommé : sans motif ni date, <code>AIB_MOTIF_ABSENT</code> ; décideur et date de décision sont obligatoires.</figcaption>
+<figcaption>Refus nommé : sans motif ni date, <code>AIB_MOTIF_ABSENT</code> ; décideur et date de décision sont obligatoires.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-91-aib-bareme-arrete" data-recadrage="0,0,1440,1500" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-92.</b> Après l’arrêt : le taux passe à « Arrêté », la version est datée et signée.</figcaption>
+<figcaption>Après l’arrêt : le taux passe à « Arrêté », la version est datée et signée.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-92-aib-base" data-recadrage="0,0,1440,1516" data-cibles='[{"cle": "aib:valider:base", "de": "haut", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-93.</b> Étape 2 : onglet « Base des factures fournisseurs ».</figcaption>
+<figcaption>Étape 2 : onglet « Base des factures fournisseurs ».</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Enregistrer la validation.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-93-aib-base-valider" data-recadrage="0,0,1440,1500" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-94.</b> Étape 2 enregistrée.</figcaption>
+<figcaption>Étape 2 enregistrée.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-94-aib-ifu" data-recadrage="0,0,1440,2027" data-cibles='[{"cle": "aib:valider:ifu", "de": "haut", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-95.</b> Étape 3 : onglet « Branchement IFU ». Le tableau « situation → taux » affiche « aucun taux arrêté : repli à 0 % » tant que 1 % et 3 % ne sont pas arrêtés : c’est normal, ce n’est pas une panne.</figcaption>
+<figcaption>Étape 3 : onglet « Branchement IFU ». Le tableau « situation → taux » affiche « aucun taux arrêté : repli à 0 % » tant que 1 % et 3 % ne sont pas arrêtés : c’est normal, ce n’est pas une panne.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Enregistrer la validation.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-95-aib-comptes" data-recadrage="0,0,1440,1800" data-cibles='[{"cle": "aib:valider:comptes", "de": "haut", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-96.</b> Étape 1 : onglet « Comptes de l’AIB » (comptes à confirmer par l’expert-comptable).</figcaption>
+<figcaption>Étape 1 : onglet « Comptes de l’AIB » (comptes à confirmer par l’expert-comptable).</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Enregistrer la validation.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-96-aib-comptes-valider" data-recadrage="0,0,1440,1800" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-97.</b> Étape 1 enregistrée : le tableau passe à « Validée ».</figcaption>
+<figcaption>Étape 1 enregistrée : le tableau passe à « Validée ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-97-aib-echeance" data-recadrage="0,0,1440,1100" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-98.</b> Onglet « Échéance de l’AIB » : la règle en vigueur (jour d’échéance) et les trois prochaines dates, qui alimentent la liste des échéances, le calendrier et les notifications.</figcaption>
+<figcaption>Onglet « Échéance de l’AIB » : la règle en vigueur (jour d’échéance) et les trois prochaines dates, qui alimentent la liste des échéances, le calendrier et les notifications.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-98-aib-echeance-modifier" data-recadrage="0,0,1440,1300" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-99.</b> La fenêtre de modification de l’échéance : date d’effet et motif obligatoires, version datée, régénération des échéances non payées.</figcaption>
+<figcaption>La fenêtre de modification de l’échéance : date d’effet et motif obligatoires, version datée, régénération des échéances non payées.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-99-aib-direction-lecture" data-recadrage="0,0,1440,1500" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-100.</b> Vue d’un profil « Direction » : le barème se lit, mais « Arrêter ce taux » est absent (le geste <code>fiscal_confirmer</code> n’est pas accordé d’origine) ; la phrase du haut dit pourquoi.</figcaption>
+<figcaption>Vue d’un profil « Direction » : le barème se lit, mais « Arrêter ce taux » est absent (le geste <code>fiscal_confirmer</code> n’est pas accordé d’origine) ; la phrase du haut dit pourquoi.</figcaption>
 </figure>
 <div class="encadre attention" data-titre="Ce que le logiciel ne fait jamais">
   <p>Chaque validation exige un <b>motif</b>, un <b>décideur</b> et une <b>date de décision</b> (refus nommés <code>PARAM_MOTIF_ABSENT</code>, <code>AIB_MOTIF_ABSENT</code>) ; l’auteur et son rôle sont tracés au journal (RG-12). Le <b>5 %</b> est arrêté (07/09/2026) ; le <b>1 %</b> et le <b>3 %</b> restent « non arrêtés, à valider » tant que la Direction n’a pas décidé : sans taux arrêté, le logiciel applique 0 % mais garde le refus de vente à un acheteur à IFU actif. Aucune écriture d’AIB subi n’est passée sans décision.</p>
@@ -987,7 +992,7 @@
   </ul>
 </div>
 
-<h2 id="cfg-notifications">Notifications</h2>
+<h2 id="cfg-notifications">3.22 Notifications</h2>
 <p class="chapo">Cet écran règle <b>la façon dont une alerte se manifeste sur ce poste</b> (cloche, badge, son) et tient la <b>matrice des notifications</b> : quel événement alerte qui, par quel canal (dans l’application, par SMS, par courriel). Il ne modifie ni les seuils, ni les destinataires, ni les priorités.</p>
 <ul>
   <li><b>Carte « Notifications &amp; son »</b> : <b>Notifications visuelles</b> (message à l’écran à l’arrivée d’une alerte ; la cloche et le badge restent actifs même cette option décochée) ; <b>Sons d’alerte</b> (désactiver le son ne désactive pas l’alerte : cloche, badge, message et historique continuent) ; <b>Profil sonore</b> (« Standard » et autres : son court pour l’information, renforcé pour l’urgent) ; <b>Ne pas resonner la même alerte avant</b> (une alerte persistante ne sonne pas à chaque passage).</li>
@@ -998,7 +1003,7 @@
   <li><b>« Matrice des notifications »</b> : le tableau événement × canal, avec le bouton <b>Enregistrer le paramètre</b>.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-101-notifications-ecran" data-recadrage="0,0,1440,1500" data-cibles='[{"bouton": "Tester la sonorisation", "de": "bas", "num": 1}, {"bouton": "Enregistrer le paramétrage", "de": "bas", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-101.</b> Notifications : réglages du poste, modèles à valider, cartes chiffrées et matrice.</figcaption>
+<figcaption>Notifications : réglages du poste, modèles à valider, cartes chiffrées et matrice.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Joue le son, sans rien créer.</li>
@@ -1012,7 +1017,7 @@
   <li>Cliquer sur <b>Tester la sonorisation</b> (repère 1) : le son se joue sur ce poste. Le réglage est propre au poste.</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-102-notifications-son" data-recadrage="0,0,1440,966" data-cibles='[{"bouton": "Tester la sonorisation", "de": "bas", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-102.</b> Le test de sonorisation : un message dit que le son a été joué ; aucune notification n’est créée.</figcaption>
+<figcaption>Le test de sonorisation : un message dit que le son a été joué ; aucune notification n’est créée.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Le bouton de test.</li>
@@ -1023,7 +1028,7 @@
     <li><b>Une alerte n’arrive pas sur ce poste.</b> Elle est routée aux rôles qui détiennent le geste <code>alertes_…</code> correspondant : retirer ce geste à un rôle coupe les notifications de son poste. Vérifier qu’un autre rôle le détient encore.</li>
   </ul>
 </div>
-<h2 id="cfg-fiches-aide">Fiches d’aide de l’assistant</h2>
+<h2 id="cfg-fiches-aide">3.23 Fiches d’aide de l’assistant</h2>
 <p class="chapo">L’<b>assistant</b> répond aux questions des agents en citant des <b>fiches d’aide</b>. Cet écran sert à <b>rédiger, valider et archiver</b> ces fiches. L’assistant ne cite qu’une fiche <b>VALIDÉE</b>, avec son validateur nommé et la date ; une fiche qui engage un professionnel (par exemple la check-liste du bloc) exige son nom et sa fonction.</p>
 <ul>
   <li><b>« Fiches attendues (9, document des 100 questions) »</b> : les questions que la clinique veut que l’assistant sache traiter, avec le rôle qui la pose, l’intention (aide ou définition), la validation attendue et l’état : « Pas encore écrite ».</li>
@@ -1032,7 +1037,7 @@
   <li><b>Règle des quatre yeux</b> : l’<b>auteur d’une fiche ne la valide pas</b> : une autre personne (administrateur système, Direction) la valide. Une fiche validée ne se réécrit pas, elle se révise ; rien n’est supprimé, elle s’archive.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-103-fiches-aide-liste" data-recadrage="0,0,1440,1500" data-cibles='[{"bouton": "Rédiger", "de": "gauche", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-103.</b> Fiches d’aide de l’assistant, vue de la Direction : neuf fiches attendues, aucune écrite.</figcaption>
+<figcaption>Fiches d’aide de l’assistant, vue de la Direction : neuf fiches attendues, aucune écrite.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Rédiger la fiche d’une question attendue.</li>
@@ -1046,7 +1051,35 @@
   <li>Une <b>autre personne</b> ouvre la fiche, la relit, puis clique sur <b>Valider</b> : la fiche devient citable, avec le nom du validateur et la date.</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-104-fiches-aide-redaction" data-recadrage="0,0,1440,1600" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-104.</b> Le formulaire de rédaction d’une fiche.</figcaption>
+<figcaption>Le formulaire de rédaction d’une fiche.</figcaption>
+</figure>
+<h3 id="cfg-fiche-valider">Valider une fiche avec un autre compte</h3>
+<p>L’<b>auteur ne valide jamais sa propre fiche</b> : c’est la règle des quatre yeux. Une autre personne qui détient le geste <code>fiches_aide_valider</code> (l’administrateur système, la Direction ou la DAF) relit la fiche et la valide. Les captures suivantes montrent la fiche d’un premier agent, validée par la Direction ; la dernière montre le refus donné à un auteur qui tente de valider la sienne.</p>
+<ol class="etapes">
+  <li>L’auteur a enregistré sa fiche : elle est <b>Proposée</b> dans le tableau « Fiches écrites », avec son nom dans la colonne <b>Auteur</b>.</li>
+  <li>La personne qui valide se connecte avec <b>son propre compte</b> et ouvre <span class="ch">Système ➔ Configuration Clinique ➔ Fiches d’aide de l’assistant</span>.</li>
+  <li>Sur la ligne de la fiche, cliquer sur <b>Valider</b> (repère 1).</li>
+  <li>Relire le texte tel que l’assistant le citera, puis cliquer sur <b>Valider la fiche</b> (repère 2). Le nom et la date du jour sont portés sur la fiche.</li>
+  <li>La fiche passe à l’état <b>Validée</b>, avec son validateur ; une note verte le confirme. L’assistant peut maintenant la citer.</li>
+</ol>
+<figure class="capture" data-capture="captures/cfg-180-fiches-aide-proposee" data-recadrage="0,1040,1440,520" data-cibles='[{"cle": "aide:valider:FAI-AUTRE", "de": "haut", "long": 60, "num": 1}]'>
+  <figcaption>Le tableau « Fiches écrites » : une fiche <b>Proposée</b> par un autre auteur, avec ses commandes <b>Modifier</b> et <b>Valider</b>.</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">1</span>Valider la fiche (commande présente seulement pour qui détient le geste et n’est pas l’auteur).</li>
+</ul>
+<figure class="capture" data-capture="captures/cfg-181-fiches-aide-valider" data-recadrage="0,1260,1440,520" data-cibles='[{"cle": "aide:valider-ok", "de": "haut", "long": 60, "num": 2}]'>
+  <figcaption>La relecture avant validation : le texte que l’assistant citera, puis « Valider la fiche ».</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">2</span>Valider la fiche : engage le validateur, nommé sur la fiche.</li>
+</ul>
+<figure class="capture" data-capture="captures/cfg-182-fiches-aide-validee" data-recadrage="0,1240,1440,420" data-cibles='[]'>
+  <figcaption>Après la validation : la fiche est <b>Validée</b> et la note verte « Fiche validée » l’annonce.</figcaption>
+</figure>
+<p>Si l’auteur essaie de valider lui-même sa fiche, le logiciel refuse avec un message nommé :</p>
+<figure class="capture" data-capture="captures/cfg-183-fiches-aide-auteur-refus" data-recadrage="0,1240,1440,500" data-cibles='[]'>
+  <figcaption>Refus <b>AUTEUR_NE_VALIDE_PAS</b> : « Vous êtes l’auteur de cette fiche : on ne valide pas sa propre fiche… ».</figcaption>
 </figure>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
@@ -1054,7 +1087,7 @@
     <li><b>L’assistant répond « pas de fiche validée ».</b> Aucune fiche validée ne traite la question : en rédiger une, la faire valider.</li>
   </ul>
 </div>
-<h2 id="cfg-compte">Mon compte</h2>
+<h2 id="cfg-compte">3.24 Mon compte</h2>
 <p class="chapo">Les <b>informations personnelles</b> de la personne connectée, la <b>sécurité de son compte</b> (mot de passe, authentification à deux facteurs) et son périmètre d’accès. Chaque agent y a accès pour son propre compte.</p>
 <ul>
   <li><b>Informations personnelles</b> : nom et prénoms, identifiant de connexion et poste (en lecture), téléphone, adresse électronique ; case <b>Activer l’authentification à deux facteurs</b> ; bouton <b>Enregistrer</b>.</li>
@@ -1063,7 +1096,7 @@
   <li><b>Activité récente</b> : vos dernières connexions et actions.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-105-compte-ecran" data-recadrage="0,0,1440,1250" data-cibles='[{"bouton": "Enregistrer", "de": "bas", "num": 1}, {"bouton": "Modifier le mot de passe", "de": "bas", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-105.</b> Mon compte.</figcaption>
+<figcaption>Mon compte.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Enregistrer vos informations.</li>
@@ -1075,7 +1108,7 @@
     <li><b>Mon compte est verrouillé.</b> Trois tentatives infructueuses verrouillent le compte : demander à l’administrateur de le débloquer (« Sécurité des utilisateurs »).</li>
   </ul>
 </div>
-<h2 id="cfg-modules">Activité des modules</h2>
+<h2 id="cfg-modules">3.25 Activité des modules</h2>
 <p class="chapo">Un module que la clinique <b>n’exerce pas</b> se ferme. Il disparaît du ruban, de la recherche et de ses adresses, <b>pour tous les rôles</b>, administrateur compris. <b>Rien n’est supprimé</b> : la réouverture rend les écrans et leurs données en l’état. Fermer un module n’empêche jamais un autre de travailler.</p>
 <ul>
   <li><b>Cartes chiffrées</b> : écrans au périmètre, activités fermées, écrans retirés du menu, écrans ouverts.</li>
@@ -1084,7 +1117,7 @@
   <li><b>Le noyau</b> : Configuration (CFG) et tableaux de bord forment le noyau : leurs cartes n’ont <b>pas de bascule</b> (un interrupteur qui se coupe lui-même ne se rallume plus).</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-106-modules-liste" data-recadrage="0,0,1440,1800" data-cibles='[{"bouton": "Piloter une activité", "de": "bas", "num": 1}, {"bouton": "Fermer le module M10", "de": "gauche", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-106.</b> Activité des modules : les cartes de modules avec leur badge « Ouvert » et leur bascule.</figcaption>
+<figcaption>Activité des modules : les cartes de modules avec leur badge « Ouvert » et leur bascule.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Fermer un écran isolé plutôt qu’un module entier.</li>
@@ -1099,13 +1132,13 @@
   <li>Un message vert dit « Activité fermée ». Le badge passe à « Fermé », le module apparaît dans « Activités pilotées » et ses écrans dans « Écrans actuellement retirés du méga-menu », avec le motif. Pour <b>rouvrir</b>, cliquer de nouveau sur l’icône et confirmer.</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-107-modules-fermer" data-recadrage="0,0,1440,1800" data-cibles='[{"bouton": "Fermer l’activité", "de": "haut", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-107.</b> La fenêtre de fermeture demande un motif.</figcaption>
+<figcaption>La fenêtre de fermeture demande un motif.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Confirme la fermeture.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-108-modules-ferme" data-recadrage="0,0,1440,1800" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-108.</b> Le module M10 est fermé : badge « Fermé », compteurs mis à jour.</figcaption>
+<figcaption>Le module M10 est fermé : badge « Fermé », compteurs mis à jour.</figcaption>
 </figure>
 <div class="encadre attention">
   <p>Fermer un module est une décision d’<b>établissement</b>, pas une habilitation : ne pas s’en servir pour cacher un écran à un seul agent (pour cela, régler les droits du rôle). Les stocks, la paie ou les ressources humaines fonctionnent même Accueil et Soins fermés ; seules les saisies que le module fermé alimentait cessent de se remplir.</p>
@@ -1116,10 +1149,10 @@
     <li><b>Un écran reste ouvert après fermeture.</b> Un écran peut dépendre d’un autre module encore ouvert ; consulter « Activités pilotées ».</li>
   </ul>
 </div>
-<h2 id="cfg-systeme">Paramètres système</h2>
+<h2 id="cfg-systeme">3.26 Paramètres système</h2>
 <p class="chapo">Cet écran réunit huit onglets : <b>Installation et données</b>, <b>Corbeille</b>, <b>Primes et évaluations</b>, <b>Barème NS 131</b>, <b>Jeux de test</b> (mise en production), <b>Relais en ligne</b>, <b>Scans numérisés</b> et <b>Paramètres</b> (les réglages datés de la clinique). Les paramètres décrivent l’installation technique : ils ne se saisissent pas comme des données de gestion.</p>
 <figure class="capture" data-capture="captures/cfg-109-systeme-installation" data-recadrage="0,0,1440,1300" data-cibles='[{"cle": "kit:onglet:reinitialisation", "de": "bas", "num": 1}, {"cle": "kit:onglet:parametres", "de": "bas", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-109.</b> Onglet « Installation et données » : nombre de collections, d’enregistrements, persistance, version, et contenu du jeu de données.</figcaption>
+<figcaption>Onglet « Installation et données » : nombre de collections, d’enregistrements, persistance, version, et contenu du jeu de données.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>L’onglet « Jeux de test » (mise en production).</li>
@@ -1134,34 +1167,34 @@
   <li><b>Onglet « Scans numérisés »</b> : le réglage des fichiers numérisés (gestion, lecture).</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-110-systeme-corbeille" data-recadrage="0,0,1440,900" data-cibles='[{"bouton": "Restaurer", "de": "gauche", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-110.</b> Onglet « Corbeille » : les fiches archivées, restaurables.</figcaption>
+<figcaption>Onglet « Corbeille » : les fiches archivées, restaurables.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Restaurer la fiche archivée.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-111-systeme-primes" data-recadrage="0,0,1440,1000" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-111.</b> Onglet « Primes et évaluations ».</figcaption>
+<figcaption>Onglet « Primes et évaluations ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-112-systeme-bareme-ns131" data-recadrage="0,0,1440,1000" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-112.</b> Onglet « Barème NS 131 ».</figcaption>
+<figcaption>Onglet « Barème NS 131 ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-122-systeme-relais" data-recadrage="0,0,1440,1000" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-113.</b> Onglet « Relais en ligne ».</figcaption>
+<figcaption>Onglet « Relais en ligne ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-123-systeme-scans" data-recadrage="0,0,1440,1000" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-114.</b> Onglet « Scans numérisés ».</figcaption>
+<figcaption>Onglet « Scans numérisés ».</figcaption>
 </figure>
 <h3 id="cfg-parametres">L’onglet « Paramètres » : les cartes de réglages</h3>
 <p>Chaque réglage de la clinique est <b>enregistré en base avec un défaut</b>, versionné par date : un réglage n’écrase jamais l’ancien. L’onglet affiche une carte par réglage, regroupées par famille (MECeF, Planning et présences, Paie, Sécurité, Sauvegarde hors site, Mise à jour du logiciel, Assistant, Stock et péremption, Comptabilité et recouvrement, Export des tableaux, Achats, Caisse et encaissement, Plan de travail annuel, Notifications et alertes, SMS automatiques, Consultation et agenda, Console du poste mère, Téléphone : bornes de saisie, Numérisation des dossiers papier, <b>Listes de référence</b> par module, etc.). Le nombre exact de réglages et leur clé figurent à l’annexe « Paramètres de clinique ».</p>
 <ul>
   <li><b>Valeur en vigueur et Origine</b> : ce qui s’applique aujourd’hui, et d’où cela vient (défaut, version datée).</li>
   <li><b>Défaut et Prochaine version</b> : la valeur d’origine et la version programmée.</li>
-  <li><b>Clé, aide et Source</b> : le nom technique du réglage, une phrase d’explication et la source de la valeur. Une source « à confirmer par la Direction de Baguidi » signale une <b>valeur d’attente</b>.</li>
+  <li><b>Clé, aide et Source</b> : le nom technique du réglage, une phrase d’explication et la source de la valeur. Une source marquée « à confirmer » ou « à valider » signale une <b>valeur d’attente</b> : une valeur proposée, que la clinique n’a pas encore validée.</li>
   <li><b>Mention « Enregistré, pas encore appliqué par l’écran concerné »</b> : un réglage qui n’est pas encore branché sur un écran.</li>
   <li><b>Boutons « Régler à partir d’une date » et « Historique »</b> : poser une version datée ; lister les versions.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-124-systeme-parametres" data-recadrage="0,0,1440,1700" data-cibles='[{"bouton": "Régler à partir d’une date", "de": "gauche", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-115.</b> L’onglet « Paramètres » : une carte par réglage (vue longue).</figcaption>
+<figcaption>L’onglet « Paramètres » : une carte par réglage (vue longue).</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Poser une nouvelle version datée du réglage.</li>
@@ -1174,7 +1207,7 @@
   <li>Cliquer sur <b>Enregistrer</b>. Le message « Nouvelle version enregistrée » rappelle le numéro de version et sa date.</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-125-systeme-parametre-regler" data-recadrage="0,0,1440,1300" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-116.</b> La fenêtre « Régler à partir d’une date ».</figcaption>
+<figcaption>La fenêtre « Régler à partir d’une date ».</figcaption>
 </figure>
 <ul>
   <li><b>Seule la mère écrit</b> les paramètres (famille R des collections) : les fileuls reçoivent. Sur un fileul, la commande est absente ; les réglages sous geste (caisse, SMS, export…) peuvent se déposer à la mère.</li>
@@ -1191,7 +1224,7 @@
 <h3 id="cfg-production">Jeux de test, mise en production et suppression physique</h3>
 <p>Les données livrées avec le logiciel sont des <b>données de démonstration</b>. Avant l’ouverture de la clinique à ses agents, on <b>archive</b> ce jeu (mise en production) : rien n’est supprimé (RG-14), les fiches archivées sortent des écrans et restent dans la Corbeille. L’onglet <b>Jeux de test</b> en est le poste de commande.</p>
 <figure class="capture" data-capture="captures/cfg-113-systeme-jeux-test" data-recadrage="0,0,1440,1800" data-cibles='[{"cle": "cfb:reinit:bascule", "de": "bas", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-117.</b> Onglet « Jeux de test » : la réinitialisation est <b>verrouillée</b> par défaut ; le cadre dit ce qui serait archivé et ce qui serait conservé.</figcaption>
+<figcaption>Onglet « Jeux de test » : la réinitialisation est <b>verrouillée</b> par défaut ; le cadre dit ce qui serait archivé et ce qui serait conservé.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>La bascule « Autoriser la réinitialisation des jeux de test sur ce poste ».</li>
@@ -1212,26 +1245,26 @@
   <li><b>Décocher la bascule</b> pour reverrouiller.</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-114-systeme-autoriser" data-recadrage="0,0,1440,1200" data-cibles='[{"bouton": "Autoriser", "de": "haut", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-118.</b> Cocher la bascule ouvre une fenêtre de confirmation.</figcaption>
+<figcaption>Cocher la bascule ouvre une fenêtre de confirmation.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Confirmer le déverrouillage (journalisé).</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-115-systeme-autorise" data-recadrage="0,0,1440,2300" data-cibles='[{"cle": "cfb:reinit:archiver", "de": "bas", "num": 1}, {"cle": "cfb:reinit:supprimer", "de": "bas", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-119.</b> Réinitialisation « Autorisée » : les cartes « Mise en production » et « Suppression physique » apparaissent.</figcaption>
+<figcaption>Réinitialisation « Autorisée » : les cartes « Mise en production » et « Suppression physique » apparaissent.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Archiver le jeu de démonstration.</li>
 <li><span class="num-rouge">2</span>Suppression physique : voir plus bas.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-116-systeme-archiver" data-recadrage="0,0,1440,1600" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-120.</b> La confirmation d’archivage.</figcaption>
+<figcaption>La confirmation d’archivage.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-117-systeme-archiver-refus" data-recadrage="0,0,1440,1600" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-121.</b> Refus : sans motif, rien ne part.</figcaption>
+<figcaption>Refus : sans motif, rien ne part.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-118-systeme-archive-fait" data-recadrage="0,0,1440,2300" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-122.</b> Le bilan de l’archivage.</figcaption>
+<figcaption>Le bilan de l’archivage.</figcaption>
 </figure>
 <div class="encadre attention">
   <p>Les <b>compteurs de numérotation ne reculent pas</b> : un code archivé n’est jamais réattribué (RG-01). Les factures de démonstration (et leurs numéros « exemple de démonstration ») sont archivées avec le jeu : aucune facture réelle ne porte un numéro fabriqué. L’archivage ne touche pas les données essentielles : à remplacer écran par écran (personnel, postes, soignants, fournisseurs, assureurs, comptes de trésorerie, comptes de démonstration à archiver, produits, tarifs, barèmes, numéros d’ambulances, matrice des droits).</p>
@@ -1252,19 +1285,19 @@
   <li>Depuis un <b>fileul rattaché</b> à une mère, la commande est <b>refusée</b> (<code>suppression_depuis_la_mere</code>) : elle se lance depuis la <b>mère</b>, console de la mère, Réinitialisation de production, mode « Supprimer physiquement ». Les postes rattachés <b>purgent alors leur activité locale</b> à la synchronisation (une ligne de trace est écrite).</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-119-systeme-supprimer" data-recadrage="0,0,1440,1500" data-cibles='[{"cle": "cfb:supprimer:continuer", "de": "haut", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-123.</b> La fenêtre de suppression physique : trois champs obligatoires.</figcaption>
+<figcaption>La fenêtre de suppression physique : trois champs obligatoires.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Continuer.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-120-systeme-supprimer-refus" data-recadrage="0,0,1440,1500" data-cibles='[{"cle": "cfb:supprimer:erreur", "de": "haut", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-124.</b> Refus nommé : « Saisir le nom de la clinique… » ; rien ne part.</figcaption>
+<figcaption>Refus nommé : « Saisir le nom de la clinique… » ; rien ne part.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Le refus nommé.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-121-systeme-supprimer-rempli" data-recadrage="0,0,1440,1500" data-cibles='[{"cle": "cfb:supprimer:continuer", "de": "haut", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-125.</b> Les trois champs remplis : nom de la clinique, second profil, motif.</figcaption>
+<figcaption>Les trois champs remplis : nom de la clinique, second profil, motif.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Continuer.</li>
@@ -1279,12 +1312,12 @@
     <li><b>Le second profil est refusé.</b> Il doit être renseigné et <b>différent</b> de l’auteur.</li>
   </ul>
 </div>
-<h2 id="cfg-poste">Ce poste (mode fileul / mère)</h2>
+<h2 id="cfg-poste">3.27 Ce poste (mode fileul / mère)</h2>
 <p class="chapo">La carte d’identité du poste : son <b>mode</b> (fileul, poste autonome ; ou mère, le service de la clinique), son rôle de connexion, son état d’appairage. La mère est le même logiciel avec ses modules complémentaires (synchronisation, supervision, sauvegardes). Cet écran ne se monte qu’avec le contrôleur du poste.</p>
 <figure class="capture" data-capture="captures/cfg-126-poste-ce-poste" data-recadrage="0,0,1440,1000" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-126.</b> Ce poste (mode fileul / mère).</figcaption>
+<figcaption>Ce poste (mode fileul / mère).</figcaption>
 </figure>
-<h2 id="cfg-pair">Échanges entre postes (mode pair)</h2>
+<h2 id="cfg-pair">3.28 Échanges entre postes (mode pair)</h2>
 <p class="chapo">Réglage de ce poste pour <b>échanger ses opérations avec les autres postes par le relais</b>, sans passer par la mère. Les opérations sont chiffrées de bout en bout avec la <b>clé unique de la clinique</b> : le relais ne voit que des enveloppes ; la clé ne s’affiche qu’une fois, à sa génération, et ne voyage jamais.</p>
 <ul>
   <li><b>Cartes chiffrées</b> : mode pair (Désactivé / Activé), appairage, conflits à trancher, opérations en attente.</li>
@@ -1293,7 +1326,7 @@
   <li><b>« Récupération de la clé par courriel »</b> : réglage fermé par défaut : tant qu’il l’est, la perte de la clé ne se rattrape que sur un autre poste de la clinique.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-127-pair-echanges" data-recadrage="0,0,1440,1800" data-cibles='[{"bouton": "Générer la clé", "de": "haut", "num": 1}, {"bouton": "Enregistrer la configuration", "de": "haut", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-127.</b> Échanges entre postes (mode pair).</figcaption>
+<figcaption>Échanges entre postes (mode pair).</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Générer la clé unique de la clinique.</li>
@@ -1305,7 +1338,7 @@
     <li><b>« Aucune clé n’a encore été générée ».</b> Cliquer sur Générer la clé sur le premier poste, puis la communiquer aux autres postes.</li>
   </ul>
 </div>
-<h2 id="cfg-smtp">Messagerie (SMTP)</h2>
+<h2 id="cfg-smtp">3.29 Messagerie (SMTP)</h2>
 <p class="chapo">Le <b>serveur de courrier</b> de la clinique : il sert à écrire à l’éditeur et, plus tard, à tout envoi de courriel de la clinique. Le mot de passe n’est <b>jamais relu</b> : l’écran ne l’affiche pas, et le magasin exporté ne le contient pas.</p>
 <h3 id="cfg-smtp-regler">Régler la messagerie et envoyer un message de test</h3>
 <ol class="etapes">
@@ -1318,7 +1351,7 @@
   <li>Dans « Test d’envoi », saisir une <b>Adresse de test</b> et cliquer sur <b>Envoyer un message de test</b> (repère 2) : l’écran <b>nomme l’étape qui échoue</b> (connexion, chiffrement, authentification, envoi).</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-128-messagerie-smtp" data-recadrage="0,0,1440,1650" data-cibles='[{"bouton": "Enregistrer la messagerie", "de": "bas", "num": 1}, {"bouton": "Envoyer un message de test", "de": "haut", "num": 2}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-128.</b> Messagerie (SMTP) : réglages et test d’envoi.</figcaption>
+<figcaption>Messagerie (SMTP) : réglages et test d’envoi.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Enregistrer les réglages.</li>
@@ -1330,7 +1363,7 @@
     <li><b>Le test échoue à l’étape « connexion ».</b> Serveur, port ou chiffrement erronés : confronter avec les informations de l’hébergeur.</li>
   </ul>
 </div>
-<h2 id="cfg-base-portable">Export, import et mise à jour</h2>
+<h2 id="cfg-base-portable">3.30 Export, import et mise à jour</h2>
 <p class="chapo">Exporter <b>toute la base</b> en un seul fichier chiffré (<code>.sghx</code>), l’importer dans un magasin neuf, préparer une mise à jour avec sauvegarde vérifiée. Un fichier d’export est chiffré par la <b>clé de la clinique</b> et ne contient jamais les mots de passe ; un import n’écrit <b>jamais</b> sur la base en service : il écrit dans un magasin neuf dont la mise en service est un second geste.</p>
 <ul>
   <li><b>Dossier de destination</b> : où l’export est écrit (par défaut le dossier <code>exports</code> sous le dossier des données) ; <b>Parcourir</b> en choisit un autre.</li>
@@ -1341,10 +1374,10 @@
   <li><b>Lever le blocage (force majeure)</b> : geste <code>maj_lever_blocage</code>, avec motif.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-129-base-export-import" data-recadrage="0,0,1440,2000" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-129.</b> Export, import et mise à jour (les services d’export sont branchés sur un dossier d’exemple).</figcaption>
+<figcaption>Export, import et mise à jour (les services d’export sont branchés sur un dossier d’exemple).</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-130-base-export-fait" data-recadrage="0,0,1440,2000" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-130.</b> Après « Exporter la base complète » : le fichier est écrit puis relu et vérifié.</figcaption>
+<figcaption>Après « Exporter la base complète » : le fichier est écrit puis relu et vérifié.</figcaption>
 </figure>
 <h3 id="cfg-base-exporter">Exporter la base complète</h3>
 <ol class="etapes">
@@ -1366,12 +1399,12 @@
   </ul>
 </div>
 
-<h1 id="cfg-securite"><span class="no">C+.</span> Sécurité &amp; Utilisateurs</h1>
+<h1 id="cfg-securite" class="chap"><span class="no">4.</span> Sécurité &amp; Utilisateurs</h1>
 <p class="chapo">La rangée <b>Sécurité &amp; Utilisateurs</b> (huit écrans) du ruban Système : les comptes, la politique de sécurité, les rôles et leurs droits, le journal d’audit, les sauvegardes. Ces écrans sont décrits plus en détail dans les sections « Comptes et rôles » et « Journal d’audit et sécurité » ; on donne ici une capture de chacun et ce qu’il faut y retenir.</p>
-<h2 id="cfg-utilisateurs">Utilisateurs</h2>
+<h2 id="cfg-utilisateurs">4.1 Utilisateurs</h2>
 <p class="chapo">Le registre des <b>comptes individuels</b> : un compte par agent, jamais de compte partagé. Le rôle ouvre les écrans ; la fiche de rôle décide de ce que l’on peut y faire. On y crée un compte, on lui assigne un rôle et un service, on archive (jamais de suppression).</p>
 <figure class="capture" data-capture="captures/cfg-131-utilisateurs-liste" data-recadrage="0,0,1440,800" data-cibles='[{"bouton": "Nouveau", "de": "bas", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-131.</b> Utilisateurs : la liste des comptes avec rôle, état d’activation et double facteur.</figcaption>
+<figcaption>Utilisateurs : la liste des comptes avec rôle, état d’activation et double facteur.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Créer un compte.</li>
@@ -1385,7 +1418,7 @@
   <li>Cocher l’<b>authentification à deux facteurs</b> pour les profils à privilèges (administrateur, Direction), puis <b>Créer</b>.</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-132-utilisateurs-nouveau" data-recadrage="0,0,1440,1250" data-cibles='[{"cle": "kit:champ:service", "de": "gauche", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-132.</b> La fenêtre de création d’un compte.</figcaption>
+<figcaption>La fenêtre de création d’un compte.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Le service : la liste unique de la clinique.</li>
@@ -1396,25 +1429,25 @@
     <li><b>Je veux supprimer un compte.</b> Impossible : il s’<b>archive</b> (icône d’archivage, motif obligatoire) ; il se retrouve dans l’onglet Archivés et dans la Corbeille.</li>
   </ul>
 </div>
-<h2 id="cfg-securite-utilisateurs">Sécurité des utilisateurs</h2>
+<h2 id="cfg-securite-utilisateurs">4.2 Sécurité des utilisateurs</h2>
 <p class="chapo">La <b>politique de mot de passe</b>, de verrouillage et de double facteur, les <b>comptes à surveiller</b> (bloqués, tentatives), les tentatives de connexion et les sessions. Réservé à l’administrateur système.</p>
 <figure class="capture" data-capture="captures/cfg-133-securite-politique" data-recadrage="0,0,1440,1500" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-133.</b> Onglet « Politique ».</figcaption>
+<figcaption>Onglet « Politique ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-134-securite-comptes" data-recadrage="0,0,1440,1000" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-134.</b> Onglet « Comptes » : comptes bloqués ou à surveiller.</figcaption>
+<figcaption>Onglet « Comptes » : comptes bloqués ou à surveiller.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-135-securite-tentatives" data-recadrage="0,0,1440,900" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-135.</b> Onglet « Tentatives de connexion » : chaque tentative refusée est écrite, avec son motif ; « Marquer comme examinée » la retire du compteur.</figcaption>
+<figcaption>Onglet « Tentatives de connexion » : chaque tentative refusée est écrite, avec son motif ; « Marquer comme examinée » la retire du compteur.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-136-securite-sessions" data-recadrage="0,0,1440,900" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-136.</b> Onglet « Sessions ».</figcaption>
+<figcaption>Onglet « Sessions ».</figcaption>
 </figure>
 <p>Le verrouillage de session intervient après <b>quinze minutes</b> d’inactivité (réglage de 1 à 120 minutes) ; la session est suspendue, pas fermée. Un poste « de secours » se verrouille plus vite (5 minutes d’attente). Un compte verrouillé après trois échecs se débloque ici.</p>
-<h2 id="cfg-roles">Rôles &amp; permissions (RBAC)</h2>
+<h2 id="cfg-roles">4.3 Rôles &amp; permissions (RBAC)</h2>
 <p class="chapo">La <b>matrice des droits</b> : trois droits par rôle et par module (voir, éditer, annuler) et les <b>gestes réservés</b>. C’est ici que l’on décide « qui peut valider quoi » : la validation des achats, le prix, le taux fiscal… Chaque décision est tracée avec son auteur, son motif et sa date, et s’applique <b>tout de suite</b> sur tous les postes.</p>
 <figure class="capture" data-capture="captures/cfg-137-roles-matrice" data-recadrage="0,0,1440,1200" data-cibles='[{"bouton": "Nouveau rôle", "de": "bas", "num": 1}]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-137.</b> Rôles &amp; permissions : la matrice. Vert : plein accès ; bleu : lecture seule ; gris : module fermé.</figcaption>
+<figcaption>Rôles &amp; permissions : la matrice. Vert : plein accès ; bleu : lecture seule ; gris : module fermé.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Créer un rôle (il part de zéro, tous modules fermés).</li>
@@ -1433,40 +1466,40 @@
     <li><b>Un fileul : « Décision transmise à la mère ».</b> Normal : la mère juge et applique la décision ; le bandeau le dit.</li>
   </ul>
 </div>
-<h2 id="cfg-prescripteurs">Prescripteurs &amp; exécutants de soins</h2>
+<h2 id="cfg-prescripteurs">4.4 Prescripteurs &amp; exécutants de soins</h2>
 <p class="chapo">Qui <b>prescrit</b>, qui <b>exécute les soins</b>, et dans quels secteurs. Cette liste alimente les ordonnances et les soins ; elle est visible de l’administrateur et de la Direction (le rôle de stock ne la voit pas, par cloisonnement).</p>
 <figure class="capture" data-capture="captures/cfg-138-prescripteurs-liste" data-recadrage="0,0,1440,900" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-138.</b> Prescripteurs &amp; exécutants de soins.</figcaption>
+<figcaption>Prescripteurs &amp; exécutants de soins.</figcaption>
 </figure>
-<h2 id="cfg-sessions">Sessions actives</h2>
+<h2 id="cfg-sessions">4.5 Sessions actives</h2>
 <p class="chapo">Les <b>connexions en cours</b> : compte, poste de travail, délai d’inactivité avant verrouillage. L’administrateur peut en clôturer une.</p>
 <figure class="capture" data-capture="captures/cfg-139-sessions-actives" data-recadrage="0,0,1440,900" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-139.</b> Sessions actives.</figcaption>
+<figcaption>Sessions actives.</figcaption>
 </figure>
-<h2 id="cfg-audit">Journal d’audit</h2>
+<h2 id="cfg-audit">4.6 Journal d’audit</h2>
 <p class="chapo">La <b>traçabilité intégrale</b> : création, modification, validation, archivage, connexions. Toute action est journalisée avec son auteur, sa date et ses valeurs avant et après ; <b>aucune action n’est anonyme</b> (RG-12). Le journal se filtre (action, module, utilisateur, résultat), s’imprime et s’exporte.</p>
 <figure class="capture" data-capture="captures/cfg-140-audit-journal" data-recadrage="0,0,1440,1100" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-140.</b> Journal d’audit.</figcaption>
+<figcaption>Journal d’audit.</figcaption>
 </figure>
 <div class="encadre attention">
   <p>Le journal du poste est plafonné à 400 entrées : l’exporter avant un geste qui en ajoute beaucoup (archivage du jeu de démonstration).</p>
 </div>
-<h2 id="cfg-sauvegardes">Sauvegardes &amp; restauration</h2>
+<h2 id="cfg-sauvegardes">4.7 Sauvegardes &amp; restauration</h2>
 <p class="chapo">Les <b>sauvegardes quotidiennes locales</b>, les sauvegardes hebdomadaires externalisées et la procédure de restauration. Toute sauvegarde est chiffrée par la clé de la clinique avant d’être écrite ; le moteur conserve sept sauvegardes chiffrées par défaut. Les commandes « Sauvegarder maintenant » et « Vérifier la dernière » se trouvent sur la console de la mère.</p>
 <figure class="capture" data-capture="captures/cfg-141-sauvegardes-restauration" data-recadrage="0,0,1440,1300" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-141.</b> Sauvegardes &amp; restauration.</figcaption>
+<figcaption>Sauvegardes &amp; restauration.</figcaption>
 </figure>
-<h2 id="cfg-taches">Tâches planifiées</h2>
+<h2 id="cfg-taches">4.8 Tâches planifiées</h2>
 <p class="chapo">Ce que le serveur <b>évalue à heure fixe</b> : échéances, péremptions, seuils de stock, rendez-vous du lendemain, créances âgées, sauvegarde, et ce qu’il a trouvé à chaque exécution.</p>
 <figure class="capture" data-capture="captures/cfg-142-taches-planifiees" data-recadrage="0,0,1440,1100" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-142.</b> Tâches planifiées.</figcaption>
+<figcaption>Tâches planifiées.</figcaption>
 </figure>
-<h1 id="cfg-import"><span class="no">C++.</span> Importation de données</h1>
+<h1 id="cfg-import" class="chap"><span class="no">5.</span> Importation de données</h1>
 <p class="chapo">Le module <b>Importation de données (IMP)</b> reprend les données existantes de la clinique (répertoire papier, catalogue, fournisseurs, plan comptable…) <b>sans ressaisie</b>. Il n’est plus dessiné au ruban : on l’ouvre par le lien « Importation de données IMP » du domaine Administration, ou par la page de cartes « Paramètres système ».</p>
-<h2 id="cfg-import-accueil">Jeux d’import et historique des lots</h2>
+<h2 id="cfg-import-accueil">5.1 Jeux d’import et historique des lots</h2>
 <p class="chapo">La page d’accueil de l’import : la liste des <b>jeux d’import</b> disponibles et l’<b>historique des lots</b> déjà importés, avec la possibilité d’<b>annuler un lot</b>.</p>
 <figure class="capture" data-capture="captures/cfg-143-import-accueil" data-recadrage="0,0,1440,1000" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-143.</b> Importation de données : jeux d’import et historique des lots.</figcaption>
+<figcaption>Importation de données : jeux d’import et historique des lots.</figcaption>
 </figure>
 <h3 id="cfg-import-faire">Faire un import, pas à pas</h3>
 <ol class="etapes">
@@ -1520,82 +1553,82 @@
 </table>
 <div class="deux-colonnes">
 <figure class="capture" data-capture="captures/cfg-144-import-patients" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-144.</b> Importation du répertoire patients.</figcaption>
+<figcaption>Importation du répertoire patients.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-145-import-personnel" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-145.</b> Importation du personnel.</figcaption>
+<figcaption>Importation du personnel.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-146-import-actes" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-146.</b> Importation du catalogue des actes.</figcaption>
+<figcaption>Importation du catalogue des actes.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-147-import-analyses" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-147.</b> Importation du catalogue des analyses.</figcaption>
+<figcaption>Importation du catalogue des analyses.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-148-import-fournisseurs" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-148.</b> Importation des fournisseurs.</figcaption>
+<figcaption>Importation des fournisseurs.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-149-import-assureurs" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-149.</b> Importation des compagnies d’assurance.</figcaption>
+<figcaption>Importation des compagnies d’assurance.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-150-import-souscripteurs" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-150.</b> Importation des souscripteurs.</figcaption>
+<figcaption>Importation des souscripteurs.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-151-import-plan-comptable" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-151.</b> Importation du plan comptable.</figcaption>
+<figcaption>Importation du plan comptable.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-152-import-soldes-ouverture" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-152.</b> Importation des soldes d’ouverture.</figcaption>
+<figcaption>Importation des soldes d’ouverture.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-153-import-produits" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-153.</b> Importation du référentiel produits.</figcaption>
+<figcaption>Importation du référentiel produits.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-154-import-stock-detail" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-154.</b> Importation du stock détail initial.</figcaption>
+<figcaption>Importation du stock détail initial.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-155-import-transferts" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-155.</b> Importation d’un transfert gros → détail.</figcaption>
+<figcaption>Importation d’un transfert gros → détail.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-156-import-inventaire" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-156.</b> Importation d’un comptage d’inventaire.</figcaption>
+<figcaption>Importation d’un comptage d’inventaire.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-157-import-emplacements" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-157.</b> Importation des emplacements.</figcaption>
+<figcaption>Importation des emplacements.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-158-import-courriers" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-158.</b> Importation du registre des courriers.</figcaption>
+<figcaption>Importation du registre des courriers.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-159-import-natures-facture" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-159.</b> Importation des natures de facture.</figcaption>
+<figcaption>Importation des natures de facture.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-160-import-centres-couts" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-160.</b> Importation des centres de coûts.</figcaption>
+<figcaption>Importation des centres de coûts.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-161-import-unites-labo" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-161.</b> Importation des unités de mesure.</figcaption>
+<figcaption>Importation des unités de mesure.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-162-import-catalogue-imagerie" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-162.</b> Importation du catalogue de l’imagerie.</figcaption>
+<figcaption>Importation du catalogue de l’imagerie.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-163-import-prestataires" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-163.</b> Importation des prestataires externes.</figcaption>
+<figcaption>Importation des prestataires externes.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-164-import-immobilisations" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-164.</b> Importation des immobilisations.</figcaption>
+<figcaption>Importation des immobilisations.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-165-import-budgets" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-165.</b> Importation des budgets.</figcaption>
+<figcaption>Importation des budgets.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-166-import-garanties" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-166.</b> Importation des garanties des souscripteurs.</figcaption>
+<figcaption>Importation des garanties des souscripteurs.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-167-import-couvertures-assurance" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-167.</b> Importation des couvertures d’assurance.</figcaption>
+<figcaption>Importation des couvertures d’assurance.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-168-import-tarifs-produits" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-168.</b> Importation des prix d’achat.</figcaption>
+<figcaption>Importation des prix d’achat.</figcaption>
 </figure>
 </div>
-<h1 id="cfg-acces"><span class="no">C+++.</span> Écrans d’accès, d’erreur et d’aide</h1>
+<h1 id="cfg-acces" class="chap"><span class="no">6.</span> Écrans d’accès, d’erreur et d’aide</h1>
 <p class="chapo">Le domaine Système contient aussi les écrans que tout agent rencontre : la connexion, la récupération du mot de passe, la double vérification, le verrouillage, les pages d’erreur, le plan du site, l’aide, le contact de l’éditeur et l’assistant. Ils sont décrits dans le manuel d’utilisation ; voici leur aspect.</p>
 <table class="tableau">
   <thead><tr><th style="width:34%">Écran</th><th style="width:66%">À quoi il sert</th></tr></thead>
@@ -1614,36 +1647,36 @@
 </table>
 <div class="deux-colonnes">
 <figure class="capture" data-capture="captures/cfg-169-acces-connexion" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-169.</b> Connexion.</figcaption>
+<figcaption>Connexion.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-170-acces-mot-de-passe-oublie" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-170.</b> Mot de passe oublié.</figcaption>
+<figcaption>Mot de passe oublié.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-171-acces-reinitialisation" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-171.</b> Réinitialisation du mot de passe.</figcaption>
+<figcaption>Réinitialisation du mot de passe.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-172-acces-deux-etapes" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-172.</b> Vérification en 2 étapes.</figcaption>
+<figcaption>Vérification en 2 étapes.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-173-acces-verrou" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-173.</b> Écran verrouillé.</figcaption>
+<figcaption>Écran verrouillé.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-174-acces-erreur-404" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-174.</b> Page introuvable.</figcaption>
+<figcaption>Page introuvable.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-175-acces-erreur-403" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-175.</b> Accès refusé.</figcaption>
+<figcaption>Accès refusé.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-176-aide-plan-du-site" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-176.</b> Plan du site.</figcaption>
+<figcaption>Plan du site.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-177-aide-a-propos" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-177.</b> Aide &amp; À propos.</figcaption>
+<figcaption>Aide &amp; À propos.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-178-aide-contact-editeur" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-178.</b> Contactez l’éditeur.</figcaption>
+<figcaption>Contactez l’éditeur.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-179-aide-assistant" data-recadrage="0,0,1440,560" data-cibles='[]'>
-<figcaption><span class="tag reel">DONNÉES DE DÉMONSTRATION</span><b>Figure CFG-179.</b> Assistant.</figcaption>
+<figcaption>Assistant.</figcaption>
 </figure>
 </div>

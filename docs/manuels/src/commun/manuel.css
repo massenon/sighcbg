@@ -126,3 +126,16 @@ figure.capture.telephone { width: 62mm; margin-left: auto; margin-right: auto; }
 figure.capture.telephone.haut { width: 58mm; }
 .paire { display: flex; gap: 8mm; justify-content: center; align-items: flex-start; break-inside: avoid; }
 .paire figure.capture.telephone { margin-left: 0; margin-right: 0; }
+
+/* Chapitres de manuel (administrateur) : légende des flèches rouges, pastilles, étiquettes de figure, chemins de menu. N'affecte pas les pages qui n'emploient pas ces classes. */
+ul.legende-fleches { list-style: none; padding-left: 0; margin: 0.2em 0 1em; font-size: 10.5pt; }
+ul.legende-fleches li { margin: 0.25em 0; }
+span.num-rouge {
+  display: inline-block; width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--coeur); color: #fff; font-weight: 700; font-size: 0.85em;
+  text-align: center; line-height: 1.5em; margin-right: 0.5em; vertical-align: 0.05em;
+}
+figcaption .tag { display: inline-block; font-size: 0.8em; font-weight: 700; padding: 0 0.5em; border-radius: 3px; margin-right: 0.6em; letter-spacing: 0.04em; font-style: normal; }
+span.tag.reel { background: var(--vert-50); color: var(--vert-800); }
+span.tag.schema { background: var(--sante-50); color: var(--sante); }
+.ch strong { font-weight: 700; color: var(--anthracite); }
+.fleche { color: var(--coeur); font-weight: 700; margin: 0 0.35em; }
