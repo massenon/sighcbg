@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
+import '../../core/service_parametres.dart' show seuilClinique;
 import '../../donnees/magasin.dart';
 import '../../donnees/tarifs_poste.dart';
 import '../../impression/apercu.dart';
@@ -27,6 +28,37 @@ List<PatTypePiece> typesPiece(Magasin m) {
   // La fiche d'aptitude de la médecine du travail (TPC15) est une pièce certifiante comme les autres : un poste dont le jeu d'origine ne la porte pas la
   // reçoit ici, sans quoi sa délivrance échouerait sur un type inconnu.
   return base.any((t) => t.id == mdtTypePiece.id) ? base : [...base, mdtTypePiece];
+}
+
+/// La TRAME du type [typeId] : le champ `trame` de sa fiche (en base) ou le défaut du domaine (attestation de grossesse, repos, initial, guérison) ; `null` : corps libre.
+String? trameDuType(Magasin m, String typeId) => patTrameDuType(typeId, m.collection('typesPiece').parId(typeId));
+
+/// Les types de certificat créés par la Direction le 23/11/2026 (repos, initial, guérison) : la fiche `typesPiece` (« à valider ») et la prestation de grille SANS PRIX (« prix à valider »),
+/// amorcées une fois, sans rien écraser ni réécrire. Sans collection `typesPiece` semée (poste neuf) rien n'est écrit : les quatorze types d'origine ne doivent pas disparaître derrière trois fiches.
+/// La prestation s'ouvre sur la MÈRE (le référentiel des prix s'y écrit seul). Rend le nombre de fiches écrites.
+int amorcerTypesCertificatsDirection(Magasin m) {
+  final types = m.collection('typesPiece');
+  if (types.toutes.isEmpty) return 0;
+  final h = TarifsPoste.lire(m);
+  final pris = h.vide ? <String>{} : TarifsPoste.codesPris(m);
+  var n = 0;
+  final ouverts = <String>[];
+  for (final t in patTypesPieceCertificatsDirection) {
+    final fiche = patFicheTypeCertificatAAmorcer(t, types.toutes);
+    if (fiche != null) {
+      types.ajouterSansJournal(fiche);
+      n++;
+      ouverts.add('${t.id} (${t.sigle})');
+    }
+    if (!h.vide && !pris.contains(t.tarifCode)) {
+      m.collection(tarCollectionTarifs).ajouterSansJournal(patPrestationTypeCertificat(t));
+      n++;
+    }
+  }
+  if (n > 0) {
+    m.journaliser('Types de pièce certifiante créés (à valider)', 'CFG', 'typesPiece', 'TPC17-TPC19', null, {'types': ouverts.join(', '), 'source': 'Décision de la Direction du 23/11/2026'});
+  }
+  return n;
 }
 
 /// La ligne de GRILLE d'un type de pièce, au prix du RÉFÉRENTIEL en vigueur à [date] (la date de délivrance : le prix d'une pièce est celui de sa date).
@@ -91,20 +123,67 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
       ChampDef(nom: 'medecin', libelle: 'Médecin signataire', type: TypeChamp.select, requis: true, options: medecins),
       const ChampDef(nom: 'dateDelivrance', libelle: 'Date de délivrance', type: TypeChamp.date, requis: true),
       // Le corps d'un certificat est un renseignement médical (catégorie « notes et dossier de consultation ») : on ne le saisit ni ne le réécrit sans le droit de le lire.
-      if (AccesSensible.de(c).peut('notes_consultation'))
-        const ChampDef(
+      if (AccesSensible.de(c).peut('notes_consultation')) ...[
+        if (!edition) ..._champsTrames(c),
+        ChampDef(
             nom: 'contenu',
             libelle: 'Mentions portées sur la pièce',
             type: TypeChamp.textarea,
             lignes: 5,
             col: ColChamp.plein,
-            aide: 'Le corps du certificat, tel qu’il sera imprimé.'),
+            aide: edition
+                ? 'Le corps du certificat, tel qu’il sera imprimé.'
+                : 'Le corps du certificat, tel qu’il sera imprimé. Pour un type à modèle de trame, la trame est composée des mentions ci-dessus ; ce texte libre s’ajoute après.'),
+      ],
       const ChampDef(nom: 'remisA', libelle: 'Remis à', aide: 'L’intéressé lui-même, ou la personne nommément désignée.'),
+    ];
+  }
+
+  /// Les mentions de la TRAME de chaque type qui en porte une (champs de `cfaChampsCertificat`) : un champ par mention, visible quand le type choisi la porte. Le TERME d'un certificat de
+  /// grossesse est borné par le réglage daté `consultation.termeMaxCertificatSemaines` (1 à ce maximum), lu au jour de la délivrance : plus aucune borne écrite ici.
+  static List<ChampDef> _champsTrames(ContexteEcran c) {
+    final m = c.magasin;
+    final parChamp = <String, List<String>>{};
+    for (final t in typesPiece(m)) {
+      final tr = trameDuType(m, t.id);
+      if (tr == null) continue;
+      for (final k in patChampsTrame(tr)) {
+        (parChamp[k] ??= []).add(t.id);
+      }
+    }
+    if (parChamp.isEmpty) return const [];
+    final termeMax = seuilClinique(m, cfaCleTermeMaxCertificat, c.aujourdhui);
+    return [
+      const ChampDef.section('Mentions du certificat (trame du type)'),
+      for (final e in parChamp.entries)
+        ChampDef(
+            nom: 'trame_${e.key}',
+            libelle: cfaChampsCertificat[e.key]?.libelle ?? e.key,
+            type: switch (cfaChampsCertificat[e.key]?.type) {
+              'nombre' => TypeChamp.nombre,
+              'date' => TypeChamp.date,
+              'select' => TypeChamp.select,
+              'zone' => TypeChamp.textarea,
+              _ => TypeChamp.texte,
+            },
+            requis: true,
+            sansPreselection: true,
+            col: (cfaChampsCertificat[e.key]?.plein ?? false) ? ColChamp.plein : ColChamp.demi,
+            lignes: cfaChampsCertificat[e.key]?.lignes ?? 3,
+            options: [for (final o in cfaChampsCertificat[e.key]?.options ?? const <String>[]) OptionChamp(o, o)],
+            aide: e.key == 'termeSemaines' ? 'De 1 à $termeMax semaines (réglage « terme maximal d’un certificat de grossesse », daté).' : null,
+            valider: e.key == 'termeSemaines' ? (v, _) => cfaErreurTerme(v, termeMax) : null,
+            condition: (controle: 'typeId', quand: e.value)),
     ];
   }
 
   static String? _refuser(ContexteEcran c, Map<String, Object?> s, Fiche? e) {
     if (e != null) return null;
+    final tr = trameDuType(c.magasin, '${s['typeId'] ?? ''}');
+    if (tr != null && AccesSensible.de(c).peut('notes_consultation')) {
+      final r = patRefusTrame(tr, {for (final k in patChampsTrame(tr)) k: s['trame_$k']}, termeMax: seuilClinique(c.magasin, cfaCleTermeMaxCertificat, c.aujourdhui));
+      if (r != null) return '${r.code} — ${r.motif} ${r.geste}';
+    }
     if (!patVrai(s['patientCode']) && ('${s['extNom'] ?? ''}'.trim().isEmpty || '${s['extPrenom'] ?? ''}'.trim().isEmpty)) {
       return 'Choisir un dossier du répertoire, ou saisir le nom et les prénoms du patient adressé de l’extérieur.';
     }
@@ -158,8 +237,23 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
     for (final k in ['extNom', 'extPrenom', 'extSexe', 'extAge', 'extTelephone', 'extResidence']) {
       out.remove(k);
     }
+    // LA TRAME : le corps de la pièce est la trame du type composée des mentions saisies (praticien et patient lus de la pièce), suivie du texte libre éventuel. Les mentions sont gardées.
+    final trame = trameDuType(m, t.id);
+    final valeursTrame = <String, Object?>{};
+    if (trame != null) {
+      for (final k in patChampsTrame(trame)) {
+        valeursTrame[k] = out.remove('trame_$k');
+      }
+      if (valeursTrame.values.any((v) => '${v ?? ''}'.trim().isNotEmpty)) {
+        out['contenu'] = patComposerContenu(trame, valeursTrame,
+            praticien: '${s['medecin'] ?? ''}', patient: '${pt['nom']} ${pt['prenom']}', complement: '${s['contenu'] ?? ''}');
+      }
+    }
     return {
       ...out,
+      if (trame != null && valeursTrame.values.any((v) => '${v ?? ''}'.trim().isNotEmpty)) ...{'trame': trame, 'valeursTrame': valeursTrame},
+      // Prestation de grille ouverte SANS prix : la pièce le DIT (« prix à valider »), elle n'invente aucun montant et ne passe pas par la caisse.
+      if (t.tarifCode != null && tarif != null && tarif['prixNonAssure'] == null) 'prixAValider': true,
       'numero': nu.numero,
       'annee': nu.annee,
       'reference': nu.reference,
@@ -252,7 +346,7 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
                       ('Délivrée le', dateFrM1(x['dateDelivrance'])),
                       ('Signataire', x['medecin']),
                       ('Remise à', _t(x['remisA'], 'L’intéressé(e)')),
-                      ('Montant', x['montant'] == null ? 'non tarifé' : money(x['montant'])),
+                      ('Montant', x['montant'] == null ? (x['prixAValider'] == true ? 'prix à valider' : 'non tarifé') : money(x['montant'])),
                       ('Couverture', acces.masquerSi('couverture_assurance', _t(x['couverture']))),
                       ('Règlement', s.label),
                       ('Pièce de caisse', _t(x['factureNumero'], 'aucune')),

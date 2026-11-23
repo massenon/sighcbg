@@ -289,22 +289,7 @@ class _EtatReprise extends State<EcranReprisePoste> {
               }
             : null,
       ),
-      const SizedBox(height: 16),
-      CarteSigh(
-          titre: 'Ce que fait la reprise',
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('1. Sur le poste neuf : importer l’export de l’ancien poste (« Export, import et mise à jour ») pour reprendre sa file de saisies non confirmées.', key: Key('rep:etape1')),
-            const SizedBox(height: 6),
-            const Text('2. Ici : choisir l’ancien poste et générer le code de reprise ; il s’affiche une seule fois.', key: Key('rep:etape2')),
-            const SizedBox(height: 6),
-            const Text('3. Sur le poste neuf : « Rejoindre une clinique », saisir l’adresse de la mère et ce code.', key: Key('rep:etape3')),
-            const SizedBox(height: 6),
-            const Text(
-                '4. À l’appairage, la mère passe les plages de numéros et les baux de stock de l’ancien poste au nouveau, puis révoque l’ancien. Les saisies reprises partent sans doublon : leurs identifiants d’opération sont reconnus.',
-                key: Key('rep:etape4')),
-            const SizedBox(height: 6),
-            const Text('Sans reprise, un poste neuf recevrait de nouvelles plages et la mère refuserait les saisies de l’ancien (« numero_hors_plage »).', style: styleMraPetit),
-          ])),
+      // Direction, 23/11/2026 : la carte de notes « Ce que fait la reprise » est retirée (la reprise elle-même est inchangée).
     ]);
   }
 }

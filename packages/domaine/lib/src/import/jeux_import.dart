@@ -96,7 +96,7 @@ final JeuImport jeuGrandStock = JeuImport(
   source: 'Inventaire SAGE 100 « Grand Stock » du 15/07/2026 (docs/) : 184 articles, 12 080 unités, 3 976 459 FCFA.',
   cibles: const ['produits', 'lots', 'mouvements'],
   fichierModele: 'modele-import-grand-stock',
-  gesteExiste: 'Retirez la ligne du fichier, ou archivez d’abord l’article existant (RG-14). Un import ne modifie jamais un article déjà tenu.',
+  gesteExiste: 'Retirez la ligne du fichier, ou archivez d’abord l’article existant. Un import ne modifie jamais un article déjà tenu.',
   colonnes: [
     _oblig('code', 'Code article', 'texte', longueurMax: 24, exemple: 'PARA500', aide: 'Référence SAGE de l’article. Une ligne par lot : le même code peut figurer plusieurs fois avec des lots différents.'),
     _oblig('designation', 'Désignation', 'texte', longueurMax: 160, exemple: 'PARACETAMOL 500 MG CP B/100'),
@@ -105,10 +105,10 @@ final JeuImport jeuGrandStock = JeuImport(
     _oblig('quantite', 'Quantité', 'entier',
         min: 0,
         exemple: 120,
-        aide: 'Quantité de CE lot. Jamais négative (RG-03).',
-        sousMin: const SousMinImport('RG03_STOCK_NEGATIF', 'quantité négative : le stock ne peut jamais être négatif (RG-03)',
+        aide: 'Quantité de CE lot. Jamais négative.',
+        sousMin: const SousMinImport('RG03_STOCK_NEGATIF', 'quantité négative : le stock ne peut jamais être négatif',
             'Saisissez la quantité réellement comptée, zéro ou plus. Une sortie se déclare au mouvement de stock, pas à l’import.')),
-    _col('lot', 'N° de lot', 'texte', longueurMax: 40, exemple: 'L2026-014', aide: 'Obligatoire pour les médicaments et réactifs (rangement FEFO, RG-05).'),
+    _col('lot', 'N° de lot', 'texte', longueurMax: 40, exemple: 'L2026-014', aide: 'Obligatoire pour les médicaments et réactifs (rangement FEFO).'),
     _col('peremption', 'Date de péremption', 'date', exemple: '2028-06-30'),
     _col('prixRevient', 'Prix de revient unitaire', 'entier', min: 0, exemple: 350, aide: 'En francs CFA. Vide : l’article est créé « à valoriser » et le dit (aucun prix n’est inventé).'),
     _col('seuil', 'Seuil d’alerte', 'entier', min: 0, exemple: 20, aide: 'Vide : proposé à 20 % de la quantité (minimum 5), marqué « à valider ».'),
@@ -131,7 +131,7 @@ final JeuImport jeuGrandStock = JeuImport(
     final cat = v['categorie'];
     if (_perissables.contains(cat) && (lot == null || per == null)) {
       pb.add(_p(lot == null ? 'N° de lot' : 'Date de péremption', '', 'LOT_OBLIGATOIRE', importRefus,
-          'un ${cat == 'reactif' ? 'réactif' : 'médicament'} sans lot ni péremption ne peut pas se ranger en FEFO (RG-05)', 'Renseignez le numéro de lot ET la date de péremption relevés sur la boîte.'));
+          'un ${cat == 'reactif' ? 'réactif' : 'médicament'} sans lot ni péremption ne peut pas se ranger en FEFO', 'Renseignez le numéro de lot ET la date de péremption relevés sur la boîte.'));
     } else if ((lot != null && per == null) || (lot == null && per != null)) {
       pb.add(_p(lot == null ? 'N° de lot' : 'Date de péremption', '', 'LOT_INCOMPLET', importRefus, 'le lot et sa péremption vont ensemble : l’un est renseigné, l’autre non',
           'Renseignez les deux colonnes, ou laissez-les vides toutes les deux.'));
@@ -245,7 +245,7 @@ final JeuImport jeuGrandStock = JeuImport(
     final autre = port.actives('mouvements').where((m) => ids.contains(m['produitId']) && !propres.contains(m['id'])).firstOrNull;
     if (autre != null) {
       return DependanceImport('MOUVEMENT_POSTERIEUR', 'l’article « ${autre['produit']} » a déjà un mouvement de stock (${autre['reference']}, ${autre['typeLabel']})',
-          'Annulez d’abord ce mouvement, ou régularisez le stock par un inventaire : le lot ne peut pas être retiré sous un stock vivant (RG-03).');
+          'Annulez d’abord ce mouvement, ou régularisez le stock par un inventaire : le lot ne peut pas être retiré sous un stock vivant.');
     }
     return null;
   },
@@ -255,8 +255,8 @@ final JeuImport jeuGrandStock = JeuImport(
 /// LOT IMP-E : la RESTITUTION du Grand Stock quand la mère refuse ce qu'un fileul a écrit chez lui. Article par article (tout ou rien par article) :
 ///  * un article déjà SORTI (un compteur ou un lot sous sa valeur de départ, ou un autre mouvement qui s'appuie sur lui) ne se restitue PAS : une pièce émise ne se réécrit jamais ; l'article,
 ///    ses lots et ses entrées restent, marqués « refusée par la mère » avec le motif de la mère, et le verdict le dit (restitution PARTIELLE) ;
-///  * sinon chaque mouvement d'entrée est CONTRE-PASSÉ par un mouvement de sortie inverse, nommé (un mouvement écrit ne se réécrit pas), puis le lot et l'article sont ARCHIVÉS (RG-14). La
-///    quantité inverse est celle de l'entrée, jamais plus que ce que le stock tient : le stock ne devient jamais négatif (RG-03).
+///  * sinon chaque mouvement d'entrée est CONTRE-PASSÉ par un mouvement de sortie inverse, nommé (un mouvement écrit ne se réécrit pas), puis le lot et l'article sont ARCHIVÉS. La
+///    quantité inverse est celle de l'entrée, jamais plus que ce que le stock tient : le stock ne devient jamais négatif.
 /// Les mouvements d'entrée et les mouvements inverses restent propres au poste (marqués), ils ne partent pas au journal : la mère n'a jamais tenu ce stock.
 ///
 /// DÉCISION ARRÊTÉE par la Direction le 13/11/2026 (comportement conservé) : garder l'article entier dès qu'UNE unité en est sortie (au lieu de ne restituer que la part non sortie) est le choix le
@@ -459,7 +459,7 @@ final JeuImport jeuPatients = JeuImport(
   module: 'IMP',
   statut: 'supporte',
   description: 'Reprise du répertoire papier : identité, coordonnées, couverture. Jamais de dossier médical.',
-  limite: 'Modèle d’accueil : le code dossier n’est jamais lu dans le fichier, il est attribué par le logiciel (RG-01) ; le groupe sanguin n’en fait pas partie (renseignement médical, hors du guichet).',
+  limite: 'Modèle d’accueil : le code dossier n’est jamais lu dans le fichier, il est attribué par le logiciel ; le groupe sanguin n’en fait pas partie (renseignement médical, hors du guichet).',
   source: 'Registre papier des dossiers (environ 18 000) : seule l’identité administrative se reprend.',
   cibles: const ['patients'],
   fichierModele: 'modele-import-patients',
@@ -517,7 +517,7 @@ final JeuImport jeuPatients = JeuImport(
       pb.add(_p('Date d’ouverture du dossier', dc, 'DATE_FUTURE', importRefus, 'la date d’ouverture est dans le futur', 'Corrigez la date, ou laissez la colonne vide.'));
     }
     if (v['assureur'] != null && v['numeroPolice'] == null) {
-      pb.add(_p('N° de police', '', 'POLICE_ABSENTE', importAvertissement, 'assuré sans numéro de police', 'La prise en charge (RG-09) ne pourra pas s’appliquer avant sa saisie.'));
+      pb.add(_p('N° de police', '', 'POLICE_ABSENTE', importAvertissement, 'assuré sans numéro de police', 'La prise en charge ne pourra pas s’appliquer avant sa saisie.'));
     }
     if (v['telephone'] == null) {
       pb.add(_p('Téléphone', '', 'TELEPHONE_ABSENT', importAvertissement, 'aucun téléphone : le patient ne pourra pas être rappelé', 'Renseignez-le si le registre papier le porte.'));
@@ -890,7 +890,7 @@ final JeuImport jeuSoldesOuverture = JeuImport(
   libelle: 'Importation des soldes d’ouverture',
   module: 'IMP',
   statut: 'supporte',
-  description: 'À-nouveaux d’un exercice : une pièce du journal AN, en brouillon, équilibrée (RG-10). Seules les classes 1 à 5 se reportent.',
+  description: 'À-nouveaux d’un exercice : une pièce du journal AN, en brouillon, équilibrée. Seules les classes 1 à 5 se reportent.',
   source: 'Bilan de clôture de l’exercice précédent : liasse déposée le 15/05/2026 (docs/).',
   cibles: const ['ecritures'],
   fichierModele: 'modele-import-soldes-ouverture',
@@ -948,7 +948,7 @@ final JeuImport jeuSoldesOuverture = JeuImport(
     }
     if (td != tc) {
       pb.add(_p('Débit / Crédit', 'débit $td ≠ crédit $tc', 'RG10_DESEQUILIBRE', importRefus,
-          'écriture non équilibrée (RG-10) : total débit ${fr(td)}, total crédit ${fr(tc)}, écart ${fr((td - tc).abs())}', 'Corrigez les montants jusqu’à égalité des deux totaux ; aucune pièce déséquilibrée ne s’écrit.'));
+          'écriture non équilibrée : total débit ${fr(td)}, total crédit ${fr(tc)}, écart ${fr((td - tc).abs())}', 'Corrigez les montants jusqu’à égalité des deux totaux ; aucune pièce déséquilibrée ne s’écrit.'));
     }
     if (dates.length == 1 && (ctx['an'] as Map)[dates.first.substring(0, 4)] != null) {
       pb.add(_p('Date', dates.first, 'A_NOUVEAU_EXISTANT', importRefus, 'l’exercice ${dates.first.substring(0, 4)} porte déjà un à-nouveau (${(ctx['an'] as Map)[dates.first.substring(0, 4)]})',

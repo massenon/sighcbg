@@ -22,7 +22,7 @@
 /// mère n'a pas confirmé ([ficheLocaleAuPoste]), rejeu SANS EFFET ([appliquerDemande]).
 ///
 /// UN JEU RESTREINT (patients, personnel, soldes, courriers, stock vivant, comptage d'inventaire) ne passe JAMAIS par une demande : ses lignes ne voyagent pas dans une fiche partagée
-/// (RG-13). Le Personnel (identité et salaire) reste réservé à la mère : l'administrateur et la DAF le gèrent au module RH, au poste de la mère. La mère le REDIT à chaque demande :
+///. Le Personnel (identité et salaire) reste réservé à la mère : l'administrateur et la DAF le gèrent au module RH, au poste de la mère. La mère le REDIT à chaque demande :
 /// une demande forgée par un fileul falsifié est refusée en le nommant.
 ///
 /// Les lignes du fichier voyagent dans la demande EN CLAIR (la mère doit pouvoir rejouer) jusqu'au verdict, qui les EFFACE : elles sont lues, entre le dépôt et le verdict, par la mère et par
@@ -536,7 +536,7 @@ class ResultatRestitution {
   String get etat => gardees.isEmpty ? restitutionFaite : restitutionPartielle;
 }
 
-/// RESTITUE le lot qu'un fileul a écrit chez lui quand la mère refuse ([codeRefus], [motifRefus] : le verdict, recopié au lot). Ce n'est pas une suppression (RG-14) : les fiches sont
+/// RESTITUE le lot qu'un fileul a écrit chez lui quand la mère refuse ([codeRefus], [motifRefus] : le verdict, recopié au lot). Ce n'est pas une suppression : les fiches sont
 /// ARCHIVÉES, comme à l'annulation d'un lot (`annulerLot`), les MODIFICATIONS du lot sont restituées dans l'ordre inverse.
 ///
 /// Ce n'est pas le geste d'un agent mais la suite d'une décision de la mère : le droit d'annuler n'est donc PAS relu (un agent qui peut importer sans pouvoir annuler voit quand même

@@ -10,7 +10,7 @@
 /// RÉSERVÉ À LA MÈRE, comme « Tarifs et prix » : les versions de prix sont de la famille R (la mère seule écrit) ; un fileul propose à l'écran « Référentiel produits », la demande part à la mère.
 /// Le droit d'importer est celui de l'écran du jeu (`imp-tarifs-produits`), accordé par la matrice (le gestionnaire de stock y a droit : décision de la Direction).
 ///
-/// Le prix de VENTE n'est pas une colonne : il se DÉRIVE du prix d'achat d'un médicament (RG-02) ; un prix de vente propre hors médicament se règle à l'écran.
+/// Le prix de VENTE n'est pas une colonne : il se DÉRIVE du prix d'achat d'un médicament ; un prix de vente propre hors médicament se règle à l'écran.
 part of 'jeux_import.dart';
 
 const String _ecranTarifsProduits = 'imp-tarifs-produits';
@@ -107,7 +107,7 @@ final JeuImport jeuTarifsProduits = JeuImport(
   module: 'IMP',
   statut: 'supporte',
   description:
-      'Le prix d’achat des articles du référentiel produits, avec une date d’effet et la décision Oui ou Non : chaque ligne qui change un prix devient une proposition (version ajoutée), jamais une réécriture de la fiche. Le prix de vente d’un médicament suit son prix d’achat (RG-02).',
+      'Le prix d’achat des articles du référentiel produits, avec une date d’effet et la décision Oui ou Non : chaque ligne qui change un prix devient une proposition (version ajoutée), jamais une réécriture de la fiche. Le prix de vente d’un médicament suit son prix d’achat.',
   source: 'Aucun tarif fournisseur n’a été remis : les prix du fichier font foi, aucun n’est complété ni inventé par le logiciel.',
   limite:
       'Un import de prix d’achat ne change jamais le prix en vigueur par lui-même : la ligne devient une proposition soumise à la décision (Oui ou Non), sauf si votre rôle détient le geste de décider et que la ligne dit Oui. Réservé au poste principal : un poste rattaché propose à l’écran « Référentiel produits ».',

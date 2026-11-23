@@ -787,7 +787,6 @@ void main() {
     await _png(t, 'admin-44-mere-reprise', {
       'Identifiant d’appairage': _texte('Identifiant d’appairage'),
       'Générer un code de reprise': _bouton('Générer un code de reprise'),
-      'Ce que fait la reprise': _texte('Ce que fait la reprise'),
     });
   });
 
@@ -812,7 +811,7 @@ void main() {
   cas('Import de la liasse fiscale', 1440, 1500, (t) async {
     await _posteMere(t, 'm12-liasse-import', role: 'comptable');
     await _png(t, 'admin-47-liasse-import', {
-      'Ce qui fait foi': _texte('Ce qui fait foi'),
+      'Versions de la liasse': _texte('Versions de la liasse déposée'),
       'Fichier (JSON)': find.byKey(const Key('liasse:fichier')),
       'Vérifier le fichier': find.byKey(const Key('liasse:verifier')),
       'Archiver': find.byKey(const Key('liasse:archiver:doc-fiscal-liasse-2025-2026-04-30')),

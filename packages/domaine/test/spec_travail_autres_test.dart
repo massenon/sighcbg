@@ -75,4 +75,28 @@ void main() {
       expect(r.refus?.geste, contains('Autre entreprise'));
     });
   });
+
+  group('l\'acte d\'une nature ajoutée (Direction, 23/11/2026)', () {
+    test('le code d\'acte est le premier libre à partir de MT06, grille et acte pris comptés', () {
+      expect(mdtCodeActeNature(['MT01', 'MT02', 'MT03', 'MT04', 'MT05']), 'MT06');
+      expect(mdtCodeActeNature(['MT01', 'MT06', 'mt07']), 'MT08');
+      expect(mdtCodeActeNature(['MT-N06']), 'MT07', reason: 'un code de grille pris n\'est pas réutilisé');
+      expect(mdtCodeGrilleNature('MT06'), 'MT-N06');
+    });
+
+    test('la prestation est une identité SANS PRIX : famille consultation, secteur Médecine du travail, aucune version, prix à valider', () {
+      final p = mdtPrestationNature(libelle: 'Visite de pré-reprise', codeActe: 'MT06');
+      expect([p['code'], p['codeActe'], p['codeGrille'], p['famille'], p['secteur'], p['statut']], ['MT06', 'MT06', 'MT-N06', 'CONSULTATION', 'Médecine du travail', 'actif']);
+      expect(p.containsKey('prixNonAssure'), isFalse);
+      final h = ReferentielTarifs([p], const []);
+      expect(tarMesurerSansPrix(h, '2026-11-23').nombre('jamais_tarife'), 1, reason: 'jamais tarifé : « à valider », pas zéro');
+    });
+
+    test('la note dit l\'acte et le geste, nommément', () {
+      final n = mdtNoteNatureSansPrix('Visite de pré-reprise', 'MT06');
+      expect(n, contains('MT06'));
+      expect(n, contains('prix à valider'));
+      expect(n, contains('Tarifs et prix'));
+    });
+  });
 }

@@ -72,7 +72,9 @@ Parite comparerContenu(
   final neutres = {for (final t in textes) t.replaceAll(chiffres, '#')};
   // Écarts VOULUS (Direction, 23/11/2026) : les sigles de règles internes « RG-xx » et le bandeau de « Numérotation des pièces » (dont le mot « préfixe »)
   // ne s'affichent plus ; la maquette les portait encore. Tout autre libellé manquant reste une faute.
-  bool ecartVoulu(String a) => RegExp(r'rg-[\d#]').hasMatch(a) || a == 'préfixe';
+  // Cadres de notes pédagogiques retirés (Direction, 23/11/2026) : leurs titres ne s'affichent plus.
+  const cadresRetires = {'ce que le cycle finance', 'ce que le dossier engage', 'ce que le cahier engage', 'ce que fait la reprise', 'ce qui fait foi'};
+  bool ecartVoulu(String a) => RegExp(r'rg-[\d#]').hasMatch(a) || a == 'préfixe' || cadresRetires.contains(a);
   final manquants = [
     for (final a in uniques)
       if (!ecartVoulu(a) && !textes.any((t) => t == a || t.contains(a))) a,

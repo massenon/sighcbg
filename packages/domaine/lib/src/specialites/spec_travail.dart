@@ -41,8 +41,8 @@ const mdtChoixAutre = '__autre__';
 /// Un refus nommé de la visite : code, motif lisible, geste de correction.
 typedef MdtRefus = ({String code, String motif, String geste});
 
-/// La nature RETENUE pour une visite : l'une des trois réglementaires (acte et grille), ou une nature ajoutée par saisie libre (`autre-…`), SANS acte tarifé — le logiciel n'invente aucun tarif :
-/// la visite s'enregistre, la caisse DIT qu'aucun acte n'est tarifé pour elle.
+/// La nature RETENUE pour une visite : l'une des trois réglementaires (acte et grille), ou une nature ajoutée par saisie libre (`autre-…`). Au sortir de [mdtResoudreNature] une nature ajoutée n'a pas
+/// encore d'acte : l'écran lui en crée un au catalogue (voir [mdtPrestationNature]), SANS prix — le logiciel n'invente aucun tarif : la visite s'enregistre, la caisse DIT que le prix est à valider.
 class MdtNatureRetenue {
   const MdtNatureRetenue(this.code, this.libelle, {this.acte, this.codeTarif, this.ajoutee = false});
   final String code;
@@ -54,6 +54,46 @@ class MdtNatureRetenue {
   final bool ajoutee;
   bool get tarifee => acte != null;
 }
+
+/// UNE NATURE AJOUTÉE A SON ACTE ET SA PRESTATION AU CATALOGUE TARIFAIRE (Direction, 23/11/2026) : à l'ajout de la nature, le logiciel crée la prestation correspondante (famille
+/// « consultation », secteur « Médecine du travail », comme les trois visites réglementaires) SANS PRIX : le prix est « à valider », jamais proposé ni inventé ; la Direction le pose par
+/// « Tarifs et prix ». Dès qu'il est validé, la visite génère sa pièce de caisse ; d'ici là elle s'enregistre et l'écran le dit nommément ([mdtNoteNatureSansPrix]).
+const mdtSecteurActesTravail = 'Médecine du travail';
+
+/// Le code d'acte de la prochaine nature ajoutée : `MT06`, `MT07`… (le premier libre parmi [codesPris], acte ou grille, archivés compris : un code ne se réutilise jamais).
+String mdtCodeActeNature(Iterable<String> codesPris) {
+  final pris = {for (final c in codesPris) c.trim().toUpperCase()};
+  for (var n = 6;; n++) {
+    final code = 'MT${n.toString().padLeft(2, '0')}';
+    if (!pris.contains(code) && !pris.contains(mdtCodeGrilleNature(code))) return code;
+  }
+}
+
+/// Le code de grille de la prestation d'une nature ajoutée : `MT-N06` pour l'acte `MT06`.
+String mdtCodeGrilleNature(String codeActe) => 'MT-N${codeActe.replaceFirst(RegExp(r'^MT'), '')}';
+
+/// La prestation du catalogue tarifaire d'une nature ajoutée : identité seule, aucune version de prix (« jamais tarifé »).
+Map<String, Object?> mdtPrestationNature({required String libelle, required String codeActe}) {
+  final grille = mdtCodeGrilleNature(codeActe);
+  return {
+    'id': codeActe,
+    'code': codeActe,
+    'codeActe': codeActe,
+    'codeGrille': grille,
+    'codesAlias': [grille],
+    'libelle': libelle,
+    'famille': 'CONSULTATION',
+    'secteur': mdtSecteurActesTravail,
+    'statut': 'actif',
+    'aValider': true,
+    'source': 'Nature de visite de médecine du travail ajoutée le 23/11/2026 : acte créé sans prix. Prix à valider, à poser par « Tarifs et prix » (le logiciel n’en propose aucun).',
+  };
+}
+
+/// Ce que dit l'écran tant que le prix de l'acte d'une nature ajoutée n'est pas validé : la visite est enregistrée, aucune pièce de caisse n'est émise, et le geste est nommé.
+String mdtNoteNatureSansPrix(String libelle, String codeActe) =>
+    'Nature « $libelle » : l’acte $codeActe est au catalogue tarifaire, prix à valider. Aucune pièce de caisse n’est émise pour cette visite tant que le prix n’est pas posé dans « Tarifs et prix » '
+    '(secteur Médecine du travail) ; il s’appliquera aux visites suivantes de cette nature.';
 
 /// Les natures PROPOSÉES : les trois réglementaires, puis les natures ajoutées (libellés du référentiel `elementsReference`, liste `naturesVisiteTravail`), sans doublon.
 List<({String code, String libelle})> mdtNaturesProposees(Iterable<String> ajoutees) {

@@ -11,16 +11,9 @@ final _sigle = RegExp(r'RG-(\d|xx|XX)');
 final _identifiantNu = RegExp(r'^RG-\d{2}$');
 final _locution = RegExp(r'confirmée? par la Direction le \d');
 
-/// Écrans d'importation (hub IMP) : hors périmètre de cette livraison (Direction, 23/11/2026, point 5) ; un autre agent s'en charge.
-/// À VIDER quand il aura fini : la liste ne doit jamais grandir.
-const _importationsReservees = [
-  'lib/modules/imp/',
-  'lib/import/',
-  'lib/kit/importer.dart',
-  'lib/sync/service_demandes_import.dart',
-  'src/import/',
-];
-bool _reservee(String chemin) => _importationsReservees.any(chemin.replaceAll('\\', '/').contains);
+/// Écrans d'importation : leurs sigles ont été reformulés (Direction, 23/11/2026) ; plus aucune exception. La liste reste vide.
+const _importationsReservees = <String>[];
+bool _reservee(String chemin) => _importationsReservees.any(chemin.replaceAll(r'\', '/').contains);
 
 /// Les littéraux d'un source Dart, sans les commentaires.
 List<String> litteraux(String src) {

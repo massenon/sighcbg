@@ -2570,10 +2570,9 @@ final List<DefinitionParametre> definitionsParametres = [
     libelle: 'Certificat de grossesse : terme maximal accepté (semaines d\'aménorrhée)',
     aide: 'Le terme saisi sur un certificat médical de grossesse doit être compris entre 1 et ce nombre de semaines ; au-delà c\'est une faute de frappe. Entier de 30 à 60 ; hors bornes, la valeur d\'attente de 45 s\'applique. À faire valider par les sages-femmes.',
     source: _attente,
-    // 23/11/2026 : l'écran « Certificats médicaux » lit désormais le registre UNIQUE de « Certificats & attestations », dont le corps est un texte libre : plus aucun écran ne saisit de terme. Réglage CONSERVÉ (jamais supprimé),
-    // non branché jusqu'à la décision de la Direction sur la saisie du terme à la délivrance d'une attestation de grossesse.
-    branche: false,
-    appliquePar: 'Aucun écran depuis l’unification des certificats (23/11/2026), à décider',
+    // 23/11/2026 : rebranché (décision de la Direction) sur la délivrance de l'attestation de grossesse du registre UNIQUE de « Certificats & attestations » : le terme se saisit, borné de 1 à ce maximum.
+    branche: true,
+    appliquePar: 'Délivrance d’une attestation de grossesse (Certificats & attestations, M1)',
   ),
   DefinitionParametre(
     cle: 'imagerie.delaiAberrationJours',

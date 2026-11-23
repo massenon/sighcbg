@@ -617,19 +617,7 @@ class _EtatNouveau extends State<EcranDossierObstetricalNouveau> {
             (titre: 'Accouchement et nouveau-né', detail: 'Délivrance, placenta, Apgar 1-5-10, PC/PT (M4)', date: 'Étape 4', ton: TonSigh.attention),
             (titre: 'Surveillance et CPoN', detail: 'Fiche intégrée mère-bébé, puis les trois consultations post-natales', date: 'Étape 5', ton: TonSigh.neutre),
           ])),
-      const SizedBox(height: 16),
-      CarteSigh(
-          titre: 'Ce que le cahier engage',
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            matNote('Le risque se déduit du CUMUL des facteurs cochés, jamais d’un facteur isolé. Cocher, c’est classer la grossesse à risque et la faire remonter au tableau de bord de la maternité.',
-                ton: TonSigh.attention, icone: LucideIcons.triangleAlert),
-            const SizedBox(height: 12),
-            matNote('La date probable ne se saisit pas : elle vient de la DDR, à 280 jours. C’est la règle que la sage-femme applique de tête, et la tenir à un seul endroit évite deux termes qui ne se recoupent pas.',
-                icone: LucideIcons.calendarClock),
-            const SizedBox(height: 12),
-            matNote('Le numéro suit le registre papier (NNNNN/AA) : le renuméroter romprait la correspondance avec les cahiers tenus depuis des années.',
-                ton: TonSigh.neutre, icone: LucideIcons.hash),
-          ])),
+      // Direction, 23/11/2026 : la carte de notes « Ce que le cahier engage » est retirée (les règles restent dans le code).
     ]);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       LayoutBuilder(builder: (ctx, k) => k.maxWidth >= 1024

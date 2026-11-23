@@ -78,7 +78,7 @@ class PortMagasin extends PortImport {
   FicheImport inserer(String collection, FicheImport fiche) {
     final col = magasin.collection(collection);
     final r = _garde(collection, () => col.inserer({...fiche, 'id': fiche['id'] ?? _id(collection)}, prefixe: _prefixes[collection] ?? 'ID'));
-    // L'auteur et la date de création accompagnent toute fiche (RG-12) : ils s'ajoutent sans repasser par le journal.
+    // L'auteur et la date de création accompagnent toute fiche : ils s'ajoutent sans repasser par le journal.
     r.fiche['_creePar'] = nomAgent;
     r.fiche['_creeLe'] = magasin.horloge().toIso8601String();
     return r.fiche;

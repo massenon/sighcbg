@@ -174,21 +174,13 @@ class _EtatBfr extends State<EcranBfr> {
               ton: TonSigh.succes,
               icone: LucideIcons.wallet),
       const SizedBox(height: 16),
-      deuxCartes(
-        CarteSigh(
-            titre: 'Composition du besoin',
-            child: GraphiqueAnneau(
-                etiquettes: const ['Créances assureurs', 'Restes à charge patients', 'Stocks'],
-                valeurs: [b.creancesAssureurs, b.restesACharge, b.stocks],
-                hauteur: 240)),
-        CarteSigh(
-            titre: 'Ce que le cycle finance',
-            child: MiniTableauSigh(colonnes: [
-              ColonneMini('Composante', (r) => '${r['quoi']}'),
-              ColonneMini('Registre d’origine', (r) => '${r['ou']}'),
-              ColonneMini('Montant', (r) => m(r['montant']), droite: true),
-            ], lignes: cpcLignesBfr(b))),
-      ),
+      // Direction, 23/11/2026 : la carte de notes « Ce que le cycle finance » est retirée ; les lignes (`cpcLignesBfr`) restent dans la règle et la pièce imprimée.
+      CarteSigh(
+          titre: 'Composition du besoin',
+          child: GraphiqueAnneau(
+              etiquettes: const ['Créances assureurs', 'Restes à charge patients', 'Stocks'],
+              valeurs: [b.creancesAssureurs, b.restesACharge, b.stocks],
+              hauteur: 240)),
       const SizedBox(height: 16),
       // LES TROIS SOURCES SONT OUVRABLES : un agrégat qu'on ne peut pas redescendre est un agrégat qu'on ne vérifie jamais.
       CarteSigh(

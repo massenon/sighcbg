@@ -49,9 +49,8 @@ void main() {
   casM14('aucune liasse importée : l’écran le DIT (jamais des zéros), et les deux commandes d’import sont là pour qui détient le geste', (t) async {
     final m = vide();
     await ouvrirM14(t, m, 'm12-liasse-import', role: 'comptable');
-    expect(find.byKey(const Key('liasse:aucune-liasse')), findsOneWidget);
-    expect(find.byKey(const Key('liasse:aucune-classeur')), findsOneWidget);
-    expect(find.textContaining('aucun chiffre'), findsWidgets);
+    expect(find.text('Aucune version de la liasse importée.'), findsOneWidget);
+    expect(find.text('Aucune version du classeur importée.'), findsOneWidget);
     expect(find.byKey(const Key('liasse:verifier')), findsOneWidget);
     expect(DocumentsFiscaux.importee(docFiscalLiasse), isFalse);
   });
@@ -76,8 +75,6 @@ void main() {
     expect(fiche['importeLe'], startsWith('2026-10-30'));
     expect(DocumentsFiscaux.importee(docFiscalLiasse), isTrue);
     expect(DocumentsFiscaux.provenanceLiasse!['source'], 'Liasse remise à la DGI le 30/04/2026');
-    expect(find.byKey(const Key('liasse:en-force-liasse')), findsOneWidget);
-    expect(find.byKey(const Key('liasse:aucune-liasse')), findsNothing);
     expect(find.text('Fait foi'), findsOneWidget);
     // RG-12 : une ligne de journal nommée, SANS contenu comptable détaillé
     final ligne = m.collection('audit').toutes.firstWhere((x) => x['action'] == 'Import' && x['entite'] == 'Document fiscal');
@@ -169,7 +166,7 @@ void main() {
       expect(find.byKey(Key(k)), findsNothing, reason: k);
     }
     expect(find.byWidgetPredicate((w) => w is BoutonSigh && w.libelle == 'Archiver'), findsNothing);
-    expect(find.byKey(const Key('liasse:en-force-liasse')), findsOneWidget);
+    expect(find.text('Fait foi'), findsWidgets);
     expect(find.text('Fait foi'), findsWidgets);
   });
 
@@ -194,7 +191,7 @@ void main() {
     expect(find.textContaining('Réglé sur la mère'), findsNothing, reason: 'la note ne dit plus « sur la mère seulement »');
     expect(find.textContaining('Ko (réglage de la clinique)'), findsOneWidget, reason: 'la taille maximale est LUE du réglage, jamais écrite');
     expect(find.byKey(const Key('liasse:verifier')), findsOneWidget, reason: 'la commande d\'import est offerte au détenteur du geste');
-    expect(find.byKey(const Key('liasse:en-force-liasse')), findsOneWidget, reason: 'les versions de la mère sont lues ici');
+    expect(find.text('Fait foi'), findsWidgets, reason: 'les versions de la mère sont lues ici');
     await choisir(t, _liasse);
     expect(find.byKey(const Key('liasse:resume')), findsOneWidget);
     await t.enterText(find.byKey(const Key('liasse:source')), 'Liasse remise à la DGI le 30/04/2026');

@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../donnees/magasin.dart';
+import '../../donnees/tarifs_poste.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m8/commun.dart' show mecefEnService;
 import 'cs_commun.dart' show stockDe;
+import 'sp_prestataire_externe.dart';
 
 /// Briques communes des spécialités (PRD P0-12) : la collection `specialites`, les listes de choix, le formulaire ENGENDRÉ du modèle d'une fiche, et
 /// l'enregistrement d'une consultation spécialisée (la pièce, sa facture). Les règles vivent dans `packages/domaine/lib/src/specialites/`.
@@ -84,9 +86,17 @@ List<ChampDef> champsConsultationSpec(Magasin m, Fiche spec, {Fiche? rdv}) => [
           options: rdv != null && patientParCode(m, rdv['patientCode']) != null
               ? [for (final o in optionsPatients(m)) if (o.valeur == rdv['patientCode']) o]
               : optionsPatients(m)),
-      ChampDef(nom: 'medecin', libelle: 'Praticien', type: TypeChamp.select, requis: true, options: optionsPraticiens(m, spec)),
+      // Prestation réalisée par une personne de la clinique (le praticien) ou par un prestataire externe (Direction, 23/11/2026) : le praticien ne se choisit que pour la clinique.
+      ChampDef(
+          nom: 'medecin',
+          libelle: 'Praticien',
+          type: TypeChamp.select,
+          requis: true,
+          options: optionsPraticiens(m, spec),
+          condition: (controle: 'realisePar', quand: [specRealiseParClinique])),
       const ChampDef(nom: 'date', libelle: 'Date et heure', type: TypeChamp.dateHeure, requis: true),
       const ChampDef(nom: 'motif', libelle: 'Motif de la consultation', col: ColChamp.plein),
+      ...champsPrestationExterne(m),
       ...champsDeModeleSpec(spec['modele']),
     ];
 
@@ -118,7 +128,15 @@ class EmissionSpec {
     return (ligne: null, note: 'Aucun acte tarifé n’est rattaché : rien à facturer.');
   }
   final m = c.magasin;
-  final acte = m.collection('actes').actives.where((a) => a['code'] == codeActe).firstOrNull;
+  // Une SOURCE : l'acte de la collection `actes` (projection de lecture) ou, à défaut, la prestation du référentiel des prix qui porte ce code d'acte (un acte ouvert aujourd'hui
+  // n'est projeté qu'au prochain démarrage : la visite ne l'attend pas).
+  final acte = m.collection('actes').actives.where((a) => a['code'] == codeActe).firstOrNull ??
+      (() {
+        final p = TarifsPoste.prestationActe(m, codeActe);
+        return p == null || p['statut'] == 'archive'
+            ? null
+            : <String, Object?>{'code': codeActe, 'libelle': p['libelle'], 'secteur': p['secteur'] ?? '', 'codeTarif': p['codeGrille']};
+      })();
   if (acte == null) return (ligne: null, note: 'L’acte $codeActe n’est pas au catalogue : rien à facturer.');
   final jour = iso(date ?? c.aujourdhui);
   final assure = carteValide(patient, m.collection('couverturesAssurance').actives, jour);
@@ -206,10 +224,13 @@ ConsultationEnregistree enregistrerConsultationSpec(ContexteEcran c, Fiche spec,
   final reference = existante != null && '${existante['reference'] ?? ''}'.isNotEmpty
       ? '${existante['reference']}'
       : numeroSuivant('consultation.consultations', date: date, existants: col.toutes);
-  final praticien = '${valeurs['medecin'] ?? ''}';
-  final praticienId = m.collection('personnel').actives.where((e) => e['nomComplet'] == praticien).map((e) => '${e['id']}').firstOrNull;
+  // Prestation réalisée par un prestataire externe : résolue (refus nommé) AVANT toute écriture ; sa fiche, son compteur d'actes puis les champs de la prestation s'écrivent ensuite.
+  final externe = resoudrePrestationExterne(m, valeurs);
+  final praticien = externe?.nom ?? '${valeurs['medecin'] ?? ''}';
+  final praticienId = externe != null ? null : m.collection('personnel').actives.where((e) => e['nomComplet'] == praticien).map((e) => '${e['id']}').firstOrNull;
 
   final annulations = <VoidCallback>[];
+  final champsExterne = externe == null ? const <String, Object?>{} : ecrirePrestationExterne(m, externe, specialite: libelleSpec(spec), date: date, annulations: annulations);
   // La facture d'abord : elle donne le montant que la consultation porte.
   EmissionSpec? emission;
   final lg = ligneActe(c, patient, spec['acteConsultation'] as String?, categorie: 'consultation', date: date);
@@ -228,6 +249,7 @@ ConsultationEnregistree enregistrerConsultationSpec(ContexteEcran c, Fiche spec,
       reference: reference,
       motif: '${valeurs['motif'] ?? ''}'.trim().isEmpty ? null : '${valeurs['motif']}'.trim(),
       tarif: montant);
+  fiche.addAll(champsExterne);
   if (emission != null) {
     fiche['factureId'] = emission.factures.first['id'];
     fiche['factureNumero'] = emission.factures.first['numero'];
