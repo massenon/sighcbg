@@ -6,11 +6,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:sigh_domaine/sigh_domaine.dart' show collectionInstantanesStock;
 import 'package:sigh_domaine/sigh_domaine.dart' as dom show metaMigree;
-import 'package:sigh_domaine/sigh_domaine.dart' as d show colAvoirsTiersAncienne, typeAvoirFactureTiers, tiersCollectionsAPrefixe;
+import 'package:sigh_domaine/sigh_domaine.dart' as d show colAvoirsTiersAncienne, typeAvoirFactureTiers, tiersCollectionsAPrefixe, blocCollectionsAPrefixe;
 import 'tiers_poste.dart';
 import 'package:sigh_domaine/sigh_domaine.dart' show ServicesClinique, cfbMotifArchivageJeuDemo;
 import 'package:sigh_domaine/sigh_domaine.dart' as vers show colModalitesVersement, colTypesVersement, migrerTypesOperateurs, motifArchivageTypeOperateur, MigrationTypesOperateurs;
-import 'package:sigh_domaine/sigh_domaine.dart' show Agent, ElementsReference, colElementsReference, colVersements, gardeVersement, colRapprochementsVersement, gardeRapprochement, DocumentsFiscaux, colDocumentsFiscaux, gardeFicheAide, AssMigrationGaranties, RapportMigrationConstantes, assGardeGarantie, assFactureSousGrille, assMigrerGaranties, hosMigrerConstantes, cpaDoublonsDuPlan, cpcGardeArchives, cpcGardeClotures, cpcGardeEcritures, cpcGardeJournalReserve, gardePresenceValideeRh, gardeRegimeIndividuelRh, gardePlanningPersonnaliseRh, gardeSeuil, tarChampsPrixLecture, tarGardeLecture, tarGardeProduitRg02, tarGardeVersion, cpcGardeBudgets, ptaCollectionActions, ptaCollectionPlans, ptaGardeAction, ptaGardePlan, planningCollectionsSync, DroitsGestes, ContenuDonnees, migrerDonnees, schemaCleMeta;
+import 'package:sigh_domaine/sigh_domaine.dart' show Agent, blocGardeConsentement, blocGardeIntervention, ElementsReference, colElementsReference, colVersements, gardeVersement, colRapprochementsVersement, gardeRapprochement, DocumentsFiscaux, colDocumentsFiscaux, gardeFicheAide, AssMigrationGaranties, RapportMigrationConstantes, assGardeGarantie, assFactureSousGrille, assMigrerGaranties, hosMigrerConstantes, cpaDoublonsDuPlan, cpcGardeArchives, cpcGardeClotures, cpcGardeEcritures, cpcGardeJournalReserve, gardePresenceValideeRh, gardeRegimeIndividuelRh, gardePlanningPersonnaliseRh, gardeSeuil, tarChampsPrixLecture, tarGardeLecture, tarGardeProduitRg02, tarGardeVersion, cpcGardeBudgets, ptaCollectionActions, ptaCollectionPlans, ptaGardeAction, ptaGardePlan, planningCollectionsSync, DroitsGestes, ContenuDonnees, migrerDonnees, schemaCleMeta;
 
 import 'package:sigh_domaine/sigh_domaine.dart' show colMouvementsCaisse, gardeMouvementCaisse, colSessionsCaisse, colBonsRetour;
 
@@ -605,6 +605,10 @@ class Magasin {
     'administrations': 'M3',
     'admissions': 'M3',
     'checklistsBloc': 'M3',
+    'sallesBloc': 'M3',
+    'interventionsBloc': 'M3',
+    'consentementsBloc': 'M3',
+    'textesConsentementBloc': 'M3',
     'cpa': 'M3',
     'crOperatoires': 'M3',
     'crAnesthesie': 'M3',
@@ -827,8 +831,11 @@ class Magasin {
         // La caisse par sessions (23/11/2026) : un mouvement de caisse (remboursement, alimentation) est une ligne de journal, ajout seul.
         if (nom == colMouvementsCaisse) c.garder(gardeMouvementCaisse);
         // Les fiches d'aide (17/11/2026) portent, comme le planning, l'étiquette du poste dans leur identifiant.
-        if (planningCollectionsSync.contains(nom) || nom == 'fichesAide' || nom == colVersements || nom == colRapprochementsVersement || d.tiersCollectionsAPrefixe.contains(nom) || nom == colSessionsCaisse || nom == colMouvementsCaisse || nom == colBonsRetour) c.prefixePoste = () => etiquettePoste;
+        if (planningCollectionsSync.contains(nom) || nom == 'fichesAide' || nom == colVersements || nom == colRapprochementsVersement || d.tiersCollectionsAPrefixe.contains(nom) || d.blocCollectionsAPrefixe.contains(nom) || nom == colSessionsCaisse || nom == colMouvementsCaisse || nom == colBonsRetour) c.prefixePoste = () => etiquettePoste;
         // LES FACTURES À UN TIERS (23/11/2026) : une pièce émise née des lignes ne se réécrit jamais ; une version de tiers, un règlement reçu et un lettrage non plus (nouvelle version datée, avoir, délettrage motivé).
+        // LA PROGRAMMATION DU BLOC (23/11/2026) : une intervention terminée ou annulée ne se réécrit pas ; un consentement signé non plus (seule la révocation motivée se pose).
+        if (nom == 'interventionsBloc') c.garder((op, f) => blocGardeIntervention(op, f, c.parId(f['id'])));
+        if (nom == 'consentementsBloc') c.garder((op, f) => blocGardeConsentement(op, f, c.parId(f['id'])));
         if (nom == 'facturesTiers') c.garder((op, f) => gardeFactureTiersLignes(this, op, f));
         if (nom == 'tiersPayeurs') c.garder((op, f) => gardeFigeeTiers(this, nom, op, f, const ['code', 'version', 'dateEffet', 'nom', 'ifu', 'type', 'delaiPaiementJours']));
         if (nom == 'reglementsTiers') c.garder((op, f) => gardeFigeeTiers(this, nom, op, f, const ['numero', 'tiersCode', 'date', 'montant', 'mode', 'referencePaiement']));

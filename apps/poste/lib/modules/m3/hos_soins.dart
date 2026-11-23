@@ -142,7 +142,8 @@ class EcranSoins extends StatelessWidget with EcranMaquette {
 
   /// « Marquer le soin fait » : refus NOMMÉ sans la capacité ; sinon confirmation, puis l'ordonnance reçoit `statutActes`/`actesFaitsLe`/`actesFaitsPar`
   /// et la tâche est close avec l'heure et l'agent (`PR.terminer`).
-  Future<void> _soinFait(BuildContext ctx, Fiche tache) async {
+  /// Public et statique (23/11/2026) : le poste de soins par service (`m3-poste-soins`) exécute un ordre par CE geste, avec le même refus nommé, sans le recopier.
+  static Future<void> soinFait(BuildContext ctx, Fiche tache) async {
     final c = ContexteEcran.of(ctx);
     if (!peutExecuter(c)) {
       ToastsSigh.afficher(ctx, 'Cette validation revient aux infirmiers.',
@@ -187,7 +188,7 @@ class EcranSoins extends StatelessWidget with EcranMaquette {
         vide: 'Aucun acte prescrit en attente.',
         icone: LucideIcons.check,
         action: 'Marquer le soin fait',
-        surAction: (ctx, tache) => _soinFait(ctx, tache),
+        surAction: (ctx, tache) => soinFait(ctx, tache),
       ),
       const SizedBox(height: 16),
       ListenableBuilder(

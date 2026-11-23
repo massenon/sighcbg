@@ -6,6 +6,9 @@ import 'bloc_cpa.dart';
 import 'bloc_cro.dart';
 import 'bloc_cra.dart';
 import 'bloc_checklist.dart';
+import 'bloc_dossier.dart';
+import 'bloc_programmation.dart';
+import 'hos_poste_soins.dart';
 import 'bloc_demande_examen.dart';
 import 'bloc_pansements.dart';
 import 'bloc_sorties.dart';
@@ -43,6 +46,9 @@ final Map<String, ConstruireEcran> ecransM3 = {
   'm3-bloc-cro': (c, cfg) => const EcranCro(),
   'm3-cr-anesthesie': (c, cfg) => const EcranCra(),
   'm3-bloc-checklist': (c, cfg) => const EcranChecklistBloc(),
+  'm3-bloc-programmation': (c, cfg) => const EcranBlocProgrammation(),
+  'm3-bloc-dossier': (c, cfg) => const EcranBlocDossier(),
+  'm3-poste-soins': (c, cfg) => const EcranPosteSoins(),
   'm3-demande-examen': (c, cfg) => const EcranDemandeExamen(),
   'm3-bons-pansements': (c, cfg) => const EcranBonsPansements(),
   'm3-sorties': (c, cfg) => const EcranSorties(),

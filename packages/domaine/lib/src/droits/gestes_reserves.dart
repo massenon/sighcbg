@@ -331,6 +331,16 @@ const String gesteRhPlanningPersonnalise = 'rh_planning_personnalise';
 /// non utilisés qui partagent un sigle. Origine : la Direction et l'administrateur ; réattribuable à la fiche de droits du rôle. Sans lui, le bouton est ABSENT.
 const String gesteSiglesResoudreCollisions = 'sigles_resoudre_collisions';
 
+/// PROGRAMMER UNE INTERVENTION AU BLOC (Direction, 23/11/2026) : choisir salle, horaire et équipe, et les modifier tant que l'intervention n'est ni terminée ni annulée. Origine PROPOSÉE (à valider par la
+/// Direction) : le chirurgien, le surveillant et l'administrateur ; une fiche de rôle accorde ou retire. Sans lui, la commande est ABSENTE.
+const String gesteBlocProgrammer = 'bloc_programmer';
+
+/// ANNULER UNE INTERVENTION PROGRAMMÉE (motif obligatoire, la fiche est gardée : RG-14) : un geste DISTINCT de programmer. Origine PROPOSÉE (à valider) : le chirurgien, le surveillant, la Direction et l'administrateur.
+const String gesteBlocAnnuler = 'bloc_annuler';
+
+/// FAIRE SIGNER LE CONSENTEMENT ÉCLAIRÉ d'une intervention (signature du patient ou de son représentant, empreinte) et le révoquer. Origine PROPOSÉE (à valider) : le chirurgien, l'anesthésiste, le médecin et l'infirmier.
+const String gesteBlocSignerConsentement = 'bloc_signer_consentement';
+
 /// EXÉCUTER L'IMAGERIE sans la prescrire : lire tous les comptes rendus, ouvrir celui d'un examen payé, ne jamais créer de demande. Origine : le technicien d'échographie et le
 /// Responsable Radiologie (`rolesExecutantsImagerie`).
 const String gesteImagerieExecuter = 'imagerie_executer';
@@ -951,6 +961,27 @@ const List<GesteReserve> gestesReserves = [
       ecran: '',
       rolesDefaut: ['surveillant', 'da', 'admin'],
       aide: 'Définir le modèle (hebdomadaire ou mensuel) d’un agent et l’appliquer à une période : vacations écrites validées par celui qui applique. Le surveillant le règle pour SON équipe seulement. Origine : le surveillant, la DAF et l’administrateur.'),
+  GesteReserve(
+      id: gesteBlocProgrammer,
+      libelle: 'Programmer une intervention au bloc',
+      module: 'M3',
+      ecran: 'm3-bloc-programmation',
+      rolesDefaut: ['chirurgien', 'surveillant', 'admin'],
+      aide: 'Choisir la salle, l’horaire et l’équipe d’une intervention, et les modifier tant qu’elle n’est ni terminée ni annulée ; une salle ou une personne ne peut pas être sur deux interventions qui se chevauchent. Origine proposée, à valider par la Direction.'),
+  GesteReserve(
+      id: gesteBlocAnnuler,
+      libelle: 'Annuler une intervention programmée',
+      module: 'M3',
+      ecran: 'm3-bloc-programmation',
+      rolesDefaut: ['chirurgien', 'surveillant', 'direction', 'admin'],
+      aide: 'Annuler une intervention programmée ou en cours en disant pourquoi ; la fiche est gardée avec son motif et libère la salle et l’équipe. Origine proposée, à valider par la Direction.'),
+  GesteReserve(
+      id: gesteBlocSignerConsentement,
+      libelle: 'Faire signer le consentement éclairé d’une intervention',
+      module: 'M3',
+      ecran: 'm3-bloc-dossier',
+      rolesDefaut: ['chirurgien', 'anesthesiste', 'medecin', 'infirmier'],
+      aide: 'Enregistrer la signature du patient ou de son représentant (nom, date, empreinte du texte lu) au dossier opératoire, ou la révoquer avec un motif. Origine proposée, à valider par la Direction.'),
   GesteReserve(
       id: gesteSiglesResoudreCollisions,
       libelle: 'Résoudre les collisions de sigles',

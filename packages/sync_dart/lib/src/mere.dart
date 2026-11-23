@@ -104,6 +104,11 @@ const familleDeBase = <String, String>{
   // LA CAISSE PAR SESSIONS (Direction, 23/11/2026) : la session (vacation) et le bon de retour sont des fiches descriptives (A, statut qui avance, champ à champ) ; les mouvements de caisse
   // (remboursements, alimentations) sont des lignes de JOURNAL (B, ajout seul). Donnée financière : jamais vers un téléphone.
   'sessionsCaisse': 'A', 'bonsRetour': 'A', 'mouvementsCaisse': 'B',
+  // LA PROGRAMMATION DU BLOC (Direction, 23/11/2026) : les salles d'opération et les textes de consentement (référentiels de l'établissement), les interventions programmées et les consentements signés
+  // sont des fiches descriptives (A, champ à champ, identité propre à chaque poste) : deux postes qui programment la même salle hors ligne ne le savent qu'à la synchronisation, que l'écran SIGNALE
+  // (`blocConflitsExistants` du domaine). L'état d'une intervention terminée ou annulée et la signature d'un consentement sont figés par les gardes du poste (`blocGardeIntervention`, `blocGardeConsentement`).
+  // Jamais vers un téléphone (`collectionsBlocJamaisMobile`) : donnée médicale nominative (RG-13), aucun écran du mobile ne la lit.
+  'sallesBloc': 'A', 'interventionsBloc': 'A', 'consentementsBloc': 'A', 'textesConsentementBloc': 'A',
   // SATISFACTION EN LIGNE (Direction, 16/11/2026) : les LIENS de partage d'une enquête (le poste en ouvre un, la mère le publie au relais et écrit l'issue sur la même fiche) et les
   // RÉPONSES (recueillies au guichet d'un poste, ou relevées du relais et déchiffrées par la mère) : des fiches descriptives, champ à champ, dans les deux sens, pour que les statistiques
   // comptent partout les mêmes réponses. Jamais vers un téléphone (voir `collectionsPosteSeulement`).
@@ -171,6 +176,8 @@ const Set<String> collectionsAssuranceJamaisMobile = {'garanties', 'couverturesA
 const Set<String> collectionsFinanceJamaisMobile = {'budgets', 'immobilisations', 'versements', 'rapprochementsVersement', 'sessionsCaisse', 'bonsRetour', 'mouvementsCaisse'};
 /// L'instantané daté du stock (23/11/2026) : une ligne par article et par lot, chaque soir ; aucun écran du téléphone ne le lit, il ne part JAMAIS vers un téléphone (charge inutile, RG-13).
 const Set<String> collectionsInstantanesJamaisMobile = {'instantanesStock'};
+/// La programmation du bloc (23/11/2026) : interventions (patient, acte, équipe), consentements signés (texte lu, signataire) et leurs référentiels ne partent JAMAIS vers un téléphone (RG-13) ; aucun écran du mobile ne les lit.
+const Set<String> collectionsBlocJamaisMobile = {'sallesBloc', 'interventionsBloc', 'consentementsBloc', 'textesConsentementBloc'};
 /// Lot PTA (17/11/2026) : le plan de travail annuel porte des budgets prévus et des liens vers les budgets : il ne part JAMAIS vers un téléphone (RG-13) ; aucun écran du mobile ne le lit.
 final Set<String> collectionsPlanTravailJamaisMobile = {...ptaCollections};
 /// Décision 12 du 17/11/2026 : le planning (vacations, propositions, congés, missions, présences) porte des honoraires, des motifs d'absence et des horaires nominatifs : il ne part JAMAIS vers un téléphone
@@ -1028,7 +1035,7 @@ class Mere {
         // Un mobile ne reçoit pas la configuration de la clinique (comptes, hachés, droits…) : le filtre est dans la requête, de sorte que chaque page soit pleine
         // d'opérations visibles et que le curseur du téléphone avance toujours.
         // L0 : les paramètres ne passent JAMAIS par ce chemin pour un mobile ; la liste blanche lui est publiée par le pont (`Pont.diffuser`), qui la contrôle fiche par fiche.
-        final exclues = app.role == 'mobile' ? [...collectionsPosteSeulement, ...collectionsPrixJamaisMobile, ...collectionsRemunerationJamaisMobile, ...collectionsAssuranceJamaisMobile, ...collectionsFinanceJamaisMobile, ...collectionsPlanTravailJamaisMobile, ...collectionsPlanningJamaisMobile, ...collectionsPlanningPersoJamaisMobile, ...collectionsInstantanesJamaisMobile, ...collectionsFacturesTiersJamaisMobile, ...collectionsDocumentsJamaisMobile, parCollectionParametres] : const <String>[];
+        final exclues = app.role == 'mobile' ? [...collectionsPosteSeulement, ...collectionsPrixJamaisMobile, ...collectionsRemunerationJamaisMobile, ...collectionsAssuranceJamaisMobile, ...collectionsFinanceJamaisMobile, ...collectionsPlanTravailJamaisMobile, ...collectionsPlanningJamaisMobile, ...collectionsPlanningPersoJamaisMobile, ...collectionsInstantanesJamaisMobile, ...collectionsBlocJamaisMobile, ...collectionsFacturesTiersJamaisMobile, ...collectionsDocumentsJamaisMobile, parCollectionParametres] : const <String>[];
         final filtre = exclues.isEmpty ? '' : ' AND collection NOT IN (${List.filled(exclues.length, '?').join(',')})';
         // Un fileul ne reçoit que les demandes d'import qu'il a créées (la mère, jamais appelée ici par un fileul, garde tout) : le filtre est dans la requête.
         final reserve = app.role == 'mere' ? '' : _sqlDemandesDuPoste;
