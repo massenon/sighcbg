@@ -33,16 +33,19 @@ void main() {
   group('quels jeux passent par une demande', () {
     test('les jeux non restreints dont une cible est de la configuration de la mère — le Grand Stock y compris (lot IMP-E) ; jamais un jeu restreint', () {
       final demandables = {for (final j in jeuxImport) if (regime.exigeLaMere(j)) j.id};
-      expect(demandables, {'analyses', 'fournisseurs', 'assureurs', 'souscripteurs', 'plan-comptable', 'produits', 'emplacements', 'grand-stock', 'natures-facture', 'centres-couts', 'unites-labo', 'catalogue-imagerie', 'prestataires', 'garanties'},
-          reason: 'mesuré : les jeux non restreints dont une cible est de la configuration de la mère');
-      for (final jamais in ['personnel', 'patients', 'soldes-ouverture', 'stock-detail', 'transferts', 'inventaire', 'courriers', 'tarifs', 'immobilisations', 'budgets', 'couvertures-assurance']) {
+      expect(demandables, {'analyses', 'fournisseurs', 'assureurs', 'souscripteurs', 'plan-comptable', 'produits', 'emplacements', 'grand-stock', 'natures-facture', 'centres-couts', 'unites-labo', 'catalogue-imagerie', 'prestataires', 'garanties', 'personnel'},
+          reason: 'mesuré : les jeux non restreints dont une cible est de la configuration de la mère, plus le PERSONNEL (P 4, 23/11/2026 : il voyage sous le droit paie de l’auteur)');
+      for (final jamais in ['patients', 'soldes-ouverture', 'stock-detail', 'transferts', 'inventaire', 'courriers', 'tarifs', 'immobilisations', 'budgets', 'couvertures-assurance']) {
         expect(demandables.contains(jamais), isFalse, reason: '$jamais ne passe jamais par une demande');
       }
-      expect({for (final j in jeuxImport) if (j.restreint) j.id}.intersection(demandables), isEmpty, reason: 'un jeu restreint ne passe JAMAIS par une demande');
+      expect({for (final j in jeuxImport) if (j.restreint) j.id}.intersection(demandables), {'personnel'}, reason: 'un jeu restreint ne passe JAMAIS par une demande, sauf le personnel (P 4, 23/11/2026)');
+      expect({for (final j in jeuxImport) if (j.voyageSiDroitPaie) j.id}, {'personnel'}, reason: 'le drapeau ne vaut que pour le personnel : les autres jeux restreints gardent leur règle');
       // Décision de la Direction du 14/11/2026 (option 2, qui remplace E2588) : les prestataires externes ne sont plus restreints ; leur tarif par acte voyage dans la demande.
       expect(jeuPrestataires.restreint, isFalse);
       expect(demandables, contains('prestataires'));
-      expect(regime.reserveALaMere(jeuPersonnel), isTrue, reason: 'le personnel se règle à la mère : le fileul le dit');
+      expect(regime.reserveALaMere(jeuPersonnel), isFalse, reason: 'le personnel voyage dans la demande (P 4) : il n’est plus « réservé à la mère »');
+      expect(regime.exigeLaMere(jeuPersonnel), isTrue);
+      expect(regime.reserveALaMere(jeuCouverturesAssurance) || regime.exigeLaMere(jeuBudgets), isFalse);
       // Décision AB / R 1 du 23/11/2026 (remplace Q25) : le stock détail initial et le bon de transfert ne sont PLUS réservés à la mère ; le gestionnaire de stock les fait depuis son poste, un
       // fileul compris, sous l'identité de contenu du lot ; ils ne passent toujours jamais par une demande.
       for (final id in ['stock-detail', 'transferts']) {
@@ -96,8 +99,8 @@ void main() {
 
     test('un jeu restreint ne se dépose JAMAIS (refus nommé, rien écrit)', () {
       final f = fileul(role: 'admin');
-      final a = analyserFichier(jeuPersonnel, [[for (final c in jeuPersonnel.colonnes) c.label]], 'p.xlsx', f);
-      final r = importerDirectEtDemander(jeu: jeuPersonnel, analyse: a, port: f, regime: regime, idDemande: 'DIM8', poste: 'F1');
+      final a = analyserFichier(jeuPatients, [[for (final c in jeuPatients.colonnes) c.label]], 'p.xlsx', f);
+      final r = importerDirectEtDemander(jeu: jeuPatients, analyse: a, port: f, regime: regime, idDemande: 'DIM8', poste: 'F1');
       expect(r.ok, isFalse);
       expect(r.refus!.code, 'JEU_NON_DEMANDABLE');
     });
@@ -152,7 +155,7 @@ void main() {
       expect(m.toutes('patients'), isEmpty);
     });
 
-    test('P 4 (23/11/2026) : un jeu qui porte de la paie exige le droit paie de l\'AUTEUR : refus nommé DROIT_PAIE_REQUIS sans le droit (la mère le relit), JEU_RESTREINT avec', () {
+    test('P 4 (23/11/2026) : un jeu qui porte de la paie exige le droit paie de l\'AUTEUR : refus nommé DROIT_PAIE_REQUIS sans le droit (la mère le relit) ; avec le droit, le personnel n\'est plus refusé comme restreint', () {
       final d = {...demandeValide(), 'jeu': 'personnel', 'lignes': [[for (final c in jeuPersonnel.colonnes) c.label]]};
       var sans = 0;
       for (final role in ['comptable', 'caissier', 'medecin', 'reception']) {
@@ -169,7 +172,7 @@ void main() {
       final avec = ['admin', 'da'].where((r) => profilDe(base, r).aLeDroitPaie);
       expect(avec, isNotEmpty, reason: 'la matrice d\'origine donne le droit paie à au moins un de ces rôles');
       for (final role in avec) {
-        expect(traiterDemandeImport(d, mere(profilDe(base, role)), jeuImportParId, regime: regime).code, 'JEU_RESTREINT', reason: 'avec le droit paie, un jeu restreint ne passe toujours pas par une demande');
+        expect(traiterDemandeImport(d, mere(profilDe(base, role)), jeuImportParId, regime: regime).code, isNot(anyOf('JEU_RESTREINT', 'DROIT_PAIE_REQUIS')), reason: 'avec le droit paie, le personnel passe (décision P 4 : il voyage)');
       }
       // Côté fileul : sans le droit paie de l'auteur, rien n'est écrit ni déposé.
       final f = fileul(role: 'caissier');
@@ -179,6 +182,79 @@ void main() {
       expect(r.refus!.code, 'DROIT_PAIE_REQUIS');
       expect(f.toutes('personnel'), isEmpty);
       expect(refusDroitPaieDemande(jeuFournisseurs, profilDe(base, 'caissier')), isNull, reason: 'un jeu sans colonne de paie n\'est pas concerné');
+    });
+
+    // P 4 (Direction, 23/11/2026) : LE PERSONNEL VOYAGE. Fileul (auteur avec le droit paie) -> demande -> mère (relit le droit paie, applique sous les mêmes identifiants).
+    group('P 4 : le personnel voyage dans la demande', () {
+      setUpAll(() => ServicesClinique.brancher(() => [for (final l in ['Soins infirmiers']) {'libelle': l}], () => const []));
+      tearDownAll(ServicesClinique.debrancher);
+      final avec = ['admin', 'da'].where((r) => profilDe(base, r).aLeDroitPaie).toList();
+      final lignesPersonnel = [
+        [for (final c in jeuPersonnel.colonnes) c.label],
+        [...ligneExemple(jeuPersonnel)]
+          ..[0] = 'M900'
+          ..[1] = 'FICTIF'
+          ..[2] = 'Alpha'
+          ..[jeuPersonnel.colonnes.indexWhere((c) => c.cle == 'salaireBase')] = 123457,
+      ];
+      PortImportMemoire fileulP(String role) => PortImportMemoire({}, profilFixe: profilDe(base, role), utilisateurFixe: 'AUTEUR F1', prefixeId: 'EMPF1-', jourFixe: '2026-11-23');
+      PortImportMemoire mereP(String role, {Map<String, Object?> jeu = const {}}) => PortImportMemoire(jeu, profilFixe: profilDe(base, role), utilisateurFixe: 'AUTEUR F1', prefixeId: 'EMP', jourFixe: '2026-11-23');
+      ImportDirectEtDemande deposerP(PortImportMemoire f, {String id = 'DIMP1'}) {
+        final a = analyserLignes(jeuPersonnel, lignesPersonnel, 'personnel.xlsx', f, options: OptionsImport(colonnesAccordees: f.profil.aLeDroitPaie ? {...jeuPersonnel.colonnesReservees} : const {}));
+        return importerDirectEtDemander(jeu: jeuPersonnel, analyse: a, port: f, regime: regime, idDemande: id, poste: 'F1');
+      }
+
+      test('avec le droit paie : le fileul écrit chez lui et dépose ; la mère relit le droit, applique sous les mêmes identifiants ; le verdict EFFACE les lignes ; aucun montant au journal', () {
+        expect(avec, isNotEmpty);
+        final f = fileulP(avec.first);
+        final dep = deposerP(f);
+        expect(dep.ok, isTrue, reason: '${dep.refus?.code} ${dep.refus?.motif}');
+        expect(dep.demande!['jeu'], 'personnel');
+        expect(f.actives('personnel'), hasLength(1));
+        expect(f.actives('personnel').single['salaireBase'], 123457);
+        final m = mereP(avec.first);
+        final v = traiterDemandeImport({...dep.demande!}, m, jeuImportParId, regime: regime);
+        expect(v.appliquee, isTrue, reason: '${v.code} ${v.motif}');
+        expect(m.actives('personnel').single['id'], f.actives('personnel').single['id'], reason: 'même identifiant : une fiche par agent, jamais deux');
+        expect(m.actives('personnel').single['salaireBase'], 123457);
+        expect(v.versChamps(traitePar: 'Mère', traiteLe: '2026-11-23')['lignes'], isEmpty);
+        for (final l in [...f.journal, ...m.journal]) {
+          expect(l, isNot(contains('123457')), reason: 'le journal ne porte jamais un montant de salaire');
+        }
+      });
+
+      test('sans le droit paie : refus nommé DROIT_PAIE_REQUIS au fileul (rien écrit, rien déposé) ET à la mère (demande forgée, rien écrit)', () {
+        final sans = ['comptable', 'caissier', 'medecin', 'reception'].where((r) => !profilDe(base, r).aLeDroitPaie).toList();
+        expect(sans, isNotEmpty);
+        for (final role in sans) {
+          final f = fileulP(role);
+          final dep = deposerP(f);
+          expect(dep.ok, isFalse, reason: role);
+          expect(dep.refus!.code, 'DROIT_PAIE_REQUIS', reason: role);
+          expect(f.toutes('personnel'), isEmpty, reason: 'rien n’est écrit chez le fileul');
+          // Une demande forgée par un auteur qui a le droit chez lui mais pas à la mère : la mère relit SA matrice.
+          final forgee = {...deposerP(fileulP(avec.first), id: 'DIMF').demande!, 'demandeRole': role};
+          final m = mereP(role);
+          final v = traiterDemandeImport(forgee, m, jeuImportParId, regime: regime);
+          expect(v.code, 'DROIT_PAIE_REQUIS', reason: role);
+          expect(m.toutes('personnel'), isEmpty, reason: 'rien n’est écrit à la mère');
+        }
+      });
+
+      test('un refus de la mère sur le personnel ne cite jamais une valeur de cellule (code seulement)', () {
+        final dep = deposerP(fileulP(avec.first));
+        final m = mereP(avec.first, jeu: {
+          'personnel': [
+            {'id': 'EMP1', 'matricule': 'M900', 'nom': 'AUTRE', 'prenom': 'X', 'statut': 'actif'}
+          ]
+        });
+        final v = traiterDemandeImport({...dep.demande!}, m, jeuImportParId, regime: regime);
+        expect(v.appliquee, isFalse);
+        expect(v.code, 'DOUBLON_MAGASIN');
+        expect('${v.motif}${v.geste}', isNot(contains('123457')));
+        expect(v.motif, isNot(contains('FICTIF')), reason: 'ni nom ni valeur de cellule dans le verdict');
+        expect(m.actives('personnel'), hasLength(1), reason: 'rien n’est écrit à la mère');
+      });
     });
 
     test('FORGÉE : un jeu que la mère n\'écrit pas seule (courriers restreints, stock vivant) ou un jeu inconnu ne passe pas', () {

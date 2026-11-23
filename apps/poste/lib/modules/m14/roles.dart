@@ -1031,7 +1031,7 @@ class _OngletImportState extends State<_OngletImport> {
                 final d = droitDe(j.ecran);
                 final peut = d.voir && d.editer;
                 final voie = j.restreint
-                    ? (regime.reserveALaMere(j) ? 'Restreint, réservé à la mère' : 'Restreint : jamais par une demande')
+                    ? (regime.reserveALaMere(j) ? 'Restreint, réservé à la mère' : (regime.exigeLaMere(j) ? 'Restreint : demande à la mère sous le droit paie' : 'Restreint : jamais par une demande'))
                     : (regime.exigeLaMere(j) ? 'Via la mère (demande)' : 'Local au poste');
                 return ligne(
                     cle: Key('m14:import:${j.id}'),

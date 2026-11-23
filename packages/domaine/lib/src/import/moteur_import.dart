@@ -283,6 +283,7 @@ class JeuImport {
     this.ignorable = false,
     this.restreint = false,
     this.reserveMere = false,
+    this.voyageSiDroitPaie = false,
     this.lotParIdentite = false,
     this.colonnesReservees = const {},
     this.octetsMaxDefaut = octetsMaxImportDefaut,
@@ -302,8 +303,13 @@ class JeuImport {
 
   /// La SENSIBILITÉ du jeu (lot IMP-C) : un jeu RESTREINT porte des données nominatives, de rémunération, de comptabilité ou de stock vivant (patients, personnel, soldes d'ouverture,
   /// stock initial, transferts, comptage d'inventaire, courriers). Il ne passe JAMAIS par une demande d'import à la mère (les lignes du fichier ne voyagent pas dans une fiche partagée,
-  /// RG-13) et ses refus ne citent jamais une valeur de cellule hors du poste qui l'importe.
+  /// RG-13) et ses refus ne citent jamais une valeur de cellule hors du poste qui l'importe. Une seule exception, voulue par la Direction : [voyageSiDroitPaie] (le personnel).
   final bool restreint;
+
+  /// Décision de la Direction du 23/11/2026 (validations une à une, P 4 : « FAIRE VOYAGER le personnel dans la demande », qui remplace « jeu restreint jamais en demande » POUR LE PERSONNEL SEULEMENT) :
+  /// ce jeu restreint (il porte de la paie) passe par une demande d'un fileul à la mère, SEULEMENT si l'AUTEUR détient le droit paie (`DROIT_PAIE_REQUIS`, jugé par le fileul avant toute écriture, relu par la mère).
+  /// Les autres jeux restreints gardent leur règle (jamais en demande). Les lignes ne sont lues que de la mère et du poste auteur (la collection des demandes ne se synchronise qu'entre eux) et le verdict les efface.
+  final bool voyageSiDroitPaie;
 
   /// Q25 (Direction, 16/11/2026) : le jeu s'importe AU POSTE DE LA MÈRE seulement, même quand aucune de ses cibles n'est de la configuration : le stock détail initial et le bon de transfert écrivent des
   /// MOUVEMENTS de stock (RG-03 : le stock ne devient jamais négatif, un justificatif par sortie) ; deux postes qui les écriraient chacun de leur côté romprait l'unicité de la situation de départ.

@@ -34,8 +34,14 @@ void main(List<String> args) {
       final port = PortImportMemoire(_magasin(entree['magasin']), profilFixe: _profil(m, role), utilisateurFixe: '${entree['par']}', prefixeId: 'P$poste-', jourFixe: '2026-11-12');
       final jeu = jeuImportParId('${entree['jeu']}')!;
       final lignes = [for (final l in (entree['lignes'] as List)) [for (final c in (l as List)) c]];
-      final a = analyserLignes(jeu, lignes, 'fichier.xlsx', port);
-      if (!_regime.exigeLaMere(jeu)) {
+      final a = analyserLignes(jeu, lignes, 'fichier.xlsx', port, options: OptionsImport(colonnesAccordees: port.profil.aLeDroitPaie ? {...jeu.colonnesReservees} : const {}));
+      final sansPaie = refusDroitPaieDemande(jeu, port.profil);
+      if (sansPaie != null) {
+        // P 4 (23/11/2026) : un jeu qui porte de la paie ne part que sous le droit paie de l'AUTEUR : refus nommé avant tout.
+        sortie
+          ..['ok'] = false
+          ..['refus'] = {'code': sansPaie.code, 'motif': sansPaie.motif, 'geste': sansPaie.geste};
+      } else if (!_regime.exigeLaMere(jeu)) {
         // Un jeu restreint ne se dépose JAMAIS : refus avant même de regarder le fichier.
         sortie
           ..['ok'] = false

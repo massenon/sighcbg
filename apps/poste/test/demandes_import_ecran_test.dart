@@ -107,8 +107,9 @@ void main() {
     final m = magasin();
     final svc = ServiceDemandesImport.de(m)..fileulRattache = (() => true);
     expect(svc.passeParUneDemande(jeuPatients), isFalse);
-    expect(svc.passeParUneDemande(jeuPersonnel), isFalse);
-    expect(svc.reserveALaMere(jeuPersonnel), isTrue, reason: 'le personnel est restreint ET de la configuration de la mère : il se règle à la mère, le fileul le dit');
+    expect(svc.passeParUneDemande(jeuPersonnel), isTrue, reason: 'P 4 (23/11/2026) : le personnel voyage dans la demande, sous le droit paie de l’auteur');
+    expect(svc.reserveALaMere(jeuPersonnel), isFalse, reason: 'le personnel n’est plus « réservé à la mère » : il voyage, sous le droit paie');
+    expect(svc.passeParUneDemande(jeuCouverturesAssurance), isFalse, reason: 'les autres jeux restreints gardent leur règle');
     expect(svc.reserveALaMere(jeuStockDetail), isFalse, reason: 'AB / R 1 du 23/11/2026 : le stock détail initial se fait depuis le poste du gestionnaire de stock, un fileul compris');
     expect(svc.reserveALaMere(jeuTransferts), isFalse, reason: 'AB / R 1 : le bon de transfert aussi');
     expect((ServiceDemandesImport.de(magasin())..fileulRattache = (() => false)).reserveALaMere(jeuStockDetail), isFalse, reason: 'à la mère, ils s’importent comme avant');
