@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
+import 'package:sigh_poste/donnees/tarifs_poste.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/modules/m2/sp_travail.dart' show entreprisesClientes, naturesAjoutees;
 
@@ -488,8 +489,17 @@ void main() {
       expect(c['entrepriseId'], sous['id']);
       final nat = m.collection(colElementsReference).toutes.where((f) => f['liste'] == refListeNaturesVisiteTravail);
       expect(nat.map((f) => f['libelle']), ['Visite de pré-reprise'], reason: 'la nature enrichit le référentiel (en base)');
-      // sans acte tarifé : aucune pièce de caisse pour la visite elle-même, la fiche d'aptitude reste tarifée
+      // Direction, 23/11/2026 : la nature ajoutée reçoit son ACTE au catalogue tarifaire (famille consultation, secteur Médecine du travail), SANS PRIX (« à valider », rien d'inventé)
+      final ele = m.collection(colElementsReference).toutes.firstWhere((f) => f['liste'] == refListeNaturesVisiteTravail);
+      expect(ele['acteCode'], 'MT06');
+      final presta = m.collection(tarCollectionTarifs).toutes.firstWhere((p) => p['code'] == 'MT06');
+      expect([presta['libelle'], presta['famille'], presta['secteur'], presta['codeGrille'], presta['statut']], ['Visite de pré-reprise', 'CONSULTATION', 'Médecine du travail', 'MT-N06', 'actif']);
+      expect(m.collection(tarCollectionVersions).toutes.where((v) => v['code'] == 'MT06'), isEmpty, reason: 'aucun prix proposé par le logiciel');
+      expect(TarifsPoste.entreeGrille(m, 'MT-N06', aujourdhui: DateTime(2026, 8, 20))?['prixAValider'], isTrue);
+      expect(m.collection('notifications').toutes.where((n) => n['type'] == 'prix_a_tarifer' && n['reference'] == 'MT06'), hasLength(1), reason: 'la DAF est prévenue');
+      // d'ici là : aucune pièce de caisse pour la visite elle-même, l'écran le dit nommément ; la fiche d'aptitude reste tarifée
       expect(m.collection('factures').toutes.where((f) => f['type'] == 'Médecine du travail'), isEmpty);
+      expect(find.textContaining('l’acte MT06 est au catalogue tarifaire, prix à valider'), findsWidgets);
       // les visites suivantes proposent l'une et l'autre ; la même entreprise saisie à nouveau ne crée pas de doublon
       expect(entreprisesClientes(m).map((e) => e['nom']), contains('Menuiserie du Nord'));
       expect(mdtNaturesProposees(naturesAjoutees(m)).map((n) => n.libelle), contains('Visite de pré-reprise'));
@@ -505,6 +515,36 @@ void main() {
       expect(m.collection('souscripteurs').toutes.where((s) => '${s['nom']}'.toLowerCase().contains('menuiserie')), hasLength(1));
       expect(m.collection(colElementsReference).toutes.where((f) => f['liste'] == refListeNaturesVisiteTravail), hasLength(1));
       expect(m.collection('consultations').toutes, hasLength(2));
+    });
+
+    cas('une nature ajoutée dont le prix est ensuite validé : la visite suivante génère sa pièce de caisse, au prix posé (bout en bout)', (t) async {
+      final m = magasin(patients: 3, consultations: false);
+      Future<void> visite(String nature, {String? libre}) async {
+        await toucher(t, find.text('Nouvelle visite').first);
+        await choisir(t, 'nature', nature);
+        if (libre != null) await saisir(t, 'natureAutre', libre);
+        await choisir(t, 'entrepriseId', 'Société Cotonnière du Borgou');
+        await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+        await saisir(t, 'q_poste', 'Menuisier');
+        await choisir(t, 'q_aptitude', 'Apte');
+        await saisir(t, 'diagnostic', 'RAS');
+        await toucher(t, find.text('Enregistrer la visite').last);
+      }
+
+      await ouvrir(t, m, 'm2-mdt-visites', role: 'medecin');
+      await visite('Autre…', libre: 'visite de pré-reprise');
+      expect(m.collection('factures').toutes.where((f) => f['type'] == 'Médecine du travail'), isEmpty, reason: 'prix à valider : aucune pièce de caisse, dit à l\'écran');
+      // La Direction pose le prix par « Tarifs et prix » : une version validée, en vigueur.
+      m.collection(tarCollectionVersions).inserer({
+        'id': 'MT06@2026-01-01@1', 'code': 'MT06', 'version': 1, 'prixNonAssure': 7500, 'prixAssure': 7500, 'etatAssure': 'montant', 'origine': 'saisie', 'statut': 'valide',
+        'dateEffet': '2026-01-01', 'motif': 'Prix posé par la Direction (test)', 'decidePar': 'Direction', 'decideLe': '2026-01-01',
+      });
+      await visite('Visite de pré-reprise');
+      final fac = m.collection('factures').toutes.where((f) => f['type'] == 'Médecine du travail').toList();
+      expect(fac, hasLength(1), reason: 'dès que le prix est validé, la visite génère sa pièce de caisse');
+      expect(((fac.single['lignes'] as List).first as Map)['acteCode'], 'MT06');
+      expect(fac.single['montantTTC'], 7500);
+      expect(m.collection(tarCollectionTarifs).toutes.where((p) => p['code'] == 'MT06'), hasLength(1), reason: 'l\'acte n\'est ouvert qu\'une fois');
     });
 
     cas('« Autre… » sans libellé : refus, rien d\'écrit', (t) async {

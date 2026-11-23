@@ -24,6 +24,7 @@ import 'donnees/cle_clinique_poste.dart';
 import 'donnees/magasin.dart';
 import 'donnees/tarifs_poste.dart';
 import 'modules/m2/cs_tarifs_consultation.dart' show assurerConsultationsSpecialites;
+import 'modules/m2/sp_natures_travail.dart' show assurerActesNaturesTravail;
 import 'sync/pieces_mises_de_cote.dart';
 import 'sync/service_demandes_tarif.dart';
 import 'sync/service_circuit_achats.dart';
@@ -263,6 +264,8 @@ Future<void> main() async {
     TarifsPoste.assurerAnalyses(magasin);
     // Une spécialité sans prestation de consultation obtient la sienne, « sans prix, à valider » (écran « Tarifs de consultation »).
     assurerConsultationsSpecialites(magasin);
+    // Une nature de visite de médecine du travail ajoutée sur un poste rattaché obtient son acte, « sans prix, à valider » (Direction, 23/11/2026).
+    assurerActesNaturesTravail(magasin);
     // AJ (note de la Direction du 16/11/2026) : CERT-APT-2 (5 000, SOS seule) et son type de pièce numérotée, amorcés une fois, sans rien écraser.
     TarifsPoste.amorcerDecisionsDirection(magasin);
   }

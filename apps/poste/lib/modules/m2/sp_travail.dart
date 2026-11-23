@@ -11,6 +11,7 @@ import '../../impression/piece.dart' show BlocTexte, Signature;
 import 'ag_commun.dart';
 import 'ag_rendezvous.dart' show EcranCrudAg;
 import 'sp_commun.dart';
+import 'sp_natures_travail.dart';
 import 'sp_ecrans.dart' show dateHeureFr, specVrai;
 
 /// LA MÉDECINE DU TRAVAIL — cœur de métier de la clinique et seule spécialité aux écrans propres : les visites (embauche, périodique, reprise) et la
@@ -133,7 +134,7 @@ ConsultationEnregistree enregistrerVisiteTravail(ContexteEcran c, Fiche spec, Ma
   final ajoutees = naturesAjoutees(m);
   final rn = mdtResoudreNature(v['nature'], libelleLibre: v['natureAutre'], ajoutees: ajoutees);
   if (rn.nature == null) throw _refusVisite(rn.refus!);
-  final nature = rn.nature!;
+  var nature = rn.nature!;
   final re = mdtResoudreEntreprise(v['entrepriseId'], nomLibre: v['entrepriseAutre'], entreprises: entreprisesClientes(m));
   if (re.entreprise == null) throw _refusVisite(re.refus!);
   final choisie = re.entreprise!;
@@ -178,11 +179,24 @@ ConsultationEnregistree enregistrerVisiteTravail(ContexteEcran c, Fiche spec, Ma
         prefixe: 'ELR');
     annulations.add(r.annuler);
   }
+  // UN ACTE ET UN TARIF POUR LA NATURE AJOUTÉE (Direction, 23/11/2026) : sa prestation s'ouvre au catalogue tarifaire SANS PRIX (« à valider »), et la visite la facture dès que le prix est validé.
+  // Sur un poste rattaché le référentiel des prix s'écrit sur la mère seule : la nature reste sans acte, et la note le dit.
+  if (nature.acte == null) {
+    for (final o in assurerActesNaturesTravail(m, horloge: () => c.aujourdhui)) {
+      annulations.add(o.annuler);
+    }
+    final a = acteDeNatureAjoutee(m, nature.libelle);
+    if (a != null) nature = MdtNatureRetenue(nature.code, nature.libelle, acte: a.acte, codeTarif: a.codeTarif, ajoutee: nature.ajoutee);
+  }
 
-  // La visite passe par la caisse ; un acte sans tarif est DIT, jamais facturé à zéro. Une nature saisie librement n'a pas d'acte tarifé : la visite s'enregistre, sans pièce de caisse, et le dit.
-  final ({Map<String, Object?>? ligne, String? note}) lg = nature.acte == null
-      ? (ligne: null, note: 'Nature « ${nature.libelle} » sans acte tarifé : aucune pièce de caisse n’est émise. Tarifer l’acte dans « Tarifs et prix » pour la facturer.')
+  // La visite passe par la caisse ; un acte sans tarif est DIT, jamais facturé à zéro. Une nature ajoutée a son acte, sans prix tant que la Direction ne l'a pas posé : la visite s'enregistre, sans
+  // pièce de caisse, et le dit nommément ; dès que le prix est validé, les visites suivantes de cette nature génèrent leur pièce.
+  ({Map<String, Object?>? ligne, String? note}) lg = nature.acte == null
+      ? (ligne: null, note: 'Nature « ${nature.libelle} » sans acte ouvert au catalogue tarifaire : aucune pièce de caisse n’est émise. L’acte s’ouvre sur le poste mère (prix à valider dans « Tarifs et prix »).')
       : ligneActe(c, patient, nature.acte!, categorie: 'medecine_travail', date: date);
+  if (lg.ligne == null && nature.acte != null && mdtNature(nature.code) == null) {
+    lg = (ligne: null, note: mdtNoteNatureSansPrix(nature.libelle, nature.acte!));
+  }
   EmissionSpec? emission;
   if (lg.ligne != null) {
     emission = emettrePiece(c, patient, [lg.ligne!], specTypeMedecineTravail, complement: {'entrepriseId': entrepriseId, 'specialite': _code});

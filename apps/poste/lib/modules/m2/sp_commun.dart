@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../donnees/magasin.dart';
+import '../../donnees/tarifs_poste.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m8/commun.dart' show mecefEnService;
@@ -118,7 +119,15 @@ class EmissionSpec {
     return (ligne: null, note: 'Aucun acte tarifé n’est rattaché : rien à facturer.');
   }
   final m = c.magasin;
-  final acte = m.collection('actes').actives.where((a) => a['code'] == codeActe).firstOrNull;
+  // Une SOURCE : l'acte de la collection `actes` (projection de lecture) ou, à défaut, la prestation du référentiel des prix qui porte ce code d'acte (un acte ouvert aujourd'hui
+  // n'est projeté qu'au prochain démarrage : la visite ne l'attend pas).
+  final acte = m.collection('actes').actives.where((a) => a['code'] == codeActe).firstOrNull ??
+      (() {
+        final p = TarifsPoste.prestationActe(m, codeActe);
+        return p == null || p['statut'] == 'archive'
+            ? null
+            : <String, Object?>{'code': codeActe, 'libelle': p['libelle'], 'secteur': p['secteur'] ?? '', 'codeTarif': p['codeGrille']};
+      })();
   if (acte == null) return (ligne: null, note: 'L’acte $codeActe n’est pas au catalogue : rien à facturer.');
   final jour = iso(date ?? c.aujourdhui);
   final assure = carteValide(patient, m.collection('couverturesAssurance').actives, jour);
