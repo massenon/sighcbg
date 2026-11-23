@@ -43,9 +43,9 @@ class RelaisMereHttp implements RelaisMere {
               },
               body: jsonEncode(corps))
           .timeout(const Duration(seconds: 8));
-    } catch (e) {
+    } catch (_) {
       throw ActivationRefusee('relais_injoignable',
-          'Le relais n’a pas répondu : l’activation exige de le joindre (une seule mère par clinique). $e');
+          'Le relais n’a pas répondu : l’activation exige de le joindre (une seule mère par clinique). Vérifiez l’adresse du relais (sans « https:// ») et la connexion Internet de ce poste.');
     }
     if (r.statusCode == 200) return;
     final j = r.body.isEmpty ? const {} : (jsonDecode(r.body) as Map);

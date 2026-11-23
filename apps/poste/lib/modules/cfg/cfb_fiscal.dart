@@ -130,7 +130,8 @@ class _EtatFiscalite extends State<EcranFiscalite> {
       'bp': i.bp,
       'devise': i.devise,
       'codeDevise': i.codeDevise,
-      'regimeTva': idRegimeTva(i.regimeTva, regimes),
+      // Par défaut la clinique est EXONÉRÉE de TVA (Direction, 23/11/2026) : sans régime enregistré, la liste propose « Exonéré de TVA ».
+      'regimeTva': idRegimeTva(i.regimeTva, regimes).isNotEmpty ? idRegimeTva(i.regimeTva, regimes) : (regimes.where((r) => r.taux == 0).firstOrNull?.id ?? ''),
       'regimeImposition': i.regimeImposition,
     });
   }

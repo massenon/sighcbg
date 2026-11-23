@@ -29,6 +29,7 @@ void main() {
     final m = Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
     await ouvrirM14(t, m, 'cfg-fiscalite', role: 'admin');
     expect(find.byKey(const Key('kit:champ:regimeTva')), findsOneWidget);
+    expect(find.text('Exonéré de TVA'), findsWidgets, reason: 'exonéré par défaut : la liste propose « Exonéré de TVA » tant qu’aucun régime n’est enregistré');
     expect(find.byKey(const Key('kit:champ:regimeImposition')), findsOneWidget, reason: 'le régime d’imposition est un second champ de sélection');
     expect(find.descendant(of: find.byKey(const Key('kit:champ:regimeImposition')), matching: find.byType(TextField)), findsNothing);
     expect(find.descendant(of: find.byKey(const Key('kit:champ:regimeTva')), matching: find.byType(TextField)), findsNothing, reason: 'une liste, pas une saisie libre');
