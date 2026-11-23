@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../donnees/magasin.dart';
+import 'moteur_tesseract.dart';
 import 'service_fichiers.dart';
 
 /// LA LECTURE OCR DES SCANS AU POSTE (lots OCR-prep et OCR-C, portés de la clinique sœur vers l'architecture Baguidi) : AUCUN moteur choisi, AUCUN moteur livré, AUCUNE qualité promise.
@@ -112,6 +113,29 @@ class OcrPoste extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Cherche Tesseract sur ce poste (`{app}\ocr\tesseract.exe` ou le chemin réglé) et, s'il est là, l'enregistre ; la lecture démarre d'office (réglage par défaut) et rattrape les scans
+  /// déjà déposés. Rend la raison, dite à l'écran quand le moteur est absent (la lecture reste alors désactivée).
+  Future<String> detecterTesseract({String? chemin}) async {
+    final d = await MoteurTesseract.detecter(chemin: chemin);
+    raisonMoteur = d.raison;
+    final m = d.moteur;
+    if (m == null) {
+      _moteurs.remove(MoteurTesseract.idMoteur);
+      notifyListeners();
+      return d.raison;
+    }
+    enregistrer(m);
+    if (pret) {
+      reprendre();
+      balayer();
+      demarrer();
+    }
+    return d.raison;
+  }
+
+  /// La dernière raison de la détection du moteur local (vide : pas encore cherché).
+  String raisonMoteur = '';
+
   void retirer([String? id]) {
     if (id == null) {
       _moteurs.clear();
@@ -127,7 +151,17 @@ class OcrPoste extends ChangeNotifier {
 
   // --- réglage : décidé à la mère, lu partout ------------------------------------------------------------------------------------------
 
-  ReglageOcr get reglage => ocrReglageLire(magasin.collection(ocrReglages).parId('ocr'));
+  /// Le réglage en vigueur. DÉFAUT (décision T du 23/11/2026) : tant que la mère n'a rien réglé, la lecture est ACTIVE si le moteur Tesseract est détecté sur CE poste ; sans moteur, elle reste
+  /// désactivée et le dit. Un réglage posé à la mère (daté, motivé) l'emporte toujours, y compris pour désactiver.
+  ReglageOcr get reglage {
+    final fiche = magasin.collection(ocrReglages).parId('ocr');
+    final t = _moteurs[MoteurTesseract.idMoteur];
+    if (fiche == null && t != null) return const ReglageOcr(actif: true, moteur: MoteurTesseract.idMoteur, motif: reglageParDefautMotif);
+    return ocrReglageLire(fiche);
+  }
+
+  /// Le motif affiché tant que le réglage est le défaut.
+  static const reglageParDefautMotif = 'Défaut : lecture active dès que le moteur Tesseract est détecté sur le poste';
 
   /// Le moteur choisi AU RÉGLAGE, s'il est installé sur CE poste ; `null` sinon (et l'état le dit : un poste dont le moteur n'est pas disponible le dit).
   MoteurOcr? get moteurActif {

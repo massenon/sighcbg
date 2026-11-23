@@ -53,9 +53,6 @@ RefusFichier? ocrRefusCorrection({required bool peutEditerEcran, required String
   if (parent == null) return (refus: ocrRefus(CodeOcr.versionInconnue, 'la version à corriger n’existe pas pour ce scan', 'Rouvrir l’historique des lectures.'), fiche: null);
   final propre = texte.replaceAll('\r\n', '\n').trim();
   if (propre.isEmpty) return (refus: ocrRefus(CodeOcr.texteVide, 'le texte corrigé est vide', 'Saisir le texte, ou laisser la version actuelle.'), fiche: null);
-  if (propre.length > ocrCorrectionMax) {
-    return (refus: ocrRefus(CodeOcr.texteTropLong, 'le texte corrigé dépasse $ocrCorrectionMax caractères', 'Ne garder que le texte utile à la recherche.'), fiche: null);
-  }
   if (propre == '${parent['texteBrut'] ?? ''}'.replaceAll('\r\n', '\n').trim()) {
     return (refus: ocrRefus(CodeOcr.aucunChangement, 'le texte n’a pas changé : ce n’est pas une correction', 'Modifier le texte avant d’enregistrer.'), fiche: null);
   }
@@ -71,8 +68,8 @@ RefusFichier? ocrRefusCorrection({required bool peutEditerEcran, required String
       'sha256': sha,
       'texteBrut': propre,
       'brutTronque': false,
-      'texte': norm.take(ocrMotsMax).join(' '),
-      'motsTronques': norm.length > ocrMotsMax,
+      'texte': norm.join(' '),
+      'motsTronques': false,
       'nbMots': norm.length,
       'texteSource': 'humain',
       'corrigeDe': parentId,

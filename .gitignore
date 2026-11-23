@@ -53,3 +53,7 @@ prototype_html/api/sauvegardes/
 packages/sync_dart/build/
 .claude/worktrees/
 .claude/settings.local.json
+
+# ---- moteur OCR local (Tesseract) : jamais committe, recupere par tools/ocr/telecharger-tesseract.mjs ----
+tools/ocr/.cache/
+apps/poste/installer/ocr/

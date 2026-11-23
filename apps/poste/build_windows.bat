@@ -99,6 +99,18 @@ for %%D in (msvcp140.dll vcruntime140.dll vcruntime140_1.dll) do (
 )
 
 echo.
+echo   Moteur de lecture des scans ^(Tesseract, SIGH_OCR^)
+if /I "%SIGH_OCR%"=="aucun" (
+  echo   SIGH_OCR=aucun : installateur SANS moteur ^(la lecture des scans restera desactivee^)
+) else (
+  node ..\..\tools\ocr\telecharger-tesseract.mjs --verifier >nul 2>&1
+  if errorlevel 1 (
+    node ..\..\tools\ocr\telecharger-tesseract.mjs || ( echo ECHEC : moteur Tesseract non prepare ^(Node et 7-Zip requis ; SIGH_OCR=aucun pour construire sans moteur^). & goto :echec )
+  )
+  echo   Tesseract : OK ^(installer\ocr, empreintes verifiees^)
+)
+
+echo.
 echo [8/9] Verification des fichiers a installer ^(le premier absent est nomme^)
 for %%F in ("%SORTIE%\%EXE%" "%SORTIE%\flutter_windows.dll" "%SORTIE%\sqlite3mc.dll" "%SORTIE%\data\app.so" "%SORTIE%\data\icudtl.dat" "%SORTIE%\data\flutter_assets" "windows\runner\resources\app_icon.ico" "installer\sigh_poste.iss") do (
   if not exist %%F ( echo ECHEC : fichier ou dossier manquant : %%~F & goto :echec )

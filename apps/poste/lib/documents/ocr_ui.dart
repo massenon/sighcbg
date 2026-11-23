@@ -241,7 +241,7 @@ class CarteReglageOcr extends StatelessWidget {
               NoteSigh('Le moteur « $choisi », choisi au réglage de la mère, n’est pas installé sur ce poste : ce poste ne lit aucun scan et le dit (« texte non indexé »). Il reçoit pourtant les textes lus par les autres postes.',
                   key: const Key('ocr:moteur-indisponible'), ton: TonSigh.attention, icone: LucideIcons.triangleAlert)
             else if (!o.moteurInstalle)
-              NoteSigh('${ocrRaisonSansMoteur[0].toUpperCase()}${ocrRaisonSansMoteur.substring(1)}. La Direction a décidé de choisir le moteur après un essai sur trois vrais scans.', key: const Key('ocr:sans-moteur')),
+              NoteSigh('${ocrRaisonSansMoteur[0].toUpperCase()}${ocrRaisonSansMoteur.substring(1)} : la lecture reste désactivée. ${o.raisonMoteur.isEmpty ? 'Le moteur local est Tesseract, installé avec le poste.' : '${o.raisonMoteur[0].toUpperCase()}${o.raisonMoteur.substring(1)}.'}', key: const Key('ocr:sans-moteur')),
             const SizedBox(height: 8),
             if (mere && peutRegler)
               BoutonSigh(key: const Key('ocr:bouton-reglage'), libelle: 'Régler la lecture des scans', icone: LucideIcons.scanText, variante: VarianteBouton.secondaire, onPressed: () => _ouvrirReglage(context, o, peutRegler))
