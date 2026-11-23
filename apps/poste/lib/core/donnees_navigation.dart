@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../donnees/magasin.dart';
+import '../modules/cfg/cfb_livraison.dart' show LivraisonJeu;
 import 'referentiel_barre.dart';
 
 /// Ce que la coque sait de la maquette : le manifeste de navigation, la matrice des droits et l'état de parité de chaque
@@ -119,10 +120,14 @@ class DonneesNavigation {
     'm12-compte-fiche': (label: 'Fiche compte comptable', icone: 'book-open', apres: null),
   };
 
+  /// Les écrans qui N'EXISTENT PAS dans un build sans jeu ([LivraisonJeu.sansJeu]) : la réinitialisation de production (archiver ou supprimer l'activité de démonstration de la mère).
+  static const Set<String> ecransRetiresSansJeu = {'mere-reinit'};
+
   /// Le manifeste de la maquette AUGMENTÉ des écrans que le logiciel ajoute ([ecransAjoutes]) : même libellé de domaine, de module et de rangée que leur modèle. Un modèle absent du
   /// manifeste : rien n'est ajouté. Idempotent (un écran déjà connu est conservé).
   static Manifeste adapterManifeste(Manifeste m) {
-    var r = m;
+    // BUILD SANS JEU (Direction, 23/11/2026) : l'écran « Réinitialisation de production » est retiré de la navigation (écart daté de parité : `ecransRetiresSansJeu`).
+    var r = LivraisonJeu.sansJeu ? m.sansEcrans(ecransRetiresSansJeu) : m;
     for (final e in ecransAjoutes.entries) {
       final modele = r.ecran(e.value);
       final rangee = r.rangeeDe(e.value);
