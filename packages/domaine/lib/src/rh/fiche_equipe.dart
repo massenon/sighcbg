@@ -35,6 +35,7 @@ const List<String> champsPersonnelVisiblesEquipeRh = [
   'sexe',
   'fonction',
   'poste',
+  'titreOrganigramme',
   'service',
   'servicesEquipe',
   'telephone',

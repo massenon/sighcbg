@@ -10,6 +10,7 @@ import '../m4/mat_commun.dart';
 import '../m4/mat_crud.dart';
 import 'rha_commun.dart';
 import 'rha_fiche_employe.dart';
+import 'rhb_circuit.dart' show rhbPlanningPoste;
 
 /// `m10-personnel` — dossiers des agents (identité, fonction, catégorie, ancienneté, N° CNSS, rémunération de base). Registre `K.crud` ; la fiche du tiroir est
 /// `ficheEmploye` (six onglets) ; la fiche individuelle s'imprime. Indicateurs et ancienneté : `rha_regles.dart`, rejoués sur les vecteurs de la maquette.
@@ -29,7 +30,15 @@ class EcranPersonnel extends StatelessWidget with EcranMaquette {
     final col = c.magasin.collection('personnel');
     // La rémunération (salaire, CNSS) se lit avec le droit d'écrire l'écran ou de voir l'écran des primes ; sinon la colonne le DIT (décision du 17/11/2026).
     final remuneration = voitRemunerationAgent(c);
+    // L'ÉQUIPE DU SURVEILLANT (BF, 23/11/2026) : à la portée « équipe » (geste « ouvrir la fiche de son équipe », sans lecture complète), la liste est celle des agents de SES services, sans
+    // lui-même (`equipeDeLaSessionRh`), et ni catégorie, ni ancienneté, ni CNSS, ni salaire ne s'y lisent (masquage au domaine). Les autres portées gardent la liste entière.
+    final portee = porteePersonnelDe(c);
+    final reserve = portee == PorteePersonnel.equipe;
+    final equipe = reserve
+        ? {for (final a in equipeDeLaSessionRh(portee: portee, personnelActif: col.actives, moi: rhbPlanningPoste(c).moi()).agents) a['id']}
+        : const <Object?>{};
     return CrudMat(
+      filtreBase: reserve ? (r) => equipe.contains(r['id']) : null,
       collection: col,
       entite: 'agent',
       entiteP: 'agents',
@@ -59,8 +68,10 @@ class EcranPersonnel extends StatelessWidget with EcranMaquette {
             cle: 'categorie',
             libelle: 'Cat./Éch.',
             droite: true,
-            texte: (r) => '${r['categorie'] ?? ''}${r['categorieProvisoire'] == true ? ' (à renseigner)' : ''}',
-            rendu: (_, r) => Wrap(alignment: WrapAlignment.end, crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, children: [
+            texte: (r) => reserve ? 'réservé' : '${r['categorie'] ?? ''}${r['categorieProvisoire'] == true ? ' (à renseigner)' : ''}',
+            rendu: (_, r) => reserve
+                ? const Text('réservé', style: TextStyle(color: JetonsShell.slate400, fontSize: 12, fontStyle: FontStyle.italic))
+                : Wrap(alignment: WrapAlignment.end, crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, children: [
                   if (r['categorieProvisoire'] == true) const BadgeSigh('provisoire', ton: TonSigh.attention, icone: LucideIcons.hourglass),
                   Text('${r['categorie'] ?? ''}'),
                 ])),
@@ -68,12 +79,15 @@ class EcranPersonnel extends StatelessWidget with EcranMaquette {
             cle: 'anciennete',
             libelle: 'Ancienneté',
             droite: true,
-            valeur: (r) => rhaJoursEntre(r['dateEmbauche'], c.aujourdhui),
+            valeur: (r) => reserve ? 0 : rhaJoursEntre(r['dateEmbauche'], c.aujourdhui),
             texte: (r) {
+              if (reserve) return 'réservé';
               final a = rhaAnciennete(r['dateEmbauche'], c.aujourdhui);
               return '${a.ans} ans ${a.mois} mois';
             },
-            rendu: (_, r) => Text(rhaAncienneteCourte(r['dateEmbauche'], c.aujourdhui))),
+            rendu: (_, r) => reserve
+                ? const Text('réservé', style: TextStyle(color: JetonsShell.slate400, fontSize: 12, fontStyle: FontStyle.italic))
+                : Text(rhaAncienneteCourte(r['dateEmbauche'], c.aujourdhui))),
         ColonneTableau(
             cle: 'cnss',
             libelle: 'N° CNSS',
@@ -160,7 +174,7 @@ class EcranPersonnel extends StatelessWidget with EcranMaquette {
         return remuneration ? tous : [tous[0], tous[3]];
       },
       detail: (ctx, f) => FicheEmploye(agent: f, c: ContexteEcran.of(ctx), ctx: ctx),
-      etat: (ctx, e) => matImprimer(ctx,
+      etat: reserve ? null : (ctx, e) => matImprimer(ctx,
           titre: 'Fiche individuelle de l’agent',
           sousTitre: '${e['nomComplet']} — matricule ${e['matricule']}',
           cartouche: [
