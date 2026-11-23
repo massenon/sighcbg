@@ -174,3 +174,16 @@ Code fusionné : écrans « État de caisse par modalité » (`m8-etat-caisse-mo
 | Régime d'imposition validé : plus aucune mention « à confirmer » (texte du manuel, aide de l'écran, commentaire du domaine) | chapitre 3, section 3.19 | recapture de 79 à 83 et 186 |
 
 Le sommaire, les figures et les renvois se renumérotent seuls ; le contrôle `controle-manuel.mjs` lit les trois inventaires (aucune capture nouvelle n'y est exigée, les deux écrans de caisse sont hors des inventaires M1 à M3).
+
+## Mise à jour du 23/11/2026 (suite) : écrans d'accès, caisse, fenêtre
+
+Code fusionné : écrans d'accès sans cadre bleu à icône en tête, bloc de saisie centré (marges 32 px extérieur, 64 px intérieur) ; « Rejoindre une clinique » sans la note du code de reprise ; « Mot de passe oublié » sans la note de simulation ; « État de caisse par modalité » sans la bannière « À confirmer par la Direction » ; poste ouvert à la taille de la zone de travail (F11 et la barre supérieure basculent toujours en plein écran).
+
+| Changement | Manuels | Ce qui a été fait |
+|---|---|---|
+| Écrans d'accès recentrés, sans cadre bleu | administrateur (chapitres 2 et 6) et utilisateur (installation, connexion, verrou) | Recapture de toutes les figures : `capture_manuel_mere_test.dart` (mere-NN, 119 images), `capture_manuel_config_test.dart` (cfg-169 à 179, 187), `capture_manuel_test.dart` (utilisateur). Les recadrages sont revus à l'œil. |
+| Note du code de reprise retirée de « Rejoindre une clinique » | administrateur 2.9, utilisateur « Rejoindre une clinique existante » | Repère 4 (`rej:aide-reprise`) et sa légende supprimés ; le champ « Code d'appairage ou de reprise » et la procédure de reprise restent (la reprise existe toujours). |
+| Note de simulation de « Mot de passe oublié » | les deux | Nouvelle capture ; aucun texte ne la décrivait. |
+| Bannière de l'état de caisse | administrateur 3.31 | Recapture (cfg-187). |
+| Fenêtre à la taille de la zone de travail | les deux | Aucune phrase ne décrivait le plein écran au démarrage ; rien à retirer. |
+| Régimes fiscaux et libellés TVA validés | administrateur 3.19 ; utilisateur vérifié | Aucune mention « à confirmer » ne les concerne. |
