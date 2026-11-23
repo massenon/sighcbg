@@ -57,6 +57,15 @@ const List<String> champsVerdictDemandeImport = ['resultatCode', 'resultatMotif'
 // LOT IMP-E : une fiche écrite par une demande porte `serieDemande` (voir `identite_lot.dart`) : la série des identifiants, la même chez le fileul et chez la mère, et, depuis le lot IDEM,
 // dérivée du CONTENU du lot. C'est ce qui lui donne une IDENTITÉ COMMUNE à tous les postes (son identifiant, jamais préfixé par l'étiquette du poste) et qui permet de reconnaître un rejeu.
 
+/// Décision AB / R 1 du 23/11/2026 (stock initial écrit par un fileul, synchronisé automatiquement) : la CAUSE d'une variation de compteur, posée sur la fiche (marqueur LOCAL, jamais au journal)
+/// par l'import qui l'a produite : `{champ: série du lot}`. La série dérive du CONTENU du lot (W 1) : le même inventaire importé par deux postes avant qu'ils se parlent porte la MÊME cause, et
+/// le pont ne compte la variation qu'UNE fois (sinon le stock initial serait doublé au rejeu du journal).
+const String champCauseCompteur = 'causeCompteur';
+
+/// Les causes à poser sur une fiche dont l'import change les compteurs [champs] ; vide quand le port n'écrit pas sous une identité de contenu (import ordinaire : aucune cause).
+Map<String, Object?> causesDeCompteur(PortImport port, Iterable<String> champs) =>
+    port is PortDemandeImport && port.identiteLot != null ? {champCauseCompteur: {for (final c in champs) c: port.demandeId}} : const {};
+
 /// LOT IMP-E : la valeur de DÉPART de chaque compteur d'une fiche écrite par une demande (stock d'un produit, quantité restante d'un lot), posée à l'écriture. C'est le point de départ
 /// COMMUN du compteur : le fileul et la mère écrivent la même valeur, aucun des deux ne la publie comme une variation (sinon elle s'additionnerait à celle de l'autre). Seules les sorties
 /// et les entrées POSTÉRIEURES voyagent, comptées depuis ce départ.

@@ -1381,7 +1381,12 @@ Future<void> _decider(BuildContext ctx, ContexteEcran c, Map<String, Object?> v,
       ToastsSigh.afficher(ctx, r.refus!.motif, type: TypeToast.erreur, detail: r.refus!.geste);
       return;
     }
-    ToastsSigh.afficher(ctx, r.depose ? 'Demande de décision déposée à la mère : elle l’applique et le verdict revient ici.' : ok, type: TypeToast.succes);
+    ToastsSigh.afficher(
+        ctx,
+        r.proposition
+            ? 'Votre Oui est enregistré comme PROPOSITION : la décision revient à la DAF ou à la Direction sur la mère.'
+            : (r.depose ? 'Demande de décision déposée à la mère : elle l’applique et le verdict revient ici.' : ok),
+        type: TypeToast.succes);
     EcranTarifsEtPrix.versOnglet.value = 'alertes';
   }
 
@@ -1396,6 +1401,28 @@ Future<void> _decider(BuildContext ctx, ContexteEcran c, Map<String, Object?> v,
         corps: cfaPile([NoteSigh(msg), if (v['dateEffet'] == null) FormulaireSigh(controleur: date)], espace: 12),
         pied: (fermer) => [
               BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+              // Décision AD du 23/11/2026 : sur un poste rattaché, ce Oui est une PROPOSITION ; le détenteur du geste réservé peut en plus VALIDER À DISTANCE par une décision signée (commande ABSENTE sinon).
+              if (tarifs.fileul && tarifs.gestes.peut(tarifs.role, gesteValiderADistance))
+                Builder(
+                    builder: (modale) => BoutonSigh(
+                        key: const Key('tarifs:valider-distance'),
+                        libelle: 'Valider à distance (signé)',
+                        icone: LucideIcons.shieldCheck,
+                        variante: VarianteBouton.secondaire,
+                        onPressed: () async {
+                          final motifSigne = await confirmerAvecMotif(modale,
+                              titre: 'Valider à distance ?',
+                              message: 'Votre décision est SIGNÉE (votre nom, votre rôle, la date, votre motif, une empreinte) et déposée à la mère, qui l’applique sous votre rôle après avoir contrôlé votre droit.',
+                              libelleOk: 'Signer et déposer');
+                          if (motifSigne == null) return;
+                          final r = tarifs.validerADistance('${v['id']}', decision: 'oui', motif: motifSigne, dateEffet: v['dateEffet'] == null ? '${date['date']}' : null);
+                          if (!r.ok) {
+                            if (modale.mounted) ToastsSigh.afficher(modale, r.refus!.motif, type: TypeToast.erreur, detail: r.refus!.geste);
+                            return;
+                          }
+                          fermer();
+                          issue(r, 'Décision signée déposée à la mère.');
+                        })),
               BoutonSigh(
                   libelle: 'Oui, valider',
                   icone: LucideIcons.check,

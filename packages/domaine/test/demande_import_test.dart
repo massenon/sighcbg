@@ -43,14 +43,17 @@ void main() {
       expect(jeuPrestataires.restreint, isFalse);
       expect(demandables, contains('prestataires'));
       expect(regime.reserveALaMere(jeuPersonnel), isTrue, reason: 'le personnel se règle à la mère : le fileul le dit');
-      // Q25 (16/11/2026) : le stock détail initial et le bon de transfert écrivent des mouvements de stock : réservés à la mère, même sans cible de configuration.
+      // Décision AB / R 1 du 23/11/2026 (remplace Q25) : le stock détail initial et le bon de transfert ne sont PLUS réservés à la mère ; le gestionnaire de stock les fait depuis son poste, un
+      // fileul compris, sous l'identité de contenu du lot ; ils ne passent toujours jamais par une demande.
       for (final id in ['stock-detail', 'transferts']) {
         final j = jeuxImport.firstWhere((x) => x.id == id);
-        expect(j.reserveMere, isTrue, reason: id);
-        expect(regime.reserveALaMere(j), isTrue, reason: '$id se règle à la mère, jamais par une demande');
+        expect(j.reserveMere, isFalse, reason: id);
+        expect(j.lotParIdentite, isTrue, reason: id);
+        expect(regime.reserveALaMere(j), isFalse, reason: '$id s’écrit au poste du gestionnaire de stock');
         expect(regime.exigeLaMere(j), isFalse);
       }
-      expect({for (final j in jeuxImport) if (j.reserveMere) j.id}, {'stock-detail', 'transferts'}, reason: 'aucun autre jeu n’est réservé à la mère par ce moyen');
+      expect({for (final j in jeuxImport) if (j.reserveMere) j.id}, isEmpty, reason: 'plus aucun jeu n’est réservé à la mère par ce moyen');
+      expect({for (final j in jeuxImport) if (j.lotParIdentite) j.id}, {'stock-detail', 'transferts'});
       expect(regime.reserveALaMere(jeuBudgets), isFalse);
     });
   });

@@ -215,13 +215,19 @@ void main() {
       final v = mere.collection('versionsTarif').toutes.firstWhere((x) => x['id'] == traitee['versionId']);
       expect([v['statut'], v['proposePar'], v['proposeRole']], ['propose', 'La Direction', 'direction']);
       expect(m.appliquerDemandes(), 0, reason: 'une demande n\'est appliquée qu\'une fois');
-      // La décision de la Direction (fileul) est elle aussi une demande, appliquée par la mère sous le rôle `direction`.
+      // Décision AD du 23/11/2026 : le « Oui » de la Direction sur un fileul est une PROPOSITION (la mère l'enregistre, ne décide rien) ; la décision signée, elle, est appliquée par la mère sous le rôle `direction`.
       mere.collection('versionsTarif').toutes; // la mère porte la version ; le fileul la reçoit par la configuration
       fileul.collection('versionsTarif').appliquerDistante({...v});
       final d = f.decider('${v['id']}', 'oui');
-      expect(d.ok && d.depose, isTrue, reason: '${d.refus}');
+      expect(d.ok && d.depose && d.proposition, isTrue, reason: '${d.refus}');
       expect(fileul.collection('versionsTarif').parId(v['id'])!['statut'], 'propose', reason: 'rien n\'est décidé localement');
-      final demD = fileul.collection('propositionsTarif').toutes.firstWhere((x) => x['genre'] == 'decision');
+      final demOui = fileul.collection('propositionsTarif').toutes.firstWhere((x) => x['genre'] == 'avisOui');
+      mere.collection('propositionsTarif').appliquerDistante({...demOui});
+      expect(m.appliquerDemandes(), 1);
+      expect(mere.collection('versionsTarif').parId(v['id'])!['statut'], 'propose', reason: 'un Oui de fileul vaut proposition : la mère ne décide pas');
+      final signee = f.validerADistance('${v['id']}', decision: 'oui', motif: 'Validation à distance');
+      expect(signee.ok && signee.depose, isTrue, reason: '${signee.refus?.motif}');
+      final demD = fileul.collection('propositionsTarif').toutes.firstWhere((x) => x['genre'] == 'decisionSignee');
       mere.collection('propositionsTarif').appliquerDistante({...demD});
       expect(m.appliquerDemandes(), 1);
       expect(mere.collection('versionsTarif').parId(v['id'])!['statut'], 'valide');

@@ -537,6 +537,8 @@ Future<void> main() async {
       return role.isEmpty ? null : AccesSensible.depuis(role: role, magasin: magasin, donnees: matriceVive.matrice).peut;
     }
     ..installer();
+  // Moteur LOCAL : TESSERACT, embarqué par l'installateur sous `{app}\ocr\` (décision T du 23/11/2026). Détecté sans bloquer le démarrage ; présent, la lecture est active d'office.
+  unawaited(ocr.detecterTesseract());
   if (ocr.pret) {
     ocr.reprendre();
     ocr.balayer();

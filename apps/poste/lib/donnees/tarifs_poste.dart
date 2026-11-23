@@ -13,8 +13,15 @@ import 'magasin.dart';
 ///
 /// `actes`, `analyses` et `catalogueTarifs` ne sont plus que des PROJECTIONS de lecture (prix en vigueur aujourd'hui), reconstruites par la MÈRE au démarrage, à chaque
 /// décision et au changement de jour ; un fileul les reçoit avec la configuration. Aucun lecteur de prix ne les relit : tous passent par [lire] et l'accesseur daté.
+/// Les genres de demande de la décision AD du 23/11/2026 : le « Oui » d'un poste rattaché (proposition) et la décision signée (validation à distance).
+const String genreAvisOui = 'avisOui';
+const String genreDecisionSignee = 'decisionSignee';
+
 class IssueTarif {
-  const IssueTarif({this.refus, this.version, this.demande, this.valideeEnUnGeste = false, this.rapport, this.reutilise = false});
+  const IssueTarif({this.refus, this.version, this.demande, this.valideeEnUnGeste = false, this.rapport, this.reutilise = false, this.proposition = false});
+
+  /// Décision AD du 23/11/2026 : sur un poste rattaché, un « Oui » vaut PROPOSITION (la décision revient à la DAF ou à la Direction sur la mère), même celui de la Direction.
+  final bool proposition;
 
   /// La prestation de prix du produit existait déjà (fiche recréée, reprise) : aucune seconde version 1 n'est posée.
   final bool reutilise;
@@ -730,13 +737,33 @@ class TarifsPoste {
     if (fileul) {
       final r = tarDecider(contexte(pourFileul: false), versionId, decision, motif: motif, dateEffet: dateEffet);
       if (!r.ok) return IssueTarif(refus: r.refus);
-      final dem = _deposer('decision', {'versionId': versionId, 'decision': decision, if (motif != null && motif.isNotEmpty) 'motifDecision': motif, if (dateEffet != null) 'dateEffet': dateEffet});
-      return IssueTarif(demande: dem, version: r.valeur!.version);
+      // Décision AD : un « Oui » fait sur un poste rattaché est une PROPOSITION (même de la Direction) ; un « Non » reste une décision motivée appliquée par la mère sous le rôle de son auteur.
+      final oui = decision == 'oui';
+      final dem = _deposer(oui ? genreAvisOui : 'decision', {'versionId': versionId, 'decision': decision, if (motif != null && motif.isNotEmpty) 'motifDecision': motif, if (dateEffet != null) 'dateEffet': dateEffet});
+      return IssueTarif(demande: dem, version: r.valeur!.version, proposition: oui);
     }
     final r = tarDecider(contexte(), versionId, decision, motif: motif, dateEffet: dateEffet);
     if (!r.ok) return IssueTarif(refus: r.refus);
     appliquerDecision(r.valeur!);
     return IssueTarif(version: r.valeur!.version);
+  }
+
+  /// VALIDER À DISTANCE (décision AD du 23/11/2026) : sur un poste rattaché, le détenteur du geste réservé [gesteValiderADistance] (la Direction d'origine) DÉPOSE une décision SIGNÉE (auteur, rôle,
+  /// date, motif obligatoire, empreinte) que la MÈRE applique sous le rôle de l'auteur, après avoir contrôlé ce droit chez elle. Même contrôle de la décision qu'au « Oui » (le moteur la
+  /// refait). Sans le droit : refus nommé, rien n'est déposé. Sur la mère, le geste n'a pas lieu d'être : elle décide directement.
+  IssueTarif validerADistance(String versionId, {required String decision, required String motif, String? dateEffet}) {
+    if (!fileul) {
+      return const IssueTarif(refus: RefusTarif('VALIDATION_A_DISTANCE_INUTILE', 'ce poste est la mère : elle décide directement', 'Utiliser « Oui » ou « Non » à « Tarifs et prix ».'));
+    }
+    if (!gestes.peut(role, gesteValiderADistance)) {
+      return const IssueTarif(refus: RefusTarif(CodeDecisionSignee.reservee, 'votre profil n’a pas le droit de valider à distance (décision signée)', 'Demander ce droit à l’administrateur (« Rôles & permissions »), ou décider depuis le poste mère.'));
+    }
+    final r = tarDecider(contexte(pourFileul: false), versionId, decision, motif: motif, dateEffet: dateEffet);
+    if (!r.ok) return IssueTarif(refus: r.refus);
+    final sig = decisionSigneeComposer(objet: 'prix:$versionId', decision: decision, auteur: auteur(), role: role, le: _horloge().toUtc().toIso8601String(), motif: motif);
+    if (sig.refus != null) return IssueTarif(refus: RefusTarif(sig.refus!.code, sig.refus!.motif, sig.refus!.geste));
+    final dem = _deposer(genreDecisionSignee, {'versionId': versionId, 'decision': decision, 'motifDecision': motif.trim(), if (dateEffet != null) 'dateEffet': dateEffet, ...sig.champs!});
+    return IssueTarif(demande: dem, version: r.valeur!.version);
   }
 
   /// Écrit une décision recevable (la mère seulement) : une ligne de journal par transition, le correctif de la version, le retour à l'auteur, le marquage levé.
@@ -772,9 +799,9 @@ class TarifsPoste {
       final liste = ids ?? [for (final v in h.versions) if (v['statut'] == 'propose') '${v['id']}'];
       final deposees = <Map<String, Object?>>[];
       for (final id in liste) {
-        deposees.add(_deposer('decision', {'versionId': id, 'decision': 'oui', 'lot': 'oui-a-tout', if (dateEffet != null) 'dateEffet': dateEffet}));
+        deposees.add(_deposer(genreAvisOui, {'versionId': id, 'decision': 'oui', 'lot': 'oui-a-tout', if (dateEffet != null) 'dateEffet': dateEffet}));
       }
-      return IssueTarif(rapport: DecisionEnBloc(acceptees: [for (final d in deposees) {'id': d['versionId'], 'demande': d['id']}], refusees: const [], exclues: const []));
+      return IssueTarif(rapport: DecisionEnBloc(acceptees: [for (final d in deposees) {'id': d['versionId'], 'demande': d['id']}], refusees: const [], exclues: const []), proposition: true);
     }
     final r = tarDeciderTous(() => contexte(), comparaisonAffichee: comparaisonAffichee, appliquer: appliquerDecision, ids: ids, dateEffet: dateEffet, seuil: seuil ?? seuilVariation());
     if (!r.ok) return IssueTarif(refus: r.refus);
@@ -941,6 +968,32 @@ class TarifsPoste {
           final r = tarDecider(cx, '${d['versionId']}', '${d['decision']}', motif: d['motifDecision'] as String?, dateEffet: d['dateEffet'] as String?);
           if (r.ok) {
             appliquerDecision(r.valeur!);
+            versionId = d['versionId'];
+          } else {
+            refus = r.refus;
+          }
+        case genreAvisOui:
+          // Décision AD : le « Oui » d'un poste rattaché est une PROPOSITION. La mère refait les contrôles sous le rôle de l'auteur (version encore en attente, droit de décider), enregistre l'avis
+          // sur la demande et n'écrit AUCUNE décision : la DAF ou la Direction décide sur la mère.
+          final r = tarDecider(cx, '${d['versionId']}', 'oui', motif: d['motifDecision'] as String?, dateEffet: d['dateEffet'] as String?);
+          if (r.ok) {
+            versionId = d['versionId'];
+            m.journaliser('Changement de prix : Oui reçu d’un poste rattaché (proposition)', 'CFG', 'prix', '${r.valeur!.version['code']}', null, {'par': par, 'rôle': role});
+          } else {
+            refus = r.refus;
+          }
+        case genreDecisionSignee:
+          // Décision AD : la décision SIGNÉE. Le droit réservé est contrôlé ICI, dans la matrice de la mère (jamais sur la parole du poste) ; sans lui, refus nommé et RIEN n'est écrit.
+          final refusSignature = decisionSigneeControler(d, peutADistance: gestes.peut(role, gesteValiderADistance));
+          if (refusSignature != null) {
+            refus = RefusTarif(refusSignature.code, refusSignature.motif, refusSignature.geste);
+            break;
+          }
+          final r = tarDecider(cx, '${d['versionId']}', '${d['decision']}', motif: d['motifDecision'] as String?, dateEffet: d['dateEffet'] as String?);
+          if (r.ok) {
+            appliquerDecision(r.valeur!);
+            m.journaliser('Changement de prix : décision signée à distance appliquée par la mère', 'CFG', 'prix', '${r.valeur!.version['code']}', null,
+                {'par': par, 'rôle': role, 'signeeLe': d['signeeLe'], 'empreinte': '${d['signeeEmpreinte']}'.substring(0, 16)});
             versionId = d['versionId'];
           } else {
             refus = r.refus;

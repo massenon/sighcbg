@@ -79,6 +79,14 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; MOTEUR OCR LOCAL (decision de la Direction, 23/11/2026) : Tesseract + donnees de langue fra et eng, sous {app}\ocr\ (le poste le detecte a {app}\ocr\tesseract.exe).
+; Le dossier est prepare par tools\ocr\telecharger-tesseract.mjs (jamais dans le depot) ; sans lui, l'installateur est SANS moteur et la lecture des scans reste desactivee (dite a l'ecran).
+#define OcrDir AddBackslash(SourcePath) + "ocr"
+#if DirExists(OcrDir) && FileExists(OcrDir + "\tesseract.exe")
+Source: "{#OcrDir}\*"; DestDir: "{app}\ocr"; Flags: ignoreversion recursesubdirs createallsubdirs
+#else
+  #pragma message "ATTENTION : installer\ocr\tesseract.exe absent : installateur construit SANS moteur de lecture des scans."
+#endif
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"

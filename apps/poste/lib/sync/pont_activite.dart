@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:sigh_domaine/sigh_domaine.dart' show colFichesAide, colVersements, champDepartCompteurs, champEnAttenteMere, assCouverturesEnConflit, champSerieDemande, ficheLocaleAuPoste, collectionsCircuitAchat, fusionnerCircuitAchat, fusionnerPlanTravail, ptaCollectionPlans, planningCollectionsSync, fusionnerPlanningRh, planningAffectationsEnDoublon, facturesTiersCollectionsSync;
+import 'package:sigh_domaine/sigh_domaine.dart' show colFichesAide, colVersements, champCauseCompteur, champDepartCompteurs, champEnAttenteMere, assCouverturesEnConflit, champSerieDemande, ficheLocaleAuPoste, collectionsCircuitAchat, fusionnerCircuitAchat, fusionnerPlanTravail, ptaCollectionPlans, planningCollectionsSync, fusionnerPlanningRh, planningAffectationsEnDoublon, facturesTiersCollectionsSync;
 
 import '../donnees/magasin.dart';
 import 'fusion_activite.dart';
@@ -131,7 +131,7 @@ const Set<String> collectionsDeLaMereSeule = {'produits', 'instantanesStock', ..
 const String collectionDeltas = 'deltasCompteurs';
 
 /// Les marqueurs que chaque poste DÉDUIT lui-même des mêmes données : ils ne voyagent pas (un marqueur synchronisé ferait des allers-retours sans fin).
-const Set<String> marqueursLocaux = {'codeEnDoublon', 'numeroEnDoublon', 'litEnConflit', 'stockNegatifDetecte', 'encaissementEnDoublon', 'couvertureEnConflit', 'delivranceEnDoublon', 'affectationEnDoublon'};
+const Set<String> marqueursLocaux = {'codeEnDoublon', 'numeroEnDoublon', 'litEnConflit', 'stockNegatifDetecte', 'encaissementEnDoublon', 'couvertureEnConflit', 'delivranceEnDoublon', 'affectationEnDoublon', champCauseCompteur};
 
 /// Les fiches qui voyagent EN UN BLOC : un haché et son sel ne se mélangent jamais champ à champ entre deux postes.
 const Set<String> collectionsAtomiques = {'identifiants'};
@@ -725,15 +725,25 @@ class PontActivite {
           }
           if (!f.containsKey(k)) continue;
           final diff = _n(f[k]) - _totaux[cleC]!;
+          // Décision AB / R 1 du 23/11/2026 : la variation d'un STOCK INITIAL porte la CAUSE de son lot (série tirée du contenu). Déjà comptée (un autre poste a publié le même lot), elle ne
+          // repart pas : aucun double comptage au rejeu du journal.
+          final cause = _causeDe(f, k);
+          if (cause != null) _retirerCause(col, f, k);
           if (diff == 0) continue;
+          if (cause != null && _appliques.contains('cause:$cause|$cleC')) {
+            _totaux[cleC] = _totaux[cleC]! + diff;
+            change = true;
+            continue;
+          }
           final id = '$etiquette~${DateTime.now().microsecondsSinceEpoch}~${_serie++}';
           try {
-            await transport.ecrire(collectionDeltas, id, existe: false, champs: {'cle': cleC, 'delta': diff, 'poste': etiquette});
+            await transport.ecrire(collectionDeltas, id, existe: false, champs: {'cle': cleC, 'delta': diff, 'poste': etiquette, if (cause != null) 'cause': cause});
           } on StateError {
             continue;
           }
           _totaux[cleC] = _totaux[cleC]! + diff;
           _appliques.add(id);
+          if (cause != null) _appliques.add('cause:$cause|$cleC');
           change = true;
           n++;
         }
@@ -741,6 +751,30 @@ class PontActivite {
     }
     if (change) _sauverEtat();
     return n;
+  }
+
+  /// La cause (série du lot de stock initial) en attente de publication sur ce compteur, ou `null`.
+  static String? _causeDe(Fiche f, String champ) {
+    final c = f[champCauseCompteur];
+    final v = c is Map ? c[champ] : null;
+    return v is String && v.isNotEmpty ? v : null;
+  }
+
+  /// Retire la cause d'un compteur une fois traitée (marqueur LOCAL : il ne voyage jamais, voir [marqueursLocaux]).
+  void _retirerCause(CollectionMagasin col, Fiche f, String champ) {
+    final c = f[champCauseCompteur];
+    if (c is! Map) return;
+    final reste = {...c}..remove(champ);
+    final nouveau = {...f};
+    if (reste.isEmpty) {
+      nouveau.remove(champCauseCompteur);
+    } else {
+      nouveau[champCauseCompteur] = reste;
+    }
+    col.appliquerDistante(nouveau);
+    f
+      ..clear()
+      ..addAll(nouveau);
   }
 
   /// Additionne les variations des AUTRES postes aux compteurs locaux (celles que ce poste a lui-même publiées sont déjà comptées).
@@ -761,6 +795,18 @@ class PontActivite {
         _totaux[cleC] = origine != null && origine.containsKey(cible.champ) ? _n(origine[cible.champ]) : (_depart(f, cible.champ) ?? 0);
       }
       final delta = _n(d.data['delta']);
+      final cause = d.data['cause'] is String ? d.data['cause'] as String : null;
+      if (cause != null) {
+        // Le même stock initial (même série) est déjà compté ici : par un autre poste (cause connue), ou par CE poste qui l'a importé et ne l'a pas encore publié (cause en attente sur la fiche).
+        final dejaCompte = _appliques.contains('cause:$cause|$cleC') || _causeDe(f, cible.champ) == cause;
+        if (dejaCompte) {
+          _appliques.add('cause:$cause|$cleC');
+          _appliques.add(d.id);
+          change = true;
+          continue;
+        }
+        _appliques.add('cause:$cause|$cleC');
+      }
       f[cible.champ] = _n(f[cible.champ]) + delta;
       col.appliquerDistante({...f});
       _totaux[cleC] = _totaux[cleC]! + delta;
