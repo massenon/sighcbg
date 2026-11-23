@@ -551,11 +551,25 @@ function traiter(op, app) {
     return { id: op.id, statut: 'acceptee', seq };
   }
 
+  /* AN : l'action d'un plan de travail qui désigne un budget par sa référence provisoire désigne sa définitive (traduction au passage du pont, miroir de mere.dart). */
+  if (op.collection === 'planAnnuel' && op.champs && /^BG-\d{4}-P[A-Z0-9]+-\d{3,}$/.test(String(op.champs.budgetReference || '').trim())) {
+    const prov = String(op.champs.budgetReference).trim();
+    for (const r of db.prepare("SELECT data FROM fiches WHERE collection='budgets'").all()) { const d = JSON.parse(r.data); if (d.referenceProvisoire === prov) { op.champs.budgetReference = d.reference; break; } }
+  }
   /* A, C et R : fusion par champ */
   if (op.type === 'creer') {
     /* REJEU IDEMPOTENT (parité avec la mère Dart) : le jeu d'origine existe à l'identique sur tous les postes ; une seconde création STRICTEMENT identique à ce que la mère détient (fiche non archivée) est acceptée sans effet. Un contenu qui diffère reste refusé. */
     if (f && !f.archive && Object.entries(op.champs || {}).every(([k, v]) => JSON.stringify(f.data[k]) === JSON.stringify(v))) {
       return { id: op.id, statut: 'acceptee', seq: Number(db.prepare('SELECT COALESCE(MAX(seq),0) AS s FROM operations').get().s), rejeu: true };
+    }
+    /* AN (23/11/2026) : budget, bien et couverture ont une identité commune par le contenu (miroir de mere.dart) : la même fiche écrite par un second poste est une MODIFICATION (fusion champ à champ, première valeur gardée, conflit nommé). */
+    if (f && !f.archive && ['budgets', 'immobilisations', 'couverturesAssurance'].includes(op.collection)) {
+      const ch = Object.assign({}, op.champs); delete ch.reference; delete ch.referenceProvisoire;
+      return traiter(Object.assign({}, op, { type: 'modifier', vu: {}, champs: ch }), app);
+    }
+    /* BB 1-2 : identité par le contenu (miroir de mere.dart) : la seconde création de la même commande (même empreinte) est FUSIONNÉE, le poste adopte la référence de la mère. */
+    if (f && !f.archive && op.collection === 'commandes' && op.champs && op.champs.empreinte != null && f.data.empreinte === op.champs.empreinte) {
+      return Object.assign({ id: op.id, statut: 'acceptee', seq: Number(db.prepare('SELECT COALESCE(MAX(seq),0) AS s FROM operations').get().s), rejeu: true, fusion: true }, f.data.reference != null ? { numero: f.data.reference } : {}, { champNumero: 'reference' });
     }
     if (f) return refus('fiche_existe', 'Cette fiche existe déjà.', 'Aucun');
     const champs = Object.assign({}, op.champs);
@@ -588,7 +602,7 @@ function traiter(op, app) {
     }
     /* BB 1-3 : la mère numérote aussi les commandes par le service (miroir de mere.dart) : la référence provisoire `BC-AAAA-PROV-…` reçoit un rang DÉFINITIF tiré du carnet `commandes` de la mère. */
     if (op.collection === 'commandes') {
-      const pm = /^[A-Z]+-(\d{4})-PROV-/.exec(String(champs.reference == null ? '' : champs.reference));
+      const pm = /^[A-Z]+-(\d{4})-(?:PROV-|P[A-Z0-9]+-\d{4,}$)/.exec(String(champs.reference == null ? '' : champs.reference));
       if (pm) {
         const an = +pm[1];
         const pref = String(champs.reference).split('-')[0];
@@ -600,6 +614,19 @@ function traiter(op, app) {
         debut = Math.max(1, debut, max + 1);
         setMeta(cle, debut + 1);
         champs.reference = pref + '-' + an + '-' + String(debut).padStart(4, '0'); numero = champs.reference; champNumero = 'reference';
+      }
+    }
+    /* AN : la mère numérote aussi budgets (BG-AAAA-NNN, par exercice) et biens (IM-NNN) créés sous une référence PROVISOIRE (miroir de mere.dart). */
+    if (op.collection === 'budgets' || op.collection === 'immobilisations') {
+      const bud = op.collection === 'budgets';
+      const pm = (bud ? /^BG-(\d{4})-P[A-Z0-9]+-\d{3,}$/ : /^IM-P[A-Z0-9]+-\d{3,}$/).exec(String(champs.reference == null ? '' : champs.reference));
+      if (pm) {
+        const an = bud ? pm[1] : null;
+        const re = bud ? new RegExp('^BG-' + an + '-(\\d+)$') : /^IM-(\d+)$/;
+        let max = 0;
+        for (const r of db.prepare('SELECT data FROM fiches WHERE collection=?').all(op.collection)) { const d = re.exec(String(JSON.parse(r.data).reference || '')); if (d && +d[1] > max) max = +d[1]; }
+        champs.referenceProvisoire = champs.reference;
+        champs.reference = (bud ? 'BG-' + an + '-' : 'IM-') + String(max + 1).padStart(3, '0'); numero = champs.reference; champNumero = 'reference';
       }
     }
     let doublon = null;

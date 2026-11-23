@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import '../../core/service_installation.dart';
 
 import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
@@ -174,7 +175,8 @@ class EcranBudgets extends StatelessWidget with EcranMaquette {
             'nature': s['nature'],
             'prevu': num.tryParse('${s['prevu']}'.replaceAll(',', '.')) ?? 0,
             'centre': libelleCentre(c, s['centreCout']),
-            if (record == null) 'reference': numeroSuivant('compta.budgets', date: c.aujourdhui, annee: num.tryParse('${s['exercice']}')?.toInt() ?? 0, existants: col.toutes),
+            // AN : un fileul n'attribue que la référence PROVISOIRE (`BG-AAAA-P<poste>-nnn`), la mère donne le rang définitif.
+            if (record == null) 'reference': gestionReferenceSuivante('compta.budgets', date: c.aujourdhui, annee: num.tryParse('${s['exercice']}')?.toInt() ?? 0, poste: ServiceInstallation.de(c.magasin).posteProvisoire, fiches: col.toutes),
           },
           detail: (ctx, b) {
             final ligne = realise(b);

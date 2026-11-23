@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show gesteValiderAchats, money;
+import 'package:sigh_domaine/sigh_domaine.dart' show commandeIdContenu, commandeReferenceProvisoire, gesteValiderAchats, money;
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
+import 'package:sigh_poste/core/service_installation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
@@ -455,6 +456,37 @@ void main() {
       final lignes = (c['lignes'] as List).cast<Map>();
       expect(lignes.length, 1);
       expect(c['montant'], lignes.fold<num>(0, (a, l) => a + n(l['montant'])));
+    });
+
+    cas('BB 1-2 : la même commande (fournisseur, jour, lignes) saisie deux fois est fusionnée : une seule fiche, identifiée par son contenu', (t) async {
+      final m = magasin();
+      await ouvrir(t, m, 'm7-commandes', role: 'da');
+      final avant = m.collection('commandes').actives.length;
+      for (var i = 0; i < 2; i++) {
+        await toucher(t, bouton('Nouvelle commande'));
+        await toucher(t, bouton('Ajouter'));
+        await toucher(t, bouton('Créer la commande'));
+      }
+      final apres = m.collection('commandes').actives;
+      expect(apres.length, avant + 1, reason: 'la seconde création se fusionne avec la première');
+      final c = apres.first;
+      expect('${c['id']}', startsWith('COM'));
+      expect(c['id'], commandeIdContenu('${c['empreinte']}'));
+      expect(find.textContaining('est fusionnée avec la première'), findsOneWidget);
+    });
+
+    cas('BB 1-2 : un fileul numérote en BC-AAAA-P<poste>-nnnn, la référence se dit « provisoire » à l\'écran', (t) async {
+      final m = magasin();
+      m.etiquettePoste = 'F1';
+      ServiceInstallation.de(m).modeFileul = true;
+      await ouvrir(t, m, 'm7-commandes', role: 'da');
+      await toucher(t, bouton('Nouvelle commande'));
+      await toucher(t, bouton('Ajouter'));
+      await toucher(t, bouton('Créer la commande'));
+      final c = m.collection('commandes').actives.first;
+      expect(c['reference'], 'BC-2026-PF1-0001');
+      expect(commandeReferenceProvisoire(c['reference']), isTrue);
+      expect(find.textContaining('BC-2026-PF1-0001 (provisoire)'), findsWidgets);
     });
 
     cas('sans article, la commande est refusée', (t) async {

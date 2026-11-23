@@ -122,6 +122,7 @@ _Commande commandeEnregistree(
   v['lignes'] = lignes;
   v['montant'] = montantCommande(lignes);
   if (existante == null) {
+    v['empreinte'] = commandeEmpreinte(fournisseur: v['fournisseur'], jour: v['date'] ?? jour, lignes: lignes);
     v['reference'] = referenceSuivante != null ? referenceSuivante() : numeroSuivant('achats.commandes', date: jour, existants: commandes);
   }
   // E72/E74 : le statut choisi pose la validation de la DAF d'office, sauf si un validateur est déjà connu.
@@ -164,12 +165,73 @@ List<_Commande> commandesAReceptionner(Iterable<_Commande> actives) => [
 // --------------------------------------------------------------------------------------------------------------------------------------------
 
 /// Une référence de commande PROVISOIRE (plage épuisée hors ligne) : la place du rang porte `PROV-…` (`BC-2026-PROV-K3F9`). Aucun numéro définitif ne lui ressemble.
-bool commandeReferenceProvisoire(Object? reference) => RegExp(r'^[A-Z]+-\d{4}-PROV-').hasMatch('${reference ?? ''}');
+/// Deux formes : l'ancienne (`BC-2026-PROV-K3F9`) et celle du fileul (Direction, 23/11/2026, BB 1-2) `BC-<année>-P<poste>-nnnn` (`BC-2026-PPF1-0001`). Une référence définitive (`BC-2026-0012`) n'a jamais de lettre à la place du rang.
+final RegExp _reCommandeProvisoire = RegExp(r'^[A-Z]+-(\d{4})-(?:PROV-|P[A-Z0-9]+-\d{4,}$)');
+bool commandeReferenceProvisoire(Object? reference) => _reCommandeProvisoire.hasMatch('${reference ?? ''}');
 
 /// L'année d'une référence provisoire (celle de la PIÈCE, jamais celle de la synchronisation) ; `null` si la référence n'est pas provisoire.
 int? commandeAnneeProvisoire(Object? reference) {
-  final m = RegExp(r'^[A-Z]+-(\d{4})-PROV-').firstMatch('${reference ?? ''}');
+  final m = _reCommandeProvisoire.firstMatch('${reference ?? ''}');
   return m == null ? null : int.parse(m.group(1)!);
+}
+
+/// La référence PROVISOIRE d'une commande créée sur le fileul [poste] (`BC-<année>-P<poste>-nnnn`) : l'année est celle de la DATE de la commande, le rang suit les provisoires de CE poste déjà écrites
+/// (archivées comprises). Le fileul n'attribue que cela ; la mère donne le rang définitif (BB 1-3), le poste le garde à l'écran et à l'impression tant que la mère est coupée.
+String commandeReferenceProvisoirePoste({required Object? date, required String poste, required Iterable<Map<String, Object?>> commandes}) {
+  final cle = poste.replaceAll(RegExp(r'[^A-Za-z0-9]'), '').toUpperCase();
+  final k = cle.isEmpty ? 'X' : cle;
+  final an = anneeDePiece(date) ?? DateTime.now().year;
+  var max = 0;
+  for (final c in commandes) {
+    final m = RegExp('^[A-Z]+-$an-P$k-(\\d+)\$').firstMatch('${c['reference'] ?? ''}');
+    if (m != null) {
+      final n = int.parse(m.group(1)!);
+      if (n > max) max = n;
+    }
+  }
+  return Numerotation.serie('achats.commandes', date: date).formater(an: an, rang: 'P$k-${(max + 1).toString().padLeft(4, '0')}');
+}
+
+/// La référence telle qu'on la LIT à l'écran et à l'impression : une référence provisoire se dit « provisoire » (le rang définitif vient de la mère).
+String commandeReferenceAffichee(Object? reference) => commandeReferenceProvisoire(reference) ? '$reference (provisoire)' : '${reference ?? ''}';
+
+// --------------------------------------------------------------------------------------------------------------------------------------------
+// L'IDENTITÉ PAR LE CONTENU (Direction, 23/11/2026, BB 1-2) : fournisseur, jour, lignes
+// --------------------------------------------------------------------------------------------------------------------------------------------
+
+/// L'empreinte d'une commande : le fournisseur, le jour et les lignes (article, quantité, prix unitaire ; un même article au même prix compte une fois, quantités additionnées ; l'ordre des lignes est sans effet).
+/// Deux commandes de même empreinte sont UNE commande.
+String commandeEmpreinte({required Object? fournisseur, required Object? jour, required Iterable<Map<String, Object?>> lignes}) {
+  final cumul = <String, num>{};
+  for (final l in lignes) {
+    final cle = '${l['produitId'] ?? l['produit'] ?? ''}~${_n(l['prixUnitaire'])}';
+    cumul[cle] = (cumul[cle] ?? 0) + _n(l['quantite']);
+  }
+  final cles = cumul.keys.toList()..sort();
+  return '${fournisseur ?? ''}|${'${jour ?? ''}'.length >= 10 ? '${jour}'.substring(0, 10) : jour ?? ''}|${[for (final k in cles) '$k~${cumul[k]}'].join(';')}';
+}
+
+/// L'identifiant de fiche déduit de l'empreinte (`COM` + 16 chiffres hexadécimaux) : deux postes qui écrivent la même commande écrivent la même fiche.
+String commandeIdContenu(String empreinte) {
+  var h1 = 0x811c9dc5, h2 = 0x01000193 ^ 0x5bd1e995;
+  for (final u in empreinte.codeUnits) {
+    h1 = ((h1 ^ u) * 0x01000193) & 0xFFFFFFFF;
+    h2 = ((h2 ^ u) * 0x85ebca6b) & 0xFFFFFFFF;
+    h2 = (h2 ^ (h2 >> 13)) & 0xFFFFFFFF;
+  }
+  String x(int v) => v.toRadixString(16).padLeft(8, '0').toUpperCase();
+  return 'COM${x(h1)}${x(h2)}';
+}
+
+/// Cet identifiant de fiche est-il déduit du contenu ? (`COM` + 16 chiffres hexadécimaux) : il est le MÊME sur tous les postes, le pont ne le préfixe pas de l'étiquette du poste.
+bool commandeIdEstContenu(Object? id) => RegExp(r'^COM[0-9A-F]{16}$').hasMatch('${id ?? ''}');
+
+/// La commande déjà écrite de même empreinte (non archivée), s'il y en a une : la création n'en fait pas une seconde, elle se fusionne avec elle.
+Map<String, Object?>? commandeDeMemeContenu(Iterable<Map<String, Object?>> commandes, String empreinte) {
+  for (final c in commandes) {
+    if (c['statut'] != 'archive' && c['empreinte'] == empreinte) return c;
+  }
+  return null;
 }
 
 /// Le plus petit rang que la mère peut donner à une commande de l'année [annee] : le plus grand rang DÉFINITIF déjà écrit dans la série `achats.commandes` + 1. Le rang réellement donné est le plus

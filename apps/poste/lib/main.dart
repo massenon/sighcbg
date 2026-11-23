@@ -499,6 +499,8 @@ Future<void> main() async {
           estMere: () => controleur.config.estMere,
           source: SourceHorsSiteHttp(base: Uri.parse('http://127.0.0.1:9000'), admin: secretAdminMere))
       .installer();
+  // S (23/11/2026) : la mère surveille l'état de la copie ; une destination qui disparaît s'alerte au centre de notifications (administrateur et DAF), sans attendre l'ouverture de l'écran.
+  HorsSitePoste.de(magasin)?.demarrerSurveillance();
   // L'EXPORT COMPLET PORTABLE, SON RÉIMPORT, LA PRÉPARATION D'UNE MISE À JOUR ET LA RESTAURATION DE LA CLÉ (décision 12, 17/11/2026). Les droits sont des gestes réservés de la fiche de rôle,
   // lus À CHAQUE appel ; la clé de la clinique est celle de la mère en marche, sinon celle du `pair.json` du poste ; elle ne sort jamais de ces services.
   Mere? mereEnMarche() => activation.service is ServiceMereLocal ? (activation.service as ServiceMereLocal).mere : null;

@@ -56,6 +56,40 @@ Magasin nouveau({bool semer = true}) {
 int versions(Magasin m, String cle) => serviceParametres(m, auteur: () => 'x', horloge: () => m.horloge()).versions(cle).length;
 
 void main() {
+  group('S : l\u2019alerte quand la destination disparaît', () {
+    test('une alerte par épisode au centre de notifications, adressée à qui règle la copie ; rien si la copie est désactivée ; une nouvelle après une copie réussie', () async {
+      final m = nouveau();
+      final src = SourceFausse();
+      final s = HorsSitePoste(m, source: src, estMere: () => true);
+      await s.rafraichir();
+      final n1 = m.collection('notifications').toutes.where((x) => x['type'] == HorsSitePoste.typeNotifDestinationPerdue).toList();
+      expect(n1, isNotEmpty);
+      expect({for (final x in n1) x['poste']}, containsAll(['admin', 'da']), reason: 'administrateur et DAF, lus du geste réservé');
+      expect(n1.every((x) => x['reference'] == 'horssite:fichiers:DOSSIER_INTROUVABLE'), isTrue);
+      expect(n1.first['priorite'], 'haute');
+      // Le dossier reste débranché : aucune seconde alerte pour le même épisode.
+      await s.rafraichir();
+      await s.rafraichir();
+      expect(m.collection('notifications').toutes.where((x) => x['type'] == HorsSitePoste.typeNotifDestinationPerdue).length, n1.length);
+      // Copie désactivée : jamais d\u2019alerte.
+      final m2 = nouveau();
+      final src2 = SourceFausse()..etatRendu = {...src.etatRendu, 'actif': false};
+      await (HorsSitePoste(m2, source: src2, estMere: () => true)).rafraichir();
+      expect(m2.collection('notifications').toutes, isEmpty);
+      // La copie réussit (destination revenue), puis le dossier disparaît de nouveau : nouvel épisode, nouvelle alerte.
+      m.horloge = () => DateTime.utc(2026, 11, 14, 12);
+      final t = (src.etatRendu['types'] as Map).cast<String, Object?>();
+      final f = (t['fichiers'] as Map).cast<String, Object?>();
+      src.etatRendu = {...src.etatRendu, 'types': {...t, 'fichiers': {...f, 'erreur': null, 'dernier': {'quand': DateTime.utc(2026, 11, 14, 10).millisecondsSinceEpoch}}}};
+      await s.rafraichir();
+      expect(m.collection('notifications').toutes.length, n1.length, reason: 'rien tant que la destination est là');
+      m.horloge = () => DateTime.utc(2026, 11, 14, 13);
+      src.etatRendu = {...src.etatRendu, 'types': {...t, 'fichiers': {...f, 'dernier': {'quand': DateTime.utc(2026, 11, 14, 10).millisecondsSinceEpoch}}}};
+      await s.rafraichir();
+      expect(m.collection('notifications').toutes.length, n1.length * 2, reason: 'un nouvel épisode s\u2019alerte de nouveau');
+    });
+  });
+
   group('le réglage', () {
     test('DÉSACTIVÉE par défaut : sans semis (non reçu), puis avec les défauts semés', () {
       final m = nouveau(semer: false);

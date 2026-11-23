@@ -95,6 +95,14 @@ Map<String, List<Map<String, Object?>>> magasin() => {
       'crOperatoires': [],
       'crAnesthesie': [],
       'cpa': [],
+      // M (23/11/2026) : la vue unifiée du dossier ajoute les comptes rendus de maternité et les fiches (dossiers) de consultation.
+      'crMaternite': [
+        {'id': 'CRM1', 'statut': 'actif', 'reference': 'CRM-2026-0001', 'typeCr': 'accouchement', 'patientId': 'P1', 'patientCode': 'CBG/101/26', 'dateHeure': '2026-11-09T07:30:00.000Z'},
+        {'id': 'CRM2', 'statut': 'archive', 'reference': 'CRM-2026-0002', 'typeCr': 'accouchement', 'patientId': 'P1', 'patientCode': 'CBG/101/26', 'dateHeure': '2026-11-09T07:30:00.000Z'},
+      ],
+      'dossiersConsultation': [
+        {'id': 'DC1', 'statut': 'actif', 'reference': 'DC-2026-0001', 'patientId': 'P1', 'patientCode': 'CBG/101/26', 'dateArrivee': '2026-11-11'},
+      ],
       'demandesImagerie': [],
       'examensImagerie': [],
     };
@@ -226,6 +234,23 @@ void main() {
   });
 
   group('jamais d’invention : vide, manquant, homonymes, historique, futur', () {
+    test('M : la vue unifiée du dossier ajoute le compte rendu de maternité et la fiche de consultation, chacun sous le droit de SON écran', () {
+      final r = q('Les documents de CBG/101/26', 'medecin');
+      final t = tout(r);
+      expect(t, contains('Compte rendu de maternité'));
+      expect(t, contains('CRM-2026-0001'));
+      expect(t, isNot(contains('CRM-2026-0002')), reason: 'une fiche archivée ne se lit pas (RG-14)');
+      expect(t, contains('Fiche de consultation'));
+      expect(t, contains('DC-2026-0001'));
+      final cr = q('Le compte rendu de maternité de CBG/101/26', 'medecin');
+      expect(tout(cr), contains('CRM-2026-0001'));
+      expect(tout(cr), isNot(contains('DC-2026-0001')), reason: 'la nature demandée restreint la liste');
+      // Un profil qui ne voit pas l’écran des comptes rendus de maternité ne les lit pas ; il ne voit pas non plus la fiche de consultation.
+      final sans = tout(q('Les documents de CBG/101/26', 'reception'));
+      expect(sans, isNot(contains('CRM-2026-0001')));
+      expect(sans, isNot(contains('DC-2026-0001')));
+    });
+
     test('un homonyme n’est jamais tranché : la liste est rendue, par code', () {
       final r = q('Retrouve Mme EXEMPLE', 'reception');
       expect([r.statut, r.code], ['ambigue', 'HOMONYMES']);

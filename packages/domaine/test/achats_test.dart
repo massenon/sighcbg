@@ -333,7 +333,8 @@ void main() {
           expect(refus, [for (final t in liste(c['toasts'])) t['message']]);
         } else {
           expect(refus, isEmpty);
-          memes(obtenue, nette((c['commande']! as Map).cast<String, Object?>()), 'commande');
+          // Écart daté (Direction, 23/11/2026, BB 1-2) : la création pose l'`empreinte` (identité par le contenu), que la maquette ignorait ; le reste est comparé tel quel.
+          memes({...?obtenue}..remove('empreinte'), nette((c['commande']! as Map).cast<String, Object?>()), 'commande');
           serie.add(obtenue!);
         }
       });

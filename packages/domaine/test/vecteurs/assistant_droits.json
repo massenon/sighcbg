@@ -370,7 +370,9 @@
     "m13-courriers",
     "m3-bloc-cro",
     "m3-cr-anesthesie",
-    "m3-cpa"
+    "m3-cpa",
+    "m4-comptes-rendus",
+    "m2-consultation-fiche"
    ],
    "profils": {
     "reception": true,

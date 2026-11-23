@@ -190,5 +190,32 @@ void main() {
       final an2 = await op(Appareil('F1', 'fileul'), 'F1-C3', {...cmd, 'date': '2027-01-04', 'reference': 'BC-2027-PROV-ZZ'});
       expect(an2['numero'], 'BC-2027-0001', reason: 'la série repart à 1 chaque année');
     });
+
+    test('BB 1-2 : la référence provisoire du fileul BC-AAAA-P<poste>-nnnn reçoit son rang définitif ; la même commande (même empreinte) écrite par deux postes fait UNE fiche', () async {
+      final tmp = Directory.systemTemp.createTempSync('cmd-mere2');
+      addTearDown(() => supprimerTemp(tmp));
+      final mere = await Mere.creer(ConfigMere(port: 19598, dbChemin: '${tmp.path}/mere.db', admin: 'secret-test', dossierSauvegardes: '${tmp.path}/sauvegardes'));
+      var n = 0;
+      Future<Map<String, Object?>> op(Appareil a, String fiche, Map<String, Object?> champs) =>
+          mere.traiter({'id': 'op${n++}', 'type': 'creer', 'collection': 'commandes', 'fiche': fiche, 'champs': champs, 'hlc': 1000 + n, 'vu': <String, Object?>{}}, a);
+      final lignes = [{'produitId': 'P1', 'quantite': 10, 'prixUnitaire': 500}];
+      final emp = d.commandeEmpreinte(fournisseur: 'FRN', jour: '2026-11-23', lignes: lignes);
+      final id = d.commandeIdContenu(emp);
+      final cmd = {'statutCommande': 'brouillon', 'fournisseur': 'FRN', 'date': '2026-11-23', 'empreinte': emp, 'lignes': lignes};
+      final a = await op(Appareil('F1', 'fileul'), id, {...cmd, 'reference': 'BC-2026-PF1-0001'});
+      expect([a['numero'], a['champNumero']], ['BC-2026-0001', 'reference'], reason: 'le rang définitif est celui de la mère');
+      // Le second fileul, hors ligne, a écrit la MÊME commande sous sa propre référence provisoire : fusion, il adopte la référence de la mère.
+      final b = await op(Appareil('F2', 'fileul'), id, {...cmd, 'reference': 'BC-2026-PF2-0001'});
+      expect(b['statut'], 'acceptee');
+      expect(b['fusion'], isTrue);
+      expect([b['numero'], b['champNumero']], ['BC-2026-0001', 'reference']);
+      // Une commande d'un autre contenu reçoit le rang suivant.
+      final emp2 = d.commandeEmpreinte(fournisseur: 'FRN', jour: '2026-11-23', lignes: [{'produitId': 'P1', 'quantite': 11, 'prixUnitaire': 500}]);
+      final c = await op(Appareil('F2', 'fileul'), d.commandeIdContenu(emp2), {...cmd, 'empreinte': emp2, 'reference': 'BC-2026-PF2-0002'});
+      expect(c['numero'], 'BC-2026-0002');
+      // Un autre contenu sous le même identifiant reste refusé.
+      final e = await op(Appareil('F2', 'fileul'), id, {...cmd, 'empreinte': 'autre', 'reference': 'BC-2026-PF2-0003'});
+      expect(e['statut'], isNot('acceptee'));
+    });
   });
 }

@@ -10,7 +10,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:sigh_domaine/sigh_domaine.dart'
-    show DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, seuilEntierA, DroitsGestes, gesteValiderADistance, gesteConsulterTableauMobile, decisionSigneeDeposeeControler, decisionSigneeNormaliserDepot, decisionRefusPublicationSuspendue;
+    show DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, collectionsIdentiteContenu, gestionReferenceProvisoire, gestionReferenceDefinitiveDe, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, seuilEntierA, DroitsGestes, gesteValiderADistance, gesteConsulterTableauMobile, decisionSigneeDeposeeControler, decisionSigneeNormaliserDepot, decisionRefusPublicationSuspendue;
 
 import 'commun.dart';
 import 'depot.dart';
@@ -581,6 +581,11 @@ class Mere {
     }
     final ficheId = op['fiche'] as String;
     final champsOp = ((op['champs'] ?? {}) as Map).cast<String, Object?>();
+    // AN (23/11/2026) : l'action d'un plan de travail qui désigne un budget par sa référence PROVISOIRE (numérotée depuis par la mère) désigne sa référence DÉFINITIVE : la traduction se fait au passage du pont.
+    if (collection == ptaCollectionActions && gestionReferenceProvisoire(champsOp['budgetReference'])) {
+      final trad = await base.select("SELECT data FROM fiches WHERE collection='budgets' AND ${base.champJson('data', 'referenceProvisoire')}=?", ['${champsOp['budgetReference']}'.trim()]);
+      if (trad.isNotEmpty) champsOp['budgetReference'] = (jsonDecode(trad.first['data'] as String) as Map)['reference'];
+    }
     // Lot IMP-C : le verdict d'une demande d'import n'appartient qu'à la mère. Un fileul qui dépose une demande « déjà appliquée », ou qui réécrit l'état ou le verdict d'une demande
     // déposée (pour la remettre en attente et la faire rejouer, ou pour se délivrer son propre verdict), est refusé en le nommant — la règle est celle du domaine, jamais recopiée.
     final f = await lire(collection, ficheId);
@@ -712,6 +717,16 @@ class Mere {
       if (f != null && !f.archive && champsOp.entries.every((e) => enJson(f.data[e.key]) == enJson(e.value))) {
         return {'id': id, 'statut': 'acceptee', 'seq': await seqMax(), 'rejeu': true};
       }
+      // BB 1-2 (23/11/2026) : l'identité d'une commande se lit dans son CONTENU (identifiant déduit de l'empreinte). Deux postes qui écrivent la même commande (même fournisseur, même jour, mêmes lignes) font UNE fiche :
+      // la seconde création est FUSIONNÉE (acceptée sans effet) et le poste adopte la référence que la mère détient (`champNumero`). Une empreinte différente sous le même identifiant reste refusée.
+      if (f != null && !f.archive && collection == 'commandes' && champsOp['empreinte'] != null && f.data['empreinte'] == champsOp['empreinte']) {
+        return {'id': id, 'statut': 'acceptee', 'seq': await seqMax(), 'rejeu': true, 'fusion': true, 'numero': ?f.data['reference'], 'champNumero': 'reference'};
+      }
+      // AN (23/11/2026) : budget, bien et couverture ont une identité COMMUNE par le contenu. La même fiche écrite par un second poste (créée avant qu'il ait vu la première) est une MODIFICATION : fusion champ à
+      // champ, la première valeur reçue est gardée, une valeur différente devient un CONFLIT NOMMÉ (`fusionnee`), jamais un écrasement. La référence propre au poste n'entre pas dans la fusion.
+      if (f != null && !f.archive && collectionsIdentiteContenu.contains(collection)) {
+        return traiter({...op, 'type': 'modifier', 'vu': <String, Object?>{}, 'champs': {...champsOp}..remove('reference')..remove('referenceProvisoire')}, app);
+      }
       if (f != null) return refus('fiche_existe', 'Cette fiche existe déjà.', 'Aucun');
       final champs = {...champsOp};
       String? numero;
@@ -774,6 +789,18 @@ class Mere {
         champs['reference'] = def;
         numero = def;
         champNumero = 'reference';
+      }
+      // AN (23/11/2026) : la MÈRE attribue aussi le rang DÉFINITIF d'un budget (`BG-AAAA-NNN`, par exercice) et d'un bien (`IM-NNN`) créés sur un fileul sous une référence PROVISOIRE (`BG-AAAA-P<poste>-nnn`) ;
+      // elle garde la provisoire sur la fiche (`referenceProvisoire`) pour que les fiches qui la désignent soient traduites au passage du pont. Une référence définitive ne se réécrit jamais.
+      if (collectionsIdentiteContenu.contains(collection) && gestionReferenceProvisoire(champs['reference'])) {
+        final refs = <Object?>[for (final r in await base.select('SELECT data FROM fiches WHERE collection=?', [collection])) (jsonDecode(r['data'] as String) as Map)['reference']];
+        final def = gestionReferenceDefinitiveDe(collection, champs, refs);
+        if (def != null) {
+          champs['referenceProvisoire'] = champs['reference'];
+          champs['reference'] = def;
+          numero = def;
+          champNumero = 'reference';
+        }
       }
       String? doublon;
       if (collection == 'patients' && champs['nom'] != null && '${champs['nom']}'.isNotEmpty && champs['naissance'] != null && '${champs['naissance']}'.isNotEmpty) {

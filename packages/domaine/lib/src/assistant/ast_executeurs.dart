@@ -1209,18 +1209,19 @@ ReponseAst _i17(ContexteAst cx, ReconnaissanceAst r, String q) {
     non.add('m1-pieces');
   }
   // Vue unifiée élargie (décision du 16/11/2026) : courriers de référence, comptes rendus du bloc — chacun sous le droit de SON écran, référence et date seulement.
-  void nature(String ecran, String col, String libelle, {bool soins = false}) {
+  void nature(String ecran, String col, String libelle, {bool soins = false, String? categorie}) {
+    final cat = categorie ?? (soins ? 'hospitalisation_soins' : null);
     if (!cx.peutVoirEcran(ecran)) {
       non.add(ecran);
       return;
     }
     src.add(SourceAst(ecran, col));
-    if (soins && !cx.sensible('hospitalisation_soins')) {
-      if (cx.col(col).any((o) => _duPatient(o, p))) lignes.add('$libelle : ${mentionReservee('hospitalisation_soins')}');
+    if (cat != null && !cx.sensible(cat)) {
+      if (cx.col(col).any((o) => _duPatient(o, p))) lignes.add('$libelle : ${mentionReservee(cat)}');
       return;
     }
     for (final o in cx.col(col)) {
-      if (_duPatient(o, p)) rows.add([libelle, '${o['numero'] ?? o['reference'] ?? '—'}', _d(o['date'] ?? o['dateOperation'] ?? o['dateReference'] ?? o['dateHeure'])]);
+      if (_duPatient(o, p) && o['statut'] != 'archive') rows.add([libelle, '${o['numero'] ?? o['reference'] ?? '—'}', _d(o['date'] ?? o['dateOperation'] ?? o['dateReference'] ?? o['dateHeure'] ?? o['dateArrivee'])]);
     }
   }
 
@@ -1243,6 +1244,10 @@ ReponseAst _i17(ContexteAst cx, ReconnaissanceAst r, String q) {
   nature('m3-bloc-cro', 'crOperatoires', 'Compte rendu opératoire', soins: true);
   nature('m3-cr-anesthesie', 'crAnesthesie', 'Fiche d’anesthésie (compte rendu)', soins: true);
   nature('m3-cpa', 'cpa', 'Consultation pré-anesthésique', soins: true);
+  // M (Direction, 23/11/2026) : la vue unifiée AJOUTE les comptes rendus de maternité (écran « Comptes rendus de maternité ») et les fiches de consultation (le dossier de consultation renvoie à l'écran
+  // « Fiche de consultation ») : chacun sous le droit de SON écran et de sa catégorie sensible, référence et date seulement.
+  nature('m4-comptes-rendus', 'crMaternite', 'Compte rendu de maternité', soins: true);
+  nature('m2-consultation-fiche', 'dossiersConsultation', 'Fiche de consultation', categorie: 'notes_consultation');
   if (non.isNotEmpty) lignes.add(_nonLu(non, cx));
   rows.sort((a, b) => b[2].split('/').reversed.join().compareTo(a[2].split('/').reversed.join()));
   if (rows.isEmpty) return _vide('I17', '${p['code']} — aucun document du dossier dans votre périmètre', lignes, src);
@@ -1250,7 +1255,7 @@ ReponseAst _i17(ContexteAst cx, ReconnaissanceAst r, String q) {
   // Si rien ne tombe ce jour-là, la réponse le dit et montre les plus récentes de la nature, au lieu de rendre tout le dossier.
   final tq = astNormaliser(q);
   bool pareil(List<String> x, String pref) => x[0].startsWith(pref);
-  final connus = ['Ordonnance', 'Courrier', 'Compte rendu opératoire', 'Fiche d’anesthésie', 'Consultation pré-anesthésique'];
+  final connus = ['Ordonnance', 'Courrier', 'Compte rendu opératoire', 'Fiche d’anesthésie', 'Consultation pré-anesthésique', 'Compte rendu de maternité', 'Fiche de consultation'];
   bool Function(List<String>)? filtreNature;
   String? nomNature;
   if (tq.contains('ordonnance')) {
@@ -1265,6 +1270,12 @@ ReponseAst _i17(ContexteAst cx, ReconnaissanceAst r, String q) {
   } else if (RegExp(r'\banesthesie\b').hasMatch(tq)) {
     filtreNature = (x) => pareil(x, 'Fiche d’anesthésie') || pareil(x, 'Consultation pré-anesthésique');
     nomNature = 'document(s) d’anesthésie';
+  } else if (tq.contains('maternite') || tq.contains('accouchement')) {
+    filtreNature = (x) => pareil(x, 'Compte rendu de maternité');
+    nomNature = 'compte(s) rendu(s) de maternité';
+  } else if (tq.contains('fiche de consultation') || tq.contains('dossier de consultation')) {
+    filtreNature = (x) => pareil(x, 'Fiche de consultation');
+    nomNature = 'fiche(s) de consultation';
   } else if (tq.contains('certificat') || tq.contains('attestation')) {
     filtreNature = (x) => !connus.any((c) => pareil(x, c));
     nomNature = 'pièce(s) certifiante(s)';
