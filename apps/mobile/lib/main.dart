@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show CoffrePin, IdentiteClinique, mobLibelleProfil, mobProfilDe;
+import 'package:sigh_domaine/sigh_domaine.dart' show CoffrePin, IdentiteClinique, mobLibelleProfil, mobProfilDe, mobProfilDirection;
 
 import 'core/coffre_pin_securise.dart';
 import 'core/graine_droits.dart';
@@ -124,7 +124,7 @@ class _SighMobileState extends State<SighMobile> {
     final m = widget.moteur;
     if (m.profil == null) return null;
     final agent = m.soignant?.session.agent ?? (m is ExtensionsMobile ? (m as ExtensionsMobile).agent : '');
-    final profil = mobProfilDe(reception: m.profil != ProfilMobile.soignant, fonction: m.soignant?.session.fonction ?? '');
+    final profil = m.profil == ProfilMobile.direction ? mobProfilDirection : mobProfilDe(reception: m.profil != ProfilMobile.soignant, fonction: m.soignant?.session.fonction ?? '');
     return EnteteIdentite(agent: agent, profil: mobLibelleProfil(profil));
   }
 

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show IdentiteClinique, mobFonctions, mobLibelleFonction, repPhraseValiditeCode;
+import 'package:sigh_domaine/sigh_domaine.dart' show IdentiteClinique, mobFonctions, mobFonctionsDirection, mobLibelleFonction, mobLibelleFonctionDirection, mobLibelleProfilDirection, mobProfilDirection, repPhraseValiditeCode;
 
 import '../core/jetons_shell.dart';
 import '../core/theme.dart';
@@ -368,6 +368,7 @@ class _ConsoleMereState extends State<ConsoleMere> {
     // E1600 : pour un mobile, la console affecte le PROFIL et la FONCTION du soignant ; le téléphone les reçoit de la mère et ne peut plus les déclarer.
     var profil = 'soignant';
     var fonction = mobFonctions.first;
+    var fonctionDirection = mobFonctionsDirection.isEmpty ? '' : mobFonctionsDirection.first;
     final etiquette = await afficherModale<String>(
       context,
       titre: mobile ? 'Appairer un mobile' : 'Appairer un poste',
@@ -383,7 +384,7 @@ class _ConsoleMereState extends State<ConsoleMere> {
               key: const Key('console-profil'),
               libelle: 'Profil du téléphone',
               valeur: profil,
-              options: const [OptionChamp('soignant', 'Soignant'), OptionChamp('reception', 'Réception de secours')],
+              options: const [OptionChamp('soignant', 'Soignant'), OptionChamp('reception', 'Réception de secours'), OptionChamp(mobProfilDirection, mobLibelleProfilDirection)],
               surChange: (v) => majEtat(() => profil = v),
             ),
             if (profil == 'soignant') ...[
@@ -400,6 +401,20 @@ class _ConsoleMereState extends State<ConsoleMere> {
               const Text('La fonction est fixée par ce code : le téléphone ne peut ni la choisir ni la changer.',
                   style: TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
             ],
+            if (profil == mobProfilDirection) ...[
+              const SizedBox(height: 12),
+              const LibelleChamp('Rôle de la Direction sur le téléphone'),
+              SelecteurSigh(
+                key: const Key('console-fonction-direction'),
+                libelle: 'Rôle de la Direction sur le téléphone',
+                valeur: fonctionDirection,
+                options: [for (final f in mobFonctionsDirection) OptionChamp(f, mobLibelleFonctionDirection(f))],
+                surChange: (v) => majEtat(() => fonctionDirection = v),
+              ),
+              const SizedBox(height: 4),
+              const Text('Le téléphone consulte le tableau de bord et les validations, sans rien valider ; le rôle est fixé par ce code.',
+                  style: TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
+            ],
           ],
         ]),
       ),
@@ -414,7 +429,7 @@ class _ConsoleMereState extends State<ConsoleMere> {
       String? cle;
       int? validite;
       if (mobile) {
-        final r = await widget.client.codeMobileEmis(etiquette, profil: profil, fonction: profil == 'soignant' ? fonction : null);
+        final r = await widget.client.codeMobileEmis(etiquette, profil: profil, fonction: profil == 'soignant' ? fonction : (profil == mobProfilDirection ? fonctionDirection : null));
         code = r.code;
         cle = r.cle;
         validite = r.validiteSecondes;

@@ -12,6 +12,7 @@ typedef AffectationMobile = ({String etiquette, String profil, String? fonction}
 String libelleProfilMobile(String? profil) => switch (profil) {
       'soignant' => 'Soignant',
       'reception' => 'Réception de secours',
+      mobProfilDirection => mobLibelleProfilDirection,
       _ => 'Aucun',
     };
 
@@ -20,7 +21,8 @@ String libelleFonctionMobile(String? profil, String? fonction) {
   // Un mobile appairé AVANT la fixation de la fonction n'a pas de profil dans la table de la mère : sa fonction n'est pas fixée et la mère refuse ses pièces.
   if (profil == null) return 'Non fixée';
   if (profil == 'reception') return 'Aucune';
-  return fonction == null || fonction.isEmpty ? 'Non fixée' : mobLibelleFonction(fonction);
+  if (fonction == null || fonction.isEmpty) return 'Non fixée';
+  return profil == mobProfilDirection ? mobLibelleFonctionDirection(fonction) : mobLibelleFonction(fonction);
 }
 
 /// Demande à l'administrateur le nom, le profil et (pour un soignant) la fonction du téléphone à appairer. `null` : annulé.
@@ -33,7 +35,7 @@ Future<AffectationMobile?> demanderAffectationMobile(BuildContext context, {Stri
       type: TypeChamp.select,
       requis: true,
       col: ColChamp.plein,
-      options: [OptionChamp('soignant', 'Soignant'), OptionChamp('reception', 'Réception de secours')],
+      options: [OptionChamp('soignant', 'Soignant'), OptionChamp('reception', 'Réception de secours'), OptionChamp(mobProfilDirection, mobLibelleProfilDirection)],
     ),
     ChampDef(
       nom: 'fonction',
@@ -44,6 +46,16 @@ Future<AffectationMobile?> demanderAffectationMobile(BuildContext context, {Stri
       condition: (controle: 'profil', quand: const ['soignant']),
       options: [for (final f in mobFonctions) OptionChamp(f, mobLibelleFonction(f))],
       aide: 'La fonction est fixée par ce code. Le téléphone ne peut ni la choisir ni la changer : un autre rôle exige un nouveau code.',
+    ),
+    ChampDef(
+      nom: 'fonctionDirection',
+      libelle: 'Rôle de la Direction sur le téléphone',
+      type: TypeChamp.select,
+      requis: true,
+      col: ColChamp.plein,
+      condition: (controle: 'profil', quand: const [mobProfilDirection]),
+      options: [for (final f in mobFonctionsDirection) OptionChamp(f, mobLibelleFonctionDirection(f))],
+      aide: 'Le téléphone CONSULTE le tableau de bord, le pilotage et les validations (indicateurs sans aucun nom de patient, reçus de la mère par le canal chiffré) ; il ne valide rien. Rôles qui détiennent le droit « Consulter le tableau de bord et les validations sur un téléphone » ; fixé par ce code.',
     ),
   ]);
   final v = await afficherModale<Map<String, Object?>>(context,
@@ -61,5 +73,9 @@ Future<AffectationMobile?> demanderAffectationMobile(BuildContext context, {Stri
           ]);
   if (v == null) return null;
   final profil = '${v['profil']}';
-  return (etiquette: '${v['etiquette']}'.trim(), profil: profil, fonction: profil == 'soignant' ? '${v['fonction']}' : null);
+  return (
+    etiquette: '${v['etiquette']}'.trim(),
+    profil: profil,
+    fonction: profil == 'soignant' ? '${v['fonction']}' : (profil == mobProfilDirection ? '${v['fonctionDirection']}' : null),
+  );
 }

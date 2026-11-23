@@ -9,7 +9,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:sigh_domaine/sigh_domaine.dart' show anneeCreationDossier, codePatient;
+import 'package:sigh_domaine/sigh_domaine.dart' show anneeCreationDossier, codePatient, mobValiderTableauDirection;
 
 import 'commun.dart';
 import 'mere.dart' show collectionsConfigurationPoste, familles;
@@ -202,6 +202,10 @@ class Mobile {
     for (final t in ['confirme', 'file', 'envois']) {
       base.exec('DELETE FROM $t');
     }
+    // Le tableau de bord de la Direction s'efface avec l'appairage révoqué (donnée de la clinique).
+    for (final k in ['tableau_direction', 'tableau_direction_avant']) {
+      base.poserMeta(k, '');
+    }
     base.poserMeta('suspendu', 1);
     suspendu = true;
   }
@@ -271,6 +275,22 @@ class Mobile {
           if ((op['seq'] as num) > cs) base.poserMeta('curseur_seq', op['seq']);
           if (op['collection'] == 'rbac' || op['collection'] == 'modulesActifs') base.poserMeta('droits_maj_le', maintenantMs());
         }
+      case 'tableau_direction':
+        // Le tableau de bord de la Direction (23/11/2026) : un instantané d'agrégats non nominatifs et les éléments à valider. Il est RE-VÉRIFIÉ ici (schéma fermé) : un message non
+        // conforme n'est jamais rangé. L'instantané précédent est gardé pour la comparaison du pilotage ; un message plus ancien que celui que le téléphone détient est ignoré.
+        final tableau = p['tableau'];
+        if (mobValiderTableauDirection(tableau).isNotEmpty) {
+          alertes.add({'type': 'tableau_non_conforme'});
+          break;
+        }
+        final actuel = base.meta('tableau_direction') ?? '';
+        if (actuel.isNotEmpty) {
+          final avant = (jsonDecode(actuel) as Map).cast<String, Object?>();
+          if ((avant['genere_le'] as int) > ((tableau as Map)['genere_le'] as int)) break;
+          base.poserMeta('tableau_direction_avant', actuel);
+        }
+        base.poserMeta('tableau_direction', enJson(tableau));
+        base.poserMeta('tableau_direction_recu_le', maintenantMs());
       case 'accuse':
         if (p['erreur'] == 'epoch_inconnue') {
           revoque();
@@ -386,6 +406,14 @@ class Mobile {
         return (200, vue(q['collection'] ?? '', q['id'] ?? '').json());
       case 'GET /liste':
         return (200, liste(q['collection'] ?? ''));
+      case 'GET /tableau':
+        // Le tableau de bord de la Direction : ce que la mère a diffusé (jamais recalculé ici), l'instantané précédent et l'heure de réception. `null` : rien reçu.
+        final t = base.meta('tableau_direction') ?? '', a = base.meta('tableau_direction_avant') ?? '';
+        return (200, {
+          'tableau': t.isEmpty ? null : jsonDecode(t),
+          'avant': a.isEmpty ? null : jsonDecode(a),
+          'recu_le': base.metaInt('tableau_direction_recu_le'),
+        });
       case 'GET /etat':
         return (200, {
           'hors_ligne': horsLigne, 'tentatives': tentatives, 'suspendu': suspendu, 'exports': exports, 'alertes': alertes,

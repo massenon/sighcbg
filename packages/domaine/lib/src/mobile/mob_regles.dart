@@ -21,6 +21,8 @@ import '../patients/pat_patients.dart' show patListe;
 import '../patients/pat_releves.dart' show patAnormale;
 import '../securite/sec_donnees.dart' show secDonnees;
 import 'mob_bornes.dart';
+import '../droits/gestes_reserves.dart' show DroitsGestes, gesteConsulterTableauMobile;
+import 'mob_direction.dart' show mobFonctionsDirection, mobProfilDirection;
 import 'mob_donnees.dart';
 
 /// Fiche d'une collection telle que le lot la livre (`data` du journal).
@@ -86,11 +88,11 @@ bool mobPeutPrescrire(String fonction, String nature) {
 
 /// Les profils que la console de la mère peut affecter à un mobile : « soignant » (agenda, dossier, notes, prescription) ou « reception »
 /// (réception de secours, qui n'a PAS de fonction de soignant).
-const mobProfils = ['soignant', 'reception'];
+const mobProfils = ['soignant', 'reception', mobProfilDirection];
 
 /// Le contrôle d'un code d'appairage de mobile, à l'émission par la console : refus NOMMÉ (code, motif, geste) ou `null` quand l'affectation est bonne.
 /// Un soignant porte UNE des fonctions de [mobFonctions] ; la réception de secours n'en porte aucune.
-RefusMobile? mobRefusAffectation(String profil, String fonction) {
+RefusMobile? mobRefusAffectation(String profil, String fonction, {DroitsGestes? gestes}) {
   if (!mobProfils.contains(profil)) {
     return const RefusMobile('profil_requis', 'Choisir le profil du téléphone : soignant ou réception de secours.', 'Choisir un profil avant de générer le code');
   }
@@ -98,6 +100,13 @@ RefusMobile? mobRefusAffectation(String profil, String fonction) {
     return fonction.isEmpty
         ? null
         : const RefusMobile('fonction_non_applicable', 'La réception de secours n’a pas de fonction de soignant.', 'Laisser la fonction vide pour ce profil');
+  }
+  if (profil == mobProfilDirection) {
+    // Le téléphone de la Direction (23/11/2026) : la fonction est un rôle qui détient le geste réservé de consultation (matrice en force si [gestes], sinon l'origine) ;
+    // aucun autre rôle ne reçoit le tableau de bord.
+    return fonction.isNotEmpty && (gestes ?? DroitsGestes(fiches: const [])).peut(fonction, gesteConsulterTableauMobile)
+        ? null
+        : RefusMobile('fonction_inconnue', 'Fonction « ${fonction.isEmpty ? 'vide' : fonction} » inconnue pour ce profil : choisir parmi ${mobFonctionsDirection.join(', ')} (rôles qui détiennent le droit de consulter le tableau de bord sur un téléphone).', 'Choisir la fonction de la Direction dans la liste');
   }
   if (!mobFonctions.contains(fonction)) {
     return RefusMobile('fonction_inconnue', 'Fonction « ${fonction.isEmpty ? 'vide' : fonction} » inconnue : choisir parmi ${mobFonctions.join(', ')}.', 'Choisir la fonction du soignant dans la liste');

@@ -228,6 +228,11 @@ const String gesteFiscalConfirmer = 'fiscal_confirmer';
 /// Voir TOUTES les familles au centre des validations (les autres profils voient leur ressort). Origine : la Direction, la DAF et l'administrateur (`valVueComplete`).
 const String gesteValidationsVueComplete = 'validations_vue_complete';
 
+/// CONSULTER sur un téléphone le tableau de bord, « Pilotage & analyse » et les validations en attente (Direction, 23/11/2026) : un droit de la fiche de rôle. C'est lui qui dit quels
+/// rôles peuvent porter le profil « Direction » d'un téléphone (code d'appairage) et recevoir de la mère les agrégats non nominatifs ; jamais une liste de rôles écrite ailleurs.
+/// Origine : la Direction et la DAF. Il ne donne que la LECTURE : valider reste un geste du poste.
+const String gesteConsulterTableauMobile = 'consulter_tableau_mobile';
+
 /// Le centre des validations ÉLARGI (les profils qui l'ouvraient avant voient tout ce qu'ils y voyaient). Origine : la DAF, l'administrateur, la Direction, le Directeur Médical,
 /// le Comptable, le surveillant et l'agent administratif.
 const String gesteValidationsCentreElargi = 'validations_centre_elargi';
@@ -713,6 +718,13 @@ const List<GesteReserve> gestesReserves = [
       ecran: '',
       rolesDefaut: ['direction', 'da', 'admin'],
       aide: 'Sans ce droit, un profil ne voit que les familles qu’il valide. Origine : la Direction, la DAF et l’administrateur.'),
+  GesteReserve(
+      id: gesteConsulterTableauMobile,
+      libelle: 'Consulter le tableau de bord et les validations sur un téléphone',
+      module: '*',
+      ecran: '',
+      rolesDefaut: ['direction', 'da'],
+      aide: 'Le téléphone reçoit de la mère, par le canal chiffré, des indicateurs agrégés sans aucun nom de patient et la liste des éléments à valider : il les consulte, il ne valide rien. Origine : la Direction et la DAF.'),
   GesteReserve(
       id: gesteValidationsCentreElargi,
       libelle: 'Centre des validations élargi',

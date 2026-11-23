@@ -1,20 +1,22 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show GraineDroits, RefusMobile, mobRoleDroits;
+import 'package:sigh_domaine/sigh_domaine.dart' show GraineDroits, RefusMobile, mobDecoderTableauDirection, mobProfilDirection, mobRoleDroits, mobValiderTableauDirection;
 import 'package:sigh_sync/sigh_sync.dart';
 
 import 'droits_mobile.dart';
+import 'service_direction.dart';
 import 'service_soignant.dart';
 import 'service_suite.dart';
 
 export 'droits_mobile.dart';
+export 'service_direction.dart';
 export 'service_soignant.dart';
 export 'service_suite.dart';
 
 /// Profils du mobile (spec §11). Le profil décide des écrans ET de ce que le serveur accepte : la réception de secours
 /// ne couvre pas la caisse (refus nommé côté mère), le soignant ne crée pas de dossier hors tournée.
-enum ProfilMobile { soignant, receptionSecours }
+enum ProfilMobile { soignant, receptionSecours, direction }
 
 class EtatMobile {
   const EtatMobile({this.appaire = false, this.horsLigne = true, this.suspendu = false, this.enAttente = 0, this.aTraiter = 0, this.lotExpire, this.enAttenteClinique = false});
@@ -98,7 +100,7 @@ class SourceSync implements SourceMobile {
 }
 
 /// Moteur réel : `packages/sync_dart` (même code que le banc d'essai à plusieurs processus).
-class MoteurMobileSync implements MoteurMobile, ExtensionsMobile {
+class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDirection {
   MoteurMobileSync._(this._m, GraineDroits graine) : _droits = SuiviDroits(graine) {
     _minuterie = Timer.periodic(const Duration(seconds: 2), (_) => actualiser());
     // Un téléphone déjà appairé retrouve son profil, son agent et sa fonction au redémarrage (ils vivent dans la base locale, pas en mémoire). Le profil
@@ -117,6 +119,13 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile {
   ServiceSoignant? _soignant;
   Timer? _minuterie;
   final ValueNotifier<EtatMobile> _etat = ValueNotifier(const EtatMobile());
+  final ValueNotifier<TableauRecu?> _tableau = ValueNotifier(null);
+
+  /// La date de réception du tableau déjà lue (ms) : on ne relit le message que quand elle avance.
+  int _tableauLuLe = -1;
+
+  @override
+  ValueListenable<TableauRecu?> get tableauDirection => _tableau;
   ProfilMobile? _profil;
 
   /// [graine] : les droits d'origine du logiciel (hors ligne, avant la première synchronisation) ; ceux de la mère les remplacent dès qu'ils arrivent.
@@ -136,7 +145,7 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile {
   bool _adopterReponseMere() {
     final profil = _m.base.meta('profil') ?? '';
     if (profil.isEmpty) return false;
-    _profil = profil == 'reception' ? ProfilMobile.receptionSecours : ProfilMobile.soignant;
+    _profil = profil == 'reception' ? ProfilMobile.receptionSecours : (profil == mobProfilDirection ? ProfilMobile.direction : ProfilMobile.soignant);
     _bati();
     return true;
   }
@@ -144,7 +153,7 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile {
   void _bati() {
     final fonction = _m.base.meta('fonction') ?? '';
     // Le rôle des droits est celui de la fonction que la MÈRE a fixée (code d'appairage) : jamais une valeur que le téléphone pourrait choisir.
-    _droits.definirRole(mobRoleDroits(reception: _profil != ProfilMobile.soignant, fonction: fonction));
+    _droits.definirRole(mobRoleDroits(reception: _profil == ProfilMobile.receptionSecours, fonction: fonction));
     _soignant = _profil == ProfilMobile.soignant && fonction.isNotEmpty
         ? ServiceSoignant(SourceSync(_m), session: SessionSoignant(agent: _m.base.meta('agent') ?? '', fonction: fonction), droits: _droits)
         : null;
@@ -177,6 +186,7 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile {
       final (_, c) = await _m.commande('GET /etat', const {}, const {});
       final j = (c! as Map).cast<String, Object?>();
       await _lireDroits((j['droits_maj_le'] as num?)?.toInt() ?? 0);
+      if (_profil == ProfilMobile.direction) await _lireTableau();
       _etat.value = EtatMobile(
         appaire: _profil != null,
         enAttenteClinique: _profil == null && (_m.base.meta('jeton') ?? '').isNotEmpty,
@@ -205,6 +215,26 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile {
     _droits.appliquer(
         rbac: await fiches('rbac'), modulesActifs: await fiches('modulesActifs'), majLe: majLe > 0 ? DateTime.fromMillisecondsSinceEpoch(majLe) : null);
     _droitsLusLe = majLe;
+  }
+
+  /// Relit le tableau de la Direction rangé par le moteur quand sa date de réception avance. Le message est REVÉRIFIÉ (schéma fermé) : un message non conforme n'est jamais affiché.
+  Future<void> _lireTableau() async {
+    final (_, c) = await _m.commande('GET /tableau', const {}, const {});
+    final j = (c! as Map).cast<String, Object?>();
+    final recu = (j['recu_le'] as num?)?.toInt() ?? 0;
+    if (recu == _tableauLuLe) return;
+    _tableauLuLe = recu;
+    final t = j['tableau'];
+    if (t is! Map || mobValiderTableauDirection(t).isNotEmpty) {
+      _tableau.value = null;
+      return;
+    }
+    final a = j['avant'];
+    _tableau.value = TableauRecu(
+      tableau: mobDecoderTableauDirection(t.cast<String, Object?>()),
+      avant: a is Map && mobValiderTableauDirection(a).isEmpty ? mobDecoderTableauDirection(a.cast<String, Object?>()) : null,
+      recuLe: DateTime.fromMillisecondsSinceEpoch(recu),
+    );
   }
 
   Future<List<FichePatient>> _liste() async {
@@ -264,6 +294,8 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile {
     _profil = null;
     _soignant = null;
     _droits.definirRole(null);
+    _tableau.value = null;
+    _tableauLuLe = -1;
     _etat.value = const EtatMobile();
   }
 
