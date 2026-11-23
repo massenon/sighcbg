@@ -18,6 +18,11 @@ String arg(List<String> args, String nom, String defaut) {
 
 String sha256hex(String s) => c.sha256.convert(utf8.encode(s)).toString();
 
+/// Le NUMÉRO DE VERSION du protocole de synchronisation (entier de 1 à 9999, décision U 9 du 23/11/2026). C'est LA source : la mère le PUBLIE dans ses indicateurs de battement
+/// (`protocole`), le relais l'accepte et l'affiche, rien d'autre ne l'écrit. À augmenter quand le format des enveloppes, du journal ou des rangs change d'une façon qui ne se lit pas
+/// à l'ancienne ; ne jamais le recopier ailleurs.
+const int versionProtocole = 1;
+
 final Random _alea = Random.secure();
 String hexAlea(int octets) => List.generate(octets, (_) => _alea.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
 

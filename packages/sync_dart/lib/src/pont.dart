@@ -440,17 +440,20 @@ class Pont {
     tour(() async {
       await mere.verrou.executer(() => base.poserMeta('relais_dernier_ok', _dernierOk));
       await rel('POST', '/mere/battement', {});
-      final (patients, seq, repSeq) = await _sous(() async => (
-            (await base.select("SELECT COUNT(*) AS n FROM fiches WHERE collection='patients' AND archive=0")).first['n'],
-            await mere.seqMax(),
-            await base.metaInt('rep_seq'),
-          ));
-      // Lot RLS-SYNC : l'état de synchronisation des fileuls (compteurs et horodatages seulement). Illisible, il est OMIS : le relais dit alors « non publié », jamais une liste vide.
-      final fileuls = await fileulsPublies();
-      await rel('POST', '/mere/indicateurs', {
-        'indicateurs': {'patients_actifs': patients, 'seq_max': seq, 'retard_replication': seq - repSeq, 'fileuls': ?fileuls},
-      });
+      await rel('POST', '/mere/indicateurs', {'indicateurs': await indicateursBattement()});
     }, 300);
+  }
+
+  /// Les indicateurs de battement que la mère publie au relais : des compteurs agrégés (jamais un nom), la VERSION DU PROTOCOLE ([versionProtocole], décision U 9) et l'état des fileuls
+  /// (lot RLS-SYNC ; illisible, il est OMIS : le relais dit alors « non publié », jamais une liste vide).
+  Future<Map<String, Object?>> indicateursBattement() async {
+    final (patients, seq, repSeq) = await _sous(() async => (
+          (await base.select("SELECT COUNT(*) AS n FROM fiches WHERE collection='patients' AND archive=0")).first['n'],
+          await mere.seqMax(),
+          await base.metaInt('rep_seq'),
+        ));
+    final fileuls = await fileulsPublies();
+    return {'patients_actifs': patients, 'seq_max': seq, 'retard_replication': seq - repSeq, 'protocole': versionProtocole, 'fileuls': ?fileuls};
   }
 
   /// Cadence de calcul de l'état des fileuls (le battement part toutes les 300 ms ; l'état d'un poste ne change pas à cette vitesse). Cadence interne, pas un réglage de la clinique.
