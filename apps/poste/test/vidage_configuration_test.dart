@@ -14,8 +14,9 @@ import 'package:sigh_poste/modules/cfg/cfb_systeme.dart';
 import 'aide_nettoyage.dart';
 import 'aide_polices.dart';
 import 'm14_aide.dart';
+import 'aide_admin.dart';
 
-Magasin livre() => Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
+Magasin livre() => avecAdminInstallation(Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu'));
 
 final cle = List<int>.generate(32, (i) => (i * 11 + 5) % 256);
 

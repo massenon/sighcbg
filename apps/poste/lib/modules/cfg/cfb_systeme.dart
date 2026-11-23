@@ -19,6 +19,7 @@ import '../../shell/contexte_ecran.dart';
 import '../../shell/ecran_hub.dart';
 import 'cfa_commun.dart';
 import 'cfb_commun.dart';
+import 'cfb_livraison.dart';
 import 'cfg_parametres.dart';
 
 const _mono = 'LiberationMono';
@@ -62,6 +63,43 @@ class CfbJeu {
   static Future<String> Function(String nom) charger = (nom) => rootBundle.loadString('assets/donnees/jeu/$nom.json');
 }
 
+/// LES COMPTES DU JEU (Direction, 23/11/2026 : « vider les comptes utilisateurs système avec le jeu de démonstration »). Les comptes que le vidage ou l'archivage retire :
+/// ceux que le jeu livré MARQUE `fictif: true` ([cfbFichesDuJeuConservees]) ; en suppression physique ([regleHeritee]), aussi ceux qui n'ont ni mot de passe ni origine « installation »
+/// (règle du 03/11/2026). Ne sont JAMAIS retirés : le compte connecté, ni un compte créé par l'assistant d'installation (`source: installation`).
+Set<String> cfbComptesARetirer(Magasin m, {required bool regleHeritee}) {
+  final connecte = m.acteur?.utilisateurId;
+  final avecMotDePasse = {for (final f in m.collection('identifiants').toutes) '${f['utilisateurId'] ?? f['id']}'};
+  return {
+    for (final u in m.collection('utilisateurs').toutes)
+      if ('${u['source']}' != 'installation' && '${u['id']}' != connecte && (cfbEstFicheDuJeuConservee('utilisateurs', u) || (regleHeritee && !avecMotDePasse.contains('${u['id']}')))) '${u['id']}'
+  };
+}
+
+/// Refus NOMMÉ : l'opération laisserait la clinique SANS administrateur actif. `null` : il en reste un (ou aucun compte n'est retiré). Le « second administrateur » reste une règle de
+/// clôture de l'assistant : ce refus ne demande que le premier.
+MrbRefus? cfbRefusSansAdministrateur(Magasin m, {required bool regleHeritee}) {
+  final retires = cfbComptesARetirer(m, regleHeritee: regleHeritee);
+  if (retires.isEmpty) return null;
+  // « Administrateur » se décide sur le geste réservé de la matrice (administrer le système), jamais sur un nom de rôle.
+  final gestes = DroitsGestes(fiches: m.collection('rbac').actives);
+  final reste = [for (final u in m.collection('utilisateurs').actives) if (!retires.contains('${u['id']}') && u['actif'] != false && gestes.peut('${u['role']}', gesteSystemeAdministrer)) u];
+  if (reste.isNotEmpty) return null;
+  return MrbRefus('sans_administrateur', 'Cette opération retirerait les comptes du jeu de démonstration, dont le dernier administrateur actif : la clinique n’aurait plus personne pour se connecter en administrateur. Rien n’est modifié.',
+      geste: 'Créer d’abord un administrateur réel (assistant d’installation, ou Sécurité › Utilisateurs), puis recommencer.');
+}
+
+/// Retire les fiches LIÉES aux comptes retirés : identifiants (mots de passe hachés), sessions, codes de secours, droits individuels, tentatives de connexion. Le compte connecté n'est jamais dans [ids].
+void cfbRetirerLiensComptes(Magasin m, Set<String> ids, Set<String> identifiants) {
+  if (ids.isEmpty) return;
+  for (final n in const ['identifiants', 'sessionsUtilisateur', 'codesSecours', 'decisionsDroits', 'tentativesConnexion']) {
+    final col = m.collection(n);
+    if (col.toutes.isEmpty) continue;
+    bool lie(Fiche f) => [f['utilisateurId'], f['compteId'], f['userId'], if (n == 'identifiants') f['id']].any((v) => ids.contains('$v')) || identifiants.contains('${f['identifiant']}');
+    final reste = [for (final f in col.toutes) if (!lie(f)) f];
+    if (reste.length != col.toutes.length) col.remplacerContenu(reste);
+  }
+}
+
 /// LE GESTE PAR DÉFAUT DE MISE EN PRODUCTION (décision D6 de la Direction, 09/11/2026) : ARCHIVER le jeu de démonstration, ne rien effacer (RG-14).
 ///
 /// Pour chaque collection d'ACTIVITÉ (la même liste que [cfbViderActivite] : ni essentielle, ni technique), TOUTES les fiches actives passent à l'état archivé
@@ -79,6 +117,8 @@ class CfbJeu {
 CfbBilanArchivage cfbArchiverJeuDemo(Magasin m, {required String motifDuGeste}) {
   final refus = cfbRefusArchivage(autorisee: cfbReglage(m, _idReinit, false) == true, motif: motifDuGeste);
   if (refus != null) throw CfbRefusArchivage(refus);
+  final sansAdmin = cfbRefusSansAdministrateur(m, regleHeritee: false);
+  if (sansAdmin != null) throw CfbRefusArchivage(sansAdmin.motif, code: sansAdmin.code, geste: sansAdmin.geste);
   const motif = cfbMotifArchivageJeuDemo;
   final conservees = cfbCollectionsConservees();
   final par = m.utilisateur;
@@ -118,9 +158,12 @@ CfbBilanArchivage cfbArchiverJeuDemo(Magasin m, {required String motifDuGeste}) 
   // Les fiches réelles de ces collections ne bougent pas.
   cfbFichesDuJeuConservees.forEach((nom, _) {
     final col = m.collection(nom);
-    final avant = col.actives.where((f) => cfbEstFicheDuJeuConservee(nom, f)).length;
+    // Les comptes : jamais le compte connecté ni un compte d'installation (cfbComptesARetirer) ; leurs agents rattachés suivent le jeu.
+    final retirables = nom == 'utilisateurs' ? cfbComptesARetirer(m, regleHeritee: false) : null;
+    bool duJeu(Fiche f) => cfbEstFicheDuJeuConservee(nom, f) && (retirables == null || retirables.contains('${f['id']}'));
+    final avant = col.actives.where(duJeu).length;
     if (avant == 0) return;
-    final r = col.archiverTout(marques: marques, estBrouillon: cfbEstBrouillon, filtre: (f) => cfbEstFicheDuJeuConservee(nom, f));
+    final r = col.archiverTout(marques: marques, estBrouillon: cfbEstBrouillon, filtre: duJeu);
     archivees[nom] = r.archivees;
     brouillons[nom] = r.brouillons;
     m.journaliser('Archivage du jeu de démonstration', col.module, col.entite ?? nom, nom, {'actives': avant, 'fichesFictives': true}, cfbApresArchivageCollection(r.archivees, r.brouillons, motif));
@@ -157,9 +200,12 @@ CfbPlanVidage cfbViderActivite(Magasin m, String motif, {Map<String, Object?> tr
   // Les fiches FICTIVES des collections conservées (vacataires « fictifs de démonstration » des prestataires externes) sont du jeu : EFFACÉES, archivées ou non. Les fiches réelles restent.
   var fichesDuJeuRetirees = 0;
   final collectionsTouchees = [...plan.collections];
+  // Les COMPTES du jeu partent avec lui, sauf le compte connecté et les comptes d'installation ; leurs fiches liées (identifiants, sessions, droits individuels…) avec eux.
+  final comptesRetires = cfbComptesARetirer(m, regleHeritee: true);
+  final identifiantsRetires = {for (final u in m.collection('utilisateurs').toutes) if (comptesRetires.contains('${u['id']}')) '${u['identifiant']}'};
   cfbFichesDuJeuConservees.forEach((nom, _) {
     final col = m.collection(nom);
-    final reste = [for (final f in col.toutes) if (!cfbEstFicheDuJeuConservee(nom, f)) f];
+    final reste = [for (final f in col.toutes) if (!cfbEstFicheDuJeuConservee(nom, f) || (nom == 'utilisateurs' && !comptesRetires.contains('${f['id']}'))) f];
     final retirees = col.toutes.length - reste.length;
     if (retirees == 0) return;
     fichesDuJeuRetirees += retirees;
@@ -201,11 +247,11 @@ CfbPlanVidage cfbViderActivite(Magasin m, String motif, {Map<String, Object?> tr
   }
   // LES COMPTES DE DÉMONSTRATION PARTENT (Direction, 03/11/2026) : les fiches du jeu, qui n'ont ni mot de passe ni été créées par l'installation, ne servent
   // à personne. Un compte qui a un mot de passe, ou que l'assistant d'installation a créé, reste : le vidage ne doit jamais fermer la porte à celui qui l'a lancé.
-  final avecMotDePasse = {for (final f in m.collection('identifiants').toutes) '${f['utilisateurId'] ?? f['id']}'};
   final comptes = m.collection('utilisateurs');
-  final gardes = [for (final u in comptes.toutes) if ('${u['source']}' == 'installation' || avecMotDePasse.contains('${u['id']}')) u];
+  final gardes = [for (final u in comptes.toutes) if (!comptesRetires.contains('${u['id']}')) u];
   final comptesDemoRetires = comptes.toutes.length - gardes.length;
   comptes.remplacerContenu(gardes);
+  cfbRetirerLiensComptes(m, comptesRetires, identifiantsRetires);
   final entreesJournal = m.collection('audit').toutes.length;
   m.collection('audit').remplacerContenu(const []);
   // La première entrée du journal neuf dit ce qui vient d'être fait (RG-12) : le vidage lui-même ne s'efface pas.
@@ -243,7 +289,8 @@ MrbRefus? cfbRefusSuppressionPhysique(Magasin m, {required String motif, require
       suppressionConfirmee: confirme);
   if (refus != null) return refus;
   if (motif.trim().isEmpty) return const MrbRefus('motif_requis', 'Motif obligatoire : dire pourquoi le jeu de test est supprimé physiquement (journalisé).');
-  return null;
+  // Les comptes du jeu partent avec lui : jamais au prix de la dernière porte d'administrateur (Direction, 23/11/2026).
+  return cfbRefusSansAdministrateur(m, regleHeritee: true);
 }
 
 /// La sauvegarde qui précède la suppression est-elle une sauvegarde CHIFFRÉE du poste (`.sghx`, l'en-tête de l'export complet) qui existe ? Refus NOMMÉ sinon (`sauvegarde_absente`).
@@ -411,7 +458,8 @@ class _EtatSysteme extends State<EcranSysteme> {
               OngletDef(id: 'corbeille', libelle: 'Corbeille', compte: cfbCorbeille(c.magasin).length, construire: (_) => _Corbeille(c: c)),
               OngletDef(id: 'activites', libelle: 'Primes et évaluations', construire: (_) => _ActivitesPaie(c: c)),
               OngletDef(id: 'bareme', libelle: 'Barème NS 131', construire: (_) => _Bareme(c: c)),
-              OngletDef(id: 'reinitialisation', libelle: 'Jeux de test', construire: (_) => _JeuxDeTest(c: c, rafraichir: () => setState(() {}))),
+              // Build « sans jeu » : l'onglet est ABSENT (il n'y a plus de jeu à régénérer, archiver ou supprimer).
+              if (LivraisonJeu.avecJeu) OngletDef(id: 'reinitialisation', libelle: 'Jeux de test', construire: (_) => _JeuxDeTest(c: c, rafraichir: () => setState(() {}))),
               OngletDef(id: 'relais', libelle: 'Relais en ligne', construire: (_) => _Relais(c: c, estMere: widget.estMere)),
               OngletDef(id: 'scans', libelle: 'Scans numérisés', construire: (_) => const PanneauScansPoste()),
               OngletDef(id: 'parametres', libelle: 'Paramètres', construire: (_) => PanneauParametres(c: c, estMere: widget.estMere)),
@@ -562,7 +610,7 @@ class _Installation extends StatelessWidget {
       CarteSigh(
           titre: 'Maintenance du prototype',
           child: Wrap(spacing: 8, runSpacing: 8, children: [
-            if (c.droit.editer) BoutonSigh(libelle: 'Réinitialiser le jeu de données', icone: LucideIcons.rotateCcw, variante: VarianteBouton.danger, onPressed: () => _reinitialiser(context)),
+            if (c.droit.editer && LivraisonJeu.avecJeu) BoutonSigh(libelle: 'Réinitialiser le jeu de données', icone: LucideIcons.rotateCcw, variante: VarianteBouton.danger, onPressed: () => _reinitialiser(context)),
             BoutonSigh(libelle: 'Exporter les données', icone: LucideIcons.download, variante: VarianteBouton.secondaire, onPressed: () => _exporter(context)),
             if (CleLocale.courante != null)
               BoutonSigh(

@@ -268,6 +268,11 @@ const cfbFichesDuJeuConservees = <String, String>{
   'fournisseurs': 'fictif',
   'souscripteurs': 'fictif',
   'ambulances': 'fictif',
+  // Étendu le 23/11/2026 (Direction : « vider les comptes utilisateurs système avec le jeu de démonstration ») : les 9 comptes du jeu, leurs agents rattachés (`personnel`) et les soignants dérivés.
+  // Le poste ne retire JAMAIS le compte connecté ni un compte créé par l'installation (`cfbComptesARetirer`), et refuse de laisser la clinique sans administrateur actif.
+  'utilisateurs': 'fictif',
+  'personnel': 'fictif',
+  'soignants': 'fictif',
 };
 
 /// Les collections d'ACTIVITÉ que le poste crée À L'USAGE, absentes de `Magasin.collectionsDuJeu` (aucun fichier de jeu à livrer) : sans cette liste, ni l'archivage
