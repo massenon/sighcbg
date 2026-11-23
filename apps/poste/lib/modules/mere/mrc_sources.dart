@@ -9,6 +9,7 @@ import '../../core/parametres_poste.dart';
 import '../../donnees/magasin.dart';
 import '../../mere/activation.dart';
 import '../../mere/client_mere.dart';
+import '../cfg/cfb_livraison.dart' show LivraisonJeu;
 
 /// Ce qu'un geste de la console rend : accompli (avec ce qui s'est passé) ou REFUSÉ (avec la cause nommée). Jamais un échec muet.
 class MrcResultat {
@@ -217,7 +218,8 @@ class MrcSourcesReelles extends MrcSources {
       // Aucune donnée du poste ne dit que l'identité a été saisie : « fait » uniquement sur confirmation consignée.
       'identite': consigne('identite') ? true : null,
       'administrateur': admins.any((u) => ids.possede('${u['id']}')),
-      'jeu_depart': consigne('jeu_depart'),
+      // Build « sans jeu » : le jeu de départ est déjà « essentiels seuls » ; rien à choisir, l'étape est faite.
+      'jeu_depart': LivraisonJeu.sansJeu ? true : consigne('jeu_depart'),
       'activation': cfg.estMere ? (svc.disponible ? svc.valeur : null) : false,
       'appairage': etat?.appareils.any((a) => !a.revoque),
     };

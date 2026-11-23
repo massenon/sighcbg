@@ -92,3 +92,11 @@ build_windows.bat
 `SIGH_ADMIN` est **obligatoire** : le script s'arrête, en nommant la variable, si elle est absente, vaut `admin-local` ou compte moins de 16 caractères. Il la transmet à la compilation (`--dart-define=SIGH_ADMIN`) sans jamais l'afficher. Ne pas la mettre dans le dépôt ; éviter `&`, `%`, `^` et les guillemets dans le secret (cmd les interprète).
 
 Résultat : `build\installer\SIGH_Poste_Setup_<version>.exe` et son `.sha256` (Inno Setup 6 requis).
+
+### Avec ou sans jeu de démonstration (`SIGH_JEU`)
+
+- **Sans jeu (défaut)** : `build_windows.bat` pose `SIGH_JEU=aucun`. L'installateur ne contient AUCUNE donnée de démonstration (patients, factures, stocks…) : seuls la configuration et les référentiels (services, spécialités, tarifs, plan comptable, rôles, droits) sont embarqués. L'étape [6b/9] remplace les assets du jeu du build par les fichiers épurés (`tool/preparer_jeu_livraison.dart`) et contrôle le résultat. L'onglet « Jeux de test » et les commandes qui y mènent n'existent pas dans ce poste.
+- **Avec jeu (installateur de démonstration)** : `set SIGH_JEU=complet` avant `build_windows.bat`.
+- Un `flutter build windows --release` lancé à la main, sans réglage, est « sans jeu » pour le code (défaut release), mais n'a pas le retrait physique des fichiers : passer par `build_windows.bat`.
+- En développement et en test (`flutter run`, `flutter test`) le jeu complet est chargé, l'onglet « Jeux de test » est présent : `flutter run -d windows --dart-define=SIGH_JEU=aucun` pour voir le poste livré.
+- Le jeu complet reste dans le dépôt (`apps/poste/assets/donnees/jeu`). Sa sauvegarde en Excel : `node tools/baguidi/exporter-jeu-xlsx.mjs` (sortie `C:\Projects\sighcbg-exports-jeu\`, hors dépôt).

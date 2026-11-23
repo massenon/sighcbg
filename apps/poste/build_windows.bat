@@ -7,6 +7,8 @@ rem  S'arrete a la PREMIERE etape qui echoue, en la nommant.
 rem  SIGH_ADMIN (OBLIGATOIRE) : secret d'administration de la mere, d'au moins 16 caracteres, jamais 'admin-local'.
 rem     Sans lui (ou faible), la construction S'ARRETE : un poste de production ne demarre pas en mere sans secret solide.
 rem     Le secret n'est jamais affiche ni ecrit dans le depot (voir docs/guides/LANCER-EN-LOCAL.md).
+rem  SIGH_JEU (facultatif) : 'aucun' (DEFAUT) = l'installateur ne contient AUCUNE donnee de demonstration (patients, factures, stocks...) : seules la configuration
+rem     et les referentiels sont embarques, l'onglet 'Jeux de test' et les commandes du jeu disparaissent. 'complet' = installateur de demonstration (jeu entier).
 rem  Prerequis : Flutter (Desktop Windows), Visual Studio 2022 (C++), Inno Setup 6.
 rem  PRD : docs/prd/PRD-POSTE-installateur-windows.md
 rem =============================================================================
@@ -36,6 +38,12 @@ if errorlevel 1 ( echo ECHEC : SIGH_ADMIN est trop court ^(moins de 16 caractere
 echo   SIGH_ADMIN : OK ^(valeur non affichee^)
 
 echo.
+echo   Jeu de demonstration ^(SIGH_JEU^)
+if not defined SIGH_JEU set "SIGH_JEU=aucun"
+if /I not "%SIGH_JEU%"=="aucun" if /I not "%SIGH_JEU%"=="complet" ( echo ECHEC : SIGH_JEU doit valoir 'aucun' ^(defaut, livraison sans jeu^) ou 'complet'. Valeur lue : %SIGH_JEU%. & goto :echec )
+echo   SIGH_JEU : %SIGH_JEU%
+
+echo.
 echo [2/9] Fermeture de l'application ^(un sqlite3.dll verrouille ferait echouer le build^)
 taskkill /F /IM %EXE% >nul 2>&1
 taskkill /F /IM flutter_tester.exe >nul 2>&1
@@ -63,7 +71,24 @@ if errorlevel 1 (
 
 echo.
 echo [6/9] flutter build windows --release
-call flutter build windows --release --dart-define=SIGH_ADMIN=%SIGH_ADMIN% || ( echo ECHEC : flutter build windows --release. Fermez l'application et tout flutter_tester, puis relancez. & goto :echec )
+call flutter build windows --release --dart-define=SIGH_ADMIN=%SIGH_ADMIN% --dart-define=SIGH_JEU=%SIGH_JEU% || ( echo ECHEC : flutter build windows --release. Fermez l'application et tout flutter_tester, puis relancez. & goto :echec )
+
+echo.
+echo [6b/9] Livraison sans jeu ^(vidage PHYSIQUE des assets du build^)
+set "JEU_ASSETS=%SORTIE%\data\flutter_assets\assets\donnees\jeu"
+set "JEU_PREPARE=build\jeu_livraison"
+if /I not "%SIGH_JEU%"=="aucun" ( echo   SIGH_JEU=complet : le jeu de demonstration COMPLET est embarque. & goto :jeu_fait )
+set "SIGH_JEU_SORTIE=%CD%\%JEU_PREPARE%"
+call flutter test tool\preparer_jeu_livraison.dart || ( echo ECHEC : preparation des assets sans jeu ^(tool\preparer_jeu_livraison.dart^). & goto :echec )
+if not exist "%JEU_PREPARE%\referentiels.json" ( echo ECHEC : %JEU_PREPARE%\referentiels.json n'a pas ete produit. & goto :echec )
+if exist "%JEU_ASSETS%" rmdir /S /Q "%JEU_ASSETS%"
+mkdir "%JEU_ASSETS%" || ( echo ECHEC : creation de %JEU_ASSETS%. & goto :echec )
+copy /Y "%JEU_PREPARE%\*.json" "%JEU_ASSETS%\" >nul || ( echo ECHEC : copie des assets sans jeu vers %JEU_ASSETS%. & goto :echec )
+rem Controle : le dossier d'assets du build a exactement les fichiers prepares, et aucun fichier d'activite n'y figure.
+powershell -NoProfile -Command "$a=@(Get-ChildItem -LiteralPath '%JEU_ASSETS%' -Filter *.json -Name | Sort-Object); $p=@(Get-ChildItem -LiteralPath '%JEU_PREPARE%' -Filter *.json -Name | Sort-Object); $act='patients','factures','consultations','mouvements','lots','ordonnances','ecritures','admissions'; $x=@($a | Where-Object { $act -contains ($_ -replace '\.json$','') }); if ($a.Count -ne $p.Count -or $x.Count -gt 0) { exit 1 }"
+if errorlevel 1 ( echo ECHEC : le dossier d'assets du build contient encore des fichiers d'activite du jeu de demonstration. & goto :echec )
+echo   OK : aucune donnee de demonstration dans l'installateur
+:jeu_fait
 
 echo.
 echo [7/9] Runtime Visual C++ ^(un poste neuf peut ne pas l'avoir : l'application ne demarrerait pas, sans message^)

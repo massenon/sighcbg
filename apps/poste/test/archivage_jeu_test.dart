@@ -5,11 +5,12 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/modules/cfg/cfb_commun.dart' show cfbPoserReglage;
 import 'package:sigh_poste/modules/cfg/cfb_systeme.dart';
+import 'aide_admin.dart';
 
 /// D6 (Direction, 09/11/2026) : la mise en production ARCHIVE le jeu de démonstration (RG-14). Banc au GESTE, sur le magasin du jeu LIVRÉ
 /// (`assets/donnees/jeu`) : aucune fiche d'activité active après, brouillons compris et jamais validés, essentielles intactes, journal conservé et enrichi, bilan
 /// exact, restauration depuis la Corbeille, refus sans bascule ni motif, compteurs de numérotation qui ne reculent pas (RG-01).
-Magasin livre() => Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
+Magasin livre() => avecAdminInstallation(Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu'));
 
 String instantane(Magasin m, Iterable<String> noms) => jsonEncode({for (final n in noms) n: m.collection(n).toutes});
 

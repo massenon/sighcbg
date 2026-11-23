@@ -32,6 +32,7 @@ import 'sync/alerte_decisions_mere.dart';
 import 'donnees/service_droits.dart';
 import 'donnees/migration_cnss_vers.dart';
 import 'donnees/persistance.dart';
+import 'modules/cfg/cfb_livraison.dart' show LivraisonJeu;
 import 'modules/cfg/cfb_systeme.dart' show CfbPersistance, cfbPurgerSurSuppressionDeLaMere;
 import 'core/config_poste.dart';
 import 'core/dossier_donnees.dart';
@@ -221,7 +222,9 @@ Future<void> main() async {
       cleStockage: cleSqlite,
       mere: params.rejoint && params.adresseMere.isNotEmpty ? params.adresseMere : adresseMere)
     ..demarrer();
-  final magasin = await Magasin.depuisAssets(Magasin.collectionsDuJeu);
+  // Build « sans jeu » (SIGH_JEU=aucun, défaut d'un build release) : seule la configuration est chargée, jamais une fiche de démonstration (Direction, 23/11/2026).
+  final magasin = await Magasin.depuisAssets(LivraisonJeu.collectionsAChargerAuDemarrage());
+  if (LivraisonJeu.sansJeu) LivraisonJeu.epurerMagasin(magasin);
   // La mère a SUPPRIMÉ PHYSIQUEMENT son jeu de test (Direction, 21/11/2026) : ce poste rattaché purge à son tour l'activité de son magasin.
   moteur.surSuppressionPhysique = (epoque) => cfbPurgerSurSuppressionDeLaMere(magasin, epoque);
   // Le magasin se range sur disque : comptes, mots de passe (hachés), saisies et journal survivent à la fermeture du poste. Sans cela, tout repartait du

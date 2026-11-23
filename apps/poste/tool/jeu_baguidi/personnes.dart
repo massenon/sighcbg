@@ -84,6 +84,8 @@ void _personnel(Contexte ctx) {
         'situation': '',
         'statut': 'actif',
         'source': _sourcePersonnel,
+        // Agent rattaché à un compte du jeu : marqué fictif avec lui (Direction, 23/11/2026).
+        'fictif': true,
       }
   ]);
   ctx.note('personnes : ${_agents.length} agents réels, champs personnels vides, salaires d\'attente marqués salaireProvisoire');
@@ -105,6 +107,8 @@ void _comptes(Contexte ctx) {
       'echecs': 0,
       'creeLe': creeLe,
       'motDePasseADefinir': true,
+      // Compte du JEU : marqué fictif (Direction, 23/11/2026). Un build sans jeu ne le contient pas ; le vidage du jeu le retire (jamais le compte connecté ni un administrateur d'installation).
+      'fictif': true,
     },
     for (var i = 0; i < _agents.length; i++)
       {
@@ -122,6 +126,7 @@ void _comptes(Contexte ctx) {
         'echecs': 0,
         'creeLe': creeLe,
         'motDePasseADefinir': true,
+        'fictif': true,
       },
   ]);
   ctx.note('personnes : ${_agents.length + 1} comptes actifs sans mot de passe ni empreinte (collection `identifiants` absente du jeu)');
@@ -142,6 +147,7 @@ void _soignants(Contexte ctx) {
         'secteurs': secteurs,
         'statut': 'actif',
         'source': 'Dérivé du personnel de la Clinique Baguidi',
+        'fictif': true,
       };
   final medecin = _agents.firstWhere((a) => a.role == 'medecin');
   final infirmier = _agents.firstWhere((a) => a.role == 'infirmier');

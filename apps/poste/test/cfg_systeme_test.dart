@@ -10,6 +10,7 @@ import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/modules/cfg/cfb_systeme.dart';
 
+import 'aide_admin.dart';
 import 'aide_nettoyage.dart';
 import 'aide_polices.dart';
 import 'm14_aide.dart';
@@ -135,7 +136,7 @@ void main() {
   });
 
   casM14('ARCHIVER le jeu de démonstration (geste par défaut) : motif exigé, rien n’est supprimé, bilan affiché, Corbeille, journal conservé, essentielles intactes', (t) async {
-    final m = magasinM14();
+    final m = avecAdminInstallation(magasinM14());
     final produits = m.collection('produits').toutes.length;
     final patients = m.collection('patients').toutes.length;
     final personnel = jsonEncode(m.collection('personnel').toutes);
@@ -181,7 +182,7 @@ void main() {
   });
 
   casM14('SUPPRESSION PHYSIQUE (seconde porte, contraire à RG-14) : motif PUIS confirmation nommée ; les données d’ACTIVITÉ, la corbeille et le journal partent, le paramétrage et les droits restent ; le vidage est l’UNIQUE entrée du journal neuf', (t) async {
-    final m = magasinM14();
+    final m = avecAdminInstallation(magasinM14());
     final produits = m.collection('produits').toutes.length;
     final patients = m.collection('patients').toutes.length;
     // Une fiche archivée pendant les essais (référentiel conservé) : la corbeille doit être vide après le vidage (Direction, 02/11/2026).
@@ -274,8 +275,8 @@ void main() {
     expect({for (final k in ['tables', 'enregistrements', 'valeursRetirees', 'motif']) k: apres[k]},
         {'tables': plan.tables + (fictifs > 0 ? 1 : 0), 'enregistrements': plan.enregistrements + fictifs, 'valeursRetirees': valeursDeTest, 'motif': 'Fin de la recette'});
     expect(apres['archiveesRetirees'], archivees);
-    expect(apres['comptesDemoRetires'], comptesAvant, reason: 'aucun compte du jeu n’a de mot de passe : tous partent');
-    expect(m.collection('utilisateurs').toutes, isEmpty);
+    expect(apres['comptesDemoRetires'], comptesAvant - 1, reason: 'aucun compte du jeu n’a de mot de passe : tous partent, sauf l’administrateur d’installation (23/11/2026)');
+    expect(m.collection('utilisateurs').toutes.map((u) => u['id']), ['USR100']);
     expect(apres['entreesJournalRetirees'], greaterThan(0));
     // Retour de la Direction du 01/11/2026 : l'effectif reste, ni sa rémunération de démonstration ni les fiches de poste.
     expect(m.collection('personnel').toutes.length, effectif);

@@ -12,11 +12,12 @@ import 'package:sigh_poste/modules/cfg/cfb_systeme.dart';
 import 'aide_nettoyage.dart';
 import 'aide_polices.dart';
 import 'm14_aide.dart';
+import 'aide_admin.dart';
 
 /// Le vidage du jeu de démonstration vide TOUT (Direction, 21/11/2026) : prestataires externes « fictifs de démonstration » compris, archives comprises (celles de l'utilisateur et celles de la mise en
 /// production), Corbeille, journal d'audit (une ligne de trace reste, RG-12), collections créées à l'usage. Les référentiels, le paramétrage, les comptes et les droits restent. Banc au GESTE, sur le
 /// jeu LIVRÉ (`assets/donnees/jeu`).
-Magasin livre() => Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
+Magasin livre() => avecAdminInstallation(Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu'));
 
 Set<String> conservees() => cfbCollectionsConservees();
 
@@ -75,8 +76,9 @@ void main() {
         fictives[n] = m.collection(n).actives.where((f) => cfbEstFicheDuJeuConservee(n, f)).length;
         reelles[n] = '${m.collection(n).inserer({'statut': 'actif', 'nom': 'Réel $n', 'libelle': 'Réel $n', 'designation': 'Réel $n', 'code': 'REEL-$n'}).fiche['id']}';
       }
-      fictifsDuJeu = fictives.values.fold(0, (a, n) => a + n) + 12;
-      referentielsAvant = {for (final n in cfbCollectionsConservees()) if (!{'audit', 'utilisateurs', 'installationClinique', ...referentielsAFictifs}.contains(n)) n: m.collection(n).toutes.length};
+      // + 12 prestataires, + les comptes du jeu (9), leurs agents (8) et les soignants dérivés (2) : marqués fictifs le 23/11/2026.
+      fictifsDuJeu = fictives.values.fold(0, (a, n) => a + n) + 12 + ['utilisateurs', 'personnel', 'soignants'].fold<int>(0, (a, n) => a + m.collection(n).toutes.where((f) => f['fictif'] == true).length);
+      referentielsAvant = {for (final n in cfbCollectionsConservees()) if (!{'audit', 'utilisateurs', 'personnel', 'soignants', 'installationClinique', ...referentielsAFictifs}.contains(n)) n: m.collection(n).toutes.length};
       fichesDuJeu = activite().fold(0, (a, n) => a + m.collection(n).toutes.length);
     });
 

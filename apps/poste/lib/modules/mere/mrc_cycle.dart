@@ -8,6 +8,7 @@ import '../../kit/kit.dart';
 import '../../mere/client_mere.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
+import '../cfg/cfb_livraison.dart' show LivraisonJeu;
 import '../cfg/cfg_base_portable.dart' show CartePreparerMaj;
 import 'mrc_commun.dart';
 import 'mrc_sources.dart';
@@ -166,8 +167,9 @@ class _CorpsEtape extends StatelessWidget {
       case 'administrateur':
         actions.add(BoutonSigh(libelle: 'Ouvrir la gestion des comptes', variante: VarianteBouton.secondaire, onPressed: () => aller('m14-utilisateurs')));
       case 'jeu_depart':
-        actions.add(BoutonSigh(libelle: 'Ouvrir la réinitialisation de production', variante: VarianteBouton.secondaire, onPressed: () => aller('mere-reinit')));
-        if (peutAgir && !fait) {
+        // Build « sans jeu » : pas de jeu de départ à choisir, ni lien, ni bouton (l'étape est constatée faite par la source).
+        if (LivraisonJeu.avecJeu) actions.add(BoutonSigh(libelle: 'Ouvrir la réinitialisation de production', variante: VarianteBouton.secondaire, onPressed: () => aller('mere-reinit')));
+        if (peutAgir && !fait && LivraisonJeu.avecJeu) {
           actions.add(BoutonSigh(
               libelle: 'Consigner : jeu de démonstration conservé',
               variante: VarianteBouton.secondaire,

@@ -5,6 +5,7 @@ import 'package:sigh_domaine/sigh_domaine.dart' show IdentiteClinique, mobFoncti
 
 import '../core/jetons_shell.dart';
 import '../core/theme.dart';
+import '../modules/cfg/cfb_livraison.dart' show LivraisonJeu;
 import '../kit/kit.dart';
 import 'client_mere.dart';
 
@@ -510,6 +511,8 @@ class _ConsoleMereState extends State<ConsoleMere> {
               child: const Text('Renvoyer')),
         ),
       ),
+      // Build « sans jeu » : aucun jeu de démonstration à archiver, la carte est ABSENTE (Direction, 23/11/2026).
+      if (LivraisonJeu.avecJeu) ...[
       const SizedBox(height: 12),
       Card(
         child: Padding(
@@ -559,6 +562,7 @@ class _ConsoleMereState extends State<ConsoleMere> {
           ]),
         ),
       ),
+      ],
     ]);
   }
 }
