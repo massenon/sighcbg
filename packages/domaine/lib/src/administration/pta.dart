@@ -91,11 +91,12 @@ String ptaPrefixeDe(Object? valeur) {
   return '${definitionDeParametre(ptaClePrefixe)?.defaut}';
 }
 
-/// Le seuil de retard en vigueur (jours), son défaut au registre si la valeur est illisible ou négative.
+/// Le seuil de retard en vigueur (jours), son défaut au registre si la valeur est illisible ou hors des bornes du registre (décision AY, 23/11/2026 : 0 à 90 jours).
 int ptaSeuilDe(Object? valeur) {
+  final def = definitionDeParametre(ptaCleSeuilRetard);
   final n = valeur is num ? valeur.toInt() : int.tryParse('${valeur ?? ''}'.trim());
-  if (n != null && n >= 0) return n;
-  final d = definitionDeParametre(ptaCleSeuilRetard)?.defaut;
+  if (n != null && n >= (def?.min ?? 0) && (def?.max == null || n <= def!.max!)) return n;
+  final d = def?.defaut;
   return d is num ? d.toInt() : 0;
 }
 
