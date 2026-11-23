@@ -287,7 +287,7 @@ class EcranCertificats extends StatelessWidget with EcranMaquette {
                 ])),
         ColonneTableau(cle: 'libelle', libelle: 'Type', texte: libelleType, rendu: (_, r) => BadgeSigh(libelleType(r), ton: TonSigh.navy)),
         const ColonneTableau(cle: 'medecin', libelle: 'Praticien signataire'),
-        ColonneTableau(cle: 'montant', libelle: 'Montant', droite: true, texte: (r) => r['montant'] == null ? '' : '${r['montant']}', rendu: (_, r) => Text(r['montant'] == null ? 'non tarifé' : cfaMoney(r['montant'], devise: true))),
+        ColonneTableau(cle: 'montant', libelle: 'Montant', droite: true, texte: (r) => r['montant'] == null ? '' : '${r['montant']}', rendu: (_, r) => Text(r['montant'] == null ? (r['prixAValider'] == true ? 'prix à valider' : 'non tarifé') : cfaMoney(r['montant'], devise: true))),
       ],
       actionsLigne: (ctx2, r) => [
         BoutonIcone(icone: LucideIcons.printer, libelle: 'Rééditer', onPressed: () => afficherApercu(ctx2, EcranPieces.piece(ctx2, r))),

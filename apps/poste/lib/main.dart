@@ -25,6 +25,7 @@ import 'donnees/magasin.dart';
 import 'donnees/tarifs_poste.dart';
 import 'modules/m2/cs_tarifs_consultation.dart' show assurerConsultationsSpecialites;
 import 'modules/m2/sp_natures_travail.dart' show assurerActesNaturesTravail;
+import 'modules/m1/pieces.dart' show amorcerTypesCertificatsDirection;
 import 'sync/pieces_mises_de_cote.dart';
 import 'sync/service_demandes_tarif.dart';
 import 'sync/service_circuit_achats.dart';
@@ -268,6 +269,8 @@ Future<void> main() async {
     assurerActesNaturesTravail(magasin);
     // AJ (note de la Direction du 16/11/2026) : CERT-APT-2 (5 000, SOS seule) et son type de pièce numérotée, amorcés une fois, sans rien écraser.
     TarifsPoste.amorcerDecisionsDirection(magasin);
+    // 23/11/2026 : les types « Certificat de repos », « Certificat initial » et « Certificat de guérison » (à valider, prix à valider), amorcés une fois, sans rien écraser.
+    amorcerTypesCertificatsDirection(magasin);
   }
   // LA MATRICE EN FORCE, lue à chaque évaluation : la graine engendrée plus les décisions de droits du magasin. Ni l'échange entre pairs ni le jugement des décisions
   // par la mère ne capturent une matrice au démarrage (une capture serait figée au jour du lancement).
