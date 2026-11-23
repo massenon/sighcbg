@@ -53,6 +53,14 @@ class DonneesNavigation {
     ecranEtatCaisseModalite: 'm8-recettes',
     ecranRapprochementMobileMoney: 'm8-recettes',
     ecranElementsMedicaux: 'm1-antecedents',
+    'm8-facture-fiche': 'm8-factures',
+    'm7-facture-fournisseur-fiche': 'm7-factures-fournisseurs',
+    'm7-fournisseur-fiche': 'm7-fournisseurs',
+    'm9-compagnie-fiche': 'm9-compagnies',
+    'm6-produit-fiche': 'm6-produits',
+    'cfg-acte-fiche': 'cfg-tarifs',
+    'm1-piece-fiche': 'm1-pieces',
+    'm5-resultat-fiche': 'm5-resultats',
   };
 
   /// « État de caisse par modalité » et « Rapprochement Mobile Money » (Direction, 23/11/2026) : deux écrans de la rangée « Facturation & Caisse » (domaine Finances), absents de la maquette, ajoutés par
@@ -70,6 +78,14 @@ class DonneesNavigation {
     ecranEtatCaisseModalite: (label: 'État de caisse par modalité', icone: 'calculator', apres: null),
     ecranRapprochementMobileMoney: (label: 'Rapprochement Mobile Money', icone: 'clipboard-check', apres: ecranEtatCaisseModalite),
     ecranElementsMedicaux: (label: 'Éléments médicaux', icone: 'list-checks', apres: null),
+    'm8-facture-fiche': (label: 'Fiche facture', icone: 'receipt-text', apres: null),
+    'm7-facture-fournisseur-fiche': (label: 'Fiche facture fournisseur', icone: 'receipt-text', apres: null),
+    'm7-fournisseur-fiche': (label: 'Fiche fournisseur', icone: 'truck', apres: null),
+    'm9-compagnie-fiche': (label: 'Fiche compagnie d’assurance', icone: 'building-2', apres: null),
+    'm6-produit-fiche': (label: 'Fiche médicament / produit', icone: 'pill', apres: null),
+    'cfg-acte-fiche': (label: 'Fiche acte / prestation', icone: 'stethoscope', apres: null),
+    'm1-piece-fiche': (label: 'Fiche certificat / attestation', icone: 'file-badge', apres: null),
+    'm5-resultat-fiche': (label: 'Fiche résultat de laboratoire', icone: 'flask-conical', apres: null),
   };
 
   /// Le manifeste de la maquette AUGMENTÉ des écrans que le logiciel ajoute ([ecransAjoutes]) : même libellé de domaine, de module et de rangée que leur modèle. Un modèle absent du

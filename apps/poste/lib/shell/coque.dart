@@ -24,6 +24,7 @@ import 'acces_rapides.dart';
 import 'activite_fermee.dart';
 import '../donnees/magasin.dart';
 import '../donnees/tarifs_poste.dart';
+import '../kit/cible_fiche.dart';
 import '../kit/toast.dart';
 import '../modules/cfg/cfb_notifications.dart' show CfbAudio;
 import 'centre_notifications.dart';
@@ -316,7 +317,12 @@ class _CoquePosteState extends State<CoquePoste> {
     _rechercheOuverte = true;
     try {
       await ouvrirRechercheGlobale(context,
-          nav: () => _nav, role: () => _role, magasin: widget.magasin ?? _magasinVide, aller: (e, {onglet}) => _allerDepuisBarre(e, onglet: onglet));
+          nav: () => _nav, role: () => _role, magasin: widget.magasin ?? _magasinVide, aller: (r) {
+            // Une FICHE s'ouvre par identifiant : la cible est déposée AVANT l'écran, que la fiche prend à son ouverture (un écran fermé au rôle ne la reçoit jamais : RG-13).
+            final cible = r.cible;
+            if (cible != null && ecranOuvertAuRole(_nav, _role, r.ecran)) CiblesFiches.deposer(cible);
+            _allerDepuisBarre(r.ecran, onglet: r.onglet);
+          });
     } finally {
       _rechercheOuverte = false;
     }

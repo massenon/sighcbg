@@ -524,9 +524,28 @@ class EcranPatientProfil extends StatefulWidget with EcranMaquette {
 
 class _EtatProfil extends State<EcranPatientProfil> {
   ControleurFormulaire? _sel;
+  VoidCallback? _desabonner;
+
+  /// Le dossier demandé par la RECHERCHE GLOBALE (par identifiant, 23/11/2026) : pris à l'ouverture, ou reçu quand l'écran est déjà ouvert.
+  String? _demande;
+
+  @override
+  void initState() {
+    super.initState();
+    _demande = CiblesFiches.prendre(TypeFiche.patient);
+    _desabonner = CiblesFiches.abonner(TypeFiche.patient, (id) {
+      if (!mounted) return;
+      if (_sel != null) {
+        _sel!.poser('dossier', id);
+      } else {
+        setState(() => _demande = id);
+      }
+    });
+  }
 
   @override
   void dispose() {
+    _desabonner?.call();
     _sel?.dispose();
     super.dispose();
   }
@@ -580,7 +599,7 @@ class _EtatProfil extends State<EcranPatientProfil> {
                 col: ColChamp.plein,
                 options: [for (final p in tries) OptionChamp('${p['id']}', acces.peut('coordonnees') ? '${p['nom']} ${p['prenom']} — ${p['code']} — ${p['quartier'] ?? ''}' : '${p['nom']} ${p['prenom']} — ${p['code']}')])
           ], {
-            'dossier': tries.isEmpty ? '' : '${tries.first['id']}'
+            'dossier': tries.isEmpty ? '' : (tries.any((p) => '${p['id']}' == _demande) ? _demande! : '${tries.first['id']}')
           });
           return ListenableBuilder(
               listenable: _sel!,

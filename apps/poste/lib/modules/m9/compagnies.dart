@@ -33,6 +33,9 @@ final champsCompagnie = <ChampDef>[
       col: ColChamp.plein),
 ];
 
+/// La fiche d'une compagnie (coordonnées, assurés, factures avec prise en charge, créance) : celle du tiroir de `m9-compagnies`, servie aussi par la FICHE `m9-compagnie-fiche` (recherche globale, 23/11/2026).
+Widget detailCompagnie(ContexteEcran c, Fiche a) => EcranCompagnies._detail(c, a, assAssures(actives(c, 'patients')), assFacturesAssurance(actives(c, 'factures')));
+
 /// `m9-compagnies` — « Compagnies d’assurance partenaires » : référentiel, convention, assurés et créances (calculés, jamais saisis).
 class EcranCompagnies extends StatelessWidget with EcranMaquette {
   const EcranCompagnies({super.key});

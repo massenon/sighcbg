@@ -7,6 +7,7 @@ import '../mere/console.dart';
 import 'auth/registre_auth.dart';
 import 'cfg/registre_cfg.dart';
 import 'dash/registre_dash.dart';
+import 'fiches/registre_fiches.dart';
 import 'ged/registre_ged.dart';
 import 'm1/registre_m1.dart';
 import 'm10/registre_m10.dart';
@@ -73,6 +74,7 @@ Map<String, ConstruireEcran> ecransPortes(
     ...ecransAUTH,
     ...ecransDASH,
     ...ecransGED,
+    ...ecransFICHES,
     ...ecransM13,
     ...ecransPIL,
     ...ecransRAP,
