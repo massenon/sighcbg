@@ -47,10 +47,10 @@ String extrait(Map<String, Object?> m, [Object? attendu]) {
 }
 
 void main() {
-  test('le registre porte les 15 familles de la maquette, champ par champ', () {
+  test('le registre porte les 14 familles (15 à la maquette ; écart voulu du 23/11/2026 : la famille « jeux d’import » est retirée, un jeu est utilisable dès qu’il est « Supporté »), champ par champ', () {
     final reg = liste(v['registre']);
     expect(valFamilles.length, reg.length);
-    expect(valFamilles.length, 15);
+    expect(valFamilles.length, 14);
     for (var i = 0; i < reg.length; i++) {
       final f = valFamilles[i], r = reg[i];
       expect([f.id, f.libelle, f.module, f.mode, f.ecran], [r['id'], r['libelle'], r['module'], r['mode'], r['ecran']], reason: '${r['id']}');

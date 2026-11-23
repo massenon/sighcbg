@@ -239,17 +239,6 @@ class _EtatFeuille extends State<EcranInventaireFeuille> {
             ('Périmètre', _entete.perimetre),
             ('Réalisé par', _operateur),
           ])),
-      const SizedBox(height: 16),
-      CarteSigh(
-          titre: 'Ce que la validation écrit',
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: const [
-            NoteSigh('RG-03 — chaque écart engendre un mouvement de stock portant la référence de l’inventaire en justificatif. Le stock ne peut pas devenir négatif.',
-                icone: LucideIcons.shieldCheck),
-            SizedBox(height: 12),
-            NoteSigh('La régularisation porte sur le magasin compté et sur lui seul.', ton: TonSigh.attention, icone: LucideIcons.package),
-            SizedBox(height: 12),
-            NoteSigh(noteNonCompte, key: Key('inv:note-non-compte'), icone: LucideIcons.circleHelp),
-          ])),
     ]);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       LayoutBuilder(builder: (_, w) {

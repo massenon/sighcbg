@@ -471,24 +471,6 @@ class _EtatPatientNouveau extends State<EcranPatientNouveau> {
             _etape('Dossier puis fiche de consultation', 'Le geste clinique, et la prescription (M2)', 'Étape 4', JetonsShell.slate600),
             _etape('Caisse', 'Facture globale ; la couverture saisie ici décide de la part patient (M8)', 'Étape 5', JetonsShell.warning600),
           ])),
-      const SizedBox(height: 16),
-      const CarteSigh(
-          titre: 'Ce que l’ouverture engage',
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            NoteSigh(
-                'RG-01 — le code est unique et non modifiable. Les dossiers antérieurs gardent l’ancien format : renuméroter romprait le lien avec l’archive papier.',
-                icone: LucideIcons.idCard),
-            SizedBox(height: 12),
-            NoteSigh(
-                'RG-09 — une carte d’assurance n’ouvre droit à la prise en charge que si elle est valide à la date de facturation. Saisir la validité ici évite un litige au guichet.',
-                ton: TonSigh.attention,
-                icone: LucideIcons.shieldAlert),
-            SizedBox(height: 12),
-            NoteSigh(
-                '« Je ne connais pas ma date de naissance » est la réponse ordinaire au guichet : l’âge déclaré est prévu pour cela. Inscrire un 1ᵉʳ janvier de fantaisie le ferait ressortir sur chaque pièce comme un fait établi.',
-                ton: TonSigh.neutre,
-                icone: LucideIcons.calendar),
-          ])),
     ]);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       LayoutBuilder(builder: (_, w) => w.maxWidth >= 1024

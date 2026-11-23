@@ -306,9 +306,10 @@ void main() {
     expect(find.text('Taux d’AIB (%)'), findsOneWidget, reason: 'le libellé de la maquette, en lecture : une ligne, pas un champ');
     expect(find.text('sans objet sur la facture d’un patient (le patient paie le total)'), findsOneWidget);
     expect(find.textContaining('5 % arrêté au barème, du montant hors taxes'), findsNothing);
-    expect(find.byKey(const Key('mecef:config-aib')), findsOneWidget);
-    expect(find.textContaining('Facture d’un fournisseur (M7)'), findsOneWidget);
-    expect(find.textContaining('Vente à un tiers payeur'), findsOneWidget);
+    // Écart voulu du 23/11/2026 (Direction) : les bandeaux « AIB : Facture d'un patient… » et « Le régime exonéré est celui relevé… » sont retirés de l'écran.
+    expect(find.byKey(const Key('mecef:config-aib')), findsNothing);
+    expect(find.textContaining('Facture d’un fournisseur (M7)'), findsNothing);
+    expect(find.textContaining('Le régime exonéré est celui relevé'), findsNothing);
     expect(find.textContaining('AIB 1 %'), findsNothing);
     expect(find.byKey(const Key('kit:champ:tauxAib')), findsNothing, reason: 'le taux ne se saisit pas ici : il se règle au barème');
   });

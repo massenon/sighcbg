@@ -99,19 +99,17 @@ void main() {
     expect(m.collection('audit').toutes.first['action'], startsWith('Confirmation fiscale'), reason: 'RG-12');
   });
 
-  casM14('barème de l’ITS : marqué « à confirmer » tant qu’aucun texte n’est cité ; la confirmation exige le texte cité', (t) async {
+  casM14('barème de l’ITS : marqué « à confirmer » tant qu’aucune confirmation n’est enregistrée ; le motif suffit, plus de champ « Texte cité » (écart voulu du 23/11/2026)', (t) async {
     final m = _magasin();
     await ouvrirM14(t, m, 'm11-cotisations', role: 'comptable');
     expect(find.byKey(const Key('fco:bareme_its:aconfirmer')), findsOneWidget);
     await toucherM14(t, find.byKey(const Key('fco:bareme_its:confirmer')));
     await saisir(t, 'motif', 'Vérifié avec le cabinet comptable');
     await toucherM14(t, find.byKey(const Key('fco:confirmer:valider')));
-    expect(m.collection(fcoCollection).actives, isEmpty, reason: 'sans texte cité, rien n’est écrit');
-    await saisir(t, 'texte', 'Code général des impôts, article 179');
-    await toucherM14(t, find.byKey(const Key('fco:confirmer:valider')));
+    expect(find.text('Texte cité'), findsNothing, reason: 'le champ « Texte cité » est retiré');
     await t.pump(const Duration(milliseconds: 300));
     final f = m.collection(fcoCollection).actives.single;
-    expect([f['objet'], f['texte']], [fcoObjetBaremeIts, 'Code général des impôts, article 179']);
+    expect([f['objet'], f['texte']], [fcoObjetBaremeIts, null]);
     expect(find.byKey(const Key('fco:bareme_its:aconfirmer')), findsNothing);
   });
 }

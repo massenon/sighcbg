@@ -13,7 +13,6 @@ import '../../import/fichier_import.dart';
 import '../../import/port_magasin.dart';
 import '../../import/selecteurs_import.dart';
 import '../../kit/kit.dart';
-import '../../kit/validation_poste.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../sync/service_demandes_import.dart';
 import '../cfg/cfb_commun.dart' show cfbFicheReglage, cfbPoserReglage;
@@ -449,10 +448,8 @@ class _EtatEcranImportJeu extends State<EcranImportJeu> {
     final c = ContexteEcran.of(context);
     final j = _jeu;
     final lots = c.magasin.collection(collectionLots);
-    final vp = ValidationPoste(c);
-    // Un jeu en proposition se valide par le moteur commun (famille `jeux_import`, cible = l'écran du jeu) : l'état se LIT, il ne se déduit pas de la constante.
     return ListenableBuilder(
-      listenable: Listenable.merge([lots, c.magasin.collection(valCollectionValidations)]),
+      listenable: lots,
       builder: (context, _) {
         final port = _port(c);
         final siens = [for (final l in lots.toutes) if (l['jeu'] == j.id) l];
@@ -473,19 +470,11 @@ class _EtatEcranImportJeu extends State<EcranImportJeu> {
                 ton: TonSigh.attention),
             KpiSigh(
                 libelle: 'Statut du jeu',
-                valeur: j.supporte ? 'Supporté' : (vp.etat('jeux_import', j.ecran)?.enAttente == false ? 'Validé' : 'À valider'),
+                valeur: 'Supporté',
                 icone: LucideIcons.badgeCheck,
-                ton: j.supporte || vp.etat('jeux_import', j.ecran)?.enAttente == false ? TonSigh.succes : TonSigh.attention),
+                ton: TonSigh.succes),
           ]),
-          if (!j.supporte && !(vp.etat('jeux_import', j.ecran)?.enAttente == false)) ...[
-            const SizedBox(height: 16),
-            NoteSigh('Proposition à valider. ${j.limite}', ton: TonSigh.attention, icone: LucideIcons.circleHelp),
-            if (vp.bouton(context, 'jeux_import', j.ecran) case final b?) Padding(padding: const EdgeInsets.only(top: 16), child: Align(alignment: Alignment.centerRight, child: b)),
-          ] else if (!j.supporte) ...[
-            const SizedBox(height: 16),
-            NoteSigh('Jeu validé. ${(j.limite ?? '').replaceFirst(RegExp(r'^PROPOSITION À VALIDER\\s*:\\s*'), '')}', icone: LucideIcons.circleCheck),
-            if (vp.badge('jeux_import', j.ecran) case final b?) Padding(padding: const EdgeInsets.only(top: 16), child: Align(alignment: Alignment.centerRight, child: b)),
-          ] else if (j.limite != null) ...[
+          if (j.limite != null) ...[
             const SizedBox(height: 16),
             NoteSigh(j.limite!, icone: LucideIcons.info),
           ],
@@ -599,9 +588,8 @@ class EcranImportAccueil extends StatelessWidget with EcranMaquette {
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     final lots = c.magasin.collection(collectionLots);
-    final vp = ValidationPoste(c);
     return ListenableBuilder(
-      listenable: Listenable.merge([lots, c.magasin.collection(valCollectionValidations)]),
+      listenable: lots,
       builder: (context, _) {
         final droits = DroitsImport(c);
         // Les jeux que le profil a le droit d'IMPORTER (la matrice) et les lots qu'il a le droit de LIRE (les siens, ou tous s'il arbitre).
@@ -621,7 +609,7 @@ class EcranImportAccueil extends StatelessWidget with EcranMaquette {
                 id: 'jeux',
                 libelle: 'Jeux d’import',
                 // Les cartes d'accès communes (modèle des hubs) : pastille, titre, description sur deux lignes, flèche. Ni « Source », ni « Écrit dans », ni dernier lot
-                // (ils sont dans l'écran du jeu et dans l'historique) ; la validation d'un jeu en proposition se fait dans l'écran du jeu, pas dans le titre de la carte.
+                // (ils sont dans l'écran du jeu et dans l'historique) .
                 construire: (_) => LayoutBuilder(
                     builder: (_, w) => RangeesEgalesSigh(colonnes: w.maxWidth >= 1280 ? 3 : (w.maxWidth >= 640 ? 2 : 1), enfants: [
                           for (final j in visibles)

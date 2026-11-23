@@ -152,7 +152,8 @@ void main() {
         final jeu = jeuImportParId(e.key)!;
         expect(jeu.libelle, m['libelle']);
         expect(jeu.ecran, m['ecran']);
-        expect(jeu.statut, m['statut']);
+        // Écart voulu du 23/11/2026 (Direction) : plus de validation manuelle d'un jeu ; le catalogue des analyses est « supporte » (la maquette disait « proposition »).
+        expect(jeu.statut, jeu.id == 'analyses' ? 'supporte' : m['statut']);
         expect(jeu.cibles, m['cibles']);
         expect(jeu.fichierModele, m['fichier']);
         // Décisions du 11/11/2026 : le modèle du répertoire patients ne porte plus ni le code (RG-01 : généré) ni le groupe sanguin.

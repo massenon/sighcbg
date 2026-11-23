@@ -316,5 +316,11 @@ const Map<String, Set<String>> _retiresParDecision = {
   'imp-accueil': {'importation du catalogue des actes', 'ouvrir'},
   // 23/11/2026 : les cartes de jeu d'import suivent le modèle des hubs (la carte entière ouvre, flèche à droite) : le bouton « Ouvrir » disparaît ; écart voulu.
   // 23/11/2026 : « les quatorze certificats… » devient « les certificats… » (le nombre se calculait mal : 15 types).
+  // 23/11/2026 : plus de validation manuelle d'un jeu d'importation (« Supporté » suffit) : le bouton « Valider » quitte l'écran du jeu des analyses.
+  'imp-analyses': {'valider'},
+  // 23/11/2026 : le cadre « Ce que l’ouverture engage » (3 notes RG-01, RG-09, date de naissance) quitte l’écran d’ouverture d’un dossier patient ; écart voulu.
+  'm1-patient-nouveau': {'ce que l’ouverture engage'},
+  // 23/11/2026 : le cadre « Ce que la validation écrit » (3 notes RG-03, magasin compté, article non compté) quitte l’écran de la feuille d’inventaire ; écart voulu.
+  'm6-inventaire-feuille': {'ce que la validation écrit'},
   'cfg-types-piece': {'les quatorze certificats et attestations que la clinique délivre.'},
 };

@@ -214,12 +214,15 @@ void main() {
           reason: 'la version du 01/01/2027 n’a pas été confirmée');
     });
 
-    test('le barème de l’ITS reste « à confirmer » tant qu’aucune confirmation ne cite un texte', () {
+    // Écart voulu du 23/11/2026 (Direction) : le champ « Texte cité » obligatoire est supprimé ; le motif suffit, le texte reste facultatif (TEXTE_REQUIS n'existe plus).
+    test('le barème de l’ITS reste « à confirmer » tant qu’aucune confirmation n’est enregistrée ; le motif suffit', () {
       final t = PaiTauxPaie.semence;
       expect(fcoBaremeItsAConfirmer(const [], auj, t), isTrue);
       final sans = fcoConfirmerTaux(
           objet: fcoObjetBaremeIts, parametres: const [], dateEffet: '2026-11-01', motif: 'Vu', role: 'comptable', auteur: 'X', maintenant: maintenant, existantes: const []);
-      expect(sans.refus!.code, 'TEXTE_REQUIS');
+      expect(sans.refus, isNull, reason: 'le motif suffit, plus de texte cité obligatoire');
+      expect(sans.fiche!.containsKey('texte'), isFalse);
+      expect(fcoBaremeItsAConfirmer([sans.fiche!], auj, t), isFalse);
       final avec = fcoConfirmerTaux(
           objet: fcoObjetBaremeIts,
           parametres: const [],
@@ -233,10 +236,10 @@ void main() {
       expect(avec.refus, isNull);
       expect(avec.fiche!['texte'], 'Code général des impôts, art. 179');
       expect(fcoBaremeItsAConfirmer([avec.fiche!], auj, t), isFalse);
-      // Une version nouvelle posée sans texte reste à confirmer à sa date.
+      // Une version nouvelle posée est confirmée du même coup, texte ou non.
       final r = poser(fcoObjetBaremeIts, {paiCleBaremeIts: [const PaiTranche(0, null, 10)]}, '2027-01-01', existantes: [avec.fiche!]);
       expect(r.refus, isNull);
-      expect(fcoBaremeItsAConfirmer([avec.fiche!, r.confirmation!], DateTime(2027, 1, 2), PaiTauxPaie.aLaDate(r.versions, '2027-01-02')), isTrue);
+      expect(fcoBaremeItsAConfirmer([avec.fiche!, r.confirmation!], DateTime(2027, 1, 2), PaiTauxPaie.aLaDate(r.versions, '2027-01-02')), isFalse);
     });
   });
 

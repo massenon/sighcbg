@@ -588,17 +588,17 @@ final JeuImport jeuPatients = JeuImport(
 
 // --- 4. TARIFS ET PRIX : voir `jeux_import_tarifs.dart` (le jeu « catalogue des actes » d'avant écrivait des prix dans une liste devenue projection de lecture) ----------
 
-// --- 5. ANALYSES (proposition à valider) ---------------------------------------------------------------------------------------------
+// --- 5. ANALYSES (supporté ; plus de validation manuelle d'un jeu, décision du 23/11/2026) ---------------------------------------------------------------------------------------------
 
 final JeuImport jeuAnalyses = JeuImport(
   id: 'analyses',
   ecran: 'imp-analyses',
   libelle: 'Importation du catalogue des analyses',
   module: 'IMP',
-  statut: 'proposition',
+  statut: 'supporte',
   description: 'Entrées du catalogue des examens (code, désignation, section). Les variables, unités et bornes ne se reprennent pas : le biologiste les valide.',
   source: 'Bulletin d’analyses bio-médicales et fiche de résultats du 21/08/2026 (docs/) : 48 analyses au catalogue.',
-  limite: 'PROPOSITION À VALIDER : seule l’entrée du catalogue est créée. Sans variables ni bornes, un examen importé ne peut pas recevoir de résultat avant que le biologiste les ait saisies et validées.',
+  limite: 'Seule l’entrée du catalogue est créée. Sans variables ni bornes, un examen importé ne peut pas recevoir de résultat avant que le biologiste les ait saisies et validées.',
   cibles: const ['examensLabo'],
   fichierModele: 'modele-import-analyses',
   gesteExiste: 'Retirez la ligne : un examen en service se modifie à l’écran du catalogue du laboratoire.',

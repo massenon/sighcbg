@@ -173,13 +173,6 @@ const List<FamilleValidation> valFamilles = [
       geste: gesteValiderRefDirection,
       ecran: 'm10-badges-modeles'),
   FamilleValidation(
-      id: 'jeux_import',
-      libelle: 'Jeux d’import en proposition',
-      module: 'IMP',
-      cibles: [CibleValidation('imp-analyses', 'Importation du catalogue des analyses')],
-      geste: gesteValiderRefDirection,
-      ecran: 'imp-analyses'),
-  FamilleValidation(
       id: 'modeles_messages',
       libelle: 'Modèles de messages',
       module: 'CFG',
