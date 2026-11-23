@@ -82,13 +82,13 @@ void main() {
     await toucher(t, find.byKey(const Key('tiers:emettre')));
     await t.pump(const Duration(milliseconds: 500));
     final f = m.collection(colFacturesTiers).toutes.single;
-    expect(f['numero'], 'FT-2026-00001');
+    expect(f['numero'], 'FT-2026-0001');
     expect([f['acheteurIfu'], f['acheteurNom'], f['aibSituation'], f['aibTaux']], [ifu, 'Université de Parakou', 'prestation_service', 5]);
     expect(f['statutMecef'], 'en_attente', reason: 'aucun appareil : le poste ne fabrique aucun numéro');
     expect(f['codeRetour'], isNotNull, reason: 'le refus nommé de l\'adaptateur est porté');
     expect(f['numeroMecef'], isNull);
     expect((f['piecesFilles'] as List), isNotEmpty);
-    expect(m.collection('audit').toutes.any((a) => a['action'] == 'Facture à une entreprise émise' && a['reference'] == 'FT-2026-00001'), isTrue, reason: 'RG-12');
+    expect(m.collection('audit').toutes.any((a) => a['action'] == 'Facture à une entreprise émise' && a['reference'] == 'FT-2026-0001'), isTrue, reason: 'RG-12');
     // Les factures patients réclamées ne figurent plus à la facture mère : un souscripteur de moins.
     await toucher(t, find.text('Consolidation').first);
     expect(kpis(t).sublist(1, 3), ['${4 - (f['piecesFilles'] as List).length}', '${sp(money(30140 - (f['montantReleve'] as num)))}'],
@@ -97,7 +97,7 @@ void main() {
     // Le tableau des pièces émises le dit, avec son rattachement.
     await toucher(t, find.text('Factures à une entreprise').first);
     await t.pump(const Duration(milliseconds: 300));
-    expect(find.text('FT-2026-00001'), findsWidgets);
+    expect(find.text('FT-2026-0001'), findsWidgets);
     expect(find.text('En attente de certification'), findsWidgets);
   });
 
@@ -138,6 +138,6 @@ void main() {
     ok.annuler();
     expect(m.collection(colFacturesTiers).actives, isEmpty);
     expect(m.collection(colFacturesTiers).toutes, hasLength(1), reason: 'archivée, jamais supprimée');
-    expect(emettre('comptable', lignes.first).fiche!['numero'], 'FT-2026-00002', reason: 'le numéro de la pièce archivée n\'est jamais redonné');
+    expect(emettre('comptable', lignes.first).fiche!['numero'], 'FT-2026-0002', reason: 'le numéro de la pièce archivée n\'est jamais redonné');
   });
 }
