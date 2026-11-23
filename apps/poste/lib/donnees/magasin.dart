@@ -46,6 +46,10 @@ class CollectionMagasin extends ChangeNotifier {
   /// L'étiquette du poste qui préfixe les identifiants créés ici (`null` ou vide : identifiant sans préfixe, comme avant).
   String Function()? prefixePoste;
 
+  /// HORODATAGE DE CRÉATION (décision AD du 23/11/2026) : quand elle est posée, chaque fiche insérée reçoit `_creeLe` (l'instant de sa création, en UTC, ISO 8601) si elle n'en porte pas déjà un.
+  /// Écrit UNE fois : la garde de la collection refuse ensuite de le modifier ([gardeHorodatageCreation]). Il voyage avec la fiche (synchronisé).
+  DateTime Function()? horlogeCreation;
+
   /// RG-12 : toute écriture est journalisée (qui, quand, quoi, valeurs avant / après) — aucune action anonyme. `null` : collection de journal.
   final void Function(String action, String module, String entite,
       String reference, Object? avant, Object? apres)? journal;
@@ -94,6 +98,8 @@ class CollectionMagasin extends ChangeNotifier {
   ({Fiche fiche, VoidCallback annuler}) inserer(Fiche f,
       {String prefixe = 'ID'}) {
     final nouvelle = {...f};
+    final horloge = horlogeCreation;
+    if (horloge != null && '${nouvelle[champCreation] ?? ''}'.isEmpty) nouvelle[champCreation] = horloge().toUtc().toIso8601String();
     if (_gardes.isNotEmpty) _controler('inserer', nouvelle);
     // Une collection qui voyage entre postes avec des identifiants PROPRES au poste (le planning) préfixe l'identifiant de l'étiquette du poste : `F1-PLN00005`. Deux postes hors ligne ne
     // forment alors jamais deux fiches du même identifiant, et un renvoi d'une fiche à une autre (proposition → vacation) désigne la même fiche partout.
@@ -781,6 +787,11 @@ class Magasin {
         if (nom == 'fichesAide') c.garder((op, f) => gardeFicheAide(op, f, c.parId(f['id'])));
         // Un versement est une ligne de journal : jamais modifié, jamais archivé (la contre-passation est une autre ligne). Son identifiant porte l'étiquette du poste (deux postes, deux identités).
         if (nom == colVersements) c.garder(gardeVersement);
+        // Une facture porte l'horodatage de sa création (23/11/2026, décision AD) : posé à l'insertion, jamais modifié ensuite. Le poste compare cet instant à celui d'un lot d'import au lieu de supposer.
+        if (nom == 'factures') {
+          c.horlogeCreation = () => horloge();
+          c.garder((op, f) => gardeHorodatageCreation(op, f, c.parId(f['id'])));
+        }
         // Un rapprochement Mobile Money est lui aussi une ligne de journal (23/11/2026) : ajout seul, jamais modifié ni archivé.
         if (nom == colRapprochementsVersement) c.garder(gardeRapprochement);
         // Les fiches d'aide (17/11/2026) portent, comme le planning, l'étiquette du poste dans leur identifiant.
@@ -1073,4 +1084,17 @@ class Magasin {
     'typesVersement',
     'modalitesVersement',
   ];
+}
+
+/// Le champ de l'horodatage de création d'une fiche (convention du poste : `_creeLe`, instant ISO 8601).
+const String champCreation = '_creeLe';
+
+/// La garde de l'horodatage de création (décision AD du 23/11/2026) : une fiche qui porte déjà son instant de création ne peut plus le changer ni le retirer. Refus nommé : le motif dit
+/// quoi et le geste (laisser le champ tel quel). [avant] est la fiche telle qu'elle est enregistrée (`null` à l'insertion : rien à protéger).
+String? gardeHorodatageCreation(String operation, Map<String, Object?> fiche, Map<String, Object?>? avant) {
+  if (operation != 'modifier' || avant == null) return null;
+  final ancien = '${avant[champCreation] ?? ''}';
+  if (ancien.isEmpty) return null;
+  if ('${fiche[champCreation] ?? ''}' == ancien) return null;
+  return 'HORODATAGE_FIGE : l’instant de création d’une facture s’écrit une fois et ne se modifie jamais. Geste : laisser le champ « $champCreation » tel qu’il est.';
 }

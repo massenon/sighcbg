@@ -311,12 +311,12 @@ final JeuImport jeuCouverturesAssurance = JeuImport(
         return DependanceImport('COUVERTURE_POSTERIEURE', 'une couverture plus récente de cet assuré a été posée depuis (effet le ${dateFR(assDate(apres['debut']))})',
             'Annulez d’abord cette couverture, ou corrigez l’assuré à l’écran « Assurés & cartes ».');
       }
-      // Le magasin du poste ne tient pas l'horodatage de CRÉATION d'une facture : une facture est dite « émise après le lot » quand son JOUR est celui du lot ou plus tard (prudent : la même
-      // journée compte).
+      // Décision AD du 23/11/2026 : une facture porte l'HORODATAGE DE SA CRÉATION (`_creeLe`, écrit une fois). Elle est « émise après le lot » quand elle a été créée à l'instant du lot ou plus
+      // tard ; seule une facture d'avant cet horodatage (sans `_creeLe`) retombe sur la comparaison prudente des JOURS (la même journée compte).
       final f = port.actives('factures').where((x) {
         final d = '${x['date'] ?? ''}';
         final jour = d.length >= 10 ? d.substring(0, 10) : d;
-        return x['patientId'] == c['patientId'] && _vrai(c['debut']) && jour.compareTo('${c['debut']}') >= 0 && jour.compareTo('${lot['date'] ?? ''}') >= 0;
+        return x['patientId'] == c['patientId'] && _vrai(c['debut']) && jour.compareTo('${c['debut']}') >= 0 && factureCreeeApresLot(x, lot);
       }).firstOrNull;
       if (f != null) {
         return DependanceImport('FACTURE_SOUS_COUVERTURE', 'la facture ${f['numero']} du ${dateFR(assDate(f['date']))} a été émise sous cette couverture',
@@ -326,3 +326,15 @@ final JeuImport jeuCouverturesAssurance = JeuImport(
     return null;
   },
 );
+
+/// Une facture a-t-elle été créée à l'instant du lot, ou après ? Décision AD du 23/11/2026 : on compare l'HORODATAGE DE CRÉATION de la facture (`_creeLe`, écrit une fois à la création,
+/// jamais modifié, synchronisé) à l'instant du lot (son `_creeLe`). Une facture sans horodatage (d'avant la décision) ou un lot sans instant lisible : la comparaison prudente des JOURS
+/// (le jour de la facture est celui du lot ou plus tard) ; sans date de lot non plus, la facture est dite postérieure (jamais une annulation permise « par défaut »).
+bool factureCreeeApresLot(Map<String, Object?> facture, Map<String, Object?> lot) {
+  final fc = DateTime.tryParse('${facture['_creeLe'] ?? ''}');
+  final lc = DateTime.tryParse('${lot['_creeLe'] ?? ''}');
+  if (fc != null && lc != null) return !fc.isBefore(lc);
+  final d = '${facture['date'] ?? ''}';
+  final jour = d.length >= 10 ? d.substring(0, 10) : d;
+  return jour.compareTo('${lot['date'] ?? ''}') >= 0;
+}
