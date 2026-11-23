@@ -4,27 +4,37 @@ import 'package:flutter/foundation.dart';
 import 'package:sigh_domaine/sigh_domaine.dart'
     show
         DecisionMobile,
+        DepotServiceLu,
         EtatDecisionMobile,
         GraineDroits,
         RefusMobile,
         decisionMobileLire,
         decisionSigneeDeposerMobile,
+        gesteExecuterServiceMobile,
         gesteValiderADistance,
+        mobComposerDepotService,
+        mobDecoderMonService,
+        mobDepotServiceLire,
+        mobEcranMonService,
+        mobGenresService,
         mobDecoderTableauDirection,
         mobProfilDirection,
         mobRefusPublicationSuspendue,
         mobRoleDroits,
+        mobValiderMonService,
         mobValiderTableauDirection,
         valGenreReferentielSigne;
 import 'package:sigh_sync/sigh_sync.dart';
 
 import 'droits_mobile.dart';
 import 'service_direction.dart';
+import 'service_mon_service.dart';
 import 'service_soignant.dart';
 import 'service_suite.dart';
 
 export 'droits_mobile.dart';
 export 'service_direction.dart';
+export 'service_mon_service.dart';
 export 'service_soignant.dart';
 export 'service_suite.dart';
 
@@ -114,7 +124,7 @@ class SourceSync implements SourceMobile {
 }
 
 /// Moteur réel : `packages/sync_dart` (même code que le banc d'essai à plusieurs processus).
-class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDirection {
+class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDirection, ExtensionsService {
   MoteurMobileSync._(this._m, GraineDroits graine) : _droits = SuiviDroits(graine) {
     _minuterie = Timer.periodic(const Duration(seconds: 2), (_) => actualiser());
     // Un téléphone déjà appairé retrouve son profil, son agent et sa fonction au redémarrage (ils vivent dans la base locale, pas en mémoire). Le profil
@@ -140,6 +150,21 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDire
 
   @override
   ValueListenable<TableauRecu?> get tableauDirection => _tableau;
+
+  final ValueNotifier<VueServiceRecue?> _service = ValueNotifier(null);
+  final ValueNotifier<Map<String, DepotServiceLu>> _depotsService = ValueNotifier(const {});
+
+  /// La date de réception de la vue « Mon service » déjà lue (ms) : on ne relit le message que quand elle avance.
+  int _serviceLuLe = -1;
+
+  @override
+  ValueListenable<VueServiceRecue?> get monService => _service;
+
+  @override
+  ValueListenable<Map<String, DepotServiceLu>> get depotsService => _depotsService;
+
+  @override
+  String get serviceAffecte => _m.base.meta('service') ?? '';
 
   final ValueNotifier<DateTime?> _suspendue = ValueNotifier(null);
   final ValueNotifier<Map<String, DecisionMobile>> _decisions = ValueNotifier(const {});
@@ -212,6 +237,10 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDire
       if (_profil == ProfilMobile.direction) {
         await _lireTableau();
         await _lireDecisions((j['resultats'] as List?) ?? const []);
+      }
+      if (_profil == ProfilMobile.soignant) {
+        await _lireMonService();
+        await _lireDepotsService((j['resultats'] as List?) ?? const []);
       }
       _etat.value = EtatMobile(
         appaire: _profil != null,
@@ -296,6 +325,81 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDire
     final anciennes = _decisions.value;
     final identiques = anciennes.length == nouvelles.length && nouvelles.entries.every((e) => anciennes[e.key]?.texte == e.value.texte && anciennes[e.key]?.etat == e.value.etat);
     if (!identiques) _decisions.value = nouvelles;
+  }
+
+  /// Relit la vue « Mon service » rangée par le moteur quand sa date de réception avance. Le message est REVÉRIFIÉ (schéma fermé) : un message non conforme n'est jamais affiché.
+  Future<void> _lireMonService() async {
+    final (_, c) = await _m.commande('GET /mon-service', const {}, const {});
+    final j = (c! as Map).cast<String, Object?>();
+    final suspendue = (j['suspendue_le'] as num?)?.toInt();
+    final dateSuspension = suspendue == null ? null : DateTime.fromMillisecondsSinceEpoch(suspendue);
+    if (_suspendue.value != dateSuspension) _suspendue.value = dateSuspension;
+    final recu = (j['recu_le'] as num?)?.toInt() ?? 0;
+    if (recu == _serviceLuLe) return;
+    _serviceLuLe = recu;
+    final v = j['vue'];
+    if (v is! Map || mobValiderMonService(v).isNotEmpty) {
+      _service.value = null;
+      return;
+    }
+    _service.value = VueServiceRecue(vue: mobDecoderMonService(v.cast<String, Object?>()), recuLe: DateTime.fromMillisecondsSinceEpoch(recu));
+  }
+
+  /// Les dépôts « Fait » / « Administrer » de CE téléphone : les fiches que la mère a rangées ou renvoyées (« déposée » tant qu'elle n'a rien écrit, puis son verdict), et les dépôts qu'elle a REFUSÉS à
+  /// l'arrivée (refus nommé du résultat de l'opération : rien n'est écrit chez elle, donc aucune fiche ne revient). Le plus récent de chaque cible fait foi.
+  Future<void> _lireDepotsService(List resultats) async {
+    final (_, c) = await _m.commande('GET /liste', const {}, {'collection': 'validationsDeposees'});
+    final parCible = <String, ({int le, DepotServiceLu d})>{};
+    for (final x in (c! as List)) {
+      final data = (((x as Map)['data'] ?? const {}) as Map).cast<String, Object?>();
+      if (!mobGenresService.contains(data['genre'])) continue;
+      final cle = '${data['cible']}';
+      final le = DateTime.tryParse('${data['demandeLe'] ?? ''}')?.millisecondsSinceEpoch ?? 0;
+      if (parCible[cle] == null || parCible[cle]!.le <= le) parCible[cle] = (le: le, d: mobDepotServiceLire(data));
+    }
+    for (final r in resultats) {
+      final res = (r as Map);
+      if (res['etat'] != 'refusee') continue;
+      final lien = (_m.base.meta('service_op:${res['id']}') ?? '').split('#');
+      if (lien.length < 2) continue;
+      final cle = lien.sublist(0, lien.length - 1).join('#');
+      final le = int.tryParse(lien.last) ?? 0;
+      if (parCible[cle] == null || parCible[cle]!.le <= le) {
+        parCible[cle] = (le: le, d: mobDepotServiceLire({'etat': 'refusee', 'resultatCode': res['code'], 'resultatMotif': res['motif'], 'resultatGeste': res['geste']}));
+      }
+    }
+    final nouvelles = {for (final e in parCible.entries) e.key: e.value.d};
+    final anciennes = _depotsService.value;
+    final identiques = anciennes.length == nouvelles.length && nouvelles.entries.every((e) => anciennes[e.key]?.texte == e.value.texte && anciennes[e.key]?.etat == e.value.etat);
+    if (!identiques) _depotsService.value = nouvelles;
+  }
+
+  @override
+  Future<void> deposerService({required String genre, required String cible, required String libelle, required String patientCode, String observation = ''}) async {
+    if (_suspendue.value != null) throw mobRefusPublicationSuspendue;
+    // Le droit d'écrire l'écran ET le geste réservé sont refaits AU GESTE, sur la matrice en force : une commande retirée depuis l'affichage est refusée ; la mère le refait chez elle.
+    _droits.exiger(mobEcranMonService);
+    final maintenant = DateTime.now().toUtc();
+    final depot = mobComposerDepotService(
+      genre: genre,
+      cible: cible,
+      libelle: libelle,
+      patientCode: patientCode,
+      auteur: _m.base.meta('agent') ?? '',
+      role: _droits.role ?? '',
+      maintenant: maintenant,
+      peutExecuter: _droits.peutGeste(gesteExecuterServiceMobile),
+      nouvelId: 'VDP-SVC-${(_m.uuid).replaceAll('-', '').substring(0, 6)}-${maintenant.millisecondsSinceEpoch.toRadixString(36)}',
+      observation: observation,
+    );
+    if (depot.refus != null) throw depot.refus!;
+    final fiche = depot.fiche!;
+    final (statut, corps) = await _m.commande('POST /ecrire', {'type': 'creer', 'collection': 'validationsDeposees', 'fiche': fiche['id'], 'champs': fiche}, const {});
+    final c = corps is Map ? corps : const {};
+    if (statut >= 400) throw RefusMobile('${c['code'] ?? 'depot_refuse'}', '${c['motif'] ?? 'Le dépôt a été refusé.'}', '${c['geste'] ?? ''}');
+    _m.base.poserMeta('service_op:${c['id']}', '$cible#${maintenant.millisecondsSinceEpoch}');
+    _depotsService.value = {..._depotsService.value, cible: mobDepotServiceLire(fiche)};
+    await actualiser();
   }
 
   @override
@@ -385,6 +489,9 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDire
     _suspendue.value = null;
     _decisions.value = const {};
     _tableauLuLe = -1;
+    _service.value = null;
+    _depotsService.value = const {};
+    _serviceLuLe = -1;
     _etat.value = const EtatMobile();
   }
 

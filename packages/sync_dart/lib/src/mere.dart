@@ -10,7 +10,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:sigh_domaine/sigh_domaine.dart'
-    show DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, seuilEntierA, DroitsGestes, gesteValiderADistance, gesteConsulterTableauMobile, decisionSigneeDeposeeControler, decisionSigneeNormaliserDepot, decisionRefusPublicationSuspendue;
+    show DroitsOperation, IdentiteClinique, mobProfilDirection, mobGenresService, mobRefusPublicationSuspendue, mobRefusServiceNonAffecte, mobDepotServiceControler, mobPeutExecuterService, mobDepotServiceNormaliser, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, seuilEntierA, DroitsGestes, gesteValiderADistance, gesteConsulterTableauMobile, decisionSigneeDeposeeControler, decisionSigneeNormaliserDepot, decisionRefusPublicationSuspendue;
 
 import 'commun.dart';
 import 'depot.dart';
@@ -198,7 +198,8 @@ const _clinique = IdentiteClinique.confirmationReinit;
 const _deriveMaxMs = 2 * 60 * 1000;
 const autorise = <String, Set<String>>{
   'reception': {'patients', 'rendezvous', 'constantes', 'orientations'},
-  'soignant': {'patients', 'constantes', 'notes', 'rendezvous', 'prescriptions', 'cpn', 'cpon', 'surveillances'},
+  // « Mon service » (23/11/2026) : le soignant dépose « Fait » et « Administrer » en dépôts SIGNÉS (collection `validationsDeposees`, genres `service_*` seulement : `refusDepotServiceMobile`).
+  'soignant': {'patients', 'constantes', 'notes', 'rendezvous', 'prescriptions', 'cpn', 'cpon', 'surveillances', 'validationsDeposees'},
   // Le téléphone de la Direction (23/11/2026) CONSULTE ; la seule chose qu'il dépose est une DÉCISION SIGNÉE de validation (collection `validationsDeposees`, genre `referentiel_signe`) que la mère
   // contrôle à l'arrivée (`refusDecisionMobile` : rôle fixé à l'appairage, empreinte, geste réservé dans sa matrice, publication ouverte) puis applique sous le rôle de l'auteur. Aucune autre collection.
   mobProfilDirection: <String>{valCollectionValidationsDeposees},
@@ -286,13 +287,16 @@ Future<void> migrerSeriesPatients(Depot base) async {
 }
 
 class Appareil {
-  Appareil(this.uuid, this.role, [this.profil, this.fonction]);
+  Appareil(this.uuid, this.role, [this.profil, this.fonction, this.service]);
   final String uuid;
   final String role;
   final String? profil;
 
   /// La fonction du soignant, FIXÉE à l'appairage par le code (E1600) et lue dans la table de la mère à chaque dépôt ; jamais celle du téléphone.
   final String? fonction;
+
+  /// Le SERVICE (aile) du soignant, FIXÉ à l'appairage par le code (23/11/2026) : le périmètre de « Mon service », jamais choisi par le téléphone (RG-13). `null` : aucun service affecté.
+  final String? service;
 }
 
 class Fiche {
@@ -415,7 +419,7 @@ class Mere {
     }
     // Migration (E1600) : une base d'avant la fonction authentifiée reçoit les colonnes ; un appareil déjà appairé garde `fonction` à NULL et la mère
     // refuse alors ses pièces en le disant (nouvel appairage).
-    for (final (t, c) in const [('codes', 'profil'), ('codes', 'fonction'), ('appareils', 'fonction'), ('codes', 'reprise')]) {
+    for (final (t, c) in const [('codes', 'profil'), ('codes', 'fonction'), ('appareils', 'fonction'), ('codes', 'reprise'), ('codes', 'service'), ('appareils', 'service')]) {
       try {
         await base.exec('ALTER TABLE $t ADD COLUMN $c TEXT');
       } catch (_) {/* déjà présente */}
@@ -849,7 +853,7 @@ class Mere {
     await base.exec('UPDATE appareils SET dernier_contact=? WHERE uuid=?', [maintenantMs(), a['uuid']]);
     // ÉCART DE VERSION (BG 2 et BG 5, 23/11/2026) : un fileul dont le format des données s'écarte de celui de la mère de plus que la tolérance reçoit l'erreur 426 nommée ; il garde sa file.
     if (a['role'] == 'fileul') await controlerEcartFileul(base, '${a['uuid']}', req.headers.value('x-sigh-schema'), DateTime.fromMillisecondsSinceEpoch(maintenantMs()));
-    return Appareil(a['uuid'] as String, a['role'] as String, a['profil'] as String?, a['fonction'] as String?);
+    return Appareil(a['uuid'] as String, a['role'] as String, a['profil'] as String?, a['fonction'] as String?, a['service'] as String?);
   }
 
   void adminOk(HttpRequest req) {
@@ -865,12 +869,13 @@ class Mere {
   }
 
   /// L'affectation d'un code de mobile (profil, fonction), validée par le domaine : refus 422 nommé.
-  ({String profil, String? fonction}) affectationMobile(Map<String, Object?> b) {
+  ({String profil, String? fonction, String? service}) affectationMobile(Map<String, Object?> b) {
     final profil = '${b['profil'] ?? ''}';
     final fonction = '${b['fonction'] ?? ''}';
-    final r = mobRefusAffectation(profil, fonction);
+    final service = '${b['service'] ?? ''}'.trim();
+    final r = mobRefusAffectation(profil, fonction, service: service);
     if (r != null) throw Err(422, r.code, r.motif, {'geste': r.geste});
-    return (profil: profil, fonction: profil == 'reception' ? null : fonction);
+    return (profil: profil, fonction: profil == 'reception' ? null : fonction, service: service.isEmpty ? null : service);
   }
 
   String codeAppairage() {
@@ -898,6 +903,34 @@ class Mere {
     final r = decisionSigneeDeposeeControler(champs, fonctionAppairee: fonction, peutADistance: gestes.peut(fonction, gesteValiderADistance) && gestes.peut(fonction, gesteConsulterTableauMobile));
     if (r != null) return refus(r.code, r.motif, r.geste);
     op['champs'] = decisionSigneeNormaliserDepot(champs, fonctionAppairee: fonction);
+    return null;
+  }
+
+  /// « FAIT » ET « ADMINISTRER » DEPUIS LE TÉLÉPHONE D'UN SOIGNANT (23/11/2026) : la mère CONTRÔLE le dépôt signé à l'arrivée, chez elle. Refus nommé (`PUBLICATION_SUSPENDUE`, `GENRE_INCONNU`,
+  /// `EMPREINTE_INVALIDE`, `EXECUTION_RESERVEE`, `SOIN_NON_HABILITE`, `SERVICE_NON_AFFECTE`…) et RIEN n'est écrit ; sinon `null`, et le dépôt est écrit sous le rôle et le service FIXÉS à l'appairage,
+  /// sans aucun champ de verdict venu du téléphone. Le geste réservé est lu dans la matrice de la mère (fiches `rbac`) à chaque dépôt : le retirer coupe l'exécution sans réappairage.
+  Future<Map<String, Object?>?> refusDepotServiceMobile(Map op, Appareil app) async {
+    Map<String, Object?> refus(String code, String motif, String geste) => {'id': op['id'], 'statut': 'refusee', 'code': code, 'motif': motif, 'geste': geste};
+    if (op['type'] != 'creer') {
+      return refus('droit_refuse', 'Un téléphone de soignant ne fait que déposer un geste signé (une création).', 'Déposer un nouveau geste signé');
+    }
+    final champs = ((op['champs'] ?? {}) as Map).cast<String, Object?>();
+    if (!mobGenresService.contains('${champs['genre'] ?? ''}')) {
+      return refus('droit_refuse', 'Un téléphone de soignant ne dépose, dans cette collection, que « Fait » et « Administrer ».', 'Utiliser un poste');
+    }
+    if (!await pont.indicateurs.publicationOuverte()) {
+      final r = mobRefusPublicationSuspendue;
+      return refus(r.code, r.motif, r.geste);
+    }
+    if ((app.service ?? '').isEmpty) {
+      final r = mobRefusServiceNonAffecte;
+      return refus(r.code, r.motif, r.geste);
+    }
+    final fonction = app.fonction ?? '';
+    final rbac = [for (final r in await base.select("SELECT data FROM fiches WHERE collection='rbac' AND archive=0")) (jsonDecode(r['data'] as String) as Map).cast<String, Object?>()];
+    final r = mobDepotServiceControler(champs, fonctionAppairee: fonction, peutExecuter: mobPeutExecuterService(DroitsGestes(fiches: rbac), fonction));
+    if (r != null) return refus(r.code, r.motif, r.geste);
+    op['champs'] = mobDepotServiceNormaliser(champs, fonctionAppairee: fonction, service: app.service);
     return null;
   }
 
@@ -933,6 +966,9 @@ class Mere {
         } else if (app.role == 'mobile' && app.profil == mobProfilDirection) {
           // La décision signée du téléphone de la Direction : contrôlée ICI (refus nommé, rien d'écrit), puis écrite comme dépôt que la mère applique.
           r = (await refusDecisionMobile(op, app)) ?? await traiter(op, app);
+        } else if (app.role == 'mobile' && app.profil == 'soignant' && op['collection'] == valCollectionValidationsDeposees) {
+          // « Fait » / « Administrer » depuis « Mon service » : contrôlé ICI (refus nommé, rien d'écrit), puis écrit comme dépôt que la mère applique par les gestes existants.
+          r = (await refusDepotServiceMobile(op, app)) ?? await traiter(op, app);
         } else if (app.role == 'mobile' && app.profil == 'soignant' && const ['notes', 'prescriptions'].contains(op['collection']) && op['type'] == 'creer' && await refusHorsLot(op, app) != null) {
           r = (await refusHorsLot(op, app))!;
         } else if (app.role == 'mobile' && app.profil == 'soignant' && const ['notes', 'prescriptions'].contains(op['collection']) && op['type'] == 'creer' && refusFonctionMobile(op, app) != null) {
@@ -978,7 +1014,7 @@ class Mere {
         adminOk(req);
         final code = codeAppairage();
         final roleCode = '${b['role'] ?? 'fileul'}';
-        final aff = roleCode == 'mobile' ? affectationMobile(b) : (profil: null, fonction: null);
+        final aff = roleCode == 'mobile' ? affectationMobile(b) : (profil: null, fonction: null, service: null);
         // REPRISE D'IDENTITÉ (export portable d'un fileul, 17/11/2026) : le code désigne le poste qu'un nouveau poste REMPLACE. Le poste remplacé doit exister et être un fileul.
         final reprise = b['reprise'] == null || '${b['reprise']}'.isEmpty ? null : '${b['reprise']}';
         if (reprise != null) {
@@ -988,7 +1024,7 @@ class Mere {
         }
         final ttl = await validiteCodeMs();
         final expire = maintenantMs() + ttl;
-        await base.exec('INSERT INTO codes(code,etiquette,role,expire,profil,fonction,reprise) VALUES(?,?,?,?,?,?,?)', [code, b['etiquette'] ?? '', roleCode, expire, aff.profil, aff.fonction, reprise]);
+        await base.exec('INSERT INTO codes(code,etiquette,role,expire,profil,fonction,reprise,service) VALUES(?,?,?,?,?,?,?,?)', [code, b['etiquette'] ?? '', roleCode, expire, aff.profil, aff.fonction, reprise, aff.service]);
         // La DURÉE DE VALIDITÉ est le RÉGLAGE de la mère (daté, borné), jamais une valeur écrite dans la console : elle est rendue avec le code.
         return {'code': code, 'expire': expire, 'validite_s': ttl ~/ 1000};
       case 'POST /appairage':
@@ -1108,6 +1144,10 @@ class Mere {
       case 'POST /admin/indicateurs-clinique/publier':
         adminOk(req);
         return pont.indicateurs.publier();
+      // « Mon service » (23/11/2026) : le poste de la mère remet la vue de chaque service ; la mère la livre au seul téléphone de ce service.
+      case 'POST /admin/mon-service':
+        adminOk(req);
+        return {'envoyes': await pont.indicateurs.diffuserMonService(((b['services'] ?? const {}) as Map).cast<String, Object?>(), forcer: b['forcer'] == true)};
       // ADR-0009 : la passerelle SMS (état et journal, réglage, dépôt d'un SMS composé par le poste, suivi des statuts).
       case 'GET /admin/sms':
         adminOk(req);
@@ -1604,11 +1644,11 @@ class Mere {
     final aff = affectationMobile(b);
     final ttl = await validiteCodeMs();
     final expire = maintenantMs() + ttl;
-    await verrou.executer(() => base.exec('INSERT INTO codes(code,etiquette,role,expire,profil,fonction) VALUES(?,?,?,?,?,?)', [code, b['etiquette'] ?? '', 'mobile', expire, aff.profil, aff.fonction]));
+    await verrou.executer(() => base.exec('INSERT INTO codes(code,etiquette,role,expire,profil,fonction,service) VALUES(?,?,?,?,?,?,?)', [code, b['etiquette'] ?? '', 'mobile', expire, aff.profil, aff.fonction, aff.service]));
     // Le relais ne reçoit que l'empreinte ET, comme étiquette d'affichage (jamais une autorité), le profil et la fonction du code.
     await pont.declarerCode(sha256hex(code), profil: aff.profil, fonction: aff.fonction, expireLe: expire);
     // Comme pour un poste : la durée de validité est celle de la mère, rendue avec le code (l'écran ne l'écrit jamais).
-    return {'code': code, 'cle': pont.cleBase64, 'profil': aff.profil, 'fonction': aff.fonction, 'expire': expire, 'validite_s': ttl ~/ 1000};
+    return {'code': code, 'cle': pont.cleBase64, 'profil': aff.profil, 'fonction': aff.fonction, 'service': aff.service, 'expire': expire, 'validite_s': ttl ~/ 1000};
   }
 
   Future<void> demarrer() async {

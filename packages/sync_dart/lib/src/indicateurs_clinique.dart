@@ -246,6 +246,62 @@ class PublicationIndicateurs {
     return n;
   }
 
+  /// « MON SERVICE » SUR LE TÉLÉPHONE DU SOIGNANT (23/11/2026) : le poste de la mère établit, par service (aile), la vue des seuls patients de ce service ([parService] : nom du service → message
+  /// `mobConstruireMonService`) ; la mère la LIVRE, par le canal des téléphones (enveloppe CHIFFRÉE de bout en bout, jamais en clair), aux seuls appareils de profil `soignant` actifs dont le rôle
+  /// détient le geste réservé `consulter_service_mobile` (fiches `rbac` de la mère, relues à CHAQUE diffusion) ET dont le service, FIXÉ à l'appairage, est celui du message : un téléphone ne reçoit jamais
+  /// la vue d'un autre service (RG-13). Le message est re-vérifié (schéma fermé) ; non conforme, il ne part pas. Le canal SUIT l'interrupteur de publication : fermé, chaque téléphone reçoit UNE FOIS la notice
+  /// « publication suspendue » (il retire alors sa vue) et rien ne part jusqu'à la reprise. Rend le nombre de messages (ou de notices) envoyés.
+  Future<int> diffuserMonService(Map<String, Object?> parService, {bool forcer = false}) async {
+    var rbac = <Map<String, Object?>>[];
+    var candidats = <({String uuid, String fonction, String service})>[];
+    await mere.verrou.executer(() async {
+      rbac = [for (final r in await mere.base.select("SELECT data FROM fiches WHERE collection='rbac' AND archive=0")) (jsonDecode(r['data'] as String) as Map).cast<String, Object?>()];
+      candidats = [
+        for (final r in await mere.base.select("SELECT uuid, fonction, service FROM appareils WHERE role='mobile' AND etat='actif' AND profil='soignant'"))
+          (uuid: '${r['uuid']}', fonction: '${r['fonction'] ?? ''}', service: '${r['service'] ?? ''}')
+      ];
+    });
+    final gestes = DroitsGestes(fiches: rbac);
+    // Un téléphone sans service affecté ne reçoit rien (il le dit : SERVICE_NON_AFFECTE) ; un rôle qui perd le geste cesse de recevoir, sans réappairage.
+    final cibles = [for (final c in candidats) if (c.service.isNotEmpty && gestes.peut(c.fonction, gesteConsulterServiceMobile)) c];
+    if (cibles.isEmpty) return 0;
+    if (!await publicationOuverte()) {
+      var k = 0;
+      for (final c in cibles) {
+        if (await mere.base.metaInt('service_suspendu:${c.uuid}') == 1) continue;
+        await mere.verrou.executer(() async {
+          await mere.pont.publier(c.uuid, {'type': 'publication_suspendue', 'genere_le': maintenantMs()});
+          await mere.base.poserMeta('service_suspendu:${c.uuid}', 1);
+          await mere.base.poserMeta('mon_service:${c.uuid}', 0);
+        });
+        k++;
+      }
+      return k;
+    }
+    final iv = await mere.base.metaInt(cleIntervalle, ikIntervalleDefautSecondes);
+    var n = 0;
+    for (final c in cibles) {
+      if (!forcer && maintenantMs() - await mere.base.metaInt('mon_service:${c.uuid}') < iv * 1000) continue;
+      final vue = parService[c.service];
+      if (vue is! Map) continue;
+      final msg = vue.cast<String, Object?>();
+      // Cloisonnement (RG-13) : le message d'un service ne part qu'à un téléphone de CE service.
+      if (msg['service'] != c.service) continue;
+      final defauts = mobValiderMonService(msg);
+      if (defauts.isNotEmpty) {
+        await mere.verrou.executer(() => mere.base.poserMeta(cleErreur, 'Vue « Mon service » non conforme, rien envoyé : ${defauts.take(3).join(' ; ')}'));
+        continue;
+      }
+      await mere.verrou.executer(() async {
+        await mere.pont.publier(c.uuid, {'type': 'mon_service', 'vue': msg});
+        await mere.base.poserMeta('mon_service:${c.uuid}', maintenantMs());
+        await mere.base.poserMeta('service_suspendu:${c.uuid}', 0);
+      });
+      n++;
+    }
+    return n;
+  }
+
   /// Un tour de boucle (toutes les quelques secondes) : publie si l'interrupteur est ouvert ET que l'intervalle est écoulé.
   Future<void> tour() async {
     if (await mere.base.metaInt(cleActif, ikPublierDefaut ? 1 : 0) != 1) return;

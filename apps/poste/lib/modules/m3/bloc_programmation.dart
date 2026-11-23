@@ -412,7 +412,7 @@ class _Textes extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const NoteSigh(
-            'Le texte lu par le patient vient de cette liste, jamais du code : le logiciel n’en propose aucun. Rédigé par le médecin responsable, il doit être validé avant usage. Un texte propre à un acte l’emporte sur le texte général ; une nouvelle version prend effet à sa date. Une version signée ne se réécrit pas : en ajouter une nouvelle.',
+            'Le texte lu par le patient vient de cette liste, jamais du code : le logiciel n’en propose aucun. Rédigé en brouillon, il est VALIDÉ par le médecin responsable (geste réservé) : un texte non validé ne peut pas être signé par un patient. Un texte propre à un acte l’emporte sur le texte général ; une nouvelle version prend effet à sa date. Une version validée ou signée ne se réécrit pas : en ajouter une nouvelle.',
             key: Key('textes:note')),
         const SizedBox(height: 12),
         RegistreBloc(
@@ -422,8 +422,34 @@ class _Textes extends StatelessWidget {
           libelleNouveau: 'Nouveau texte',
           titreNouveau: 'Nouveau texte de consentement',
           messageVide: 'Aucun texte de consentement : aucun consentement ne peut être signé.',
+          valeursInitiales: (_) => const {'validation': blocTexteBrouillon},
+          transformer: (ctx, saisie, ex) => {...saisie, 'validation': ex?['validation'] ?? blocTexteBrouillon, if (ex != null) ...{for (final k in const ['validePar', 'valideLe', 'valideEmpreinte']) if (ex[k] != null) k: ex[k]}},
+          actionsSup: (ctx, r) => [
+            if (!blocTexteEstValide(r) && gestePeutEcran(c, gesteBlocValiderTexteConsentement))
+              BoutonSigh(
+                  key: Key('texte:valider:${r['id']}'),
+                  libelle: 'Valider ce texte',
+                  icone: LucideIcons.badgeCheck,
+                  taille: TailleBouton.sm,
+                  onPressed: () async {
+                    final ok = await confirmerSigh(ctx,
+                        titre: 'Valider ce texte de consentement ?',
+                        message: 'Vous attestez, comme médecin responsable, avoir lu le texte « ${r['code']} » version ${r['version']}. Une version validée ne se réécrit plus : un patient pourra la signer.',
+                        libelleOk: 'Valider');
+                    if (!ok || !ctx.mounted) return;
+                    final refus = BlocProgrammationPoste.validerTexte(c.magasin, r, role: c.role);
+                    if (refus != null) {
+                      ToastsSigh.afficher(ctx, '${refus.code} : ${refus.motif}', type: TypeToast.erreur, detail: refus.geste);
+                      return;
+                    }
+                    ToastsSigh.afficher(ctx, 'Texte validé.', type: TypeToast.succes);
+                  }),
+          ],
           avant: (ctx, v, ex) {
             final tous = c.magasin.collection(colTextesConsentementBloc).actives;
+            if (ex != null && blocTexteEstValide(ex)) {
+              return const BlocRefus('TEXTE_VALIDE_FIGE : ce texte est validé, il ne se réécrit pas.', 'Ajouter une nouvelle version, avec sa date d’effet.');
+            }
             if (ex != null && c.magasin.collection(colConsentementsBloc).toutes.any((x) => x['texteId'] == ex['id'])) {
               return const BlocRefus('TEXTE_DEJA_SIGNE : ce texte a déjà été signé, il ne se réécrit pas.', 'Ajouter une nouvelle version, avec sa date d’effet.');
             }
@@ -444,10 +470,17 @@ class _Textes extends StatelessWidget {
             ColonneTableau(cle: 'version', libelle: 'Version', droite: true, valeur: (r) => r['version']),
             ColonneTableau(cle: 'dateEffet', libelle: 'En vigueur le', texte: (r) => dateBloc(r['dateEffet']), valeur: (r) => '${r['dateEffet']}'),
             ColonneTableau(cle: 'acte', libelle: 'Acte', valeur: (r) => '${r['acte'] ?? ''}'.isEmpty ? 'général' : r['acte']),
+            ColonneTableau(cle: 'validation', libelle: 'Statut', valeur: (r) => blocTexteStatutLibelle(r)),
             ColonneTableau(cle: 'texte', libelle: 'Texte', valeur: (r) => '${r['texte']}'.length > 80 ? '${'${r['texte']}'.substring(0, 80)}…' : r['texte']),
           ],
           detail: (ctx, r) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            DescListeSigh([('Code', r['code']), ('Version', r['version']), ('En vigueur le', dateBloc(r['dateEffet'])), ('Acte', '${r['acte'] ?? ''}'.isEmpty ? 'général' : r['acte'])]),
+            DescListeSigh([
+              ('Code', r['code']),
+              ('Version', r['version']),
+              ('En vigueur le', dateBloc(r['dateEffet'])),
+              ('Acte', '${r['acte'] ?? ''}'.isEmpty ? 'général' : r['acte']),
+              ('Statut', blocTexteEstValide(r) ? 'Validé le ${dateHeureBloc(r['valideLe'])} par ${r['validePar']}' : 'Brouillon : non signable tant qu’il n’est pas validé'),
+            ]),
             sectionBloc('Texte', texteBloc('${r['texte']}')),
           ]),
           titreDetail: (r) => '${r['code']} — version ${r['version']}',

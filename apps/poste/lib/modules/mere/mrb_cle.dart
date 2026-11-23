@@ -107,7 +107,7 @@ class _EtatCle extends MrbEtatEcran<EcranCleClinique, _Cle> {
     final etiquette = a.etiquette;
     final MrbCodeMobile r;
     try {
-      r = await s.codeMobile(etiquette, profil: a.profil, fonction: a.fonction);
+      r = await s.codeMobile(etiquette, profil: a.profil, fonction: a.fonction, service: a.service);
     } catch (e) {
       if (contexte.mounted) ToastsSigh.afficher(contexte, 'QR refusé : ${mrbCause(e)}', type: TypeToast.erreur);
       return;

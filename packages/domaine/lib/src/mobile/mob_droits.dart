@@ -21,6 +21,7 @@ import '../droits/matrice.dart';
 import '../navigation/manifeste.dart';
 import 'mob_direction.dart' show mobEcransDirection, mobFonctionsDirection, mobLibellesEcransDirection;
 import 'mob_regles.dart' show RefusMobile, mobLibelleEcran;
+import 'mob_service.dart' show mobEcransService, mobEcransServiceDerives, mobLibelleMonService;
 
 typedef MobFicheDroits = Map<String, Object?>;
 
@@ -42,6 +43,8 @@ const mobEcransManifeste = <String, String>{
   'agenda': 'm2-agenda',
   // Le téléphone de la Direction (23/11/2026) : tableau de bord, pilotage et validations, reliés à l'écran du poste qui tient la même donnée.
   ...mobEcransDirection,
+  // « Mon service » (23/11/2026) : le poste de soins par service, relié à l'écran du poste qui tient la même donnée (ses droits sont dérivés de la feuille de soins : [mobEcransServiceDerives]).
+  ...mobEcransService,
 };
 
 /// Les écrans du téléphone que la matrice NE gouverne pas : l'appairage, le verrou, la synchronisation, les refus à traiter, le lot et les réglages sont
@@ -114,7 +117,8 @@ class MatriceMobile {
   factory MatriceMobile.graine(GraineDroits g) => MatriceMobile._(
       g,
       superposerDroits(g.base, g.manifeste,
-          rbac: g.rbacLivre, modulesActifs: g.modulesLivres, referenceRbac: g.referenceRbac, referenceModules: g.referenceModules),
+              rbac: g.rbacLivre, modulesActifs: g.modulesLivres, referenceRbac: g.referenceRbac, referenceModules: g.referenceModules)
+          .avecDroitsDerives(mobEcransServiceDerives),
       false,
       g.rbacLivre);
 
@@ -128,7 +132,8 @@ class MatriceMobile {
   MatriceMobile avecFiches({required Iterable<MobFicheDroits> rbac, required Iterable<MobFicheDroits> modulesActifs}) {
     if (rbac.isEmpty && modulesActifs.isEmpty) return MatriceMobile.graine(graine);
     final m = superposerDroits(graine.base, graine.manifeste,
-        rbac: rbac, modulesActifs: modulesActifs, referenceRbac: graine.referenceRbac, referenceModules: graine.referenceModules);
+            rbac: rbac, modulesActifs: modulesActifs, referenceRbac: graine.referenceRbac, referenceModules: graine.referenceModules)
+        .avecDroitsDerives(mobEcransServiceDerives);
     return MatriceMobile._(graine, m, true, [...rbac]);
   }
 
@@ -177,7 +182,7 @@ const _json = JsonCodec();
 /// Le refus d'un geste ou d'un écran dont le droit a été retiré par la clinique : il se NOMME (code, motif, geste), il ne s'ouvre pas à moitié. Refait à CHAQUE
 /// geste : une commande absente de l'écran ne protège rien, et un droit retiré pendant que l'écran était ouvert doit refuser le geste suivant.
 RefusMobile mobRefusDroitRetire(String ecranMobile, {required bool ecriture}) {
-  final nom = ecranMobile == 'agenda' ? 'Agenda du jour' : (mobLibellesEcransDirection[ecranMobile] ?? mobLibelleEcran(ecranMobile));
+  final nom = ecranMobile == 'agenda' ? 'Agenda du jour' : (mobLibellesEcransDirection[ecranMobile] ?? (ecranMobile == 'mon-service' ? mobLibelleMonService : mobLibelleEcran(ecranMobile)));
   return RefusMobile(
       'DROIT_RETIRE',
       ecriture ? 'Les droits de votre profil ne permettent plus d’écrire dans « $nom » : la clinique les a modifiés.' : 'Les droits de votre profil ne permettent plus de voir « $nom » : la clinique les a modifiés.',

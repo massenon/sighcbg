@@ -90,7 +90,13 @@ const String codeBlocGesteReserve = 'BLOC_GESTE_RESERVE';
 const String codeBlocTransitionInterdite = 'INTERVENTION_TRANSITION_INTERDITE';
 const String codeBlocMotifAnnulation = 'INTERVENTION_MOTIF_ANNULATION_REQUIS';
 const String codeBlocFigee = 'INTERVENTION_FIGEE';
-const String codeBlocSansConsentement = 'CONSENTEMENT_MANQUANT';
+const String codeBlocSansConsentement = 'CONSENTEMENT_REQUIS';
+
+/// Un texte de consentement n'est signable qu'une fois VALIDÉ par le médecin responsable (geste réservé `bloc_valider_texte_consentement`) ; brouillon : refus nommé.
+const String codeConsentementTexteNonValide = 'CONSENTEMENT_TEXTE_NON_VALIDE';
+const String codeTexteDejaValide = 'TEXTE_DEJA_VALIDE';
+const String codeTexteVide = 'TEXTE_SANS_CONTENU';
+const String codeTexteValideFige = 'TEXTE_VALIDE_FIGE';
 const String codeConsentementTexteAbsent = 'CONSENTEMENT_TEXTE_ABSENT';
 const String codeConsentementSignataire = 'CONSENTEMENT_SIGNATAIRE_REQUIS';
 const String codeConsentementQualite = 'CONSENTEMENT_QUALITE_INCONNUE';
@@ -332,8 +338,26 @@ RefusProgrammationBloc? blocRefusTransition(Map<String, Object?> intervention, S
 const String blocQualitePatient = 'patient';
 const String blocQualiteRepresentant = 'representant';
 
+/// Les statuts d'un texte de consentement (décision de la Direction du 23/11/2026) : il est RÉDIGÉ en brouillon, puis VALIDÉ par le médecin responsable ; seul un texte validé se signe.
+const String blocTexteBrouillon = 'brouillon';
+const String blocTexteValide = 'valide';
+
+/// Le texte est-il validé ? Un texte sans statut (fiche d'avant la règle) n'est PAS validé : ce qu'on ne sait pas n'autorise rien.
+bool blocTexteEstValide(Map<String, Object?> t) => _s(t['validation']) == blocTexteValide;
+
+String blocTexteStatutLibelle(Map<String, Object?> t) => blocTexteEstValide(t) ? 'Validé' : 'Brouillon';
+
 /// Le texte du consentement en VIGUEUR à [date] : la version la plus récente dont la date d'effet est atteinte ; un texte propre à l'acte l'emporte sur le texte général. `null` : aucun texte.
-Map<String, Object?>? blocTexteConsentement(Iterable<Map<String, Object?>> textes, {required String date, String acte = ''}) {
+///
+/// Un texte VALIDÉ l'emporte toujours sur un brouillon, même plus récent (un brouillon ne remplace pas ce que le médecin responsable a validé). [valideSeulement] : les brouillons sont ignorés
+/// (la signature, elle, ne reçoit jamais un brouillon : voir [blocRefusSignature]) ; sinon, à défaut de texte validé, le brouillon en vigueur est rendu pour que l'écran DISE qu'il n'est pas validé.
+Map<String, Object?>? blocTexteConsentement(Iterable<Map<String, Object?>> textes, {required String date, String acte = '', bool valideSeulement = false}) {
+  final valides = _blocTexteEnVigueur(textes.where(blocTexteEstValide), date: date, acte: acte);
+  if (valides != null || valideSeulement) return valides;
+  return _blocTexteEnVigueur(textes, date: date, acte: acte);
+}
+
+Map<String, Object?>? _blocTexteEnVigueur(Iterable<Map<String, Object?>> textes, {required String date, String acte = ''}) {
   Map<String, Object?>? meilleur(bool Function(Map<String, Object?>) filtre) {
     Map<String, Object?>? m;
     for (final t in textes) {
@@ -384,6 +408,10 @@ RefusProgrammationBloc? blocRefusSignature({
   }
   if (texte == null) {
     return const RefusProgrammationBloc(codeConsentementTexteAbsent, 'Aucun texte de consentement n’est en vigueur.', 'Enregistrer et valider le texte du consentement (onglet « Textes de consentement »).');
+  }
+  if (!blocTexteEstValide(texte)) {
+    return RefusProgrammationBloc(codeConsentementTexteNonValide, 'Le texte « ${_s(texte['code'])} » (version ${_s(texte['version'])}) est un brouillon : seul un texte validé par le médecin responsable peut être signé par un patient.',
+        'Faire valider le texte par le médecin responsable (onglet « Textes de consentement »).');
   }
   if (signataire.trim().isEmpty) {
     return const RefusProgrammationBloc(codeConsentementSignataire, 'Le nom de la personne qui signe est obligatoire.', 'Saisir le nom du patient ou de son représentant.');
@@ -546,6 +574,46 @@ String? blocGardeIntervention(String operation, Map<String, Object?> apres, Map<
     if (jsonEncode(avant[k]) != jsonEncode(apres[k])) {
       return '$codeBlocFigee : le champ « $k » d’une intervention ${blocEtatLibelle(e).toLowerCase()} ne se réécrit pas. Geste : programmer une nouvelle intervention.';
     }
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// VALIDATION DES TEXTES DE CONSENTEMENT (Direction, 23/11/2026) : rédigés et validés par le médecin responsable, versionnés par date
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+/// Le refus de VALIDER un texte, ou `null`. Le geste réservé est contrôlé par l'appelant (refait à chaque appel) ; ici, l'état du texte.
+RefusProgrammationBloc? blocRefusValidationTexte(Map<String, Object?> texte) {
+  if (blocTexteEstValide(texte)) {
+    return const RefusProgrammationBloc(codeTexteDejaValide, 'Ce texte est déjà validé : une version validée ne se revalide pas.', 'Rien à faire, ou ajouter une nouvelle version pour modifier le texte.');
+  }
+  if (_s(texte['texte']).trim().isEmpty) {
+    return const RefusProgrammationBloc(codeTexteVide, 'Un texte vide ne se valide pas.', 'Rédiger le texte du consentement avant de le faire valider.');
+  }
+  return null;
+}
+
+/// Les champs posés par la validation d'un texte : le statut, qui, quand, et l'empreinte SHA-256 du texte validé (ce que le médecin responsable a lu).
+Map<String, Object?> blocFicheValidationTexte(Map<String, Object?> texte, {required String par, required String le}) => {
+      'validation': blocTexteValide,
+      'validePar': par,
+      'valideLe': le,
+      'valideEmpreinte': docSha256(utf8.encode(jsonEncode([_s(texte['code']), _s(texte['version']), _s(texte['acte']), _s(texte['dateEffet']), _s(texte['texte']), par, le]))),
+    };
+
+/// Les champs d'un texte VALIDÉ qui ne se réécrivent plus : une nouvelle version porte la modification.
+const List<String> blocChampsTexteFiges = ['code', 'version', 'acte', 'dateEffet', 'texte', 'validePar', 'valideLe', 'valideEmpreinte'];
+
+/// Garde de la collection des textes : un texte validé ne se réécrit pas et ne redevient pas brouillon (RG-14 : on ajoute une version, on n'efface rien).
+String? blocGardeTexteConsentement(String operation, Map<String, Object?> apres, Map<String, Object?>? avant) {
+  if (operation != 'modifier' || avant == null || !blocTexteEstValide(avant)) return null;
+  for (final k in blocChampsTexteFiges) {
+    if (jsonEncode(avant[k]) != jsonEncode(apres[k])) {
+      return '$codeTexteValideFige : le champ « $k » d’un texte validé ne se réécrit pas. Geste : ajouter une nouvelle version, avec sa date d’effet.';
+    }
+  }
+  if (!blocTexteEstValide(apres)) {
+    return '$codeTexteValideFige : un texte validé ne redevient pas brouillon. Geste : ajouter une nouvelle version.';
   }
   return null;
 }

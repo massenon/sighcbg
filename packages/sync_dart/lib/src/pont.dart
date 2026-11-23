@@ -274,19 +274,19 @@ class Pont {
       await base.exec('UPDATE codes SET utilise=1 WHERE code=?', [c['code']]);
       // Le profil et la fonction viennent du CODE (table de la mère), jamais du `hello` : un profil déclaré différent est signalé.
       if (p['profil'] != null && p['profil'] != c['profil']) alerter({'type': 'profil_declare_different', 'appareil': uuid, 'declare': '${p['profil']}', 'code': c['profil']});
-      await base.exec("INSERT INTO appareils(uuid,etiquette,role,etat,profil,fonction,appaire_le) VALUES(?,?,'mobile','actif',?,?,?)", [uuid, c['etiquette'], c['profil'] ?? 'soignant', c['fonction'], maintenantMs()]);
+      await base.exec("INSERT INTO appareils(uuid,etiquette,role,etat,profil,fonction,appaire_le,service) VALUES(?,?,'mobile','actif',?,?,?,?)", [uuid, c['etiquette'], c['profil'] ?? 'soignant', c['fonction'], maintenantMs(), c['service']]);
       // La plage du téléphone est de l'année en cours (séries annuelles, E3830) : elle ne code que les dossiers créés cette année-là.
       final annee = DateTime.now().year;
       final debut = await mere.reserverRangsPatients(annee, 20, 0);
       final fin = debut + 19;
       await base.exec('INSERT INTO plages(appareil,nom,debut,fin,annee) VALUES(?,?,?,?,?)', [uuid, 'patients', debut, fin, annee]);
       await base.poserMeta('sortie_seq:$uuid', await mere.seqMax());
-      await publier(uuid, {'type': 'bienvenue', 'epoch': await base.metaInt('epoch'), 'plage': {'debut': debut, 'fin': fin, 'annee': annee}, 'profil': c['profil'] ?? 'soignant', 'fonction': c['fonction']});
+      await publier(uuid, {'type': 'bienvenue', 'epoch': await base.metaInt('epoch'), 'plage': {'debut': debut, 'fin': fin, 'annee': annee}, 'profil': c['profil'] ?? 'soignant', 'fonction': c['fonction'], 'service': c['service']});
       return;
     }
     final r = await base.select('SELECT * FROM appareils WHERE uuid=?', [uuid]);
     if (r.isEmpty || r.first['etat'] == 'revoque') return;
-    final app = Appareil(uuid, r.first['role'] as String, r.first['profil'] as String?, r.first['fonction'] as String?);
+    final app = Appareil(uuid, r.first['role'] as String, r.first['profil'] as String?, r.first['fonction'] as String?, r.first['service'] as String?);
     if (p['type'] == 'push') {
       try {
         await publier(uuid, {'type': 'accuse', 'resultats': (await mere.pousser(app, p))['resultats']});

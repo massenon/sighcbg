@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show mobEcranOuvertAuProfil, mobLibelleEcran, mobLibellesEcransDirection, mobProfilDe, mobProfilDirection;
+import 'package:sigh_domaine/sigh_domaine.dart' show mobEcranMonService, mobEcranOuvertAuProfil, mobLibelleEcran, mobLibelleMonService, mobLibellesEcransDirection, mobProfilDe, mobProfilDirection;
 
 import '../moteur/moteur_mobile.dart';
 import 'a_traiter.dart';
 import 'agenda.dart';
 import 'direction.dart';
 import 'lot.dart';
+import 'mon_service.dart';
 import 'reglages.dart';
 import 'reception.dart';
 import 'tournee.dart';
@@ -133,6 +134,9 @@ class Accueil extends StatelessWidget {
     final onglets = <(Key, String, Widget)>[
       if (droits.peutVoir('agenda')) (const Key('onglet-agenda'), 'Agenda du jour', AgendaJour(moteur: moteur)),
       if (droits.peutVoir('dossier')) (const Key('onglet-dossiers'), 'Dossiers du lot', Tournee(moteur: moteur)),
+      // « Mon service » (23/11/2026) : l'onglet suit la matrice (écran dérivé de la feuille de soins) ET le profil du téléphone ; il est ABSENT sans l'un ou l'autre.
+      if (moteur is ExtensionsService && mobEcranOuvertAuProfil(_profil, mobEcranMonService) && droits.peutVoir(mobEcranMonService))
+        (const Key('onglet-mon-service'), mobLibelleMonService, MonService(moteur: moteur)),
     ];
     if (onglets.isEmpty) {
       return Scaffold(
@@ -155,7 +159,7 @@ class Accueil extends StatelessWidget {
         appBar: AppBar(
           title: const Text('Ma tournée'),
           actions: _actions(context),
-          bottom: onglets.length < 2 ? null : TabBar(tabs: [for (final o in onglets) Tab(key: o.$1, text: o.$2)]),
+          bottom: onglets.length < 2 ? null : TabBar(isScrollable: onglets.length > 2, tabs: [for (final o in onglets) Tab(key: o.$1, text: o.$2)]),
         ),
         body: Column(children: [
           bandeau,

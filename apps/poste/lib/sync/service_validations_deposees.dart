@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
+import '../donnees/execution_service_poste.dart';
 import '../donnees/facture_tiers_poste.dart';
 import '../donnees/magasin.dart';
 import '../donnees/planning_rh_poste.dart';
@@ -1000,6 +1001,23 @@ class ServiceValidationsDeposees {
     return true;
   }
 
+  /// « Fait » et « Administrer » déposés depuis un téléphone de soignant (23/11/2026) : la mère les CONTRÔLE encore avec sa matrice en force puis les APPLIQUE par les gestes existants (feuille de soins,
+  /// administrations), sous le nom de l'agent, dans le service fixé à l'appairage ; le verdict (appliqué, sans effet, ou refus nommé) est écrit sur la MÊME fiche et revient au téléphone.
+  bool _appliquerServiceMobile(Fiche d) {
+    final issue = ExecutionServicePoste.appliquer(magasin, d, gestes: gestes, maintenant: _maintenant, auteurMere: auteurMere);
+    depots.mettreAJour(d['id'], {
+      'etat': issue.etat,
+      'traiteLe': _maintenant.toUtc().toIso8601String(),
+      'traitePar': auteurMere(),
+      'signeLe': d['demandeInstant'] ?? d['demandeLe'],
+      if (issue.etat == valDepotAppliquee) 'appliqueLe': _maintenant.toUtc().toIso8601String(),
+      if (issue.code != null) 'resultatCode': issue.code,
+      if (issue.motif != null) 'resultatMotif': issue.motif,
+      if (issue.geste != null) 'resultatGeste': issue.geste,
+    }, journaliser: false);
+    return true;
+  }
+
   /// Traite, dans l'ordre des gestes, chaque dépôt `deposee`. Rend le nombre de dépôts traités. Ré-entrance refusée : le verdict que l'on écrit rappelle l'écoute.
   int traiter() {
     if (_traitement) return 0;
@@ -1011,6 +1029,10 @@ class ServiceValidationsDeposees {
       for (final d in attente) {
         // Une décision signée venue d'un TÉLÉPHONE de la Direction (23/11/2026) n'a pas de compte de poste : la mère l'a déjà contrôlée à l'arrivée (rôle fixé à l'appairage, empreinte, geste), et
         // la contrôle encore ici ci-dessous avec SA matrice ; l'identité du rôle est celle du code d'appairage.
+        if (mobGenresService.contains(d['genre'])) {
+          if (_appliquerServiceMobile(d)) n++;
+          continue;
+        }
         final signe = d['genre'] == valGenreReferentielSigne;
         final refusCompte = signe ? null : _refusCompte(d);
         if (refusCompte != null) {

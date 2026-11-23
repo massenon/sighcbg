@@ -55,7 +55,9 @@ void main() {
       expect(graineMatrice.recue, isFalse);
       // La matrice du poste à son premier lancement : la graine engendrée superposée aux fiches du jeu livré (même appel que `aChaud`).
       final poste = superposerDroits(graine.base, graine.manifeste,
-          rbac: graine.rbacLivre, modulesActifs: graine.modulesLivres, referenceRbac: graine.referenceRbac, referenceModules: graine.referenceModules);
+          rbac: graine.rbacLivre, modulesActifs: graine.modulesLivres, referenceRbac: graine.referenceRbac, referenceModules: graine.referenceModules)
+          // Les écrans ajoutés par le logiciel (« Mon service ») : droits dérivés d'un écran du manifeste, comme `DonneesNavigation.adapterMatrice` du poste.
+          .avecDroitsDerives(mobEcransServiceDerives);
       for (final role in ['medecin', 'sage_femme', 'infirmier', 'aide_soignant', 'reception']) {
         for (final e in mobEcransManifeste.entries) {
           expect(graineMatrice.droit(role, e.key), poste.droit(role, e.value), reason: '$role / ${e.key} -> ${e.value}');

@@ -247,11 +247,14 @@ class _Consentement extends StatelessWidget {
       if (texte == null)
         const NoteSigh('Aucun texte de consentement n’est en vigueur : le rédiger et le faire valider (écran « Programmation du bloc », onglet « Textes de consentement »).',
             key: Key('consentement:sans-texte'), ton: TonSigh.attention),
-      if (texte != null && peut && !cloture)
+      if (texte != null && !blocTexteEstValide(texte))
+        NoteSigh('Le texte en vigueur (${texte['code']}, version ${texte['version']}) est un brouillon : il doit être validé par le médecin responsable avant d’être signé (CONSENTEMENT_TEXTE_NON_VALIDE).',
+            key: const Key('consentement:texte-non-valide'), ton: TonSigh.attention),
+      if (texte != null && blocTexteEstValide(texte) && peut && !cloture)
         Align(
             alignment: Alignment.centerLeft,
             child: BoutonSigh(key: const Key('consentement:signer'), libelle: 'Faire signer le consentement', icone: LucideIcons.signature, taille: TailleBouton.sm, onPressed: () => _signer(context, texte))),
-      if (texte != null && !peut)
+      if (texte != null && blocTexteEstValide(texte) && !peut)
         const NoteSigh('Votre rôle ne détient pas le geste réservé « Faire signer le consentement éclairé d’une intervention ».', key: Key('consentement:sans-droit')),
     ]);
   }

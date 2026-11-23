@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
+import '../../core/service_parametres.dart' show seuilClinique;
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
@@ -72,7 +73,9 @@ class _PosteState extends State<_Poste> {
               taches: m.collection('taches').actives,
               prescriptions: m.collection('prescriptions').actives,
               administrations: m.collection('administrations').actives,
-              maintenant: c.aujourdhui);
+              maintenant: c.aujourdhui,
+              // Une constante est périmée après N heures : réglage de clinique daté (défaut 4, à valider), jamais une constante du code.
+              constantePerimeeHeures: seuilClinique(m, cleConstantePerimeeHeures, c.aujourdhui));
           final chambres = {
             for (final p in tous)
               if (_service.isEmpty || p.service == _service) p.chambre

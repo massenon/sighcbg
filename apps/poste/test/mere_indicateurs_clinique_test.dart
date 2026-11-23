@@ -46,7 +46,7 @@ class Source extends MrbSource {
   @override
   Future<MrbResultatReinit> reinitialiser({required String confirmation, required String second, String motif = '', bool supprimer = false}) async => throw UnimplementedError();
   @override
-  Future<MrbCodeMobile> codeMobile(String etiquette, {required String profil, String? fonction}) async => throw UnimplementedError();
+  Future<MrbCodeMobile> codeMobile(String etiquette, {required String profil, String? fonction, String? service}) async => throw UnimplementedError();
 
   @override
   Future<MrbIndicateursClinique?> indicateursClinique() async => MrbIndicateursClinique(

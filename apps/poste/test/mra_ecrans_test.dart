@@ -91,7 +91,7 @@ class SourceFauxMra implements SourceMra {
   @override
   Future<String> codeAppareil(String etiquette) => _geste('code-poste $etiquette', 'ABCD2345');
   @override
-  Future<({String code, String cle})> codeMobile(String etiquette, {required String profil, String? fonction}) =>
+  Future<({String code, String cle})> codeMobile(String etiquette, {required String profil, String? fonction, String? service}) =>
       _geste('code-mobile $etiquette $profil ${fonction ?? ''}'.trim(), (code: 'MOBI2345', cle: 'CLE-CLINIQUE-XYZ'));
 
   /// La durée de validité QUE LA MÈRE ANNONCE avec le code (réglage de la mère) ; `null` : elle n'annonce rien.
@@ -99,7 +99,7 @@ class SourceFauxMra implements SourceMra {
   @override
   Future<CodeEmis> codeAppareilEmis(String etiquette) async => CodeEmis(code: await codeAppareil(etiquette), validiteSecondes: validiteSecondes);
   @override
-  Future<CodeMobileEmis> codeMobileEmis(String etiquette, {required String profil, String? fonction}) async {
+  Future<CodeMobileEmis> codeMobileEmis(String etiquette, {required String profil, String? fonction, String? service}) async {
     final r = await codeMobile(etiquette, profil: profil, fonction: fonction);
     return CodeMobileEmis(code: r.code, cle: r.cle, validiteSecondes: validiteSecondes);
   }
