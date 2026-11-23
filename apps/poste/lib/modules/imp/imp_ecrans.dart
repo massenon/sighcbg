@@ -25,7 +25,7 @@ export '../../import/fichier_import.dart';
 /// MODULE D'IMPORTATION (IMP), port de `prototype_html/assets/js/modules/import.js` : UN écran par jeu d'import (`EcranImportJeu`), plus l'accueil du module
 /// (`EcranImportAccueil`). Le moteur et les dix jeux sont dans `packages/domaine` (`src/import/`) : cet écran ne connaît AUCUNE règle, il enchaîne les
 /// gestes : télécharger le modèle .xlsx, téléverser (sélecteur natif INJECTABLE), analyse COMPLÈTE sans écriture, aperçu ligne par ligne, confirmation,
-/// écriture atomique du lot, historique, annulation du lot par archivage (RG-14), rapport d'erreurs .xlsx.
+/// écriture atomique du lot, historique, annulation du lot par archivage, rapport d'erreurs .xlsx.
 
 PortMagasin _port(ContexteEcran c) => portImport(c);
 
@@ -227,7 +227,7 @@ Future<void> _annulerLot(BuildContext contexte, ContexteEcran c, Fiche lot, Void
   final ok = await confirmerSigh(contexte,
       titre: 'Annuler le lot ${lot['reference']} ?',
       message:
-          'Les $nb fiches écrites par ce lot seront archivées (RG-14), jamais supprimées. L’annulation est refusée si un acte s’appuie déjà sur elles.${direct ? ' La demande envoyée à la mère est retirée : elle ne la traitera plus.' : ''}',
+          'Les $nb fiches écrites par ce lot seront archivées, jamais supprimées. L’annulation est refusée si un acte s’appuie déjà sur elles.${direct ? ' La demande envoyée à la mère est retirée : elle ne la traitera plus.' : ''}',
       libelleOk: 'Annuler le lot',
       dangereux: true);
   if (!ok || !contexte.mounted) return;
@@ -260,7 +260,7 @@ class EcranImportJeu extends StatefulWidget with EcranMaquette {
 
   @override
   String? get regle =>
-      'Source : ${jeu.source} Le fichier est analysé en entier avant toute écriture ; chaque fiche écrite porte source, lot d’import et validé par (RG-12).';
+      'Source : ${jeu.source} Le fichier est analysé en entier avant toute écriture ; chaque fiche écrite porte source, lot d’import et « validé par ».';
 
   @override
   State<EcranImportJeu> createState() => _EtatEcranImportJeu();
@@ -321,7 +321,7 @@ class _EtatEcranImportJeu extends State<EcranImportJeu> {
       _lotRefuse = null;
       _resultatOk = r.ok;
       _resultat = r.ok
-          ? 'Lot ${r.lot!['reference']} appliqué. ${r.ecrits} fiche(s) écrite(s), journalisées (RG-12).'
+          ? 'Lot ${r.lot!['reference']} appliqué. ${r.ecrits} fiche(s) écrite(s), journalisées.'
               '${ap.demande == null ? '' : ' Une demande est partie à la mère (${ap.demande}) : les fiches sont écrites chez vous, marquées « en attente de la mère » ; elle seule décide et vous serez notifié de sa réponse.'}'
           : 'Importation refusée. ${r.motif}. ${r.geste}';
     });
@@ -582,7 +582,7 @@ class EcranImportAccueil extends StatelessWidget with EcranMaquette {
 
   @override
   String? get regle =>
-      'Un import n’invente rien : il écrit ce que le fichier porte, après une analyse ligne par ligne. Un refus se nomme (ligne, colonne, valeur, motif, geste). Un fichier refusé est consigné et n’écrit rien. Un lot s’annule en archivant ses fiches (RG-14).';
+      'Un import n’invente rien : il écrit ce que le fichier porte, après une analyse ligne par ligne. Un refus se nomme (ligne, colonne, valeur, motif, geste). Un fichier refusé est consigné et n’écrit rien. Un lot s’annule en archivant ses fiches.';
 
   @override
   Widget build(BuildContext context) {

@@ -5,7 +5,7 @@
 /// dédoublonner (dans le fichier, puis contre le magasin), appliquer les règles métier, contrôler le lot entier (RG-10 pour les soldes).
 /// RIEN n'est écrit avant la confirmation. Un refus se NOMME : ligne, colonne, valeur, motif et geste de correction. Un fichier refusé est
 /// CONSIGNÉ (lot « refusé ») et n'écrit rien. Un lot accepté s'écrit d'un seul geste : toutes les fiches ou aucune, chacune portant `source`,
-/// `lotImport`, `validePar` et `dateImport`. Un lot s'ANNULE en archivant ses fiches (RG-14), jamais en les supprimant.
+/// `lotImport`, `validePar` et `dateImport`. Un lot s'ANNULE en archivant ses fiches, jamais en les supprimant.
 ///
 /// Le moteur ne lit ni ne parle à aucun fichier : il reçoit des LIGNES (tableaux de cellules) que la couche d'entrée-sortie du poste tire d'un
 /// classeur .xlsx (paquet `excel`) ou d'un .csv. Il écrit par un PORT ([PortImport]) que le magasin du poste, la mère et les tests implémentent.
@@ -175,7 +175,7 @@ abstract class PortImport {
   /// Date du jour, `AAAA-MM-JJ`.
   String get jour;
 
-  /// Nom de l'agent connecté (jamais d'action anonyme, RG-12).
+  /// Nom de l'agent connecté (jamais d'action anonyme).
   String get utilisateur;
 
   /// Insère une fiche et rend celle qui est stockée (avec son `id`). Lève si le moteur la refuse.
@@ -184,7 +184,7 @@ abstract class PortImport {
   /// Retire une fiche posée dans le geste en cours (annulation d'une création, avant tout autre usage). Jamais pour une fiche déjà publiée.
   void retirer(String collection, Object? id);
 
-  /// Archive (RG-14). Rend `false` si le moteur refuse.
+  /// Archive. Rend `false` si le moteur refuse.
   bool archiver(String collection, Object? id, String motif);
   void restaurer(String collection, Object? id);
   void mettreAJour(String collection, Object? id, FicheImport patch);
@@ -322,8 +322,8 @@ class JeuImport {
   final void Function(List<LigneImport> lignes, EcrireFiche ecrire, FicheImport lot, dynamic ctx, PortImport port) ecrire;
   final DependanceImport? Function(FicheImport lot, PortImport port) dependances;
 
-  /// LOT IMP-E : une écriture de fileul que la mère REFUSE se restitue par l'archivage de ses fiches (RG-14) ; un jeu qui porte des QUANTITÉS (le Grand Stock) ne peut pas s'en tenir là :
-  /// un mouvement écrit ne se réécrit pas (il se contre-passe par un mouvement inverse nommé), un stock ne devient jamais négatif (RG-03) et un article déjà sorti ne se restitue pas.
+  /// LOT IMP-E : une écriture de fileul que la mère REFUSE se restitue par l'archivage de ses fiches ; un jeu qui porte des QUANTITÉS (le Grand Stock) ne peut pas s'en tenir là :
+  /// un mouvement écrit ne se réécrit pas (il se contre-passe par un mouvement inverse nommé), un stock ne devient jamais négatif et un article déjà sorti ne se restitue pas.
   /// [libelleMotif] : le motif d'archivage ; [motifMarque] : le motif de la mère, posé sur les fiches gardées.
   final RestitutionJeu Function(FicheImport lot, String libelleMotif, String motifMarque, PortImport port)? restituer;
 
@@ -835,7 +835,7 @@ ResultatImport appliquer(JeuImport j, AnalyseImport analyse, PortImport port) {
   return ResultatImport.ok(lot: rec, ecrits: ecrits.length);
 }
 
-/// Annule un lot appliqué : ses fiches sont ARCHIVÉES (RG-14), jamais supprimées. Refusé en nommant la dépendance si un acte s'appuie dessus.
+/// Annule un lot appliqué : ses fiches sont ARCHIVÉES, jamais supprimées. Refusé en nommant la dépendance si un acte s'appuie dessus.
 ResultatImport annulerLot(JeuImport? Function(String id) jeu, Object? lotId, String? motif, PortImport port) {
   final lot = port.parId(collectionLots, lotId);
   if (lot == null) return const ResultatImport.refus('LOT_INCONNU', 'lot introuvable', 'Actualisez l’historique.');

@@ -22,7 +22,7 @@ import 'ton.dart';
 
 /// `K.importer` : LA fabrique du bouton « Importer » et de sa fenêtre en trois étapes, partagée par TOUS les écrans qui importent un jeu de données
 /// (décision de la Direction du 11/11/2026). Un écran déclare le jeu (`actionsImporter(context, 'produits')` dans ses actions d'en-tête) et n'écrit rien
-/// d'autre : le modèle, la vérification, l'écriture, le journal (RG-12), l'historique des lots et les droits sont ICI, une seule fois.
+/// d'autre : le modèle, la vérification, l'écriture, le journal, l'historique des lots et les droits sont ICI, une seule fois.
 ///
 ///  1. MODÈLE : le modèle .xlsx ou .csv à télécharger (les colonnes réservées en sont absentes sans le droit) ;
 ///  2. VÉRIFICATION : le fichier est analysé EN ENTIER, ligne par ligne, rien n'est écrit ; les erreurs sont nommées (ligne, colonne, motif, geste) ;
@@ -119,7 +119,7 @@ class _EtatAssistantImport extends State<AssistantImport> {
       _termine = true;
       _resultatOk = r.ok;
       _resultat = r.ok
-          ? 'Lot ${r.lot!['reference']} appliqué. ${r.ecrits} fiche(s) écrite(s)${a.ignorees.isEmpty ? '' : ', ${a.ignorees.length} ligne(s) ignorée(s)'}, journalisées (RG-12).'
+          ? 'Lot ${r.lot!['reference']} appliqué. ${r.ecrits} fiche(s) écrite(s)${a.ignorees.isEmpty ? '' : ', ${a.ignorees.length} ligne(s) ignorée(s)'}, journalisées.'
               '${ap.demande == null ? '' : ' Une demande est partie à la mère (${ap.demande}) : les fiches sont écrites chez vous, marquées « en attente de la mère » ; elle seule décide et vous serez notifié de sa réponse.'}'
           : 'Importation refusée. ${r.motif}. ${r.geste}';
     });
@@ -278,7 +278,7 @@ class _EtatAssistantImport extends State<AssistantImport> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (!_termine)
         NoteSigh(
-            '$nb ligne(s) du fichier « ${a.fichier} » vont s’écrire en un seul geste (toutes ou aucune), au nom de ${c.agent.nom}, et journalisées (RG-12).'
+            '$nb ligne(s) du fichier « ${a.fichier} » vont s’écrire en un seul geste (toutes ou aucune), au nom de ${c.agent.nom}, et journalisées.'
             '${a.ignorees.isEmpty ? '' : ' ${a.ignorees.length} ligne(s) existante(s) seront ignorées.'} Le lot pourra être annulé par qui arbitre les lots, tant qu’aucun acte ne s’appuie dessus.',
             icone: LucideIcons.packageCheck),
       if (_resultat != null) ...[
