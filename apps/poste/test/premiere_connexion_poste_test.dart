@@ -114,11 +114,11 @@ void main() {
     final m = _poste();
     m.collection('utilisateurs').mettreAJour('USR002', {'echecs': 2});
     final a = ApplicateurConfiguration(m, (c) async => [
-          if (c == 'utilisateurs') const PieceSync('USR002', {'id': 'USR002', 'identifiant': 'awa.caisse', 'nomComplet': 'Awa Caisse-Dossou', 'role': 'caissier', 'statut': 'actif'}),
+          if (c == 'utilisateurs') const PieceSync('USR002', {'id': 'USR002', 'identifiant': 'awa.caisse', 'nomComplet': 'Awa Caisse-Seconde', 'role': 'caissier', 'statut': 'actif'}),
         ]);
     await a.tirer();
     final f = m.collection('utilisateurs').parId('USR002')!;
-    expect(f['nomComplet'], 'Awa Caisse-Dossou');
+    expect(f['nomComplet'], 'Awa Caisse-Seconde');
     expect(f['echecs'], 2, reason: 'le compteur d’échecs reste celui du poste');
   });
 
