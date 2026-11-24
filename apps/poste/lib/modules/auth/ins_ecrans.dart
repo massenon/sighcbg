@@ -502,12 +502,6 @@ class _EtatRejoindre extends State<EcranRejoindre> {
             taille: TailleBouton.lg,
             icone: _attenteMere ? LucideIcons.refreshCw : LucideIcons.link,
             onPressed: _rejoindre),
-        const SizedBox(height: 16),
-        NoteSigh(
-            _par == 'relais'
-                ? 'Le code et la clé ne servent qu’une fois. Ils s’émettent sur la mère, à « Appareils et appairage » (« Code de poste », puis « Clé pour un poste hors du bâtiment »). La mère valide l’appairage quand elle relève le relais : ce poste n’a jamais besoin de la joindre en réseau local.'
-                : 'Le code ne sert qu’une fois et vaut le temps que la mère annonce en l’affichant. Il s’émet sur la mère, à « Appareils et appairage ». Aucune configuration n’est à refaire sur ce poste.',
-            icone: LucideIcons.shieldCheck),
     ]);
     return SceneAcces(
       icone: LucideIcons.link,

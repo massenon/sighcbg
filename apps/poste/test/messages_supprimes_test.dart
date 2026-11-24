@@ -72,6 +72,18 @@ const _supprimesLe24112026Suite2 = <String>[
   'est AUSSI l’imprimante de caisse (ticket 80 mm)',
   'DECISIONS-A-VALIDER',
 ];
+
+/// Demandes de la Direction du 24/11/2026 (images 159 à 161) : les deux notes de « Rejoindre une clinique » (code d'appairage) et les aides des champs retirés du formulaire
+/// « Demander l'accès » (adresse et empreinte de la clinique, désormais posées à l'installation). Texte seul : les règles restent.
+const _supprimesLe24112026Acces = <String>[
+  'Le code ne sert qu’une fois et vaut le temps que la mère annonce',
+  'Le code et la clé ne servent qu’une fois',
+  'ce poste n’a jamais besoin de la joindre en réseau local',
+  'Aucune configuration n’est à refaire sur ce poste',
+  'Empreinte de la clinique (facultatif)',
+  'L’adresse de la mère en réseau local, ou celle du relais de la clinique (saisie comme à l’activation de la mère)',
+  'la saisir garantit que la demande part à la bonne clinique',
+];
 /// Demandes de la Direction du 24/11/2026 (images 145 à 149) : AUCUN texte visible ne cite une décision de la Direction DATÉE (« décision de la Direction du 16/11/2026 »,
 /// « Direction de Baguidi du … », « la Direction le … »), et AUCUN texte visible ne nomme le logiciel tiers de l'inventaire d'origine (mot SAGE ; « sage-femme » reste permis).
 /// La règle reste dans le code et en commentaire, jamais à l'écran.
@@ -100,7 +112,7 @@ void main() {
     for (final racine in ['lib', '../../packages/domaine/lib']) {
       for (final f in Directory(racine).listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
         for (final t in litteraux(f.readAsStringSync())) {
-          for (final x in [..._supprimesLe23112026, ..._supprimesLe24112026, ..._supprimesLe24112026Suite, ..._supprimesLe24112026Suite2]) {
+          for (final x in [..._supprimesLe23112026, ..._supprimesLe24112026, ..._supprimesLe24112026Suite, ..._supprimesLe24112026Suite2, ..._supprimesLe24112026Acces]) {
             if (t.contains(x)) fautes.add('${f.path} : $x');
           }
         }
