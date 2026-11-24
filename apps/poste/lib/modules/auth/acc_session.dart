@@ -120,6 +120,13 @@ class SessionPoste extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// RÉATTRIBUTION DU POSTE (Direction, 24/11/2026) : la mère a attribué ce poste à un autre utilisateur ; la session de l'ancien se ferme et l'écran de connexion le DIT.
+  void fermerParReattribution() {
+    deconnecter();
+    motifFermeture = 'reattribue';
+    notifyListeners();
+  }
+
   /// Le délai d'inactivité est-il écoulé ? Si oui, la session est SUSPENDUE et l'écran à retrouver retenu. Rend vrai quand le verrou vient de se poser.
   bool verifier(String ecranCourant, {String? onglet}) {
     if (_etat != EtatSession.connectee || !verrou.echu(horloge())) return false;

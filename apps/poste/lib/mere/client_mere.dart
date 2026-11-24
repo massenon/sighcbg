@@ -194,8 +194,12 @@ class EtatMere {
       this.marqueResync,
       this.acksResync = const [],
       this.codes = const [],
-      this.codesClos = const []});
+      this.codesClos = const [],
+      this.aReappairerPin = const []});
   final int epoch;
+
+  /// Les téléphones appairés AVANT leur utilisateur attribué (24/11/2026) : ils gardent le code PIN, la console les dit « à réappairer ».
+  final List<String> aReappairerPin;
   final int seqMax;
   final int repSeq;
   final List<Appareil> appareils;
@@ -240,6 +244,7 @@ class EtatMere {
             .toList(),
         codes: ((j['codes'] ?? const []) as List).map((x) => CodeEnAttente.depuis((x as Map).cast<String, Object?>())).toList(),
         codesClos: ((j['codes_clos'] ?? const []) as List).map((x) => CodeEnAttente.depuis((x as Map).cast<String, Object?>())).toList(),
+        aReappairerPin: ((j['a_reappairer_pin'] ?? const []) as List).map((x) => '$x').toList(),
       );
 }
 

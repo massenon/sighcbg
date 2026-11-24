@@ -96,12 +96,27 @@ class ServiceInstallation extends ChangeNotifier {
   /// L'utilisateur système que la mère a attribué au poste (posé par `main`) ; `null` : poste partagé.
   String? Function()? lireUtilisateurPoste;
 
+  /// L'EMPREINTE du code de première connexion qu'une RÉATTRIBUTION a émise (posé par `main`, qui détient le moteur) ; `null` : aucune.
+  Map<String, Object?>? Function()? lireCodePremiereConnexion;
+
+  /// Appelé quand l'utilisateur attribué CHANGE (réattribution) : `main` y ferme la session de l'ancien utilisateur, avec un message clair.
+  void Function(String ancien, String nouveau)? surReattribution;
+
+  /// RÉATTRIBUTION (Direction, 24/11/2026) : range l'empreinte du code de première connexion du nouvel utilisateur, reçue de la mère au dernier tirage. Rend vrai si elle vient d'être rangée.
+  bool appliquerCodePremiereConnexion({DateTime? maintenant}) {
+    final e = lireCodePremiereConnexion?.call();
+    final u = UtilisateurPosteCourant.valeur.value;
+    if (e == null || u == null || '${e['utilisateurId']}' != u) return false;
+    return ServiceIdentifiants.de(_magasin).poserEmpreinteCodeAppairage(e, maintenant: maintenant ?? DateTime.now());
+  }
+
   /// L'ATTRIBUTION reçue de la mère à un tirage (profil, utilisateur) : rangée dans les réglages du poste si elle a changé, et appliquée (bornes des écrans, connexion).
   Future<void> appliquerAttribution({required String profil, required String utilisateur}) async {
     final st = _stockage;
     final p = _parametres;
     if (st == null || p == null || !p.rejoint) return;
     if (p.profilPoste == profil && p.utilisateurPoste == utilisateur) return;
+    final ancien = p.utilisateurPoste;
     _parametres = p.avec(profilPoste: profil, utilisateurPoste: utilisateur);
     await st.ecrire(_parametres!);
     ProfilPosteCourant.valeur.value = profil.isEmpty ? null : profil;
@@ -109,6 +124,9 @@ class ServiceInstallation extends ChangeNotifier {
     _magasin.journaliser('Attribution du poste reçue de la mère', 'M14', 'Poste', utilisateur.isEmpty ? 'poste partagé' : utilisateur, null, {'profil': profil});
     // Un poste attribué ne garde que le compte de son utilisateur : l'ancien compte (fiche, empreinte, code) quitte le poste (Direction, 24/11/2026).
     ServiceIdentifiants.de(_magasin).retirerComptesEtrangers(utilisateur);
+    // RÉATTRIBUTION : le nouvel utilisateur se connecte avec le code de première connexion (empreinte reçue de la mère) ; la session de l'ancien est fermée.
+    appliquerCodePremiereConnexion();
+    if (ancien != utilisateur && ancien.isNotEmpty) surReattribution?.call(ancien, utilisateur);
     notifyListeners();
   }
 

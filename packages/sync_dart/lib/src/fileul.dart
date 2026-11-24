@@ -122,6 +122,12 @@ class Fileul {
 
   /// L'utilisateur système attribué à ce poste par la mère (identifiant de compte) ; `null` : poste partagé, toute session ouverte bornée au profil.
   String? get utilisateurPoste => (base.meta('utilisateur') ?? '').isEmpty ? null : base.meta('utilisateur');
+
+  /// L'EMPREINTE du code de première connexion qu'une RÉATTRIBUTION du poste a émise pour son nouvel utilisateur (24/11/2026) ; `null` : aucune en attente.
+  Map<String, Object?>? get codePremiereConnexion {
+    final v = base.meta('code_premiere_connexion') ?? '';
+    return v.isEmpty ? null : (jsonDecode(v) as Map).cast<String, Object?>();
+  }
   int maintenant() => maintenantMs() + cfg.decalageMs;
 
   // --- application d'une opération sur un état ------------------------------------------------------
@@ -378,6 +384,8 @@ class Fileul {
         base.poserMeta('profil', '${poste['profil'] ?? ''}');
         base.poserMeta('utilisateur', '${poste['utilisateur'] ?? ''}');
         base.poserMeta('profil_version', '${poste['profil_version'] ?? ''}');
+        // RÉATTRIBUTION (24/11/2026) : l'empreinte du code de première connexion du nouvel utilisateur (jamais le code) ; le poste la range dans ses identifiants.
+        base.poserMeta('code_premiere_connexion', poste['code_premiere_connexion'] is Map ? jsonEncode(poste['code_premiere_connexion']) : '');
       }
       if (resync != null && resync != (base.meta('resync_ack') ?? '') && !plein) {
         plein = true;

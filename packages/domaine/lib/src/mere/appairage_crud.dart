@@ -125,6 +125,13 @@ const String appEtatAppaire = 'appaire';
 const String appEtatRevoque = 'revoque';
 const String appEtatBloque = 'bloque';
 
+/// UN TÉLÉPHONE APPAIRÉ AVANT L'UTILISATEUR ATTRIBUÉ (24/11/2026) : son code ne portait aucun utilisateur, il n'a pas l'empreinte du code et garde le code PIN. La console le dit.
+const String appEtatAReappairerPin = 'a_reappairer_pin';
+
+/// Le message de la console pour [appEtatAReappairerPin].
+const String appMessageAReappairerPin =
+    'Ce téléphone a été appairé avant son utilisateur attribué : il garde le code PIN. Pour la première connexion par mot de passe, émettez un code attribué à l’utilisateur et réappairez le téléphone.';
+
 String appLibelleEtat(String etat) => switch (etat) {
       appEtatCodeEmis => 'Code émis',
       appEtatCodeExpire => 'Code expiré',
@@ -132,6 +139,7 @@ String appLibelleEtat(String etat) => switch (etat) {
       appEtatAppaire => 'Appairé',
       appEtatRevoque => 'Révoqué',
       appEtatBloque => 'Bloqué',
+      appEtatAReappairerPin => 'À réappairer (code PIN)',
       _ => 'Inconnu',
     };
 

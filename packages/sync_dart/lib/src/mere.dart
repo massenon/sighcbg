@@ -9,8 +9,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:cryptography/cryptography.dart' show Argon2id;
 import 'package:sigh_domaine/sigh_domaine.dart'
-    show rhCollectionsActivite, rhAffectationRefusDroit, rhAffectationDecider, rhChampRoleAuteur, hosCollectionsFusion, appEvtPremiereConnexion, uaCollectionComptes, uaCollectionEmpreintes, UaFicheCompte, uaComptesDuPoste, uaRefusEmpreinteDuPoste, appEvtCodeEmis, appEvtCodeModifie, appEvtCodeAnnule, appEvtCodeExpire, appEvtAppareilAppaire, appEvtAppareilModifie, appEvtAppareilRevoque, appEvtEchec, appRefusValidite, appRefusMotif, appLibelleEvenement, hosDecider, hosRefusDroit, champRoleAuteur, DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, collectionsIdentiteContenu, gestionReferenceProvisoire, gestionReferenceDefinitiveDe, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, cleDelaiReponseRelais, seuilEntierA, DroitsGestes, gesteValiderADistance, gesteConsulterTableauMobile, decisionSigneeDeposeeControler, decisionSigneeNormaliserDepot, decisionRefusPublicationSuspendue, refusRejeuSessionCloturee, mereCleSauvegardeScansMinutes, mobGenresService, mobRefusPublicationSuspendue, mobRefusServiceNonAffecte, mobDepotServiceControler, mobPeutExecuterService, mobDepotServiceNormaliser;
+    show AccParametresHachage, rhCollectionsActivite, rhAffectationRefusDroit, rhAffectationDecider, rhChampRoleAuteur, hosCollectionsFusion, appEvtPremiereConnexion, uaCollectionComptes, uaCollectionEmpreintes, UaFicheCompte, uaComptesDuPoste, uaRefusEmpreinteDuPoste, appEvtCodeEmis, appEvtCodeModifie, appEvtCodeAnnule, appEvtCodeExpire, appEvtAppareilAppaire, appEvtAppareilModifie, appEvtAppareilRevoque, appEvtEchec, appRefusValidite, appRefusMotif, appLibelleEvenement, hosDecider, hosRefusDroit, champRoleAuteur, DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, collectionsIdentiteContenu, gestionReferenceProvisoire, gestionReferenceDefinitiveDe, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, cleDelaiReponseRelais, seuilEntierA, DroitsGestes, gesteValiderADistance, gesteConsulterTableauMobile, decisionSigneeDeposeeControler, decisionSigneeNormaliserDepot, decisionRefusPublicationSuspendue, refusRejeuSessionCloturee, mereCleSauvegardeScansMinutes, mobGenresService, mobRefusPublicationSuspendue, mobRefusServiceNonAffecte, mobDepotServiceControler, mobPeutExecuterService, mobDepotServiceNormaliser;
 
 import 'commun.dart';
 import 'depot.dart';
@@ -481,6 +482,8 @@ class Mere {
       ('appareils', 'revoque_le', 'BIGINT'), ('appareils', 'motif_revocation', 'TEXT'), ('appareils', 'code_ref', 'TEXT'),
       // L'UTILISATEUR ATTRIBUÉ (24/11/2026) : la date de sa PREMIÈRE connexion sur l'appareil et « mot de passe défini » (oui/non), jamais le secret.
       ('appareils', 'premiere_connexion', 'BIGINT'), ('appareils', 'mdp_defini', 'INTEGER DEFAULT 0'),
+      // LA RÉATTRIBUTION D'UN POSTE (Direction, 24/11/2026) : l'EMPREINTE Argon2id du code de première connexion émis pour le nouvel utilisateur (jamais le code), en JSON.
+      ('appareils', 'code_reattribution', 'TEXT'),
     ]) {
       try {
         await base.exec('ALTER TABLE $t ADD COLUMN $c $ty');
@@ -629,9 +632,38 @@ class Mere {
       await base.exec('UPDATE appareils SET mdp_defini=1 WHERE uuid=?', [uuid]);
       return;
     }
-    await base.exec('UPDATE appareils SET premiere_connexion=?, mdp_defini=1 WHERE uuid=?', [maintenantMs(), uuid]);
+    await base.exec('UPDATE appareils SET premiere_connexion=?, mdp_defini=1, code_reattribution=NULL WHERE uuid=?', [maintenantMs(), uuid]);
     await journalAppairage(appEvtPremiereConnexion,
         appareil: uuid, etiquette: a['etiquette'], role: a['role'], utilisateur: a['utilisateur'], utilisateurLibelle: a['utilisateur_libelle'], profil: a['profil']);
+  }
+
+  /// LA RÉATTRIBUTION D'UN POSTE FILEUL (décision de la Direction du 24/11/2026 : « nouveau code d'appairage à usage unique pour le nouvel utilisateur, qui définit son mot de passe à sa première
+  /// connexion »). La mère tire un code, en garde l'EMPREINTE Argon2id (paramètres de production, sel aléatoire : jamais le code), remet « première connexion » et « mot de passe défini » à zéro,
+  /// journalise (RG-12, sans secret : la cloche le dit) et rend le code UNE fois, à l'écran de la console. Le poste reçoit l'empreinte à son prochain tirage (`poste.code_premiere_connexion`) :
+  /// le nouvel utilisateur s'y connecte avec le code, puis définit son mot de passe ; le code est consommé (usage unique) ; l'empreinte est effacée à la mère à la première connexion.
+  Future<({String code, int expire})> emettreCodeReattribution(String uuid, {required String utilisateur, String? libelle, Object? etiquette, Object? profil, Object? par, int? validiteMs}) async {
+    final code = codeAppairage();
+    final ttl = validiteMs ?? await validiteChoisieMs(const {});
+    final expire = maintenantMs() + ttl;
+    final sel = List<int>.generate(16, (_) => Random.secure().nextInt(256));
+    const p = AccParametresHachage.production;
+    final cle = await Argon2id(parallelism: p.parallelisme, memory: p.memoireKio, iterations: p.iterations, hashLength: p.longueur).deriveKeyFromPassword(password: code, nonce: sel);
+    final fiche = <String, Object?>{
+      'ref': uuid7(),
+      'utilisateurId': utilisateur,
+      'hash': base64.encode(await cle.extractBytes()),
+      'sel': base64.encode(sel),
+      'memoireKio': p.memoireKio,
+      'iterations': p.iterations,
+      'parallelisme': p.parallelisme,
+      'longueur': p.longueur,
+      'poseLe': DateTime.fromMillisecondsSinceEpoch(maintenantMs(), isUtc: true).toIso8601String(),
+      'expire': expire,
+    };
+    await base.exec('UPDATE appareils SET code_reattribution=?, premiere_connexion=NULL, mdp_defini=0 WHERE uuid=?', [jsonEncode(fiche), uuid]);
+    await journalAppairage(appEvtCodeEmis,
+        ref: '${fiche['ref']}', appareil: uuid, etiquette: etiquette, role: 'fileul', utilisateur: utilisateur, utilisateurLibelle: libelle, profil: profil, par: par, motif: 'réattribution du poste : code de première connexion du nouvel utilisateur');
+    return (code: code, expire: expire);
   }
 
   /// L'IDENTITÉ ATTRIBUÉE qu'un téléphone affiche (nom, rôle, agent rattaché, fonction), lue de la fiche du compte à la mère ; `null` : téléphone non attribué. Jamais d'empreinte.
@@ -1509,8 +1541,11 @@ class Mere {
         // modification faite à la console de la mère lui parvient ainsi à son prochain échange, sans nouvel appairage.
         Map<String, Object?>? poste;
         if (app.role == 'fileul') {
-          final p = (await base.select('SELECT profil,utilisateur,profil_version FROM appareils WHERE uuid=?', [app.uuid])).first;
+          final p = (await base.select('SELECT profil,utilisateur,profil_version,code_reattribution FROM appareils WHERE uuid=?', [app.uuid])).first;
           poste = {'profil': p['profil'], 'utilisateur': p['utilisateur'], 'profil_version': p['profil_version']};
+          // RÉATTRIBUTION (24/11/2026) : l'EMPREINTE du code de première connexion du nouvel utilisateur (jamais le code), tant qu'elle n'a pas servi et n'a pas expiré.
+          final cr = p['code_reattribution'] == null ? null : (jsonDecode('${p['code_reattribution']}') as Map).cast<String, Object?>();
+          if (cr != null && cr['utilisateurId'] == p['utilisateur'] && nb(cr['expire']) > maintenantMs()) poste['code_premiere_connexion'] = cr;
           if (instantane) {
             final cp = await comptesDuPoste(app);
             final connue = viaRelais ? await base.meta('comptes_v:${app.uuid}') : q['comptes'];
@@ -1600,9 +1635,16 @@ class Mere {
         }
         await base.exec('UPDATE appareils SET etiquette=?, utilisateur=?, utilisateur_libelle=?, profil=?, profil_version=? WHERE uuid=?', [etiq, util, utilLib, profil, versionProfil, b['uuid']]);
         await journalAppairage(appEvtAppareilModifie, appareil: '${b['uuid']}', etiquette: etiq, role: a1['role'], utilisateur: util, utilisateurLibelle: utilLib, profil: profil, par: b['par']);
+        // RÉATTRIBUTION D'UN POSTE FILEUL (Direction, 24/11/2026) : un NOUVEL utilisateur reçoit un code à usage unique, rendu une seule fois ; l'ancien n'est plus reconnu au prochain échange du poste.
+        ({String code, int expire})? reattrib;
+        if (a1['role'] == 'fileul' && util != null && util.isNotEmpty && util != a1['utilisateur']) {
+          reattrib = await emettreCodeReattribution('${b['uuid']}', utilisateur: util, libelle: utilLib, etiquette: etiq, profil: profil, par: b['par']);
+        } else if (a1['role'] == 'fileul' && util != a1['utilisateur']) {
+          await base.exec('UPDATE appareils SET code_reattribution=NULL WHERE uuid=?', [b['uuid']]);
+        }
         // Un TÉLÉPHONE dont l'utilisateur attribué change reçoit sa nouvelle identité (nom, rôle, agent) par un message chiffré : il la signe et l'affiche sans nouvel appairage.
         if (a1['role'] == 'mobile' && util != a1['utilisateur']) await pont.publier('${b['uuid']}', {'type': 'attribution', 'utilisateur': await identiteAttribuee(util, utilLib)});
-        return {'ok': true, 'profil_version': versionProfil};
+        return {'ok': true, 'profil_version': versionProfil, if (reattrib != null) 'code': reattrib.code, if (reattrib != null) 'expire': reattrib.expire};
       case 'POST /admin/code/modifier':
       case 'POST /admin/code/annuler':
         adminOk(req);
@@ -1703,6 +1745,13 @@ class Mere {
               .toList(),
           // ADR-0010 : les appareils « À réappairer » après un changement de relais, et le relais en vigueur.
           'a_reappairer': [for (final r in await base.select("SELECT k FROM meta WHERE k LIKE 'a_reappairer:%' AND v='1'")) '${r['k']}'.substring('a_reappairer:'.length)],
+          // LES TÉLÉPHONES APPAIRÉS AVANT L'UTILISATEUR ATTRIBUÉ (24/11/2026) : leur code ne portait aucun utilisateur ; le téléphone n'a pas l'empreinte du code et garde le code PIN. La console
+          // les dit « à réappairer » (un code attribué ouvre la première connexion par mot de passe).
+          'a_reappairer_pin': [
+            for (final r in await base.select(
+                "SELECT a.uuid FROM appareils a LEFT JOIN codes c ON c.ref=a.code_ref WHERE a.role='mobile' AND a.etat<>'revoque' AND COALESCE(a.utilisateur,'')<>'' AND COALESCE(c.utilisateur,'')='' AND a.premiere_connexion IS NULL"))
+              '${r['uuid']}'
+          ],
           'relais_adresse': adresseRelais,
           // Les codes ÉMIS et pas encore saisis (jamais le code lui-même, seulement sa RÉFÉRENCE) : le tableau des appareils montre « Code émis » dès l'émission.
           'codes': (await base.select(

@@ -481,6 +481,7 @@ Future<void> main() async {
     installation.rattacherMoteur = ({required adresse, required code}) => moteur.rattacher(adresse, code);
     installation.lireProfilPoste = () => moteur.profilPoste;
     installation.lireUtilisateurPoste = () => moteur.utilisateurPoste;
+    installation.lireCodePremiereConnexion = () => moteur.codePremiereConnexion;
     // Le profil du poste (rôle fixé par le code d'appairage de la mère) borne les écrans ouverts ; l'utilisateur attribué est le seul à ouvrir une session : relus à chaque démarrage.
     ProfilPosteCourant.valeur.value = params.rejoint && params.profilPoste.isNotEmpty ? params.profilPoste : null;
     UtilisateurPosteCourant.valeur.value = params.rejoint && params.utilisateurPoste.isNotEmpty ? params.utilisateurPoste : null;
@@ -492,6 +493,8 @@ Future<void> main() async {
         if (!installation.rattache || !moteur.appaire) return;
         unawaited(installation.appliquerAttribution(profil: moteur.profilPoste ?? '', utilisateur: moteur.utilisateurPoste ?? ''));
         ServiceIdentifiants.de(magasin).retirerComptesEtrangers(UtilisateurPosteCourant.valeur.value);
+        // RÉATTRIBUTION (24/11/2026) : l'empreinte du code de première connexion du nouvel utilisateur, reçue de la mère.
+        installation.appliquerCodePremiereConnexion();
       });
     }
     installation.surRattache = (_) => demarrerApplicationEtPont();
@@ -649,6 +652,14 @@ Future<void> main() async {
     }());
   }
   final session = sessionDemarrage();
+  // RÉATTRIBUTION DU POSTE (Direction, 24/11/2026) : la session ouverte par l'ANCIEN utilisateur se ferme au changement d'attribution, avec un message clair à l'écran de connexion.
+  ServiceInstallation.de(magasin).surReattribution = (ancien, nouveau) {
+    final s = session;
+    final compte = s?.compte;
+    if (s == null || compte == null) return;
+    final login = '${magasin.collection('utilisateurs').parId(nouveau)?['identifiant'] ?? ''}';
+    if (compte.identifiant != login) s.fermerParReattribution();
+  };
   // MODE PAIR (ADR-0006) : seulement si `pair.json` l'active. Les écritures du poste passent par le moteur pair, le relais ne voit que des enveloppes chiffrées.
   MoteurPair? moteurPair;
   EtatPairPoste.dossier = dossierDonnees;

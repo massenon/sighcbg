@@ -265,16 +265,35 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
         matrice: matrice,
         utilisateurs: _utilisateurs());
     if (m == null || !mounted) return;
-    await _geste(
-        '/admin/appareil/modifier',
-        {
-          'uuid': a.uuid,
-          'etiquette': m.etiquette,
-          ...corpsAttribution(utilisateur: m.utilisateur, effacer: m.partage, par: _par),
-          // Un profil de poste change seulement s'il est donné : pour un utilisateur attribué, son rôle ; sinon le profil choisi du poste partagé.
-          if (a.role == 'fileul' && (m.utilisateur == null || m.utilisateur!.role.isNotEmpty)) 'profil': m.profil ?? '',
-        },
-        ok: 'Appareil modifié : la nouvelle version lui parvient à son prochain échange.');
+    final s = source;
+    if (s == null) return;
+    try {
+      final r = await s.appairage('POST', '/admin/appareil/modifier', {
+        'uuid': a.uuid,
+        'etiquette': m.etiquette,
+        ...corpsAttribution(utilisateur: m.utilisateur, effacer: m.partage, par: _par),
+        // Un profil de poste change seulement s'il est donné : pour un utilisateur attribué, son rôle ; sinon le profil choisi du poste partagé.
+        if (a.role == 'fileul' && (m.utilisateur == null || m.utilisateur!.role.isNotEmpty)) 'profil': m.profil ?? '',
+      });
+      if (!mounted) return;
+      // RÉATTRIBUTION D'UN POSTE FILEUL (Direction, 24/11/2026) : la mère a émis un code de première connexion à usage unique pour le nouvel utilisateur ; il ne s'affiche qu'ici, une fois.
+      final code = r['code'];
+      if (code is String && code.isNotEmpty) {
+        ToastsSigh.afficher(context, 'Poste réattribué : l’ancien utilisateur n’y est plus reconnu à son prochain échange.', type: TypeToast.succes);
+        final exp = r['expire'];
+        await _afficherCode(
+            etiquette: m.etiquette,
+            code: code,
+            validite: exp is num ? ((exp.toInt() - DateTime.now().millisecondsSinceEpoch) / 1000).round() : null,
+            profilPoste: m.profil ?? a.profil,
+            utilisateur: m.utilisateur?.libelle);
+      } else {
+        ToastsSigh.afficher(context, 'Appareil modifié : la nouvelle version lui parvient à son prochain échange.', type: TypeToast.succes);
+      }
+    } catch (e) {
+      if (mounted) ToastsSigh.afficher(context, phraseRefusAppairage(e), type: TypeToast.erreur);
+    }
+    await actualiser();
   }
 
   Future<void> _geste(String chemin, Map<String, Object?> corps, {required String ok}) async {
@@ -538,7 +557,9 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
                   'appaire': a.appaireLe == null ? 'date inconnue' : dateHeureMra(a.appaireLe!),
                   'premiere': (a.utilisateur ?? '').isEmpty ? '—' : (a.premiereConnexion == null ? 'pas encore' : dateHeureMra(a.premiereConnexion!)),
                   'mdp': (a.utilisateur ?? '').isEmpty ? '—' : uaLibelleMotDePasseDefini(a.motDePasseDefini),
-                  'detail': a.revoque ? '${a.revoqueLe == null ? 'Date non renseignée' : 'Le ${dateHeureMra(a.revoqueLe!)}'} : ${a.motifRevocation ?? 'motif non renseigné'}' : '—',
+                  'detail': a.revoque
+                      ? '${a.revoqueLe == null ? 'Date non renseignée' : 'Le ${dateHeureMra(a.revoqueLe!)}'} : ${a.motifRevocation ?? 'motif non renseigné'}'
+                      : (e!.aReappairerPin.contains(a.uuid) ? appMessageAReappairerPin : '—'),
                   'contact': ageDepuis(a.dernierContact, maintenant()),
                   'retard': mraRetard(e!.seqMax, a.derniereSeq),
                   'horloge': a.dernierContact == null
@@ -547,8 +568,14 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
                           ? 'À vérifier (écart ${(a.deriveMs / 60000).round()} min)'
                           : 'Conforme',
                   'version': a.version ?? nonDisponible,
-                  'etat': a.revoque ? appLibelleEtat(appEtatRevoque) : (e.bloques.contains(a.uuid) ? appLibelleEtat(appEtatBloque) : appLibelleEtat(appEtatAppaire)),
-                  'ton': a.revoque ? TonSigh.danger : (e.bloques.contains(a.uuid) ? TonSigh.attention : TonSigh.succes),
+                  'etat': a.revoque
+                      ? appLibelleEtat(appEtatRevoque)
+                      : (e.bloques.contains(a.uuid)
+                          ? appLibelleEtat(appEtatBloque)
+                          : e.aReappairerPin.contains(a.uuid)
+                              ? appLibelleEtat(appEtatAReappairerPin)
+                              : appLibelleEtat(appEtatAppaire)),
+                  'ton': a.revoque ? TonSigh.danger : (e.bloques.contains(a.uuid) || e.aReappairerPin.contains(a.uuid) ? TonSigh.attention : TonSigh.succes),
                 },
               // Les codes jamais utilisés, EXPIRÉS ou ANNULÉS : ils restent au registre (RG-14).
               for (final (i, c) in (e?.codesClos ?? const <CodeEnAttente>[]).indexed) ligneCode('clos:${c.ref ?? i}', c),
