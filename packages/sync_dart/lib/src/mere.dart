@@ -1067,6 +1067,8 @@ class Mere {
     if (sha256hex(m.group(2)!) != a['jeton_hash']) throw Err(401, 'jeton_invalide', 'Jeton invalide.');
     if (maintenantMs() > (a['jeton_expire'] as int)) throw Err(401, 'jeton_expire', 'Jeton expiré.');
     await base.exec('UPDATE appareils SET dernier_contact=? WHERE uuid=?', [maintenantMs(), a['uuid']]);
+    // Le CHEMIN du dernier échange d'un poste (décision du 24/11/2026 : réseau local d'abord, relais en secours) : affiché au tableau des appareils.
+    if (a['role'] == 'fileul' && await base.meta('chemin:${a['uuid']}') != 'local') await base.poserMeta('chemin:${a['uuid']}', 'local');
     // La VERSION que l'appareil annonce (format de ses données) : la colonne « Version » du tableau des appareils (24/11/2026).
     final schema = req.headers.value('x-sigh-schema');
     if (schema != null && schema.isNotEmpty) await base.exec('UPDATE appareils SET version=? WHERE uuid=?', ['format $schema', a['uuid']]);
@@ -1644,6 +1646,8 @@ class Mere {
           // ADR-0010 : les appareils « À réappairer » après un changement de relais, et le relais en vigueur.
           'a_reappairer': [for (final r in await base.select("SELECT k FROM meta WHERE k LIKE 'a_reappairer:%' AND v='1'")) '${r['k']}'.substring('a_reappairer:'.length)],
           'relais_adresse': adresseRelais,
+          // Le chemin du dernier échange de chaque poste fileul (`local` ou `relais`) ; absent : jamais échangé.
+          'chemins': {for (final r in await base.select("SELECT k, v FROM meta WHERE k LIKE 'chemin:%'")) '${r['k']}'.substring('chemin:'.length): '${r['v']}'},
           // Les codes ÉMIS et pas encore saisis (jamais le code lui-même, seulement sa RÉFÉRENCE) : le tableau des appareils montre « Code émis » dès l'émission.
           'codes': (await base.select(
                   'SELECT ref,etiquette,role,profil,fonction,service,expire,cree_le,utilisateur,utilisateur_libelle FROM codes WHERE utilise=0 AND COALESCE(annule,0)=0 AND expire>? ORDER BY expire DESC',

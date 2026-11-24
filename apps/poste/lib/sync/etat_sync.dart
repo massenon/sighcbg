@@ -25,8 +25,12 @@ class EtatSync {
       this.liaison,
       this.dernierSucces,
       this.echecs = const [],
-      this.detail = ''});
+      this.detail = '',
+      this.chemin});
   final NiveauSync niveau;
+
+  /// Le CHEMIN du dernier échange d'un poste fileul (décision de la Direction du 24/11/2026 : réseau local d'abord, relais en secours) : `local` ou `relais` ; `null` : sans objet.
+  final String? chemin;
 
   /// Ce que ce poste juge ; `null` : source sans notion de liaison (essais, ancien câblage).
   final LiaisonPoste? liaison;
@@ -147,4 +151,15 @@ class PastilleSync extends StatelessWidget {
       },
     );
   }
+}
+
+/// Le chemin affiché dans la fenêtre « Synchronisation » d'un poste fileul : « Réseau local », « Relais » ou « Hors ligne » (aucun des deux ne répond). `null` : sans objet (mère, poste autonome).
+String? libelleCheminSync(EtatSync e) {
+  if (e.liaison != LiaisonPoste.fileul) return null;
+  if (e.niveau == NiveauSync.horsLigne) return 'Hors ligne';
+  return switch (e.chemin) {
+    'local' => 'Réseau local',
+    'relais' => 'Relais',
+    _ => null,
+  };
 }

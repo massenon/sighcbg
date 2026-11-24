@@ -513,6 +513,8 @@ class Pont {
     // Chaque dépôt du fileul dit jusqu'où il a relevé sa boîte (`recu_n`) et où en est son curseur (`curseur`) : la fenêtre d'avance et la supervision le lisent.
     final recu = p['recu_n'];
     if (recu is int && recu > await base.metaInt('fr_ack:$uuid')) await base.poserMeta('fr_ack:$uuid', recu);
+    // Un DÉPÔT de saisies ou un abonnement par le relais : le poste est passé par le relais (un simple accusé de relève ne compte pas : le réseau local peut porter le reste).
+    if (p['type'] == 'push' || p['type'] == 'abonner') await base.poserMeta('chemin:$uuid', 'relais');
     final curseur = p['curseur'];
     if (curseur is int) await base.exec('UPDATE appareils SET dernier_seq = CASE WHEN dernier_seq > ? THEN dernier_seq ELSE ? END WHERE uuid=?', [curseur, curseur, uuid]);
     switch (p['type']) {

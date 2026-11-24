@@ -111,19 +111,19 @@ extension CanalRelaisFileul on Fileul {
     return '${j.year.toString().padLeft(4, '0')}-${j.month.toString().padLeft(2, '0')}-${j.day.toString().padLeft(2, '0')}';
   }
 
-  /// Le chemin EN VIGUEUR : la surcharge de lancement, sinon le réglage daté `sync.cheminFileul` reçu de la mère (défaut de la définition : `relais`). Sans lettres de créance du relais :
+  /// Le chemin EN VIGUEUR : la surcharge de lancement, sinon le réglage daté `sync.cheminFileul` reçu de la mère (défaut de la définition : `les_deux`, décision du 24/11/2026). Sans lettres de créance du relais :
   /// le réseau local, quelle que soit la valeur (repli).
   String get chemin {
     if (!relie) return cheminFileulLocal;
     final force = cfg.chemin;
-    if (force != null) return cheminFileulDe(force, defaut: cheminFileulRelais);
-    return cheminFileulDe(reglageTexteA(_fichesParametres(), cleCheminFileul, _jour()), defaut: cheminFileulRelais);
+    if (force != null) return cheminFileulDe(force, defaut: cheminFileulLesDeux);
+    return cheminFileulDe(reglageTexteA(_fichesParametres(), cleCheminFileul, _jour()), defaut: cheminFileulLesDeux);
   }
 
   /// Le chemin que la clinique a réglé, lettres de créance ou non (pour décider s'il faut se relier au relais).
   String get cheminRegle => cfg.chemin != null
-      ? cheminFileulDe(cfg.chemin, defaut: cheminFileulRelais)
-      : cheminFileulDe(reglageTexteA(_fichesParametres(), cleCheminFileul, _jour()), defaut: cheminFileulRelais);
+      ? cheminFileulDe(cfg.chemin, defaut: cheminFileulLesDeux)
+      : cheminFileulDe(reglageTexteA(_fichesParametres(), cleCheminFileul, _jour()), defaut: cheminFileulLesDeux);
 
   Duration get _delaiRelais => Duration(milliseconds: seuilEntierA(_fichesParametres(), cleDelaiReponseRelais, _jour()));
 

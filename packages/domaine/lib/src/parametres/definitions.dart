@@ -1711,17 +1711,17 @@ final List<DefinitionParametre> definitionsParametres = [
     branche: true,
     appliquePar: 'Mère (pont vers le relais) et téléphone (moteur mobile)',
   ),
-  // Décision de la Direction du 24/11/2026 (ADR-0010) : « les postes fileuls passent par le relais ». Le chemin se règle ici, jamais dans le code du poste.
+  // Décisions de la Direction du 24/11/2026 (ADR-0010) : le RÉSEAU LOCAL d'abord, le RELAIS en secours (`les_deux`, défaut). Le chemin se règle ici, jamais dans le code du poste.
   DefinitionParametre(
     cle: cleCheminFileul,
     famille: 'mere',
     type: TypeParametre.choix,
     choix: cheminsFileul,
     libellesChoix: {cheminFileulRelais: 'Par le relais', cheminFileulLocal: 'Réseau local seul', cheminFileulLesDeux: 'Réseau local quand la mère répond, relais sinon'},
-    defaut: cheminFileulRelais,
+    defaut: cheminFileulLesDeux,
     libelle: 'Synchronisation : chemin des postes fileuls vers la mère',
-    aide: 'Par le relais (défaut, décision du 24/11/2026) : les postes déposent leurs saisies chiffrées au relais et y relèvent ce que la mère publie pour eux ; le port 9000 de la mère n\'a pas à être ouvert. Réseau local seul : l\'ancien chemin. Les deux : le réseau local quand la mère répond (plus rapide), le relais sinon. Un poste appairé sans relais reste sur le réseau local. Valeur proposée, à valider par la Direction. Se règle par une nouvelle version datée ; les postes la lisent à leur prochain échange.',
-    source: 'Chemin des postes fileuls (ADR-0010) ; défaut « relais » proposé, à valider',
+    aide: 'Les deux (défaut, décision de la Direction du 24/11/2026) : le poste synchronise directement avec la mère quand elle répond sur le réseau de la clinique (instantané, sans Internet) ; si elle n\'y répond pas (poste à distance, panne du réseau local), il passe par le relais, puis revient au réseau local dès qu\'il redevient possible, sans intervention. Une seule file : aucun doublon, aucune perte au basculement. Le port 9000 du PC central (la mère) reste à ouvrir au pare-feu pour le réseau local. Par le relais : relais seul. Réseau local seul : jamais le relais. Un poste appairé sans relais reste sur le réseau local. Se règle par une nouvelle version datée ; les postes la lisent à leur prochain échange.',
+    source: 'Décision de la Direction du 24/11/2026 (réseau local d\'abord, relais en secours) ; ADR-0010',
     branche: true,
     appliquePar: 'Poste fileul (moteur de synchronisation)',
   ),

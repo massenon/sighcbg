@@ -172,6 +172,7 @@ class MoteurFileul {
         derniereErreur: erreur,
         liaison: LiaisonPoste.fileul,
         dernierSucces: dernierSynchro,
+        chemin: j['chemin'] as String?,
         echecs: [
           if (erreur != null && erreur.isNotEmpty) echecDepuisErreurFileul(erreur),
           // ADR-0010 : le relais de la clinique a changé ; les données de ce poste sont gardées.

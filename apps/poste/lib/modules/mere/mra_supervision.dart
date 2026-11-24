@@ -408,7 +408,7 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
         sousTitre: actuel.isEmpty ? 'Aucun relais en vigueur' : 'Relais actuel : $actuel',
         taille: TailleModale.sm,
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          TextField(key: const Key('mra-relais-nouveau'), controller: adresse, decoration: const InputDecoration(labelText: 'Adresse du nouveau relais (https://…)')),
+          TextField(key: const Key('mra-relais-nouveau'), controller: adresse, decoration: const InputDecoration(labelText: 'Adresse du nouveau relais (sécurisée, en https)')),
           const SizedBox(height: 8),
           TextField(key: const Key('mra-relais-secret'), controller: secret, obscureText: true, decoration: const InputDecoration(labelText: 'Secret de la mère du nouveau relais (RELAIS_SECRET_MERE)')),
           const SizedBox(height: 12),
@@ -586,6 +586,7 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
         'premiere': '—',
         'mdp': '—',
         'contact': 'jamais',
+        'chemin': '—',
         'retard': '—',
         'horloge': 'inconnue',
         'version': nonDisponible,
@@ -651,6 +652,8 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
               const ColonneTableau(cle: 'mdp', libelle: 'Mot de passe défini', triable: false),
               const ColonneTableau(cle: 'detail', libelle: 'Échéance ou motif', triable: false),
               const ColonneTableau(cle: 'contact', libelle: 'Dernier échange', triable: false),
+              // Décision du 24/11/2026 : le chemin du dernier échange d'un poste (réseau local d'abord, relais en secours).
+              const ColonneTableau(cle: 'chemin', libelle: 'Chemin', triable: false),
               const ColonneTableau(cle: 'retard', libelle: 'Retard', droite: true),
               const ColonneTableau(cle: 'horloge', libelle: 'Horloge', triable: false),
               const ColonneTableau(cle: 'version', libelle: 'Version', triable: false),
@@ -673,6 +676,7 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
                   'mdp': (a.utilisateur ?? '').isEmpty ? '—' : uaLibelleMotDePasseDefini(a.motDePasseDefini),
                   'detail': a.revoque ? '${a.revoqueLe == null ? 'Date non renseignée' : 'Le ${dateHeureMra(a.revoqueLe!)}'} : ${a.motifRevocation ?? 'motif non renseigné'}' : '—',
                   'contact': ageDepuis(a.dernierContact, maintenant()),
+                  'chemin': a.role == 'mobile' ? 'Relais' : switch (e!.chemins[a.uuid]) { 'local' => 'Réseau local', 'relais' => 'Relais', _ => 'jamais échangé' },
                   'retard': mraRetard(e!.seqMax, a.derniereSeq),
                   'horloge': a.dernierContact == null
                       ? 'inconnue'

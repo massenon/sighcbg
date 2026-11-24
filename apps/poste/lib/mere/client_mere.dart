@@ -196,7 +196,8 @@ class EtatMere {
       this.codes = const [],
       this.codesClos = const [],
       this.aReappairer = const {},
-      this.relaisAdresse = ''});
+      this.relaisAdresse = '',
+      this.chemins = const {}});
   final int epoch;
   final int seqMax;
   final int repSeq;
@@ -221,6 +222,9 @@ class EtatMere {
   /// ADR-0010 : les appareils marqués « À réappairer » après un changement de relais, et l'adresse du relais en vigueur (vide : aucun relais).
   final Set<String> aReappairer;
   final String relaisAdresse;
+
+  /// Le chemin du dernier échange de chaque poste fileul (`local` ou `relais`, décision du 24/11/2026) ; absent : jamais échangé.
+  final Map<String, String> chemins;
 
   /// Opérations de la mère pas encore répliquées (chiffrées) vers le relais.
   int get retardRelais => seqMax - repSeq;
@@ -248,6 +252,7 @@ class EtatMere {
         codesClos: ((j['codes_clos'] ?? const []) as List).map((x) => CodeEnAttente.depuis((x as Map).cast<String, Object?>())).toList(),
         aReappairer: {for (final x in (j['a_reappairer'] as List? ?? const [])) '$x'},
         relaisAdresse: '${j['relais_adresse'] ?? ''}',
+        chemins: {for (final x in ((j['chemins'] as Map?) ?? const {}).entries) '${x.key}': '${x.value}'},
       );
 }
 
