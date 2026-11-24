@@ -20,6 +20,13 @@
 ;    3. les donnees ne sont supprimees que sur « Oui » ;
 ;    4. en mode silencieux (/SILENT, /VERYSILENT), les donnees sont GARDEES.
 ;  Les exports faits par l'utilisateur (dossier Telechargements) ne sont pas touches.
+;
+;  CONFIGURATION DE LA CLINIQUE (demandes de la Direction, 24/11/2026, image 161) :
+;  une page « Adresse du relais web de la clinique » (vide par defaut, aussi
+;  /RELAIS=https://... en silencieux) ecrit {app}\config-clinique.json, que le
+;  poste lit au demarrage : la demande d'acces d'un poste neuf part a cette
+;  adresse sans rien saisir (lib/core/config_clinique.dart). Vide : le fichier
+;  existant est garde (mise a jour) ; aucun n'est cree (premiere installation).
 ; =============================================================================
 
 #ifndef AppVersion
@@ -97,12 +104,77 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: deskto
 Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
+; La configuration de la clinique ecrite par l'installateur (jamais une donnee de la clinique).
+Type: files; Name: "{app}\config-clinique.json"
 ; Seulement si l'utilisateur a repondu Oui a l'avertissement (SupprimerLesDonnees, pose par InitializeUninstall).
 Type: filesandordirs; Name: "{localappdata}\SIGHCBG"; Check: SupprimerLesDonnees
 
 [Code]
 var
   SupprimerDonnees: Boolean;
+  PageRelais: TInputQueryWizardPage;
+
+// ---------------------------------------------------------------------------
+// ADRESSE DU RELAIS WEB DE LA CLINIQUE (24/11/2026) : saisie a l'installation,
+// ou /RELAIS=https://... en silencieux ; ecrite dans {app}\config-clinique.json.
+// ---------------------------------------------------------------------------
+function AdresseRelaisSaisie(): String;
+begin
+  if Assigned(PageRelais) and not WizardSilent then
+    Result := Trim(PageRelais.Values[0])
+  else
+    Result := Trim(ExpandConstant('{param:RELAIS|}'));
+end;
+
+// Vide si l'adresse est acceptable (vide comprise) ; sinon le motif.
+function RefusAdresseRelais(const A: String): String;
+begin
+  Result := '';
+  if A = '' then
+    Exit;
+  if (Pos('"', A) > 0) or (Pos('\', A) > 0) or (Pos(' ', A) > 0) then
+    Result := 'L''adresse ne doit contenir ni espace, ni guillemet, ni barre oblique inverse.'
+  else if (Copy(Lowercase(A), 1, 8) <> 'https://') and (Copy(Lowercase(A), 1, 7) <> 'http://') then
+    Result := 'Saisissez l''adresse complete du relais, https://... (ex. https://relais.exemple.bj).';
+end;
+
+procedure InitializeWizard();
+begin
+  PageRelais := CreateInputQueryPage(wpSelectDir,
+    'Adresse du relais web de la clinique',
+    'Ou ce poste joindra-t-il la clinique ?',
+    'Saisissez l''adresse du relais web de la clinique, donnee par l''administrateur. Un poste neuf y depose sa demande d''acces sans autre saisie. ' +
+    'Laissez vide si vous ne la connaissez pas : le poste pourra rejoindre la clinique avec un code d''appairage.');
+  PageRelais.Add('Adresse du relais web de la clinique :', False);
+  PageRelais.Values[0] := ExpandConstant('{param:RELAIS|}');
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+var
+  Refus: String;
+begin
+  Result := True;
+  if Assigned(PageRelais) and (CurPageID = PageRelais.ID) then
+  begin
+    Refus := RefusAdresseRelais(Trim(PageRelais.Values[0]));
+    if Refus <> '' then
+    begin
+      MsgBox(Refus, mbError, MB_OK);
+      Result := False;
+    end;
+  end;
+end;
+
+// Ecrit {app}\config-clinique.json si une adresse acceptable est donnee ; sinon garde le fichier existant.
+procedure EcrireConfigClinique();
+var
+  A: String;
+begin
+  A := AdresseRelaisSaisie();
+  if (A = '') or (RefusAdresseRelais(A) <> '') then
+    Exit;
+  SaveStringToFile(ExpandConstant('{app}\config-clinique.json'), '{"relais": "' + A + '"}', False);
+end;
 
 // ---------------------------------------------------------------------------
 // SAUVEGARDE OBLIGATOIRE AVANT UNE MISE A JOUR (decision 12, 17/11/2026).
@@ -195,7 +267,10 @@ end;
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
+  begin
     DeleteFile(DossierDonnees() + '\autorisation-mise-a-jour.txt');
+    EcrireConfigClinique();
+  end;
 end;
 
 function SupprimerLesDonnees(): Boolean;
