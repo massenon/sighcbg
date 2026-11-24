@@ -18,6 +18,7 @@ TonSigh tonVoyant(VoyantSync v) => switch (v) {
       VoyantSync.retard => TonSigh.attention,
       VoyantSync.horsLigne => TonSigh.attention,
       VoyantSync.autonome => TonSigh.navy,
+      VoyantSync.premierEchange => TonSigh.neutre,
     };
 
 IconData iconeVoyant(VoyantSync v) => switch (v) {
@@ -27,6 +28,7 @@ IconData iconeVoyant(VoyantSync v) => switch (v) {
       VoyantSync.retard => LucideIcons.clock,
       VoyantSync.horsLigne => LucideIcons.wifiOff,
       VoyantSync.autonome => LucideIcons.refreshCwOff,
+      VoyantSync.premierEchange => LucideIcons.hourglass,
     };
 
 /// LA FENÊTRE « SYNCHRONISATION » de la barre supérieure (Direction, 24/11/2026) : l'état global (À jour, Envoi en cours, Échec, Hors ligne), la dernière synchronisation réussie datée, ce qui attend d'être envoyé,
@@ -121,7 +123,11 @@ class _EtatCorps extends State<CorpsSynchronisation> {
           _ => null,
         };
         final succes = e.dernierSucces == null
-            ? (autonome ? 'Sans objet : ce poste travaille seul.' : 'Aucune depuis le démarrage de ce poste.')
+            ? (autonome
+                ? 'Sans objet : ce poste travaille seul.'
+                : e.liaison == LiaisonPoste.fileul
+                    ? 'Aucun échange réussi depuis l’appairage.'
+                    : 'Aucune depuis le démarrage de ce poste.')
             : '${mrbDateHeure(e.dernierSucces!)} (il y a ${_depuis(now.difference(e.dernierSucces!))})';
         final attente = autonome
             ? 'Sans objet'
@@ -242,6 +248,7 @@ class _EtatCorps extends State<CorpsSynchronisation> {
         VoyantSync.retard => e.detail.isEmpty ? 'La liaison répond, mais plus lentement que d’habitude.' : e.detail,
         VoyantSync.horsLigne => e.detail.isEmpty ? 'La liaison est coupée ; les saisies restent sur ce poste et partiront au retour.' : e.detail,
         VoyantSync.autonome => e.detail.isEmpty ? 'Ce poste travaille seul : il n’a rien à synchroniser. Ce n’est pas une panne.' : e.detail,
+        VoyantSync.premierEchange => e.detail.isEmpty ? 'Aucun échange réussi avec la mère depuis l’appairage : ce poste attend son premier échange.' : e.detail,
       };
 
   String _texteRefus(RefusSync r) => '${r.motif}${r.geste.isEmpty ? '' : ' À faire : ${r.geste}.'} (code : ${r.code})';

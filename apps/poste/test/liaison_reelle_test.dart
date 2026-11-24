@@ -119,9 +119,19 @@ void main() {
     expect(voyantDe(source.value), VoyantSync.autonome);
 
     await moteur.appairer(await console.codeAppareil('Caisse'));
+    // Décision du 24/11/2026 : appairé mais sans aucun échange réussi, il ne dit PAS « Synchronisé » : « En attente du premier échange ».
+    final avant = lireEtat(await moteur.instantane());
+    expect(avant.niveau, NiveauSync.premierEchange);
+    expect(avant.libelle, 'En attente du premier échange');
+    expect(avant.dernierSucces, isNull);
+    expect(avant.detail, contains('Aucun échange réussi avec la mère depuis l’appairage'));
+    expect(voyantDe(avant), VoyantSync.premierEchange);
+    await attendre(() => source.value.niveau == NiveauSync.premierEchange, 'pastille en attente du premier échange');
+    expect(source.value.liaison, LiaisonPoste.fileul);
     moteur.demarrer();
-    // Le premier échange réussi, DATÉ (le poste appairé n'a pas encore échangé tant que `dernierSucces` est vide).
+    // Le premier échange réussi, DATÉ (le poste appairé n'a pas encore échangé tant que `dernierSucces` est vide) : la pastille passe alors à « Synchronisé ».
     await attendre(() => source.value.niveau == NiveauSync.synchronise && source.value.dernierSucces != null, 'liaison à la mère');
+    expect(voyantDe(source.value), VoyantSync.aJour);
     expect(source.value.liaison, LiaisonPoste.fileul);
     expect(source.value.dernierSucces, isNotNull);
 
