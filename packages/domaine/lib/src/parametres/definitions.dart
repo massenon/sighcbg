@@ -43,7 +43,7 @@ import '../mobile/mob_bornes.dart' show mobDefinitionsBornes;
 import 'parametres.dart';
 import 'reglages_roles.dart';
 import '../comptabilite/documents_fiscaux_synchro.dart' show cleTailleMaxDepotFiscalKo;
-import '../mere/reprise_poste_regles.dart' show cleValiditeCodeAppairage, cleDelaiReponseRelais;
+import '../mere/reprise_poste_regles.dart' show cleValiditeCodeAppairage, cleDelaiReponseRelais, cleCheminFileul, cleFenetreRelaisFileul, cleTrancheRelaisFileul, cheminsFileul, cheminFileulRelais, cheminFileulLocal, cheminFileulLesDeux;
 import '../validation/decisions_en_attente.dart' show cleDelaiAlerteMere;
 import '../mere/sms.dart' show cleSmsRappelRdvActif, cleSmsVoeuxAnniversaireActif, cleSmsHeureExecution, cleSmsDelaiRappelHeures;
 
@@ -1673,6 +1673,46 @@ final List<DefinitionParametre> definitionsParametres = [
     source: _attente,
     branche: true,
     appliquePar: 'Mère (pont vers le relais) et téléphone (moteur mobile)',
+  ),
+  // Décision de la Direction du 24/11/2026 (ADR-0010) : « les postes fileuls passent par le relais ». Le chemin se règle ici, jamais dans le code du poste.
+  DefinitionParametre(
+    cle: cleCheminFileul,
+    famille: 'mere',
+    type: TypeParametre.choix,
+    choix: cheminsFileul,
+    libellesChoix: {cheminFileulRelais: 'Par le relais', cheminFileulLocal: 'Réseau local seul', cheminFileulLesDeux: 'Réseau local quand la mère répond, relais sinon'},
+    defaut: cheminFileulRelais,
+    libelle: 'Synchronisation : chemin des postes fileuls vers la mère',
+    aide: 'Par le relais (défaut, décision du 24/11/2026) : les postes déposent leurs saisies chiffrées au relais et y relèvent ce que la mère publie pour eux ; le port 9000 de la mère n\'a pas à être ouvert. Réseau local seul : l\'ancien chemin. Les deux : le réseau local quand la mère répond (plus rapide), le relais sinon. Un poste appairé sans relais reste sur le réseau local. Valeur proposée, à valider par la Direction. Se règle par une nouvelle version datée ; les postes la lisent à leur prochain échange.',
+    source: 'Décision de la Direction du 24/11/2026 (ADR-0010) ; défaut « relais » proposé, à valider',
+    branche: true,
+    appliquePar: 'Poste fileul (moteur de synchronisation)',
+  ),
+  DefinitionParametre(
+    cle: cleFenetreRelaisFileul,
+    famille: 'mere',
+    type: TypeParametre.entier,
+    defaut: 20,
+    min: 2,
+    max: 500,
+    libelle: 'Synchronisation par le relais : enveloppes d\'avance par poste fileul',
+    aide: 'La mère ne dépose pas au relais plus de ce nombre d\'enveloppes qu\'un poste fileul n\'a pas encore relevées : un poste éteint longtemps ne remplit pas l\'espace du relais. Trop petit, le premier téléchargement d\'un poste est plus lent. Valeur d\'attente, à valider par la Direction. Entier de 2 à 500 ; hors bornes, la valeur d\'attente de 20 s\'applique. Se règle par une nouvelle version datée ; la mère la relit en service.',
+    source: _attente,
+    branche: true,
+    appliquePar: 'Mère (pont vers le relais)',
+  ),
+  DefinitionParametre(
+    cle: cleTrancheRelaisFileul,
+    famille: 'mere',
+    type: TypeParametre.entier,
+    defaut: 300,
+    min: 20,
+    max: 500,
+    libelle: 'Synchronisation par le relais : opérations par tranche (poste fileul)',
+    aide: 'Le premier téléchargement d\'un poste fileul par le relais part en tranches de ce nombre d\'opérations au plus, compressées puis chiffrées. Un hébergement mutualisé borne la taille d\'une requête et la durée d\'exécution de PHP : une tranche trop grosse est refusée par le relais (enveloppe trop grosse) ; trop petite, le téléchargement demande plus d\'allers-retours. Valeur d\'attente, à valider par la Direction après mesure. Entier de 20 à 500 ; hors bornes, la valeur d\'attente de 300 s\'applique. Se règle par une nouvelle version datée ; la mère la relit en service.',
+    source: _attente,
+    branche: true,
+    appliquePar: 'Mère (pont vers le relais)',
   ),
   // Consigne de la Direction (18/11/2026, point 4) : un poste rattaché dépose la demande d'import de la liasse ; la taille du document déposé est BORNÉE par un réglage, jamais par un nombre écrit.
   DefinitionParametre(

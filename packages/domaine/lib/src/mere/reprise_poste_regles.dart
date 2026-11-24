@@ -40,6 +40,25 @@ const String cleValiditeCodeAppairage = 'mere.validiteCodeAppairageMinutes';
 /// Réglage daté de la clinique (famille « mere »), lu par la mère ; le téléphone reçoit la valeur injectée ou, à défaut, la valeur d'attente de la définition.
 const String cleDelaiReponseRelais = 'relais.delaiReponseMs';
 
+/// LE CHEMIN D'UN POSTE FILEUL VERS LA MÈRE (ADR-0010, décision de la Direction du 24/11/2026 : « les postes fileuls passent par le relais »). Réglage daté de la clinique (famille « mere ») :
+/// `relais` (défaut : dépôts et relèves chiffrés au relais), `local` (l'ancien chemin en réseau local seul), `les_deux` (réseau local d'abord quand la mère répond, relais sinon). Un poste
+/// sans lettres de créance du relais reste sur le réseau local quelle que soit la valeur (repli).
+const String cleCheminFileul = 'sync.cheminFileul';
+const String cheminFileulRelais = 'relais';
+const String cheminFileulLocal = 'local';
+const String cheminFileulLesDeux = 'les_deux';
+const List<String> cheminsFileul = [cheminFileulRelais, cheminFileulLocal, cheminFileulLesDeux];
+
+/// La FENÊTRE d'avance (nombre d'enveloppes) que la mère publie au relais pour un fileul au-delà de son dernier accusé de relève (ADR-0010) : un fileul éteint ne remplit pas le relais.
+const String cleFenetreRelaisFileul = 'sync.fenetreRelaisFileul';
+
+/// La TAILLE d'une tranche (nombre d'opérations par enveloppe) que la mère publie à un fileul par le relais (ADR-0010) : bornée pour tenir sous la taille maximale d'une requête et la durée
+/// d'exécution PHP d'un hébergement mutualisé.
+const String cleTrancheRelaisFileul = 'sync.trancheRelaisFileul';
+
+/// Le chemin d'un fileul tiré d'une valeur brute (réglage lu dans les paramètres confirmés du poste) : une valeur inconnue retombe sur le défaut de la définition, jamais sur un chemin deviné.
+String cheminFileulDe(Object? valeur, {required String defaut}) => valeur is String && cheminsFileul.contains(valeur) ? valeur : defaut;
+
 /// Durée de validité lisible, à partir des SECONDES que la mère annonce (`validite_s`) : « 15 minutes », « 1 heure », « 90 secondes ». Jamais une valeur supposée : une durée absente ou
 /// non positive rend `null`, et l'écran dit « durée non communiquée par la mère ».
 String? repDureeLisible(int? secondes) {
