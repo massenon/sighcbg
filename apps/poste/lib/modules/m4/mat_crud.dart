@@ -442,6 +442,9 @@ class _CrudMatState extends State<CrudMat> {
               icone: LucideIcons.plus,
               taille: TailleBouton.sm,
               onPressed: () => widget.creerVers != null ? c.aller(widget.creerVers!) : _saisir(ctx)),
+        // VALIDATION EN MASSE (24/11/2026) : le même geste que la ligne, répété ; absent hors des rôles de la famille et sans élément à valider.
+        if (!archive && widget.validation != null)
+          if (ValidationPoste(c).boutonMasse(ctx, widget.validation!, lignes) case final b?) b,
       ],
       // « Imprimer la sélection » : celle du tableau commun (geste réservé, journal) ; la pièce de sélection propre à l'écran est conservée (E3503).
       imprimerSelectionTableau: (_, sel) => _imprimerSelection(ctx, sel),

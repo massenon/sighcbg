@@ -350,6 +350,9 @@ class CfaTableau extends StatelessWidget {
                         avant: avant,
                         sigle: sigle,
                         apres: apres)),
+              // VALIDATION EN MASSE (24/11/2026) : le même geste que le bouton de la ligne, répété ; absent hors des rôles de la famille et sans élément à valider.
+              if (validation != null)
+                if (ValidationPoste(c).boutonMasse(ctx, validation!, rows) case final b?) b,
               ...actions,
             ],
             actionsLigne: (ctx2, f) => [

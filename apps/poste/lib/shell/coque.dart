@@ -773,8 +773,10 @@ class _CoquePosteState extends State<CoquePoste> {
   /// l'agent de démonstration du rôle.
   String _nomAffiche() {
     final c = _session?.compte;
-    if (c?.agent != null) return c!.agent!.nom;
+    if (c?.agent != null && c!.agent!.nom.trim().isNotEmpty) return c.agent!.nom;
     if (c != null && c.nom.trim().isNotEmpty && c.nom != c.identifiant && c.nom != c.role) return c.nom;
+    // Un compte réel SANS agent rattaché (compte d'amorçage, de secours) : son identifiant, d'où l'avatar aux initiales de l'identifiant ; jamais l'agent de démonstration d'un autre.
+    if (c != null && c.identifiant.trim().isNotEmpty && c.identifiant != c.role) return c.identifiant.trim();
     return _agent().nom;
   }
 

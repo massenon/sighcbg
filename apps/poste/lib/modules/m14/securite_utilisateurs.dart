@@ -361,11 +361,11 @@ class _EtatSecurite extends State<EcranSecuriteUtilisateurs> {
         ColonneTableau(
             cle: 'mfa',
             libelle: 'Double facteur',
-            texte: (r) => r['mfa'] == true ? 'Activé' : (r['mfaExige'] == true ? 'Manquant' : 'Non requis'),
+            texte: (r) => r['mfa'] == true ? 'Activé' : (r['mfaExige'] == true ? 'À activer' : 'Non requis'),
             rendu: (_, r) => r['mfa'] == true
                 ? const BadgeSigh('Activé', ton: TonSigh.info)
                 : (r['mfaExige'] == true
-                    ? const BadgeSigh('Manquant', ton: TonSigh.danger)
+                    ? const BadgeSigh('À activer', ton: TonSigh.attention)
                     : const Text('Non requis', style: TextStyle(color: JetonsShell.slate400, fontSize: 12, height: 16 / 12)))),
         ColonneTableau(
             cle: 'reinit',

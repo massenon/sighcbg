@@ -15,6 +15,12 @@ import 'commun_m14.dart';
 import 'crud_m14.dart';
 import 'mot_de_passe.dart';
 
+/// Le double facteur est-il EXIGÉ pour le rôle de ce compte ? La règle de la matrice en force (geste réservé « Double facteur imposé au rôle »), la même que l'écran
+/// « Sécurité des comptes » : un seul comportement (24/11/2026). Exigé et pas encore activé : « À activer », jamais « Non requis » ; la connexion n'est pas bloquée.
+bool _doubleFacteurExige(ContexteEcran c, Map<String, Object?> u) => secDoubleFacteurExige('${u['role']}', gestes: gestesEcran(c));
+
+String _etatDoubleFacteur(ContexteEcran c, Map<String, Object?> u) => secVrai(u['mfa']) ? 'Activé' : (_doubleFacteurExige(c, u) ? 'À activer' : 'Non requis');
+
 /// `m14-utilisateurs` — « Utilisateurs » : les comptes individuels, leur rôle, leur état et le double facteur.
 ///
 /// LE MOT DE PASSE EST SAISI, IL N'EST PAS GARDÉ : il n'existe qu'à la création (champ masqué, huit caractères au minimum, confirmation), et ce qui
@@ -30,7 +36,7 @@ class EcranUtilisateurs extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Aucun compte partagé : chaque agent dispose d’un identifiant individuel. Le double facteur est exigé pour les profils à privilèges élevés (Administrateur et Direction).';
+      'Aucun compte partagé : chaque agent dispose d’un identifiant individuel. Le double facteur est exigé pour les rôles à privilèges élevés (geste réservé « Double facteur imposé au rôle ») : tant qu’il n’est pas activé, le compte est signalé « À activer » (Modifier le compte › Authentification à deux facteurs). La connexion n’est jamais bloquée : le compte d’amorçage doit pouvoir entrer pour l’activer.';
 
   @override
   Widget build(BuildContext context) {
@@ -119,11 +125,13 @@ class EcranUtilisateurs extends StatelessWidget with EcranMaquette {
         ColonneTableau(
           cle: 'mfa',
           libelle: 'Double facteur',
-          texte: (u) => secVrai(u['mfa']) ? 'Activé' : 'Non requis',
+          texte: (u) => _etatDoubleFacteur(c, u),
           rendu: (_, u) => secVrai(u['mfa'])
               ? const BadgeSigh('Activé', ton: TonSigh.info)
-              : const Text('Non requis',
-                  style: TextStyle(color: JetonsShell.slate400, fontSize: 12, height: 16 / 12)),
+              : (_doubleFacteurExige(c, u)
+                  ? const BadgeSigh('À activer', ton: TonSigh.attention)
+                  : const Text('Non requis',
+                      style: TextStyle(color: JetonsShell.slate400, fontSize: 12, height: 16 / 12))),
         ),
         ColonneTableau(
           cle: 'dernierAcces',
@@ -301,7 +309,7 @@ class EcranUtilisateurs extends StatelessWidget with EcranMaquette {
               'Double facteur',
               secVrai(u['mfa'])
                   ? const BadgeSigh('Activé', ton: TonSigh.info)
-                  : const BadgeSigh('Non requis')
+                  : (_doubleFacteurExige(c, u) ? const BadgeSigh('À activer : exigé pour ce rôle', ton: TonSigh.attention) : const BadgeSigh('Non requis'))
             ),
             ('Dernier accès', dateFrOuVide(u['dernierAcces'])),
             ('Mot de passe', etatIdentifiant(m, '${u['id']}', c.aujourdhui)),
@@ -363,7 +371,7 @@ class EcranUtilisateurs extends StatelessWidget with EcranMaquette {
                 ('Rôle', libelleRole(m, u['role'])),
                 ('Service', '${u['service'] ?? ''}'),
                 ('État', secVrai(u['actif']) ? 'Actif' : 'Désactivé'),
-                ('Double facteur', secVrai(u['mfa']) ? 'Activé' : 'Non requis'),
+                ('Double facteur', _etatDoubleFacteur(c, u)),
               ],
               blocs: [
                 BlocTableau(TableauEtat(colonnes: [

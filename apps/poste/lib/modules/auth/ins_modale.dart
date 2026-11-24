@@ -228,7 +228,7 @@ class _EtatCorps extends State<_Corps> {
           type: TypeChamp.motDePasse,
           requis: true,
           col: ColChamp.plein,
-          aide: 'Le même texte que RELAIS_SECRET_MERE dans le fichier .env du relais. Long et aléatoire (32 caractères au moins) ; il identifie la mère auprès du relais.'),
+          aide: 'Le même texte que RELAIS_SECRET_MERE. Long et aléatoire (32 caractères au moins) ; il identifie la mère auprès du relais.'),
       ChampDef(
           nom: 'cle',
           libelle: 'Clé de clinique (16 caractères au moins)',

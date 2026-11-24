@@ -6,6 +6,7 @@ import '../../core/jetons_shell.dart';
 import '../../core/numerotation_poste.dart';
 import '../../core/service_installation.dart';
 import '../../kit/kit.dart';
+import '../../kit/validation_poste.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
 import '../../sync/service_validations_deposees.dart';
@@ -75,6 +76,17 @@ class CarteNumerotation extends StatelessWidget {
                   const SizedBox(height: 8),
                   cfbNote('La modification d’une série est le geste réservé « Modifier une série de numérotation des pièces » (origine proposée : l’administrateur et la Directrice Administrative) : ce profil consulte.'),
                 ],
+                if (peut && lignes.any((l) => l['etat'] == 'À valider' && l['depot'] != true)) ...[
+                  const SizedBox(height: 12),
+                  Align(
+                      alignment: Alignment.centerLeft,
+                      // VALIDATION EN MASSE (24/11/2026) : remplace la validation série par série ; la commande est ABSENTE sans le geste réservé et sans série à valider.
+                      child: BoutonSigh(
+                          key: const Key('cfb:numerotation:valider-tout'),
+                          libelle: 'Valider toute la numérotation',
+                          icone: LucideIcons.shieldCheck,
+                          onPressed: () => _validerTout(context, lignes.where((l) => l['etat'] == 'À valider' && l['depot'] != true).length))),
+                ],
                 const SizedBox(height: 12),
                 TableauSigh(
                   key: const Key('cfb:numerotation'),
@@ -131,6 +143,28 @@ class CarteNumerotation extends StatelessWidget {
                 ]),
               ]));
         });
+  }
+
+  /// « Valider toute la numérotation » : une confirmation, puis le geste réservé de chaque série en attente (une version datée d'aujourd'hui par série, journalisée) ;
+  /// le bilan dit combien sont validées et NOMME les séries refusées (motif et geste), qui restent « à valider ».
+  Future<void> _validerTout(BuildContext ctx, int combien) async {
+    final ok = await confirmerSigh(ctx,
+        titre: 'Valider toute la numérotation ($combien)',
+        message: 'Chaque série « à valider » est arrêtée dans son format actuel, à la date d’aujourd’hui, sans rien modifier : les pièces déjà émises gardent leur numéro. '
+            'Une écriture datée et journalisée par série ; une série incomplète est refusée et nommée, les autres sont validées.',
+        libelleOk: 'Valider toute la numérotation');
+    if (!ok || !ctx.mounted) return;
+    final b = ServiceValidationsDeposees.de(c.magasin)
+        .validerSeriesEnMasse(role: c.role, acteur: acteurNom(c), estMere: !_depose, gestes: droitsGestesEcran(c));
+    if (b.refusGlobal != null) {
+      ToastsSigh.afficher(ctx, b.refusGlobal!.motif, type: TypeToast.erreur, detail: b.refusGlobal!.geste, duree: const Duration(seconds: 10));
+      return;
+    }
+    final bilan = ResultatMasse()
+      ..valides = b.validees
+      ..deposes = b.deposees
+      ..refuses.addAll(b.refusees);
+    ValidationPoste.afficherBilanMasse(ctx, bilan);
   }
 
   void _modifier(BuildContext ctx, String code) {

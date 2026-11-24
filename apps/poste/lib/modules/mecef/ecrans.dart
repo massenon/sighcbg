@@ -1345,8 +1345,6 @@ class _EtatConfig extends State<EcranMecefConfig> {
                   ])),
                 ]),
                 const SizedBox(height: 8),
-                if (imp.integree)
-                  NoteSigh(imp.mentionIntegree, key: const Key('mecef:imprimante-integree'), icone: LucideIcons.printer),
                 Wrap(spacing: 8, runSpacing: 4, children: [
                   if (imp.aRenseigner) const BadgeSigh('À valider : à renseigner par la clinique', ton: TonSigh.attention),
                   const BadgeSigh('Largeur 80 mm : valeur d’attente, à valider', ton: TonSigh.neutre),
@@ -1355,9 +1353,6 @@ class _EtatConfig extends State<EcranMecefConfig> {
                 if (imp.largeurIgnoree)
                   NoteSigh('La largeur réglée (${imp.largeurReglee}) n’est pas lisible (de $imprimanteLargeurMinMm à $imprimanteLargeurMaxMm mm) : le ticket garde $imprimanteLargeurDefautMm mm.',
                       ton: TonSigh.attention, icone: LucideIcons.triangleAlert),
-                NoteSigh(
-                    '${imp.integree ? '' : 'Aucun autre modèle d’imprimante n’est fourni pour Baguidi. '}Ce réglage DÉCRIT l’appareil ; aucun pilote d’impression n’est branché : le ticket de caisse s’ouvre en aperçu et s’enregistre en PDF, à la largeur réglée.',
-                    icone: LucideIcons.printer),
                 const SizedBox(height: 12),
                 if (fileul)
                   const NoteSigh(ApplicateurConfiguration.motifGarde, icone: LucideIcons.lock)
@@ -1443,14 +1438,7 @@ class _EtatConfig extends State<EcranMecefConfig> {
                   const NoteSigh(
                       'e-MECeF : non configuré, dossier d’interface DGI requis. Aucun document remis ne décrit le protocole (adresse, authentification, format des messages) : rien n’est supposé. Une vente est encaissée, reste en attente de certification et ne reçoit aucun numéro ; elle se retransmet quand l’interface sera branchée.',
                       ton: TonSigh.attention,
-                      icone: LucideIcons.plugZap)
-                else
-                  NoteSigh(
-                      'Boîtier physique : ${modele ?? 'modèle non renseigné'}. L’interface, les commandes et le certificat du boîtier ne figurent dans aucun document du dépôt (liste de ce qu’il faut obtenir du fournisseur : docs/guides/MECEF-BOITIER-ELTRADE-CC300.md). Aucun numéro n’est fabriqué comme s’il était fiscal : tant que l’adaptateur du boîtier n’est pas branché, une vente reste en attente de certification.'),
-                if (actuel != 'emecef' && imprimanteCaisseDuPoste(mag, c.aujourdhui).integree)
-                  Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: NoteSigh(imprimanteCaisseDuPoste(mag, c.aujourdhui).mentionIntegree, key: const Key('mecef:boitier-imprimante'), icone: LucideIcons.printer)),
+                      icone: LucideIcons.plugZap),
                 const SizedBox(height: 12),
                 _etatsDesModes(actuel, modele),
                 const SizedBox(height: 8),

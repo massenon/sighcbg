@@ -211,3 +211,7 @@ Les captures d'écran envoyées avec les demandes du 21 et du 23/11/2026 sont co
 - Installateur sans jeu reconstruit sur l'état final (SHA-256 `99a62925f4c880bc109ab54237b5daeadf74e658f10628980a9c19b8d9a3dc43`) ; installation et désinstallation exigent l'élévation (UAC) ; données d'essai de `%LOCALAPPDATA%\SIGHCBG` supprimées avant la réinstallation.
 - Activation de la mère avec le relais local : l'adresse se saisit `http://127.0.0.1:8000` (sans `http://`, le poste ajoute `https://` et le relais local d'essai ne répond pas) ; `php artisan serve` ignore les variables d'environnement (il relit le `.env`) : pour un relais d'essai avec secret et base propres, lancer `php -S 127.0.0.1:8000 <server.php>` depuis `apps/web/public` avec `RELAIS_SECRET_MERE`, `DB_CONNECTION=sqlite`, `DB_DATABASE`.
 - Étape suivante de l'assistant : configurer la clinique (papier à en-tête, paramètres fiscaux à valider, paramètres comptables à valider), créer le SECOND administrateur, appairer les postes et les mobiles.
+
+## 24/11/2026 : validation en masse et nettoyages
+
+- Bouton « Valider toute la numérotation » (`cfb_numerotation.dart`), « Tout valider (N) » dans les tableaux à validation (`kit/validation_poste.dart`), bandeaux ELTRADE CC300 et aide « .env du relais » retirés, compteur « Comptes utilisateurs » du `dash-admin`, double facteur « À activer », avatar aux initiales de l'identifiant. Détail : `docs/modifications/validation-masse-et-nettoyages-24-11.md`. *Testé (ciblé).*
