@@ -809,7 +809,7 @@ void main() {
       final seqs = t.widgetList<Text>(find.descendant(of: find.byType(TableauSigh), matching: find.byType(Text))).map((w) => w.data).toList();
       expect(seqs.indexOf('3') < seqs.indexOf('2') && seqs.indexOf('2') < seqs.indexOf('1'), isTrue, reason: '$seqs');
       expect(find.text('30/10/2026 09:05'), findsOneWidget);
-      expect(find.text('D · agrégat à invariant'), findsOneWidget);
+      expect(find.text('D'), findsOneWidget, reason: 'la famille telle que la mère la nomme');
       expect(find.text('non disponible'), findsNWidgets(2), reason: 'deux opérations sans horloge');
       expect(kpi(t, 'Opérations au journal'), '3');
       await fin(t);
