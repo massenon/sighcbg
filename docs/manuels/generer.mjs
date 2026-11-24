@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 // GÉNÉRATEUR COMMUN DES MANUELS SIGH-CBG : HTML/CSS → PDF A4 par Playwright (Chromium), reproductible.
 //
-//   node docs/manuels/generer.mjs <dossier-source> <pdf-de-sortie>
+//   node docs/manuels/generer.mjs [--neutre] <dossier-source> <pdf-de-sortie>
 //   ex. node docs/manuels/generer.mjs docs/manuels/src/utilisateur docs/manuels/Manuel-utilisateur-SIGH-CBG.pdf
 //
+// PAGE DE GARDE : le bloc éditeur / maîtrise d'œuvre / version est inséré dans la section `.couverture` par docs/manuels/couverture.mjs. La couverture RÉELLE est lue hors
+// du dépôt (SIGH_COUVERTURE, puis ~/.sigh-cbg/couverture.json) ; sans fichier, ou avec `--neutre`, la couverture est NEUTRE (dite à la console). `--livraison` est accepté
+// (alias sans effet ici : il ne change que le dossier de sortie de generer-tous.mjs et generer-profils.mjs).
 // Le dossier source contient `manuel.html` (le document) et, au besoin, `captures/<nom>.png` + `captures/<nom>.json` (repères écrits par un test de
 // capture Flutter : rectangles des boutons, des clés, des infobulles). Ce que fait le script :
 //   1. CAPTURES ANNOTÉES — chaque `<figure class="capture" data-capture="captures/NOM" data-cibles='[…]'>` devient un SVG : la capture, un cadre et une
@@ -22,22 +25,24 @@
 //      document complet, seul le contenu de son <body>, ou de son <main>, est repris). Fichier ABSENT : la directive disparaît sans erreur (l'annexe
 //      « Catalogue de tous les écrans » n'existe pas toujours). Les captures des fichiers inclus suivent les mêmes règles que celles du manuel.
 import { createRequire } from 'node:module';
-import { readFileSync, writeFileSync, existsSync, readdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
 import { resolve, join, dirname, basename } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
+import { lireCouverture, htmlGarde } from './couverture.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
-const [, , srcArg, sortieArg] = process.argv;
+const [srcArg, sortieArg] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 if (!srcArg || !sortieArg) {
-  console.error('Usage : node docs/manuels/generer.mjs <dossier-source> <pdf-de-sortie>');
+  console.error('Usage : node docs/manuels/generer.mjs [--neutre] <dossier-source> <pdf-de-sortie>');
   process.exit(2);
 }
 const src = resolve(srcArg);
 const sortie = resolve(sortieArg);
+const couverture = lireCouverture(process.argv.includes('--neutre'));
 const page_html = join(src, 'manuel.html');
 if (!existsSync(page_html)) {
   console.error(`Introuvable : ${page_html}`);
@@ -278,6 +283,8 @@ function preparer({ reperes, references }) {
 async function rendre(navigateur, numeros, masquer = false) {
   const page = await navigateur.newPage();
   await page.goto(pathToFileURL(page_assemblee).href, { waitUntil: 'load' });
+  // La page de garde (éditeur, maîtrise d'œuvre, version) est insérée dans la page chargée, jamais dans le fichier assemblé écrit sur le disque.
+  await page.evaluate((g) => document.querySelector('.couverture .meta')?.insertAdjacentHTML('beforebegin', g), htmlGarde(couverture));
   const erreurs = await page.evaluate(preparer, { reperes, references });
   if (erreurs.length) {
     console.error(erreurs.join('\n'));
@@ -345,6 +352,7 @@ try {
     pdf = await rendre(navigateur, derives.length ? p2.num : p1.num, true);
     console.log(`${Object.keys(p1.num).length} titres paginés.`);
   }
+  mkdirSync(dirname(sortie), { recursive: true });
   writeFileSync(sortie, pdf);
   console.log(`PDF écrit : ${sortie} (${(pdf.length / 1024 / 1024).toFixed(1)} Mo)`);
 } finally {

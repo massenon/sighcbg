@@ -8,6 +8,7 @@
   <li><strong>Les validations</strong> : vous ouvrez la liste de tout ce qui attend une validation, classée par poste et par responsable, avec le chemin vers le geste.</li>
   <li><strong>Le plan de travail annuel</strong> : vous suivez l’exécution des actions de la clinique et vous adoptez le plan quand il est soumis.</li>
   <li><strong>Les rapports</strong> : vous éditez les rapports d’activité et vous lisez la satisfaction des patients.</li>
+  <li><strong>Les ressources humaines</strong> : vous validez les augmentations proposées et vous lisez les statistiques RH.</li>
   <li><strong>En fin de mois</strong> : vous validez la paie et vous relisez les écarts.</li>
 </ol>
 
@@ -34,6 +35,25 @@
 <!-- SECTION satisfaction-rapport -->
 <!-- SECTION numerisation? -->
 
+<h1 id="scenario-rh-direction">Scénario 5 : les ressources humaines vues de la Direction</h1>
+<p class="but">La Direction valide les augmentations proposées par les ressources humaines, lit la carrière des agents et les statistiques RH. Ce que vous voyez dépend de vos droits, réglables par la fiche de rôle.</p>
+<h2 id="dir-valider-augmentation">Valider une augmentation proposée</h2>
+<p class="chemin">RH ➔ Affectations et carrière ➔ Propositions à valider</p>
+<figure class="capture" data-capture="captures/@ecran-m10-remunerations-a-valider">
+  <figcaption>L’écran <strong>Propositions à valider</strong>.</figcaption>
+</figure>
+<ol class="etapes">
+  <li>Ouvrez <strong>Propositions à valider</strong> : chaque ligne donne l’agent, la date d’effet, l’ancien et le nouveau montant, le taux, le motif et l’auteur (<strong>Proposée par</strong>).</li>
+  <li>Cliquez sur <strong>Valider</strong> et confirmez, ou sur <strong>Refuser</strong> : le motif du refus est communiqué à l’auteur et la ligne reste dans l’historique.</li>
+</ol>
+<div class="encadre attention" data-titre="Refus nommés"><p><strong>VALIDATEUR_EST_AUTEUR</strong> : on ne valide jamais sa propre proposition ; une autre personne habilitée doit le faire.</p></div>
+<h2 id="dir-carriere-stats">Lire la carrière et les statistiques RH</h2>
+<p>Dans la fiche d’un agent, l’onglet <strong>Carrière</strong> donne la chronologie de ses affectations. L’écran <strong>Statistiques RH</strong> (ruban Pilotage, rangée RH) donne les effectifs, les âges, l’ancienneté, les mouvements et les postes vacants à la date choisie ; un groupe de trop petite taille est écrit « Effectif trop faible ».</p>
+<figure class="capture" data-capture="captures/@ecran-pil-stats-rh">
+  <figcaption>L’écran <strong>Statistiques RH</strong>.</figcaption>
+</figure>
+<div class="encadre info" data-titre="Les montants sont masqués sans droit"><p>Les montants (rémunérations, masse salariale, salaire moyen) ne s’affichent que si votre profil détient le droit de consulter la rémunération ; sinon ils sont remplacés par <strong>Masqué</strong> et les indicateurs sans montant restent lisibles.</p></div>
+
 <!-- COMMUN recherche -->
 <!-- COMMUN synchronisation -->
 <!-- COMMUN refus -->
@@ -43,6 +63,8 @@
 <table class="simple">
   <tr><th style="width:34%">Je dois…</th><th>Où et comment</th></tr>
   <tr><td>Voir l’état de la clinique</td><td><strong>Pilotage</strong> ➔ tableau de bord de la Direction</td></tr>
+  <tr><td>Valider une augmentation proposée par les RH</td><td><strong>Propositions à valider</strong> ➔ <strong>Valider</strong> ou <strong>Refuser</strong> (jamais sa propre proposition)</td></tr>
+  <tr><td>Lire les statistiques RH</td><td><strong>Statistiques RH</strong> (ruban Pilotage)</td></tr>
   <tr><td>Voir ce qui attend ma décision</td><td><strong>Validations en attente</strong></td></tr>
   <tr><td>Adopter le plan annuel</td><td><strong>Plan de travail annuel</strong> ➔ <strong>Adopter le plan</strong> (le plan doit être soumis ; pas par son propre auteur)</td></tr>
   <tr><td>Éditer un rapport</td><td><strong>Rapports</strong> : modèles téléchargeables en PDF</td></tr>

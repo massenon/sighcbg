@@ -258,6 +258,27 @@
     "ecran": "m10-employe-profil"
    },
    {
+    "originale": "@ecran-m10-affectations",
+    "type": "ecran",
+    "sortie": "rh--ecran-m10-affectations",
+    "role": "da",
+    "ecran": "m10-affectations"
+   },
+   {
+    "originale": "@ecran-m10-remunerations-a-valider",
+    "type": "ecran",
+    "sortie": "rh--ecran-m10-remunerations-a-valider",
+    "role": "da",
+    "ecran": "m10-remunerations-a-valider"
+   },
+   {
+    "originale": "@ecran-m10-grille-salariale",
+    "type": "ecran",
+    "sortie": "rh--ecran-m10-grille-salariale",
+    "role": "da",
+    "ecran": "m10-grille-salariale"
+   },
+   {
     "originale": "72-conges",
     "sortie": "rh--72-conges",
     "role": "da",
@@ -323,6 +344,13 @@
     "sortie": "rh--172-taux-cotisations",
     "role": "da",
     "ecran": "m11-cotisations"
+   },
+   {
+    "originale": "@ecran-pil-stats-rh",
+    "type": "ecran",
+    "sortie": "rh--ecran-pil-stats-rh",
+    "role": "da",
+    "ecran": "pil-stats-rh"
    },
    {
     "originale": "05-recherche",
@@ -415,6 +443,20 @@
     "sortie": "direction--124-satisfaction",
     "role": "direction",
     "ecran": "adm-satisfaction"
+   },
+   {
+    "originale": "@ecran-m10-remunerations-a-valider",
+    "type": "ecran",
+    "sortie": "direction--ecran-m10-remunerations-a-valider",
+    "role": "direction",
+    "ecran": "m10-remunerations-a-valider"
+   },
+   {
+    "originale": "@ecran-pil-stats-rh",
+    "type": "ecran",
+    "sortie": "direction--ecran-pil-stats-rh",
+    "role": "direction",
+    "ecran": "pil-stats-rh"
    },
    {
     "originale": "05-recherche",

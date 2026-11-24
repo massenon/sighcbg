@@ -1,0 +1,17 @@
+{
+ "id": "m10-affectations",
+ "titre": "Affectation de poste",
+ "libelle": "Affectation de poste",
+ "domaine": "RH",
+ "module": "M10",
+ "moduleLibelle": "Affectations et carrière",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m10-affectations"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 807
+}

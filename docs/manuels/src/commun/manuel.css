@@ -93,14 +93,14 @@ table.simple tr:nth-child(even) td { background: var(--gris-50); }
 .couverture { page: couverture; height: 297mm; position: relative; overflow: hidden; background: #fff; break-after: page; }
 .couverture .bandeau { position: absolute; left: 0; right: 0; top: 0; height: 9mm; background: var(--sante); }
 .couverture .bandeau::after { content: ''; position: absolute; left: 0; right: 0; bottom: -3mm; height: 3mm; background: var(--coeur); }
-.couverture .contenu { position: absolute; left: 24mm; right: 24mm; top: 48mm; text-align: center; }
-.couverture img.logo { width: 46mm; height: auto; }
+.couverture .contenu { position: absolute; left: 24mm; right: 24mm; top: 26mm; text-align: center; }
+.couverture img.logo { width: 38mm; height: auto; }
 .couverture .clinique { font-family: 'Manuel Titre', sans-serif; font-weight: 700; font-size: 17pt; color: var(--anthracite); margin-top: 8mm; letter-spacing: 0.04em; }
 .couverture .ville { color: var(--gris-600); font-size: 11pt; margin-top: 1mm; }
 .couverture .devise { font-family: 'Manuel Devise', cursive; color: var(--coeur); font-size: 19pt; margin-top: 5mm; }
-.couverture .titre-manuel { font-family: 'Manuel Titre', sans-serif; font-weight: 700; color: var(--sante-900); font-size: 30pt; line-height: 1.15; margin-top: 26mm; }
+.couverture .titre-manuel { font-family: 'Manuel Titre', sans-serif; font-weight: 700; color: var(--sante-900); font-size: 28pt; line-height: 1.15; margin-top: 12mm; }
 .couverture .sous-titre { font-size: 14pt; color: var(--sante); margin-top: 5mm; }
-.couverture .filets { width: 60mm; margin: 12mm auto 0; height: 2.2mm; border-top: 1.1mm solid var(--coeur); border-bottom: 1.1mm solid var(--sante); }
+.couverture .filets { width: 60mm; margin: 7mm auto 0; height: 2.2mm; border-top: 1.1mm solid var(--coeur); border-bottom: 1.1mm solid var(--sante); }
 .couverture .meta { position: absolute; left: 24mm; right: 24mm; bottom: 26mm; display: flex; justify-content: space-between; font-size: 10.5pt; color: var(--gris-600); border-top: 1px solid var(--gris-200); padding-top: 4mm; }
 
 /* Table des matières. */
@@ -139,3 +139,18 @@ span.tag.reel { background: var(--vert-50); color: var(--vert-800); }
 span.tag.schema { background: var(--sante-50); color: var(--sante); }
 .ch strong { font-weight: 700; color: var(--anthracite); }
 .fleche { color: var(--coeur); font-weight: 700; margin: 0 0.35em; }
+
+/* PAGE DE GARDE : éditeur, maîtrise d'œuvre, version (docs/manuels/couverture.mjs). Deux blocs côte à côte aux couleurs de la charte. */
+.couverture .garde { position: absolute; left: 22mm; right: 22mm; bottom: 48mm; }
+.couverture .garde-version { text-align: center; font-family: 'Manuel Titre', sans-serif; font-weight: 700; font-size: 12pt; color: var(--sante-900); margin-bottom: 4mm; }
+.couverture .garde-blocs { display: flex; gap: 6mm; align-items: stretch; justify-content: center; }
+.couverture .bloc { flex: 1; background: var(--gris-50); border: 1px solid var(--gris-200); border-top: 1.2mm solid var(--coeur); border-radius: 1.5mm; padding: 3mm 4mm; font-size: 10.5pt; line-height: 1.32; text-align: left; color: var(--gris-800); }
+.couverture .bloc.moe { border-top-color: var(--sante); }
+.couverture .bloc.neutre { flex: 0 1 100mm; text-align: center; }
+.couverture .bloc .etiquette { font-family: 'Manuel Titre', sans-serif; font-weight: 700; font-size: 10.5pt; letter-spacing: 0.08em; color: var(--coeur); }
+.couverture .bloc.moe .etiquette { color: var(--sante); }
+.couverture .bloc .nom { font-family: 'Manuel Titre', sans-serif; font-weight: 700; font-size: 11.5pt; color: var(--anthracite); }
+.couverture .bloc .fonction { color: var(--gris-600); margin-bottom: 1.2mm; }
+.couverture .bloc .coord { color: var(--sante-900); margin-top: 0.6mm; }
+.couverture .bloc .additionnel { margin-top: 1.8mm; padding-top: 1.4mm; border-top: 1px solid var(--gris-200); }
+.couverture .bloc .additionnel .nom { font-size: 10.5pt; }

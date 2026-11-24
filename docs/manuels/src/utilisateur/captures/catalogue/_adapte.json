@@ -55,6 +55,20 @@
    ]
   },
   {
+   "code": "M3",
+   "label": "Hospitalisés et lits",
+   "domaine": "Accueil",
+   "alias": false,
+   "secondaire": true,
+   "ecrans": [
+    "m3-visites-patients",
+    "m3-sorties",
+    "m3-sortie-avis-medical",
+    "m3-plan-lits",
+    "m3-chambres"
+   ]
+  },
+  {
    "code": "M1",
    "label": "Patients & constantes",
    "domaine": "Accueil",
@@ -174,8 +188,6 @@
     "m3-admissions",
     "m3-poste-soins",
     "m3-observation",
-    "m3-plan-lits",
-    "m3-chambres",
     "m3-feuille-temperature",
     "m3-soins",
     "m3-administrations",
@@ -190,10 +202,7 @@
     "m3-surveillance",
     "m3-transfusion",
     "m3-glasgow",
-    "m3-rapport",
-    "m3-visites-patients",
-    "m3-sorties",
-    "m3-sortie-avis-medical"
+    "m3-rapport"
    ]
   },
   {
@@ -421,6 +430,29 @@
    ]
   },
   {
+   "code": "M10",
+   "label": "Affectations et carrière",
+   "domaine": "RH",
+   "alias": false,
+   "secondaire": true,
+   "ecrans": [
+    "m10-affectations",
+    "m10-remunerations-a-valider",
+    "m10-grille-salariale"
+   ]
+  },
+  {
+   "code": "M14",
+   "label": "Personnel de soins",
+   "domaine": "RH",
+   "alias": false,
+   "secondaire": true,
+   "ecrans": [
+    "m14-soignants",
+    "m14-soignant-fiche"
+   ]
+  },
+  {
    "code": "M11",
    "label": "Paie & Primes",
    "domaine": "RH",
@@ -503,8 +535,6 @@
     "m14-utilisateurs",
     "m14-securite-utilisateurs",
     "m14-roles",
-    "m14-soignants",
-    "m14-soignant-fiche",
     "m14-sessions",
     "m14-audit",
     "m14-sauvegardes",
@@ -559,6 +589,7 @@
     "imp-accueil",
     "imp-patients",
     "imp-personnel",
+    "imp-grille-salariale",
     "imp-actes",
     "imp-analyses",
     "imp-fournisseurs",
@@ -697,6 +728,16 @@
     "m10-cout-agent",
     "m12-rentabilite-groupes",
     "m12-tableau-decisionnel"
+   ]
+  },
+  {
+   "code": "PIL",
+   "label": "RH",
+   "domaine": "Pilotage",
+   "alias": false,
+   "secondaire": true,
+   "ecrans": [
+    "pil-stats-rh"
    ]
   },
   {
@@ -1363,8 +1404,8 @@
    "id": "m3-plan-lits",
    "label": "Plan des lits",
    "module": "M3",
-   "moduleLabel": "Hospitalisation",
-   "domaine": "Hospitalisation",
+   "moduleLabel": "Hospitalisés et lits",
+   "domaine": "Accueil",
    "hub": false,
    "standalone": false,
    "universel": false,
@@ -1381,8 +1422,8 @@
    "id": "m3-chambres",
    "label": "Chambres & lits",
    "module": "M3",
-   "moduleLabel": "Hospitalisation",
-   "domaine": "Hospitalisation",
+   "moduleLabel": "Hospitalisés et lits",
+   "domaine": "Accueil",
    "hub": false,
    "standalone": false,
    "universel": false,
@@ -1633,8 +1674,8 @@
    "id": "m3-visites-patients",
    "label": "Visites aux hospitalisés",
    "module": "M3",
-   "moduleLabel": "Hospitalisation",
-   "domaine": "Hospitalisation",
+   "moduleLabel": "Hospitalisés et lits",
+   "domaine": "Accueil",
    "hub": false,
    "standalone": false,
    "universel": false,
@@ -1651,8 +1692,8 @@
    "id": "m3-sorties",
    "label": "Sorties d’hospitalisation",
    "module": "M3",
-   "moduleLabel": "Hospitalisation",
-   "domaine": "Hospitalisation",
+   "moduleLabel": "Hospitalisés et lits",
+   "domaine": "Accueil",
    "hub": false,
    "standalone": false,
    "universel": false,
@@ -1669,8 +1710,8 @@
    "id": "m3-sortie-avis-medical",
    "label": "Sortie contre avis médical",
    "module": "M3",
-   "moduleLabel": "Hospitalisation",
-   "domaine": "Hospitalisation",
+   "moduleLabel": "Hospitalisés et lits",
+   "domaine": "Accueil",
    "hub": false,
    "standalone": false,
    "universel": false,
@@ -4655,8 +4696,8 @@
    "id": "m14-soignants",
    "label": "Prescripteurs & exécutants de soins",
    "module": "M14",
-   "moduleLabel": "Sécurité & Utilisateurs",
-   "domaine": "Système",
+   "moduleLabel": "Personnel de soins",
+   "domaine": "RH",
    "hub": false,
    "standalone": false,
    "universel": false,
@@ -4863,7 +4904,7 @@
   },
   {
    "id": "cfg-certificats",
-   "label": "Certificats médicaux",
+   "label": "Tarifs des certificats & attestations",
    "module": "CFG",
    "moduleLabel": "Configuration Clinique",
    "domaine": "Système",
@@ -7030,6 +7071,70 @@
    "roles": []
   },
   {
+   "id": "m10-affectations",
+   "label": "Affectation de poste",
+   "module": "M10",
+   "moduleLabel": "Affectations et carrière",
+   "domaine": "RH",
+   "hub": false,
+   "standalone": false,
+   "universel": false,
+   "roles": [
+    "rh",
+    "da",
+    "admin",
+    "direction"
+   ]
+  },
+  {
+   "id": "m10-remunerations-a-valider",
+   "label": "Propositions à valider",
+   "module": "M10",
+   "moduleLabel": "Affectations et carrière",
+   "domaine": "RH",
+   "hub": false,
+   "standalone": false,
+   "universel": false,
+   "roles": [
+    "rh",
+    "da",
+    "admin",
+    "direction"
+   ]
+  },
+  {
+   "id": "m10-grille-salariale",
+   "label": "Grille salariale",
+   "module": "M10",
+   "moduleLabel": "Affectations et carrière",
+   "domaine": "RH",
+   "hub": false,
+   "standalone": false,
+   "universel": false,
+   "roles": [
+    "rh",
+    "da",
+    "admin",
+    "direction"
+   ]
+  },
+  {
+   "id": "pil-stats-rh",
+   "label": "Statistiques RH",
+   "module": "PIL",
+   "moduleLabel": "RH",
+   "domaine": "Pilotage",
+   "hub": false,
+   "standalone": false,
+   "universel": false,
+   "roles": [
+    "da",
+    "direction",
+    "admin",
+    "comptable"
+   ]
+  },
+  {
    "id": "cfg-operateurs-gsm",
    "label": "Opérateurs GSM (Mobile Money)",
    "module": "CFG",
@@ -7379,8 +7484,8 @@
    "id": "m14-soignant-fiche",
    "label": "Fiche prescripteur / exécutant",
    "module": "M14",
-   "moduleLabel": "Sécurité & Utilisateurs",
-   "domaine": "Système",
+   "moduleLabel": "Personnel de soins",
+   "domaine": "RH",
    "hub": false,
    "standalone": false,
    "universel": false,
@@ -7447,6 +7552,20 @@
    "roles": [
     "admin",
     "da"
+   ]
+  },
+  {
+   "id": "imp-grille-salariale",
+   "label": "Importation de la grille salariale",
+   "module": "IMP",
+   "moduleLabel": "Importation de données",
+   "domaine": "Système",
+   "hub": false,
+   "standalone": false,
+   "universel": false,
+   "roles": [
+    "da",
+    "admin"
    ]
   }
  ],
@@ -9549,6 +9668,26 @@
     true,
     true
    ],
+   "m10-affectations": [
+    true,
+    true,
+    true
+   ],
+   "m10-remunerations-a-valider": [
+    true,
+    true,
+    true
+   ],
+   "m10-grille-salariale": [
+    true,
+    true,
+    true
+   ],
+   "pil-stats-rh": [
+    true,
+    true,
+    false
+   ],
    "cfg-operateurs-gsm": [
     true,
     true,
@@ -9673,6 +9812,11 @@
     true,
     true,
     true
+   ],
+   "imp-grille-salariale": [
+    false,
+    false,
+    false
    ]
   },
   "direction": {
@@ -11646,6 +11790,26 @@
     false,
     false
    ],
+   "m10-affectations": [
+    true,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    true,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    true,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    true,
+    true,
+    false
+   ],
    "cfg-operateurs-gsm": [
     true,
     true,
@@ -11769,6 +11933,11 @@
    "cfg-synchronisation": [
     false,
     false,
+    false
+   ],
+   "imp-grille-salariale": [
+    true,
+    true,
     false
    ]
   },
@@ -13743,6 +13912,26 @@
     true,
     true
    ],
+   "m10-affectations": [
+    false,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    false,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    false,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    false,
+    false,
+    false
+   ],
    "cfg-operateurs-gsm": [
     false,
     false,
@@ -13864,6 +14053,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "imp-grille-salariale": [
     false,
     false,
     false
@@ -15840,6 +16034,26 @@
     true,
     true
    ],
+   "m10-affectations": [
+    true,
+    true,
+    true
+   ],
+   "m10-remunerations-a-valider": [
+    true,
+    true,
+    true
+   ],
+   "m10-grille-salariale": [
+    true,
+    true,
+    true
+   ],
+   "pil-stats-rh": [
+    true,
+    true,
+    false
+   ],
    "cfg-operateurs-gsm": [
     true,
     true,
@@ -15964,6 +16178,11 @@
     true,
     true,
     true
+   ],
+   "imp-grille-salariale": [
+    true,
+    true,
+    false
    ]
   },
   "medecin": {
@@ -17937,6 +18156,26 @@
     true,
     true
    ],
+   "m10-affectations": [
+    false,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    false,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    false,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    false,
+    false,
+    false
+   ],
    "cfg-operateurs-gsm": [
     false,
     false,
@@ -18058,6 +18297,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "imp-grille-salariale": [
     false,
     false,
     false
@@ -20034,6 +20278,26 @@
     true,
     false
    ],
+   "m10-affectations": [
+    false,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    false,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    false,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    false,
+    false,
+    false
+   ],
    "cfg-operateurs-gsm": [
     false,
     false,
@@ -20155,6 +20419,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "imp-grille-salariale": [
     false,
     false,
     false
@@ -22131,6 +22400,26 @@
     false,
     false
    ],
+   "m10-affectations": [
+    false,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    false,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    false,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    false,
+    false,
+    false
+   ],
    "cfg-operateurs-gsm": [
     false,
     false,
@@ -22252,6 +22541,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "imp-grille-salariale": [
     false,
     false,
     false
@@ -24228,6 +24522,26 @@
     false,
     false
    ],
+   "m10-affectations": [
+    false,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    false,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    false,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    false,
+    false,
+    false
+   ],
    "cfg-operateurs-gsm": [
     false,
     false,
@@ -24349,6 +24663,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "imp-grille-salariale": [
     false,
     false,
     false
@@ -26325,6 +26644,26 @@
     false,
     false
    ],
+   "m10-affectations": [
+    false,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    false,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    false,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    false,
+    false,
+    false
+   ],
    "cfg-operateurs-gsm": [
     false,
     false,
@@ -26446,6 +26785,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "imp-grille-salariale": [
     false,
     false,
     false
@@ -28422,6 +28766,26 @@
     false,
     false
    ],
+   "m10-affectations": [
+    false,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    false,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    false,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    false,
+    false,
+    false
+   ],
    "cfg-operateurs-gsm": [
     false,
     false,
@@ -28543,6 +28907,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "imp-grille-salariale": [
     false,
     false,
     false
@@ -30519,6 +30888,26 @@
     false,
     false
    ],
+   "m10-affectations": [
+    false,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    false,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    false,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    false,
+    false,
+    false
+   ],
    "cfg-operateurs-gsm": [
     false,
     false,
@@ -30640,6 +31029,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "imp-grille-salariale": [
     false,
     false,
     false
@@ -32616,6 +33010,26 @@
     false,
     false
    ],
+   "m10-affectations": [
+    false,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    false,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    false,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    false,
+    false,
+    false
+   ],
    "cfg-operateurs-gsm": [
     false,
     false,
@@ -32737,6 +33151,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "imp-grille-salariale": [
     false,
     false,
     false
@@ -34713,6 +35132,26 @@
     true,
     false
    ],
+   "m10-affectations": [
+    false,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    false,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    false,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    false,
+    false,
+    false
+   ],
    "cfg-operateurs-gsm": [
     false,
     false,
@@ -34834,6 +35273,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "imp-grille-salariale": [
     false,
     false,
     false
@@ -36810,6 +37254,26 @@
     false,
     false
    ],
+   "m10-affectations": [
+    false,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    false,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    false,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    false,
+    false,
+    false
+   ],
    "cfg-operateurs-gsm": [
     false,
     false,
@@ -36931,6 +37395,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "imp-grille-salariale": [
     false,
     false,
     false
@@ -38907,6 +39376,26 @@
     false,
     false
    ],
+   "m10-affectations": [
+    false,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    false,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    false,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    false,
+    false,
+    false
+   ],
    "cfg-operateurs-gsm": [
     false,
     false,
@@ -39028,6 +39517,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "imp-grille-salariale": [
     false,
     false,
     false
@@ -41004,6 +41498,26 @@
     false,
     false
    ],
+   "m10-affectations": [
+    false,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    false,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    false,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    false,
+    false,
+    false
+   ],
    "cfg-operateurs-gsm": [
     false,
     false,
@@ -41125,6 +41639,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "imp-grille-salariale": [
     false,
     false,
     false
@@ -43101,6 +43620,26 @@
     false,
     false
    ],
+   "m10-affectations": [
+    false,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    false,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    false,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    false,
+    false,
+    false
+   ],
    "cfg-operateurs-gsm": [
     false,
     false,
@@ -43222,6 +43761,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "imp-grille-salariale": [
     false,
     false,
     false
@@ -45198,6 +45742,26 @@
     false,
     false
    ],
+   "m10-affectations": [
+    true,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    true,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    true,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    false,
+    false,
+    false
+   ],
    "cfg-operateurs-gsm": [
     false,
     false,
@@ -45319,6 +45883,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "imp-grille-salariale": [
     false,
     false,
     false
@@ -47295,6 +47864,26 @@
     false,
     false
    ],
+   "m10-affectations": [
+    false,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    false,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    false,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    false,
+    false,
+    false
+   ],
    "cfg-operateurs-gsm": [
     false,
     false,
@@ -47416,6 +48005,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "imp-grille-salariale": [
     false,
     false,
     false
@@ -49392,6 +49986,26 @@
     true,
     false
    ],
+   "m10-affectations": [
+    false,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    false,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    false,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    false,
+    false,
+    false
+   ],
    "cfg-operateurs-gsm": [
     false,
     false,
@@ -49513,6 +50127,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "imp-grille-salariale": [
     false,
     false,
     false
@@ -51489,6 +52108,26 @@
     false,
     false
    ],
+   "m10-affectations": [
+    false,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    false,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    false,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    false,
+    false,
+    false
+   ],
    "cfg-operateurs-gsm": [
     false,
     false,
@@ -51610,6 +52249,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "imp-grille-salariale": [
     false,
     false,
     false
@@ -53586,6 +54230,26 @@
     false,
     false
    ],
+   "m10-affectations": [
+    false,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    false,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    false,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    false,
+    false,
+    false
+   ],
    "cfg-operateurs-gsm": [
     false,
     false,
@@ -53707,6 +54371,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "imp-grille-salariale": [
     false,
     false,
     false
@@ -55683,6 +56352,26 @@
     false,
     false
    ],
+   "m10-affectations": [
+    false,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    false,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    false,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    false,
+    false,
+    false
+   ],
    "cfg-operateurs-gsm": [
     false,
     false,
@@ -55804,6 +56493,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "imp-grille-salariale": [
     false,
     false,
     false
@@ -57780,6 +58474,26 @@
     false,
     false
    ],
+   "m10-affectations": [
+    false,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    false,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    false,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    false,
+    false,
+    false
+   ],
    "cfg-operateurs-gsm": [
     false,
     false,
@@ -57901,6 +58615,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "imp-grille-salariale": [
     false,
     false,
     false
@@ -59877,6 +60596,26 @@
     false,
     false
    ],
+   "m10-affectations": [
+    false,
+    false,
+    false
+   ],
+   "m10-remunerations-a-valider": [
+    false,
+    false,
+    false
+   ],
+   "m10-grille-salariale": [
+    false,
+    false,
+    false
+   ],
+   "pil-stats-rh": [
+    false,
+    false,
+    false
+   ],
    "cfg-operateurs-gsm": [
     false,
     false,
@@ -59998,6 +60737,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "imp-grille-salariale": [
     false,
     false,
     false

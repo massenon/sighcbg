@@ -30,7 +30,7 @@
    "libelle": "Se déconnecter",
    "rect": [
     760.7,
-    334.0,
+    400.0,
     163.3,
     38.0
    ]
@@ -92,41 +92,53 @@
   "recherche-globale": [
    294.0,
    10.0,
-   284.7,
+   264.4,
    36.0
   ],
   "barre-actions": [
-   865.3,
+   824.8,
    10.0,
    99.4,
    36.0
   ],
   "barre-plein-ecran": [
-   968.8,
+   928.2,
    10.0,
    36.0,
    36.0
   ],
+  "barre-synchro": [
+   1077.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1102.6,
+   14.0,
+   9.0,
+   9.0
+  ],
   "barre-cloche": [
-   1118.1,
+   1117.6,
    10.0,
    36.0,
    36.0
   ],
   "barre-profil": [
-   1164.1,
+   1163.6,
    0.0,
    263.9,
    56.0
   ],
   "nom-courant": [
-   1210.1,
+   1209.6,
    14.5,
    160.0,
    14.0
   ],
   "role-courant": [
-   1210.1,
+   1209.6,
    28.5,
    195.9,
    13.0
@@ -327,7 +339,7 @@
    496.0,
    48.0,
    448.0,
-   336.0
+   402.0
   ],
   "kit:modale-entete": [
    496.0,
@@ -345,7 +357,7 @@
    496.0,
    117.0,
    448.0,
-   204.0
+   270.0
   ],
   "profil-nom": [
    588.0,
@@ -365,33 +377,39 @@
    200.0,
    38.0
   ],
-  "profil-lien:sup-assistant": [
+  "profil-lien:auth-reset": [
    724.0,
    221.0,
+   200.0,
+   58.0
+  ],
+  "profil-lien:sup-assistant": [
+   516.0,
+   287.0,
    200.0,
    38.0
   ],
   "profil-lien:aide-apropos": [
-   516.0,
-   267.0,
+   724.0,
+   287.0,
    200.0,
    38.0
   ],
   "profil-lien:contact-editeur": [
-   724.0,
-   267.0,
+   516.0,
+   333.0,
    200.0,
    38.0
   ],
   "kit:modale-pied": [
    496.0,
-   321.0,
+   387.0,
    448.0,
    63.0
   ],
   "profil-deconnexion": [
    760.7,
-   334.0,
+   400.0,
    163.3,
    38.0
   ]
@@ -400,7 +418,7 @@
   {
    "message": "Actions rapides",
    "rect": [
-    865.3,
+    824.8,
     10.0,
     99.4,
     36.0
@@ -409,7 +427,16 @@
   {
    "message": "Plein écran (F11)",
    "rect": [
-    968.8,
+    928.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1077.6,
     10.0,
     36.0,
     36.0
@@ -418,7 +445,7 @@
   {
    "message": "Notifications : aucune alerte en attente",
    "rect": [
-    1118.1,
+    1117.6,
     10.0,
     36.0,
     36.0
@@ -427,7 +454,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1164.1,
+    1163.6,
     0.0,
     263.9,
     56.0

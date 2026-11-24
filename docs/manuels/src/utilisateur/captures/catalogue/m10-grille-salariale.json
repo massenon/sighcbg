@@ -1,0 +1,17 @@
+{
+ "id": "m10-grille-salariale",
+ "titre": "Grille salariale",
+ "libelle": "Grille salariale",
+ "domaine": "RH",
+ "module": "M10",
+ "moduleLibelle": "Affectations et carrière",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m10-grille-salariale"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 650
+}

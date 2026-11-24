@@ -7,8 +7,9 @@
 //   - packages/rbac/data/rbac.json, packages/referentiels/data/manifeste.json, docs/manuels/src/admin/references.json : les droits, les écrans, les gestes.
 // Le rendu PDF est celui de docs/manuels/generer.mjs (captures annotées, table des matières paginée, signets).
 //
-//   node docs/manuels/generer-profils.mjs [--plan] [--sans-pdf] [--garder] [--sans-controle] [<profil>…]
-//
+//   node docs/manuels/generer-profils.mjs [--plan] [--sans-pdf] [--garder] [--sans-controle] [--neutre] [--livraison] [<profil>…]
+//   Page de garde : réelle si un fichier de couverture existe hors du dépôt (SIGH_COUVERTURE, puis ~/.sigh-cbg/couverture.json), sinon neutre ; `--neutre` force la neutre ;
+//   `--livraison` écrit les PDF dans livraison/manuels/profils/ (dossier ignoré par git) au lieu de docs/manuels/profils/.
 // Directives d'un fichier de profil (commentaires HTML) :
 //   <!-- SECTION id -->     reprend la section `id` du manuel complet ; le script ARRÊTE la génération si un écran de ses captures n'est pas ouvert au rôle
 //   <!-- SECTION id? -->    même chose, mais la section est simplement OMISE quand le rôle n'ouvre pas son écran
@@ -30,7 +31,8 @@ const racine = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dManuels = join(racine, 'docs', 'manuels');
 const srcUtil = join(dManuels, 'src', 'utilisateur');
 const srcProfils = join(dManuels, 'src', 'profils');
-const sortieDir = join(dManuels, 'profils');
+const LIVRAISON = process.argv.includes('--livraison');
+const sortieDir = LIVRAISON ? join(racine, 'livraison', 'manuels', 'profils') : join(dManuels, 'profils');
 const lire = (f) => readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
 const json = (f) => JSON.parse(lire(f));
 
@@ -48,18 +50,27 @@ const ecrans = Object.fromEntries(manifeste.ecrans.map((e) => [e.id, e]));
 // Les écrans que le LOGICIEL ajoute au manifeste de la maquette (apps/poste/lib/core/donnees_navigation.dart, `ecransAjoutes` : écran ajouté -> écran modèle) reçoivent les
 // droits de leur modèle, rôle par rôle : le générateur lit la même table que le poste (une source, jamais deux). Les fiches (`…-fiche`) ne sont pas des écrans de menu.
 const modele = {};
+// Écrans réservés à un geste (`ecransReservesAGeste` : écran -> identifiant du geste) : seuls les rôles qui détiennent le geste PAR DÉFAUT (references.json) l'ouvrent.
+const reservesAGeste = {};
 {
   const dart = lire(join(racine, 'apps/poste/lib/core/donnees_navigation.dart'));
-  const constantes = Object.fromEntries([...dart.matchAll(/static const String (\w+) = '([^']+)';/g)].map((m) => [m[1], m[2]]));
+  // Constantes de texte : celles de la navigation, de la rémunération (`rem.`) et des gestes réservés du domaine ; une constante qui en reprend une autre (`= rem.x`) est résolue.
+  const sources = [dart, lire(join(racine, 'apps/poste/lib/donnees/remunerations_poste.dart')), lire(join(racine, 'packages/domaine/lib/src/droits/gestes_reserves.dart'))];
+  const constantes = {};
+  for (const s of sources) for (const m of s.matchAll(/const String (\w+) = '([^']+)';/g)) constantes[m[1]] = m[2];
+  for (const s of sources) for (const m of s.matchAll(/const String (\w+) = (?:\w+\.)?(\w+);/g)) if (constantes[m[2]] && !constantes[m[1]]) constantes[m[1]] = constantes[m[2]];
+  const resoudre = (v) => (v.startsWith("'") ? v.slice(1, -1) : constantes[v.replace(/^\w+\./, '')] || v);
+  const reserves = (dart.match(/ecransReservesAGeste = \{([^}]*)\}/) || [])[1] || '';
+  for (const m of reserves.matchAll(/(\w+|'[^']+'):\s*(\w+)/g)) reservesAGeste[resoudre(m[1])] = resoudre(m[2]);
   const bloc = (dart.match(/ecransAjoutes = \{([\s\S]*?)\n  \};/) || [])[1] || '';
   const fiches = (dart.match(/_fichesAjoutees = \{([\s\S]*?)\n  \};/) || [])[1] || '';
   const libelles = {};
   for (const m of fiches.matchAll(/^\s*(?:'([^']+)'|(\w+)):\s*\(label: '((?:[^'\\]|\\.)*)'/gm)) libelles[m[1] || constantes[m[2]] || m[2]] = m[3].replace(/\\'/g, "'");
-  for (const m of bloc.matchAll(/^\s*(?:'([^']+)'|(\w+)):\s*'([^']+)'/gm)) {
+  for (const m of bloc.matchAll(/^\s*(?:'([^']+)'|(\w+)):\s*('[^']+'|\w+)\s*,/gm)) {
     const id = m[1] || constantes[m[2]] || m[2];
-    const parent = ecrans[m[3]];
+    const parent = ecrans[resoudre(m[3])];
     if (!parent || /-fiche$/.test(id) || ecrans[id]) continue;
-    modele[id] = m[3];
+    modele[id] = resoudre(m[3]);
     ecrans[id] = { ...parent, id, label: libelles[id] || id, hub: false, ajoute: true };
   }
   manifeste.ecrans.push(...Object.values(ecrans).filter((e) => e.ajoute && !manifeste.ecrans.includes(e)));
@@ -97,7 +108,11 @@ function construire(profil) {
   const erreurs = [], avertissements = [];
   const dejaPris = new Set();
   const aRefaire = new Map(); // nom d'origine -> { sortie, role }
-  const droit = (r, e) => rbac.parRole[r]?.[e] ?? (modele[e] ? rbac.parRole[r]?.[modele[e]] : undefined);
+  const detientGeste = (r, geste) => !!references.gestes.find((g) => g.id === geste)?.rolesDefaut.includes(roleParId[r].label);
+  const droit = (r, e) => {
+    if (reservesAGeste[e] && !detientGeste(r, reservesAGeste[e])) return undefined;
+    return rbac.parRole[r]?.[e] ?? (modele[e] ? rbac.parRole[r]?.[modele[e]] : undefined);
+  };
   const permis = (e) => {
     if (!e) return true;
     const x = ecrans[e];
@@ -417,7 +432,7 @@ for (const profil of profils) {
   for (const [nom, dossier] of r.copies) for (const ext of ['png', 'json']) copyFileSync(join(dossier, `${nom}.${ext}`), join(build, 'captures', `${nom}.${ext}`));
   const pdf = join(sortieDir, profil.fichier);
   if (!SANS_PDF) {
-    const g = spawnSync(process.execPath, [join(dManuels, 'generer.mjs'), build, pdf], { stdio: 'inherit', cwd: racine });
+    const g = spawnSync(process.execPath, [join(dManuels, 'generer.mjs'), ...(process.argv.includes('--neutre') ? ['--neutre'] : []), build, pdf], { stdio: 'inherit', cwd: racine });
     if (g.status !== 0) {
       echec = true;
       continue;
@@ -447,7 +462,7 @@ if (PLAN) {
 }
 
 // L'index LISEZ-MOI : profil -> rôle(s) -> écrans principaux -> pages.
-if (!PLAN && !SANS_PDF) {
+if (!PLAN && !SANS_PDF && !LIVRAISON) {
   writeFileSync(fichierPages, JSON.stringify(pagesConnues, null, 1) + '\n');
   const PEU_UTILES = new Set(['AUTH', 'SUP', 'RAP', 'DASH', 'PIL', 'IMP', 'M10X']);
   const lignes = config.profils.map((p) => {
@@ -456,7 +471,7 @@ if (!PLAN && !SANS_PDF) {
     for (const e of manifeste.ecrans) {
       if (e.hub || PEU_UTILES.has(e.module)) continue;
       if (p.modules && !p.modules.includes(e.module)) continue;
-      const d = rl.map((r) => rbac.parRole[r]?.[e.id] ?? (modele[e.id] ? rbac.parRole[r]?.[modele[e.id]] : undefined)).filter((x) => x && x[0]);
+      const d = rl.map((r) => (reservesAGeste[e.id] && !references.gestes.find((g) => g.id === reservesAGeste[e.id])?.rolesDefaut.includes(roleParId[r].label) ? undefined : rbac.parRole[r]?.[e.id] ?? (modele[e.id] ? rbac.parRole[r]?.[modele[e.id]] : undefined))).filter((x) => x && x[0]);
       if (!d.length) continue;
       if (e.module === 'M10' && /^m10-(mes|propositions-planning)$/.test(e.id) && !p.modules) continue;
       const k = e.moduleLabel;

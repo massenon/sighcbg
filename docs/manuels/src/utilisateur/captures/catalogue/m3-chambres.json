@@ -2,9 +2,9 @@
  "id": "m3-chambres",
  "titre": "Chambres & lits",
  "libelle": "Chambres & lits",
- "domaine": "Hospitalisation",
+ "domaine": "Accueil",
  "module": "M3",
- "moduleLibelle": "Hospitalisation",
+ "moduleLibelle": "Hospitalisés et lits",
  "role": "admin",
  "mode": "fileul",
  "capture": true,
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 523
+ "dureeMs": 737
 }
