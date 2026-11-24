@@ -41,6 +41,17 @@ const List<String> champsPersonnelVisiblesEquipeRh = [
   'telephone',
   'situation',
   'statut',
+  // Identité PROFESSIONNELLE du médecin, imprimée sur les certificats (formulaire du personnel, types de pièces en éditeur riche, 24/11/2026) : déjà publique.
+  'titreMedical',
+  'numeroOrdre',
+];
+
+/// LES DONNÉES PERSONNELLES RÉSERVÉES (formulaire du personnel, 24/11/2026) : ni paie ni technique, mais pas de l'identité professionnelle (date de naissance, sortie de
+/// l'agent et son motif). MASQUÉES à la portée « équipe » par prudence, comme tout champ hors de la liste blanche ; leur ouverture à l'équipe est une proposition à valider.
+const List<String> champsPersonnelReservesRh = [
+  'dateNaissance',
+  'dateSortie',
+  'motifSortie',
 ];
 
 /// LES CHAMPS DE PAIE ET LEURS MARQUAGES : masqués à la portée « équipe » (salaire, catégorie, date d'embauche, numéro CNSS, assurance, primes, valeurs d'attente et leurs
@@ -81,15 +92,16 @@ const List<String> champsPersonnelTechniquesRh = [
   'origine',
 ];
 
-/// `visible`, `paie`, `technique` ou `null` (champ NON CLASSÉ : le test de la fiche échoue, et la projection ne le montre pas).
+/// `visible`, `paie`, `reserve`, `technique` ou `null` (champ NON CLASSÉ : le test de la fiche échoue, et la projection ne le montre pas).
 String? classeChampPersonnelRh(String champ) {
   if (champsPersonnelVisiblesEquipeRh.contains(champ)) return 'visible';
   if (champsPersonnelPaieRh.contains(champ)) return 'paie';
+  if (champsPersonnelReservesRh.contains(champ)) return 'reserve';
   if (champsPersonnelTechniquesRh.contains(champ)) return 'technique';
   return null;
 }
 
-/// Les champs de [champs] que ni la liste blanche, ni les champs de paie, ni les champs techniques ne classent : à classer avant de livrer.
+/// Les champs de [champs] que ni la liste blanche, ni les champs de paie, ni les données réservées, ni les champs techniques ne classent : à classer avant de livrer.
 List<String> champsPersonnelNonClassesRh(Iterable<String> champs) => [
       for (final c in champs)
         if (classeChampPersonnelRh(c) == null) c
