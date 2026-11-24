@@ -45,7 +45,7 @@
   <li>Il <b>n’applique aucune règle de gestion</b> (tarifs, droits, stock) : tout cela se fait sur la mère et les postes.</li>
   <li>Il <b>ne génère pas</b> les codes d’appairage et <b>ne choisit pas</b> le fournisseur de SMS depuis l’écran : le code se génère sur la console de la mère, le fournisseur se règle dans le fichier <code>.env</code> du serveur.</li>
   <li>Il <b>ne fait pas tourner</b> la clé de la clinique (c’est la mère) : voir 7.7.</li>
-  <li>Il n’est <b>pas nécessaire</b> pour travailler : sans relais, la mère et les postes du réseau local fonctionnent ; ce sont les téléphones, les SMS, la satisfaction en ligne et la copie hors site qui s’arrêtent.</li>
+  <li>Il n’est <b>pas nécessaire</b> pour travailler : sans relais, la mère et les postes fonctionnent chacun de leur côté ; ce sont les échanges des postes fileuls qui passent par lui (chemin par défaut depuis le 24/11/2026, voir le chapitre du poste mère, « Rattacher un poste fileul »), les téléphones, les SMS, la satisfaction en ligne et la copie hors site qui attendent son retour. Avec le chemin « Les deux », les postes du bâtiment continuent par le réseau local.</li>
 </ul>
 
 <h2 id="rw-installer">7.2 Installer le relais sur un hébergement cPanel, pas à pas</h2>
@@ -54,7 +54,7 @@
   <li><b>Préparer les fichiers</b> (sur un ordinateur de développement) : dans le dossier <code>apps/web</code>, lancer <code>composer install --no-dev --optimize-autoloader</code>. Cela télécharge les composants du relais.</li>
   <li><b>Téléverser</b> tout le dossier <code>apps/web</code> sur l’hébergeur (gestionnaire de fichiers de cPanel). La racine web du domaine doit pointer sur le sous-dossier <code>public/</code>.</li>
   <li><b>Créer la base</b> : dans cPanel, « Bases de données PostgreSQL », créer une base et son utilisateur, noter le mot de passe.</li>
-  <li><b>Écrire le fichier <code>.env</code></b> : copier <code>production.env.exemple</code> en <code>.env</code> à la racine du dossier téléversé, puis renseigner <code>APP_URL</code> (l’adresse du relais), <code>APP_KEY</code>, les lignes <code>DB_*</code> (base, utilisateur, mot de passe) et <code>RELAIS_SECRET_MERE</code> : un texte <b>long et aléatoire</b> (32 caractères au moins) qui sera recopié sur la mère. Ce fichier ne va <b>jamais</b> dans le dépôt ni dans un courriel.</li>
+  <li><b>Écrire le fichier <code>.env</code></b> : copier <code>production.env.exemple</code> en <code>.env</code> à la racine du dossier téléversé, puis renseigner <code>APP_URL</code> (l’adresse du relais, en <b>https://</b> avec un certificat valide, par exemple <code>https://sighcbg.digitonpro.com</code>), <code>APP_KEY</code>, les lignes <code>DB_*</code> (base, utilisateur, mot de passe) et <code>RELAIS_SECRET_MERE</code> : un texte <b>long et aléatoire</b> (32 caractères au moins) qui sera recopié sur la mère. Ce fichier ne va <b>jamais</b> dans le dépôt ni dans un courriel.</li>
   <li><b>Créer les tables et le compte du panneau</b> (terminal cPanel, ou tâche cron ponctuelle) :
 <pre>php artisan migrate --force
 php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caracteres-minimum'</pre>
@@ -71,8 +71,10 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
     <tr><td><code>relais:sms-envoyer</code></td><td>chaque minute, sans chevauchement</td><td>envoie les SMS déposés par la mère (plafond du jour, cinq tentatives au plus), abandonne les périmés, <b>efface</b> numéro et texte, purge les lignes terminées</td></tr>
     <tr><td><code>relais:exporter</code></td><td>chaque jour à 03 h 00</td><td>export de la base du relais</td></tr>
     <tr><td><code>relais:purger --oui</code></td><td>chaque jour à 03 h 10</td><td>purge du journal d’audit au-delà de la conservation (jamais des enveloppes)</td></tr>
+    <tr><td><code>relais:nettoyer --oui</code></td><td>chaque jour à 03 h 20</td><td>retire des <b>boîtes d’appareil</b> (postes fileuls et téléphones) les enveloppes que la mère a <b>accusées</b> et qui ont plus de <code>RELAIS_RETENTION_BOITES_JOURS</code> jours (7 d’attente) ; jamais le journal de la mère, ni une enveloppe non accusée (ADR-0010)</td></tr>
   </tbody>
 </table>
+<div class="encadre info"><span class="titre">Postes fileuls par le relais : taille et quota (ADR-0010)</span><p>Trois réglages du fichier <code>.env</code> bornent les boîtes des appareils, sans jamais lire leur contenu : <code>RELAIS_ENVELOPPE_OCTETS_MAX</code> (taille maximale d’une enveloppe, 4 Mo d’attente : à garder sous le <code>post_max_size</code> de PHP de l’hébergeur), <code>RELAIS_QUOTA_BOITE_OCTETS</code> (octets en attente non relevés par boîte, 64 Mo d’attente), <code>RELAIS_RETENTION_BOITES_JOURS</code> (7 jours). Un dépôt au-delà est refusé en le nommant (« enveloppe trop grosse », « quota dépassé ») et repart seul quand la boîte se vide. Valeurs d’attente, à ajuster après mesure (<code>docs/guides/mesurer-le-quota-du-relais.md</code>).</p></div>
 <div class="encadre attention" data-titre="Si cela ne marche pas : l’installation">
   <ul>
     <li><b>Page blanche ou erreur 500</b> : le fichier <code>.env</code> est absent ou incomplet, ou la racine web ne pointe pas sur <code>public/</code>.</li>
