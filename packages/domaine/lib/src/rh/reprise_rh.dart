@@ -77,11 +77,49 @@ PosteRh posteRhDepuisFiche(Map<String, Object?> p) => PosteRh(
     effectifCible: (_num(p['effectif'] ?? p['effectifCible']))?.toInt() ?? 1,
     archive: _archivee(p));
 
-/// LE POSTE DE L'ORGANIGRAMME qui correspond au dossier d'un agent : d'abord l'intitulé identique (sans casse ni accents), puis le poste dont l'agent est le titulaire nommé à l'organigramme,
+/// UNE CORRESPONDANCE EXPLICITE entre l'intitulé du dossier d'un agent du JEU DE DÉMONSTRATION et son poste à l'organigramme (24/11/2026, Direction : « il faut corriger ces limites »).
+/// L'intitulé du dossier (« Comptable ») ne se lit pas tel quel à l'organigramme (« Responsable Comptable » ou « Facturation Caisse » : deux comptables, deux postes) : la table est POSÉE ICI,
+/// documentée, et non devinée à la volée. Elle ne s'applique qu'à un agent marqué `fictif`, dont l'identifiant ET l'intitulé du dossier sont ceux de la table ; [poste] se lit comme le code
+/// du poste à l'organigramme, ou, à défaut de code, comme son intitulé. Tout autre agent (vrai magasin) garde la règle prudente de [posteCorrespondant] : poste non reconnu, rien n'est créé.
+class CorrespondancePosteDossier {
+  const CorrespondancePosteDossier(this.agentId, this.intituleDossier, this.poste);
+  final String agentId, intituleDossier, poste;
+}
+
+const List<CorrespondancePosteDossier> correspondancesPosteDossierJeu = [
+  CorrespondancePosteDossier('m-001', 'Directeur Général', 'DG/ MC'),
+  CorrespondancePosteDossier('m-002', 'Comptable', 'Responsable Comptable'),
+  CorrespondancePosteDossier('m-003', 'Responsable des ressources humaines', 'CARH'),
+  CorrespondancePosteDossier('m-004', 'Médecin', 'MG'),
+  CorrespondancePosteDossier('m-005', 'Infirmier', 'RSI'),
+  CorrespondancePosteDossier('m-006', 'Direction', 'Assistant de Direction'),
+  CorrespondancePosteDossier('m-007', 'Comptable', 'FC'),
+  CorrespondancePosteDossier('m-008', 'Responsable des ressources humaines', 'CARH'),
+];
+
+/// Les agents actifs SANS affectation en cours (leur nom, pour la liste « à affecter à la main » de l'écran de migration ; jamais écrite au journal).
+List<String> agentsSansAffectation({required Iterable<Map<String, Object?>> personnel, required Iterable<Map<String, Object?>> affectations}) {
+  final affectes = {for (final a in affectations) if (!_archivee(a)) '${a['agentId'] ?? ''}'};
+  return [
+    for (final e in personnel)
+      if (!_archivee(e) && '${e['id'] ?? ''}'.isNotEmpty && !affectes.contains('${e['id']}'))
+        '${e['nomComplet'] ?? '${e['nom'] ?? ''} ${e['prenom'] ?? ''}'}'.trim()
+  ];
+}
+
+/// LE POSTE DE L'ORGANIGRAMME qui correspond au dossier d'un agent : d'abord la table explicite du jeu ([correspondancesPosteDossierJeu], agent fictif seulement), puis l'intitulé identique (sans casse ni accents), puis le poste dont l'agent est le titulaire nommé à l'organigramme,
 /// puis le SEUL poste dont l'intitulé commence par celui du dossier. Aucun ou plusieurs candidats : `null` (on ne devine pas).
 Map<String, Object?>? posteCorrespondant(Map<String, Object?> agent, Iterable<Map<String, Object?>> postes) {
   final actifs = [for (final p in postes) if (!_archivee(p)) p];
   final texte = normaliserIntitule(agent['poste']);
+  if (agent['fictif'] == true) {
+    for (final c in correspondancesPosteDossierJeu) {
+      if (c.agentId != '${agent['id']}' || normaliserIntitule(c.intituleDossier) != texte) continue;
+      final cle = normaliserIntitule(c.poste);
+      final vus = [for (final p in actifs) if (normaliserIntitule(p['code']) == cle || normaliserIntitule(intitulePoste(p)) == cle) p];
+      if (vus.length == 1) return vus.first;
+    }
+  }
   final nom = normaliserIntitule(agent['nomComplet'] ?? '${agent['nom'] ?? ''} ${agent['prenom'] ?? ''}');
   if (texte.isNotEmpty) {
     final exacts = [for (final p in actifs) if (normaliserIntitule(intitulePoste(p)) == texte) p];

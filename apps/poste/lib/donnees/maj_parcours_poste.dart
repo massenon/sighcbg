@@ -107,8 +107,11 @@ class JournalMaj {
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
 class RapportMigrationMaj {
-  RapportMigrationMaj({required this.schemaAvant, required this.schemaApres, required this.pasFaits, required this.comptesAvant, required this.comptesApres, required this.ecarts, this.duree = Duration.zero, this.alerteArret});
+  RapportMigrationMaj({required this.schemaAvant, required this.schemaApres, required this.pasFaits, required this.comptesAvant, required this.comptesApres, required this.ecarts, this.duree = Duration.zero, this.alerteArret, this.agentsAAffecter = const []});
   final int schemaAvant;
+
+  /// Les agents actifs SANS affectation après la migration (poste du dossier non reconnu à l'organigramme : rien n'a été créé) : la liste « à affecter à la main » de l'écran. Affichée, jamais journalisée.
+  final List<String> agentsAAffecter;
   final int schemaApres;
 
   /// Les numéros de migration jouées dans CET appel (une migration déjà faite par un appel interrompu n'y figure pas : elle est reprise, jamais rejouée).
@@ -247,7 +250,10 @@ class MigrationExplicite {
       if (_etat.existsSync()) _etat.deleteSync();
       await apresMigration?.call(schemaFinal);
     }
-    return RapportMigrationMaj(schemaAvant: depart, schemaApres: schemaFinal, pasFaits: faits, comptesAvant: avant, comptesApres: cApres, ecarts: ecarts, duree: duree, alerteArret: alerte);
+    final aAffecter = faits.contains(3) || cible >= 3
+        ? agentsSansAffectation(personnel: apres.collections['personnel'] ?? const [], affectations: apres.collections[colAffectations] ?? const [])
+        : const <String>[];
+    return RapportMigrationMaj(schemaAvant: depart, schemaApres: schemaFinal, pasFaits: faits, comptesAvant: avant, comptesApres: cApres, ecarts: ecarts, duree: duree, alerteArret: alerte, agentsAAffecter: aAffecter);
   }
 
   /// « FAIRE UNE COPIE MAINTENANT » avant l'ouverture du magasin (le service d'export n'est pas encore là) : les fichiers du magasin sont copiés tels quels (déjà chiffrés) dans
