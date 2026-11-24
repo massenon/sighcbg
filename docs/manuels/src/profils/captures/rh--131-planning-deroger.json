@@ -1,0 +1,725 @@
+{
+ "nom": "rh--131-planning-deroger",
+ "ecran": "m10-employe-profil",
+ "role": "da",
+ "taille": [
+  1440.0,
+  1500.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Déroger",
+   "rect": [
+    1113.7,
+    116.0,
+    92.2,
+    28.0
+   ]
+  },
+  {
+   "libelle": "Remplacer le régime",
+   "rect": [
+    1206.0,
+    115.0,
+    168.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Semaine",
+   "rect": [
+    1252.0,
+    792.0,
+    71.3,
+    28.0
+   ]
+  },
+  {
+   "libelle": "Mois",
+   "rect": [
+    1323.3,
+    791.0,
+    50.7,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Modèle de la semaine",
+   "rect": [
+    1059.4,
+    1188.0,
+    173.9,
+    28.0
+   ]
+  },
+  {
+   "libelle": "Modèle du mois",
+   "rect": [
+    1233.3,
+    1187.0,
+    140.7,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Annuler",
+   "rect": [
+    856.6,
+    1068.0,
+    84.1,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Enregistrer la version",
+   "rect": [
+    948.7,
+    1068.0,
+    199.3,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Semaine précédente",
+   "icone": true,
+   "rect": [
+    1180.0,
+    788.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Semaine suivante",
+   "icone": true,
+   "rect": [
+    1216.0,
+    788.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fermer",
+   "icone": true,
+   "rect": [
+    1112.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1500.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1500.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   270.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   294.0,
+   10.0,
+   248.9,
+   36.0
+  ],
+  "barre-actions": [
+   793.7,
+   10.0,
+   99.4,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   897.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-cloche": [
+   1046.5,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1066.5,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1092.5,
+   0.0,
+   335.5,
+   56.0
+  ],
+  "nom-courant": [
+   1138.5,
+   14.5,
+   160.0,
+   14.0
+  ],
+  "role-courant": [
+   1138.5,
+   28.5,
+   267.5,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   105.4,
+   36.0
+  ],
+  "domaine-Soins": [
+   113.4,
+   60.0,
+   92.2,
+   36.0
+  ],
+  "domaine-Logistique": [
+   205.7,
+   60.0,
+   126.2,
+   36.0
+  ],
+  "domaine-Finances": [
+   331.9,
+   60.0,
+   116.4,
+   36.0
+  ],
+  "domaine-RH": [
+   448.3,
+   60.0,
+   74.1,
+   36.0
+  ],
+  "domaine-Administration": [
+   522.4,
+   60.0,
+   154.7,
+   36.0
+  ],
+  "domaine-Système": [
+   677.0,
+   60.0,
+   113.9,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   790.9,
+   60.0,
+   110.2,
+   36.0
+  ],
+  "raccourci-Patients": [
+   918.1,
+   60.0,
+   99.1,
+   36.0
+  ],
+  "raccourci-Consultations": [
+   1019.2,
+   60.0,
+   137.3,
+   36.0
+  ],
+  "raccourci-Pharmacie": [
+   1158.4,
+   60.0,
+   115.9,
+   36.0
+  ],
+  "raccourci-Facturation": [
+   1276.3,
+   60.0,
+   120.7,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "m10-employe-profil|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   1371.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   -91.0,
+   1390.0,
+   1720.0
+  ],
+  "kit:onglets-barre": [
+   45.0,
+   25.0,
+   1350.0,
+   43.0
+  ],
+  "kit:onglet:infos": [
+   45.0,
+   25.0,
+   115.3,
+   42.0
+  ],
+  "kit:onglet:planning": [
+   160.3,
+   25.0,
+   146.4,
+   42.0
+  ],
+  "kit:onglet:planning-individuel:actif": [
+   306.7,
+   25.0,
+   158.9,
+   42.0
+  ],
+  "kit:onglet:primes": [
+   465.7,
+   25.0,
+   138.7,
+   42.0
+  ],
+  "kit:onglet:presences": [
+   604.4,
+   25.0,
+   168.9,
+   42.0
+  ],
+  "kit:onglet:evaluations": [
+   773.3,
+   25.0,
+   192.0,
+   42.0
+  ],
+  "kit:onglet:assurances": [
+   965.3,
+   25.0,
+   109.4,
+   42.0
+  ],
+  "pli:regime": [
+   45.0,
+   100.0,
+   1350.0,
+   535.0
+  ],
+  "kit:carte-entete": [
+   46.0,
+   101.0,
+   1348.0,
+   59.0
+  ],
+  "kit:carte-titre": [
+   66.0,
+   120.0,
+   1047.7,
+   20.0
+  ],
+  "pli:valeur:vacations": [
+   405.0,
+   306.0,
+   196.8,
+   16.0
+  ],
+  "pli:valeur:repos": [
+   405.0,
+   346.0,
+   63.3,
+   16.0
+  ],
+  "pli:valeur:cycle": [
+   405.0,
+   386.0,
+   40.5,
+   16.0
+  ],
+  "pli:valeur:honoraire": [
+   405.0,
+   426.0,
+   37.7,
+   16.0
+  ],
+  "pli:valeur:heureDebut": [
+   405.0,
+   466.0,
+   174.0,
+   16.0
+  ],
+  "pli:valeur:heureFin": [
+   405.0,
+   506.0,
+   174.0,
+   16.0
+  ],
+  "pli:valeur:dureeHeures": [
+   405.0,
+   546.0,
+   174.0,
+   16.0
+  ],
+  "pli:valeur:jours": [
+   405.0,
+   586.0,
+   239.0,
+   16.0
+  ],
+  "kit:kpi": [
+   45.0,
+   651.0,
+   328.5,
+   106.0
+  ],
+  "kit:kpi-libelle": [
+   62.0,
+   668.0,
+   123.6,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   62.0,
+   688.0,
+   14.9,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   320.5,
+   668.0,
+   36.0,
+   36.0
+  ],
+  "kit:kpi-indice": [
+   1083.5,
+   724.0,
+   209.9,
+   16.0
+  ],
+  "pli:precedent": [
+   1180.0,
+   788.0,
+   36.0,
+   36.0
+  ],
+  "pli:suivant": [
+   1216.0,
+   788.0,
+   36.0,
+   36.0
+  ],
+  "pli:vue:semaine": [
+   1252.0,
+   792.0,
+   71.3,
+   28.0
+  ],
+  "pli:vue:mois": [
+   1323.3,
+   791.0,
+   50.7,
+   30.0
+  ],
+  "ppe:carte": [
+   45.0,
+   1172.0,
+   1350.0,
+   395.0
+  ],
+  "ppe:definir:hebdomadaire": [
+   1059.4,
+   1188.0,
+   173.9,
+   28.0
+  ],
+  "ppe:definir:mensuel": [
+   1233.3,
+   1187.0,
+   140.7,
+   30.0
+  ],
+  "kit:vide": [
+   66.0,
+   1252.0,
+   1308.0,
+   236.0
+  ],
+  "kit:vide-icone": [
+   696.0,
+   1308.0,
+   48.0,
+   48.0
+  ],
+  "kit:note": [
+   66.0,
+   1496.0,
+   1308.0,
+   50.0
+  ],
+  "pied-legal": [
+   0.0,
+   1471.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   1478.0,
+   1392.0,
+   16.0
+  ],
+  "kit:modale-panneau": [
+   272.0,
+   48.0,
+   896.0,
+   1070.0
+  ],
+  "kit:modale-entete": [
+   272.0,
+   48.0,
+   896.0,
+   75.0
+  ],
+  "kit:modale-titre": [
+   292.0,
+   64.0,
+   235.0,
+   24.0
+  ],
+  "kit:modale-corps": [
+   272.0,
+   123.0,
+   896.0,
+   932.0
+  ],
+  "kit:formulaire": [
+   292.0,
+   201.0,
+   856.0,
+   838.0
+  ],
+  "kit:champ:dateEffet": [
+   292.0,
+   201.0,
+   420.0,
+   60.0
+  ],
+  "kit:section": [
+   292.0,
+   277.0,
+   856.0,
+   29.0
+  ],
+  "kit:champ:vacations": [
+   292.0,
+   322.0,
+   856.0,
+   60.0
+  ],
+  "kit:champ:repos": [
+   292.0,
+   398.0,
+   420.0,
+   60.0
+  ],
+  "kit:champ:cycle": [
+   728.0,
+   398.0,
+   420.0,
+   60.0
+  ],
+  "kit:champ:heureDebut": [
+   292.0,
+   474.0,
+   274.7,
+   60.0
+  ],
+  "kit:champ:heureFin": [
+   582.7,
+   474.0,
+   274.7,
+   60.0
+  ],
+  "kit:champ:dureeHeures": [
+   873.3,
+   474.0,
+   274.7,
+   60.0
+  ],
+  "kit:champ:jours": [
+   292.0,
+   550.0,
+   856.0,
+   60.0
+  ],
+  "kit:champ:honoraire": [
+   292.0,
+   626.0,
+   420.0,
+   80.0
+  ],
+  "kit:champ:honorairePeriodicite": [
+   728.0,
+   626.0,
+   420.0,
+   60.0
+  ],
+  "kit:champ:sourceDocument": [
+   292.0,
+   767.0,
+   856.0,
+   80.0
+  ],
+  "kit:champ:aValider": [
+   292.0,
+   863.0,
+   856.0,
+   80.0
+  ],
+  "kit:champ:motif": [
+   292.0,
+   959.0,
+   856.0,
+   80.0
+  ],
+  "kit:modale-pied": [
+   272.0,
+   1055.0,
+   896.0,
+   63.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    793.7,
+    10.0,
+    99.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    897.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "9 alerte(s) en attente",
+   "rect": [
+    1046.5,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1092.5,
+    0.0,
+    335.5,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Semaine précédente",
+   "rect": [
+    1180.0,
+    788.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Semaine suivante",
+   "rect": [
+    1216.0,
+    788.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fermer",
+   "rect": [
+    1112.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}

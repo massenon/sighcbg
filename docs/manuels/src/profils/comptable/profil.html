@@ -1,0 +1,78 @@
+<!-- COMMUN bienvenue -->
+<!-- COMMUN connexion -->
+
+<h1 id="journee">Votre journée type de comptable</h1>
+<p>Toute écriture que vous validez doit être <strong>équilibrée</strong> : le logiciel refuse un déséquilibre et nomme l’écart. Une écriture validée ne se réécrit pas : on la contre-passe.</p>
+<ol class="etapes">
+  <li><strong>Le matin</strong> : vous lisez vos notifications et le tableau de bord comptable.</li>
+  <li><strong>Les écritures</strong> : vous saisissez et validez les écritures de la journée.</li>
+  <li><strong>La caisse</strong> : vous validez les clôtures de session des caissiers et vous qualifiez les écarts.</li>
+  <li><strong>La banque</strong> : vous consultez les rapprochements entre la banque et la comptabilité.</li>
+  <li><strong>Le mois et l’exercice</strong> : balance, états financiers, clôture, fiscalité.</li>
+</ol>
+
+<h1 id="scenario-ecritures">Scénario 1 : saisir et valider des écritures</h1>
+<p class="but">Saisie, validation et consultation des écritures, avec contrôle d’équilibre ; puis journaux, grand livre et balance.</p>
+<!-- SECTION ecritures -->
+<!-- SECTION journaux -->
+
+<h1 id="scenario-banque">Scénario 2 : rapprocher la banque</h1>
+<p class="but">L’écran <strong>Banques &amp; rapprochements</strong> tient les comptes de trésorerie de la clinique et les états de rapprochement avec la comptabilité : solde du compte en comptabilité, solde du relevé bancaire, écart.</p>
+<figure class="capture" data-capture="captures/@ecran-m12-banques">
+  <figcaption>L’écran <strong>Banques &amp; rapprochements</strong> : les comptes bancaires et les rapprochements.</figcaption>
+</figure>
+<div class="encadre info"><span class="titre">Information</span><p>Un compte bancaire <strong>s’archive</strong>, il ne se supprime pas. Les commandes <strong>Nouveau</strong>, <strong>Modifier</strong> et <strong>Archiver</strong> n’apparaissent que si votre rôle a le droit d’écrire ou d’annuler sur cet écran. Les états de rapprochement s’impriment depuis la ligne.</p></div>
+
+<h1 id="scenario-caisse">Scénario 3 : valider la caisse et qualifier les écarts</h1>
+<p class="but">Un caissier clôture seul ; vous validez ensuite sa session, vous relisez le fond reporté, le théorique, le compté et l’écart, et vous qualifiez l’écart en manquant (charge) ou en excédent (produit), avec un motif.</p>
+<div class="tache">
+<p class="prerequis">pour valider, le geste réservé <strong>Valider la clôture d’une session de caisse</strong> (par défaut : le comptable, la Directrice de l’Administration et des Finances et l’administrateur ; réglable dans <strong>Rôles et permissions</strong>) ; pour qualifier un écart, le geste réservé voisin.</p>
+<p class="chemin">Finances ➔ Facturation &amp; Caisse ➔ Sessions de caisse</p>
+<ol class="etapes">
+  <li>Ouvrez <strong>Sessions de caisse</strong>. Les indicateurs du haut comptent les sessions, celles <strong>en attente de validation</strong> et les <strong>écarts à qualifier</strong>.</li>
+  <li>Sur une session <strong>en attente de validation</strong>, relisez la ligne : <strong>Fond reporté</strong>, <strong>Théorique</strong>, <strong>Compté</strong>, <strong>Écart</strong>. Le caissier a clôturé <strong>seul</strong> ; c’est à vous de vérifier.</li>
+  <li>Cliquez sur <strong>Valider la clôture</strong> : la session passe à l’état <strong>CLOTUREE</strong>.</li>
+  <li>S’il y a un écart, cliquez sur <strong>Qualifier l’écart</strong> et classez-le en <strong>manquant</strong> (charge) ou en <strong>excédent</strong> (produit), avec un motif. Une écriture de régularisation, datée et motivée, remplace alors l’écriture d’attente ; la session close n’est jamais réécrite.</li>
+  <li>L’icône <strong>Brouillard de caisse</strong> imprime le détail de la session par mode de paiement et par catégorie.</li>
+</ol>
+<figure class="capture" data-capture="captures/241-session-attente-validation" data-recadrage="0,120,1440,720" data-cibles='[{"bouton":"Valider la clôture","de":"haut","long":50,"num":3},{"bouton":"Qualifier l’écart","de":"bas","long":50,"num":4}]'>
+  <figcaption>Une clôture <strong>en attente de validation</strong>, vue par le comptable : <span class="pastille">3</span> <strong>Valider la clôture</strong> ; <span class="pastille">4</span> <strong>Qualifier l’écart</strong> (ici un manquant de 1 000 FCFA).</figcaption>
+</figure>
+</div>
+<div class="encadre alerte"><span class="titre">Refus nommés</span><p><strong>CLOTURE_VALIDEE_PAR_SON_AGENT</strong> : on ne valide jamais sa propre clôture, même quand on détient le geste de validation (le comptable qui a tenu une caisse ne valide pas la sienne). L’agent d’une session ne qualifie jamais non plus son propre écart : le refus nomme la raison.</p></div>
+<div class="encadre info"><span class="titre">Information</span><p>Une session en attente de validation n’empêche pas d’en ouvrir une autre. Les trois états d’une session sont <strong>OUVERTE</strong>, <strong>EN_ATTENTE_VALIDATION</strong> et <strong>CLOTUREE</strong>.</p></div>
+<!-- SECTION annuler-reglement -->
+<!-- SECTION facture-tiers? -->
+<!-- SECTION facture-entreprise? -->
+
+<h1 id="scenario-cloture">Scénario 4 : balance, états financiers et clôture</h1>
+<p class="but">À la fin du mois ou de l’exercice, vous contrôlez la balance, vous éditez les états financiers et vous clôturez en deux gestes.</p>
+<!-- SECTION cloture -->
+<!-- SECTION etats-financiers -->
+<!-- SECTION inventaire-cloture -->
+
+<h1 id="scenario-fiscalite">Scénario 5 : fiscalité et taux</h1>
+<p class="but">La liasse fiscale et le classeur de référence s’importent et se vérifient avant d’être appliqués ; les taux et le barème de l’AIB se confirment à une date.</p>
+<!-- SECTION liasse-import? -->
+<!-- SECTION taux? -->
+<!-- SECTION paie? -->
+
+<!-- COMMUN recherche -->
+<!-- COMMUN synchronisation -->
+<!-- COMMUN refus -->
+<!-- COMMUN jamais -->
+
+<h1 id="memo">Aide-mémoire du comptable</h1>
+<table class="simple">
+  <tr><th style="width:34%">Je dois…</th><th>Où et comment</th></tr>
+  <tr><td>Saisir une écriture</td><td><strong>Écritures comptables</strong> ➔ <strong>Nouveau</strong> ; elle doit être équilibrée (débit = crédit)</td></tr>
+  <tr><td>Corriger une écriture validée</td><td>Jamais en la modifiant : contre-passez et ressaisissez</td></tr>
+  <tr><td>Valider la caisse</td><td><strong>Sessions de caisse</strong> ➔ <strong>Valider la clôture</strong> (jamais la vôtre)</td></tr>
+  <tr><td>Qualifier un écart de caisse</td><td><strong>Qualifier l’écart</strong> : manquant (charge) ou excédent (produit), avec motif</td></tr>
+  <tr><td>Annuler un règlement</td><td><strong>Paiements</strong> ➔ historique ➔ annulation motivée (contre-passation)</td></tr>
+  <tr><td>Rapprocher la banque</td><td><strong>Banques &amp; rapprochements</strong></td></tr>
+  <tr><td>Clôturer</td><td><strong>Exercices &amp; clôtures</strong> : pré-clôture, puis clôture en deux gestes</td></tr>
+  <tr><td>Un taux est « à valider »</td><td>Ne le remplacez pas par une valeur probable : confirmez-le avec le geste prévu, ou attendez la source officielle</td></tr>
+  <tr><td>Retrouver une pièce</td><td><span class="touche">Ctrl</span> + <span class="touche">K</span></td></tr>
+</table>
+<!-- COMMUN memo-general -->

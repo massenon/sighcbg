@@ -1,0 +1,64 @@
+<!-- COMMUN bienvenue -->
+<!-- COMMUN connexion -->
+
+<h1 id="journee">Votre journée type à la caisse et à la pharmacie</h1>
+<p>Le caissier tient une <strong>session de caisse</strong> : on n’encaisse que dans une session ouverte à son nom. Tant qu’aucune session n’est ouverte, la caisse, la facturation, l’encaissement et la vente de la pharmacie sont verrouillés.</p>
+<ol class="etapes">
+  <li><strong>Début de vacation</strong> : vous ouvrez votre caisse en comptant le fond reporté, pièce par pièce (le billetage).</li>
+  <li><strong>Pendant la journée</strong> : vous encaissez les prescriptions et les factures, vous délivrez les médicaments à la pharmacie, vous imprimez les reçus.</li>
+  <li><strong>Les imprévus</strong> : un remboursement ne se fait que sur un <strong>bon validé</strong> ; un trop-perçu se rend en espèces ou se laisse au <strong>crédit du patient</strong>.</li>
+  <li><strong>Fin de vacation</strong> : vous comptez le tiroir par coupure et vous <strong>clôturez seul</strong> ; une autre personne <strong>valide</strong> ensuite.</li>
+  <li><strong>L’écart</strong> éventuel entre le compté et le théorique est nommé : le comptable le qualifie (manquant ou excédent).</li>
+</ol>
+
+<h1 id="scenario-session">Scénario 1 : la session de caisse, de l’ouverture à l’écart</h1>
+<p class="but">Ouverture avec billetage, clôture seul, validation par une autre personne, qualification d’un écart.</p>
+<!-- SECTION session-caisse -->
+
+<h1 id="scenario-encaisser">Scénario 2 : encaisser</h1>
+<p class="but">Vous encaissez une prescription ligne par ligne, une facture due, ou un règlement en plusieurs versements ; vous imprimez le reçu.</p>
+<!-- SECTION encaisser -->
+<!-- SECTION attente-prix? -->
+<!-- SECTION nouvelle-facture -->
+<!-- SECTION paiements -->
+<!-- SECTION versements -->
+<!-- SECTION recu -->
+<!-- SECTION remise-seuil -->
+
+<h1 id="scenario-pharmacie">Scénario 3 : délivrer une ordonnance à la pharmacie</h1>
+<p class="but">Vous délivrez les médicaments ligne par ligne : ce que le stock ne couvre pas reste à servir.</p>
+<!-- SECTION dispensation -->
+<!-- SECTION stocks? -->
+
+<h1 id="scenario-remboursement">Scénario 4 : rembourser sur un bon validé, gérer le crédit patient</h1>
+<p class="but">Un remboursement n’est jamais libre : il passe par un bon validé. Un trop-perçu se rend ou se conserve au crédit du patient, qui peut ensuite solder une facture.</p>
+<!-- SECTION bons-retour -->
+<!-- SECTION credit-patient -->
+
+<h1 id="scenario-tiers">Scénario 5 : assurance, tiers payeur et facture normalisée</h1>
+<p class="but">Vous vérifiez la carte d’un assuré et vous traitez les prises en charge ; la facture normalisée suit son parcours.</p>
+<!-- SECTION verifier-carte? -->
+<!-- SECTION pec? -->
+<!-- SECTION facture-tiers? -->
+<!-- SECTION mecef? -->
+
+<!-- COMMUN recherche -->
+<!-- COMMUN synchronisation -->
+<!-- COMMUN refus -->
+<!-- COMMUN jamais -->
+
+<h1 id="memo">Aide-mémoire de la caisse-pharmacie</h1>
+<table class="simple">
+  <tr><th style="width:34%">Je dois…</th><th>Où et comment</th></tr>
+  <tr><td>Ouvrir ma caisse</td><td><strong>Caisse</strong> ➔ <strong>Ouvrir ma caisse</strong> : comptez chaque coupure ; l’écart avec le fond attendu est dit à l’écran. Urgence : <strong>Ouverture rapide</strong> (motif obligatoire)</td></tr>
+  <tr><td>Encaisser</td><td>Cochez les prestations, ajoutez le ou les versements ; leur somme doit couvrir exactement les prestations cochées</td></tr>
+  <tr><td>Imprimer le reçu</td><td>Reçu A4 ou ticket 80 mm depuis l’encaissement</td></tr>
+  <tr><td>Rembourser</td><td>Seulement sur un <strong>bon validé</strong> : <strong>Remboursements &amp; annulations</strong></td></tr>
+  <tr><td>Un patient a trop payé</td><td>Vous <strong>choisissez</strong> : rendre en espèces, ou laisser au <strong>crédit patient</strong> ; le choix est tracé</td></tr>
+  <tr><td>Clôturer</td><td><strong>Sessions de caisse</strong> ➔ <strong>Clôturer ma caisse</strong> : comptage par coupure, vous clôturez <strong>seul</strong></td></tr>
+  <tr><td>Faire valider</td><td>Une <strong>autre personne</strong> valide : on ne valide jamais sa propre clôture</td></tr>
+  <tr><td>Il y a un écart</td><td>Donnez le motif à la clôture ; le comptable le qualifie ensuite en manquant ou excédent</td></tr>
+  <tr><td>Délivrer des médicaments</td><td><strong>Dispensation</strong> : ligne par ligne, selon le stock de la pharmacie</td></tr>
+  <tr><td>Je me suis trompé sur un règlement</td><td>Ne le retouchez pas : le comptable ou la DAF l’annule (contre-passation), puis ressaisissez</td></tr>
+</table>
+<!-- COMMUN memo-general -->

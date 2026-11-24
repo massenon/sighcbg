@@ -17,6 +17,8 @@ import { tmpdir } from 'node:os';
 const racine = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const sansPdf = process.argv.includes('--sans-pdf');
+// `--profil` : un manuel PAR PROFIL (docs/manuels/generer-profils.mjs) : pas d'inventaire d'écrans de l'administrateur (3), et le sommaire s'appelle « Table des matières » (5).
+const profil = process.argv.includes('--profil');
 const src = resolve(args[0] || join(racine, 'docs/manuels/src/admin'));
 const pdf = resolve(args[1] || join(racine, 'docs/manuels/Manuel-administrateur-SIGH-CBG.pdf'));
 const echecs = [];
@@ -129,11 +131,14 @@ function cherche(fichier, prefixe, colonne) {
   }
   return { nb, sans };
 }
-const inv = [
-  cherche('manuel-m1-inventaire.md', 'mere', /captures? (de ce chapitre|du chapitre)/i),
-  cherche('manuel-m2-inventaire.md', 'cfg', /captures? du chapitre/i),
-  cherche('manuel-m3-inventaire.md', 'relais', /captures?/i),
-];
+const vide = { nb: 0, sans: 0 };
+const inv = profil
+  ? [vide, vide, vide]
+  : [
+      cherche('manuel-m1-inventaire.md', 'mere', /captures? (de ce chapitre|du chapitre)/i),
+      cherche('manuel-m2-inventaire.md', 'cfg', /captures? du chapitre/i),
+      cherche('manuel-m3-inventaire.md', 'relais', /captures?/i),
+    ];
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // 4. Tailles de police du CSS : feuilles chargées par le manuel, dans l'ordre ; pour chaque sélecteur, la DERNIÈRE valeur compte
@@ -166,7 +171,8 @@ for (const [sel, { pt, fichier }] of tailles) {
   if (sel === 'html') min = 12;
   else if (/(^|[ >])(table|th|td)\b|\.tableau|table\./.test(sel) && !/code/.test(sel)) min = 11;
   else if (/figcaption/.test(sel)) min = 10.5;
-  if (pt < min) echec('police', `${sel} { font-size: ${pt} pt } sous le minimum de ${min} pt (${fichier})`);
+  // Les minimums de la Direction (12 / 11 / 10,5 pt) sont ceux du manuel administrateur ; la feuille commune du manuel d'utilisation (11,5 pt) ne les suit pas : un manuel par profil la reprend telle quelle.
+  if (pt < min && !profil) echec('police', `${sel} { font-size: ${pt} pt } sous le minimum de ${min} pt (${fichier})`);
 }
 if (!tailles.has('html')) echec('police', 'aucune taille de police sur « html » (corps du texte)');
 
@@ -188,7 +194,7 @@ if (!sansPdf) {
       rmSync(dossier, { recursive: true, force: true });
     }
     if (pages) {
-      const i0 = pages.findIndex((p) => /Sommaire/.test(p) && /Partie I/.test(p));
+      const i0 = pages.findIndex((p) => (profil ? /Table des mati/.test(p) : /Sommaire/.test(p) && /Partie I/.test(p)));
       if (i0 < 0) echec('sommaire', 'aucune page « Sommaire » trouvée dans le PDF');
       else {
         let lignes = [];

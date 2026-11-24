@@ -1,0 +1,503 @@
+{
+ "nom": "stock--ruban",
+ "ecran": "dash-stock",
+ "role": "stock",
+ "taille": [
+  1440.0,
+  900.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Pharmacie",
+   "rect": [
+    1036.9,
+    383.0,
+    127.4,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Tableaux de bord par poste",
+   "rect": [
+    1172.3,
+    383.0,
+    243.7,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Voir les alertes",
+   "rect": [
+    865.0,
+    581.5,
+    132.9,
+    28.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   270.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   294.0,
+   10.0,
+   316.3,
+   36.0
+  ],
+  "barre-actions": [
+   928.6,
+   10.0,
+   99.4,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   1032.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-cloche": [
+   1181.4,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1201.4,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1227.4,
+   0.0,
+   200.6,
+   56.0
+  ],
+  "nom-courant": [
+   1273.4,
+   14.5,
+   132.6,
+   14.0
+  ],
+  "role-courant": [
+   1273.4,
+   28.5,
+   114.4,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Logistique": [
+   8.0,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Finances": [
+   135.2,
+   60.0,
+   116.4,
+   36.0
+  ],
+  "domaine-RH": [
+   251.7,
+   60.0,
+   74.0,
+   36.0
+  ],
+  "domaine-Administration": [
+   325.7,
+   60.0,
+   154.7,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   480.3,
+   60.0,
+   111.0,
+   36.0
+  ],
+  "raccourci-Pharmacie": [
+   608.3,
+   60.0,
+   115.9,
+   36.0
+  ],
+  "raccourci-Facturation": [
+   726.2,
+   60.0,
+   120.7,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "panneau-ruban": [
+   0.0,
+   100.0,
+   1440.0,
+   242.0
+  ],
+  "pastille-m6-pharmacie-interne": [
+   248.0,
+   104.0,
+   258.1,
+   32.0
+  ],
+  "pastille-m6-pharmacie-externe": [
+   508.1,
+   104.0,
+   265.4,
+   32.0
+  ],
+  "pastille-m6-dashboard": [
+   775.5,
+   104.0,
+   199.6,
+   32.0
+  ],
+  "pastille-m6-produits": [
+   977.1,
+   104.0,
+   180.9,
+   32.0
+  ],
+  "pastille-m6-produit-fiche": [
+   1160.0,
+   104.0,
+   234.9,
+   32.0
+  ],
+  "pastille-m6-stock-gros": [
+   248.0,
+   136.0,
+   192.6,
+   32.0
+  ],
+  "pastille-m6-stock-detail": [
+   442.6,
+   136.0,
+   214.3,
+   32.0
+  ],
+  "pastille-m6-transferts": [
+   659.0,
+   136.0,
+   210.9,
+   32.0
+  ],
+  "pastille-m6-mouvements": [
+   871.9,
+   136.0,
+   197.9,
+   32.0
+  ],
+  "pastille-m6-lots": [
+   1071.7,
+   136.0,
+   230.9,
+   32.0
+  ],
+  "pastille-m6-alertes": [
+   248.0,
+   168.0,
+   152.6,
+   32.0
+  ],
+  "pastille-m6-inventaire": [
+   402.6,
+   168.0,
+   122.1,
+   32.0
+  ],
+  "pastille-m6-pertes": [
+   526.7,
+   168.0,
+   208.3,
+   32.0
+  ],
+  "pastille-m6-dispensation": [
+   737.0,
+   168.0,
+   135.8,
+   32.0
+  ],
+  "pastille-m6-etiquetage": [
+   874.8,
+   168.0,
+   237.7,
+   32.0
+  ],
+  "pastille-m6-point-ventes": [
+   1114.5,
+   168.0,
+   158.9,
+   32.0
+  ],
+  "pastille-m6-point-stock": [
+   248.0,
+   200.0,
+   202.7,
+   32.0
+  ],
+  "pastille-m6-import-grand-stock": [
+   452.7,
+   200.0,
+   214.2,
+   32.0
+  ],
+  "pastille-m7-besoins": [
+   248.0,
+   241.0,
+   250.8,
+   32.0
+  ],
+  "pastille-m7-commandes": [
+   500.8,
+   241.0,
+   182.6,
+   32.0
+  ],
+  "pastille-m7-livraisons": [
+   685.4,
+   241.0,
+   164.3,
+   32.0
+  ],
+  "pastille-m7-receptions": [
+   851.7,
+   241.0,
+   204.7,
+   32.0
+  ],
+  "pastille-m7-ecarts": [
+   1058.4,
+   241.0,
+   173.3,
+   32.0
+  ],
+  "pastille-m7-pv-reception-consommables": [
+   248.0,
+   273.0,
+   282.5,
+   32.0
+  ],
+  "pastille-m7-pv-reception-reactifs": [
+   532.5,
+   273.0,
+   230.6,
+   32.0
+  ],
+  "pastille-m7-fournisseurs": [
+   765.1,
+   273.0,
+   135.4,
+   32.0
+  ],
+  "pastille-m7-fournisseur-fiche": [
+   902.5,
+   273.0,
+   166.4,
+   32.0
+  ],
+  "pastille-m7-factures-fournisseurs": [
+   1070.9,
+   273.0,
+   195.9,
+   32.0
+  ],
+  "pastille-m7-facture-fournisseur-fiche": [
+   248.0,
+   305.0,
+   219.2,
+   32.0
+  ],
+  "dash-stock|fileul": [
+   0.0,
+   342.0,
+   1440.0,
+   529.0
+  ],
+  "fil-ariane": [
+   24.0,
+   358.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   358.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   163.4,
+   358.0,
+   162.3,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   383.0,
+   398.9,
+   28.0
+  ],
+  "tba:alerte:m6-alertes": [
+   24.0,
+   475.0,
+   458.7,
+   38.0
+  ],
+  "tba:alerte:m6-lots": [
+   490.7,
+   475.0,
+   458.7,
+   38.0
+  ],
+  "tba:premier-regard": [
+   24.0,
+   533.0,
+   1392.0,
+   125.0
+  ],
+  "kit:carte-entete": [
+   25.0,
+   679.0,
+   1390.0,
+   49.0
+  ],
+  "kit:carte-titre": [
+   45.0,
+   693.0,
+   1350.0,
+   20.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   728.0,
+   1390.0,
+   112.0
+  ],
+  "pied-legal": [
+   0.0,
+   871.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   878.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    928.6,
+    10.0,
+    99.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    1032.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "5 alerte(s) en attente",
+   "rect": [
+    1181.4,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1227.4,
+    0.0,
+    200.6,
+    56.0
+   ]
+  },
+  {
+   "message": "Replier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  }
+ ],
+ "onglets": []
+}
