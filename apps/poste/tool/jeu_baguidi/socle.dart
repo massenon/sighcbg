@@ -95,6 +95,7 @@ void _conserverLesGeneriques(Contexte ctx) {
     {'id': 'BAI05', 'statut': 'actif', 'situation': 'tiers_personne_morale', 'taux': 5, 'statutArret': 'non_arrete', 'arrete': false, 'aValider': true, 'source': 'barème de la retenue sur la facture d’un tiers. Proposition à valider : la valeur ne vient que de la décision, texte réglementaire à produire.', 'motif': 'Taux de 5 % (tiers personne morale) semé d’après la décision du 16/11/2026 : à confirmer (motif obligatoire, geste réservé « Confirmer un taux fiscal »).'},
   ]);
   _rouvrirLePharmacien(ctx);
+  _rouvrirLeRh(ctx);
   ctx.note('socle : ${collectionsGeneriques.length} collections génériques recopiées du jeu de référence');
 }
 
@@ -160,6 +161,63 @@ void _rouvrirLePharmacien(Contexte ctx) {
               e.key: switch ('${e.key}') {
                 'M1' || 'RAP' => const [1, 0, 0],
                 'M6' => const [1, 1, 1],
+                _ => e.value,
+              },
+          },
+        }
+      else
+        f,
+  ]);
+}
+
+/// LE RÔLE RH, ROUVERT (réponses de la Direction du 24/11/2026 : « rôle RH rouvert, sans droit paie par défaut »). Même mécanique que le pharmacien : la matrice engendrée (`rbac.json`) le garde
+/// ARCHIVÉ et n'est pas modifiée ; la fiche de rôle (`RBAC05`, datée, motivée) et la fiche de base (`rolesBase`) du jeu le rouvrent. Périmètre : le module Ressources humaines (M10) en entier
+/// (personnel, planning et gardes, présences et pointage, congés, évaluations, événements), les contrats en LECTURE (le salaire reste masqué sans le droit de consulter la rémunération), le tableau
+/// de bord RH. FERMÉS : la paie (M11), les primes et les frais de participation (écrans à droit paie), le coût global de l'agent. Les gestes réservés du module RH (affecter, clôturer, consulter la
+/// carrière, statistiques) lui sont accordés d'ORIGINE par le référentiel des gestes, sans surcharge de fiche ; proposer ou valider une rémunération restent à régler par la Direction. Ce sont des CASES
+/// de la fiche, pas du code : la clinique les change dans « Rôles et permissions ». Les écrans d'affectation et de carrière s'ajoutent avec les lots suivants.
+void _rouvrirLeRh(Contexte ctx) {
+  const lectureSeule = {'voir': true, 'editer': false, 'annuler': false};
+  const ferme = {'voir': false};
+  final fiche = <String, Object?>{
+    'id': 'RBAC05',
+    'role': 'rh',
+    'libelleOrigine': 'Responsable RH',
+    'statut': 'actif',
+    'droits': {
+      'M10': {'voir': true, 'editer': true, 'annuler': true},
+      // Fermés EXPLICITEMENT : ce que la maquette rendait au rôle d'origine (dossiers M1, paie M11, rapports, tableaux de bord) ne revient pas par défaut.
+      for (final m in const ['M1', 'M11', 'RAP', 'DASH']) m: {'voir': false, 'editer': false, 'annuler': false},
+    },
+    'droitsEcrans': {
+      'dash-rh': lectureSeule,
+      'm10-contrats': lectureSeule,
+      for (final e in const ['m10-primes', 'm10-participations', 'm10-cout-agent']) e: ferme,
+    },
+    'droitsGestes': <String, bool>{},
+    'definiLe': '2026-11-24',
+    'definiPar': 'Direction',
+    'motif': 'Rôle rouvert sur décision de la Direction du 24/11/2026 (il avait été rouvert le 06/11/2026 avec tous les modules, puis son périmètre est resté porté par la DAF). Périmètre : '
+        'ressources humaines (M10) sans droit paie : personnel, planning et gardes, présences, congés, contrats en lecture sans salaire, évaluations, événements. La paie (M11), les primes, les frais de '
+        'participation et la rémunération restent fermés. Réouverture d’un rôle archivé : rien n’avait été supprimé. Les cases se règlent dans « Rôles et permissions ».',
+  };
+  ctx.remplacer('rbac', [for (final f in ctx.fiches('rbac')) f['role'] == 'rh' ? fiche : f]);
+  ctx.remplacer('rolesBase', [
+    for (final f in ctx.fiches('rolesBase'))
+      if (f['id'] == 'rh')
+        {
+          ...f,
+          'archive': false,
+          'ecrans': {
+            for (final e in (fiche['droitsEcrans'] as Map).entries)
+              if ((e.value as Map)['voir'] == true) '${e.key}': [1, (e.value as Map)['editer'] == true ? 1 : 0, (e.value as Map)['annuler'] == true ? 1 : 0],
+            for (final e in const ['index', 'auth-forgot', 'auth-reset', 'auth-2fa', 'auth-lock', 'error-404', 'error-403', 'plan-du-site', 'aide-apropos', 'contact-editeur', 'sup-assistant', 'enquete-publique', 'parametres-hub']) e: const [1, 1, 1],
+          },
+          'modules': {
+            for (final e in (f['modules'] as Map).entries)
+              e.key: switch ('${e.key}') {
+                'M10' => const [1, 1, 1],
+                'M1' || 'M11' || 'RAP' || 'DASH' => const [0, 0, 0],
                 _ => e.value,
               },
           },
