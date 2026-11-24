@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'package:sigh_sync/sigh_sync.dart' show accesOrigineRelais;
 
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
@@ -185,6 +186,7 @@ class _EtatDemandesAcces extends EtatEcranMra<EcranDemandesAcces> {
               const ColonneTableau(cle: 'roleTexte', libelle: 'Rôle souhaité'),
               const ColonneTableau(cle: 'identifiant', libelle: 'Identifiant'),
               const ColonneTableau(cle: 'poste', libelle: 'Poste'),
+              const ColonneTableau(cle: 'provenance', libelle: 'Provenance'),
               const ColonneTableau(cle: 'date', libelle: 'Date'),
               ColonneTableau(
                   cle: 'etatTexte',
@@ -206,6 +208,8 @@ class _EtatDemandesAcces extends EtatEcranMra<EcranDemandesAcces> {
                   'roleTexte': _libelleRole('${d['role']}'),
                   'identifiant': d['identifiant'],
                   'poste': '${d['poste_nom'] ?? ''}'.isEmpty ? '${d['poste']}' : '${d['poste_nom']}',
+                  // Le chemin de la demande (24/11/2026) : déposée au relais par un poste hors du bâtiment, ou reçue en réseau local.
+                  'provenance': d['origine'] == accesOrigineRelais ? 'Relais (Internet)' : 'Réseau local',
                   'date': d['cree_le'] is num ? dateHeureMra(DateTime.fromMillisecondsSinceEpoch((d['cree_le'] as num).toInt())) : nonDisponible,
                   'etat': d['etat'],
                   'etatTexte': daLibelleEtat('${d['etat']}'),
