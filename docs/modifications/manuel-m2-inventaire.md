@@ -39,6 +39,10 @@ Colonne « Captures du chapitre » : les fichiers `docs/manuels/src/admin/captur
 | `cfg-pair` | Échanges entre postes (mode pair) | non | aucune | 127-pair-echanges |
 | `cfg-smtp` | Messagerie (SMTP) | 8.4 | admin-43 | 128-messagerie-smtp |
 | `cfg-base-portable` | Export, import et mise à jour | 11.5 à 11.9 | admin-38, 39 | 129-base-export-import, 130-base-export-fait |
+| `cfg-synchronisation` | Synchronisation (santé de la synchronisation du poste, 23/11/2026) | non | aucune | 196-poste-synchronisation |
+| `cfg-acte-fiche` | Fiche acte / prestation (ouverte par la recherche, 23/11/2026) | non | aucune | 201-fiche-acte |
+| `m14-soignant-fiche` | Fiche prescripteur / exécutant (ouverte par la recherche, 23/11/2026) | non | aucune | 202-fiche-prescripteur |
+| `cfg-analyse-fiche` | Fiche analyse (ouverte par la recherche, 23/11/2026) | non | aucune | 203-fiche-analyse |
 | `m2-tarifs-consultation` | Tarifs de consultation | non | aucune | 76-consultation-tarifs, 77-consultation-tarifs-apres, 78-consultation-proposer |
 
 ### Rangée « Sécurité & Utilisateurs » (M14), 8 écrans + page d'accueil du module

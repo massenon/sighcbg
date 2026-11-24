@@ -151,6 +151,26 @@ void main() {
   setUp(() => CoquePoste.panneauOuvertAuDemarrage = false);
   tearDown(ToastsSigh.viderPourTests);
 
+  // Le manifeste ADAPTÉ (écrans que le logiciel ajoute à la maquette) et ses droits, pour le générateur du catalogue (docs/manuels/generer-catalogue.mjs).
+  test('catalogue : manifeste adapté', skip: _sortie == null || _lot != null, () {
+    final m = _donnees.manifeste, x = _donnees.matrice;
+    final roles = [for (final r in x.roles) r];
+    _ecrire('_adapte', {
+      'domaines': [for (final d in m.domaines) {'nom': d.nom}],
+      'modules': [for (final r in m.rangees) {'code': r.code, 'label': r.label, 'domaine': r.domaine, 'alias': r.alias, 'secondaire': r.secondaire, 'ecrans': r.ecrans}],
+      'ecrans': [
+        for (final e in m.tousLesEcrans)
+          {'id': e.id, 'label': e.label, 'module': e.module, 'moduleLabel': e.moduleLabel, 'domaine': e.domaine, 'hub': e.hub, 'standalone': e.standalone, 'universel': e.universel, 'roles': e.roles}
+      ],
+      'roles': [for (final r in roles) {'id': r, 'label': x.libelle(r) ?? r, 'archive': x.estArchive(r)}],
+      'parRole': {
+        for (final r in roles)
+          r: {
+            for (final e in m.tousLesEcrans) e.id: [x.droit(r, e.id).voir, x.droit(r, e.id).editer, x.droit(r, e.id).annuler]
+          }
+      },
+    });
+  });
   final ecrans = _donnees.manifeste.tousLesEcrans.toList();
   var rang = -1, n = 1, k = 0;
   if (_lot != null) {

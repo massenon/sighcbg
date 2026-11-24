@@ -154,7 +154,7 @@
 <li><span class="num-rouge">1</span>Confirme l’archivage.</li>
 </ul>
 <div class="encadre attention">
-  <p><b>Ne jamais chercher à supprimer</b> : aucun écran du logiciel ne supprime une fiche (règle RG-14 : « supprimer » veut dire « archiver »). Un secteur archivé se retrouve dans la Corbeille (voir « Paramètres système »).</p>
+  <p><b>Ne jamais chercher à supprimer</b> : aucun écran du logiciel ne supprime une fiche (« supprimer » veut dire « archiver »). Un secteur archivé se retrouve dans la Corbeille (voir « Paramètres système »).</p>
 </div>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
@@ -221,7 +221,7 @@
 <figcaption>L’aperçu d’un état avec l’en-tête officiel.</figcaption>
 </figure>
 <div class="encadre attention">
-  <p><b>Ne pas modifier le sigle à la légère.</b> Il préfixe les numéros de pièces et les codes de dossiers : les codes déjà attribués ne changent jamais (RG-01), mais les nouveaux porteraient le nouveau sigle. Une valeur inventée ne remplace pas une valeur officielle : l’IFU et le RCCM se corrigent à l’écran « Paramètres fiscaux », qui les valide.</p>
+  <p><b>Ne pas modifier le sigle à la légère.</b> Il préfixe les numéros de pièces et les codes de dossiers : les codes déjà attribués ne changent jamais, mais les nouveaux porteraient le nouveau sigle. Une valeur inventée ne remplace pas une valeur officielle : l’IFU et le RCCM se corrigent à l’écran « Paramètres fiscaux », qui les valide.</p>
 </div>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
@@ -771,7 +771,7 @@
 <figcaption>Règles métier versionnées.</figcaption>
 </figure>
 <h2 id="cfg-fiscalite">3.19 Paramètres fiscaux (IFU / RCCM)</h2>
-<p class="chapo">L’<b>identité légale</b> de la clinique (celle qui s’imprime sur les factures et les états), la <b>numérotation des pièces</b> et le calendrier des documents. Elle se valide à la première configuration, puis se modifie <b>par versions datées</b> : une pièce émise garde l’en-tête de sa date. La validation appartient à la Direction, à la DAF ou à l’administrateur système, et est journalisée (RG-12).</p>
+<p class="chapo">L’<b>identité légale</b> de la clinique (celle qui s’imprime sur les factures et les états), la <b>numérotation des pièces</b> et le calendrier des documents. Elle se valide à la première configuration, puis se modifie <b>par versions datées</b> : une pièce émise garde l’en-tête de sa date. La validation appartient à la Direction, à la DAF ou à l’administrateur système, et est journalisée.</p>
 <ul>
   <li><b>Bandeau d’état</b> : orange « Identité légale à valider (première configuration) » tant que la validation n’est pas faite ; vert une fois validée.</li>
   <li><b>Carte « Identification fiscale de l’établissement »</b> : dénomination sociale, forme juridique, <b>IFU (13 chiffres)</b>, <b>RCCM</b>, autorisation d’ouverture, adresse fiscale, devise (FCFA) et son code ISO (XOF), <b>régime de TVA</b> et <b>régime d’imposition</b>.</li>
@@ -794,7 +794,7 @@
   <li>Relire la <b>Dénomination sociale</b>, l’<b>IFU (13 chiffres)</b>, le <b>RCCM</b> et l’<b>Adresse fiscale</b> avec le document officiel sous les yeux.</li>
   <li>Choisir le <b>Régime de TVA</b> dans la liste (« Assujetti à la TVA » ou « Exonéré de TVA ») puis le <b>Régime d’imposition</b> (repères 1 et 2 de la figure suivante).</li>
   <li>Corriger ce qui doit l’être, puis cliquer sur <b>Enregistrer</b>.</li>
-  <li>Cliquer sur <b>Valider l’identité légale</b> (repère 1). Une fenêtre de confirmation rappelle ce que la validation atteste ; elle est journalisée (RG-12) et ne modifie aucune valeur.</li>
+  <li>Cliquer sur <b>Valider l’identité légale</b> (repère 1). Une fenêtre de confirmation rappelle ce que la validation atteste ; elle est journalisée et ne modifie aucune valeur.</li>
   <li>Confirmer par <b>Valider</b>. Toute modification ultérieure crée une version datée et remet la configuration à l’état « à revalider ». Le bandeau passe au vert ; la nouvelle version apparaît dans le tableau des versions.</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-186-fiscalite-regimes-choisis" data-recadrage="0,380,1440,560" data-cibles='[{"cle": "kit:champ:regimeTva", "de": "haut", "long": 50, "num": 1}, {"cle": "kit:champ:regimeImposition", "de": "bas", "long": 50, "num": 2}]'>
@@ -979,7 +979,7 @@
 <figcaption>Vue d’un profil « Direction » : le barème se lit, mais « Arrêter ce taux » est absent (le geste <code>fiscal_confirmer</code> n’est pas accordé d’origine) ; la phrase du haut dit pourquoi.</figcaption>
 </figure>
 <div class="encadre attention" data-titre="Ce que le logiciel ne fait jamais">
-  <p>Chaque validation exige un <b>motif</b>, un <b>décideur</b> et une <b>date de décision</b> (refus nommés <code>PARAM_MOTIF_ABSENT</code>, <code>AIB_MOTIF_ABSENT</code>) ; l’auteur et son rôle sont tracés au journal (RG-12). Le <b>5 %</b> est arrêté (07/09/2026) ; le <b>1 %</b> et le <b>3 %</b> restent « non arrêtés, à valider » tant que la Direction n’a pas décidé : sans taux arrêté, le logiciel applique 0 % mais garde le refus de vente à un acheteur à IFU actif. Aucune écriture d’AIB subi n’est passée sans décision.</p>
+  <p>Chaque validation exige un <b>motif</b>, un <b>décideur</b> et une <b>date de décision</b> (refus nommés <code>PARAM_MOTIF_ABSENT</code>, <code>AIB_MOTIF_ABSENT</code>) ; l’auteur et son rôle sont tracés au journal. Le <b>5 %</b> est arrêté (07/09/2026) ; le <b>1 %</b> et le <b>3 %</b> restent « non arrêtés, à valider » tant que la Direction n’a pas décidé : sans taux arrêté, le logiciel applique 0 % mais garde le refus de vente à un acheteur à IFU actif. Aucune écriture d’AIB subi n’est passée sans décision.</p>
 </div>
 <div class="encadre info">
   <p>Ce qu’il reste à fournir par l’expert-comptable, et à citer au motif : la confirmation des comptes 4492 (AIB subi), 4478 (AIB retenu), 891 (imputation) et 401000 (fournisseur) au plan SYSCOHADA de la clinique ; la base (hors taxes ou facturé) ; le texte réglementaire des taux de 1 % et de 3 % et leur champ d’application (loi de finances, communiqué de la direction des impôts). Rien de cela n’a été inventé dans le logiciel.</p>
@@ -1160,7 +1160,7 @@
 </ul>
 <ul>
   <li><b>Onglet « Installation et données »</b> : les compteurs du poste, le <b>contenu du jeu de données</b> collection par collection (enregistrements, actifs, archivés), et les commandes d’export et de sauvegarde de la clé de chiffrement.</li>
-  <li><b>Onglet « Corbeille »</b> : tout ce qui a été <b>archivé</b>, par module, avec qui l’a archivé, quand et pourquoi ; bouton <b>Restaurer</b>. C’est ici qu’on retrouve un secteur, un type ou une fiche archivée par erreur (règle RG-14 : rien n’est supprimé).</li>
+  <li><b>Onglet « Corbeille »</b> : tout ce qui a été <b>archivé</b>, par module, avec qui l’a archivé, quand et pourquoi ; bouton <b>Restaurer</b>. C’est ici qu’on retrouve un secteur, un type ou une fiche archivée par erreur (rien n’est supprimé).</li>
   <li><b>Onglet « Primes et évaluations »</b> : les activités de paie qui ouvrent droit à primes.</li>
   <li><b>Onglet « Barème NS 131 »</b> : le barème de la note de service 131.</li>
   <li><b>Onglet « Relais en ligne »</b> : l’état de la liaison avec le relais web.</li>
@@ -1222,7 +1222,7 @@
   </ul>
 </div>
 <h3 id="cfg-production">Jeux de test, mise en production et suppression physique</h3>
-<p>Les données livrées avec le logiciel sont des <b>données de démonstration</b>. Avant l’ouverture de la clinique à ses agents, on <b>archive</b> ce jeu (mise en production) : rien n’est supprimé (RG-14), les fiches archivées sortent des écrans et restent dans la Corbeille. L’onglet <b>Jeux de test</b> en est le poste de commande.</p>
+<p>Les données livrées avec le logiciel sont des <b>données de démonstration</b>. Avant l’ouverture de la clinique à ses agents, on <b>archive</b> ce jeu (mise en production) : rien n’est supprimé, les fiches archivées sortent des écrans et restent dans la Corbeille. L’onglet <b>Jeux de test</b> en est le poste de commande.</p>
 <figure class="capture" data-capture="captures/cfg-113-systeme-jeux-test" data-recadrage="0,0,1440,1800" data-cibles='[{"cle": "cfb:reinit:bascule", "de": "bas", "num": 1}]'>
 <figcaption>Onglet « Jeux de test » : la réinitialisation est <b>verrouillée</b> par défaut ; le cadre dit ce qui serait archivé et ce qui serait conservé.</figcaption>
 </figure>
@@ -1240,7 +1240,7 @@
   <li><b>Sauvegarder d’abord</b> : onglet <b>Installation et données</b>, cliquer sur <b>Sauvegarder la clé de chiffrement</b> et copier le dossier des données.</li>
   <li>Ouvrir l’onglet <b>Jeux de test</b>. Cocher <b>Autoriser la réinitialisation des jeux de test sur ce poste</b> (repère 1) : une fenêtre rappelle que, sur un poste en production, la laisser fermée est la seule position raisonnable ; confirmer par <b>Autoriser</b>. L’ouverture est journalisée.</li>
   <li>La carte <b>Mise en production</b> apparaît. Cliquer sur <b>Archiver le jeu de démonstration</b> (repère 2).</li>
-  <li>La fenêtre dit que <b>rien n’est supprimé (RG-14)</b>. Saisir le <b>motif</b> (« Mise en production de la clinique ») puis cliquer de nouveau sur <b>Archiver le jeu de démonstration</b>.</li>
+  <li>La fenêtre dit que <b>rien n’est supprimé</b>. Saisir le <b>motif</b> (« Mise en production de la clinique ») puis cliquer de nouveau sur <b>Archiver le jeu de démonstration</b>.</li>
   <li>Lire la carte <b>Bilan de l’archivage</b> : fiches archivées par collection.</li>
   <li><b>Décocher la bascule</b> pour reverrouiller.</li>
 </ol>
@@ -1267,7 +1267,7 @@
 <figcaption>Le bilan de l’archivage.</figcaption>
 </figure>
 <div class="encadre attention">
-  <p>Les <b>compteurs de numérotation ne reculent pas</b> : un code archivé n’est jamais réattribué (RG-01). Les factures de démonstration (et leurs numéros « exemple de démonstration ») sont archivées avec le jeu : aucune facture réelle ne porte un numéro fabriqué. L’archivage ne touche pas les données essentielles : à remplacer écran par écran (personnel, postes, soignants, fournisseurs, assureurs, comptes de trésorerie, comptes de démonstration à archiver, produits, tarifs, barèmes, numéros d’ambulances, matrice des droits).</p>
+  <p>Les <b>compteurs de numérotation ne reculent pas</b> : un code archivé n’est jamais réattribué. Les factures de démonstration (et leurs numéros « exemple de démonstration ») sont archivées avec le jeu : aucune facture réelle ne porte un numéro fabriqué. L’archivage ne touche pas les données essentielles : à remplacer écran par écran (personnel, postes, soignants, fournisseurs, assureurs, comptes de trésorerie, comptes de démonstration à archiver, produits, tarifs, barèmes, numéros d’ambulances, matrice des droits).</p>
 </div>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
@@ -1276,7 +1276,7 @@
   </ul>
 </div>
 <h3 id="cfg-production-supprimer">Suppression physique (poste d’essai seulement)</h3>
-<p>La suppression physique est une <b>porte distincte, contraire à RG-14</b> : elle vide l’activité, la Corbeille et le journal, <b>sans retour</b>, et remet la numérotation à zéro. <b>Ne jamais l’utiliser pour une mise en production.</b> Elle sert à vider un poste d’essai. Elle conserve les référentiels, le paramétrage, les tarifs, les droits, les comptes et le calendrier fiscal.</p>
+<p>La suppression physique est une <b>porte distincte, contraire à la règle « jamais de suppression »</b> : elle vide l’activité, la Corbeille et le journal, <b>sans retour</b>, et remet la numérotation à zéro. <b>Ne jamais l’utiliser pour une mise en production.</b> Elle sert à vider un poste d’essai. Elle conserve les référentiels, le paramétrage, les tarifs, les droits, les comptes et le calendrier fiscal.</p>
 <ol class="etapes">
   <li>Une <b>sauvegarde chiffrée</b> (fichier <code>.sghx</code>, clé de la clinique) est écrite puis relue <b>avant</b> toute suppression ; si elle échoue, <b>rien n’est supprimé</b>.</li>
   <li>Autoriser la réinitialisation (comme ci-dessus), puis cliquer sur <b>Suppression physique des jeux de test</b> (repère 1).</li>
@@ -1438,7 +1438,7 @@
 <div class="encadre info"><span class="titre">À savoir</span><p>L’état lit le journal des versements : une facture réglée <b>avant</b> l’introduction des versements n’y figure pas ; l’écran « Recettes par période » la couvre.</p></div>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Le total est à zéro ➔ aucune modalité n’a encaissé à cette date : vérifier la date « Du » (au format jj/mm/aaaa).</li><li>L’écran n’apparaît pas au menu ➔ votre rôle n’a pas le droit de lire « Recettes par période » (les deux écrans partagent ce droit).</li></ul></div>
 <h3 id="cfg-rapprochement-mm">Rapprochement Mobile Money</h3>
-<p>Le rapprochement confronte les versements Mobile Money saisis à la caisse au <b>relevé de l’opérateur</b>, par <b>référence ET par montant</b>. Quand les deux concordent, le versement passe à l’état <b>rapproché</b> : il porte la date, l’auteur et le rôle de celui qui a rapproché (une ligne du journal d’audit est écrite, RG-12). Le rapprochement ne modifie jamais le versement. Le relevé est <b>collé</b> dans l’écran (une ligne par transaction, « référence ; montant ») : le logiciel ne le lit pas chez l’opérateur ; les références sont comparées sans tenir compte des majuscules.</p>
+<p>Le rapprochement confronte les versements Mobile Money saisis à la caisse au <b>relevé de l’opérateur</b>, par <b>référence ET par montant</b>. Quand les deux concordent, le versement passe à l’état <b>rapproché</b> : il porte la date, l’auteur et le rôle de celui qui a rapproché (une ligne du journal d’audit est écrite). Le rapprochement ne modifie jamais le versement. Le relevé est <b>collé</b> dans l’écran (une ligne par transaction, « référence ; montant ») : le logiciel ne le lit pas chez l’opérateur ; les références sont comparées sans tenir compte des majuscules.</p>
 <p>Le droit de rapprocher est le <b>geste réservé <code>rapprocher_mobile_money</code></b> : d’origine, le comptable, la DAF et l’administrateur système l’ont ; la fiche d’un rôle (Rôles &amp; permissions) l’accorde ou le retire (annexe B.3). Sans ce geste, la zone de saisie du relevé est <b>absente</b> (elle n’est pas grisée) et l’écran se lit seulement.</p>
 <ol class="etapes">
   <li>Ouvrir <span class="ch">Finances ➔ Facturation &amp; Caisse ➔ Rapprochement Mobile Money</span>. Les cartes disent combien de versements restent <b>À rapprocher</b> et combien sont déjà <b>Rapprochés</b> ; le tableau « Versements Mobile Money à rapprocher » les liste.</li>
@@ -1488,6 +1488,121 @@
   <li><span class="num-rouge">1</span>La note « lecture seule » remplace la zone de saisie.</li>
 </ul>
 <div class="encadre attention"><span class="titre">Limites d’usage</span><ul><li><b>Un rapprochement ne s’annule pas</b> : le journal est en ajout seul. Avant de cliquer, vérifier les lignes du relevé.</li><li>Le relevé est collé à la main : le logiciel ne lit rien chez l’opérateur.</li><li>Un versement d’une facture réglée avant l’introduction des versements n’est pas dans cette liste.</li></ul></div>
+<h2 id="cfg-caisse-sessions">3.32 Caisse par sessions : l’écran « Paramètres de caisse »</h2>
+<p class="chapo">Depuis le 23 novembre 2026, on n’encaisse que dans une session de caisse ouverte (voir le manuel d’utilisation, « Ouvrir et clôturer sa caisse »). Cet écran règle ce que la caisse utilise : coffre, fond fixe, réserve de liquidité, seuil de remise, comptes de la comptabilité et coupures du franc CFA.</p>
+<p><b>Qui y a accès par défaut :</b> l’administrateur système et la Directrice de l’Administration et des Finances, qui détiennent le geste réservé <b>Régler les paramètres de caisse</b> (<code>caisse_parametres</code>). L’écran est <b>réservé à ce geste</b> : seuls ses détenteurs l’ouvrent, quel que soit le droit de l’écran « Caisse ». Réglable dans <b>Rôles et permissions</b> (4.3).</p>
+<p class="ch">Finances ➔ Facturation &amp; Caisse ➔ Paramètres de caisse</p>
+<figure class="capture" data-capture="captures/cfg-197-caisse-parametres" data-recadrage="0,120,1440,1700">
+<figcaption>L’écran <b>Paramètres de caisse</b> : une carte par réglage, avec sa valeur en vigueur et le bouton <b>Régler à partir d’une date</b>.</figcaption>
+</figure>
+<h3>Les réglages, avec leur valeur de départ</h3>
+<table class="simple">
+<tr><th style="width:34%">Réglage</th><th style="width:16%">Départ</th><th>Ce qu’il fait</th></tr>
+<tr><td><code>caisse.compteCoffre</code></td><td><em>vide</em></td><td>Compte de classe 5 du plan comptable d’où vient l’<b>alimentation de caisse</b> (Dr caisse / Cr coffre). Refus <code>COFFRE_COMPTE_INCONNU</code> (compte absent du plan) et <code>COFFRE_COMPTE_EST_LA_CAISSE</code>.</td></tr>
+<tr><td><code>caisse.fondDeCaisseFixe</code></td><td>0 FCFA</td><td>Fond attendu à l’ouverture quand le poste n’a aucune clôture précédente.</td></tr>
+<tr><td><code>caisse.reserveLiquidite</code></td><td>0 (vide)</td><td>Espèces minimales de la caisse ; en dessous, une alerte de liquidité s’affiche sur les écrans de session et de remboursement.</td></tr>
+<tr><td><code>caisse.seuilRemisePct</code></td><td>10 %</td><td><b>Proposition à valider</b> : remise exceptionnelle au-delà de laquelle l’émission est refusée (<code>REMISE_AU_DELA_DU_SEUIL</code>) sans l’autorisation d’un détenteur du geste <code>caisse_autoriser_remise</code>.</td></tr>
+<tr><td><code>caisse.plusieursSessionsParGuichet</code></td><td>non</td><td>Autorise plusieurs sessions par guichet, <b>chacune avec son tiroir</b>.</td></tr>
+<tr><td><code>caisse.compteCreditPatient</code></td><td>419100</td><td>Compte du crédit patient (« clients, avances et acomptes reçus »).</td></tr>
+<tr><td><code>caisse.compteAttenteEcart</code></td><td>471000</td><td>Compte d’<b>attente</b> où repose l’écart de caisse tant que le comptable ne l’a pas qualifié.</td></tr>
+<tr><td><code>caisse.compteEcartManquant</code></td><td>658000</td><td>Charge d’un <b>manquant</b> qualifié.</td></tr>
+<tr><td><code>caisse.compteEcartExcedent</code></td><td>758000</td><td>Produit d’un <b>excédent</b> qualifié.</td></tr>
+<tr><td><code>caisse.compteProduitAvoir</code></td><td>706000</td><td>Compte débité par un avoir (produit ou rabais).</td></tr>
+</table>
+<div class="encadre attention" data-titre="Attention : comptes à valider par le comptable">
+<p>Les cinq comptes ci-dessus sont des <b>valeurs de départ « à valider »</b>. Les comptes <b>4191, 471, 658 et 758 ne figurent pas au plan comptable semé du jeu</b> : le comptable les crée dans le plan ou remplace les paramètres. Un avoir ou un crédit antérieur à la décision de la Direction du 23 novembre 2026, écrit au compte 411, se reclasse à la main vers le 4191.</p>
+</div>
+<h3>Comment la caisse écrit : écritures du crédit patient et de l’écart</h3>
+<table class="simple">
+<tr><th style="width:42%">Opération</th><th>Écriture (toujours équilibrée)</th></tr>
+<tr><td>Trop-perçu laissé au crédit du patient</td><td>Dr 571 caisse / Cr 4191 crédit patient (entrée d’espèces de la session)</td></tr>
+<tr><td>Imputation d’un crédit sur une pièce (type de versement « crédit patient »)</td><td>Dr 4191 / Cr 706 : le produit est constaté à l’<b>encaissement</b> (option A de la Direction) ; aucun mouvement d’espèces, jamais le 411</td></tr>
+<tr><td>Remboursement du crédit en espèces</td><td>Dr 4191 / Cr 571</td></tr>
+<tr><td>Avoir non remboursé en espèces</td><td>Dr 706 (ou compte de rabais) / Cr 4191 ; l’avoir d’une facture à une entreprise garde le 411</td></tr>
+<tr><td>Annulation d’une imputation</td><td>Dr 706 / Cr 4191 : le crédit renaît</td></tr>
+<tr><td>Écart de caisse à la clôture</td><td>Écriture en brouillon au compte d’attente 471 ; le comptable qualifie : manquant Dr 658 / Cr 471, excédent Dr 471 / Cr 758, par un mouvement de <b>régularisation</b> daté et motivé. La session close n’est jamais réécrite</td></tr>
+</table>
+<h3>Les coupures du franc CFA</h3>
+<p>La carte <b>Coupures (billets et pièces) proposées au billetage</b> liste les billets (10 000, 5 000, 2 000, 1 000, 500) et les pièces (500, 250, 100, 50, 25, 10, 5) : valeurs <b>à valider</b> (la pièce de 200 de la première livraison est retirée). <b>Nouvelle coupure</b> ouvre la saisie de la <b>Valeur (FCFA)</b>, de la <b>Nature</b> (billet ou pièce) et du libellé ; l’icône <b>Modifier</b> change une coupure, <b>Archiver</b> la retire du billetage (jamais supprimée) et <b>Restaurer</b> la rend. Un poste neuf n’a aucune fiche : les valeurs d’attente servent au billetage et sont enregistrées avant la première modification.</p>
+<figure class="capture" data-capture="captures/cfg-198-caisse-parametres-coupure" data-recadrage="250,30,940,700">
+<figcaption>La fenêtre <b>Nouvelle coupure</b>.</figcaption>
+</figure>
+<div class="encadre attention" data-titre="Refus nommés">
+<p><code>CAISSE_PARAMETRES_GESTE_RESERVE</code> : le rôle ne détient pas le geste (rien n’est écrit). <code>COUPURE_VALEUR_INVALIDE</code> (entier de francs strictement positif), <code>COUPURE_NATURE_INCONNUE</code> (« billet » ou « pièce »), <code>COUPURE_DOUBLON</code> (une coupure en service a déjà cette valeur et cette nature), <code>COUPURE_INTROUVABLE</code>, <code>COUPURE_DERNIERE_EN_SERVICE</code> (sans coupure, aucun billetage n’est possible : on n’archive pas la dernière).</p>
+</div>
+<p>Chaque réglage est <b>versionné par date</b> (« Effective à partir du », avec motif) et peut être posé depuis un poste fileul : il voyage vers la mère. Les gestes de la caisse se règlent dans <b>Rôles et permissions</b> : <code>caisse_session</code> (tenir sa caisse), <code>caisse_valider_cloture</code>, <code>caisse_qualifier_ecart</code> (comptable), <code>approvisionner_caisse</code>, <code>caisse_valider_bon_retour</code> (libellé « Valider un remboursement ») et <code>caisse_autoriser_remise</code> ; la liste complète est en annexe B.6 et au tableau généré de l’annexe N.</p>
+
+<h2 id="cfg-synchro-fileul">3.33 Synchronisation : la santé de ce poste</h2>
+<p class="chapo">L’écran répond à une seule question : ce poste est-il à jour avec la mère, et sinon pourquoi ? Il a un pendant sur la mère (2.11, « Synchronisation »).</p>
+<p><b>Qui y a accès par défaut :</b> les mêmes rôles que l’écran « Ce poste » (administrateur système, Directrice de l’Administration et des Finances) ; réglable dans <b>Rôles et permissions</b>.</p>
+<p class="ch">Système ➔ Configuration Clinique ➔ Synchronisation</p>
+<figure class="capture" data-capture="captures/cfg-196-poste-synchronisation" data-recadrage="0,120,1440,900">
+<figcaption>L’écran <b>Synchronisation</b> d’un poste fileul.</figcaption>
+</figure>
+<ul>
+<li><b>Lien avec la mère</b> et <b>dernier échange</b> : un poste sans mère le dit (« ce n’est pas une panne »).</li>
+<li><b>File d’attente</b> : combien de saisies attendent leur envoi.</li>
+<li><b>Refus à traiter</b>, chacun avec son <b>code</b>, son <b>motif</b> et son <b>geste</b> de correction.</li>
+</ul>
+<div class="encadre info" data-titre="Information">
+<p>Un état non mesuré se dit (« non publié », « jamais vu »), il ne s’affiche jamais comme zéro ni comme vert. Les seuils qui jugent un fileul, un téléphone ou la mère sont des réglages de la famille « mere », décrits en 2.11.</p>
+</div>
+
+<h2 id="cfg-fiches-recherche">3.34 Les fiches ouvertes par la recherche globale</h2>
+<p class="chapo">Depuis le 23 novembre 2026, la recherche globale (Ctrl + K) ouvre la <b>fiche</b> d’un élément, pas une liste. Trois fiches relèvent du domaine « Système » : l’acte, l’analyse et le prescripteur. Elles n’ont pas d’entrée au ruban ; on y arrive par la recherche.</p>
+<p><b>Qui y a accès par défaut :</b> les rôles qui lisent l’écran de liste correspondant (« Tarifs et prix » pour l’acte et l’analyse, « Prescripteurs &amp; exécutants de soins » pour le prescripteur) ; aucun droit n’est inscrit à part : ils se <b>dérivent</b> de l’écran de liste et suivent les changements faits dans <b>Rôles et permissions</b>. La recherche ne propose jamais une fiche dont l’écran est fermé au rôle.</p>
+<figure class="capture" data-capture="captures/cfg-201-fiche-acte" data-recadrage="0,120,1440,700">
+<figcaption>La <b>Fiche acte / prestation</b>.</figcaption>
+</figure>
+<figure class="capture" data-capture="captures/cfg-203-fiche-analyse" data-recadrage="0,120,1440,700">
+<figcaption>La <b>Fiche analyse</b>.</figcaption>
+</figure>
+<figure class="capture" data-capture="captures/cfg-202-fiche-prescripteur" data-recadrage="0,120,1440,700">
+<figcaption>La <b>Fiche prescripteur / exécutant</b>.</figcaption>
+</figure>
+<p>Les huit autres fiches ajoutées (facture, facture fournisseur, fournisseur, compagnie d’assurance, médicament, certificat, résultat de laboratoire, compte comptable) sont décrites dans le manuel d’utilisation et au catalogue des écrans.</p>
+
+<h2 id="cfg-modeles-rapports">3.35 Modèles de rapports et éditeur de texte riche</h2>
+<p class="chapo">Les modèles de rapports de la Direction (nom, destinataire, sections, texte d’introduction et de conclusion) s’éditent avec un éditeur de texte riche qui fonctionne hors ligne ; chaque enregistrement crée une version datée.</p>
+<p><b>Qui peut modifier par défaut :</b> la Direction et la Directrice de l’Administration et des Finances, qui détiennent le geste réservé <b>Éditer les modèles de rapports</b> (<code>rapports_modeles_editer</code>). Sans lui, les commandes d’écriture sont <b>absentes</b> et le modèle s’ouvre en lecture seule. Réglable dans <b>Rôles et permissions</b>.</p>
+<p class="ch">Administration ➔ Rapports &amp; Impression ➔ Générateur de rapports</p>
+<figure class="capture" data-capture="captures/cfg-199-rapports-modeles" data-recadrage="0,120,1440,1000">
+<figcaption>Le générateur de rapports et ses modèles enregistrés.</figcaption>
+</figure>
+<ul>
+<li><b>Versions datées</b> : chaque enregistrement exige un motif et conserve les versions antérieures. Un modèle se retire en l’archivant (jamais supprimé). Les <b>quatre modèles livrés</b> ne sont jamais écrasés.</li>
+<li><b>Copie figée</b> : le rapport généré garde une copie du modèle ; modifier le modèle ensuite ne change pas un rapport déjà produit.</li>
+<li><b>Exports</b> : PDF officiel, HTML assaini (liste blanche de balises), texte brut, JSON ; un modèle s’importe depuis un fichier JSON. Refus nommés au domaine pour un contenu non conforme.</li>
+<li>L’éditeur (paquet <code>flutter_quill</code>, licence MIT, aucun accès réseau) ne prend <b>pas en charge les tableaux</b>. Il sert aussi aux textes de consentement du bloc (3.36).</li>
+</ul>
+
+<h2 id="cfg-bloc-consentement">3.36 Bloc opératoire : salles et textes de consentement</h2>
+<p class="chapo">Le logiciel ne livre <b>aucun texte de consentement</b> et aucune salle : ce sont des données de la clinique, à saisir, et à faire valider par le médecin responsable avant usage.</p>
+<p><b>Qui peut faire quoi par défaut :</b> programmer, annuler et faire signer sont trois gestes réservés (<code>bloc_programmer</code> : chirurgien, Surveillant, administrateur ; <code>bloc_annuler</code> : chirurgien, Surveillant, Direction, administrateur ; <code>bloc_signer_consentement</code> : chirurgien, anesthésiste, médecin, infirmier). <b>Valider un texte de consentement éclairé</b> (<code>bloc_valider_texte_consentement</code>) revient par défaut au Directeur Médical et au chirurgien. Tous sont réglables dans <b>Rôles et permissions</b>.</p>
+<p class="ch">Hospitalisation ➔ Hospitalisation ➔ Programmation du bloc ➔ Textes de consentement</p>
+<figure class="capture" data-capture="captures/cfg-200-bloc-textes-consentement" data-recadrage="0,120,1440,900">
+<figcaption>L’onglet <b>Textes de consentement</b> d’une clinique qui n’en a encore saisi aucun.</figcaption>
+</figure>
+<ul>
+<li>Un texte a un <b>code</b>, un <b>libellé</b>, un <b>acte concerné</b> (vide : texte général), une date d’effet (<b>En vigueur le</b>) et un statut <b>brouillon</b> ou <b>validé</b>. Un texte propre à un acte l’emporte sur le général.</li>
+<li>Un texte non validé ne se signe pas (<code>CONSENTEMENT_TEXTE_NON_VALIDE</code>) ; un texte validé est <b>figé</b> (<code>TEXTE_VALIDE_FIGE</code>) : on rédige une nouvelle version datée.</li>
+<li>Les salles (code, libellé, plage d’ouverture, jours ouverts) et les textes sont de la <b>configuration</b> : le vidage du jeu de démonstration ne les efface pas ; les interventions et les consentements sont de l’<b>activité</b> et suivent le vidage.</li>
+<li>Les interventions et consentements se synchronisent entre postes (famille A) et ne partent <b>jamais vers un téléphone</b>.</li>
+</ul>
+
+<h2 id="cfg-certificats-textes">3.37 Certificats : texte figé et modèles de texte versionnés</h2>
+<p><b>Qui peut faire quoi par défaut :</b> rédiger ou corriger le texte d’un certificat relève du geste <b>Rédiger ou corriger le texte d’un certificat médical</b> (<code>certificat_rediger_texte</code> : Directeur Médical, médecin, chirurgien) ; régler les modèles de texte relève de <b>Régler les modèles de texte des certificats</b> (<code>certificat_modeles_regler</code> : Direction, Directeur Médical). Réglables dans <b>Rôles et permissions</b>.</p>
+<ul>
+<li>Un certificat délivré est <b>figé</b> : la commande « Modifier » est absente, et le moteur refuse toute réécriture (<code>CERTIFICAT_FIGE</code>). La correction délivre un <b>nouveau certificat</b> avec motif, numéro neuf, l’ancienne pièce étant archivée et la pièce de caisse conservée.</li>
+<li>Sans le geste, les champs de texte sont absents de la délivrance ; un texte écrit par une autre voie est refusé (<code>CERTIFICAT_TEXTE_RESERVE</code>).</li>
+<li>Les <b>modèles de texte</b> (à jetons comme <code>{praticien}</code>, <code>{patient}</code>, <code>{duree}</code>) sont des versions datées (date d’effet non antérieure à aujourd’hui, motif, auteur) ; une version ne se réécrit pas (<code>MODELE_FIGE</code>). Le modèle en vigueur à la date de délivrance est copié sur la pièce (<code>modeleVersion</code>).</li>
+<li>Les types « Certificat de repos », « initial » et « de guérison » sont des registres à valider (prix à valider, trames) ; le terme maximal de grossesse est branché.</li>
+<li>L’entreprise cliente et la nature d’une visite de médecine du travail se saisissent à la volée (« Autre entreprise… », « Autre… ») ; un acte et un prix « à valider » sont créés pour toute nature ajoutée.</li>
+</ul>
+<div class="encadre info" data-titre="Information : un seul registre">
+<p>Le <b>contenu</b> des certificats est unique (le registre « Certificats &amp; attestations »). Les <b>libellés</b> d’entrée restent trois (« Certificats &amp; attestations », « Certificats médicaux », « Tarifs des certificats &amp; attestations ») : le nom commun est à trancher par la Direction, puis à régénérer avec le manifeste.</p>
+</div>
+
 <h1 id="cfg-securite" class="chap"><span class="no">4.</span> Sécurité &amp; Utilisateurs</h1>
 <p class="chapo">La rangée <b>Sécurité &amp; Utilisateurs</b> (huit écrans) du ruban Système : les comptes, la politique de sécurité, les rôles et leurs droits, le journal d’audit, les sauvegardes. Ces écrans sont décrits plus en détail dans les sections « Comptes et rôles » et « Journal d’audit et sécurité » ; on donne ici une capture de chacun et ce qu’il faut y retenir.</p>
 <h2 id="cfg-utilisateurs">4.1 Utilisateurs</h2>
@@ -1566,7 +1681,7 @@
 <figcaption>Sessions actives.</figcaption>
 </figure>
 <h2 id="cfg-audit">4.6 Journal d’audit</h2>
-<p class="chapo">La <b>traçabilité intégrale</b> : création, modification, validation, archivage, connexions. Toute action est journalisée avec son auteur, sa date et ses valeurs avant et après ; <b>aucune action n’est anonyme</b> (RG-12). Le journal se filtre (action, module, utilisateur, résultat), s’imprime et s’exporte.</p>
+<p class="chapo">La <b>traçabilité intégrale</b> : création, modification, validation, archivage, connexions. Toute action est journalisée avec son auteur, sa date et ses valeurs avant et après ; <b>aucune action n’est anonyme</b>. Le journal se filtre (action, module, utilisateur, résultat), s’imprime et s’exporte.</p>
 <figure class="capture" data-capture="captures/cfg-140-audit-journal" data-recadrage="0,0,1440,1100" data-cibles='[]'>
 <figcaption>Journal d’audit.</figcaption>
 </figure>
@@ -1658,10 +1773,10 @@
     <tr><td><b>Importation des compagnies d’assurance</b></td><td>Code, raison sociale, contacts, état de la convention.</td></tr>
     <tr><td><b>Importation des souscripteurs</b></td><td>Souscripteurs rattachés à une compagnie : numéro de police, catégorie, effectif, période.</td></tr>
     <tr><td><b>Importation du plan comptable</b></td><td>Comptes SYSCOHADA : numéro, libellé, journal par défaut ; la classe se déduit du premier chiffre.</td></tr>
-    <tr><td><b>Importation des soldes d’ouverture</b></td><td>À-nouveaux d’un exercice : une pièce du journal AN, en brouillon, équilibrée (RG-10). Seules les classes 1 à 5 se reportent.</td></tr>
+    <tr><td><b>Importation des soldes d’ouverture</b></td><td>À-nouveaux d’un exercice : une pièce du journal AN, en brouillon, équilibrée. Seules les classes 1 à 5 se reportent.</td></tr>
     <tr><td><b>Importation du référentiel produits</b></td><td>Articles : code, désignation, famille, unité, prix d’achat et de vente. Aucune quantité : le stock s’importe à part.</td></tr>
     <tr><td><b>Importation du stock détail initial</b></td><td>Situation de départ de la pharmacie (stock détail), article par article ; légitime une seule fois par article.</td></tr>
-    <tr><td><b>Importation d’un transfert gros → détail</b></td><td>Un bon de transfert du magasin vers la pharmacie, article par article ; le stock du magasin ne devient jamais négatif (RG-03).</td></tr>
+    <tr><td><b>Importation d’un transfert gros → détail</b></td><td>Un bon de transfert du magasin vers la pharmacie, article par article ; le stock du magasin ne devient jamais négatif.</td></tr>
     <tr><td><b>Importation d’un comptage d’inventaire</b></td><td>La feuille de comptage (jusqu’à 200 articles) pour UN magasin.</td></tr>
     <tr><td><b>Importation des emplacements</b></td><td>Les casiers du plan des rayons : code, intitulé, zone, conservation, capacité.</td></tr>
     <tr><td><b>Importation du registre des courriers</b></td><td>Courrier départ et arrivé : sens, date, correspondant, objet, nature ; le numéro d’ordre est attribué par le logiciel.</td></tr>
@@ -1674,7 +1789,7 @@
     <tr><td><b>Importation des budgets</b></td><td>Budget prévisionnel par exercice, centre de coûts et nature budgétaire.</td></tr>
     <tr><td><b>Importation des garanties des souscripteurs</b></td><td>Taux et plafonds par souscripteur et par garantie, avec une date d’effet : chaque ligne qui change crée une <b>nouvelle version</b> datée, jamais un écrasement.</td></tr>
     <tr><td><b>Importation des couvertures d’assurance</b></td><td>Changement de couverture d’un assuré à une date d’effet : compagnie, police, motif, expiration de la carte ; la couverture en cours est close à cette date.</td></tr>
-    <tr><td><b>Importation des prix d’achat</b></td><td>Le prix d’achat des articles du référentiel, avec une date d’effet et la décision Oui ou Non ; le prix de vente d’un médicament suit son prix d’achat (RG-02).</td></tr>
+    <tr><td><b>Importation des prix d’achat</b></td><td>Le prix d’achat des articles du référentiel, avec une date d’effet et la décision Oui ou Non ; le prix de vente d’un médicament suit son prix d’achat.</td></tr>
   </tbody>
 </table>
 <div class="deux-colonnes">
@@ -1754,6 +1869,35 @@
 <figcaption>Importation des prix d’achat.</figcaption>
 </figure>
 </div>
+<h2 id="cfg-import-fileul">5.2 Importer depuis un poste fileul : personnel, produits, stock initial, validation à distance</h2>
+<p class="chapo">Depuis le 23 novembre 2026, un fileul n’est plus réduit à demander à la mère : plusieurs jeux d’importation se déposent depuis son poste, chacun avec son droit et ses refus nommés.</p>
+<p><b>Qui y a accès par défaut :</b> chaque jeu garde le droit de son écran d’importation (le gestionnaire de stock pour <code>imp-produits</code>, <code>imp-stock-detail</code> et <code>imp-transferts</code>) ; réglable dans <b>Rôles et permissions</b>. Seul le <b>personnel</b> exige en plus un droit sur la paie.</p>
+<h3>Le personnel voyage dans la demande d’un fileul</h3>
+<ul>
+<li>Un jeu qui porte de la paie (salaire de base) exige <b>le droit paie de l’auteur</b> : refus <code>DROIT_PAIE_REQUIS</code>, jugé par le fileul <b>avant toute écriture</b>, puis <b>relu par la mère</b> sur le profil de l’auteur tiré de sa propre matrice. Sans le droit, rien n’est écrit ni déposé.</li>
+<li>Les lignes voyagent <b>chiffrées de bout en bout</b> : le relais ne voit que des enveloppes. Elles restent en clair dans la fiche de la demande, à la mère et au poste auteur, <b>jusqu’au verdict, qui les efface</b>. Le journal d’audit ne porte ni ligne ni montant (jeu, fichier, nombre de lignes, rôle, code).</li>
+<li>Les autres jeux restreints (patients, soldes, courriers, stock vivant, couvertures, budgets, immobilisations, tarifs) gardent leur règle : <code>JEU_NON_DEMANDABLE</code> au fileul, <code>JEU_RESTREINT</code> à la mère pour une demande forgée.</li>
+<li>La demande du personnel n’est jamais reçue par un autre fileul ni par un téléphone.</li>
+</ul>
+<h3>Le référentiel produits, importé par un fileul en un seul bloc</h3>
+<ul>
+<li>Tout fileul dont l’utilisateur a le droit d’import de produits peut déposer le fichier : refus <code>DROIT_IMPORT_REFUSE</code> sinon. La <b>vérification et la validation sont automatiques</b> ; un refus nomme la ligne, la colonne et le code, et rien n’est écrit ni déposé.</li>
+<li>La mère applique l’ensemble <b>en un seul bloc</b> : un lot, une décision, sous le rôle et le nom de l’auteur ; un refus refuse tout. La version 1 de chaque produit reprend le <b>prix d’achat du lot</b>, sans date d’effet inventée.</li>
+<li><code>LOT_DEJA_IMPORTE</code> : un fichier de même contenu est ignoré (identité par le contenu), qu’il vienne du même fileul ou d’un autre. Tant que la mère n’a pas statué, la demande peut être annulée (lot archivé).</li>
+<li>La mère refuse le <b>bloc entier</b> si son état a changé entre-temps : <code>DOUBLON_MAGASIN</code> (un article a été créé entre-temps) ou <code>RESULTAT_DIFFERENT</code> (avec « ignorer les existants », elle n’écrirait pas les mêmes lignes) ; le fileul restitue tout.</li>
+</ul>
+<h3>Le stock initial et le bon de transfert, depuis un fileul</h3>
+<ul>
+<li>Le <b>stock détail initial</b> et le <b>bon de transfert</b> ne sont plus réservés à la mère : le gestionnaire de stock les importe depuis son poste. Aucune demande, aucune attente : le journal les porte à la mère et aux autres fileuls.</li>
+<li>Le lot est écrit sous l’<b>identité de son contenu</b> : deux fileuls qui importent le même fichier avant de se parler donnent <b>30 partout, jamais 60</b>. Le compteur de stock ne compte une variation de stock initial qu’une seule fois.</li>
+<li>Refus conservés : <code>STOCK_DETAIL_DEJA_ALIMENTE</code> et <code>STOCK_DETAIL_NON_NUL</code> (un article déjà alimenté ; un fichier dont une cellule change est un autre lot), <code>RG03_STOCK_INSUFFISANT</code> (un transfert ne rend jamais un stock négatif), <code>DROIT_IMPORT_REFUSE</code>. La fiche du <b>bon</b> reste au poste émetteur ; seuls les mouvements et les stocks voyagent.</li>
+</ul>
+<h3>La validation à distance par la Direction</h3>
+<p>Un fileul qui répond « Oui » à une validation (par exemple un prix proposé) dépose une <b>proposition</b>. Le geste réservé <b>Valider à distance par une décision signée</b> (<code>valider_a_distance</code>, par défaut la Direction ; réglable dans <b>Rôles et permissions</b>) permet de signer la décision : auteur, rôle, date, motif et <b>empreinte</b>. La mère la <b>contrôle chez elle</b> (<code>VALIDATION_A_DISTANCE_RESERVEE</code> si le rôle n’a pas le geste, <code>EMPREINTE_INVALIDE</code> si la décision a été altérée) puis l’applique sous le rôle de l’auteur. Le même mécanisme sert depuis le téléphone de la Direction (voir le manuel d’utilisation).</p>
+<div class="encadre info" data-titre="Information : sigles uniques">
+<p>La règle du <b>sigle unique</b> s’applique aux types de pièces, aux natures de facture, aux secteurs, aux centres de coûts, aux compagnies et aux fournisseurs : un doublon est refusé (<code>SIGLE_DOUBLON</code>) ; une collision est signalée avec le prochain sigle libre (<code>CMA-1</code>, <code>CMA-2</code>…, archivés compris). Le bouton <b>Résoudre les collisions</b> des types de pièces relève du geste réservé <code>sigles_resoudre_collisions</code> (par défaut la Direction et l’administrateur) ; les types déjà utilisés sont conservés.</p>
+</div>
+
 <h1 id="cfg-acces" class="chap"><span class="no">6.</span> Écrans d’accès, d’erreur et d’aide</h1>
 <p class="chapo">Le domaine Système contient aussi les écrans que tout agent rencontre : la connexion, la récupération du mot de passe, la double vérification, le verrouillage, les pages d’erreur, le plan du site, l’aide, le contact de l’éditeur et l’assistant. Ils sont décrits dans le manuel d’utilisation ; voici leur aspect.</p>
 <table class="tableau">

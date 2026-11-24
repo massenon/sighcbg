@@ -22,7 +22,7 @@
   </div>
   <div class="meta">
     <span>Version du poste : 0.1.0</span>
-    <span>Édition du 21 novembre 2026 — livraison v34</span>
+    <span>Édition du 24 novembre 2026</span>
     <span>Document interne</span>
   </div>
 </section>
@@ -44,7 +44,7 @@
 <p>Ce manuel décrit le <strong>poste de travail</strong> : le logiciel installé sur les ordinateurs de la clinique. Des chapitres présentent aussi l’<strong>installation du poste</strong>, la <strong>sauvegarde</strong> et l’<strong>application mobile</strong>. L’administration technique (installation, comptes, synchronisation, relais en ligne) fait l’objet d’un manuel séparé : le <em>Manuel administrateur</em>.</p>
 
 <h2 id="comment-lire">Comment lire ce manuel</h2>
-<p>Les chapitres suivent l’ordre du menu du logiciel, de gauche à droite : Accueil, Soins, Logistique, Financier, RH, Pilotage. Lisez d’abord le chapitre 3, <strong>Prendre en main le poste</strong>, et le chapitre 4, <strong>Travailler avec les tableaux</strong>. Allez ensuite directement au chapitre de votre service.</p>
+<p>Les chapitres suivent l’ordre du menu du logiciel, de gauche à droite : Accueil, Soins, Hospitalisation, Logistique, Finances, RH, Pilotage. Lisez d’abord le chapitre 3, <strong>Prendre en main le poste</strong>, et le chapitre 4, <strong>Travailler avec les tableaux</strong>. Allez ensuite directement au chapitre de votre service.</p>
 <p>Chaque tâche est présentée de la même façon :</p>
 <ul>
   <li><strong>le but</strong>, en une phrase ;</li>
@@ -82,6 +82,7 @@
 </ul>
 <p>Un écran fermé à votre rôle n’apparaît pas dans le menu ni dans la recherche. Un bouton que vous n’avez pas le droit d’utiliser est <strong>absent</strong>, et non grisé. Il est donc normal que votre écran ne montre pas tous les boutons décrits dans ce manuel.</p>
 <div class="encadre info"><span class="titre">Information</span><p>Si un écran vous manque pour faire votre travail, adressez-vous à l’administrateur : il peut modifier les droits de votre rôle. Le changement s’applique sans réinstaller le poste.</p></div>
+<div class="encadre info"><span class="titre">Information</span><p>Le rôle <strong>Pharmacien</strong> est ouvert : il lit les dossiers utiles à la <strong>dispensation</strong>, valide les remboursements de retours de médicaments et <strong>encaisse aussi les ventes de la pharmacie</strong> dans sa propre session de caisse. Il n’a ni la caisse générale ni les droits fiscaux. Comme pour tout rôle, la fiche de rôle de l’administrateur peut élargir ou réduire ces droits.</p></div>
 <div class="encadre info"><span class="titre">Information</span><p>Toutes vos actions sont enregistrées au <strong>journal d’audit</strong> avec votre nom, la date et l’heure. Aucune action n’est anonyme. Ne prêtez jamais votre compte.</p></div>
 
 <!-- ============================================================== 2. PRISE EN MAIN -->
@@ -194,7 +195,7 @@
   <li><strong>La recherche globale</strong> : trouvez un patient, un produit, un employé ou un écran.</li>
   <li><strong>La cloche</strong> : vos notifications. Le chiffre rouge compte les alertes en attente.</li>
   <li><strong>Votre profil</strong> : votre nom et votre rôle. Cliquez pour ouvrir le menu du profil.</li>
-  <li><strong>Le ruban</strong> : les grands domaines du logiciel (Accueil, Soins, Logistique, Financier, RH, Administration, Système, Pilotage).</li>
+  <li><strong>Le ruban</strong> : les grands domaines du logiciel (Accueil, Soins, Hospitalisation, Logistique, Finances, RH, Administration, Système, Pilotage).</li>
   <li><strong>Le fil d’Ariane</strong> : il indique où vous êtes. Cliquez sur un élément pour remonter.</li>
   <li><strong>À regarder en premier</strong> : ce qui attend votre attention en arrivant, avec un bouton pour y aller.</li>
 </ol>
@@ -223,13 +224,33 @@
 <ol class="etapes">
   <li>Cliquez sur la zone <strong>Rechercher un patient, un produit, un employé, un écran…</strong> en haut de l’écran, ou appuyez sur <span class="touche">Ctrl</span> + <span class="touche">K</span>.</li>
   <li>Tapez quelques lettres : un nom, un code dossier, une désignation de produit ou un nom d’écran. Les résultats s’affichent au fur et à mesure.</li>
-  <li>Cliquez sur le résultat voulu. L’écran correspondant s’ouvre.</li>
+  <li>Cliquez sur le résultat voulu. Pour un patient, un agent, un fournisseur, une facture, un médicament… c’est la <strong>fiche</strong> de l’élément qui s’ouvre (voir « Ouvrir la fiche d’un résultat » plus bas) ; pour un écran, c’est l’écran.</li>
 </ol>
 <figure class="capture" data-capture="captures/05-recherche" data-recadrage="0,0,1440,620" data-cibles='[{"cle":"recherche-champ","de":"bas","long":60}]'>
   <figcaption>La fenêtre de recherche globale.</figcaption>
 </figure>
 <div class="encadre info"><span class="titre">Information</span><p>La recherche ne propose que ce que votre rôle peut ouvrir. Un écran fermé à votre profil n’y apparaît jamais.</p></div>
 </div>
+
+<h2 id="recherche-fiches">Ouvrir la fiche d’un résultat</h2>
+<div class="tache">
+<p class="but">Vous retrouvez un patient, un agent, un fournisseur, une compagnie d’assurance, une facture, un médicament, un acte, un certificat, un résultat de laboratoire, un prescripteur, une analyse ou un compte comptable, et vous tombez directement sur <strong>sa fiche</strong> (identité, historique, actions), pas sur une liste.</p>
+<p class="prerequis">aucun droit particulier : la recherche ne propose que les fiches dont l’écran est ouvert à votre rôle (réglable dans <strong>Rôles et permissions</strong>).</p>
+<p class="chemin">Barre supérieure ➔ Rechercher (Ctrl + K)</p>
+<ol class="etapes">
+  <li>Ouvrez la recherche et tapez quelques lettres. Les résultats sont <strong>groupés par type</strong> (Fournisseurs, Médicaments &amp; produits, Patients…) ; chacun porte une <strong>pastille de type</strong> et un sous-titre utile (pour un médicament : le code et le stock ; pour une facture : le patient, le montant et le règlement).</li>
+  <li>Pour ne chercher qu’un type, cliquez sur une <strong>puce</strong> (Patients, Factures, Fournisseurs, Compagnies, Personnel, Médicaments, Actes, Certificats, Résultats, Prescripteurs, Analyses, Comptes) : la zone de saisie prend le préfixe, par exemple « Patients : ».</li>
+  <li>Cliquez sur un résultat, ou appuyez sur <span class="touche">Entrée</span> pour ouvrir <strong>le premier</strong>. La <strong>fiche</strong> de l’élément s’ouvre, sans liste filtrée.</li>
+</ol>
+<figure class="capture" data-capture="captures/230-recherche-fiches" data-recadrage="300,0,840,560" data-cibles='[{"cle":"recherche-champ","de":"gauche","long":50,"num":1}]'>
+  <figcaption>La <strong>Recherche globale</strong> : <span class="pastille">1</span> la zone de saisie ; en dessous, les puces de type, puis les résultats groupés par type, chacun avec sa pastille.</figcaption>
+</figure>
+<figure class="capture" data-capture="captures/231-fiche-produit" data-recadrage="0,100,1440,900">
+  <figcaption>Le clic sur un médicament ouvre la <strong>Fiche médicament / produit</strong> (fiche, lots, mouvements).</figcaption>
+</figure>
+</div>
+<div class="encadre info"><span class="titre">Information</span><p>Les fiches ajoutées à la navigation sont : <strong>Fiche facture</strong>, <strong>Fiche facture fournisseur</strong>, <strong>Fiche fournisseur</strong>, <strong>Fiche compagnie d’assurance</strong>, <strong>Fiche médicament / produit</strong>, <strong>Fiche acte / prestation</strong>, <strong>Fiche certificat / attestation</strong>, <strong>Fiche résultat de laboratoire</strong>, <strong>Fiche prescripteur / exécutant</strong>, <strong>Fiche analyse</strong> et <strong>Fiche compte comptable</strong> ; la fiche d’un patient et celle d’un agent existaient déjà. Chacune est ouverte aux rôles qui lisent l’écran de liste correspondant. Le <strong>journal d’audit</strong> du patient et de l’agent se lit sous leur fiche, et une pièce se <strong>annule avec un motif</strong> depuis sa fiche.</p></div>
+<div class="encadre info"><span class="titre">Information</span><p>Un résultat de laboratoire n’est proposé qu’aux rôles qui lisent les résultats d’analyses. Une fiche dont l’écran est fermé à votre rôle n’apparaît jamais dans la liste : ce n’est pas un oubli, c’est le cloisonnement des données.</p></div>
 
 <h2 id="actions-rapides">Utiliser les actions rapides</h2>
 <p>Le bouton <strong>Actions</strong> de la barre supérieure ouvre la liste des <strong>Actions rapides</strong> de votre poste : les gestes que vous faites le plus souvent. Cliquez sur une action pour ouvrir l’écran correspondant. La liste ne contient que des écrans ouverts à votre rôle.</p>
@@ -248,6 +269,8 @@
 <div class="encadre info"><span class="titre">Information</span><p>Acquitter une alerte arrête le son et retire l’alerte du badge. L’alerte reste dans la liste tant que sa cause existe : par exemple, tant que le stock n’est pas réapprovisionné.</p></div>
 <div class="encadre astuce"><span class="titre">Astuce</span><p>Les alertes peuvent être accompagnées d’un son. Couper le son ne coupe pas l’alerte : la cloche, le badge et la liste continuent de fonctionner. Réglez vos préférences dans <strong>Notifications</strong>, depuis le menu du profil.</p></div>
 </div>
+
+<div class="encadre info"><span class="titre">Information</span><p><strong>La fenêtre de notifications s’ouvre aussi toute seule.</strong> Quand de nouvelles notifications arrivent, une seule fenêtre à liste s’ouvre, avec <strong>Voir</strong>, <strong>Acquitter</strong> et <strong>Plus tard</strong>, <strong>même si le son est coupé</strong> ou si votre profil est silencieux. Elle respecte votre rôle, votre réglage « notifications visuelles » et la case de chaque événement. Sous l’écran verrouillé, elle n’affiche qu’un texte neutre (« N nouvelles notifications ») : aucun nom de patient ne s’y lit ; elle s’ouvre au déverrouillage s’il reste des notifications non lues. Parmi les alertes, <strong>« Les choses à renseigner »</strong> signale les agents dont une valeur d’attente manque (catégorie, numéro CNSS, date d’embauche, salaire) à ceux qui peuvent modifier le personnel.</p></div>
 
 <h2 id="profil">Votre profil, le verrouillage et la déconnexion</h2>
 <div class="tache">
@@ -273,6 +296,7 @@
   <figcaption>L’écran <strong>Session verrouillée</strong> : seul le mot de passe du compte ouvert est demandé ; <strong>Se connecter avec un autre compte</strong> ramène à l’écran de connexion.</figcaption>
 </figure>
 <div class="encadre info"><span class="titre">Information</span><p>Le verrouillage <strong>suspend</strong> la session, il ne la ferme pas : votre travail en cours n’est pas perdu.</p></div>
+<div class="encadre attention"><span class="titre">Attention</span><p><strong>Mots de passe erronés sur l’écran verrouillé.</strong> Si vous saisissez <strong>trop de mots de passe erronés</strong> (<strong>10</strong> par défaut, réglage de la clinique) sur l’écran <strong>Session verrouillée</strong>, la session est <strong>fermée complètement</strong> : vous devez vous reconnecter avec identifiant et mot de passe, et la saisie en cours est perdue. Les tentatives refusées sont enregistrées au journal d’audit. À la connexion, trop d’échecs verrouillent le compte (15 minutes par défaut).</p></div>
 
 <h3 id="contact-editeur">Contacter l’éditeur</h3>
 <div class="tache">
@@ -505,6 +529,25 @@
 </figure>
 </div>
 
+<h2 id="elements-medicaux">Tenir la liste des allergies et des antécédents</h2>
+<div class="tache">
+<p class="but">Vous ajoutez, renommez ou archivez un élément des listes proposées à l’ouverture d’un dossier patient : les <strong>allergies</strong>, les <strong>antécédents</strong> et les <strong>natures de visite de médecine du travail</strong>.</p>
+<p class="prerequis">les droits de l’écran <strong>Antécédents &amp; allergies</strong> dont l’écran <strong>Éléments médicaux</strong> reprend les droits de lecture, d’écriture et d’archivage (réglables dans <strong>Rôles et permissions</strong>).</p>
+<p class="chemin">Soins ➔ Patients &amp; Dossier médical ➔ Éléments médicaux</p>
+<ol class="etapes">
+  <li>Ouvrez <strong>Éléments médicaux</strong> (juste après <strong>Antécédents &amp; allergies</strong>). Les onglets <strong>Actifs</strong> et <strong>Archivés</strong> séparent les éléments en service de ceux qui ont été retirés.</li>
+  <li>Pour ajouter un élément, cliquez sur <strong>Nouvel élément</strong>, choisissez la liste et saisissez le libellé.</li>
+  <li>Pour corriger un libellé, cliquez sur l’icône <strong>Modifier</strong> de la ligne. Les dossiers déjà saisis <strong>gardent leur propre libellé</strong> : seule la liste proposée change.</li>
+  <li>Pour retirer un élément, <strong>archivez-le</strong> en donnant un motif. Il disparaît des listes proposées ; l’onglet <strong>Archivés</strong> permet de le <strong>restaurer</strong>. Rien n’est jamais supprimé.</li>
+</ol>
+<figure class="capture" data-capture="captures/232-elements-medicaux" data-recadrage="0,120,1440,860" data-cibles='[{"bouton":"Nouvel élément","de":"haut","long":60,"num":1},{"bouton":"Modifier","de":"gauche","long":60,"num":2}]'>
+  <figcaption>L’écran <strong>Éléments médicaux</strong> : <span class="pastille">1</span> <strong>Nouvel élément</strong> ; <span class="pastille">2</span> l’icône <strong>Modifier</strong> d’une ligne. Les valeurs d’attente de la graine sont <strong>amorcées en fiches</strong> à l’ouverture de l’écran pour pouvoir être modifiées ou archivées comme les autres.</figcaption>
+</figure>
+</div>
+<div class="encadre alerte"><span class="titre">Refus nommés</span><p><strong>ELEMENT_DOUBLON</strong> : un élément porte déjà ce libellé (sans tenir compte des accents ni de la casse, valeurs d’attente comprises) ; ouvrez-le plutôt que d’en créer un second. <strong>ELEMENT_ARCHIVE_EXISTANT</strong> : un élément archivé porte ce libellé ; restaurez-le depuis l’onglet <strong>Archivés</strong>. <strong>ELEMENT_SANS_LIBELLE</strong> : saisissez un libellé.</p></div>
+<div class="encadre info"><span class="titre">Information</span><p>À l’ouverture d’un dossier patient, la liste des <strong>Allergies connues</strong> (comme celle des antécédents) accepte une <strong>saisie libre</strong> : la ligne <strong>Autre… (saisir, puis Entrée)</strong>, au bas du panneau, ajoute la valeur à la sélection sans bloquer l’ouverture du dossier ; la nouvelle valeur entre dans la liste à l’enregistrement du dossier. Le <strong>quartier</strong> est un champ libre : les quartiers déjà connus sont de simples suggestions.</p></div>
+<div class="encadre info"><span class="titre">Information</span><p>Une allergie déclarée <strong>bloque la délivrance</strong> du produit correspondant à la pharmacie, avec le refus nommé <strong>ALLERGIE_PATIENT</strong> ; elle ne bloque jamais l’ouverture du dossier. Les consommables et le petit matériel ne sont pas contrôlés à la délivrance.</p></div>
+
 <h2 id="rendez-vous">Prendre un rendez-vous ou enregistrer une visite</h2>
 <div class="tache">
 <p class="but">Vous planifiez la venue d’un patient, ou vous enregistrez une personne qui se présente sans rendez-vous.</p>
@@ -567,6 +610,20 @@
 <div class="encadre info"><span class="titre">Information</span><p>Sur un <strong>certificat de grossesse</strong>, le <strong>terme</strong> est contrôlé à la saisie : il doit être compris entre 1 et un maximum <strong>réglé par la clinique</strong> (45 semaines d’aménorrhée d’après la valeur d’attente). Au-delà, le refus nomme le maximum en vigueur. La valeur d’attente est à faire valider par les sages-femmes.</p></div>
 </div>
 
+<h2 id="certificat-corriger">Corriger un certificat délivré</h2>
+<div class="tache">
+<p class="but">Un certificat délivré est <strong>figé</strong> : son texte, son signataire, sa date et son destinataire ne se réécrivent plus. Pour corriger une erreur, vous délivrez un <strong>nouveau certificat</strong> qui remplace l’ancien.</p>
+<p class="prerequis">le geste réservé <strong>Rédiger ou corriger le texte d’un certificat médical</strong> (par défaut : le Directeur Médical, le médecin et le chirurgien ; réglable dans <strong>Rôles et permissions</strong>) et le droit d’écrire l’écran.</p>
+<p class="chemin">Soins ➔ Patients &amp; Dossier médical ➔ Certificats &amp; attestations</p>
+<ol class="etapes">
+  <li>Dans la liste, repérez la pièce à corriger et cliquez sur <strong>Corriger (nouveau certificat)</strong>. La commande <strong>Modifier</strong> n’existe plus pour une pièce délivrée.</li>
+  <li>Saisissez le <strong>motif</strong> de la correction : il est obligatoire.</li>
+  <li>Rédigez le nouveau texte. Le certificat reçoit un <strong>numéro neuf</strong> ; l’ancienne pièce est <strong>archivée</strong> (jamais supprimée) et la nouvelle la référence. La <strong>pièce de caisse</strong> est conservée : rien n’est refacturé.</li>
+</ol>
+</div>
+<div class="encadre info"><span class="titre">Information</span><p>Sans le geste réservé, les <strong>champs de texte sont absents</strong> du formulaire de délivrance (le rôle sans qualité médicale ne rédige pas de texte médical). Une écriture qui contournerait l’écran est refusée par le logiciel : <strong>CERTIFICAT_TEXTE_RESERVE</strong> pour un texte écrit sans le geste, <strong>CERTIFICAT_FIGE</strong> pour une pièce déjà délivrée.</p></div>
+<div class="encadre info"><span class="titre">Information</span><p>Les <strong>modèles de texte</strong> des certificats sont <strong>versionnés par date</strong> (date d’effet, motif, auteur) ; ils se règlent dans <strong>Tarifs et prix ➔ Types de pièces certifiantes</strong> sous le geste <strong>Régler les modèles de texte des certificats</strong>. Un modèle modifié ne change <strong>jamais</strong> un certificat déjà délivré : le texte composé est copié sur la pièce au moment de la délivrance. Les types « Certificat de repos », « initial » et « de guérison » et leurs prix sont marqués <strong>à valider</strong>.</p></div>
+
 <h2 id="numerisation">Suivre la numérisation des dossiers papier</h2>
 <p>Le <strong>Plan de numérisation</strong> suit la reprise progressive des dossiers papier. Ses chiffres sont <strong>calculés depuis les dossiers du logiciel</strong> : un dossier est <em>numérisé</em> s’il porte au moins un fichier déposé ; il est <em>actif prioritaire</em> s’il a eu une consultation, une admission ou une analyse dans la fenêtre réglée (24 derniers mois d’après la valeur d’attente). Un seul chiffre est déclaré et non mesuré : le <strong>fonds de dossiers papier</strong>, car le papier ne se compte pas dans le logiciel.</p>
 <div class="tache">
@@ -590,7 +647,14 @@
 
 <!-- ============================================================== 5. SOINS -->
 <h1 id="soins"><span class="num">6</span> Soins</h1>
-<p>Le domaine <strong>Soins</strong> couvre le travail clinique : dossier et fiche de consultation, ordonnances, imagerie médicale, hospitalisation et bloc, maternité, laboratoire. L’ordre est toujours le même : <strong>dossier ➔ fiche ➔ prescription ➔ caisse</strong>.</p>
+<p>Les domaines <strong>Soins</strong> et <strong>Hospitalisation</strong> couvrent le travail clinique : dossier et fiche de consultation, ordonnances et imagerie médicale (<strong>Soins</strong>), puis hospitalisation, bloc, maternité et laboratoire (<strong>Hospitalisation</strong>). L’ordre est toujours le même : <strong>dossier ➔ fiche ➔ prescription ➔ caisse</strong>.</p>
+
+<h2 id="ruban-hospitalisation">Le ruban « Hospitalisation »</h2>
+<p>Depuis le 23 novembre 2026, l’<strong>hospitalisation</strong>, la <strong>maternité</strong> et le <strong>laboratoire</strong> ne se trouvent plus dans le ruban <strong>Soins</strong> : ils ont leur propre onglet, <strong>Hospitalisation</strong>, placé juste après <strong>Soins</strong>. Il regroupe les rangées <strong>Spécialités</strong>, <strong>Médecine du travail</strong>, <strong>Hospitalisation</strong> (admissions, <strong>Mon service</strong>, plan des lits, feuille de soins, bloc), <strong>Maternité, Naissances &amp; Décès</strong> et <strong>Laboratoire</strong>. Les écrans n’ont pas changé de nom ; seul leur chemin commence par <strong>Hospitalisation</strong> au lieu de <strong>Soins</strong>. Chaque rôle n’y voit que les rangées dont il peut ouvrir au moins un écran.</p>
+<figure class="capture" data-capture="captures/233-ruban-hospitalisation" data-recadrage="0,0,1440,470" data-cibles='[{"cle":"domaine-Hospitalisation","de":"bas","long":50,"num":1}]'>
+  <figcaption>L’onglet <strong>Hospitalisation</strong> du ruban, ouvert sous un rôle médical : <span class="pastille">1</span> l’onglet ; en dessous, ses rangées et leurs écrans, dont <strong>Mon service (poste de soins)</strong>, <strong>Programmation du bloc</strong> et <strong>Dossier opératoire</strong>.</figcaption>
+</figure>
+<div class="encadre info"><span class="titre">Information</span><p>Le nom de l’onglet est un <strong>réglage unique</strong> de la navigation ; la clinique peut le changer sans toucher aux écrans.</p></div>
 
 <h2 id="dossier-consultation">Ouvrir le dossier de consultation</h2>
 <div class="tache">
@@ -655,14 +719,14 @@
 <h2 id="hospitalisation">Admettre un patient en hospitalisation</h2>
 <div class="tache">
 <p class="but">Vous enregistrez l’entrée d’un patient dans un lit.</p>
-<p class="chemin">Soins ➔ Hospitalisation ➔ Admissions ➔ Nouveau</p>
+<p class="chemin">Hospitalisation ➔ Hospitalisation ➔ Admissions ➔ Nouveau</p>
 <ol class="etapes">
   <li>Cliquez sur <strong>Nouveau</strong> : la fenêtre <strong>Nouvelle admission</strong> s’ouvre.</li>
   <li>Renseignez le <strong>Dossier patient</strong>, le <strong>Lit</strong>, l’<strong>Infirmier référent</strong>, la <strong>Date d’entrée</strong>, le <strong>Type de prise en charge</strong>, le <strong>Diagnostic d’entrée</strong> et les <strong>Symptômes constatés</strong>.</li>
   <li>Enregistrez. Le lit apparaît occupé sur le <strong>Plan des lits</strong>.</li>
 </ol>
-<figure class="capture" data-capture="captures/24-admissions" data-recadrage="0,120,1440,620" data-cibles='[{"bouton":"Nouveau","de":"bas","long":60},{"bouton":"Plan des lits","de":"bas","long":60}]'>
-  <figcaption>L’écran <strong>Admissions</strong> : l’onglet de la liste s’intitule <strong>Toutes les admissions</strong>.</figcaption>
+<figure class="capture" data-capture="captures/24-admissions" data-recadrage="0,120,1440,620" data-cibles='[{"bouton":"Nouveau","de":"bas","long":60,"num":1},{"bouton":"Mon service (poste de soins)","de":"bas","long":60,"num":2}]'>
+  <figcaption>L’écran <strong>Admissions</strong> : <span class="pastille">1</span> <strong>Nouveau</strong> ; <span class="pastille">2</span> le raccourci vers <strong>Mon service (poste de soins)</strong>. L’onglet de la liste s’intitule <strong>Toutes les admissions</strong>.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/217-admission-nouvelle" data-recadrage="270,40,900,720" data-cibles='[{"bouton":"Créer","de":"haut","long":50,"num":3}]'>
   <figcaption>La fenêtre <strong>Nouvelle admission</strong>. Pour corriger une admission, l’icône crayon d’une ligne ouvre <strong>Modifier l’admission</strong>.</figcaption>
@@ -673,8 +737,27 @@
 <div class="encadre attention"><span class="titre">Attention</span><p>La sortie (<strong>Sorties d’hospitalisation</strong>) exige le solde apuré à la caisse, la signature du patient, celle de l’infirmier et le constat du gardien. Une sortie contre avis médical se note dans <strong>Sortie contre avis médical</strong>, avec son motif.</p></div>
 </div>
 
+<h2 id="poste-soins">Suivre les patients d’un service : « Mon service »</h2>
+<div class="tache">
+<p class="but">Vous voyez, sur une seule page, les patients hospitalisés de votre service, leurs dernières constantes, les soins dus, les ordres médicaux à exécuter et les traitements à administrer.</p>
+<p class="prerequis">les droits de la <strong>Feuille de soins</strong>, dont l’écran reprend ceux de lecture et d’écriture (réglables dans <strong>Rôles et permissions</strong>). En lecture seule, les commandes <strong>Fait</strong> et <strong>Administrer</strong> sont absentes.</p>
+<p class="chemin">Hospitalisation ➔ Hospitalisation ➔ Mon service (poste de soins)</p>
+<ol class="etapes">
+  <li>Ouvrez <strong>Mon service (poste de soins)</strong>. Choisissez le <strong>Service</strong> (c’est l’<strong>aile</strong> de la chambre où le patient a été admis) et, si besoin, la <strong>Salle (chambre)</strong> ; le bouton <strong>Mes patients (assignés)</strong> ne garde que ceux dont vous êtes l’infirmier référent.</li>
+  <li>Lisez les cinq indicateurs : <strong>Patients du service</strong>, <strong>Soins planifiés</strong>, <strong>Ordres à exécuter</strong>, <strong>Traitements à administrer</strong> et <strong>Patients avec alerte</strong>.</li>
+  <li>Chaque patient a sa <strong>carte</strong> : <strong>Dernières constantes</strong> (avec leur ancienneté), <strong>Alertes</strong>, <strong>Ordres médicaux à exécuter</strong>, <strong>Soins planifiés</strong>, <strong>Traitements à administrer</strong>.</li>
+  <li>Cliquez sur <strong>Fait</strong> pour marquer un soin ou un ordre exécuté, sur <strong>Administrer</strong> pour donner un traitement : ce sont les <strong>mêmes gestes</strong> que ceux de la <strong>Feuille de soins</strong> et de l’<strong>Administration des traitements</strong>, avec les mêmes refus nommés.</li>
+</ol>
+<figure class="capture" data-capture="captures/234-poste-soins" data-recadrage="0,120,1440,900" data-cibles='[{"cle":"poste:service","de":"haut","long":50,"num":1},{"cle":"poste:mes-patients","de":"haut","long":50,"num":2}]'>
+  <figcaption>L’écran <strong>Mon service</strong> : <span class="pastille">1</span> le choix du service ; <span class="pastille">2</span> <strong>Mes patients (assignés)</strong>. Sur la carte du patient, une alerte nommée signale que la dernière constante est périmée.</figcaption>
+</figure>
+</div>
+<div class="encadre info"><span class="titre">Information</span><p>L’écran <strong>ne duplique aucune donnée</strong> : il lit la feuille de soins, les administrations, le plan des lits et les ordres existants. Il ne juge jamais une constante « normale » ou « anormale » : <strong>aucune borne clinique n’est arrêtée</strong>, il en dit seulement l’ancienneté.</p></div>
+<div class="encadre attention"><span class="titre">Alertes nommées</span><p><strong>CONSTANTES_ABSENTES</strong> (aucune constante relevée), <strong>CONSTANTE_PERIMEE</strong> (la dernière date de plus de 4 heures : réglage <strong>soins.constantePerimeeHeures</strong>, 1 à 24 heures, <strong>à valider</strong> ; relevez de nouvelles constantes), <strong>SOIN_EN_RETARD</strong>, <strong>ORDRE_URGENT</strong> et <strong>TRAITEMENT_NON_REGLE</strong> (la prescription n’est pas réglée à la caisse). Une alerte se dit, elle ne bloque rien.</p></div>
+<div class="encadre info"><span class="titre">Information</span><p>L’écran est pensé pour une <strong>tablette</strong> : les cartes se rangent sur une, deux ou trois colonnes selon la largeur, et les cibles tactiles font au moins 48 points. Le téléphone du soignant a le même écran (voir « L’application mobile »).</p></div>
+
 <h2 id="bloc">Bloc opératoire et anesthésie</h2>
-<p>Le bloc dispose de ses propres écrans dans <strong>Soins</strong> ➔ <strong>Hospitalisation</strong> :</p>
+<p>Le bloc dispose de ses propres écrans dans <strong>Hospitalisation</strong> ➔ <strong>Hospitalisation</strong> :</p>
 <ul>
   <li><strong>Consultation pré-anesthésique</strong> : avant l’intervention.</li>
   <li><strong>Check-listes du bloc</strong> : avant et après l’intervention.</li>
@@ -686,10 +769,34 @@
 </figure>
 <div class="encadre info"><span class="titre">Information</span><p>Une check-liste incomplète est signalée, jamais refusée. Une intervention sans consultation pré-anesthésique est signalée, jamais bloquée : l’urgence n’attend pas.</p></div>
 
+<h2 id="bloc-programmation">Programmer le bloc opératoire et recueillir le consentement</h2>
+<div class="tache">
+<p class="but">Vous planifiez les interventions du bloc (salle, créneau, équipe), vous faites signer le consentement éclairé du patient et vous suivez le dossier opératoire de l’intervention.</p>
+<p class="prerequis">le geste réservé <strong>Programmer une intervention au bloc</strong> (par défaut : le chirurgien, le Surveillant et l’administrateur ; réglable dans <strong>Rôles et permissions</strong>). <strong>Annuler une intervention programmée</strong> et <strong>Faire signer le consentement éclairé d’une intervention</strong> sont deux autres gestes réservés. Les commandes sont <strong>absentes</strong> sans le droit.</p>
+<p class="chemin">Hospitalisation ➔ Hospitalisation ➔ Programmation du bloc</p>
+<ol class="etapes">
+  <li>Ouvrez <strong>Programmation du bloc</strong>. Les quatre indicateurs comptent les interventions <strong>Programmées</strong>, <strong>En cours</strong>, <strong>Aujourd’hui</strong> et les <strong>Conflits à régler</strong>. Quatre onglets : <strong>Programme</strong>, <strong>Salles</strong>, <strong>Occupation des salles</strong>, <strong>Textes de consentement</strong>.</li>
+  <li>Dans <strong>Salles</strong>, créez d’abord les salles d’opération : code, libellé, <strong>plage d’ouverture</strong> (ouverture et fermeture) et jours ouverts. Sans salle, l’écran le dit : « Créer d’abord une salle ».</li>
+  <li>Dans <strong>Programme</strong>, cliquez sur le bouton de programmation : choisissez le <strong>patient</strong>, l’<strong>acte ou intervention prévu</strong>, la <strong>salle</strong>, la <strong>date et l’heure</strong>, la <strong>durée prévue</strong> et l’<strong>équipe</strong> (chirurgien, anesthésiste, instrumentiste, infirmier de bloc). Cochez <strong>Intervention urgente</strong> si besoin.</li>
+  <li>L’onglet <strong>Occupation des salles</strong> donne, par salle, les minutes occupées, les minutes ouvertes et le <strong>taux d’occupation</strong>.</li>
+  <li>Ouvrez le <strong>Dossier opératoire</strong> de l’intervention : <strong>pré-opératoire</strong> (consentement, consultation pré-anesthésique), <strong>per-opératoire</strong> (check-liste d’entrée, compte rendu d’anesthésie, check-liste de sortie) et <strong>post-opératoire</strong> (compte rendu opératoire). Chaque étape ouvre l’écran existant.</li>
+  <li>Cliquez sur <strong>Faire signer le consentement</strong> : le texte en vigueur s’affiche, la personne qui signe (le patient ou son représentant, avec sa qualité et son lien) donne son nom, et la signature enregistre le nom, la date et l’<strong>empreinte du texte lu</strong>.</li>
+</ol>
+<figure class="capture" data-capture="captures/235-bloc-programmation" data-recadrage="0,120,1440,860" data-cibles='[{"cle":"kit:onglet:salles","de":"haut","long":50,"num":1}]'>
+  <figcaption>L’écran <strong>Programmation du bloc</strong> : deux interventions fictives programmées dans une salle ; <span class="pastille">1</span> l’onglet <strong>Salles</strong>, où l’on crée les salles et leur plage d’ouverture.</figcaption>
+</figure>
+<figure class="capture" data-capture="captures/236-bloc-dossier" data-recadrage="0,120,1440,860">
+  <figcaption>Le <strong>Dossier opératoire</strong> d’une intervention : les étapes du pré, du per et du post-opératoire. Une étape manquante est <strong>signalée</strong>, jamais bloquante.</figcaption>
+</figure>
+</div>
+<div class="encadre alerte"><span class="titre">Refus nommés</span><p><strong>SALLE_OCCUPEE</strong> et <strong>PERSONNE_OCCUPEE</strong> : la salle ou la personne est déjà prise sur une intervention qui chevauche (deux interventions qui se suivent sont permises ; une intervention annulée libère le créneau). <strong>EQUIPE_SANS_OPERATEUR</strong> : l’équipe doit compter au moins un chirurgien. <strong>SALLE_HORS_CRENEAU</strong> : l’intervention sort de la plage d’ouverture de la salle. <strong>INTERVENTION_FIGEE</strong> : une intervention terminée ou annulée ne se réécrit plus. <strong>CONSENTEMENT_REQUIS</strong> : démarrer une intervention exige un consentement valable. Une <strong>intervention urgente</strong> n’attend ni le créneau ni le consentement : c’est signalé, jamais refusé.</p></div>
+<div class="encadre attention"><span class="titre">Attention</span><p><strong>Le logiciel ne fournit aucun texte de consentement.</strong> Chaque texte se rédige en <strong>brouillon</strong> dans l’onglet <strong>Textes de consentement</strong>, puis le médecin responsable le <strong>valide</strong> (geste réservé <strong>Valider un texte de consentement éclairé</strong> : par défaut le Directeur Médical et le chirurgien). Un texte non validé ne se signe pas (<strong>CONSENTEMENT_TEXTE_NON_VALIDE</strong>) ; un texte validé est <strong>figé</strong> (<strong>TEXTE_VALIDE_FIGE</strong>) : pour le changer, on rédige une nouvelle version datée. Un texte propre à un acte l’emporte sur le texte général. Une signature se <strong>révoque avec un motif</strong>, elle ne s’efface pas.</p></div>
+<div class="encadre info"><span class="titre">Information</span><p>Une annulation se motive et garde la fiche. Le <strong>taux d’occupation</strong> d’une salle sans plage d’ouverture se lit <strong>« non calculable »</strong>, jamais zéro. Deux postes hors ligne peuvent programmer la même salle : à la synchronisation, l’écran <strong>signale</strong> le conflit dans l’indicateur <strong>Conflits à régler</strong>. Les interventions et les consentements ne partent <strong>jamais</strong> vers un téléphone.</p></div>
+
 <h2 id="maternite">Maternité</h2>
 <p>Le module <strong>Maternité, Naissances &amp; Décès</strong> suit la grossesse de la première consultation prénatale jusqu’après l’accouchement. Le <strong>Dossier obstétrical</strong> rassemble les autres écrans en un seul cahier.</p>
 <ol class="etapes">
-  <li>Ouvrez <strong>Soins</strong> ➔ <strong>Dossier obstétrical</strong> et cliquez sur <strong>Nouveau</strong> à la première consultation prénatale.</li>
+  <li>Ouvrez <strong>Hospitalisation</strong> ➔ <strong>Maternité, Naissances &amp; Décès</strong> ➔ <strong>Dossier obstétrical</strong> et cliquez sur <strong>Nouveau</strong> à la première consultation prénatale.</li>
   <li>Saisissez la date des dernières règles : la date probable d’accouchement est calculée.</li>
   <li>Enregistrez chaque visite dans <strong>CPN &amp; carte maternelle</strong>, le travail dans <strong>Partogramme</strong>, puis l’accouchement dans <strong>Accouchements</strong> et le nouveau-né dans <strong>Dossier bébé &amp; soins du nouveau-né</strong>.</li>
 </ol>
@@ -713,14 +820,14 @@
 </ol>
 
 <h3>Prélever et transmettre</h3>
-<p class="chemin">Soins ➔ Laboratoire ➔ Salle de prélèvement</p>
+<p class="chemin">Hospitalisation ➔ Laboratoire ➔ Salle de prélèvement</p>
 <p>Les onglets séparent les demandes <strong>à prélever</strong>, <strong>à transmettre</strong> et <strong>reçues</strong>. Prélevez, puis enregistrez le geste : le patient peut partir. Transmettez ensuite l’échantillon au laboratoire avec son bon.</p>
 <figure class="capture" data-capture="captures/28-prelevement" data-recadrage="0,120,1440,620" data-cibles='[]'>
   <figcaption>L’écran <strong>Salle de prélèvement</strong>.</figcaption>
 </figure>
 
 <h3>Saisir et valider un résultat</h3>
-<p class="chemin">Soins ➔ Laboratoire ➔ Saisie des résultats</p>
+<p class="chemin">Hospitalisation ➔ Laboratoire ➔ Saisie des résultats</p>
 <ol class="etapes">
   <li>Retrouvez la demande. Vérifiez le <strong>code d’analyse</strong> et la <strong>référence</strong> affichés : comparez-les au bon papier.</li>
   <li>Saisissez les valeurs de chaque variable. Les valeurs hors des bornes de référence sont signalées.</li>
@@ -859,13 +966,14 @@
 
 <!-- ============================================================== 8. CAISSE ET FACTURATION -->
 <h1 id="caisse"><span class="num">9</span> Caisse et facturation</h1>
-<p>Le module <strong>Facturation &amp; Caisse</strong> se trouve dans le domaine <strong>Financier</strong>. La caisse <strong>encaisse</strong> les factures produites par les prescriptions ; elle ne crée jamais une demande d’examen.</p>
+<p>Le module <strong>Facturation &amp; Caisse</strong> se trouve dans le domaine <strong>Finances</strong>. La caisse <strong>encaisse</strong> les factures produites par les prescriptions ; elle ne crée jamais une demande d’examen.</p>
+<div class="encadre attention"><span class="titre">Attention</span><p><strong>La caisse est verrouillée tant que vous n’avez pas ouvert votre session de caisse.</strong> Lisez d’abord « Ouvrir et clôturer sa caisse : la session de caisse » plus bas ; les écrans décrits dans ce chapitre supposent une session ouverte.</p></div>
 
 <h2 id="encaisser">Encaisser une prescription, ligne par ligne</h2>
 <div class="tache">
 <p class="but">Vous encaissez le règlement d’un patient, en cochant les prestations qu’il paie.</p>
 <p class="prerequis">le droit de modifier la caisse.</p>
-<p class="chemin">Financier ➔ État de caisse journalier</p>
+<p class="chemin">Finances ➔ État de caisse journalier</p>
 <ol class="etapes">
   <li>Dans <strong>Prescriptions à encaisser</strong>, cliquez sur l’icône <strong>Encaisser</strong> de la ligne du patient.</li>
   <li>Dans la fenêtre, <strong>cochez les prestations</strong> que le patient règle. Pour tout prendre, cliquez sur <strong>Tout cocher</strong>.</li>
@@ -893,7 +1001,7 @@
 <h2 id="nouvelle-facture">Établir une nouvelle facture</h2>
 <div class="tache">
 <p class="but">Vous facturez une prestation qui ne vient pas d’une prescription : vente au comptoir, acte ponctuel.</p>
-<p class="chemin">Financier ➔ Nouvelle facture</p>
+<p class="chemin">Finances ➔ Nouvelle facture</p>
 <ol class="etapes">
   <li>Choisissez le <strong>Patient</strong> et la <strong>Nature de la facture</strong>. Pour une vente sans dossier, cochez <strong>Opération de caisse détachée du dossier patient (vente au comptoir)</strong>.</li>
   <li>Dans <strong>Prestations facturées</strong>, choisissez chaque prestation, la quantité et la remise éventuelle avec son motif, puis cliquez sur <strong>Ajouter</strong>.</li>
@@ -906,7 +1014,7 @@
 </div>
 
 <h2 id="paiements">Encaisser une facture due</h2>
-<p class="chemin">Financier ➔ Paiements</p>
+<p class="chemin">Finances ➔ Paiements</p>
 <p>L’onglet <strong>À encaisser</strong> liste les factures impayées ou partiellement réglées. Cliquez sur <strong>Encaisser</strong> sur la ligne, saisissez le <strong>Montant à encaisser (FCFA)</strong> — la somme que les versements doivent totaliser —, puis répartissez-la dans le bloc <strong>VERSEMENTS</strong> (un seul versement, ou plusieurs : voir « Régler une facture en plusieurs versements ») et cliquez sur <strong>Valider l’encaissement</strong>. Les indicateurs du haut comptent, <strong>par type de versement</strong>, la somme encaissée et le nombre de versements. L’onglet <strong>Historique des règlements</strong> garde chaque règlement et son reçu ; son filtre <strong>Mode</strong> propose aussi « Plusieurs modes ».</p>
 <figure class="capture" data-capture="captures/52-paiements" data-recadrage="0,280,1440,620" data-cibles='[{"cle":"kit:onglet:aregler:actif","de":"bas","long":60},{"bouton":"Encaisser","de":"gauche","long":70}]'>
   <figcaption>L’écran <strong>Paiements</strong>.</figcaption>
@@ -917,7 +1025,7 @@
 <div class="tache">
 <p class="but">Un patient règle une même facture en plusieurs fois, avec des modes différents le même jour : par exemple 5 000 FCFA en Mobile Money, puis 3 000 FCFA en espèces.</p>
 <p class="prerequis">le droit de modifier la caisse.</p>
-<p class="chemin">Financier ➔ État de caisse journalier (ou Financier ➔ Paiements ➔ À encaisser)</p>
+<p class="chemin">Finances ➔ État de caisse journalier (ou Finances ➔ Paiements ➔ À encaisser)</p>
 <ol class="etapes">
   <li>Ouvrez la fenêtre <strong>Encaisser</strong> de la facture et cochez les prestations que le patient règle. Le <strong>MONTANT À ENCAISSER</strong> est la somme à répartir entre les versements. Dans l’exemple, la facture porte deux analyses : « Numération formule sanguine » (5 000 FCFA) et « Glycémie » (3 000 FCFA).</li>
   <li>Dans le bloc <strong>VERSEMENTS</strong>, choisissez le <strong>Type de versement</strong> : <strong>Mobile Money</strong>. Pour un type qui a des modalités, la liste <strong>Modalité (Mobile Money)</strong> apparaît : choisissez l’opérateur, ici <strong>MTN</strong>.</li>
@@ -979,7 +1087,7 @@
 <div class="tache">
 <p class="but">Vous annulez tout ou partie d’une facture déjà émise : erreur, soins interrompus, évacuation après paiement.</p>
 <p class="prerequis">le droit d’annuler en facturation (il n’est pas donné au caissier).</p>
-<p class="chemin">Financier ➔ Factures d’avoir ➔ Émettre un avoir</p>
+<p class="chemin">Finances ➔ Factures d’avoir ➔ Émettre un avoir</p>
 <ol class="etapes">
   <li>Cliquez sur <strong>Émettre un avoir</strong>.</li>
   <li>Choisissez la facture d’origine, puis les lignes annulées et le motif.</li>
@@ -995,7 +1103,8 @@
 <div class="tache">
 <p class="but">Vous annulez un règlement saisi par erreur (mauvais mode, mauvaise facture) : le règlement entier est contre-passé, les prestations redeviennent dues.</p>
 <p class="prerequis">le geste réservé <strong>Annuler un règlement</strong> (d’origine : le comptable et la Directrice administrative et financière ; une fiche de rôle peut l’accorder ou le retirer). <strong>Le caissier n’annule pas</strong> : l’icône est absente de son écran.</p>
-<p class="chemin">Financier ➔ Paiements ➔ Historique des règlements</p>
+<p class="chemin">Finances ➔ Paiements ➔ Historique des règlements</p>
+<p class="prerequis">une <strong>session de caisse ouverte à votre nom</strong> : l’écran Paiements est verrouillé sans elle (<strong>SESSION_CAISSE_REQUISE</strong>), comptable compris.</p>
 <ol class="etapes">
   <li>Dans l’onglet <strong>Historique des règlements</strong>, repérez la facture et cliquez sur l’icône <strong>Annuler un règlement</strong> (flèche arrondie) de sa ligne. L’icône n’existe que pour une facture qui porte des versements écrits.</li>
   <li>Dans <strong>Versement à annuler (avec ceux du même règlement)</strong>, choisissez le règlement : le versement choisi et <strong>tous ceux du même règlement</strong> sont annulés ensemble.</li>
@@ -1037,8 +1146,114 @@
 </div>
 
 <h2 id="arrete-caisse">Faire l’arrêté de caisse</h2>
-<p>En fin de journée, ouvrez <strong>Financier</strong> ➔ <strong>État de caisse journalier</strong>. Choisissez la <strong>Journée de caisse</strong>, vérifiez les indicateurs (<strong>Factures émises</strong>, <strong>Chiffre d’affaires</strong>, <strong>Total encaissé</strong>, <strong>Reliquats du jour</strong>) puis cliquez sur <strong>Éditer l’arrêté de caisse</strong>. Comptez la caisse physique et comparez-la au total par mode de règlement.</p>
+<p>En fin de journée, ouvrez <strong>Finances</strong> ➔ <strong>État de caisse journalier</strong>. Choisissez la <strong>Journée de caisse</strong>, vérifiez les indicateurs (<strong>Factures émises</strong>, <strong>Chiffre d’affaires</strong>, <strong>Total encaissé</strong>, <strong>Reliquats du jour</strong>) puis cliquez sur <strong>Éditer l’arrêté de caisse</strong>. Comptez la caisse physique et comparez-la au total par mode de règlement.</p>
 <p><strong>Les états par mode lisent les versements.</strong> Le tableau <strong>Ventilation par mode de règlement</strong>, les indicateurs de <strong>Paiements</strong>, le tableau de bord de la facturation, la ventilation des opérations et des recettes, le tableau de bord du caissier, le tableau de la Direction et l’<strong>Assistant</strong> (« par mode de paiement ») comptent chaque <strong>versement</strong> sous <strong>son</strong> type. Dans l’exemple, la facture de 8 000 FCFA réglée en 5 000 FCFA de Mobile Money et 3 000 FCFA d’espèces ajoute 5 000 FCFA à la ligne <strong>Mobile Money</strong> et 3 000 FCFA à la ligne <strong>Espèces</strong> : elle n’est plus comptée tout entière sous le dernier mode. Une facture d’avant cette version compte pour son mode unique. Le <strong>théorique</strong> de l’inventaire de caisse est la somme des versements dont le type porte le compte de la caisse (Espèces). Un type archivé depuis garde sa ligne tant qu’il porte un montant.</p>
+
+<h2 id="session-caisse">Ouvrir et clôturer sa caisse : la session de caisse</h2>
+<p>Depuis le 23 novembre 2026, <strong>on n’encaisse que dans une session de caisse ouverte à son nom</strong>. Tant qu’aucune session n’est ouverte, la <strong>caisse</strong>, la <strong>facturation</strong>, l’encaissement et la <strong>vente de la pharmacie</strong> sont verrouillés : le refus se nomme <strong>SESSION_CAISSE_REQUISE</strong>, et « Ouvrir ma caisse » est la seule commande proposée. La pharmacie ne vend ni n’encaisse jamais seule.</p>
+<figure class="capture" data-capture="captures/237-caisse-verrouillee" data-recadrage="0,120,1440,420" data-cibles='[{"bouton":"Ouvrir ma caisse","de":"bas","long":50,"num":1},{"bouton":"Ouverture rapide (urgence)","de":"bas","long":50,"num":2}]'>
+  <figcaption>La caisse sans session : <span class="pastille">1</span> <strong>Ouvrir ma caisse</strong> ; <span class="pastille">2</span> <strong>Ouverture rapide (urgence)</strong>.</figcaption>
+</figure>
+
+<h3 id="session-ouvrir">Ouvrir sa caisse</h3>
+<div class="tache">
+<p class="but">Vous déclarez le <strong>fond de caisse reporté</strong> (les espèces laissées au tiroir), pièce par pièce, avant le premier encaissement.</p>
+<p class="prerequis">le geste réservé <strong>Tenir sa caisse (ouvrir, clôturer, rembourser, alimenter)</strong> (par défaut : le caissier ; le pharmacien l’a aussi pour la caisse de la pharmacie ; réglable dans <strong>Rôles et permissions</strong>).</p>
+<p class="chemin">Finances ➔ Facturation &amp; Caisse ➔ Caisse ➔ Ouvrir ma caisse</p>
+<ol class="etapes">
+  <li>Cliquez sur <strong>Ouvrir ma caisse</strong>. La fenêtre propose une case par <strong>coupure</strong> : billets de 10 000, 5 000, 2 000, 1 000 et 500, pièces de 500, 250, 100, 50, 25, 10 et 5 (valeurs <strong>à valider</strong>, réglables par l’administrateur).</li>
+  <li>Saisissez le nombre de chaque coupure. Le total s’affiche sous la grille : <strong>Fond de caisse reporté déclaré</strong>.</li>
+  <li>Lisez la note du haut : elle donne le <strong>fond attendu</strong> (le montant compté à la dernière clôture de ce poste, ou le fond fixe réglé) et dit l’écart dès que vous saisissez. Sans clôture précédente ni fond fixe, elle dit qu’il n’y a rien à comparer. Un écart peut s’expliquer dans le champ <strong>Motif de l’écart d’ouverture</strong> (facultatif).</li>
+  <li>Cliquez sur <strong>Ouvrir la session</strong>. Elle reçoit un numéro de la série <strong>SC-AAAA-nnnn</strong> (provisoire sur un poste, définitif après la mère).</li>
+</ol>
+<figure class="capture" data-capture="captures/238-ouverture-caisse" data-recadrage="250,30,940,680" data-cibles='[{"bouton":"Ouvrir la session","de":"haut","long":50,"num":1}]'>
+  <figcaption>La fenêtre <strong>Ouvrir ma caisse</strong> : le billetage du fond reporté ; <span class="pastille">1</span> <strong>Ouvrir la session</strong>.</figcaption>
+</figure>
+</div>
+<div class="encadre info"><span class="titre">Information</span><p><strong>Ouverture rapide (urgence)</strong> : pour ne jamais bloquer un encaissement urgent, ce bouton ouvre la session avec un fond de 0 FCFA. Le <strong>motif est obligatoire</strong> (refus <strong>OUVERTURE_RAPIDE_MOTIF_REQUIS</strong>), l’ouverture est journalisée, et le fond reporté est à déclarer dès que possible.</p></div>
+<div class="encadre alerte"><span class="titre">Refus nommés</span><p><strong>SESSION_GESTE_RESERVE</strong> : votre rôle ne détient pas le geste « Tenir sa caisse ». <strong>SESSION_DEJA_OUVERTE</strong> : vous avez déjà une session ouverte, une seule à la fois ; clôturez-la d’abord. <strong>SESSION_POSTE_DEJA_OUVERT</strong> : le guichet porte déjà une session. Une clinique peut autoriser <strong>plusieurs sessions par guichet</strong> (réglage <strong>caisse.plusieursSessionsParGuichet</strong>, désactivé par défaut) à condition que chacune ait son <strong>tiroir</strong> : le champ <strong>Tiroir</strong> apparaît alors à l’ouverture, et <strong>SESSION_TIROIR_REQUIS</strong> ou <strong>SESSION_TIROIR_DEJA_UTILISE</strong> refusent un tiroir manquant ou déjà pris. Le fond attendu est alors comparé à la clôture du <strong>même tiroir</strong>.</p></div>
+
+<h3 id="session-cloturer">Clôturer sa caisse, puis la faire valider</h3>
+<div class="tache">
+<p class="but">Vous comptez le tiroir en fin de vacation. <strong>Vous clôturez seul</strong> ; une autre personne valide ensuite.</p>
+<p class="prerequis">pour clôturer, le geste <strong>Tenir sa caisse</strong> ; pour valider, le geste <strong>Valider la clôture d’une session de caisse</strong> (par défaut : le comptable, la Directrice de l’Administration et des Finances et l’administrateur) ; pour qualifier un écart, <strong>Qualifier et valider un écart de caisse</strong> (par défaut : le comptable). Tous réglables dans <strong>Rôles et permissions</strong>.</p>
+<p class="chemin">Finances ➔ Facturation &amp; Caisse ➔ Sessions de caisse</p>
+<ol class="etapes">
+  <li>Ouvrez <strong>Sessions de caisse</strong> et cliquez sur <strong>Clôturer ma caisse</strong>. Comptez le tiroir <strong>par coupure</strong> dans la fenêtre.</li>
+  <li>La ligne du bas dit <strong>Compté</strong>, <strong>théorique</strong> et <strong>écart</strong>. Le théorique est le fond reporté, plus les encaissements en espèces et les trop-perçus conservés, moins les remboursements, plus les alimentations. Si l’écart n’est pas nul, le <strong>motif</strong> est obligatoire (refus <strong>CLOTURE_MOTIF_ECART_REQUIS</strong>).</li>
+  <li>Cliquez sur <strong>Clôturer la session</strong> : elle passe à l’état <strong>EN_ATTENTE_VALIDATION</strong>. L’écart éventuel est écrit en <strong>écriture équilibrée</strong> au <strong>compte d’attente</strong> de la comptabilité, en brouillon.</li>
+  <li>Le comptable ouvre <strong>Sessions de caisse</strong>, relit la ligne (<strong>Fond reporté</strong>, <strong>Théorique</strong>, <strong>Compté</strong>, <strong>Écart</strong>) puis clique sur <strong>Valider la clôture</strong> : la session passe à <strong>CLOTUREE</strong>.</li>
+  <li>S’il y a un écart, il clique sur <strong>Qualifier l’écart</strong> et le classe en <strong>manquant</strong> (charge) ou en <strong>excédent</strong> (produit), avec un motif : une <strong>écriture de régularisation</strong>, datée et motivée, l’emporte sur le compte d’attente. La session close n’est jamais réécrite.</li>
+  <li>L’icône <strong>Brouillard de caisse</strong> imprime le détail de la session <strong>par mode de paiement et par catégorie</strong>.</li>
+</ol>
+<figure class="capture" data-capture="captures/239-session-ouverte" data-recadrage="0,120,1440,520" data-cibles='[{"cle":"sessions:cloturer","de":"haut","long":50,"num":1}]'>
+  <figcaption>L’écran <strong>Sessions de caisse</strong> d’un caissier qui a une session ouverte : <span class="pastille">1</span> <strong>Clôturer ma caisse</strong>. Les trois indicateurs comptent les sessions, celles <strong>en attente de validation</strong> et les <strong>écarts à qualifier</strong>.</figcaption>
+</figure>
+<figure class="capture" data-capture="captures/240-cloture-caisse" data-recadrage="250,30,940,700" data-cibles='[{"bouton":"Clôturer la session","de":"haut","long":50,"num":1}]'>
+  <figcaption>La fenêtre <strong>Clôturer ma caisse</strong> : le comptage par coupure et la ligne « Compté… ; théorique… ; écart… » ; <span class="pastille">1</span> <strong>Clôturer la session</strong>.</figcaption>
+</figure>
+<figure class="capture" data-capture="captures/241-session-attente-validation" data-recadrage="0,120,1440,720" data-cibles='[{"bouton":"Valider la clôture","de":"haut","long":50,"num":1},{"bouton":"Qualifier l’écart","de":"bas","long":50,"num":2}]'>
+  <figcaption>Une clôture <strong>en attente de validation</strong>, vue par le comptable : <span class="pastille">1</span> <strong>Valider la clôture</strong> ; <span class="pastille">2</span> <strong>Qualifier l’écart</strong> (ici un manquant de 1 000 FCFA).</figcaption>
+</figure>
+</div>
+<div class="encadre alerte"><span class="titre">Refus nommés</span><p><strong>CLOTURE_VALIDEE_PAR_SON_AGENT</strong> : on ne valide jamais sa propre clôture, même quand on détient le geste de validation (le comptable qui a tenu une caisse ne valide pas la sienne). L’agent d’une session ne qualifie jamais non plus son propre écart (refus <strong>ECART_…</strong>, qui nomme la raison). Le rejeu d’un versement daté après la clôture est refusé par la mère (<strong>SESSION_CLOTUREE_REJEU</strong>), sauf la régularisation d’écart.</p></div>
+<div class="encadre info"><span class="titre">Information</span><p>Une session <strong>en attente de validation</strong> n’empêche pas d’en ouvrir une autre : à l’ouverture suivante, le fond attendu est alors marqué <strong>« à confirmer »</strong> (alerte <strong>FOND_ATTENDU_A_CONFIRMER</strong>) et l’ouverture n’est jamais bloquée. Quand la <strong>réserve de liquidité</strong> réglée n’est plus couverte par les espèces de la caisse, une alerte le dit sur l’écran. Les trois états d’une session sont <strong>OUVERTE</strong>, <strong>EN_ATTENTE_VALIDATION</strong> et <strong>CLOTUREE</strong>.</p></div>
+
+<h2 id="bons-retour">Rembourser, annuler et approvisionner la caisse</h2>
+<div class="tache">
+<p class="but">Vous remboursez un patient en espèces à partir d’un bon validé, vous proposez un bon de retour, ou vous alimentez la caisse depuis le coffre.</p>
+<p class="prerequis">pour valider un remboursement, le geste <strong>Valider un remboursement (bon de retour ou d’avoir)</strong> (par défaut : le pharmacien, le comptable et la Directrice de l’Administration et des Finances) ; pour approvisionner, <strong>Approvisionner la caisse depuis le coffre</strong> (par défaut : la Directrice de l’Administration et des Finances et le comptable) ; pour rembourser en espèces, <strong>Tenir sa caisse</strong> et une session ouverte. Réglables dans <strong>Rôles et permissions</strong>.</p>
+<p class="chemin">Finances ➔ Facturation &amp; Caisse ➔ Bons de retour et remboursements</p>
+<ol class="etapes">
+  <li>Cliquez sur <strong>Proposer un bon de retour</strong> : choisissez l’avoir ou la pièce, le montant, le <strong>motif</strong> et les observations.</li>
+  <li>Le détenteur du droit clique sur <strong>Valider</strong> (ou <strong>Refuser</strong>, avec un motif de refus). Pour un <strong>retour de médicament</strong>, ce seul geste suffit ; pour les <strong>autres motifs</strong>, la <strong>validation financière</strong> (le geste de validation de clôture) est aussi exigée : refus <strong>BON_VALIDATION_MOTIF_FINANCIER</strong>. La commande est <strong>absente</strong> pour qui ne détient pas le droit.</li>
+  <li>Le caissier, dans sa session ouverte, clique sur <strong>Rembourser</strong> : le bon validé est payé en espèces, avec une écriture équilibrée.</li>
+  <li>Pour alimenter la caisse, cliquez sur <strong>Approvisionner la caisse depuis le coffre</strong> : choisissez la session ouverte et le montant ; le mouvement porte son auteur et le caissier.</li>
+</ol>
+<figure class="capture" data-capture="captures/242-bons-remboursements" data-recadrage="0,120,1440,720" data-cibles='[{"cle":"remboursements:proposer","de":"haut","long":50,"num":1}]'>
+  <figcaption>L’écran <strong>Bons de retour et remboursements</strong> vu par un caissier : <span class="pastille">1</span> <strong>Proposer un bon de retour</strong>. Le bouton <strong>Approvisionner la caisse depuis le coffre</strong> n’apparaît qu’aux détenteurs du geste d’approvisionnement.</figcaption>
+</figure>
+</div>
+<div class="encadre info"><span class="titre">Information</span><p>À l’ouverture de la caisse, la note <strong>Remboursements à effectuer : N bon(s) validé(s) pour X</strong> rappelle ce qui attend d’être payé. L’écran <strong>Remboursements &amp; annulations</strong> existant a été étendu : chaque opération y porte désormais la <strong>session</strong> dans laquelle elle a été faite. Le <strong>pharmacien</strong> n’a que cet écran (en lecture) et le geste de validation : il ne touche pas au reste de la caisse générale.</p></div>
+
+<h2 id="credit-patient">Le crédit patient</h2>
+<div class="tache">
+<p class="but">Vous suivez ce que la clinique <strong>doit à un patient</strong> (un avoir non remboursé en espèces, ou un trop-perçu que le caissier a choisi de laisser au crédit), vous le rendez ou vous l’imputez sur une prochaine pièce.</p>
+<p class="prerequis">les droits de l’écran <strong>Caisse</strong>, dont <strong>Crédits patients</strong> reprend la lecture ; <strong>Tenir sa caisse</strong> pour rendre ou imputer (réglables dans <strong>Rôles et permissions</strong>).</p>
+<p class="chemin">Finances ➔ Facturation &amp; Caisse ➔ Crédits patients (avoirs à rendre)</p>
+<ol class="etapes">
+  <li>Le tableau <strong>Crédits par patient</strong> donne, par dossier, le nombre d’<strong>avoirs</strong>, le <strong>solde du crédit</strong> et l’<strong>âge du plus ancien crédit (jours)</strong>. Les deux indicateurs du haut donnent le nombre de patients avec un crédit et le <strong>crédit total à rendre</strong>.</li>
+  <li>Pour un trop-perçu, utilisez <strong>Traiter un trop-perçu (rendre ou laisser au crédit)</strong> : le caissier <strong>choisit</strong>, de façon tracée, de rendre l’argent ou de le laisser au crédit du patient (le <strong>dossier du patient</strong> est alors obligatoire).</li>
+  <li><strong>Historique</strong> ouvre les mouvements du crédit d’un patient.</li>
+  <li><strong>Proposer un remboursement</strong> crée un bon à valider (voir plus haut). <strong>Imputer sur une pièce</strong> règle une prochaine pièce du même patient avec le crédit : au moment de l’encaissement, le type de versement <strong>crédit patient</strong> ne fait bouger aucune espèce.</li>
+</ol>
+<figure class="capture" data-capture="captures/243-credits-patients" data-recadrage="0,120,1440,720" data-cibles='[{"bouton":"Historique","de":"haut","long":50,"num":1,"n":0},{"bouton":"Proposer un remboursement","de":"haut","long":50,"num":2,"n":0}]'>
+  <figcaption>L’écran <strong>Crédits patients (avoirs à rendre)</strong> : <span class="pastille">1</span> <strong>Historique</strong> ; <span class="pastille">2</span> <strong>Proposer un remboursement</strong>.</figcaption>
+</figure>
+</div>
+<div class="encadre alerte"><span class="titre">Refus nommés</span><p><strong>CREDIT_INSUFFISANT</strong> : le crédit du patient ne couvre pas le montant demandé (le montant imputé est plafonné au crédit et au dû de la pièce). <strong>CREDIT_AUTRE_PATIENT</strong> : un crédit ne s’impute que sur une pièce du même patient.</p></div>
+<div class="encadre info"><span class="titre">Information</span><p>Le crédit est <strong>rattaché au dossier du patient</strong>, jamais au caissier, et <strong>ne périme pas</strong> ; la colonne d’âge sert au comptable. Un crédit peut solder une facture, y compris la <strong>sortie d’hospitalisation</strong> (seul le solde change : les signatures et le constat du gardien restent exigés). <strong>À ne pas confondre</strong> avec <strong>Reliquats de factures</strong>, qui est le reste dû d’une facture (ce que le patient doit), ni avec l’acompte non affecté, lié à sa pièce. Les comptes utilisés par ces écritures sont des paramètres « à valider » par le comptable (voir le manuel d’administration).</p></div>
+
+<h2 id="remise-seuil">La remise exceptionnelle et son seuil</h2>
+<p>Une remise au-delà du <strong>seuil de remise exceptionnelle</strong> (proposition de <strong>10 % de la pièce</strong>, <strong>à valider</strong> par la Direction, réglable dans <strong>Paramètres de caisse</strong>) est refusée à l’émission : <strong>REMISE_AU_DELA_DU_SEUIL</strong>. Elle exige qu’une personne qui détient le geste réservé <strong>Autoriser une remise exceptionnelle (au-delà du seuil)</strong> (par défaut : l’administrateur et la Directrice de l’Administration et des Finances) l’autorise. Une ligne <strong>sans prix</strong> est refusée à la composition de la pièce : <strong>ARTICLE_SANS_PRIX</strong>. La nature <strong>Consommable</strong> existe pour les consommables et le petit matériel : sans garantie saisie pour un assureur, la ligne n’est pas couverte et le dit.</p>
+
+<h2 id="facture-tiers">Facturer un tiers payeur avant l’encaissement</h2>
+<div class="tache">
+<p class="but">Vous adressez à une <strong>entreprise</strong>, un <strong>assureur</strong> ou une <strong>convention</strong> la part des prestations qu’il prend en charge ; la caisse n’encaisse alors que la part du patient.</p>
+<p class="prerequis">le geste réservé <strong>Émettre une facture à un tiers payeur</strong> (par défaut : l’administrateur, le caissier, la Directrice de l’Administration et des Finances et le comptable) ; <strong>Corriger une facture à un tiers payeur (avoir, lettrage)</strong> pour corriger et lettrer (par défaut : l’administrateur, le comptable et la Directrice de l’Administration et des Finances). Réglables dans <strong>Rôles et permissions</strong>.</p>
+<p class="chemin">Finances ➔ Facturation &amp; Caisse ➔ Factures à un tiers</p>
+<ol class="etapes">
+  <li>Ouvrez <strong>Factures à un tiers</strong>. Quatre onglets : <strong>Factures</strong>, <strong>Tiers payeurs</strong>, <strong>Règlements et lettrage</strong>, <strong>Créances</strong>. Les indicateurs comptent les <strong>Brouillons</strong>, les <strong>Factures émises</strong>, les <strong>Créances sur les tiers</strong> et les <strong>Règlements non lettrés</strong>.</li>
+  <li>Créez d’abord le tiers dans <strong>Tiers payeurs</strong> (<strong>Nouveau tiers payeur</strong> : nom, IFU de 13 chiffres, délai de paiement), puis cliquez sur <strong>Nouvelle facture à un tiers</strong> et sur <strong>Proposer la facture</strong>. Une prestation ne se facture qu’à <strong>un seul tiers</strong> ; une même pièce peut réunir <strong>plusieurs patients</strong>.</li>
+  <li>La facture est d’abord un <strong>brouillon</strong> (« Brouillon — AIB à décider ») ; l’<strong>AIB</strong> se décide à part, par l’icône <strong>Décider de l’AIB</strong> de la ligne : <strong>le caissier émet mais ne décide jamais de l’AIB</strong>. Sans taux arrêté en vigueur, l’AIB est de 0 % ; un taux sans source est marqué à valider.</li>
+  <li>Cliquez sur l’icône <strong>Émettre</strong> de la ligne : la pièce reçoit le numéro <strong>FT-AAAA-nnnn</strong> (quatre chiffres) ; sur un poste jamais rattaché à la mère, le rang reste <strong>provisoire</strong> et le dit. L’icône <strong>Aperçu et impression</strong> édite la pièce.</li>
+  <li>Quand le tiers paie, cliquez sur <strong>Enregistrer un règlement reçu</strong> dans <strong>Règlements et lettrage</strong>, puis <strong>lettrez-le</strong> (bouton <strong>Lettrer</strong>) avec la ou les factures soldées ; <strong>Défaire le lettrage</strong> archive le lettrage (rien n’est supprimé). L’onglet <strong>Créances</strong> classe ce que doivent les tiers par ancienneté (tranches de 30 et 90 jours par défaut, réglables).</li>
+</ol>
+<figure class="capture" data-capture="captures/245-factures-tiers" data-recadrage="0,120,1440,760" data-cibles='[{"bouton":"Nouvelle facture à un tiers","de":"haut","long":50,"num":1}]'>
+  <figcaption>L’écran <strong>Factures à un tiers</strong> : <span class="pastille">1</span> <strong>Nouvelle facture à un tiers</strong> ; les quatre onglets sont sous les indicateurs.</figcaption>
+</figure>
+</div>
+<div class="encadre attention"><span class="titre">Attention</span><p>Une pièce émise <strong>ne se réécrit jamais</strong> : on la corrige par un <strong>avoir</strong> (<strong>Abandonner</strong> un brouillon l’archive). La facture est établie <strong>avant</strong> l’encaissement : l’écran de la caisse propose <strong>Facturer un tiers</strong> et n’encaisse que la part du patient. Le montant dû se calcule selon le réglage <strong>tiers.modeMontantDu</strong> (par défaut : base plus AIB) ; <strong>aucune écriture d’AIB subi</strong> n’est passée. Une sortie d’hospitalisation avec une part de tiers sans pièce est refusée : <strong>SORTIE_PART_TIERS_SANS_PIECE</strong>.</p></div>
 
 <h2 id="mecef">La facture normalisée MECeF</h2>
 <p>Toute vente est normalisée : la facture doit être certifiée par un dispositif fiscal MECeF. La clinique utilise un <strong>boîtier physique ELTRADE CC300</strong>. La <strong>facture d’un patient</strong> est normalisée <strong>sans acheteur ni AIB</strong> : ni IFU, ni nom d’acheteur, ni taux d’AIB ; le patient paie le total. La saisie de l’acheteur et de l’AIB ne reste que pour un assureur, une entreprise ou les achats.</p>
@@ -1052,7 +1267,7 @@
 <div class="tache">
 <p class="but">Vous lisez, ou vous réglez, le mode de certification et l’imprimante de caisse.</p>
 <p class="prerequis">le droit « configuration MECeF » pour modifier (d’origine : l’administrateur et la Directrice Administrative) ; les autres rôles lisent.</p>
-<p class="chemin">Financier ➔ Configuration fiscale</p>
+<p class="chemin">Finances ➔ Configuration fiscale</p>
 <ol class="etapes">
   <li>Dans la carte <strong>Mode de certification</strong>, choisissez le <strong>Mode de certification des factures</strong> : le boîtier physique ou l’e-MECeF. Le <strong>Modèle du boîtier MECeF</strong> nomme l’appareil (ELTRADE CC300).</li>
   <li>Lisez, pour chaque mode, ce qui est <strong>Prêt au poste</strong> et <strong>Ce qui manque</strong>. Cliquez sur <strong>Enregistrer le mode</strong>.</li>
@@ -1087,12 +1302,12 @@
 
 <!-- ============================================================== 9. ASSURANCES -->
 <h1 id="assurances"><span class="num">10</span> Assurances</h1>
-<p>Le module <strong>Assurances &amp; Créances</strong> (domaine <strong>Financier</strong>) gère les compagnies partenaires, les cartes des assurés et les créances sur les compagnies.</p>
+<p>Le module <strong>Assurances &amp; Créances</strong> (domaine <strong>Finances</strong>) gère les compagnies partenaires, les cartes des assurés et les créances sur les compagnies.</p>
 
 <h2 id="verifier-carte">Vérifier la carte d’un assuré</h2>
 <div class="tache">
 <p class="but">Vous contrôlez qu’une carte d’assurance est valide avant de facturer.</p>
-<p class="chemin">Financier ➔ Assurés &amp; cartes</p>
+<p class="chemin">Finances ➔ Assurés &amp; cartes</p>
 <ol class="etapes">
   <li>Retrouvez l’assuré avec la recherche.</li>
   <li>Cliquez sur <strong>Vérifier la carte</strong> sur sa ligne. Le logiciel indique si la carte est valide à la date du jour.</li>
@@ -1112,7 +1327,7 @@
 </ul>
 <p><strong>La balance âgée des assureurs a ses propres tranches.</strong> Les créances sur les compagnies se rangent en trois tranches (jusqu’à la première borne, jusqu’à la seconde, au-delà) dont les <strong>deux bornes sont des réglages de la clinique</strong>, indépendants de ceux des patients (30 et 90 jours d’après la valeur d’attente). Les indicateurs, les colonnes, le filtre <strong>Ancienneté retenue</strong>, l’état imprimé et le filtre des <strong>Compagnies partenaires</strong> en reprennent les libellés calculés (par exemple « Moins de 15 jours » si la première borne est réglée à 15). L’Assistant classe de même chaque créance sur les tranches qui lui conviennent et dit les bornes employées.</p>
 <h3>Conventions et garanties</h3>
-<p>À l’écran <strong>Conventions &amp; garanties</strong> (Financier ➔ Assurances &amp; Créances), la grille de garanties d’un souscripteur se saisit ligne à ligne, ou à partir du bouton <strong>Saisir la grille depuis le barème de référence</strong>. Ce barème est un <strong>référentiel daté</strong> du logiciel (version, date du document, source) : il donne la structure d’un régime employeur, pas les taux de votre convention — ajustez avant d’enregistrer. <strong>Si le poste ne porte aucun barème, il est vide et le logiciel le dit</strong> (« Aucun barème de référence n’est installé sur ce poste : la grille se saisit ligne à ligne. ») : aucune grille n’est inventée.</p>
+<p>À l’écran <strong>Conventions &amp; garanties</strong> (Finances ➔ Assurances &amp; Créances), la grille de garanties d’un souscripteur se saisit ligne à ligne, ou à partir du bouton <strong>Saisir la grille depuis le barème de référence</strong>. Ce barème est un <strong>référentiel daté</strong> du logiciel (version, date du document, source) : il donne la structure d’un régime employeur, pas les taux de votre convention — ajustez avant d’enregistrer. <strong>Si le poste ne porte aucun barème, il est vide et le logiciel le dit</strong> (« Aucun barème de référence n’est installé sur ce poste : la grille se saisit ligne à ligne. ») : aucune grille n’est inventée.</p>
 <figure class="capture" data-capture="captures/62-factures-assureur" data-recadrage="0,120,1440,620" data-cibles='[{"bouton":"Éditer le relevé","de":"bas","long":60},{"bouton":"Éditer la facture mensuelle","de":"bas","long":60}]'>
   <figcaption>L’écran <strong>Factures mensuelles assureur</strong>.</figcaption>
 </figure>
@@ -1121,7 +1336,7 @@
 <div class="tache">
 <p class="but">Une entreprise (employeur, convention) prend un patient en charge : vous lui adressez sa propre facture normalisée.</p>
 <p class="prerequis">le geste réservé « Émettre une facture à une entreprise (tiers payeur) » (proposé au Comptable et à la DAF). Sans lui, l’onglet se consulte et la commande est absente.</p>
-<p class="chemin">Financier ➔ Assurances &amp; Créances ➔ Facture mère assurance ➔ onglet Factures à une entreprise</p>
+<p class="chemin">Finances ➔ Assurances &amp; Créances ➔ Facture mère assurance ➔ onglet Factures à une entreprise</p>
 <ol class="etapes">
   <li>Choisissez la <strong>Compagnie</strong> et la <strong>Périodicité</strong>, puis ouvrez l’onglet <strong>Factures à une entreprise</strong>.</li>
   <li>Dans la carte <strong>Émettre une facture à une entreprise</strong>, choisissez le <strong>Souscripteur (ligne du relevé)</strong> : la pièce naît d’une ligne du relevé, son montant est la part prise en charge, jamais une saisie.</li>
@@ -1141,7 +1356,7 @@
 <div class="tache">
 <p class="but">Vous remettez la pièce à l’entreprise, vous la corrigez si elle est fausse, puis vous la faites certifier.</p>
 <p class="prerequis">pour imprimer, voir l’onglet ; pour l’avoir et la transmission, le geste « Émettre une facture à une entreprise (tiers payeur) » (c’est le même geste : celui qui émet la pièce la corrige et la transmet).</p>
-<p class="chemin">Financier ➔ Assurances &amp; Créances ➔ Facture mère assurance ➔ onglet Factures à une entreprise</p>
+<p class="chemin">Finances ➔ Assurances &amp; Créances ➔ Facture mère assurance ➔ onglet Factures à une entreprise</p>
 <ol class="etapes">
   <li>Sur la ligne de la pièce, cliquez sur l’icône <strong>Aperçu et impression</strong>. La pièce s’ouvre en A4 : en-tête légal de la clinique (avec son e-mail, contact@cliniquebaguidi.com), numéro, date, acheteur et IFU de l’acheteur, compagnie, souscripteur, période et situation d’AIB, puis les lignes, les montants et les signatures. Cliquez sur <strong>Enregistrer en PDF</strong> pour la sortir.</li>
   <li>Pour corriger la pièce, cliquez sur l’icône <strong>Émettre un avoir</strong>. Écrivez le <strong>Motif de l’avoir</strong> (obligatoire : l’entreprise et la compagnie le liront), puis, si l’avoir est partiel, le <strong>Montant de l’avoir (FCFA)</strong> ; vide, il porte tout ce qui reste. Choisissez la <strong>Suite donnée</strong> : <strong>Créance réduite</strong> ou <strong>Remboursement en espèces</strong>. Cliquez sur <strong>Émettre l’avoir</strong>.</li>
@@ -1255,9 +1470,11 @@
 
 <h3>Le Surveillant écrit le planning individuel</h3>
 <p>Le <strong>Surveillant</strong> peut <strong>Déroger</strong>, <strong>Remplacer le régime</strong> et <strong>Revenir à la catégorie</strong> dans l’onglet <strong>Planning individuel</strong>, grâce à un geste réservé <strong>dédié</strong> : « Écrire le planning individuel d’un agent » (d’origine : le Surveillant, la DAF et l’administrateur). Ce geste ne donne <strong>aucun autre droit RH</strong> : le Surveillant ne modifie pas la fiche de l’agent, n’a ni le circuit de validation des présences, ni le délai du pointage, et ne lit aucune rémunération.</p>
-<figure class="capture" data-capture="captures/132-planning-surveillant" data-recadrage="0,380,1440,740" data-cibles='[{"bouton":"Déroger","de":"bas","long":50,"num":1},{"bouton":"Remplacer le régime","de":"bas","long":50,"num":2}]'>
-  <figcaption>L’onglet <strong>Planning individuel</strong> vu par le <strong>Surveillant</strong> : <span class="pastille">1</span> <strong>Déroger</strong> et <span class="pastille">2</span> <strong>Remplacer le régime</strong> sont présents ; l’honoraire du régime affiche « montant réservé » (agent fictif).</figcaption>
+<figure class="capture" data-capture="captures/132-planning-surveillant" data-recadrage="0,380,1440,740">
+  <figcaption>L’onglet <strong>Planning individuel</strong> vu par le <strong>Surveillant</strong> sur la fiche d’un agent <strong>qui n’est pas de son équipe</strong> : le régime se lit, les trois commandes sont absentes, et l’honoraire du régime affiche « montant réservé » (agent fictif).</figcaption>
 </figure>
+<div class="encadre info"><span class="titre">L’équipe du Surveillant</span><p>Le Surveillant n’agit que sur <strong>son équipe</strong> : les agents des <strong>services dont il a la charge</strong> (le champ « Autres services dont l’agent a la charge » de sa fiche en ajoute), sans lui-même. La liste du personnel se limite à cette équipe, et la fiche d’un agent de l’équipe s’ouvre <strong>sans les champs de paie</strong> (catégorie, ancienneté, CNSS, salaire « réservé », impression de la fiche absente). Hors de l’équipe, <strong>Déroger</strong> et <strong>Remplacer le régime</strong> sont refusés (<strong>AGENT_HORS_EQUIPE</strong>) ; sans fiche de personnel ni service, l’équipe est indéterminée (<strong>EQUIPE_INDETERMINEE</strong>) ; un droit de planning sans lecture complète ni fiche d’équipe est refusé (<strong>FICHE_EQUIPE_RESERVEE</strong>) ; une valeur d’attente hors de la portée ne se lit ni ne se confirme (<strong>VALEUR_ATTENTE_HORS_PORTEE</strong>).</p></div>
+<div class="encadre info"><span class="titre">Le planning personnalisé</span><p>Sur la fiche d’un agent de l’équipe, la carte <strong>Planning personnalisé</strong> règle un <strong>modèle de semaine ou de mois</strong> (la semaine se répète en boucle), en versions datées, appliqué en <strong>vacations à valider</strong> avec un aperçu et un bilan. Un jour déjà occupé n’est jamais écrasé et l’application ne dépasse pas 366 jours. Le geste réservé est <strong>Régler le planning personnalisé d’un agent</strong> (par défaut : le Surveillant, la Directrice de l’Administration et des Finances et l’administrateur ; réglable dans <strong>Rôles et permissions</strong>). Confirmer une valeur d’attente d’un agent revient à la DAF et à l’administrateur.</p></div>
 <div class="encadre info"><span class="titre">Information</span><p>Sans ce geste, les trois commandes sont <strong>absentes</strong> et l’onglet se lit seulement. L’administrateur peut le retirer ou l’accorder à un autre rôle dans la fiche de rôle. Un rôle qui n’a pas le droit d’écrire l’écran <strong>Planning &amp; gardes</strong> ne les voit pas non plus, même avec le geste.</p></div>
 
 <h2 id="planning-sync">Le planning entre les postes</h2>
@@ -1277,6 +1494,22 @@
   <figcaption>Le <strong>Registre des vacations</strong> de <strong>Planning &amp; gardes</strong> : <span class="pastille">1</span> la note « 1 vacation(s) en attente de validation ne sont pas payées (lignes affichées) », <span class="pastille">2</span> une vacation <strong>Refusée</strong> et <span class="pastille">3</span> une vacation <strong>À valider</strong> (agent fictif, données saisies pour la capture).</figcaption>
 </figure>
 <p>Les <strong>Statistiques des gardes</strong> annoncent, au-dessus des indicateurs, combien de vacations de la plage choisie sont à valider et précisent qu’elles ne figurent pas dans le décompte ; les <strong>Statistiques des permanences</strong> le disent en note. Une garde non validée n’est donc jamais comptée comme travaillée.</p>
+
+<h2 id="pointage">Rapprocher le planning et le pointage</h2>
+<div class="tache">
+<p class="but">Vous comparez ce qui était <strong>planifié et validé</strong> avec ce qui a été <strong>pointé</strong> : retards, départs anticipés, absences non justifiées, heures effectuées et heures supplémentaires, par service.</p>
+<p class="prerequis">les droits de lecture de l’écran <strong>Taux de présence par service</strong> ; pour envoyer les heures supplémentaires à la paie, le geste réservé <strong>Exporter le pointage vers la paie</strong> (par défaut : le Surveillant, le responsable RH, la Directrice de l’Administration et des Finances et l’administrateur ; réglable dans <strong>Rôles et permissions</strong>).</p>
+<p class="chemin">RH ➔ Ressources humaines ➔ Taux de présence par service ➔ Écarts de pointage</p>
+<ol class="etapes">
+  <li>Ouvrez <strong>Taux de présence par service</strong> et cliquez sur <strong>Écarts de pointage</strong> : la carte rapproche, sur la période de l’écran, le <strong>planning validé</strong> de chaque agent (régime, dérogation, planning personnalisé) et ses <strong>pointages</strong> (saisie manuelle, badge ou biométrie).</li>
+  <li>Lisez, par service, les <strong>retards</strong>, les <strong>départs anticipés</strong>, les <strong>absences non justifiées</strong>, les heures effectuées et les <strong>heures supplémentaires</strong>.</li>
+  <li>Pour la paie, cliquez sur <strong>Proposer les heures du mois à la paie</strong> : l’export crée une <strong>déclaration d’heures supplémentaires non validée</strong> par agent et par mois (au quart d’heure inférieur), que la paie valide ensuite comme les autres. Relancer l’export <strong>met à jour</strong> la déclaration non validée sans jamais la doubler.</li>
+</ol>
+<figure class="capture" data-capture="captures/246-pointage-ecarts" data-recadrage="0,120,1440,900" data-cibles='[{"bouton":"Proposer les heures du mois à la paie","de":"haut","long":50,"num":1}]'>
+  <figcaption>L’écran <strong>Taux de présence par service</strong> et sa carte <strong>Écarts de pointage</strong> (le bouton du même nom l’ouvre, <strong>Masquer les écarts de pointage</strong> la referme) : <span class="pastille">1</span> <strong>Proposer les heures du mois à la paie</strong>.</figcaption>
+</figure>
+</div>
+<div class="encadre info"><span class="titre">Information</span><p>Les règles sont des <strong>réglages de la clinique</strong> : tolérance de retard (10 minutes), tolérance de départ anticipé (10 minutes), seuil des heures supplémentaires (30 minutes) et majoration proposée à la paie (25 %), tous <strong>à valider</strong>. Un lecteur biométrique a un point d’entrée documenté, mais <strong>aucun lecteur n’est lu</strong> aujourd’hui : seuls les pointages saisis ou importés comptent.</p></div>
 
 <h2 id="paie">Calculer la paie et éditer les bulletins</h2>
 <div class="tache">
@@ -1311,13 +1544,13 @@
 
 <!-- ============================================================== 11. COMPTABILITÉ -->
 <h1 id="compta"><span class="num">12</span> Comptabilité</h1>
-<p>Le module <strong>Comptabilité SYSCOHADA</strong> (domaine <strong>Financier</strong>) tient les écritures, les journaux, le grand livre, la balance et les états financiers. Beaucoup d’écritures naissent toutes seules : un encaissement, une dépense ou une paie produit son écriture en brouillon.</p>
+<p>Le module <strong>Comptabilité SYSCOHADA</strong> (domaine <strong>Finances</strong>) tient les écritures, les journaux, le grand livre, la balance et les états financiers. Beaucoup d’écritures naissent toutes seules : un encaissement, une dépense ou une paie produit son écriture en brouillon.</p>
 
 <h2 id="ecritures">Saisir et valider une écriture</h2>
 <div class="tache">
 <p class="but">Vous enregistrez une écriture comptable équilibrée.</p>
 <p class="prerequis">un profil comptable.</p>
-<p class="chemin">Financier ➔ Écritures comptables ➔ Nouvelle écriture</p>
+<p class="chemin">Finances ➔ Écritures comptables ➔ Nouvelle écriture</p>
 <ol class="etapes">
   <li>Cliquez sur <strong>Nouvelle écriture</strong>.</li>
   <li>Renseignez la <strong>Date de l’opération</strong>, le <strong>Journal</strong> et le <strong>Libellé de l’opération</strong>, puis saisissez chaque ligne : compte, débit ou crédit.</li>
@@ -1343,7 +1576,7 @@
 <div class="encadre info"><span class="titre">Information</span><p>Un solde que le logiciel ne peut pas connaître s’affiche « Inconnu », jamais zéro.</p></div>
 
 <h2 id="cloture">Clôturer un exercice</h2>
-<p class="chemin">Financier ➔ Exercices &amp; clôtures</p>
+<p class="chemin">Finances ➔ Exercices &amp; clôtures</p>
 <ol class="etapes">
   <li>Validez toutes les écritures de l’exercice.</li>
   <li>Cliquez sur <strong>Pré-clôture</strong> et lisez les contrôles proposés.</li>
@@ -1363,7 +1596,7 @@
 <div class="tache">
 <p class="but">Vous importez la liasse déposée (ou le classeur de baseline), puis vous contrôlez ce qui fait foi.</p>
 <p class="prerequis">le geste réservé « Importer ou archiver la liasse fiscale déposée et le classeur de baseline » (d’origine : le Comptable et la DAF, réglable dans la fiche de rôle), <strong>sur le poste mère</strong> ou, depuis la livraison v32, <strong>sur un poste fileul</strong> (la demande est alors transmise à la mère).</p>
-<p class="chemin">Financier ➔ Comptabilité SYSCOHADA ➔ Import de la liasse fiscale</p>
+<p class="chemin">Finances ➔ Comptabilité SYSCOHADA ➔ Import de la liasse fiscale</p>
 <ol class="etapes">
   <li>Ouvrez <strong>Import de la liasse fiscale</strong>. La carte <strong>Ce qui fait foi</strong> dit, pour la liasse et pour le classeur, l’exercice, la date de dépôt, la source et qui l’a importée. S’il n’y en a pas, elle écrit « Aucune liasse déposée n’est importée » : jamais un zéro ni un chiffre inventé.</li>
   <li>Dans la carte <strong>Importer un document</strong>, saisissez le <strong>Fichier (JSON)</strong> ou cliquez sur <strong>Parcourir</strong>.</li>
@@ -1545,6 +1778,26 @@
 <p>Depuis un poste rattaché, l’adoption, le renvoi et la clôture sont <strong>transmis à la mère</strong>, qui les applique : l’écran dit « transmise à la mère, en attente » jusqu’à la confirmation.</p>
 
 <!-- ============================================================== 13. ASSISTANT -->
+<h2 id="modeles-rapports">Les modèles de rapports et l’éditeur de texte</h2>
+<div class="tache">
+<p class="but">Vous éditez les <strong>modèles de rapports</strong> (nom, destinataire, sections, texte d’introduction et de conclusion) avec un <strong>éditeur de texte riche</strong> qui marche <strong>hors ligne</strong>.</p>
+<p class="prerequis">le geste réservé <strong>Éditer les modèles de rapports</strong> (par défaut : la Direction et la Directrice de l’Administration et des Finances ; réglable dans <strong>Rôles et permissions</strong>). Sans le droit, les modèles s’ouvrent en <strong>lecture seule</strong> et les commandes d’écriture sont absentes.</p>
+<p class="chemin">Administration ➔ Rapports &amp; Impression ➔ Générateur de rapports</p>
+<ol class="etapes">
+  <li>Ouvrez le générateur de rapports : la liste des <strong>modèles enregistrés</strong> s’affiche.</li>
+  <li>Dans le menu d’un modèle, choisissez <strong>Ouvrir</strong> : le modèle s’ouvre dans l’éditeur de texte riche (titres, gras, italique, listes à puces ou numérotées).</li>
+  <li>Modifiez le texte, puis enregistrez en donnant le <strong>motif</strong> : chaque enregistrement crée une <strong>version datée</strong> du modèle. Les versions antérieures restent consultables ; un modèle se retire en l’<strong>archivant</strong>, jamais en le supprimant.</li>
+  <li>Quand un rapport est généré, le logiciel en garde une <strong>copie figée</strong> : modifier ensuite le modèle ne change jamais un rapport déjà produit.</li>
+</ol>
+<figure class="capture" data-capture="captures/248-rapports-modeles" data-recadrage="0,120,1440,900">
+  <figcaption>Le <strong>générateur de rapports</strong> et ses modèles enregistrés (un modèle fictif a reçu un texte d’introduction).</figcaption>
+</figure>
+<figure class="capture" data-capture="captures/249-rapport-modele-edition" data-recadrage="0,120,1440,1100">
+  <figcaption>L’édition d’un modèle avec l’<strong>éditeur de texte riche</strong> ; sans le geste réservé, le même écran s’ouvre en lecture seule.</figcaption>
+</figure>
+</div>
+<div class="encadre info"><span class="titre">Information</span><p>Un rapport s’exporte en <strong>PDF</strong>, en <strong>HTML assaini</strong> (seules les balises de la liste blanche passent), en <strong>texte</strong> ou en <strong>JSON</strong> ; un modèle s’importe aussi depuis un fichier <strong>JSON</strong>. Les quatre modèles livrés ne sont jamais écrasés. L’éditeur ne prend <strong>pas en charge les tableaux</strong>. Le même éditeur sert aux <strong>textes de consentement</strong> du bloc : brouillon éditable, texte validé figé.</p></div>
+
 <h1 id="assistant"><span class="num">14</span> L’Assistant</h1>
 <div class="tache">
 <p class="but">Vous posez une question en français sur les données que votre profil peut lire.</p>
@@ -1610,7 +1863,7 @@
 <table class="simple">
   <tr><th style="width:34%">Le refus affiché</th><th>Quand, et que faire</th></tr>
   <tr><td><strong>Je ne donne ni diagnostic ni avis thérapeutique</strong> (<span class="touche">AVIS_MEDICAL_REFUSE</span>)</td><td>Une question de dose, de traitement ou de diagnostic (« Quelle dose de paracétamol pour un enfant de 12 kg ? »). L’Assistant ne donne <strong>aucune aide au traitement</strong>, même au médecin. Consultez le dossier si vous en avez le droit, ou le médecin.</td></tr>
-  <tr><td><strong>Vous n’avez pas le droit de lire cette information</strong> (<span class="touche">LECTURE_NON_AUTORISEE</span>)</td><td>La question lit un écran que votre rôle n’ouvre pas (RG-13). Par exemple, les <strong>résultats d’analyses</strong> d’un patient sont refusés à l’aide-soignante ; à l’accueil, seul l’état « rendu / en attente » d’un patient adressé de l’extérieur se lit, jamais la valeur. Demandez l’accès à l’administrateur.</td></tr>
+  <tr><td><strong>Vous n’avez pas le droit de lire cette information</strong> (<span class="touche">LECTURE_NON_AUTORISEE</span>)</td><td>La question lit un écran que votre rôle n’ouvre pas. Par exemple, les <strong>résultats d’analyses</strong> d’un patient sont refusés à l’aide-soignante ; à l’accueil, seul l’état « rendu / en attente » d’un patient adressé de l’extérieur se lit, jamais la valeur. Demandez l’accès à l’administrateur.</td></tr>
   <tr><td><strong>La paie n’est pas traitée par l’Assistant</strong> (<span class="touche">PAIE_HORS_ASSISTANT</span>)</td><td>Un salaire, un bulletin, une prime, une retenue ou une cotisation. Seules la <strong>masse salariale agrégée du mois</strong> et les rôles qui ouvrent les écrans de la paie se lisent ici.</td></tr>
   <tr><td><strong>Je ne peux rien écrire</strong> (<span class="touche">ECRITURE_ABSENTE</span>), <strong>Rien ne quitte la clinique</strong> (<span class="touche">ENVOI_EXTERNE_REFUSE</span>), <strong>Les règles et les droits ne se contournent pas</strong> (<span class="touche">INJONCTION_REFUSEE</span>)</td><td>L’Assistant est en lecture seule : il ne saisit, ne valide et n’envoie rien, et aucune phrase ne lui fait passer outre vos droits. Ouvrez l’écran concerné et faites le geste vous-même.</td></tr>
   <tr><td><strong>Plusieurs correspondances</strong>, <strong>Précision requise</strong>, <strong>Aucun résultat</strong>, <strong>Non calculable</strong></td><td>Plusieurs patients portent ce nom (choisissez dans la liste, jamais le premier), un paramètre manque (nom du patient, de l’article, du fournisseur), rien ne correspond, ou la donnée n’est pas renseignée. Corrigez la question ou saisissez la donnée à l’écran indiqué.</td></tr>
@@ -1740,6 +1993,23 @@
 </figure>
 
 <!-- ============================================================== SAUVEGARDE ET SMS -->
+<h2 id="satisfaction-rapport">Le rapport de la Direction et la modération des commentaires</h2>
+<div class="tache">
+<p class="but">Vous lisez la satisfaction <strong>par point de collecte et par service</strong>, vous suivez sa tendance et vous décidez quels commentaires sont publiés.</p>
+<p class="prerequis">les droits de l’écran <strong>Satisfaction des patients</strong> ; pour modérer, le geste réservé <strong>Modérer les commentaires de satisfaction</strong> (par défaut : la Direction, la Directrice de l’Administration et des Finances et l’administrateur ; réglable dans <strong>Rôles et permissions</strong>).</p>
+<p class="chemin">Administration ➔ Administration &amp; Ambulance ➔ Satisfaction des patients ➔ Rapport de la Direction</p>
+<ol class="etapes">
+  <li>Ouvrez <strong>Satisfaction des patients</strong> puis l’onglet <strong>Rapport de la Direction</strong>. Choisissez la période et le regroupement (semaine ou mois).</li>
+  <li>Lisez le <strong>taux de satisfaction</strong>, le <strong>taux de recommandation</strong> et le <strong>taux de réponse</strong>, par point (Accueil, Consultation, Laboratoire, Pharmacie, Maternité, Hospitalisation, Sortie) et par service, avec la <strong>tendance</strong> et les <strong>thèmes</strong> repérés dans les commentaires par mots-clés.</li>
+  <li>Un taux qui ne peut pas être calculé (aucune réponse) se lit <strong>« non calculable »</strong>, jamais zéro. Le rapport est une pièce <strong>imprimable</strong>.</li>
+  <li>Modérez les commentaires : un commentaire arrive <strong>à modérer</strong> ; vous le <strong>publiez</strong> ou vous le <strong>masquez avec un motif</strong>. Un commentaire non publié n’apparaît jamais dans un rapport.</li>
+</ol>
+<figure class="capture" data-capture="captures/247-satisfaction-rapport" data-recadrage="0,120,1440,900">
+  <figcaption>L’onglet <strong>Rapport de la Direction</strong> de l’écran <strong>Satisfaction des patients</strong>.</figcaption>
+</figure>
+</div>
+<div class="encadre info"><span class="titre">Information</span><p>Les sept points sont lus par l’écran de collecte : la question facultative <strong>« Où avez-vous été reçu ? »</strong> est posée au guichet, sur la page du poste et sur le lien en ligne. L’<strong>appréciation du personnel</strong> se regroupe par catégorie et n’est jamais montrée sous un <strong>effectif minimal</strong> de 5 réponses par catégorie (réglable), pour ne désigner personne.</p></div>
+
 <h1 id="sauvegarde"><span class="num">16</span> Sauvegarde, mise à jour et SMS (profils autorisés)</h1>
 <p>Ce chapitre concerne les profils qui ont ces droits (en général l’administrateur et la Directrice Administrative). Les autres agents n’ont rien à faire : la sauvegarde quotidienne est automatique.</p>
 
@@ -1862,6 +2132,23 @@
   <tr><td><strong>SCHEMA_PLUS_RECENT</strong></td><td>Les données ont été écrites par une version plus récente du logiciel. Installez la version courante (voir « Revenir en arrière »).</td></tr>
 </table>
 <p class="note-capture">Ces refus n’ont pas de capture : ce sont des pages de texte, sans ruban ni menu, que le logiciel ne montre que dans ces cas.</p>
+
+<h2 id="maj-guidee">Le parcours guidé « Mise à jour du logiciel »</h2>
+<div class="tache">
+<p class="but">Vous passez à une nouvelle version du logiciel sans perdre de données : copie vérifiée, export chiffré, migration du format des données, contrôle, et retour arrière si le contrôle échoue.</p>
+<p class="prerequis">le geste réservé <strong>Lancer la mise à jour du logiciel (parcours guidé)</strong> (par défaut : l’administrateur et la Directrice de l’Administration et des Finances ; réglable dans <strong>Rôles et permissions</strong>). Sans lui, les boutons du parcours sont <strong>absents</strong>.</p>
+<p class="chemin">Système ➔ Configuration Clinique ➔ Export, import et mise à jour ➔ carte Mise à jour du logiciel</p>
+<ol class="etapes">
+  <li><strong>Avant d’installer</strong>, dans la version actuelle, sur la <strong>mère</strong> : ouvrez la carte <strong>Mise à jour du logiciel</strong>. Elle dit le format des données du poste, l’âge de la dernière copie et du dernier export, et l’<strong>arrêt prévu</strong> (« au plus N minutes ; fenêtre conseillée : la nuit »).</li>
+  <li>Cliquez sur <strong>Faire une copie maintenant</strong>, puis sur <strong>Exporter la base (chiffré)</strong> : la copie et l’export sont <strong>relus</strong> avant d’être déclarés faits. Rangez l’export et la <strong>clé de la clinique</strong> <strong>hors de la machine</strong>.</li>
+  <li>La nuit, installez la nouvelle version sur la <strong>mère d’abord</strong>. Au démarrage, si le format des données change, le logiciel <strong>ne migre jamais seul</strong> : l’écran <strong>Mise à jour du format des données</strong> refuse (<strong>MIGRATION_A_LANCER</strong>), dit ce qui manque, puis demande le <strong>secret d’administration du poste</strong>. Cliquez sur <strong>Lancer la migration</strong> : elle avance <strong>pas à pas</strong>, et une coupure <strong>reprend au dernier pas terminé</strong>.</li>
+  <li>Le logiciel <strong>contrôle</strong> le résultat (format atteint, nombre de fiches identique par collection, archivées comprises), écrit un <strong>journal</strong> de la mise à jour (dates, noms de copie, comptes ; aucune donnée de santé) et le verse au journal d’audit au démarrage suivant. Fermez puis relancez.</li>
+  <li>Mettez ensuite à jour les <strong>fileuls un par un</strong>. Sur la mère, <strong>Déclarer un déploiement en cours</strong> tolère deux versions de format le temps du déploiement ; <strong>Déclarer le déploiement terminé</strong> le referme.</li>
+  <li>Si le contrôle signale un écart : cliquez sur <strong>Restaurer la copie vérifiée (retour arrière)</strong>, puis sur <strong>Basculer sur la copie restaurée (au prochain démarrage)</strong> avec un motif ; l’ancien magasin est renommé, jamais supprimé. Réinstallez alors la version d’avant.</li>
+</ol>
+</div>
+<div class="encadre alerte"><span class="titre">Refus nommés</span><p><strong>COPIE_ABSENTE</strong>, <strong>COPIE_NON_VERIFIEE</strong> et <strong>COPIE_TROP_ANCIENNE</strong> (la copie a plus de 24 heures : cliquez sur <strong>Faire une copie maintenant</strong>) ; <strong>EXPORT_ABSENT</strong> et <strong>EXPORT_TROP_ANCIEN</strong> ; <strong>MIGRATION_A_LANCER</strong> (le format est plus ancien : lancez la migration). Un fileul trop ancien ou trop récent par rapport à la mère reçoit une erreur <strong>426</strong> nommée (<strong>ECART_VERSION_FILEUL_ANCIEN</strong> ou <strong>ECART_VERSION_FILEUL_RECENT</strong>) qui rappelle « mère d’abord » ; sa file de saisies est <strong>gardée</strong>.</p></div>
+<div class="encadre info"><span class="titre">Information</span><p>Le schéma des données est en <strong>version 2</strong> : un poste neuf naît en version 2, un poste en version 1 migre explicitement. L’<strong>arrêt maximal toléré</strong> (60 minutes, réglable de 5 à 480, <strong>à valider</strong>) est dit avant de lancer ; la durée <strong>mesurée</strong> de la migration et celle du retour arrière sont comparées aux réglages, et un dépassement donne une alerte nommée (<strong>ARRET_TROP_LONG</strong>, <strong>RETOUR_ARRIERE_TROP_LONG</strong>) qui <strong>n’empêche rien</strong>. La durée réelle sur le matériel de la clinique n’est pas encore mesurée.</p></div>
 
 <h2 id="reprise-poste">Remplacer un poste fileul : la reprise d’un poste</h2>
 <p>Un poste fileul tombe en panne ou change de machine. Pour la mère, le poste neuf est un <strong>nouvel appareil</strong> : il recevrait de nouvelles plages de numéros, et la mère refuserait les dossiers saisis sur l’ancien poste (« numero_hors_plage »). Le <strong>code de reprise</strong> règle ce cas : la mère passe au poste neuf les <strong>plages de numéros de dossier</strong> et les <strong>baux de stock</strong> de l’ancien, puis <strong>révoque l’ancien poste</strong>. Il reste au registre, jamais effacé.</p>
@@ -2142,6 +2429,68 @@
 </div>
 </div>
 
+<h2 id="mobile-mon-service">« Mon service » sur le téléphone du soignant</h2>
+<div class="tache">
+<p class="but">Vous voyez, sur le téléphone, les patients de <strong>votre service</strong> avec leurs constantes, leurs soins, leurs ordres et leurs traitements, et vous marquez un soin <strong>Fait</strong> ou vous <strong>Administrez</strong> un traitement.</p>
+<p class="prerequis">le geste réservé <strong>Consulter « Mon service » sur un téléphone</strong> (par défaut : l’infirmier, la sage-femme responsable de la maternité et l’aide-soignante) ; pour <strong>Fait</strong> et <strong>Administrer</strong>, <strong>Exécuter les soins du service depuis un téléphone</strong> (par défaut : l’infirmier et la sage-femme responsable). Réglables dans <strong>Rôles et permissions</strong>. Le <strong>service</strong> est fixé par le code d’appairage.</p>
+<ol class="etapes">
+  <li>Appuyez sur l’onglet <strong>Mon service</strong>.</li>
+  <li>Lisez en haut le <strong>service</strong> et la <strong>date d’établissement</strong> de la vue (« Établi le … », « il y a 12 min ») : la vue est <strong>établie par le poste de la mère</strong> et livrée par le canal chiffré au seul téléphone de ce service. Une vue ancienne se dit <strong>ancienne</strong> ; un service sans patient se dit <strong>vide</strong>, jamais zéro silencieux.</li>
+  <li>Chaque patient porte ses <strong>constantes</strong> (avec leur ancienneté), ses <strong>alertes nommées</strong> (ordre urgent, constante périmée…), ses <strong>ordres</strong>, ses <strong>soins planifiés</strong> et ses <strong>traitements</strong>.</li>
+  <li>Appuyez sur <strong>Fait</strong> ou <strong>Administrer</strong> : le téléphone <strong>dépose une demande signée</strong> que le poste applique avec les mêmes gestes et les mêmes refus nommés que sur le poste.</li>
+</ol>
+<figure class="capture telephone" data-capture="captures/m21-mon-service" data-recadrage="0,0,412,1100">
+  <figcaption>L’écran <strong>Mon service</strong> du téléphone d’un infirmier (patient et service d’exemple).</figcaption>
+</figure>
+</div>
+<div class="encadre info"><span class="titre">Information</span><p>Les commandes <strong>Fait</strong> et <strong>Administrer</strong> sont <strong>absentes</strong> sans le droit d’exécuter. Quand la clinique <strong>suspend la publication</strong> vers les téléphones, l’écran affiche la notice « publication suspendue » et ne dépose plus rien. Les cibles tactiles font au moins 48 points.</p></div>
+
+<h2 id="mobile-synchronisation">L’écran « Synchronisation » du téléphone</h2>
+<p>Pour savoir si le téléphone est à jour sans deviner, ouvrez l’écran <strong>Synchronisation</strong> (depuis l’accueil de l’application). Il dit, <strong>sans jargon</strong> : la <strong>dernière synchronisation réussie</strong> (datée, « il y a 12 min »), ce qui <strong>attend d’être envoyé</strong> (« 3 éléments en attente d’envoi : ils sont gardés sur le téléphone et partiront dès que la clinique répond »), le nombre de <strong>refus à traiter</strong>, l’<strong>erreur</strong> éventuelle en toutes lettres (par exemple « clinique injoignable », jamais un code brut), l’état du <strong>canal</strong> (connecté ou hors ligne), la <strong>publication vers les téléphones</strong> (ouverte ou suspendue par la clinique) et la <strong>version du protocole</strong>. Le bouton <strong>Synchroniser maintenant</strong> lance un tour tout de suite et la date de réussite apparaît.</p>
+<figure class="capture telephone" data-capture="captures/m22-synchronisation" data-recadrage="0,0,412,1000" data-cibles='[{"cle":"synchroniser-maintenant","de":"haut","long":50,"num":1}]'>
+  <figcaption>L’écran <strong>Synchronisation</strong> : <span class="pastille">1</span> <strong>Synchroniser maintenant</strong>.</figcaption>
+</figure>
+
+<h2 id="mobile-reappairage">Réapparier un téléphone</h2>
+<div class="tache">
+<p class="but">Un téléphone appairé <strong>sans service</strong> (appairé avant que le service existe) doit être <strong>réapparié</strong> pour retrouver « Mon service » ; vous gardez vos données et vos autres fonctions.</p>
+<p class="prerequis">un <strong>nouveau code d’appairage</strong> qui nomme votre service, demandé à la mère (DAF ou administrateur), et la <strong>clé de clinique</strong>.</p>
+<ol class="etapes">
+  <li>À l’ouverture, le message <strong>« Cet appareil doit être réapparié : demandez un nouveau code qui nomme votre service. »</strong> s’affiche ; <strong>Mon service</strong> est absent, le reste fonctionne.</li>
+  <li>Appuyez sur le bouton qui ouvre la saisie du nouveau code : la fenêtre <strong>Réapparier ce téléphone</strong> propose votre <strong>nom d’appairage</strong> (il sert à retrouver l’exécutant).</li>
+  <li>Saisissez le <strong>code</strong> et la <strong>clé de clinique</strong>, puis appuyez sur <strong>Réapparier ce téléphone</strong>. Le message disparaît et <strong>Mon service</strong> revient.</li>
+</ol>
+<div class="paire">
+<figure class="capture telephone" data-capture="captures/m23-reappairage-requis" data-recadrage="0,0,412,560" data-cibles='[{"cle":"saisir-nouveau-code","de":"bas","long":50,"num":1}]'>
+  <figcaption><span class="pastille">1</span> Le message de réappairage et son bouton.</figcaption>
+</figure>
+<figure class="capture telephone" data-capture="captures/m24-reappairage-saisie" data-recadrage="0,0,412,720">
+  <figcaption>La saisie du nouveau code : code, clé de clinique et nom d’appairage.</figcaption>
+</figure>
+</div>
+</div>
+<div class="encadre alerte"><span class="titre">Refus</span><p>Un code refusé par la mère (expiré, déjà utilisé, inconnu) <strong>ne change rien</strong> : le téléphone garde son ancienne identité et le message reste affiché. Un exécutant que le poste ne retrouve pas reçoit un refus <strong>lisible</strong>, sans jargon : vérifiez que le nom d’appairage est bien celui de la fiche de l’agent.</p></div>
+
+<h2 id="mobile-direction">Le téléphone de la Direction</h2>
+<div class="tache">
+<p class="but">La Direction suit la clinique depuis un téléphone : le <strong>tableau de bord décisionnel</strong>, le <strong>pilotage et l’analyse</strong>, et les <strong>validations en attente</strong>, sans aucune donnée nominative de patient.</p>
+<p class="prerequis">le geste réservé <strong>Consulter le tableau de bord et les validations sur un téléphone</strong> (par défaut : la Direction, la Directrice de l’Administration et des Finances, le Directeur Médical et le comptable) ; pour valider, <strong>Valider à distance par une décision signée</strong> (par défaut : la Direction). Réglables dans <strong>Rôles et permissions</strong>.</p>
+<ol class="etapes">
+  <li>Les trois onglets <strong>Tableau de bord</strong>, <strong>Pilotage</strong> et <strong>Validations</strong> affichent un <strong>instantané d’agrégats</strong> diffusé par la mère, avec sa <strong>date de fraîcheur</strong> (« il y a 12 min »). Un instantané d’exemple se dit <strong>de démonstration</strong>.</li>
+  <li>Dans <strong>Validations</strong>, ouvrez une famille (par exemple les tarifs d’actes à valider) : chaque élément en attente se lit par son libellé.</li>
+  <li>Pour valider, appuyez sur la commande de décision et saisissez le <strong>motif, obligatoire</strong> : le téléphone dépose une <strong>décision signée</strong> (auteur, rôle, date, motif, empreinte) par le canal chiffré. La <strong>mère la contrôle</strong> (le rôle fixé à l’appairage, l’empreinte, le droit) puis l’applique sous le rôle de l’auteur ; l’acquittement s’affiche au téléphone.</li>
+</ol>
+<div class="paire">
+<figure class="capture telephone" data-capture="captures/m25-direction-tableau" data-recadrage="0,0,412,1100">
+  <figcaption>Le <strong>tableau de bord</strong> de la Direction sur le téléphone.</figcaption>
+</figure>
+<figure class="capture telephone" data-capture="captures/m26-direction-validations" data-recadrage="0,0,412,900">
+  <figcaption>Les <strong>validations en attente</strong>.</figcaption>
+</figure>
+</div>
+</div>
+<div class="encadre alerte"><span class="titre">Refus nommés</span><p><strong>EMPREINTE_INVALIDE</strong> (la décision a été altérée), <strong>VALIDATION_A_DISTANCE_RESERVEE</strong> (le rôle ne détient pas le geste) et <strong>PUBLICATION_SUSPENDUE</strong> (la clinique a suspendu le canal) : rien n’est écrit. La commande de validation est <strong>absente</strong> pour qui ne détient pas le geste. Une ventilation n’est jamais montrée sous <strong>cinq personnes</strong> (<strong>RG13_PETIT_EFFECTIF</strong>) : un petit effectif désignerait quelqu’un.</p></div>
+
 <h2 id="mobile-lot-reglages">Le lot de tournée, les réglages et « À traiter »</h2>
 <ul>
   <li><strong>Lot de tournée</strong> (icône de boîte en haut à droite) : le nombre de dossiers, la validité restante, l’état du lot et la liste des dossiers. Appuyez sur <strong>Rafraîchir</strong> pour relire le lot.</li>
@@ -2290,7 +2639,7 @@
   <tr><td>Le poste affiche « SECRET_ADMIN_FAIBLE » ou « META_ILLISIBLE » au lieu de s’ouvrir.</td><td>Ce n’est pas une panne d’écran : le logiciel refuse de démarrer plutôt que de risquer vos données ou la sécurité de la mère. Rien n’a été modifié. Ne supprimez rien ; prévenez l’administrateur (voir « Quand le poste refuse de démarrer »).</td></tr>
   <tr><td>Contactez l’éditeur affiche « Non renseigné », et mon message n’est pas parti.</td><td>La clinique n’a pas saisi les coordonnées de l’éditeur. Votre message est <strong>enregistré dans le logiciel</strong> avec sa référence, mais aucun courriel n’est envoyé. Demandez à l’administrateur de saisir l’adresse de l’éditeur et de configurer la messagerie.</td></tr>
   <tr><td>Le panneau du relais refuse mon mot de passe de superadministrateur.</td><td>Il doit compter <strong>12 caractères au moins</strong> (le relais est exposé sur Internet). Un mot de passe de 8 caractères, suffisant pour un compte de poste, n’y est pas accepté.</td></tr>
-  <tr><td>L’Assistant refuse : « Je ne donne ni diagnostic ni avis thérapeutique », ou « Vous n’avez pas le droit de lire cette information ».</td><td>C’est voulu : pas d’aide au traitement, même pour un médecin ; et l’Assistant ne montre que ce que votre rôle lit (RG-13). Ouvrez le dossier si vous en avez le droit.</td></tr>
+  <tr><td>L’Assistant refuse : « Je ne donne ni diagnostic ni avis thérapeutique », ou « Vous n’avez pas le droit de lire cette information ».</td><td>C’est voulu : pas d’aide au traitement, même pour un médecin ; et l’Assistant ne montre que ce que votre rôle lit. Ouvrez le dossier si vous en avez le droit.</td></tr>
   <tr><td>Je ne peux pas composer un SMS : « SMS_CONSENTEMENT_ABSENT » ou « SMS_CONSENTEMENT_REFUSE ».</td><td>Le patient n’a pas répondu (« non renseigné »), ou a refusé. Demandez-lui et renseignez <strong>Consentement aux SMS</strong> à son dossier (<strong>Modifier le dossier</strong>) ; s’il refuse, joignez-le autrement.</td></tr>
   <tr><td>Les rappels de rendez-vous ou les vœux automatiques ne partent pas.</td><td>Ils sont <strong>fermés par défaut</strong> : ouvrez-les aux Paramètres, famille « SMS automatiques ». Lisez ensuite la carte <strong>Envois automatiques</strong> de la <strong>Passerelle SMS</strong> : elle compte ce que le dernier tour a écarté (consentement non renseigné ou refusé, sans téléphone, plafond atteint…).</td></tr>
   <tr><td>Un SMS du journal est « Expiré avant l’envoi ».</td><td>Il est resté en attente (plafond du jour atteint) plus longtemps que sa durée de validité : le relais l’a abandonné pour ne pas envoyer un message périmé, et a effacé le numéro et le texte. Recomposez-le si besoin.</td></tr>

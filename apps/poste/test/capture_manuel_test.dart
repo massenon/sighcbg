@@ -7,13 +7,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show AccParametresHachage, DroitsGestes, VersementSaisi, creerFicheAide, epRoleFileul, epRoleMere;
+import 'package:sigh_domaine/sigh_domaine.dart' show AccParametresHachage, DroitsGestes, agentDemonstration, blocPosteOperateur, blocPosteAnesthesie, VersementSaisi, creerFicheAide, epRoleFileul, epRoleMere;
 import 'aide_session_caisse.dart';
 import 'package:sigh_poste/donnees/base_portable_poste.dart';
 import 'package:sigh_poste/donnees/cle_clinique_poste.dart';
 import 'package:sigh_poste/donnees/maj_poste.dart';
 import 'package:sigh_poste/donnees/parcours_caisse.dart' show encaisserFacture;
+import 'package:sigh_poste/donnees/bloc_programmation_poste.dart' show BlocProgrammationPoste;
+import 'package:sigh_poste/donnees/modeles_rapports_poste.dart' show ModelesRapportsPoste;
 import 'package:sigh_poste/donnees/persistance.dart';
+import 'package:sigh_poste/donnees/session_caisse_poste.dart' show SessionCaissePoste;
 import 'package:sigh_poste/mere/client_mere.dart' show Appareil, CodeReprise;
 import 'package:sigh_poste/modules/mere/mrd_reprise_poste.dart' show SourceReprise, sourceRepriseInjectee;
 import 'package:sigh_poste/core/config_poste.dart';
@@ -225,6 +228,90 @@ class _SourceRepriseDemo implements SourceReprise {
   @override
   Future<CodeReprise> emettre({required String uuid, required String etiquette}) async =>
       CodeReprise(code: 'ZQ7K3M9P', expireMs: _le.add(const Duration(seconds: 900)).millisecondsSinceEpoch, validiteSecondes: 900);
+}
+
+/// Touche Entrée (la recherche globale ouvre la fiche du premier résultat).
+Geste entree() => (t) async {
+      await t.sendKeyEvent(LogicalKeyboardKey.enter);
+      await _pomper(t, 8);
+    };
+
+/// Un billetage FICTIF : [n] billets de 10 000 FCFA et [p] de 500 FCFA (les identifiants des coupures sont lus du magasin).
+Map<String, Object?> _billetage(Magasin m, {int n = 5, int p = 0}) {
+  final r = <String, Object?>{};
+  for (final c in SessionCaissePoste.coupures(m)) {
+    if (c.valeur == 10000 && n > 0) r[c.id] = '$n';
+    if (c.valeur == 500 && p > 0) r[c.id] = '$p';
+  }
+  return r;
+}
+
+/// La caisse du caissier courant OUVERTE, avec un fond reporté de 50 000 FCFA (billetage fictif).
+void _caisseOuverte(Magasin m) {
+  m.poserActeur(agentDemonstration('caissier', nom: 'Caissier')); // le même agent que la coque posera : la session lui appartient
+  SessionCaissePoste.ouvrir(m, role: 'caissier', billetage: _billetage(m), maintenant: _le);
+}
+
+/// La caisse ouverte puis CLÔTURÉE seule, avec un écart de 1 000 FCFA en moins (en attente de validation).
+void _caisseCloturee(Magasin m) {
+  _caisseOuverte(m);
+  final s = SessionCaissePoste.ouverte(m)!;
+  SessionCaissePoste.cloturer(m, s, role: 'caissier', billetage: _billetage(m, n: 4, p: 9), maintenant: _le.add(const Duration(hours: 8)), motifEcart: 'Écart constaté au comptage de fin de journée (exemple).');
+}
+
+/// Un crédit patient FICTIF : un trop-perçu de 2 000 FCFA laissé au crédit du premier dossier.
+void _creditPatient(Magasin m) {
+  _caisseOuverte(m);
+  final pid = '${m.collection('patients').toutes.first['id']}';
+  SessionCaissePoste.conserverTropPercu(m, pid, role: 'caissier', montant: 2000, maintenant: _le, motif: 'Trop-perçu laissé au crédit (exemple).');
+}
+
+/// Deux salles d'opération FICTIVES (plage d'ouverture 08:00 à 16:00) et deux interventions programmées le 17/11/2026 (patients et agents du jeu livré, noms neutralisés).
+void _blocProgramme(Magasin m) {
+  final salles = m.collection('sallesBloc');
+  final s1 = salles.inserer({'statut': 'actif', 'code': 'B1', 'libelle': 'Bloc 1', 'ouvertureDebut': '08:00', 'ouvertureFin': '16:00'}, prefixe: 'SAL').fiche;
+  salles.inserer({'statut': 'actif', 'code': 'B2', 'libelle': 'Bloc 2', 'ouvertureDebut': '08:00', 'ouvertureFin': '16:00'}, prefixe: 'SAL');
+  final agents = m.collection('personnel').toutes;
+  final patients = m.collection('patients').actives;
+  for (final (i, acte, heure) in [(0, 'Cure de hernie (exemple)', '09:00'), (1, 'Césarienne programmée (exemple)', '11:00')]) {
+    BlocProgrammationPoste.programmer(m, role: 'admin', saisie: {
+      'patientCode': patients[i]['code'],
+      'acte': acte,
+      'salleId': s1['id'],
+      'date': '2026-11-17',
+      'heure': heure,
+      'dureeMinutes': 90,
+      'urgence': false,
+      'equipe': [
+        {'personnelId': agents[0]['id'], 'poste': blocPosteOperateur},
+        {'personnelId': agents[1]['id'], 'poste': blocPosteAnesthesie},
+      ],
+    });
+  }
+}
+
+/// Un texte d'introduction FICTIF en texte riche (Delta : titre, gras, liste) pour le modèle de rapport « Rapport d'activité mensuel ».
+String _introRiche() => jsonEncode([
+      {'insert': 'Introduction'},
+      {'insert': '\n', 'attributes': {'header': 2}},
+      {'insert': 'Ce rapport présente '},
+      {'insert': 'l’activité', 'attributes': {'bold': true}},
+      {'insert': ' de la clinique pour la période ci-dessous.\n'},
+      {'insert': 'Patients et consultations'},
+      {'insert': '\n', 'attributes': {'list': 'bullet'}},
+      {'insert': 'Hospitalisations'},
+      {'insert': '\n', 'attributes': {'list': 'bullet'}},
+    ]);
+
+void _modeleRapportRiche(Magasin m) {
+  ModelesRapportsPoste.modifier(m,
+      role: 'direction',
+      code: 'GRAINE-1',
+      motif: 'Ajout d’un texte d’introduction (exemple)',
+      nom: 'Rapport d’activité mensuel',
+      destinataire: 'Direction',
+      sections: ['activite', 'financier'],
+      introRiche: _introRiche());
 }
 
 /// Les versions de démonstration du jeu livré sont datées du 17/11/2026, APRÈS l'horloge de la capture (16/11) : on les antidate, sinon une version importée « aujourd'hui » paraîtrait antérieure.
@@ -514,6 +601,25 @@ void _factureReglee(Magasin m) {
       maintenant: _le);
 }
 
+/// La facture à régler ET la session de caisse ouverte (sans elle, la caisse est verrouillée) : les écrans d'encaissement.
+void _factureAVersementsSession(Magasin m) {
+  factureAVersements(m);
+  _sessionPour(m, 'caissier');
+}
+
+/// Ouvre la session de test au nom de l'agent que la coque posera pour ce rôle (sinon la session appartient à « Système » et la caisse reste verrouillée à l'écran).
+void _sessionPour(Magasin m, String role) {
+  final libelle = {'caissier': 'Caissier', 'admin': 'Administrateur système'}[role] ?? role;
+  m.poserActeur(agentDemonstration(role, nom: libelle));
+  ouvrirSessionDeTest(m);
+}
+
+/// La facture réglée ET une session de caisse ouverte au nom du comptable (l'écran Paiements est verrouillé sans session, pour tout rôle).
+void _factureRegleeEtSessionComptable(Magasin m) {
+  _factureReglee(m);
+  _sessionPour(m, 'comptable');
+}
+
 /// La saisie du premier versement de l'exemple : Mobile Money, opérateur MTN, référence saisie à la main, 5 000 FCFA, puis « Ajouter un versement ».
 final _premierVersement = <Geste>[
   choisir('versement_type', 'Mobile Money'),
@@ -529,7 +635,7 @@ final _captures = <_Cap>[
   _Cap('03-accueil-tableau', 'dash-receptionniste', role: 'reception'),
   _Cap('04-ruban-accueil', 'dash-receptionniste', role: 'reception', gestes: [toucherCle('domaine-Accueil')]),
   _Cap('05-recherche', 'dash-receptionniste', role: 'reception', gestes: [toucherCle('recherche-globale'), saisir('recherche-champ', 'para')]),
-  _Cap('06-notifications', 'dash-receptionniste', role: 'reception', gestes: [toucherCle('barre-cloche')]),
+  _Cap('06-notifications', 'dash-comptable', role: 'comptable', gestes: [toucherCle('barre-cloche')]),
   _Cap('07-profil', 'dash-receptionniste', role: 'reception', gestes: [toucherCle('barre-profil')]),
   _Cap('09-assistant', 'sup-assistant', role: 'reception'),
   _Cap('10-patients', 'm1-patients', role: 'reception'),
@@ -540,7 +646,7 @@ final _captures = <_Cap>[
   _Cap('35-delivrer', 'm6-dispensation', gestes: [toucherIcone('Délivrer')], jeuDeTest: true),
   _Cap('36-inventaire-feuille', 'm6-inventaire-feuille'),
   _Cap('40b-besoin-nouveau', 'm7-besoins', gestes: [toucherBouton('Nouveau bon')]),
-  _Cap('57-encaisser', 'm8-caisse', gestes: [toucherIcone('Encaisser')]),
+  _Cap('57-encaisser', 'm8-caisse', preparer: (m) => _sessionPour(m, 'admin'), gestes: [toucherIcone('Encaisser')]),
   _Cap('85-ecriture-nouvelle', 'm12-ecritures', gestes: [toucherBouton('Nouvelle écriture')]),
   _Cap('11-patient-nouveau', 'm1-patient-nouveau', role: 'reception'),
   _Cap('13-file-attente', 'm2-file-attente', role: 'reception', jeuDeTest: true),
@@ -563,9 +669,9 @@ final _captures = <_Cap>[
   _Cap('41-commandes', 'm7-commandes'),
   _Cap('42-livraisons', 'm7-livraisons'),
   _Cap('43-factures-fournisseurs', 'm7-factures-fournisseurs'),
-  _Cap('50-facturation', 'm8-facturation'),
-  _Cap('52-paiements', 'm8-paiements'),
-  _Cap('53-avoirs', 'm8-facture-avoir'),
+  _Cap('50-facturation', 'm8-facturation', preparer: (m) => _sessionPour(m, 'admin')),
+  _Cap('52-paiements', 'm8-paiements', preparer: (m) => _sessionPour(m, 'admin')),
+  _Cap('53-avoirs', 'm8-facture-avoir', preparer: (m) => _sessionPour(m, 'admin')),
   _Cap('56-mecef-config', 'mecef-config', taille: Size(1440, 2600)),
   _Cap('60-assures', 'm9-assures'),
   _Cap('62-factures-assureur', 'm9-factures-assureur'),
@@ -590,9 +696,9 @@ final _captures = <_Cap>[
   _Cap('110-sauvegardes', 'm14-sauvegardes', taille: Size(1440, 1700)),
   _Cap('111-hors-site', 'm14-sauvegardes', taille: Size(1440, 2800)),
   // ---- Caisse : reçu, ticket, impression de la sélection.
-  _Cap('58-recu', 'm8-caisse', gestes: [toucherIcone('Réimprimer le reçu détaillé')]),
-  _Cap('59-ticket', 'm8-facturation', gestes: [toucherBouton('Ticket de caisse')]),
-  _Cap('19b-imprimer-selection', 'm8-paiements', gestes: [cocherLignes(2), toucherBouton('Imprimer la sélection')]),
+  _Cap('58-recu', 'm8-caisse', preparer: (m) => _sessionPour(m, 'admin'), gestes: [toucherIcone('Réimprimer le reçu détaillé')]),
+  _Cap('59-ticket', 'm8-facturation', preparer: (m) => _sessionPour(m, 'admin'), gestes: [toucherBouton('Ticket de caisse')]),
+  _Cap('19b-imprimer-selection', 'm8-paiements', preparer: (m) => _sessionPour(m, 'admin'), gestes: [cocherLignes(2), toucherBouton('Imprimer la sélection')]),
   // ---- Satisfaction en ligne.
   _Cap('120-enquetes', 'adm-enquetes'),
   _Cap('121-enquete-partager', 'adm-enquetes', gestes: [toucherLibelle('Partager à un tiers'), choisir('usage', 'Sur Internet, par le relais — depuis chez soi (anonyme, chiffré)')]),
@@ -680,13 +786,13 @@ final _captures = <_Cap>[
   _Cap('217-admission-nouvelle', 'm3-admissions', role: 'medecin', taille: Size(1440, 1100), gestes: [toucherBouton('Nouveau')]),
   _Cap('218-accouchement-nouvel', 'm4-accouchements', role: 'medecin', taille: Size(1440, 1100), gestes: [toucherBouton('Nouveau')]),
   _Cap('208-factures-demonstration', 'm8-factures', taille: Size(1440, 1000)),
-  _Cap('219-versement-premier', 'm8-caisse', role: 'caissier', taille: Size(1440, 1400), preparer: factureAVersements, gestes: [toucherIconeN('Encaisser', 0), ..._premierVersement]),
-  _Cap('220-versements-deux', 'm8-caisse', role: 'caissier', taille: Size(1440, 1400), preparer: factureAVersements, gestes: [toucherIconeN('Encaisser', 0), ..._premierVersement, choisir('versement_type', 'Espèces'), toucherBouton('Ajouter un versement')]),
-  _Cap('221-versements-valides', 'm8-caisse', role: 'caissier', taille: Size(1440, 1400), preparer: factureAVersements, gestes: [toucherIconeN('Encaisser', 0), ..._premierVersement, choisir('versement_type', 'Espèces'), toucherBouton('Ajouter un versement'), toucherBouton('Valider l’encaissement'), attendre(4)]),
-  _Cap('222-versement-refuse', 'm8-caisse', role: 'caissier', taille: Size(1440, 1400), preparer: factureAVersements, gestes: [toucherIconeN('Encaisser', 0), choisir('versement_type', 'Mobile Money'), choisir('versement_modalite_mobile_money', 'MTN'), champ('versement_montant', '5000'), toucherBouton('Ajouter un versement')]),
-  _Cap('223-recu-versements', 'm8-caisse', role: 'caissier', taille: Size(1440, 1500), preparer: _factureReglee, gestes: [toucherIconeN('Réimprimer le reçu détaillé', 0)]),
-  _Cap('224-paiements-historique', 'm8-paiements', role: 'comptable', taille: Size(1440, 1000), preparer: _factureReglee, gestes: [toucherTexte('Historique des règlements')]),
-  _Cap('225-reglement-annuler', 'm8-paiements', role: 'comptable', taille: Size(1440, 1000), preparer: _factureReglee, gestes: [toucherTexte('Historique des règlements'), toucherIconeN('Annuler un règlement', 0), champ('motif', 'Mode de paiement saisi par erreur')]),
+  _Cap('219-versement-premier', 'm8-caisse', role: 'caissier', taille: Size(1440, 1400), preparer: _factureAVersementsSession, gestes: [toucherIconeN('Encaisser', 0), ..._premierVersement]),
+  _Cap('220-versements-deux', 'm8-caisse', role: 'caissier', taille: Size(1440, 1400), preparer: _factureAVersementsSession, gestes: [toucherIconeN('Encaisser', 0), ..._premierVersement, choisir('versement_type', 'Espèces'), toucherBouton('Ajouter un versement')]),
+  _Cap('221-versements-valides', 'm8-caisse', role: 'caissier', taille: Size(1440, 1400), preparer: _factureAVersementsSession, gestes: [toucherIconeN('Encaisser', 0), ..._premierVersement, choisir('versement_type', 'Espèces'), toucherBouton('Ajouter un versement'), toucherBouton('Valider l’encaissement'), attendre(4)]),
+  _Cap('222-versement-refuse', 'm8-caisse', role: 'caissier', taille: Size(1440, 1400), preparer: _factureAVersementsSession, gestes: [toucherIconeN('Encaisser', 0), choisir('versement_type', 'Mobile Money'), choisir('versement_modalite_mobile_money', 'MTN'), champ('versement_montant', '5000'), toucherBouton('Ajouter un versement')]),
+  _Cap('223-recu-versements', 'm8-caisse', role: 'caissier', taille: Size(1440, 1500), preparer: (m) { _factureReglee(m); _sessionPour(m, 'caissier'); }, gestes: [toucherIconeN('Réimprimer le reçu détaillé', 0)]),
+  _Cap('224-paiements-historique', 'm8-paiements', role: 'comptable', taille: Size(1440, 1000), preparer: _factureRegleeEtSessionComptable, gestes: [toucherTexte('Historique des règlements')]),
+  _Cap('225-reglement-annuler', 'm8-paiements', role: 'comptable', taille: Size(1440, 1000), preparer: _factureRegleeEtSessionComptable, gestes: [toucherTexte('Historique des règlements'), toucherIconeN('Annuler un règlement', 0), champ('motif', 'Mode de paiement saisi par erreur')]),
   _Cap('226-versements-types', 'cfg-natures-facture', role: 'admin', taille: Size(1440, 1000), gestes: [toucherTexte('Types de versement')]),
   _Cap('227-versements-modalites', 'cfg-natures-facture', role: 'admin', taille: Size(1440, 1000), gestes: [toucherTexte('Modalités de versement')]),
   _Cap('228-versement-type-nouveau', 'cfg-natures-facture', role: 'admin', taille: Size(1440, 1000), gestes: [toucherTexte('Types de versement'), toucherBouton('Nouveau type')]),
@@ -696,6 +802,27 @@ final _captures = <_Cap>[
   _Cap('213-sms-parametres-automatiques', 'cfg-systeme', role: 'admin', mode: ModePoste.mere, taille: Size(1440, 1500), gestes: [toucherTexte('Paramètres'), defilerVers('Rappel automatique de rendez-vous par SMS')]),
   _Cap('214-rappels-modeles-sms', 'cfg-rappels', role: 'admin', taille: Size(1440, 1500)),
   _Cap('215-sms-journal-expire', 'mere-sms-journal', mode: ModePoste.mere, preparer: _journalSmsExpire, taille: Size(1440, 1000)),
+  // ---- Mises à jour du 23 et 24/11/2026 : recherche et fiches, éléments médicaux, ruban Hospitalisation, poste de soins, bloc, session de caisse, factures à un tiers.
+  _Cap('230-recherche-fiches', 'm13-plan-annuel', role: 'direction', gestes: [toucherCle('recherche-globale'), saisir('recherche-champ', 'para')]),
+  _Cap('231-fiche-produit', 'm13-plan-annuel', role: 'direction', gestes: [toucherCle('recherche-globale'), saisir('recherche-champ', 'para'), toucherTexte('Paracétamol 1 g injectable')], taille: Size(1440, 1100)),
+  _Cap('232-elements-medicaux', 'm1-elements-medicaux', role: 'medecin', taille: Size(1440, 1000)),
+  _Cap('233-ruban-hospitalisation', 'm3-admissions', role: 'medecin', gestes: [toucherCle('domaine-Hospitalisation')]),
+  _Cap('234-poste-soins', 'm3-poste-soins', role: 'infirmier', taille: Size(1440, 1100)),
+  _Cap('235-bloc-programmation', 'm3-bloc-programmation', role: 'admin', taille: Size(1440, 1200), preparer: _blocProgramme),
+  _Cap('236-bloc-dossier', 'm3-bloc-dossier', role: 'admin', taille: Size(1440, 1000), preparer: _blocProgramme),
+  _Cap('237-caisse-verrouillee', 'm8-caisse', role: 'caissier', taille: Size(1440, 800)),
+  _Cap('238-ouverture-caisse', 'm8-caisse', role: 'caissier', taille: Size(1440, 1200), gestes: [toucherCle('caisse:ouvrir')]),
+  _Cap('239-session-ouverte', 'm8-sessions-caisse', role: 'caissier', taille: Size(1440, 1000), preparer: _caisseOuverte),
+  _Cap('240-cloture-caisse', 'm8-sessions-caisse', role: 'caissier', taille: Size(1440, 1200), preparer: _caisseOuverte, gestes: [toucherCle('sessions:cloturer')]),
+  _Cap('241-session-attente-validation', 'm8-sessions-caisse', role: 'comptable', taille: Size(1440, 1000), preparer: _caisseCloturee),
+  _Cap('242-bons-remboursements', 'm8-remboursements-caisse', role: 'caissier', taille: Size(1440, 1000), preparer: _caisseOuverte),
+  _Cap('243-credits-patients', 'm8-credits-patients', role: 'caissier', taille: Size(1440, 1000), preparer: _creditPatient),
+  _Cap('244-parametres-caisse', 'm8-parametres-caisse', role: 'admin', taille: Size(1440, 1800)),
+  _Cap('245-factures-tiers', 'm8-factures-tiers', role: 'comptable', taille: Size(1440, 1100)),
+  _Cap('246-pointage-ecarts', 'm10-stats-presence', role: 'admin', taille: Size(1440, 1500), gestes: [toucherBouton('Écarts de pointage')]),
+  _Cap('247-satisfaction-rapport', 'adm-satisfaction', role: 'direction', taille: Size(1440, 1500), gestes: [toucherTexte('Rapport de la Direction')]),
+  _Cap('248-rapports-modeles', 'rapports-generateur', role: 'direction', taille: Size(1440, 1500), preparer: _modeleRapportRiche),
+  _Cap('249-rapport-modele-edition', 'rapports-generateur', role: 'direction', taille: Size(1440, 1500), preparer: _modeleRapportRiche, gestes: [toucherCle('rap:modele:menu:0'), toucherCle('rap:modele:action:ouvrir'), attendre(6)]),
 ];
 
 List<double> _rect(Rect r) => [r.left, r.top, r.width, r.height].map((v) => (v * 10).roundToDouble() / 10).toList();

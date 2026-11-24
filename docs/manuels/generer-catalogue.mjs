@@ -20,8 +20,11 @@ const src = join(ici, 'src/utilisateur');
 const dossierCaptures = join(src, 'captures/catalogue');
 const lire = (f) => JSON.parse(readFileSync(f, 'utf8'));
 
-const manifeste = lire(join(donnees, 'manifeste.json'));
-const rbac = lire(join(donnees, 'rbac.json'));
+// Le manifeste ADAPTÉ (écrans ajoutés par le logiciel : sessions de caisse, Mon service, fiches…) et ses droits sont écrits par le test de capture (`_adapte.json`) ;
+// à défaut, le manifeste engendré et la matrice engendrée (sans les écrans ajoutés).
+const fAdapte = join(dossierCaptures, '_adapte.json');
+const manifeste = existsSync(fAdapte) ? lire(fAdapte) : lire(join(donnees, 'manifeste.json'));
+const rbac = existsSync(fAdapte) ? lire(fAdapte) : lire(join(donnees, 'rbac.json'));
 const descriptionsPoste = lire(join(donnees, 'ecrans-descriptions.json')).ecrans;
 const activites = lire(join(donnees, 'modulesActifs.reference.json'));
 

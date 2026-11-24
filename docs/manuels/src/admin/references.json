@@ -284,15 +284,63 @@
     },
     {
       "id": "caisse_valider_bon_retour",
-      "libelle": "Valider un bon de retour ou d’avoir",
+      "libelle": "Valider un remboursement (bon de retour ou d’avoir)",
       "module": "M8",
       "ecran": "m8-remboursements-caisse",
       "rolesDefaut": [
         "Pharmacien",
+        "Comptable",
+        "Directrice de l’Administration et des Finances (DAF)"
+      ],
+      "suitEcran": false,
+      "aide": "Valider (ou refuser, avec motif) le bon qui autorise un remboursement en espèces. Retour de médicament : le pharmacien suffit ; erreur de facturation, prise en charge tardive, restitution de crédit : la validation financière (DAF, comptable) est aussi requise. Sans bon validé, la caisse ne rembourse pas. Origine : le Pharmacien, le Comptable et la Directrice Administrative."
+    },
+    {
+      "id": "approvisionner_caisse",
+      "libelle": "Approvisionner la caisse depuis le coffre",
+      "module": "M8",
+      "ecran": "m8-remboursements-caisse",
+      "rolesDefaut": [
+        "Directrice de l’Administration et des Finances (DAF)",
         "Comptable"
       ],
       "suitEcran": false,
-      "aide": "Valider (ou refuser, avec motif) le bon qui autorise un remboursement en espèces sur retour de médicament, erreur de facturation ou prise en charge tardive. Sans bon validé, la caisse ne rembourse pas. Origine : le Pharmacien et le Comptable."
+      "aide": "Verser des espèces du coffre dans la session ouverte d’un caissier : mouvement interne (aucune recette), tracé, signé par son auteur, écriture équilibrée (débit de la caisse, crédit du compte du coffre réglé aux paramètres). L’alerte de liquidité se lève sous le seuil de clinique (vide par défaut). Origine : la Directrice Administrative et le Comptable ; une fiche de rôle accorde ou retire."
+    },
+    {
+      "id": "caisse_qualifier_ecart",
+      "libelle": "Qualifier et valider un écart de caisse",
+      "module": "M8",
+      "ecran": "m8-sessions-caisse",
+      "rolesDefaut": [
+        "Comptable"
+      ],
+      "suitEcran": false,
+      "aide": "Dire si l’écart d’une session clôturée est un manquant (charge) ou un excédent (produit) et poser l’écriture de régularisation datée et motivée, qui solde le compte d’attente. L’agent de la session ne qualifie jamais son propre écart ; la session close n’est jamais réécrite. Origine : le Comptable."
+    },
+    {
+      "id": "caisse_parametres",
+      "libelle": "Régler les paramètres de caisse",
+      "module": "M8",
+      "ecran": "m8-parametres-caisse",
+      "rolesDefaut": [
+        "Administrateur système",
+        "Directrice de l’Administration et des Finances (DAF)"
+      ],
+      "suitEcran": false,
+      "aide": "Le compte du coffre (alimentation de caisse), le fond de caisse fixe, la réserve de liquidité, le seuil de remise exceptionnelle et les coupures du franc CFA (créer, modifier, archiver). Les montants se règlent par une version datée. Origine : l’administrateur et la Directrice Administrative ; une fiche de rôle accorde ou retire."
+    },
+    {
+      "id": "caisse_autoriser_remise",
+      "libelle": "Autoriser une remise exceptionnelle (au-delà du seuil)",
+      "module": "M8",
+      "ecran": "m8-facturation",
+      "rolesDefaut": [
+        "Administrateur système",
+        "Directrice de l’Administration et des Finances (DAF)"
+      ],
+      "suitEcran": false,
+      "aide": "Une remise qui dépasse le seuil réglé aux paramètres de caisse (proposition de 10 % de la pièce, à valider par la Direction) ne s’émet qu’avec l’autorisation d’un rôle qui détient ce geste ; sans lui, la facturation refuse en le disant. Origine proposée, à valider : la Directrice Administrative et l’administrateur."
     },
     {
       "id": "alertes_caisse",
@@ -943,6 +991,33 @@
       "aide": "Le pointage par badge à l’écran de vérification, quand le réglage est actif. Origine : le surveillant, la DAF, l’administrateur, la Direction et le compte RH."
     },
     {
+      "id": "rh_exporter_pointage_paie",
+      "libelle": "Exporter le pointage vers la paie",
+      "module": "*",
+      "ecran": "",
+      "rolesDefaut": [
+        "Surveillant",
+        "Responsable RH",
+        "Directrice de l’Administration et des Finances (DAF)",
+        "Administrateur système"
+      ],
+      "suitEcran": false,
+      "aide": "Proposer à la paie les heures supplémentaires d’un mois issues du pointage rapproché des vacations : les déclarations naissent non validées, la paie les valide. Origine proposée (à valider) : le surveillant, la RH, la DAF et l’administrateur."
+    },
+    {
+      "id": "qualite_moderer_commentaires",
+      "libelle": "Modérer les commentaires de satisfaction",
+      "module": "*",
+      "ecran": "",
+      "rolesDefaut": [
+        "Direction / Gérance",
+        "Directrice de l’Administration et des Finances (DAF)",
+        "Administrateur système"
+      ],
+      "suitEcran": false,
+      "aide": "Publier ou masquer (avec motif) les commentaires libres reçus des patients : seul un commentaire publié paraît dans un rapport ou une impression. Origine proposée (priorité 1 de la Direction, 23/11/2026) : la Direction, la DAF et l’administrateur."
+    },
+    {
       "id": "rh_confirmer_valeur",
       "libelle": "Confirmer une valeur d’attente du dossier d’un agent",
       "module": "*",
@@ -977,6 +1052,135 @@
       ],
       "suitEcran": false,
       "aide": "Définir le modèle (hebdomadaire ou mensuel) d’un agent et l’appliquer à une période : vacations écrites validées par celui qui applique. Le surveillant le règle pour SON équipe seulement. Origine : le surveillant, la DAF et l’administrateur."
+    },
+    {
+      "id": "bloc_programmer",
+      "libelle": "Programmer une intervention au bloc",
+      "module": "M3",
+      "ecran": "m3-bloc-programmation",
+      "rolesDefaut": [
+        "Chirurgien",
+        "Surveillant",
+        "Administrateur système"
+      ],
+      "suitEcran": false,
+      "aide": "Choisir la salle, l’horaire et l’équipe d’une intervention, et les modifier tant qu’elle n’est ni terminée ni annulée ; une salle ou une personne ne peut pas être sur deux interventions qui se chevauchent. Origine proposée, à valider par la Direction."
+    },
+    {
+      "id": "bloc_annuler",
+      "libelle": "Annuler une intervention programmée",
+      "module": "M3",
+      "ecran": "m3-bloc-programmation",
+      "rolesDefaut": [
+        "Chirurgien",
+        "Surveillant",
+        "Direction / Gérance",
+        "Administrateur système"
+      ],
+      "suitEcran": false,
+      "aide": "Annuler une intervention programmée ou en cours en disant pourquoi ; la fiche est gardée avec son motif et libère la salle et l’équipe. Origine proposée, à valider par la Direction."
+    },
+    {
+      "id": "bloc_signer_consentement",
+      "libelle": "Faire signer le consentement éclairé d’une intervention",
+      "module": "M3",
+      "ecran": "m3-bloc-dossier",
+      "rolesDefaut": [
+        "Chirurgien",
+        "Anesthésiste — Réanimateur",
+        "Médecin",
+        "Infirmier / Sage-femme"
+      ],
+      "suitEcran": false,
+      "aide": "Enregistrer la signature du patient ou de son représentant (nom, date, empreinte du texte lu) au dossier opératoire, ou la révoquer avec un motif. Origine proposée, à valider par la Direction."
+    },
+    {
+      "id": "bloc_valider_texte_consentement",
+      "libelle": "Valider un texte de consentement éclairé",
+      "module": "M3",
+      "ecran": "m3-bloc-programmation",
+      "rolesDefaut": [
+        "Directeur Médical",
+        "Chirurgien"
+      ],
+      "suitEcran": false,
+      "aide": "Valider (avec la date et le nom du validateur) un texte de consentement rédigé en brouillon : sans cela, aucun patient ne peut le signer. Une version validée ne se réécrit pas, on en ajoute une nouvelle. Origine : le médecin responsable (Directeur Médical) et le chirurgien (décision du 23/11/2026)."
+    },
+    {
+      "id": "consulter_service_mobile",
+      "libelle": "Consulter « Mon service » sur un téléphone",
+      "module": "M3",
+      "ecran": "m3-poste-soins",
+      "rolesDefaut": [
+        "Infirmier / Sage-femme",
+        "Responsable Maternité (sage-femme)",
+        "Aide-soignante"
+      ],
+      "suitEcran": false,
+      "aide": "Recevoir sur le téléphone, de la mère et par le canal chiffré, les patients du service du soignant (aile fixée à l’appairage) : constantes récentes, soins dus, traitements à administrer, alertes, avec la date de la donnée. Rien d’un autre service ne part (RG-13). Origine : les soignants (décision du 23/11/2026)."
+    },
+    {
+      "id": "executer_service_mobile",
+      "libelle": "Exécuter les soins du service depuis un téléphone",
+      "module": "M3",
+      "ecran": "m3-poste-soins",
+      "rolesDefaut": [
+        "Infirmier / Sage-femme",
+        "Responsable Maternité (sage-femme)"
+      ],
+      "suitEcran": false,
+      "aide": "Marquer un soin « Fait » ou « Administrer » un traitement depuis le téléphone : le dépôt est signé et la mère l’applique par les gestes existants, avec leurs refus nommés ; sans ce droit les commandes sont absentes du téléphone. Origine : les rôles qui exécutent les soins."
+    },
+    {
+      "id": "rapports_modeles_editer",
+      "libelle": "Éditer les modèles de rapports",
+      "module": "RAP",
+      "ecran": "rapports-generateur",
+      "rolesDefaut": [
+        "Direction / Gérance",
+        "Directrice de l’Administration et des Finances (DAF)"
+      ],
+      "suitEcran": false,
+      "aide": "Créer, modifier (nouvelle version datée, avec le motif), dupliquer, archiver ou importer un modèle de rapport : nom, destinataire, sections, texte d’introduction et de conclusion. Les quatre modèles d’origine ne sont jamais écrasés ; un rapport déjà généré garde le texte du modèle tel qu’il était. Origine : la Direction et la DAF (demande du 23/11/2026), réglable par rôle."
+    },
+    {
+      "id": "hos_deposer_soins",
+      "libelle": "Déposer des soins et des administrations depuis un poste",
+      "module": "M3",
+      "ecran": "m3-poste-soins",
+      "rolesDefaut": [
+        "Infirmier / Sage-femme",
+        "Responsable Maternité (sage-femme)",
+        "Surveillant"
+      ],
+      "suitEcran": false,
+      "aide": "Les soins faits et les administrations saisis sur un poste rattaché remontent à la mère ; elle relit ce droit pour le rôle de l’auteur. Origine proposée, à valider par la Direction."
+    },
+    {
+      "id": "hos_deposer_ordres",
+      "libelle": "Déposer des ordres médicaux et des prescriptions depuis un poste",
+      "module": "M3",
+      "ecran": "m3-poste-soins",
+      "rolesDefaut": [
+        "Médecin",
+        "Chirurgien",
+        "Anesthésiste — Réanimateur",
+        "Directeur Médical"
+      ],
+      "suitEcran": false,
+      "aide": "Les ordres et prescriptions d’hospitalisation saisis (ou modifiés, ou annulés) sur un poste rattaché remontent à la mère ; elle relit ce droit pour le rôle de l’auteur. Origine proposée, à valider par la Direction."
+    },
+    {
+      "id": "hos_deposer_reglement",
+      "libelle": "Déposer le règlement d’un ordre ou d’une prescription depuis un poste",
+      "module": "M3",
+      "ecran": "m3-poste-soins",
+      "rolesDefaut": [
+        "Caissier — Dispensaire (Pharmacie)",
+        "Pharmacien"
+      ],
+      "suitEcran": false,
+      "aide": "Le passage d’un ordre de « bloqué » à « en attente » et le statut de paiement d’une prescription, écrits par la caisse d’un poste rattaché, remontent à la mère. Origine proposée, à valider par la Direction."
     },
     {
       "id": "sigles_resoudre_collisions",
@@ -1149,6 +1353,31 @@
       ],
       "suitEcran": false,
       "aide": "Rendre une procédure ou une définition citable par l’assistant : validateur nommé et date, jamais par l’auteur de la fiche. Une fiche qui engage un professionnel (check-liste du bloc) exige en plus le geste de ce professionnel, son nom et la date. Depuis un poste rattaché, la validation est transmise à la mère, qui la rejoue sous votre rôle. Origine PROPOSÉE, à valider par la Direction : la Direction et la DAF."
+    },
+    {
+      "id": "certificat_rediger_texte",
+      "libelle": "Rédiger ou corriger le texte d’un certificat médical",
+      "module": "M1",
+      "ecran": "m1-pieces",
+      "rolesDefaut": [
+        "Directeur Médical",
+        "Médecin",
+        "Chirurgien"
+      ],
+      "suitEcran": false,
+      "aide": "Saisir le texte (mentions de la trame, texte libre) d’un certificat médical à la délivrance, ou le corriger par un NOUVEAU certificat qui référence l’ancien (archivé avec son motif). Un certificat délivré ne se réécrit jamais. Origine proposée, à valider par la Direction : le Directeur Médical, le médecin et le chirurgien."
+    },
+    {
+      "id": "certificat_modeles_regler",
+      "libelle": "Régler les modèles de texte des certificats",
+      "module": "CFG",
+      "ecran": "cfg-types-piece",
+      "rolesDefaut": [
+        "Directeur Médical",
+        "Direction / Gérance"
+      ],
+      "suitEcran": false,
+      "aide": "Poser une nouvelle version datée (motif, auteur) du texte type d’un certificat. Une version ne se réécrit pas ; elle ne change jamais un certificat déjà délivré. Origine proposée, à valider par la Direction : le Directeur Médical et la Direction."
     }
   ],
   "familles": {
@@ -1159,6 +1388,7 @@
     "fiscal": "Calendrier fiscal",
     "securite": "Sécurité",
     "horssite": "Sauvegarde hors site",
+    "fichiers": "Fichiers numérisés : copie locale de la mère",
     "maj": "Mise à jour du logiciel",
     "assistant": "Assistant",
     "stock": "Stock et péremption",
@@ -1731,6 +1961,36 @@
       "source": "Décision de la Direction du 23/11/2026 (BG 9 et BG 16) : 30 minutes visées, mesure sur le matériel de la clinique à faire"
     },
     {
+      "cle": "fichiers.periodeSauvegardeMinutes",
+      "famille": "fichiers",
+      "type": "entier",
+      "defaut": 60,
+      "libelle": "Période de la copie locale des scans de la mère (minutes)",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "min": 15,
+      "max": 1440,
+      "aide": "Entier de 15 à 1440. La mère copie le dossier des scans vers son dossier de sauvegarde à cette période : copie INCRÉMENTALE (seuls les fichiers nouveaux ou changés), chaque fichier relu et comparé à son empreinte. 60 par défaut (toutes les heures). Le contrôle d’intégrité de nuit et la copie hors site gardent leurs réglages. Une destination qui disparaît est signalée en alerte.",
+      "source": "Décision de la Direction du 23/11/2026 (validations une à une, nuit) : copie incrémentale vérifiée toutes les heures au lieu de la quotidienne ; bornes 15 à 1440"
+    },
+    {
+      "cle": "maj.arretMaxMinutes",
+      "famille": "maj",
+      "type": "entier",
+      "defaut": 60,
+      "libelle": "Arrêt maximal toléré pour une mise à jour (minutes) — à valider",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "min": 5,
+      "max": 480,
+      "aide": "Entier de 5 à 480. Durée d’arrêt du logiciel que la clinique accepte pendant une mise à jour ; dite à l’écran avant de lancer (« arrêt prévu : au plus N minutes ; fenêtre conseillée : la nuit ») et comparée à la durée MESURÉE de la migration et du retour arrière (alerte ARRET_TROP_LONG, non bloquante). 60 par défaut : valeur provisoire, à valider par la Direction.",
+      "source": "Décision de la Direction du 23/11/2026 (validations une à une, nuit) : réglage de clinique, 60 minutes par défaut, bornes 5 à 480 ; valeur à valider"
+    },
+    {
       "cle": "maj.ecartVersionTolere",
       "famille": "maj",
       "type": "entier",
@@ -1899,10 +2159,124 @@
       "libelle": "Satisfaction : points de collecte",
       "choix": null,
       "libellesChoix": {},
-      "branche": false,
+      "branche": true,
       "sensible": false,
       "aide": "Sept points d'origine (accueil, consultation, laboratoire, pharmacie, maternité, hospitalisation, sortie), écrits « identifiant:libellé » et séparés par des points-virgules. Une valeur illisible retombe sur ces sept points. Se règle par une nouvelle version datée.",
       "source": "Décision de la Direction du 23/11/2026 (AV, reprise du projet d'origine) : sept points, réglés en base"
+    },
+    {
+      "cle": "qualite.themesCommentaires",
+      "famille": "qualite",
+      "type": "texte",
+      "defaut": "attente:Temps d’attente:attente,patient,longtemps,retard,file;accueil:Accueil:accueil,reception,sourire,aimable,poli,courtois;proprete:Propreté et hygiène:propre,sale,hygiene,toilette,odeur;soins:Qualité des soins:soin,medecin,docteur,infirmier,traitement,guerison;cout:Coût et facturation:cout,cher,prix,facture,tarif,paiement;medicaments:Médicaments:medicament,pharmacie,rupture,ordonnance;communication:Information et explications:explication,information,comprendre,expliquer;confort:Confort et locaux:confort,chambre,lit,climatisation,chaise,salle",
+      "libelle": "Satisfaction : thèmes des commentaires",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "aide": "Référentiel de mots-clés qui classe les commentaires PUBLIÉS en thèmes récurrents, écrit « identifiant:Libellé:mot,mot,mot » et séparé par des points-virgules (mots sans accent, sans casse). Une valeur illisible retombe sur la liste d'attente. Se règle par une nouvelle version datée.",
+      "source": "Proposition à valider par la Direction (23/11/2026) : aucun document ne fixe les thèmes ni leurs mots-clés"
+    },
+    {
+      "cle": "qualite.categoriesPersonnelAppreciation",
+      "famille": "qualite",
+      "type": "texte",
+      "defaut": "medecins:Médecins;infirmiers:Infirmiers et sages-femmes;accueil:Accueil et caisse;laboratoire:Laboratoire;pharmacie:Pharmacie;entretien:Entretien",
+      "libelle": "Appréciation du personnel : catégories",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "aide": "Les catégories du personnel appréciées, écrites « identifiant:Libellé » et séparées par des points-virgules. Jamais un nom d'agent. Une valeur illisible retombe sur la liste d'attente.",
+      "source": "Proposition à valider par la Direction (23/11/2026) : catégories d'attente"
+    },
+    {
+      "cle": "qualite.questionsAppreciationPersonnel",
+      "famille": "qualite",
+      "type": "texte",
+      "defaut": "Q_COURTOISIE:Courtoisie et respect;Q_DISPONIBILITE:Disponibilité;Q_EXPLICATIONS:Clarté des explications;Q_CONFIDENTIALITE:Respect de la confidentialité",
+      "libelle": "Appréciation du personnel : questions notées",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "aide": "Les questions notées de 1 à 5 du questionnaire d'appréciation du personnel, écrites « Q_CODE:Libellé » et séparées par des points-virgules. Jamais de question libre ni de question qui nomme un agent. Lu à la création du questionnaire ; une valeur illisible retombe sur la liste d'attente.",
+      "source": "Proposition à valider par la Direction (23/11/2026) : aucun document ne fixe le questionnaire"
+    },
+    {
+      "cle": "qualite.effectifMinimalAppreciation",
+      "famille": "qualite",
+      "type": "entier",
+      "defaut": 5,
+      "libelle": "Appréciation du personnel : effectif minimal par catégorie",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "min": 5,
+      "max": 100,
+      "aide": "Règle de petit effectif : une catégorie de moins de N réponses n'est jamais détaillée. Entier de 5 à 100 ; jamais moins de 5 (décision de la Direction, 23/11/2026).",
+      "source": "Décision de la Direction du 23/11/2026 : jamais d'effectif inférieur à 5"
+    },
+    {
+      "cle": "planning.pointageToleranceRetardMinutes",
+      "famille": "planning",
+      "type": "entier",
+      "defaut": 10,
+      "libelle": "Pointage : tolérance de retard (minutes)",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "min": 0,
+      "max": 240,
+      "aide": "Une arrivée après le début de la vacation de plus de ce nombre de minutes est un retard au rapprochement du pointage et des vacations. Entier de 0 à 240. Valeur d'attente de 10 minutes : aucun document ne la fixe, proposition à valider.",
+      "source": "Proposition à valider (23/11/2026) : aucun document ne fixe cette tolérance"
+    },
+    {
+      "cle": "planning.pointageToleranceDepartMinutes",
+      "famille": "planning",
+      "type": "entier",
+      "defaut": 10,
+      "libelle": "Pointage : tolérance de départ anticipé (minutes)",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "min": 0,
+      "max": 240,
+      "aide": "Un départ avant la fin prévue de plus de ce nombre de minutes est un départ anticipé. Entier de 0 à 240. Valeur d'attente de 10 minutes, proposition à valider.",
+      "source": "Proposition à valider (23/11/2026) : aucun document ne fixe cette tolérance"
+    },
+    {
+      "cle": "planning.pointageSeuilHeuresSupMinutes",
+      "famille": "planning",
+      "type": "entier",
+      "defaut": 30,
+      "libelle": "Pointage : seuil des heures supplémentaires (minutes)",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "min": 0,
+      "max": 480,
+      "aide": "Le temps travaillé après la fin prévue ne compte en heures supplémentaires que s'il atteint ce nombre de minutes. Entier de 0 à 480. Valeur d'attente de 30 minutes, proposition à valider par la Direction.",
+      "source": "Proposition à valider (23/11/2026) : aucun document ne fixe ce seuil"
+    },
+    {
+      "cle": "planning.pointageMajorationHeuresSup",
+      "famille": "planning",
+      "type": "entier",
+      "defaut": 25,
+      "libelle": "Pointage : majoration des heures supplémentaires proposées à la paie (%)",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "min": 1,
+      "max": 200,
+      "aide": "La majoration portée sur la déclaration d'heures que l'export du pointage propose à la paie (modifiable à l'écran des heures supplémentaires avant validation). Entier de 1 à 200. 25 % : la valeur que ce registre prend déjà par défaut, à valider.",
+      "source": "Valeur du registre des heures supplémentaires (25 % par défaut), à valider par la Direction"
     },
     {
       "cle": "assistant.retentionJours",
@@ -2429,8 +2803,93 @@
       "sensible": false,
       "min": 0,
       "max": 100000000,
+      "geste": "caisse_parametres",
       "aide": "Le montant que le tiroir doit contenir à l’ouverture d’une session. 0 : aucun fond fixe, le fond déclaré est comparé au montant compté à la dernière clôture du poste. L’écart est signalé dès l’ouverture. Valeur d’attente 0, à valider par la Direction.",
       "source": "Décision de la Direction de Baguidi du 23/11/2026 (caisse par sessions) : « le système compare au solde de clôture de la session précédente (ou à un montant fixe réglé) » ; le montant fixe n’est pas arrêté."
+    },
+    {
+      "cle": "caisse.compteCreditPatient",
+      "famille": "caisse",
+      "type": "texte",
+      "defaut": "419100",
+      "libelle": "Compte du crédit patient (clients, avances et acomptes reçus)",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "geste": "caisse_parametres",
+      "aide": "Le compte crédité quand la clinique garde un trop-perçu, débité quand le crédit s’impute sur une pièce (contre le compte clients) ou se rend en espèces. Graine 4191 du plan SYSCOHADA, « à valider » par le comptable.",
+      "source": "Décision de la Direction de Baguidi du 23/11/2026 (BK : écritures du crédit patient) ; compte « 4191 » à valider."
+    },
+    {
+      "cle": "caisse.compteAttenteEcart",
+      "famille": "caisse",
+      "type": "texte",
+      "defaut": "471000",
+      "libelle": "Compte d’attente des écarts de caisse",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "geste": "caisse_parametres",
+      "aide": "Où repose l’écart de caisse tant que le comptable ne l’a pas qualifié (manquant ou excédent). Graine 471 du plan SYSCOHADA, « à valider » par le comptable.",
+      "source": "Décision de la Direction de Baguidi du 23/11/2026 (BK 12) ; compte « 471 » à valider."
+    },
+    {
+      "cle": "caisse.compteEcartManquant",
+      "famille": "caisse",
+      "type": "texte",
+      "defaut": "658000",
+      "libelle": "Compte de charge d’un manquant de caisse",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "geste": "caisse_parametres",
+      "aide": "Le compte débité quand le comptable qualifie un écart de manquant. Graine 658 (charges diverses), « à valider » par le comptable.",
+      "source": "Décision de la Direction de Baguidi du 23/11/2026 (BK 12) ; compte « 658 » à valider."
+    },
+    {
+      "cle": "caisse.compteEcartExcedent",
+      "famille": "caisse",
+      "type": "texte",
+      "defaut": "758000",
+      "libelle": "Compte de produit d’un excédent de caisse",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "geste": "caisse_parametres",
+      "aide": "Le compte crédité quand le comptable qualifie un écart d’excédent. Graine 758 (produits divers), « à valider » par le comptable.",
+      "source": "Décision de la Direction de Baguidi du 23/11/2026 (BK 12) ; compte « 758 » à valider."
+    },
+    {
+      "cle": "caisse.compteProduitAvoir",
+      "famille": "caisse",
+      "type": "texte",
+      "defaut": "706000",
+      "libelle": "Compte débité par un avoir (produit ou rabais)",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "geste": "caisse_parametres",
+      "aide": "Le compte que l’avoir ou le retour validé débite (la recette diminue) : le compte des prestations par défaut, ou un compte de rabais/avoir que le comptable arrête.",
+      "source": "Décision de la Direction de Baguidi du 23/11/2026 (BK : remboursement d’une facture payée) ; compte à valider."
+    },
+    {
+      "cle": "caisse.plusieursSessionsParGuichet",
+      "famille": "caisse",
+      "type": "booleen",
+      "defaut": false,
+      "libelle": "Plusieurs sessions de caisse par guichet",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "geste": "caisse_parametres",
+      "aide": "Non (par défaut) : une session ouverte par agent et par guichet. Oui : un guichet peut porter plusieurs sessions, SEULEMENT si chacune porte son propre identifiant de tiroir (un tiroir = une session) pour garder la traçabilité des espèces.",
+      "source": "Décision de la Direction de Baguidi du 23/11/2026 (BK 3)."
     },
     {
       "cle": "caisse.reserveLiquidite",
@@ -2444,6 +2903,7 @@
       "sensible": false,
       "min": 0,
       "max": 100000000,
+      "geste": "caisse_parametres",
       "aide": "Les espèces que la caisse doit garder en plus des remboursements en attente avant que l’alerte « fond faible » se lève. 0 : seule la couverture des remboursements en attente est contrôlée. Valeur d’attente 0, à valider par la Direction.",
       "source": "Décision de la Direction de Baguidi du 23/11/2026 (alerte de liquidité) ; aucun montant n’est arrêté."
     },
@@ -2457,8 +2917,25 @@
       "libellesChoix": {},
       "branche": true,
       "sensible": false,
+      "geste": "caisse_parametres",
       "aide": "Le compte comptable du coffre, crédité quand le caissier alimente sa caisse (débit de la caisse). Vide tant que le comptable ne l’a pas arrêté : l’alimentation est alors refusée en le disant. À valider par le comptable.",
       "source": "Décision de la Direction de Baguidi du 23/11/2026 (alimentation de caisse depuis le coffre) ; le compte du coffre n’est pas arrêté."
+    },
+    {
+      "cle": "caisse.seuilRemisePct",
+      "famille": "caisse",
+      "type": "nombre",
+      "defaut": 10,
+      "libelle": "Seuil de remise exceptionnelle (% de la pièce) — proposition à valider",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "min": 0,
+      "max": 100,
+      "geste": "caisse_parametres",
+      "aide": "Au-delà de ce pourcentage du brut de la pièce, une remise exige l’autorisation d’un rôle qui détient le geste « Autoriser une remise exceptionnelle ». PROPOSITION de 10 %, non arrêtée : la Direction la valide ou la remplace par une nouvelle version datée. 0 : toute remise exige une autorisation.",
+      "source": "Proposition posée à la demande de la Direction (réponses du 23/11/2026, nuit) : le seuil n’est pas arrêté, il est « à valider »."
     },
     {
       "cle": "assurances.fenetreHistoriqueJours",
@@ -2653,6 +3130,21 @@
       "min": 1,
       "max": 365,
       "aide": "La plage prise quand la question ne dit pas la période. Valeur d'attente, à valider par la Direction. Entier de 1 à 365 ; hors bornes, la valeur d'attente de 30 s'applique. Se règle par une nouvelle version datée.",
+      "source": "Valeur d'attente reprise du code (littéral d'avant le lot « seuils » de l'inventaire des valeurs en dur, 17/11/2026) : à confirmer par la Direction de Baguidi"
+    },
+    {
+      "cle": "soins.constantePerimeeHeures",
+      "famille": "hospitalisation",
+      "type": "entier",
+      "defaut": 4,
+      "libelle": "Poste de soins : une constante est périmée après (heures)",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "min": 1,
+      "max": 24,
+      "aide": "Au-delà de ce nombre d'heures depuis le relevé, la dernière constante d'un patient hospitalisé est dite « périmée » sur « Mon service » (alerte nommée, jamais un jugement clinique). Décision de la Direction du 23/11/2026 : 4 heures, valeur à valider par la clinique. Entier de 1 à 24 ; hors bornes, la valeur d'attente de 4 s'applique. Se règle par une nouvelle version datée.",
       "source": "Valeur d'attente reprise du code (littéral d'avant le lot « seuils » de l'inventaire des valeurs en dur, 17/11/2026) : à confirmer par la Direction de Baguidi"
     },
     {
@@ -3910,7 +4402,7 @@
       "cle": "libelles.m9.categoriesGarantie",
       "famille": "listes_m9",
       "type": "texte",
-      "defaut": "consultation=Consultations; analyse=Analyses de laboratoire; medicament=Médicaments et frais pharmaceutiques; vitamine=Vitamines et fortifiants; soin=Soins et actes infirmiers; chirurgie=Chirurgie; maternite=Maternité et accouchements; hospitalisation=Hospitalisation; imagerie=Imagerie et échographie; ambulance=Ambulance; dentaire=Dentaire; optique=Optique; vaccin=Vaccins; kinesitherapie=Kinésithérapie; certificat=Certificats médicaux; autre=Autres prestations",
+      "defaut": "consultation=Consultations; analyse=Analyses de laboratoire; medicament=Médicaments et frais pharmaceutiques; vitamine=Vitamines et fortifiants; soin=Soins et actes infirmiers; chirurgie=Chirurgie; maternite=Maternité et accouchements; hospitalisation=Hospitalisation; imagerie=Imagerie et échographie; ambulance=Ambulance; dentaire=Dentaire; optique=Optique; vaccin=Vaccins; kinesitherapie=Kinésithérapie; certificat=Certificats médicaux; consommable=Consommables et petit matériel; autre=Autres prestations",
       "libelle": "Catégories de garantie d'assurance",
       "choix": null,
       "libellesChoix": {},

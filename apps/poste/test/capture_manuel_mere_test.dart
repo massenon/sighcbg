@@ -841,4 +841,9 @@ void main() {
     await _toucher(t, _bouton('Importer un fichier'));
     await _snap(t, 'import-fichier', 'mere-import');
   });
+
+  scenario('synchronisation (santé de la synchronisation, mère)', (t) async {
+    await _monterMere(t, 'mere-synchronisation', taille: const Size(1440, 1300));
+    await _snap(t, 'synchronisation', 'mere-synchronisation');
+  });
 }
