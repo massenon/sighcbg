@@ -762,10 +762,11 @@
         "Administrateur système",
         "Caissier — Dispensaire (Pharmacie)",
         "Directrice de l’Administration et des Finances (DAF)",
-        "Comptable"
+        "Comptable",
+        "Responsable Assurance"
       ],
       "suitEcran": false,
-      "aide": "Tenir la fiche d’un tiers payeur, proposer et émettre sa facture (une ou plusieurs prestations, un ou plusieurs patients, jamais une prestation pour deux tiers), enregistrer un règlement reçu. Le caissier propose et émet : il ne décide jamais de l’AIB (geste « aib_tenir »). Par défaut : administrateur, caissier, Directrice Administrative et comptable."
+      "aide": "Tenir la fiche d’un tiers payeur, proposer et émettre sa facture (une ou plusieurs prestations, un ou plusieurs patients, jamais une prestation pour deux tiers), enregistrer un règlement reçu. Le caissier propose et émet : il ne décide jamais de l’AIB (geste « aib_tenir »). Par défaut : administrateur, caissier, Directrice Administrative, comptable et Responsable Assurance (validé par la Direction le 24/11/2026)."
     },
     {
       "id": "corriger_facture_tiers",

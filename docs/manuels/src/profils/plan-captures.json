@@ -1352,6 +1352,13 @@
     "ecran": "m9-facture-mere"
    },
    {
+    "originale": "@ecran-m8-factures-tiers",
+    "type": "ecran",
+    "sortie": "assurance--ecran-m8-factures-tiers",
+    "role": "responsable_assurance",
+    "ecran": "m8-factures-tiers"
+   },
+   {
     "originale": "@ecran-m9-creances",
     "type": "ecran",
     "sortie": "assurance--ecran-m9-creances",

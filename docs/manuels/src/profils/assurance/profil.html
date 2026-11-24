@@ -8,6 +8,7 @@
   <li><strong>Vous contrôlez les cartes</strong> des assurés : une carte non valide à la date entraîne la facturation intégrale au patient.</li>
   <li><strong>Vous suivez les prises en charge</strong> : la part de l’assureur et la part du patient de chaque facture.</li>
   <li><strong>Chaque mois, vous éditez le relevé et la facture mensuelle</strong> de chaque assureur, puis la <strong>facture mère</strong> de la compagnie.</li>
+  <li><strong>Vous facturez les tiers payeurs</strong> (entreprises, conventions) à l’écran <strong>Factures à un tiers</strong> et vous notez leurs règlements.</li>
   <li><strong>Vous suivez les créances par ancienneté</strong>, vous relancez les compagnies en retard et vous notez le règlement quand il arrive.</li>
 </ol>
 
@@ -78,7 +79,48 @@
 </ol>
 <div class="encadre attention"><span class="titre">Attention</span><p>Une facture mère <strong>émise ne se modifie plus</strong> : une correction passe par un avoir. Le règlement d’une compagnie génère des écritures <strong>en brouillon</strong> pour la comptabilité : leur validation appartient au comptable.</p></div>
 
-<h1 id="scenario-creances">Scénario 6 : suivre les créances par ancienneté</h1>
+<h1 id="scenario-tiers">Scénario 6 : facturer un tiers payeur, noter ses règlements, suivre ce qu’il doit</h1>
+<p class="but">Un tiers payeur (une entreprise, un assureur ou une convention) prend en charge des prestations d’un ou de plusieurs patients : il reçoit sa propre facture, règle, et sa créance se suit à l’écran.</p>
+<p class="chemin">Finances ➔ Facturation &amp; Caisse ➔ Factures à un tiers</p>
+<figure class="capture" data-capture="captures/@ecran-m8-factures-tiers">
+  <figcaption>L’écran <strong>Factures à un tiers</strong> : <strong>Brouillons</strong>, <strong>Factures émises</strong>, <strong>Créances sur les tiers</strong>, <strong>Règlements non lettrés</strong>, puis quatre onglets : <strong>Factures</strong>, <strong>Tiers payeurs</strong>, <strong>Règlements et lettrage</strong>, <strong>Créances</strong>.</figcaption>
+</figure>
+<p>Cet écran vous est ouvert parce que votre rôle détient le geste <strong>Émettre une facture à un tiers payeur</strong>. Il ne vous donne ni la caisse, ni la comptabilité, ni la paie.</p>
+
+<h2 id="tiers-fiche">1. Tenir la fiche du tiers payeur</h2>
+<ol class="etapes">
+  <li>Onglet <strong>Tiers payeurs</strong>, cliquez sur <strong>Nouveau tiers payeur</strong>.</li>
+  <li>Renseignez le <strong>Nom du tiers</strong>, le <strong>Type</strong>, l’<strong>IFU (13 chiffres)</strong> (exigé à la première facture), le <strong>Délai de paiement (jours)</strong> et la <strong>Date d’effet</strong>. Un délai vide veut dire que l’échéance est « non calculable » : elle n’est pas comptée comme un retard.</li>
+  <li>Pour changer une fiche, utilisez <strong>Nouvelle version datée</strong> : le <strong>Motif du changement</strong> est obligatoire et l’ancienne version reste lisible (<strong>Version</strong> « v2 du … »).</li>
+</ol>
+
+<h2 id="tiers-facture">2. Proposer puis émettre la facture</h2>
+<ol class="etapes">
+  <li>Onglet <strong>Factures</strong>, cliquez sur <strong>Nouvelle facture à un tiers</strong>. Choisissez le <strong>Tiers payeur</strong> et la <strong>Date de la pièce</strong>.</li>
+  <li>Saisissez le <strong>Numéro de la facture du patient</strong>, cliquez sur <strong>Voir les lignes de cette facture</strong>, puis sur <strong>Ajouter</strong> en face de chaque ligne prise en charge, avec son <strong>Montant pris en charge</strong>. Répétez avec d’autres patients si le tiers en prend plusieurs.</li>
+  <li>Cliquez sur <strong>Proposer la facture</strong> : la pièce naît en <strong>brouillon</strong> (« Brouillon — AIB à décider »).</li>
+  <li>La situation de l’acheteur pour l’<strong>AIB</strong> est décidée par le comptable (geste « Tenir le barème de l’AIB et ses réglages ») : le bouton <strong>Décider de l’AIB</strong> est absent de votre écran. Quand la décision est posée, le brouillon passe à « Brouillon — AIB décidé ».</li>
+  <li>Cliquez sur <strong>Émettre</strong> : la facture reçoit son numéro et un message confirme « Facture … émise » avec le montant <strong>dû par le tiers</strong>. Un numéro « provisoire » est remplacé par son rang définitif par le poste mère. <strong>Aperçu et impression</strong> édite la pièce émise ; <strong>Abandonner le brouillon</strong> demande un motif et archive le brouillon (rien n’est supprimé).</li>
+</ol>
+<div class="encadre attention"><span class="titre">Attention</span><p>Une ligne de facture de patient ne se réclame qu’<strong>une seule fois</strong>, à un seul tiers. Une facture émise <strong>ne se réécrit plus</strong>. Le bouton <strong>Émettre un avoir</strong> est <strong>absent</strong> de votre écran : corriger une pièce émise (avoir, lettrage) est réservé à l’administrateur, au comptable et à la Directrice de l’Administration et des Finances.</p></div>
+
+<h2 id="tiers-reglement">3. Noter un règlement reçu</h2>
+<ol class="etapes">
+  <li>Onglet <strong>Règlements et lettrage</strong>, cliquez sur <strong>Enregistrer un règlement reçu</strong>.</li>
+  <li>Choisissez le <strong>Tiers payeur</strong>, saisissez le <strong>Montant reçu (FCFA)</strong>, la <strong>Référence du paiement</strong> (chèque, virement, bordereau), le <strong>Mode</strong> et la <strong>Date de réception</strong>, puis cliquez sur <strong>Enregistrer le règlement</strong>.</li>
+  <li>Le règlement est numéroté et la colonne <strong>Non lettré</strong> montre la part qui n’est encore imputée sur aucune facture.</li>
+</ol>
+
+<h2 id="tiers-lettrage">4. Lire le lettrage</h2>
+<p>Le <strong>lettrage</strong> impute un règlement sur une ou plusieurs factures du même tiers. Vous <strong>lisez</strong> le tableau des lettrages (règlement, facture, montant lettré, date). Les commandes <strong>Lettrer</strong> et <strong>Défaire le lettrage</strong> (motif obligatoire) sont <strong>absentes</strong> de votre écran : elles relèvent du même geste réservé que l’avoir, tenu par le comptable, la DAF et l’administrateur. Quand un règlement est reçu, prévenez le comptable pour qu’il le lettre.</p>
+
+<h2 id="tiers-creances">5. Suivre les créances</h2>
+<p>L’onglet <strong>Créances</strong> se lit : par tiers, le montant <strong>Facturé</strong>, le <strong>Dû</strong>, la répartition par tranches d’ancienneté, la part <strong>En retard</strong> et la part dont l’<strong>Échéance n’est pas calculable</strong> (aucun délai convenu). Un règlement reçu en trop reste visible en <strong>Non lettré</strong>.</p>
+
+<h2 id="tiers-entreprise">6. Émettre la facture à l’entreprise depuis la facture mère</h2>
+<p>Sur la <strong>Facture mère assurance</strong>, l’onglet <strong>Factures à une entreprise</strong> permet d’émettre la facture d’une entreprise qui prend un souscripteur en charge. Choisissez la ligne du relevé (<strong>Souscripteur</strong>), indiquez l’<strong>IFU de l’entreprise</strong> (13 chiffres), son <strong>Nom</strong>, la <strong>Situation de l’acheteur (AIB)</strong> (jamais présumée) et une note facultative, puis cliquez sur <strong>Émettre la facture à l’entreprise</strong>. Le montant vient de la part prise en charge du relevé : il n’est jamais saisi. Sur un poste rattaché à la mère, le bouton se nomme <strong>Transmettre la demande à la mère</strong> : la mère émet sous votre rôle. Un refus affiche « Émission refusée » avec son code et son motif : lisez-le et corrigez ce qu’il nomme (IFU, nom, situation de l’acheteur).</p>
+
+<h1 id="scenario-creances">Scénario 7 : suivre les créances par ancienneté</h1>
 <p class="but">Savoir ce que chaque compagnie doit encore, et depuis quand.</p>
 <p class="chemin">Finances ➔ Assurances &amp; Créances ➔ Créances</p>
 <figure class="capture" data-capture="captures/@ecran-m9-creances">
@@ -91,7 +133,7 @@
 </ol>
 <div class="encadre info"><span class="titre">Information</span><p>L’écran est en <strong>lecture seule</strong> : les créances sont le reliquat des factures prises en charge ; elles baissent avec les règlements des compagnies, jamais par saisie directe. Les deux bornes des tranches sont des réglages de la clinique.</p></div>
 
-<h1 id="scenario-relances">Scénario 7 : relancer une compagnie</h1>
+<h1 id="scenario-relances">Scénario 8 : relancer une compagnie</h1>
 <p class="but">Écrire à une compagnie en retard, garder la trace de la lettre et de la réponse.</p>
 <p class="chemin">Finances ➔ Assurances &amp; Créances ➔ Relances</p>
 <figure class="capture" data-capture="captures/@ecran-m9-relances">
@@ -104,7 +146,7 @@
   <li>Quand la compagnie répond, ouvrez <strong>Modifier la relance</strong> et notez la <strong>Suite donnée</strong>. Une relance sans objet s’<strong>archive</strong> (rien n’est effacé).</li>
 </ol>
 
-<h1 id="scenario-patients">Scénario 8 : retrouver un patient assuré</h1>
+<h1 id="scenario-patients">Scénario 9 : retrouver un patient assuré</h1>
 <p class="but">Retrouver le dossier d’un assuré pour vérifier son identité et sa couverture.</p>
 <p class="chemin">Soins ➔ Patients &amp; Dossier médical ➔ Répertoire des patients</p>
 <figure class="capture" data-capture="captures/@ecran-m1-patients">
@@ -112,7 +154,7 @@
 </figure>
 <p>Le répertoire et la fiche patient se <strong>lisent</strong> depuis votre poste, <strong>sans le dossier médical</strong> : vous n’y voyez que l’identité et la couverture.</p>
 
-<h1 id="scenario-lecture-factures">Scénario 9 : consulter les factures</h1>
+<h1 id="scenario-lecture-factures">Scénario 10 : consulter les factures</h1>
 <p class="but">Retrouver une facture ou un paiement pour répondre à une compagnie.</p>
 <p class="chemin">Finances ➔ Facturation &amp; Caisse ➔ Factures</p>
 <figure class="capture" data-capture="captures/@ecran-m8-factures">
@@ -120,7 +162,7 @@
 </figure>
 <p>La facturation se <strong>lit</strong> sans se modifier : <strong>Factures</strong>, <strong>Factures pro-forma</strong>, <strong>Paiements</strong>, <strong>Reliquats</strong>, <strong>Remboursements &amp; annulations</strong>, <strong>Factures d’avoir</strong>. Aucune commande de caisse n’apparaît à votre poste.</p>
 
-<h1 id="scenario-besoins">Scénario 10 : demander du matériel pour le service</h1>
+<h1 id="scenario-besoins">Scénario 11 : demander du matériel pour le service</h1>
 <p class="but">Papier, consommables, fournitures : vous exprimez votre besoin.</p>
 <!-- SECTION besoins -->
 
@@ -129,8 +171,7 @@
 <table class="simple">
   <tr><th style="width:36%">Vous ne trouvez pas…</th><th>Pourquoi, et qui le fait</th></tr>
   <tr><td>La <strong>caisse</strong>, l’encaissement, la nouvelle facture</td><td>Les écrans de facturation se lisent seulement ; l’encaissement se fait à la caisse.</td></tr>
-  <tr><td>L’écran <strong>Factures à un tiers</strong> (tiers payeur : entreprise, assureur ou convention, avec règlement et lettrage)</td><td>Il est réservé au geste <strong>Émettre une facture à un tiers payeur</strong>, que votre rôle n’a pas par défaut (caissier, comptable, Directrice de l’Administration et des Finances). Pour votre métier, la facturation à l’assureur passe par la <strong>facture mensuelle</strong> et la <strong>facture mère</strong>.</td></tr>
-  <tr><td>La commande <strong>Émettre la facture à l’entreprise</strong> (onglet <strong>Factures à une entreprise</strong>, facture mère)</td><td>Même geste réservé : l’onglet se consulte, la commande est absente. L’AIB (situation de l’acheteur) est décidée par le comptable.</td></tr>
+  <tr><td>Les commandes <strong>Décider de l’AIB</strong>, <strong>Émettre un avoir</strong>, <strong>Lettrer</strong> et <strong>Défaire le lettrage</strong> (écran <strong>Factures à un tiers</strong>)</td><td>Décider de l’AIB est réservé au comptable, à la DAF et à l’administrateur ; l’avoir et le lettrage sont réservés à l’administrateur, au comptable et à la DAF. Vous proposez, émettez et notez les règlements ; vous ne corrigez pas.</td></tr>
   <tr><td>La <strong>comptabilité</strong> (écritures, journaux, clôture)</td><td>Réservée au comptable ; vos règlements de compagnies y arrivent en brouillon.</td></tr>
   <tr><td>Le <strong>dossier médical</strong>, les consultations, les analyses, l’imagerie</td><td>Réservés aux soignants ; le répertoire des patients ne montre que l’identité et la couverture.</td></tr>
   <tr><td>La modification d’une <strong>facture mère émise</strong> ou d’une facture patient</td><td>Une pièce émise ne se réécrit pas : une correction passe par un avoir.</td></tr>
@@ -145,6 +186,9 @@
   <tr><td>« Carte expirée — prise en charge refusée »</td><td>La carte de l’assuré n’est pas valide à la date de la facture : le patient paie l’intégralité. Faites mettre à jour la couverture (<strong>Mettre à jour la couverture</strong>) si une nouvelle carte existe.</td></tr>
   <tr><td>« Émission refusée — le rapprochement ne concorde plus. »</td><td>Entre l’aperçu et l’émission, une pièce a changé et la facture mère ne se recoupe plus avec ses factures filles. Relisez le <strong>Rapprochement</strong> et recommencez quand il est <strong>Concordant</strong>.</td></tr>
   <tr><td>« Règlement refusé. » (avec un motif)</td><td>Le règlement saisi ne passe pas : par exemple, la facture mère est déjà soldée, ou le montant dépasserait ce qui reste dû. Lisez le motif écrit en toutes lettres et corrigez la saisie.</td></tr>
+  <tr><td><code>TIERS_AIB_DECISION_ABSENTE</code></td><td>Le comptable n’a pas encore décidé de l’AIB de cette facture : l’émission est refusée et rien n’est écrit. Demandez-lui de poser la décision, puis émettez.</td></tr>
+  <tr><td><code>IFU_ACHETEUR_REQUIS</code> ou <code>NOM_ACHETEUR_ABSENT</code></td><td>La fiche du tiers n’a pas d’IFU ou de nom : complétez-la (<strong>Nouvelle version datée</strong>), puis émettez.</td></tr>
+  <tr><td><code>FILLE_DEJA_FACTUREE</code> ou « Aucune ligne facturable à un tiers »</td><td>La ligne est déjà réclamée à un tiers, déjà encaissée ou sans prix : elle ne se réclame qu’une fois.</td></tr>
   <tr><td><code>GESTE_RESERVE</code></td><td>Le geste est réservé à d’autres rôles. Passez la main à la personne qui le détient.</td></tr>
   <tr><td>« Information réservée — droit requis »</td><td>Votre rôle ne donne pas accès à cette donnée (par exemple le dossier médical).</td></tr>
 </table>
@@ -161,6 +205,8 @@
   <tr><td>Noter le règlement d’une compagnie</td><td><strong>Facture mère assurance</strong> ➔ <strong>Enregistrer le règlement</strong></td></tr>
   <tr><td>Savoir ce qu’une compagnie doit</td><td><strong>Créances</strong> ➔ <strong>Éditer l’état des créances</strong></td></tr>
   <tr><td>Relancer une compagnie</td><td><strong>Relances</strong> ➔ <strong>Nouvelle relance</strong> ➔ <strong>Enregistrer et éditer</strong></td></tr>
+  <tr><td>Facturer un tiers payeur</td><td><strong>Factures à un tiers</strong> ➔ <strong>Nouvelle facture à un tiers</strong> ➔ <strong>Proposer la facture</strong> ➔ (AIB décidée par le comptable) ➔ <strong>Émettre</strong></td></tr>
+  <tr><td>Noter le règlement d’un tiers payeur</td><td><strong>Factures à un tiers</strong> ➔ <strong>Règlements et lettrage</strong> ➔ <strong>Enregistrer un règlement reçu</strong></td></tr>
   <tr><td>Corriger une pièce émise</td><td>Jamais en la réécrivant : un avoir</td></tr>
   <tr><td>Retrouver un patient</td><td><span class="touche">Ctrl</span> + <span class="touche">K</span></td></tr>
 </table>

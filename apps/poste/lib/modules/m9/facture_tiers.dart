@@ -283,7 +283,7 @@ class _EtatFacturesTiers extends State<OngletFacturesTiers> {
       const SizedBox(height: 12),
       _demandes(),
       if (!_peut)
-        const NoteSigh('Émettre une facture à une entreprise est le geste réservé « Émettre une facture à un tiers payeur » (décision du 23/11/2026 : administrateur, caissier, DAF, comptable) : ce profil consulte. Choisir la situation d’AIB exige en plus le geste « Tenir l’AIB » ; les pièces nées des lignes des patients se tiennent à l’écran « Factures à un tiers ».',
+        const NoteSigh('Émettre une facture à une entreprise est le geste réservé « Émettre une facture à un tiers payeur » : ce profil consulte. Choisir la situation d’AIB exige en plus le geste « Tenir l’AIB » ; les pièces nées des lignes des patients se tiennent à l’écran « Factures à un tiers ».',
             key: Key('tiers:reserve'), icone: LucideIcons.lock)
       else if (widget.lignes.isEmpty)
         const NoteSigh('Aucune ligne du relevé n’est disponible : chaque facture patient de la période est déjà réclamée, ou la compagnie n’a rien à facturer.',

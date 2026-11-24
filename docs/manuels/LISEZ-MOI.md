@@ -18,7 +18,7 @@ Les 16 manuels sont dans ce dossier. Ils sont engendrés avec la page de garde *
 | Infirmier | Soins, hospitalisation | 36 | `Manuel-Infirmier-SIGH-CBG.pdf` |
 | Administration | Courriers, plan annuel, documents | 40 | `Manuel-Administration-SIGH-CBG.pdf` |
 | Responsable Radiologie | Poste d'imagerie, comptes rendus, galerie des clichés | 37 | `Manuel-Responsable-Radiologie-SIGH-CBG.pdf` |
-| Responsable Assurance | Cartes, prises en charge, factures assureur, créances, relances | 42 | `Manuel-Responsable-Assurance-SIGH-CBG.pdf` |
+| Responsable Assurance | Cartes, prises en charge, factures assureur, créances, relances | 45 | `Manuel-Responsable-Assurance-SIGH-CBG.pdf` |
 | **Guide général simplifié** | L'agent qui découvre le logiciel (100 pages au plus) | 34 | `Guide-general-simplifie-SIGH-CBG.pdf` |
 
 Le détail par profil (rôles, écrans principaux) est dans `profils/LISEZ-MOI.md` ; les pages courantes sont écrites par le générateur dans `pages.json`.
