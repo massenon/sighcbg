@@ -70,9 +70,10 @@ const FAMILLES = {
   lots: 'A', mouvements: 'A', deltasCompteurs: 'A',
   /* Décision du 14/11/2026 : les PRESTATAIRES externes (jeu d'import « direct et demande », comme les natures de facture) sont de la configuration : la mère seule écrit, les fileuls reçoivent. */
   prestataires: 'R',
-  /* MODULE RH, lot 3 (24/11/2026) : les affectations (versions), les lignes de rémunération et les versions de la grille salariale sont de la configuration : la mère seule écrit, les fileuls
-     reçoivent ; jamais vers un téléphone (MOBILE_JAMAIS). Miroir de `sync_dart/lib/src/mere.dart` (les essentielles du domaine). */
-  affectations: 'R', lignesRemuneration: 'R', grillesSalariales: 'R',
+  /* MODULE RH, lot 3 (24/11/2026) : les lignes de rémunération et les versions de la grille salariale sont de la configuration : la mère seule écrit, les fileuls reçoivent (un fileul les DÉPOSE,
+     genre `rh_remuneration`) ; jamais vers un téléphone (MOBILE_JAMAIS). Lot 6 (24/11/2026) : les AFFECTATIONS (une fiche par version de lignée) suivent le dossier du personnel vers la mère :
+     famille A, la mère relit le droit puis applique `decider` de `rh-synchro.js` (miroir du domaine, mêmes vecteurs). */
+  affectations: 'A', lignesRemuneration: 'R', grillesSalariales: 'R',
   /* CIRCUITS D'ACHAT (16/11/2026) : miroir de `sync_dart/lib/src/mere.dart` — fiches complétées par plusieurs postes, état protégé (voir `refusCircuitAchat`). */
   besoins: 'A', commandes: 'A',
   /* Q26 (16/11/2026) : budgets et immobilisations rejoignent la synchronisation (famille A) ; miroir de `mere.dart`. Jamais vers un téléphone (donnée financière, RG-13). */
@@ -459,6 +460,37 @@ function journaliser(op, champs, appareil) {
 }
 const reserve = (article) => db.prepare('SELECT COALESCE(SUM(reste),0) AS s FROM baux WHERE article=?').get(article).s;
 
+const RHS = require('./rh-synchro.js');
+/* LES AFFECTATIONS D'UN POSTE (module RH, lot 6) : le droit relu dans la matrice de la mère, puis la décision du domaine (miroir). `null` : la suite ordinaire s'applique (création). */
+function traiterAffectationRh(op, app, f) {
+  const refus = (code, motif, geste) => ({ id: op.id, statut: 'refusee', code, motif, geste });
+  const champs = op.champs || (op.champs = {});
+  if (app.role !== 'mere') {
+    const rbac = db.prepare("SELECT data FROM fiches WHERE collection='rbac' AND archive=0").all().map((r) => JSON.parse(r.data));
+    const d = RHS.refusDroit(Object.assign({}, f ? f.data : {}, champs), rbac);
+    if (d) { db.prepare('INSERT INTO evenements(quand,niveau,source,message) VALUES(?,?,?,?)').run(Date.now(), 'alerte', 'module_rh', d[0] + ' : affectation ' + op.fiche + ' refusée'); return refus(d[0], d[1], d[2]); }
+  }
+  delete champs[RHS.CHAMP_ROLE];
+  const maintenant = new Date().toISOString();
+  const agent = String(champs.agentId || (f && f.data.agentId) || '');
+  const existantes = db.prepare("SELECT id, data FROM fiches WHERE collection=? AND json_extract(data,'$.agentId')=?").all(op.collection, agent).map((r) => Object.assign(JSON.parse(r.data), { id: r.id }));
+  const actuel = f ? Object.assign({}, f.data, { id: op.fiche }) : null;
+  const dec = RHS.decider({ type: op.type === 'modifier' && !f ? 'creer' : op.type, champs: Object.assign({}, champs, { id: op.fiche }), actuel, existantes, maintenant });
+  const alertes = dec.alertes.map((a) => Object.assign({}, a, { le: maintenant }));
+  for (const a of dec.alertes) db.prepare('INSERT INTO evenements(quand,niveau,source,message) VALUES(?,?,?,?)').run(Date.now(), 'alerte', 'module_rh', a.code + ' : affectation ' + op.fiche);
+  if (dec.refus) return refus(dec.refus[0], dec.refus[1], dec.refus[2]);
+  if (!f) { Object.assign(champs, dec.ecrire); if (alertes.length) champs.alertesRh = alertes; return null; }
+  const ecrit = Object.assign({}, dec.ecrire);
+  if (alertes.length) ecrit.alertesRh = [...(Array.isArray(f.data.alertesRh) ? f.data.alertesRh : []), ...alertes];
+  let seq = null;
+  if (Object.keys(ecrit).length) {
+    seq = journaliser(op, ecrit, app.uuid);
+    for (const [k, v] of Object.entries(ecrit)) { f.data[k] = v; f.fieldseq[k] = seq; }
+    ecrire(op.collection, op.fiche, f);
+  }
+  return Object.assign({ id: op.id, statut: 'acceptee', seq: seq === null ? Number(db.prepare('SELECT COALESCE(MAX(seq),0) AS s FROM operations').get().s) : seq, fusion: true }, seq === null ? { rejeu: true } : {});
+}
+
 const HOS = require('./hos-fusion.js');
 function traiterHospitalisation(op, app, f) {
   const refus = (code, motif, geste) => ({ id: op.id, statut: 'refusee', code, motif, geste });
@@ -512,6 +544,12 @@ function traiter(op, app) {
   if (op.type === 'supprimer') return refus('suppression_interdite', 'Aucune suppression physique (RG-14).', 'Archiver la fiche');
   if (fam === 'R' && app.role !== 'mere') return refus('droit_refuse', 'Un référentiel ne se modifie qu’à la console de la mère.', 'Demander la modification à l’administrateur');
   const f = lire(op.collection, op.fiche);
+  /* LES AFFECTATIONS DU MODULE RH (lot 6) : un téléphone n'en écrit jamais ; d'un poste, la mère relit le droit puis applique les règles du domaine (miroir : rh-synchro.js). */
+  if (RHS.COLLECTIONS.includes(op.collection)) {
+    if (app.role === 'mobile') return refus('droit_refuse', 'Un téléphone n’écrit pas d’affectation de poste.', 'Faire le geste depuis un poste');
+    const r = traiterAffectationRh(op, app, f);
+    if (r) return r;
+  }
   /* L'HOSPITALISATION D'UN POSTE : la mère relit le droit puis applique les règles du domaine (miroir : hos-fusion.js, mêmes vecteurs que le Dart). */
   if (HOS.concerne(op.collection, op.champs || {}, f && f.data) && app.role !== 'mobile' && ['creer', 'modifier', 'archiver'].includes(op.type)) {
     const r = traiterHospitalisation(op, app, f);

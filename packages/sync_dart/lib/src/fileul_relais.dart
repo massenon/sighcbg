@@ -188,6 +188,7 @@ extension CanalRelaisFileul on Fileul {
           base.poserMeta('profil', '${poste['profil'] ?? ''}');
           base.poserMeta('utilisateur', '${poste['utilisateur'] ?? ''}');
           base.poserMeta('profil_version', '${poste['profil_version'] ?? ''}');
+          base.poserMeta('code_premiere_connexion', poste['code_premiere_connexion'] is Map ? jsonEncode(poste['code_premiere_connexion']) : '');
         }
         final resync = page['resync'] as String?;
         if (resync != null && resync != (base.meta('resync_ack') ?? '') && base.meta('relais_resync') != resync) {

@@ -63,6 +63,13 @@ class AffectationsPoste {
 
   Affectation? courante(String lignee) => courantes().where((a) => a.lignee == lignee).firstOrNull;
 
+  /// L'identifiant d'une NOUVELLE lignée (module RH, lot 6, 24/11/2026) : l'identité de son CONTENU (agent + poste + début + type, `rhIdAffectationContenu`), la même sur tous les postes : la
+  /// même affectation saisie sur deux postes hors ligne ne fait qu'UNE fiche à la mère. Déjà pris ici (une lignée archivée de même contenu) : l'identifiant préfixé par l'étiquette du poste.
+  String idLignee({required String agentId, required String posteId, required DateTime debut, required TypeAffectation type}) {
+    final id = rhIdAffectationContenu(agentId, posteId, isoJour(debut), type.name);
+    return _col.parId(id) == null ? id : nouvelId();
+  }
+
   /// Un identifiant neuf préfixé par l'étiquette du poste (`F1-AFP00003`) : deux postes hors ligne ne forment jamais la même lignée.
   String nouvelId() {
     final poste = m.etiquettePoste;
@@ -110,7 +117,7 @@ class AffectationsPoste {
     if (!peut) return const ResultatAffectationPoste(refus: _gesteAffecter);
     final service = serviceId ?? '${m.collection('personnel').parId(agentId)?['service'] ?? ''}';
     final a = Affectation(
-        id: nouvelId(),
+        id: idLignee(agentId: agentId, posteId: posteId, debut: debut, type: type),
         agentId: agentId,
         posteId: posteId,
         serviceId: service,
@@ -161,8 +168,10 @@ class AffectationsPoste {
     final ctx = contexteAffectations(m, date: dateEffet);
     final service = '${m.collection('personnel').parId(a.agentId)?['service'] ?? a.serviceId}';
     final r = type == TypeAffectation.promotion
-        ? dom.promouvoir(a, posteId, service, dateEffet, motif, auteur, ctx, idNouvelle: nouvelId(), piece: piece, creeLe: m.horloge())
-        : dom.muter(a, posteId, service, dateEffet, motif, auteur, ctx, idNouvelle: nouvelId(), piece: piece, creeLe: m.horloge());
+        ? dom.promouvoir(a, posteId, service, dateEffet, motif, auteur, ctx,
+            idNouvelle: idLignee(agentId: a.agentId, posteId: posteId, debut: dateEffet, type: TypeAffectation.promotion), piece: piece, creeLe: m.horloge())
+        : dom.muter(a, posteId, service, dateEffet, motif, auteur, ctx,
+            idNouvelle: idLignee(agentId: a.agentId, posteId: posteId, debut: dateEffet, type: TypeAffectation.mutation), piece: piece, creeLe: m.horloge());
     return _ecrire(r, type == TypeAffectation.promotion ? 'Promotion' : 'Mutation', avant: a);
   }
 }

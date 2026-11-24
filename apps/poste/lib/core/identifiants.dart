@@ -239,6 +239,36 @@ class ServiceIdentifiants {
     _magasin.journaliser('Code d’appairage gardé pour la première connexion', 'M14', 'Identifiant', utilisateurId, null, {'empreinte': 'argon2id'});
   }
 
+  /// RÉATTRIBUTION DU POSTE (Direction, 24/11/2026) : range l'EMPREINTE du code de première connexion que la MÈRE a émise pour le nouvel utilisateur (elle seule a vu le code, affiché une fois à
+  /// sa console). Rien n'est fait si cette empreinte est déjà rangée (même référence) : un code consommé ne redevient jamais valable. Rend vrai quand l'empreinte vient d'être rangée.
+  bool poserEmpreinteCodeAppairage(Map<String, Object?> e, {required DateTime maintenant}) {
+    final u = '${e['utilisateurId'] ?? ''}'.trim();
+    if (u.isEmpty || '${e['hash'] ?? ''}'.isEmpty || '${e['sel'] ?? ''}'.isEmpty) return false;
+    final actuelle = _codes.parId(_idCode(u));
+    if (actuelle != null && '${actuelle['ref'] ?? ''}' == '${e['ref'] ?? ''}') return false;
+    final fiche = <String, Object?>{
+      'id': _idCode(u),
+      'utilisateurId': u,
+      'hash': e['hash'],
+      'sel': e['sel'],
+      'memoireKio': e['memoireKio'],
+      'iterations': e['iterations'],
+      'parallelisme': e['parallelisme'],
+      'longueur': e['longueur'],
+      'poseLe': e['poseLe'] ?? maintenant.toIso8601String(),
+      'ref': e['ref'],
+      'origine': 'reattribution',
+      'consommeLe': null,
+    };
+    if (actuelle == null) {
+      _codes.ajouterSansJournal(fiche);
+    } else {
+      _codes.appliquerDistante(fiche);
+    }
+    _magasin.journaliser('Code de première connexion reçu de la mère (réattribution du poste)', 'M14', 'Identifiant', u, null, {'empreinte': 'argon2id'});
+    return true;
+  }
+
   /// Le code d'appairage de [utilisateurId] attend-il encore la première connexion (empreinte gardée, non consommée) ?
   bool codeAppairageEnAttente(String utilisateurId) {
     final f = _codes.parId(_idCode(utilisateurId));

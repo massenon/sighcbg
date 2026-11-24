@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:sigh_domaine/sigh_domaine.dart' as d;
+import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 
 import 'contexte.dart';
@@ -170,54 +171,74 @@ void _rouvrirLePharmacien(Contexte ctx) {
   ]);
 }
 
-/// LE RÔLE RH, ROUVERT (réponses de la Direction du 24/11/2026 : « rôle RH rouvert, sans droit paie par défaut »). Même mécanique que le pharmacien : la matrice engendrée (`rbac.json`) le garde
-/// ARCHIVÉ et n'est pas modifiée ; la fiche de rôle (`RBAC05`, datée, motivée) et la fiche de base (`rolesBase`) du jeu le rouvrent. Périmètre : le module Ressources humaines (M10) en entier
-/// (personnel, planning et gardes, présences et pointage, congés, évaluations, événements), les contrats en LECTURE (le salaire reste masqué sans le droit de consulter la rémunération), le tableau
-/// de bord RH. FERMÉS : la paie (M11), les primes et les frais de participation (écrans à droit paie), le coût global de l'agent. Les gestes réservés du module RH (affecter, clôturer, consulter la
-/// carrière, statistiques) lui sont accordés d'ORIGINE par le référentiel des gestes, sans surcharge de fiche ; proposer ou valider une rémunération restent à régler par la Direction. Ce sont des CASES
-/// de la fiche, pas du code : la clinique les change dans « Rôles et permissions ». Les écrans d'affectation et de carrière s'ajoutent avec les lots suivants.
+/// LE RÔLE RH, ROUVERT (réponses de la Direction du 24/11/2026). Même mécanique que le pharmacien : la matrice engendrée (`rbac.json`) le garde ARCHIVÉ et n'est pas modifiée ; la fiche de
+/// rôle (`RBAC05`, datée, motivée) et la fiche de base (`rolesBase`) du jeu le rouvrent.
+///
+/// PÉRIMÈTRE (précision de la Direction du 24/11/2026, lot 6 : « il faut donner TOUS LES DROITS à RH dans son rôle ») : TOUT le domaine RH, réglable ensuite par la fiche de rôle :
+///  * le module Ressources humaines (M10) en entier, en écriture : personnel, contrats, planning, pointage, congés, missions, évaluations, sanctions, primes, frais de participation,
+///    fiches de poste, et les écrans ajoutés par le poste (affectations, propositions de rémunération, grille salariale : droits dérivés du « Personnel ») ;
+///  * la paie (M11) en entier : calcul, bulletins, avances, heures supplémentaires, cotisations ; la validation de la paie suit les gestes existants. Le DROIT PAIE (voir et écrire
+///    `m11-calcul`, relu par la mère à chaque dépôt) en découle ;
+///  * le coût global de l'agent et les statistiques RH (ruban Pilotage), le tableau de bord RH, la bibliothèque des rapports (origine de la maquette, plus de fermeture explicite) ;
+///  * TOUS les gestes réservés `rh_*` (affecter, clôturer, proposer, valider : jamais l'auteur, consulter la rémunération, la carrière, statistiques, régler la grille, régler le
+///    personnel, planning, pointage), sauf les deux ÉTAPES d'un circuit tenues par d'autres personnes (surveillant, DAF) : la RH ne valide pas à leur place.
+/// RESTENT FERMÉS (hors domaine RH) : les dossiers de soins (M1, fermés explicitement), la caisse, la comptabilité générale, la pharmacie, le laboratoire (fermés par la matrice d'origine).
+/// Ce sont des CASES de la fiche, pas du code : la clinique les change dans « Rôles et permissions ».
 void _rouvrirLeRh(Contexte ctx) {
-  const lectureSeule = {'voir': true, 'editer': false, 'annuler': false};
-  const ferme = {'voir': false};
+  const tout = {'voir': true, 'editer': true, 'annuler': true};
+  const ferme = {'voir': false, 'editer': false, 'annuler': false};
+  // Les étapes d'un circuit à plusieurs personnes : la RH ne les valide pas à la place du surveillant ou de la DAF.
+  const etapesDAutrui = {d.gesteRhEtapeSurveillant, d.gesteRhEtapeDaf};
   final fiche = <String, Object?>{
     'id': 'RBAC05',
     'role': 'rh',
     'libelleOrigine': 'Responsable RH',
     'statut': 'actif',
     'droits': {
-      'M10': {'voir': true, 'editer': true, 'annuler': true},
-      // Fermés EXPLICITEMENT : ce que la maquette rendait au rôle d'origine (dossiers M1, paie M11, rapports, tableaux de bord) ne revient pas par défaut.
-      for (final m in const ['M1', 'M11', 'RAP', 'DASH']) m: {'voir': false, 'editer': false, 'annuler': false},
+      'M10': tout,
+      'M11': tout,
+      // Fermé EXPLICITEMENT : la maquette rendait les dossiers de soins (M1) au rôle d'origine ; ils ne sont pas du domaine RH.
+      'M1': ferme,
     },
+    // Écran par écran (une case de module ouvrirait TOUS les tableaux de bord et rapports, ceux des autres métiers compris) : le coût global de l'agent (rangé au Pilotage, absent du rôle
+    // à la maquette) et le tableau de bord RH ; les écrans RH du Pilotage ajoutés par le poste suivent leur geste (`rh_statistiques`).
     'droitsEcrans': {
-      'dash-rh': lectureSeule,
-      'm10-contrats': lectureSeule,
-      for (final e in const ['m10-primes', 'm10-participations', 'm10-cout-agent']) e: ferme,
+      'dash-rh': tout,
+      'm10-cout-agent': tout,
     },
-    'droitsGestes': <String, bool>{},
+    'droitsGestes': <String, bool>{
+      for (final g in d.gestesReserves)
+        if (g.id.startsWith('rh_') && !etapesDAutrui.contains(g.id)) g.id: true,
+    },
     'definiLe': '2026-11-24',
     'definiPar': 'Direction',
-    'motif': 'Rôle rouvert sur décision de la Direction du 24/11/2026 (il avait été rouvert le 06/11/2026 avec tous les modules, puis son périmètre est resté porté par la DAF). Périmètre : '
-        'ressources humaines (M10) sans droit paie : personnel, planning et gardes, présences, congés, contrats en lecture sans salaire, évaluations, événements. La paie (M11), les primes, les frais de '
-        'participation et la rémunération restent fermés. Réouverture d’un rôle archivé : rien n’avait été supprimé. Les cases se règlent dans « Rôles et permissions ».',
+    'motif': 'Rôle rouvert sur décision de la Direction du 24/11/2026 (il avait été rouvert le 06/11/2026 avec tous les modules, puis son périmètre est resté porté par la DAF). Précision de la '
+        'Direction du 24/11/2026 : « il faut donner tous les droits à RH dans son rôle ». Périmètre : tout le domaine RH, ressources humaines (M10) et paie (M11) en écriture, avec le droit paie, '
+        'coût de l’agent, statistiques RH, tableau de bord RH, et tous les gestes du module RH (affecter, clôturer, proposer, valider une rémunération sans jamais valider la sienne, consulter '
+        'la rémunération et la carrière, régler la grille). Restent fermés : les dossiers de soins, la caisse, la comptabilité générale, la pharmacie et le laboratoire. Réouverture d’un rôle '
+        'archivé : rien n’avait été supprimé. Les cases se règlent dans « Rôles et permissions ».',
   };
   ctx.remplacer('rbac', [for (final f in ctx.fiches('rbac')) f['role'] == 'rh' ? fiche : f]);
+  // La fiche de base : ses `ecrans` sont ceux que la matrice EN FORCE lui ouvre réellement (même moteur que le poste, écrans ajoutés compris), pas une liste recopiée à la main.
+  final matrice = DonneesNavigation.depuisDossier().aChaud(Magasin({'rbac': ctx.fiches('rbac'), 'modulesActifs': ctx.fiches('modulesActifs')}));
+  final ecrans = <String, List<int>>{
+    for (final e in matrice.manifeste.tousLesEcrans)
+      if (matrice.matrice.peutVoir('rh', e.id))
+        e.id: [1, matrice.matrice.peutEditer('rh', e.id) ? 1 : 0, matrice.matrice.peutAnnuler('rh', e.id) ? 1 : 0],
+    for (final e in const ['index', 'auth-forgot', 'auth-reset', 'auth-2fa', 'auth-lock', 'error-404', 'error-403', 'plan-du-site', 'aide-apropos', 'contact-editeur', 'sup-assistant', 'enquete-publique', 'parametres-hub']) e: const [1, 1, 1],
+  };
   ctx.remplacer('rolesBase', [
     for (final f in ctx.fiches('rolesBase'))
       if (f['id'] == 'rh')
         {
           ...f,
           'archive': false,
-          'ecrans': {
-            for (final e in (fiche['droitsEcrans'] as Map).entries)
-              if ((e.value as Map)['voir'] == true) '${e.key}': [1, (e.value as Map)['editer'] == true ? 1 : 0, (e.value as Map)['annuler'] == true ? 1 : 0],
-            for (final e in const ['index', 'auth-forgot', 'auth-reset', 'auth-2fa', 'auth-lock', 'error-404', 'error-403', 'plan-du-site', 'aide-apropos', 'contact-editeur', 'sup-assistant', 'enquete-publique', 'parametres-hub']) e: const [1, 1, 1],
-          },
+          'ecrans': {for (final id in ecrans.keys.toList()..sort()) id: ecrans[id]},
           'modules': {
             for (final e in (f['modules'] as Map).entries)
               e.key: switch ('${e.key}') {
-                'M10' => const [1, 1, 1],
-                'M1' || 'M11' || 'RAP' || 'DASH' => const [0, 0, 0],
+                'M10' || 'M11' || 'RAP' || 'DASH' => const [1, 1, 1],
+                'M1' => const [0, 0, 0],
                 _ => e.value,
               },
           },

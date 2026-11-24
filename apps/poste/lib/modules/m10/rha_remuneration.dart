@@ -3,11 +3,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
+import '../../core/service_installation.dart';
 import '../../donnees/magasin.dart' show Fiche;
 import '../../donnees/remunerations_poste.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
+import '../../sync/service_validations_deposees.dart';
 
 /// MODULE RH, lot 4 (Direction, 24/11/2026) : la RÉMUNÉRATION d'un agent (onglet de la fiche du personnel), les PROPOSITIONS À VALIDER (`m10-remunerations-a-valider`) et la modale
 /// « Proposer une augmentation ». Aucune règle ici : le domaine contrôle (`remuneration.dart`), le magasin garde (une ligne ne se réécrit jamais, jamais validée par son auteur),
@@ -60,6 +62,15 @@ String libelleMotifRemuneration(LigneRemuneration l) {
   return l.precision == null || l.precision!.isEmpty ? m : '$m : ${l.precision}';
 }
 
+/// Le service des rémunérations de l'écran (module RH, lot 6) : sur un poste FILEUL rattaché, les gestes sont DÉPOSÉS à la mère (elle seule écrit lignes et grille, après avoir relu le droit
+/// paie et le geste de l'auteur) ; ailleurs, écrits ici.
+RemunerationsPoste remunerationsDe(ContexteEcran c) => RemunerationsPoste(c.magasin,
+    deposer: ServiceInstallation.de(c.magasin).rattache ? ServiceValidationsDeposees.de(c.magasin).deposeurRemuneration(role: c.role, acteur: auteurSession(c)) : null);
+
+/// Le message d'un geste DÉPOSÉ à la mère : il n'est pas encore appliqué ; jamais « validé » avant la confirmation.
+void toastDeposeRh(BuildContext ctx) => ToastsSigh.afficher(ctx, 'Transmis à la mère, en attente.', type: TypeToast.info,
+    detail: 'Ce poste est rattaché : la mère applique le geste après avoir relu vos droits. Le résultat vous est notifié.');
+
 void toastRefusRh(BuildContext ctx, RefusRh r) => ToastsSigh.afficher(ctx, 'Geste refusé.', type: TypeToast.erreur, detail: '${r.code} : ${r.motif} ${r.geste}');
 
 /// Les trois façons de calculer le nouveau montant (code lu par la logique de la modale → libellé).
@@ -75,7 +86,7 @@ const List<String> motifsProposables = [motifRemAnciennete, motifRemPromotion, m
 /// « Proposer une augmentation » : nouveau montant, OU pourcentage, OU catégorie et échelon de la grille (le calcul est affiché), date d'effet, motif, pièce. Les refus du domaine sont nommés.
 void ouvrirProposerAugmentation(BuildContext ctx, ContexteEcran c, String agentId) {
   final m = c.magasin;
-  final service = RemunerationsPoste(m);
+  final service = remunerationsDe(c);
   final grille = service.grilleALaDate(c.aujourdhui).grille;
   final agent = m.collection('personnel').parId(agentId);
   final champs = <ChampDef>[
@@ -188,6 +199,7 @@ void ouvrirProposerAugmentation(BuildContext ctx, ContexteEcran c, String agentI
                     return;
                   }
                   fermer();
+                  if (r.depose) return toastDeposeRh(ctx);
                   ToastsSigh.afficher(ctx, 'Augmentation proposée.', type: TypeToast.succes, detail: 'Elle entre en vigueur après validation par une autre personne habilitée.');
                 }),
           ]);
@@ -201,11 +213,12 @@ Future<void> validerLigne(BuildContext ctx, ContexteEcran c, LigneRemuneration l
       libelleOk: 'Valider',
       motifObligatoire: false);
   if (motif == null || !ctx.mounted) return;
-  final r = RemunerationsPoste(c.magasin).decider(peut: droitsRemuneration(c).valider, ligneId: l.id, valider: true, valideur: auteurSession(c), aujourdhui: c.aujourdhui, motif: motif);
+  final r = remunerationsDe(c).decider(peut: droitsRemuneration(c).valider, ligneId: l.id, valider: true, valideur: auteurSession(c), aujourdhui: c.aujourdhui, motif: motif);
   if (!r.ok) {
     toastRefusRh(ctx, r.refus!);
     return;
   }
+  if (r.depose) return toastDeposeRh(ctx);
   ToastsSigh.afficher(ctx, 'Rémunération validée.', type: TypeToast.succes);
 }
 
@@ -214,11 +227,12 @@ Future<void> refuserLigne(BuildContext ctx, ContexteEcran c, LigneRemuneration l
   final motif = await confirmerAvecMotif(ctx,
       titre: 'Refuser la rémunération ?', message: 'La ligne reste dans l’historique, refusée. Le motif est communiqué à l’auteur.', libelleOk: 'Refuser', dangereux: true);
   if (motif == null || !ctx.mounted) return;
-  final r = RemunerationsPoste(c.magasin).decider(peut: droitsRemuneration(c).valider, ligneId: l.id, valider: false, valideur: auteurSession(c), aujourdhui: c.aujourdhui, motif: motif);
+  final r = remunerationsDe(c).decider(peut: droitsRemuneration(c).valider, ligneId: l.id, valider: false, valideur: auteurSession(c), aujourdhui: c.aujourdhui, motif: motif);
   if (!r.ok) {
     toastRefusRh(ctx, r.refus!);
     return;
   }
+  if (r.depose) return toastDeposeRh(ctx);
   ToastsSigh.afficher(ctx, 'Rémunération refusée.', type: TypeToast.succes);
 }
 

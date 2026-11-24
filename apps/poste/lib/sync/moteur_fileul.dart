@@ -106,6 +106,9 @@ class MoteurFileul {
   /// L'utilisateur système que la mère a attribué à ce poste (identifiant de compte), relu à chaque tirage ; `null` : poste partagé.
   String? get utilisateurPoste => _fileul.utilisateurPoste;
 
+  /// L'empreinte du code de première connexion d'une RÉATTRIBUTION du poste (24/11/2026), reçue de la mère ; `null` : aucune.
+  Map<String, Object?>? get codePremiereConnexion => _fileul.codePremiereConnexion;
+
   Future<Map<String, Object?>?> appairer(String code) async {
     final (statut, corps) =
         await _fileul.commande('POST /appairer', {'code': code}, const {});

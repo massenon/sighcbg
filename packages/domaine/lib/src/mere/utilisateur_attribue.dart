@@ -118,3 +118,7 @@ RefusAppairage? uaRefusNouveauMotDePasse(String nouveau, String confirmation, {S
 
 /// « Mot de passe défini » au tableau de l'appairage de la mère : oui / non (jamais le secret).
 String uaLibelleMotDePasseDefini(Object? defini) => (defini == true || defini == 1 || '$defini' == '1') ? 'Oui' : 'Non';
+
+/// RÉATTRIBUTION DU POSTE (Direction, 24/11/2026) : la session de l'ancien utilisateur se ferme au prochain échange du poste ; l'écran de connexion le dit.
+const String uaMessagePosteReattribue =
+    'Ce poste a été attribué à un autre utilisateur par la mère : votre session est fermée. Le nouvel utilisateur se connecte avec le code de première connexion remis par l’administrateur, puis définit son mot de passe.';

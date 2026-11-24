@@ -134,6 +134,14 @@
 <table class="tableau">
 <thead><tr><th style="width:25%">Geste</th><th style="width:40%">Ce qu’il commande</th><th>Origine</th></tr></thead>
 <tbody>
+<tr><td><code>rh_affecter_poste</code></td><td>Affecter un agent à un poste (principale, intérim, mutation, promotion, détachement). D’un poste rattaché, la mère relit ce geste avant d’écrire l’affectation.</td><td>RH, DAF, Direction</td></tr>
+<tr><td><code>rh_cloturer_affectation</code></td><td>Clôturer ou archiver une affectation (une nouvelle version, jamais un effacement).</td><td>RH, DAF, Direction</td></tr>
+<tr><td><code>rh_proposer_remuneration</code></td><td>Proposer une ligne de rémunération (exige aussi la consultation). D’un poste rattaché, le geste est déposé : la mère relit le droit paie et le geste.</td><td>RH, DAF, Direction</td></tr>
+<tr><td><code>rh_valider_remuneration</code></td><td>Valider ou refuser une ligne proposée, jamais la sienne (contrôlé aussi à la mère).</td><td>RH, DAF, Direction</td></tr>
+<tr><td><code>rh_consulter_remuneration</code></td><td>Le seul droit de lire les montants de rémunération.</td><td>RH, DAF, Direction</td></tr>
+<tr><td><code>rh_consulter_carriere</code></td><td>Lire la carrière d’un agent (sans montants).</td><td>RH, DAF, Direction</td></tr>
+<tr><td><code>rh_statistiques</code></td><td>Ouvrir les statistiques RH du Pilotage.</td><td>Direction, DAF, RH, Administrateur système</td></tr>
+<tr><td><code>rh_regler_grille</code></td><td>Poser une nouvelle version datée de la grille salariale, ou l’importer.</td><td>RH, DAF, Direction</td></tr>
 <tr><td><code>fiscal_confirmer</code></td><td><b>Un seul droit</b> pour confirmer un taux (CNSS, VPS, barème de l’ITS, prime d’ancienneté, TVA) <b>et</b> pour arrêter une version du barème de l’AIB. L’écran « Validations de l’AIB » ne s’arrête plus par le seul droit d’écrire l’écran.</td><td>Comptable, DAF</td></tr>
 <tr><td><code>numerotation_modifier</code></td><td>Modifier une série de numérotation des pièces (D.1).</td><td>Administrateur système, DAF</td></tr>
 <tr><td><code>cloture_inventaire</code></td><td>Passer des écritures d’inventaire pendant qu’un exercice est <b>en clôture</b>. Il <b>remplace</b> l’ancien paramètre « liste de rôles » : une case de la fiche de rôle, plus aucune liste.</td><td>Comptable, DAF</td></tr>

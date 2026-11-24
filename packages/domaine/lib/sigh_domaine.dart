@@ -218,6 +218,7 @@ export 'src/rh/frise_carriere.dart';
 export 'src/rh/affectation_poste.dart';
 export 'src/rh/anciennete.dart';
 export 'src/rh/reprise_rh.dart';
+export 'src/rh/rh_synchro.dart';
 export 'src/tableaux_de_bord/tbb_regles.dart';
 export 'src/pilotage/pil_vue.dart';
 export 'src/pilotage/pil_stats.dart';

@@ -154,6 +154,7 @@ class _EtatConnexion extends State<EcranConnexion> {
     if (!_motifLu) {
       _motifLu = true;
       if (ContexteAutonome.of(context).session?.motifFermeture == 'cloturee') _erreur = accMessageSessionCloturee;
+      if (ContexteAutonome.of(context).session?.motifFermeture == 'reattribue') _erreur = uaMessagePosteReattribue;
       // Un poste ATTRIBUÉ (24/11/2026) n'ouvre de session que pour son utilisateur : son identifiant est proposé d'office.
       final attribue = UtilisateurPosteCourant.valeur.value;
       final compte = attribue == null ? null : ContexteAutonome.of(context).magasin.collection('utilisateurs').parId(attribue);

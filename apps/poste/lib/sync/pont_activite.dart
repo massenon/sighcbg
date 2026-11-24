@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:sigh_domaine/sigh_domaine.dart' show hosCollectionsFusion, hosFicheSynchronisable, hosCollectionsIdentiteContenu, hosIdentiteContenu, hosReferencesChamps, hosFusionnerRecu, hosAdministrationsEnDoublon, champRoleAuteur, blocCollectionsAPrefixe, colFichesAide, colVersements, champCauseCompteur, champDepartCompteurs, champEnAttenteMere, assCouverturesEnConflit, champSerieDemande, ficheLocaleAuPoste, collectionsCircuitAchat, fusionnerCircuitAchat, fusionnerPlanTravail, ptaCollectionPlans, planningCollectionsSync, fusionnerPlanningRh, planningAffectationsEnDoublon, facturesTiersCollectionsSync, colAvoirsTiersAncienne, tiersCollectionsAPrefixe, colFacturesTiers, origineFactureTiersLignes, collectionsIdentiteContenu, identiteSyncGestion, commandeIdEstContenu, gestionTraductionsBudget, ptaCollectionActions;
+import 'package:sigh_domaine/sigh_domaine.dart' show rhCollectionsActivite, hosCollectionsFusion, hosFicheSynchronisable, hosCollectionsIdentiteContenu, hosIdentiteContenu, hosReferencesChamps, hosFusionnerRecu, hosAdministrationsEnDoublon, champRoleAuteur, blocCollectionsAPrefixe, colFichesAide, colVersements, champCauseCompteur, champDepartCompteurs, champEnAttenteMere, assCouverturesEnConflit, champSerieDemande, ficheLocaleAuPoste, collectionsCircuitAchat, fusionnerCircuitAchat, fusionnerPlanTravail, ptaCollectionPlans, planningCollectionsSync, fusionnerPlanningRh, planningAffectationsEnDoublon, facturesTiersCollectionsSync, colAvoirsTiersAncienne, tiersCollectionsAPrefixe, colFacturesTiers, origineFactureTiersLignes, collectionsIdentiteContenu, identiteSyncGestion, commandeIdEstContenu, gestionTraductionsBudget, ptaCollectionActions;
 import '../donnees/magasin.dart';
 import 'fusion_activite.dart';
 import 'reservation_stock.dart';
@@ -136,6 +136,10 @@ const Set<String> collectionsActivite = {
   // La VALIDATION ne s'écrit que par la mère : le poste rattaché DÉPOSE la demande (`validationsDeposees`, genre `fiche_aide_valider`, 18/11/2026) et la mère l'applique (`refusEcritureFicheAide` refuse sinon) ; une fiche validée ne se réécrit pas. Jamais vers un
   // téléphone (`collectionsDocumentsJamaisMobile`).
   colFichesAide,
+  // LE MODULE RH À TRAVERS LES POSTES (lot 6, Direction, 24/11/2026) : les AFFECTATIONS (une fiche par version de lignée, jamais réécrite) suivent le dossier du personnel vers la mère. Identité
+  // COMMUNE : la première version porte l'identité de son contenu (agent + poste + début + type), les suivantes `<lignée>#v<n>` ; la même affectation saisie sur deux postes est UNE fiche. Le rôle de
+  // l'auteur est DÉCLARÉ : la mère relit le geste dans sa matrice, puis applique `rhAffectationDecider` (clôture jamais défaite, version la plus récente, chevauchement nommé). Jamais vers un téléphone.
+  ...rhCollectionsActivite,
 };
 
 /// Les collections en AJOUT SEUL (famille B de la mère) : une fiche écrite ne se modifie jamais, ni ici ni là-bas. Quand le journal porte déjà la fiche, le pont n'y renvoie RIEN : la copie
@@ -429,7 +433,9 @@ class PontActivite {
         // préfixée, elle faisait de chaque article créé après le jeu d'origine DEUX fiches chez un fileul (mesuré avec un import de la mère).
         final identiteCommune = ((planningCollectionsSync.contains(c) || c == colFichesAide || c == colVersements || tiersCollectionsAPrefixe.contains(c) || blocCollectionsAPrefixe.contains(c) || c == 'sessionsCaisse' || c == 'mouvementsCaisse' || c == 'bonsRetour') && '${f['id']}'.startsWith('$etiquette-')) || magasin.idsOrigine(c).contains('${f['id']}') || '${f[champSerieDemande] ?? ''}'.isNotEmpty || collectionsDeLaMereSeule.contains(c) || collectionsAjoutSeul.contains(c)
             // BB 1-2 : l'identifiant d'une commande est déduit de son contenu (fournisseur, jour, lignes) : le même sur tous les postes, jamais préfixé.
-            || (c == 'commandes' && commandeIdEstContenu(f['id']));
+            || (c == 'commandes' && commandeIdEstContenu(f['id']))
+            // Lot 6 du module RH : l'identifiant d'une affectation est déjà commun (contenu, reprise déterministe, ou préfixé du poste) : jamais préfixé une seconde fois.
+            || rhCollectionsActivite.contains(c);
         // AN (23/11/2026) : budget, bien et couverture prennent une identité COMMUNE tirée de leur contenu (jamais préfixée du poste) : la même fiche saisie sur deux postes, ou importée deux fois mère
         // coupée, n'est qu'UNE fiche partout. La clé incomplète laisse l'identité propre au poste.
         final parContenu = identiteCommune
@@ -480,7 +486,7 @@ class PontActivite {
         final cible = distant.where((p) => p.id == cle).firstOrNull;
         final existe = cible != null;
         // Une écriture d'hospitalisation DÉCLARE le rôle de son auteur : la mère relit le droit dans sa matrice (ce champ n'est jamais gardé sur la fiche).
-        final roleDeclare = hosCollectionsFusion.contains(c) ? (roleAuteur ?? () => magasin.acteur?.role ?? '')() : null;
+        final roleDeclare = hosCollectionsFusion.contains(c) || rhCollectionsActivite.contains(c) ? (roleAuteur ?? () => magasin.acteur?.role ?? '')() : null;
         if (roleDeclare != null && roleDeclare.isNotEmpty) diff[champRoleAuteur] = roleDeclare;
         // Ajout seul : la fiche est déjà au journal, sous la même identité commune : rien à envoyer, jamais une modification.
         if (existe && collectionsAjoutSeul.contains(c)) {

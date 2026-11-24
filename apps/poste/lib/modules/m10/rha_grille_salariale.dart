@@ -125,7 +125,7 @@ String _dateFr(String? iso) {
 /// « Nouvelle version » : date d'effet, valeur de référence (si la session lit les montants), unité, durée de passage d'échelon, motif. La structure (catégories, échelons, coefficients) est
 /// reprise de la version en vigueur ; elle se remplace par l'import du classeur.
 void ouvrirNouvelleVersionGrille(BuildContext ctx, ContexteEcran c) {
-  final service = RemunerationsPoste(c.magasin);
+  final service = remunerationsDe(c);
   final actuelle = service.grilleALaDate(c.aujourdhui).grille;
   final voit = voitMontantsRemuneration(c);
   final champs = <ChampDef>[
@@ -177,6 +177,7 @@ void ouvrirNouvelleVersionGrille(BuildContext ctx, ContexteEcran c) {
                     return;
                   }
                   fermer();
+                  if (service.deposer != null) return toastDeposeRh(ctx);
                   ToastsSigh.afficher(ctx, 'Version de la grille enregistrée.', type: TypeToast.succes);
                 }),
           ]);
