@@ -19,7 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo('/panneau/connexion');
         $middleware->redirectUsersTo('/panneau');
         // Lot RLS-SYNC : le panneau est réservé au superadmin (403 sinon, tentative journalisée).
-        $middleware->alias(['superadmin' => \App\Http\Middleware\ExigerSuperadmin::class]);
+        $middleware->alias(['superadmin' => \App\Http\Middleware\ExigerSuperadmin::class, 'adresses-panneau' => \App\Http\Middleware\RestreindreAdressesPanneau::class]);
+        // Consignes de sécurité (b), (c), (f) du 24/11/2026 : HTTPS, en-têtes, journal d'accès du panneau ; sur TOUTES les réponses (panneau et API).
+        $middleware->append(\App\Http\Middleware\EntetesSecurite::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

@@ -23,9 +23,10 @@ use Illuminate\Support\Facades\Route;
 // L'accueil renvoie au panneau. La seule page publique du relais est le questionnaire de satisfaction par jeton (routes/satisfaction.php), sans lien vers le panneau.
 Route::redirect('/', '/panneau');
 
-Route::prefix('panneau')->group(function () {
+// Consigne (a) du 24/11/2026 : le panneau (connexion comprise) n'est joignable que depuis les adresses autorisées (RELAIS_PANNEAU_ADRESSES).
+Route::prefix('panneau')->middleware('adresses-panneau')->group(function () {
     Route::get('/connexion', [PanneauAuthController::class, 'formulaire'])->name('panneau.connexion')->middleware('guest');
-    Route::post('/connexion', [PanneauAuthController::class, 'connecter'])->name('panneau.connexion.envoi')->middleware(['guest', 'throttle:6,1']);
+    Route::post('/connexion', [PanneauAuthController::class, 'connecter'])->name('panneau.connexion.envoi')->middleware(['guest', 'throttle:panneau-connexion']);
 
     // Les écrans du module RLS (maquette), chacun une page Livewire, plus « Synchronisation » (lot RLS-SYNC). Tout est derrière l'authentification ET réservé au superadmin.
     Route::middleware(['auth', 'superadmin'])->group(function () {
