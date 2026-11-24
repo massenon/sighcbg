@@ -176,7 +176,9 @@ const Set<String> collectionsPrixJamaisMobile = {'tarifs', 'versionsTarif', 'pro
 /// Les PRESTATAIRES externes (tarif par acte = rémunération, IFU) voyagent de la mère aux postes fileuls (décision du 14/11/2026, jeu d'import « direct et demande ») mais ne partent
 /// JAMAIS vers un téléphone : aucun écran du mobile ne les lit, et la rémunération n'est publiée à aucun appareil qui n'en a pas l'usage (RG-13). Même exclusion que le prix.
 /// PLANNING INDIVIDUEL (16/11/2026) : le régime individuel d'un agent porte son honoraire propre : même exclusion.
-const Set<String> collectionsRemunerationJamaisMobile = {'prestataires', 'regimesIndividuels'};
+/// MODULE RH, lot 3 (24/11/2026) : les lignes de rémunération et les versions de la grille salariale (de la configuration, famille R : la mère seule écrit) ne partent JAMAIS vers un téléphone ;
+/// les affectations non plus (aucun écran du mobile ne les lit). Vers le relais, elles ne voyagent que chiffrées, comme toute la configuration.
+const Set<String> collectionsRemunerationJamaisMobile = {'prestataires', 'regimesIndividuels', 'lignesRemuneration', 'grillesSalariales', 'affectations'};
 
 /// T13 : ce qu'un téléphone ne reçoit JAMAIS de l'assurance : les GARANTIES (taux et plafonds conventionnés avec chaque compagnie) et les COUVERTURES (quelle compagnie couvre quel patient, sous quelle
 /// police : donnée nominative, RG-13). Aucun écran du mobile ne les lit ; l'exclusion est posée ici, au chemin de lecture du mobile, comme celle des prix.

@@ -118,15 +118,16 @@ void main() {
       expect(JournalMaj(tmp.path).enAttente().any((l) => l['evenement'] == 'duree_trop_longue' && l['code'] == 'ARRET_TROP_LONG'), isTrue);
     });
 
-    test('un poste en version 1 migre vers 2 explicitement ; un poste NEUF naît en version 2 sans migration', () async {
-      expect(schemaDonneesCourant, 2);
+    // 24/11/2026 (module RH, lot 3) : le schéma courant passe à 3 ; un poste neuf naît en version 3.
+    test('un poste en version 1 migre explicitement ; un poste NEUF naît en version courante (3) sans migration', () async {
+      expect(schemaDonneesCourant, 3);
       final vieux = ancienne();
       final m = Magasin({'patients': []}, 'POSTE');
       await expectLater(m.brancherPersistance(vieux, delai: Duration.zero, migrer: false), throwsA(isA<ErreurSchemaDonnees>().having((e) => e.code, 'code', 'MIGRATION_A_LANCER')));
       expect(vieux.meta['schema'], 1, reason: 'rien n’est écrit au démarrage');
       final neuf = PersistanceMemoire();
       await Magasin({'patients': []}, 'POSTE').brancherPersistance(neuf, delai: Duration.zero, migrer: false);
-      expect(neuf.meta['schema'], 2);
+      expect(neuf.meta['schema'], 3);
       expect(neuf.avantMigration, isEmpty);
       expect((neuf.meta['migrations'] as List?) ?? const [], isEmpty, reason: 'aucune migration jouée');
     });

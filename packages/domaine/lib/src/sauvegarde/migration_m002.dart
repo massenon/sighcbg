@@ -7,5 +7,6 @@ import 'schema_donnees.dart';
 /// La migration n° 2 de la chaîne de production.
 MigrationDonnees get migrationM002 => migrationsDonnees[1];
 
-/// La chaîne de production (qui contient désormais M002). Conservée pour les tests qui la nomment.
-List<MigrationDonnees> chaineAvecM002() => migrationsDonnees;
+/// La chaîne de production ARRÊTÉE à M002 (migrations n° 1 et 2). Conservée pour les tests qui la nomment ; depuis le schéma 3 (24/11/2026, reprise RH), la chaîne complète est
+/// [migrationsDonnees].
+List<MigrationDonnees> chaineAvecM002() => migrationsDonnees.sublist(0, 2);

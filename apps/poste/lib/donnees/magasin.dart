@@ -14,7 +14,9 @@ import 'package:sigh_domaine/sigh_domaine.dart' show Agent, ElementsReference, c
 
 import 'package:sigh_domaine/sigh_domaine.dart' show colMouvementsCaisse, gardeMouvementCaisse, colSessionsCaisse, colBonsRetour, colModelesCertificat, patGardePiece, patGardeModele;
 import 'package:sigh_domaine/sigh_domaine.dart' show colModelesRapports, gardeModeleRapport;
+import 'package:sigh_domaine/sigh_domaine.dart' show colAffectations, colLignesRemuneration, colGrillesSalariales, collectionsRhCarriere, gardeAffectationRh, gardeLigneRemunerationRh, gardeGrilleSalarialeRh;
 
+import 'affectations_poste.dart' show contexteAffectations;
 import 'persistance.dart';
 
 typedef Fiche = Map<String, Object?>;
@@ -390,7 +392,8 @@ class Magasin {
     // (`migrationsDonnees`, domaine) amène le magasin à la forme courante ; la FORME D'ORIGINE de chaque collection modifiée est rangée à part (`conserverAvantMigration`) AVANT que la forme
     // convertie ne soit écrite : une migration n'est jamais seulement destructive. La migration n°1 est celle des constantes d'avant le lot B (13/11/2026) : tension « 12/8 » en deux nombres,
     // diurèse d'accueil des litres aux millilitres (UNE fois : sans marque sur un poste peuplé, elle date d'avant le lot ; l'ancienne marque `formeConstantes` reste écrite).
-    final resultat = migrerDonnees(ContenuDonnees(ecrit, meta), horloge: horloge, objet: 'Le magasin de ce poste');
+    // La migration n° 3 (reprise du dossier du personnel) lit l'organigramme du JEU LIVRÉ quand le poste ne l'a jamais écrit sur le disque (lecture seule).
+    final resultat = migrerDonnees(ContenuDonnees(ecrit, meta), horloge: horloge, objet: 'Le magasin de ce poste', reference: referenceMigration());
     // LE DÉMARRAGE NE MIGRE JAMAIS SEUL (Direction, 23/11/2026, BG 4) : avec [migrer] faux (le démarrage de l'application), un magasin d'un format plus ancien n'est PAS ouvert ; la migration se lance
     // explicitement par le parcours « Mise à jour du logiciel » (copie vérifiée récente exigée). Aucun fichier n'a été écrit à ce stade. Les tests de données gardent la valeur par défaut.
     if (!migrer && resultat.aFait) throw ErreurSchemaDonnees(refusMigrationALancer(resultat.schemaAvant, resultat.schemaApres, objet: 'Le magasin de ce poste'));
@@ -442,6 +445,11 @@ class Magasin {
     jeuxFusionnes = fusionnees.map((k, v) => MapEntry(k, v.length - (ecrit[k]?.length ?? 0)));
     _persistance = p;
   }
+
+  /// Les collections du JEU LIVRÉ que la chaîne de migrations peut LIRE (jamais écrire) quand le disque ne les porte pas : l'organigramme des postes (migration n° 3).
+  Map<String, List<Map<String, Object?>>> referenceMigration() => {
+        if (_jeux['postes'] != null) 'postes': [for (final f in _jeux['postes']!) Map<String, Object?>.from(f)]
+      };
 
   /// La forme des constantes que ce poste écrit : 2 = tension en deux nombres (cmHg), diurèse en millilitres (lot B). À incrémenter si cette forme change encore.
   static const int formeConstantes = 2;
@@ -664,6 +672,10 @@ class Magasin {
     'donneurs': 'M5',
     'poches': 'M5',
     'personnel': 'M10',
+    // Module RH, lot 3 (24/11/2026) : versions d'affectation, lignes de rémunération, versions datées de la grille salariale.
+    'affectations': 'M10',
+    'lignesRemuneration': 'M10',
+    'grillesSalariales': 'M10',
     'contrats': 'M10',
     'conges': 'M10',
     'missions': 'M10',
@@ -900,6 +912,13 @@ class Magasin {
         // AW (23/11/2026) : une version de planning personnalisé est figée comme une version de régime (famille B de la mère).
         if (nom == 'planningsPersonnalises') c.garder((op, f) => gardePlanningPersonnaliseRh(op));
         if (nom == 'presences') c.garder((op, f) => gardePresenceValideeRh(op, collection('presences').parId(f['id']), f));
+        // MODULE RH, lot 3 (Direction, 24/11/2026) : une affectation ne se réécrit jamais (clôturer, corriger, archiver ajoutent une VERSION) et son insertion repasse le contrôle du domaine
+        // (chevauchement, poste, agent, dates, motif, effectif cible s'il bloque) ; une ligne de rémunération ne change que par sa décision, jamais par son auteur ; une version de grille est figée.
+        // Tenus AU MOTEUR : masquer un bouton ne protège rien. La réception d'une fiche de la mère (`appliquerDistante`) ne passe pas par les gardes. Identifiants préfixés par l'étiquette du poste.
+        if (nom == colAffectations) c.garder((op, f) => gardeAffectationRh(op, f, contexte: () => contexteAffectations(this)));
+        if (nom == colLignesRemuneration) c.garder((op, f) => gardeLigneRemunerationRh(op, f, c.parId(f['id'])));
+        if (nom == colGrillesSalariales) c.garder((op, f) => gardeGrilleSalarialeRh(op, f));
+        if (collectionsRhCarriere.contains(nom)) c.prefixePoste = () => etiquettePoste;
         // Lot L0 : une version de paramètre ne se réécrit jamais (on en ajoute une, avec sa date d'effet) et un usage est un journal : seule l'insertion passe, tenue
         // AU MOTEUR (masquer un bouton ne protège rien). La réception d'une fiche de la mère (`appliquerDistante`) ne passe pas par les gardes.
         if (nom == 'parametres' || nom == 'usagesParametres') {

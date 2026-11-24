@@ -383,7 +383,8 @@ const Set<String> _champsDecision = {'statut', 'validateur', 'dateValidation', '
 String? gardeLigneRemunerationRh(String operation, Map<String, Object?> fiche, Map<String, Object?>? avant) {
   switch (operation) {
     case 'inserer':
-      final l = LigneRemuneration.depuisFiche(fiche);
+      // L'identifiant est attribué par le magasin APRÈS la garde : son absence n'est pas un manque.
+      final l = LigneRemuneration.depuisFiche({...fiche, 'id': fiche['id'] ?? '(à attribuer)'});
       if (l == null) return _motif('LIGNE_INCOMPLETE', 'L’agent, la date d’effet ou le montant de la ligne manque.', 'Compléter la ligne avant de l’enregistrer.');
       if (l.statut != statutRemProposee) {
         return _motif('LIGNE_NON_PROPOSEE', 'Une ligne de rémunération naît proposée : sa validation est un second geste, par un autre agent.', 'Enregistrer la ligne comme proposée, puis la faire valider.');

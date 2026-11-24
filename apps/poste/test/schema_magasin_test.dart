@@ -38,7 +38,8 @@ void main() {
       expect(rel[1]['statut'], 'archive', reason: 'L’archivée reste archivée');
       expect(m.collection('constantes').toutes.single['diurese'], 1500);
       final journal = (p.meta[schemaCleJournal] as List).cast<Map>();
-      expect(journal.map((e) => e['numero']), [1, 2], reason: 'schéma 0 → 2 : constantes puis champs nuls');
+      // 24/11/2026 (module RH, lot 3) : la chaîne va jusqu'au schéma 3 (reprise du dossier du personnel, sans effet ici : aucun personnel).
+      expect(journal.map((e) => e['numero']), [1, 2, 3], reason: 'schéma 0 → 3 : constantes, champs nuls, reprise RH');
       expect(journal.first['nom'], 'constantes-lot-b');
       expect(journal.first.toString().contains('ALPHA'), isFalse, reason: 'le journal ne porte que des comptes');
       // NON DESTRUCTIVE : l'ancienne forme est conservée, intacte.
@@ -52,7 +53,7 @@ void main() {
       expect(m2.collection('releves').toutes[0]['tensionSys'], 12);
       expect(m2.collection('constantes').toutes.single['diurese'], 1500, reason: 'IDEMPOTENTE : jamais reconvertie');
       expect(m2.migrationsJouees, isEmpty);
-      expect((p.meta[schemaCleJournal] as List).length, 2);
+      expect((p.meta[schemaCleJournal] as List).length, 3);
     });
 
     test('sur disque : la forme d’origine est rangée sous migrations/avant-1/ (relisible), la forme migrée remplace dans le magasin', () async {

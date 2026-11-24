@@ -141,8 +141,12 @@ class MigrationExplicite {
     DateTime Function()? horloge,
     this.apresMigration,
     this.arretMaxMinutes,
+    this.reference = const {},
   })  : chaine = chaine ?? migrationsDonnees,
         horloge = horloge ?? DateTime.now;
+
+  /// Les collections du jeu livré que la chaîne peut LIRE (jamais écrire) quand le disque ne les porte pas (l'organigramme des postes pour la migration n° 3).
+  final Map<String, List<Map<String, Object?>>> reference;
 
   final Persistance persistance;
   final String dossierDonnees;
@@ -208,7 +212,7 @@ class MigrationExplicite {
       // Chaque pas relit le disque : c'est ce qui rend la migration reprenable après une coupure.
       final c = await _lire();
       try {
-        final r = migrerDonnees(c, chaine: chaine, cible: n, horloge: horloge, objet: 'Le magasin de ce poste');
+        final r = migrerDonnees(c, chaine: chaine, cible: n, horloge: horloge, objet: 'Le magasin de ce poste', reference: reference);
         for (final e in r.formesAvant.entries) {
           await persistance.conserverAvantMigration(e.key, e.value);
         }
@@ -230,7 +234,12 @@ class MigrationExplicite {
     // LE CONTRÔLE après migration : le format atteint est le bon, et AUCUNE fiche n'a disparu (archivées comprises, RG-14).
     final apres = await _lire();
     final cApres = comptes(apres.collections);
-    final ecarts = majEcartsDeComptes(avant, cApres);
+    // Une migration qui AJOUTE des fiches (n° 3 : affectations et lignes reprises du dossier) déclare ses collections : une HAUSSE y est attendue, une baisse jamais ; partout ailleurs, le compte est égal.
+    final ajoutees = collectionsAjouteesEntre(chaine, depart, cible);
+    final ecarts = {
+      for (final e in majEcartsDeComptes(avant, cApres).entries)
+        if (!(ajoutees.contains(e.key) && e.value[1] > e.value[0])) e.key: e.value
+    };
     final schemaFinal = garderSchema(apres, cible: cible);
     final ok = ecarts.isEmpty && schemaFinal == cible;
     journal.evenement('controle', ok ? 'conforme' : 'ecart', schemaAvant: depart, schemaApres: schemaFinal, comptes: cApres, code: ok ? null : 'CONTROLE_MIGRATION_ECART', ok: ok);
