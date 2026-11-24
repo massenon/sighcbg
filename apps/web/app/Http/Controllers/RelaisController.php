@@ -335,13 +335,27 @@ class RelaisController extends Controller
             $bt = $this->meta('battement');
             $age = $bt ? $maintenant - (int) $bt : null;
             $silencieuse = $age === null || $age > Reglages::seuilBattementMs();
+            $ancienne = (string) ($actuelle['etiquette'] ?? '?');
+            // REMPLACEMENT DE LA MÈRE (essai piloté du 24/11/2026) : le refus dit au poste le NOM de l'ancienne mère et si elle est silencieuse, pour que le dialogue n'offre
+            // « Remplacer la mère » qu'à bon escient et exige la saisie de ce nom (confirmation renforcée).
+            $plus = ['etiquette_actuelle' => $ancienne, 'silencieuse' => $silencieuse, 'geste' => $silencieuse
+                ? 'L’ancienne mère ne bat plus : la remplacer (reprise après réinstallation) en saisissant son nom, ou l’arrêter proprement'
+                : 'Arrêter d’abord l’ancienne mère (Désactiver le mode mère sur ce poste), puis recommencer'];
             if (! $remplacer) {
-                $this->refus(409, 'mere_deja_active', 'Une mère est déjà active : « '.($actuelle['etiquette'] ?? '?').' » depuis le '.date('d/m/Y H:i', (int) (($actuelle['depuis'] ?? 0) / 1000)).'. Il ne peut y avoir qu\'un seul poste mère par clinique.');
+                $this->refus(409, 'mere_deja_active', 'Une mère est déjà active : « '.$ancienne.' » depuis le '.date('d/m/Y H:i', (int) (($actuelle['depuis'] ?? 0) / 1000)).'. Il ne peut y avoir qu\'un seul poste mère par clinique.', $plus);
             }
             if (! $silencieuse) {
-                $this->refus(409, 'mere_vivante', 'La mère « '.($actuelle['etiquette'] ?? '?').' » a battu il y a '.round($age / 1000).' s : elle ne peut pas être remplacée tant qu\'elle est vivante. Arrêtez-la d\'abord.');
+                DB::table('relais_audit')->insert(['quand' => $maintenant, 'acteur' => 'mere:'.$uuid, 'action' => 'mere_remplacement_refuse', 'detail' => 'mere_vivante : '.$ancienne]);
+                $this->refus(409, 'mere_vivante', 'La mère « '.$ancienne.' » a battu il y a '.round($age / 1000).' s : elle ne peut pas être remplacée tant qu\'elle est vivante. Arrêtez-la d\'abord.', $plus);
             }
-            DB::table('relais_audit')->insert(['quand' => $maintenant, 'acteur' => 'mere:'.$uuid, 'action' => 'mere_remplacee', 'detail' => ($actuelle['etiquette'] ?? '?').' → '.$etiquette]);
+            // La saisie du nom de l'ancienne mère est vérifiée ICI aussi (pas seulement à l'écran) : un remplacement sans elle est refusé en le nommant.
+            if (mb_strtolower(trim((string) $r->input('confirmation', ''))) !== mb_strtolower(trim($ancienne))) {
+                DB::table('relais_audit')->insert(['quand' => $maintenant, 'acteur' => 'mere:'.$uuid, 'action' => 'mere_remplacement_refuse', 'detail' => 'confirmation_invalide : '.$ancienne]);
+                $this->refus(422, 'confirmation_remplacement_invalide', 'Le nom saisi n’est pas celui de l’ancienne mère (« '.$ancienne.' ») : rien n’a changé.', ['geste' => 'Saisir exactement le nom de l’ancienne mère, puis confirmer'] + $plus);
+            }
+            DB::table('relais_audit')->insert(['quand' => $maintenant, 'acteur' => 'mere:'.$uuid, 'action' => 'mere_remplacee', 'detail' => $ancienne.' → '.$etiquette]);
+            // La nouvelle mère n'a pas encore battu : le battement de l'ancienne ne doit pas la faire passer pour silencieuse (remplacements croisés).
+            $this->poserMeta('battement', (string) $maintenant);
         } elseif (! is_array($actuelle)) {
             DB::table('relais_audit')->insert(['quand' => $maintenant, 'acteur' => 'mere:'.$uuid, 'action' => 'mere_activee', 'detail' => $etiquette]);
         }
