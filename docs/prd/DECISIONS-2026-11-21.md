@@ -384,3 +384,11 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Demande d'accès : formulaire (image 161) | Champs à enlever | ENLEVER l'adresse de la clinique et l'empreinte de la clinique (et leurs aides) : l'adresse du relais vient de la configuration posée à l'INSTALLATION ; ENLEVER l'option « Administrateur système » de la liste des rôles proposés |
 | Demande d'accès : relance | Alerte et bouton de la barre supérieure | Le poste fileul peut s'inscrire et accéder au logiciel (après approbation) ; ALERTE MODALE DE RELANCE et BOUTON dans la barre supérieure pour les demandes d'accès en attente (à la mère : pastille avec le nombre ; au poste demandeur : état de sa demande) |
 | Priorité | Ordre | PRIORITÉ sur ces changements de la demande d'accès |
+
+## Demandes du 24/11/2026 (manuels Radiologie et Assurance, échecs du poste, installation)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Manuels | Agent Radiologie et Agent Assurance | AJOUTER le manuel d'utilisation de l'Agent Radiologie et celui de l'Agent Assurance, en PDF, à plat dans `docs/manuels` |
+| Suite de tests | 28 échecs du poste | À CORRIGER tous (échecs réels, reproduits fichier par fichier) avant le build final |
+| Installation d'essai | Ordre | Après la fusion de tous les lots : désinstaller, supprimer `%LOCALAPPDATA%\SIGHCBG`, reconstruire et installer |
