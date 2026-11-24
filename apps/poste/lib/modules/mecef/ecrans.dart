@@ -15,6 +15,7 @@ import '../../sync/configuration_sync.dart' show ApplicateurConfiguration;
 import '../../donnees/facture_tiers_poste.dart' show transmettreFactureTiers;
 import '../../donnees/session_caisse_poste.dart' show SessionCaissePoste;
 import '../../donnees/mecef_poste.dart';
+import '../../donnees/boitier_usb_poste.dart';
 import '../../donnees/normalisation_mecef.dart';
 import '../m8/commun.dart' show ecrireAvoirEmis, idAvoirSuivant, naturesFactureListe;
 import 'commun.dart';
@@ -1251,6 +1252,10 @@ class _EtatConfig extends State<EcranMecefConfig> {
   ControleurFormulaire? _f;
   ControleurFormulaire? _mode;
   ControleurFormulaire? _imprimante;
+  ControleurFormulaire? _liaison;
+  ResultatTestBoitier? _dernierTest;
+  List<String>? _portsDetectes;
+  bool _testEnCours = false;
   bool _pret = false;
 
   @override
@@ -1258,7 +1263,199 @@ class _EtatConfig extends State<EcranMecefConfig> {
     _f?.dispose();
     _mode?.dispose();
     _imprimante?.dispose();
+    _liaison?.dispose();
     super.dispose();
+  }
+
+  /// LA LIAISON USB DU BOÎTIER (Direction, 24/11/2026 : le CC300 se branche en USB ; l'adresse ou le port se règlent à l'installation, jamais en dur). Cinq
+  /// réglages de clinique datés (registre, famille `mecef`), réglés sous le même droit que le mode ; « Tester le boîtier » rend un état NOMMÉ et le garde au
+  /// journal. L'émission reste non branchée : aucune commande du boîtier n'est publiée.
+  Widget _carteBoitierUsb(ContexteEcran c) {
+    final mag = c.magasin;
+    final fileul = ServiceInstallation.de(mag).rattache;
+    final peutRegler = !fileul && c.droit.editer && gestePeutEcran(c, gesteReglageMecef);
+    // Le test ne règle rien (il lit l'adresse ou la liste des ports, puis écrit au journal) : il se fait aussi sur le poste de caisse rattaché.
+    final peutTester = c.droit.editer && gestePeutEcran(c, gesteReglageMecef);
+    final service = serviceParametres(mag, auteur: () => acteur(c).nom, horloge: () => c.aujourdhui);
+    return ListenableBuilder(
+        listenable: Listenable.merge([mag.collection(parCollectionParametres), mag.collection('audit')]),
+        builder: (ctx, _) {
+          final r = reglagesBoitierDuPoste(mag, c.aujourdhui);
+          _liaison ??= ControleurFormulaire([
+            ChampDef(
+                nom: 'voie',
+                libelle: 'Liaison USB du boîtier',
+                type: TypeChamp.select,
+                requis: true,
+                col: ColChamp.plein,
+                options: [for (final v in boitierVoies) OptionChamp(v, boitierLibellesVoies[v])]),
+            const ChampDef(
+                nom: 'adresse',
+                libelle: 'Adresse locale du pilote',
+                col: ColChamp.demi,
+                indicatif: 'Adresse et port du pilote',
+                aide: 'Valeur d’attente (pilote non officiel), à valider avec le pilote livré.',
+                condition: (controle: 'voie', quand: [boitierVoiePiloteLocal])),
+            const ChampDef(
+                nom: 'chemin',
+                libelle: 'Route de contrôle du pilote',
+                col: ColChamp.demi,
+                aide: 'À valider avec la documentation du pilote.',
+                condition: (controle: 'voie', quand: [boitierVoiePiloteLocal])),
+            const ChampDef(
+                nom: 'port',
+                libelle: 'Port série virtuel',
+                col: ColChamp.demi,
+                indicatif: 'COMn',
+                aide: 'Le port créé par le pilote USB du constructeur, relevé à l’installation.',
+                condition: (controle: 'voie', quand: [boitierVoiePortSerie])),
+            ChampDef(
+                nom: 'delai',
+                libelle: 'Délai de réponse (secondes)',
+                type: TypeChamp.nombre,
+                requis: true,
+                col: ColChamp.tiers,
+                aide: 'Au moins $boitierDelaiMinSecondes s ; la borne haute est celle du registre des paramètres. Valeur d’attente, à valider.'),
+          ], {'voie': r.voie, 'adresse': r.adresseLocale, 'chemin': r.cheminTest, 'port': r.portSerie, 'delai': '${r.delaiSecondes}'});
+          final essais = essaisBoitier(mag);
+          final t = _dernierTest;
+          return CarteSigh(
+              key: const Key('mecef:boitier-usb'),
+              titre: 'Liaison USB du boîtier',
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                DescListeSigh([
+                  ('Liaison', boitierLibellesVoies[r.voie] ?? r.voie),
+                  if (r.cible.isNotEmpty) ('Cible', r.cible),
+                  ('Délai de réponse', '${r.delaiSecondes} s'),
+                ]),
+                const SizedBox(height: 8),
+                Wrap(spacing: 8, runSpacing: 4, children: [
+                  const BadgeSigh('À valider : aucune spécification officielle du boîtier n’est publique', ton: TonSigh.attention),
+                  if (r.delaiIgnore) const BadgeSigh('Délai réglé illisible : valeur d’attente appliquée', ton: TonSigh.attention),
+                ]),
+                const SizedBox(height: 8),
+                const NoteSigh(
+                    'L’émission des factures par le boîtier n’est pas branchée : son jeu de commandes n’est pas publié. Une vente encaissée reste en attente de certification, quel que soit l’état du boîtier.',
+                    icone: LucideIcons.info),
+                if (t != null) ...[
+                  const SizedBox(height: 12),
+                  NoteSigh('${t.libelle} (${t.code}) : ${t.motif} ${t.geste}',
+                      key: const Key('mecef:boitier-usb:resultat'),
+                      ton: t.repond ? TonSigh.succes : TonSigh.attention,
+                      icone: t.repond ? LucideIcons.circleCheck : LucideIcons.plugZap),
+                ],
+                if (_portsDetectes != null) ...[
+                  const SizedBox(height: 8),
+                  Text(_portsDetectes!.isEmpty ? 'Aucun port série détecté sur ce poste.' : 'Ports détectés : ${_portsDetectes!.join(', ')}',
+                      key: const Key('mecef:boitier-usb:ports'), style: const TextStyle(color: JetonsShell.slate700, fontSize: 13)),
+                  if (peutRegler)
+                    Wrap(spacing: 8, runSpacing: 4, children: [
+                      for (final p in _portsDetectes!)
+                        BoutonSigh(
+                            libelle: 'Choisir $p',
+                            variante: VarianteBouton.secondaire,
+                            onPressed: () {
+                              _liaison!.poser('voie', boitierVoiePortSerie);
+                              _liaison!.poser('port', p);
+                            }),
+                    ]),
+                ],
+                if (essais.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text('Journal des essais : ${essais.length} essai(s) — le dernier :',
+                      style: const TextStyle(color: JetonsShell.slate700, fontSize: 12, fontWeight: FontWeight.w600)),
+                  for (final e in essais.take(1))
+                    Padding(
+                        key: const Key('mecef:boitier-usb:dernier-essai'),
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                            '${dateFR(DateTime.parse('${e['dateHeure']}'))} ${'${e['dateHeure']}'.length >= 16 ? '${e['dateHeure']}'.substring(11, 16) : ''} — ${e['poste'] ?? ''} — ${e['utilisateur'] ?? ''} — ${(e['apres'] as Map?)?['libelle'] ?? e['reference']} (${e['reference']})',
+                            style: const TextStyle(color: JetonsShell.slate700, fontSize: 13))),
+                ],
+                const SizedBox(height: 12),
+                if (peutRegler) ...[FormulaireSigh(controleur: _liaison!), const SizedBox(height: 8)],
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  if (peutRegler)
+                    BoutonSigh(
+                        libelle: 'Enregistrer la liaison',
+                        icone: LucideIcons.save,
+                        onPressed: () {
+                          final v = _liaison!.valider();
+                          if (v == null) return;
+                          final lu = num.tryParse('${v['delai']}'.trim().replaceAll(',', '.'));
+                          final delai = lu != null && lu == lu.roundToDouble() ? lu.toInt() : null;
+                          if (delai == null || delai < boitierDelaiMinSecondes) {
+                            ToastsSigh.afficher(context, 'Délai de réponse refusé.',
+                                type: TypeToast.erreur, detail: 'Un nombre entier de secondes, au moins $boitierDelaiMinSecondes.');
+                            return;
+                          }
+                          final voie = '${v['voie']}';
+                          final candidat = ReglagesBoitierUsb.depuisValeurs(
+                              voie: voie, adresse: v['adresse'] ?? r.adresseLocale, chemin: v['chemin'] ?? r.cheminTest, port: v['port'] ?? r.portSerie, delai: delai);
+                          final refus = candidat.reglee ? candidat.refus : null;
+                          if (refus != null) {
+                            ToastsSigh.afficher(context, '${refus.code} : ${refus.motif}', type: TypeToast.erreur, detail: refus.geste, duree: const Duration(seconds: 9));
+                            return;
+                          }
+                          final jour = parametreDateIso(c.aujourdhui);
+                          final changements = <String, Object>{
+                            if (voie != r.voie) cleBoitierVoie: voie,
+                            if (candidat.adresseLocale != r.adresseLocale) cleBoitierAdresseLocale: candidat.adresseLocale,
+                            if (candidat.cheminTest != r.cheminTest) cleBoitierCheminTest: candidat.cheminTest,
+                            if (candidat.portSerie != r.portSerie) cleBoitierPortSerie: candidat.portSerie,
+                            if (delai != r.delaiSecondes || r.delaiIgnore) cleBoitierDelaiSecondes: delai,
+                          };
+                          for (final e in changements.entries) {
+                            final rr = service.regler(e.key, e.value, jour, motif: 'Réglé à « Configuration fiscale ».');
+                            if (!rr.ok) {
+                              ToastsSigh.afficher(context, '${rr.refus!.code} : ${rr.refus!.motif}',
+                                  type: TypeToast.erreur, detail: rr.refus!.geste, duree: const Duration(seconds: 9));
+                              return;
+                            }
+                          }
+                          ToastsSigh.afficher(context, changements.isEmpty ? 'Liaison inchangée.' : 'Liaison du boîtier enregistrée.',
+                              type: changements.isEmpty ? TypeToast.info : TypeToast.succes);
+                        }),
+                  if (peutTester)
+                    BoutonSigh(
+                        libelle: 'Tester le boîtier',
+                        icone: LucideIcons.plugZap,
+                        variante: VarianteBouton.secondaire,
+                        onPressed: _testEnCours
+                            ? null
+                            : () async {
+                                setState(() => _testEnCours = true);
+                                final res = await essayerBoitier(mag, c.aujourdhui);
+                                if (!mounted) return;
+                                setState(() {
+                                  _testEnCours = false;
+                                  _dernierTest = res;
+                                });
+                              }),
+                  if (peutTester)
+                    BoutonSigh(
+                        libelle: 'Détecter les ports',
+                        icone: LucideIcons.usb,
+                        variante: VarianteBouton.secondaire,
+                        onPressed: () async {
+                          List<String> ports;
+                          try {
+                            ports = await sondeBoitierDuPoste().listerPorts();
+                          } catch (_) {
+                            ports = const [];
+                          }
+                          if (!mounted) return;
+                          setState(() => _portsDetectes = ports);
+                        }),
+                ]),
+                if (!peutRegler && !fileul)
+                  const Padding(
+                      padding: EdgeInsets.only(top: 8),
+                      child: NoteSigh('La liaison se règle par les rôles qui détiennent le droit « configuration MECeF ».', icone: LucideIcons.lock)),
+                if (fileul)
+                  const Padding(padding: EdgeInsets.only(top: 8), child: NoteSigh(ApplicateurConfiguration.motifGarde, icone: LucideIcons.lock)),
+              ]));
+        });
   }
 
   /// CE QUI EST PRÊT ET CE QUI MANQUE, mode par mode (écran des modes MECeF, Direction de Baguidi, 16/11/2026, E3760) : le mode retenu est marqué, et aucun des
@@ -1669,6 +1866,8 @@ class _EtatConfig extends State<EcranMecefConfig> {
       );
       final gauche = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _carteMode(c),
+        const SizedBox(height: 16),
+        _carteBoitierUsb(c),
         const SizedBox(height: 16),
         _carteImprimante(c),
         const SizedBox(height: 16),
