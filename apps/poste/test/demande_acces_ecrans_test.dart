@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'package:sigh_poste/core/config_clinique.dart';
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/demande_acces_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
@@ -62,6 +63,7 @@ class ClientFaux extends ClientDemandeAcces {
       throw RefusDemandeAcces(daRefus(daCliniqueInjoignable));
     }
     if (op == 'deposer') deposees.add(d.versJson());
+    if (op == 'relancer') d.relanceLe = (maintenant ?? _auj).millisecondsSinceEpoch;
     d.kid ??= '0123456789abcdef';
     d.envoyeeLe ??= (maintenant ?? _auj).millisecondsSinceEpoch;
     d.expireLe = (maintenant ?? _auj).add(const Duration(hours: 72)).millisecondsSinceEpoch;
@@ -120,11 +122,15 @@ void main() {
   });
   tearDown(ToastsSigh.viderPourTests);
 
-  final roles = ServiceDemandeAcces.rolesProposes(_donnees.matrice);
+  final gestes = DroitsGestes(fiches: const [], estArchive: _donnees.matrice.estArchive);
+  final roles = ServiceDemandeAcces.rolesProposes(_donnees.matrice, gestes: gestes);
+  // À la mère, les rôles ACCORDABLES sont tous les rôles actifs (un rôle qui gère le système s'accorde, il ne se demande pas).
+  final tousRoles = daRolesProposes(_donnees.matrice.rolesBruts, archives: {for (final r in _donnees.matrice.rolesBruts) if (_donnees.matrice.estArchive('${r['id']}')) '${r['id']}'});
   final caissier = roles.firstWhere((r) => r.id == 'caissier');
 
-  test('les rôles proposés sont les rôles ACTIFS de la matrice, avec leur libellé (jamais une liste écrite)', () {
-    expect(roles.map((r) => r.id), containsAll(_donnees.matrice.rolesBruts.where((r) => r['archive'] != true).map((r) => '${r['id']}')));
+  test('les rôles proposés sont les rôles ACTIFS de la matrice qui ne gèrent pas le système, avec leur libellé (jamais une liste écrite)', () {
+    expect(roles.map((r) => r.id),
+        containsAll(_donnees.matrice.rolesBruts.where((r) => r['archive'] != true && !daRoleReserveSysteme('${r['id']}', gestes)).map((r) => '${r['id']}')));
     for (final r in _donnees.matrice.rolesBruts.where((r) => r['archive'] == true)) {
       expect(roles.map((x) => x.id), isNot(contains(r['id'])), reason: 'un rôle archivé n’est pas proposé : ${r['id']}');
     }
@@ -136,6 +142,9 @@ void main() {
   testWidgets('FILEUL : « Demander l’accès » (onglet), mot de passe faible nommé, demande déposée (empreinte seule), écran « En attente de rattachement », refus avec motif', (t) async {
     final m = ins.poste();
     await t.runAsync(() => ServiceInstallation.de(m).attacher(StockageMemoire(), const ParametresPoste(uuidPoste: 'u')));
+    // L'adresse de la clinique vient de la configuration posée à l'installation (image 161 : plus de champ d'adresse).
+    ConfigCliniquePoste.valeur.value = const ConfigClinique(mere: 'http://192.168.1.10:9000');
+    addTearDown(() => ConfigCliniquePoste.valeur.value = const ConfigClinique());
     final stock = StockageDemandeMemoire();
     final client = ClientFaux();
     ServiceDemandeAcces.de(m)
@@ -156,7 +165,6 @@ void main() {
     await ins.saisir(t, 'dac:identifiant', 'awa.caisse');
     await ins.saisir(t, 'dac:motdepasse', 'faible');
     await ins.saisir(t, 'dac:confirmation', 'faible');
-    await ins.saisir(t, 'dac:adresse', 'http://192.168.1.10:9000');
     await _capture(t, 'cap-dac', '157-demande-acces-formulaire');
     await ins.toucher(t, find.byKey(const Key('dac:envoyer')));
     await ins.calculer(t);
@@ -286,7 +294,7 @@ void main() {
     Map<String, Object?> etat() => {
           'empreinte': '0123-4567-89AB-CDEF',
           'validite_s': 72 * 3600,
-          'roles': [for (final r in roles) {'id': r.id, 'libelle': r.libelle}],
+          'roles': [for (final r in tousRoles) {'id': r.id, 'libelle': r.libelle}],
           'demandes': [
             {'id': 'd-1', 'poste': 'u-1', 'poste_nom': 'CAISSE-2', 'nom': 'ESSAI Caisse', 'identifiant': 'awa.caisse', 'role': 'caissier', 'etat': daEtatEnAttente, 'cree_le': _auj.millisecondsSinceEpoch, 'origine': 'relais'},
             {'id': 'd-2', 'poste': 'u-2', 'poste_nom': 'DIR-ADJ', 'nom': 'DIR Adjoint', 'identifiant': 'dir.adjoint', 'role': 'direction', 'etat': daEtatEnAttente, 'cree_le': _auj.millisecondsSinceEpoch},

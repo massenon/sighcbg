@@ -154,6 +154,10 @@ class DemandesAccesMere {
     try {
       await mere.base.exec('ALTER TABLE demandes_acces ADD COLUMN relais_etat TEXT');
     } catch (_) {/* déjà présente */}
+    // Relance du poste demandeur (24/11/2026) : la dernière relance, pour le délai réglé entre deux relances.
+    try {
+      await mere.base.exec('ALTER TABLE demandes_acces ADD COLUMN relance_le BIGINT');
+    } catch (_) {/* déjà présente */}
     final brut = await mere.base.meta('acces_paire');
     if (brut == null || brut.isEmpty) {
       _paire = await PaireAcces.nouvelle();
@@ -170,6 +174,7 @@ class DemandesAccesMere {
   }
 
   Future<int> _validiteMs() async => await seuilMere(mere.base, daCleValiditeHeures, DateTime.fromMillisecondsSinceEpoch(maintenantMs())) * 3600 * 1000;
+  Future<int> _delaiRelanceMs() async => await seuilMere(mere.base, daCleRelanceDelaiMinutes, DateTime.fromMillisecondsSinceEpoch(maintenantMs())) * 60000;
 
   List<Map<String, Object?>>? _rolesFichier;
   List<Map<String, Object?>> _rolesMatrice() {
@@ -199,6 +204,13 @@ class DemandesAccesMere {
         if (f['archive'] == true || '${f['statut'] ?? ''}'.startsWith('archiv')) '${f['role'] ?? f['id']}'
     };
     return daRolesProposes(_rolesMatrice(), archives: archives);
+  }
+
+  /// Les rôles DEMANDABLES depuis un poste (images 159 à 161) : les rôles proposés moins ceux qui gèrent le système (`daRoleReserveSysteme`, dérivé des gestes). Un tel rôle reste
+  /// ACCORDABLE à l'approbation (geste réservé et confirmation renforcée), jamais demandable.
+  Future<List<DaRole>> rolesDemandables() async {
+    final g = await _gestes();
+    return [for (final r in await rolesProposes()) if (!daRoleReserveSysteme(r.id, g)) r];
   }
 
   Future<DroitsGestes> _gestes() async => DroitsGestes(fiches: await _fichesRbac());
@@ -233,7 +245,9 @@ class DemandesAccesMere {
     switch (cle) {
       case 'GET /acces/cle':
         final p = await paire();
-        return {'v': accesVersion, 'kid': p.kid, 'cle': p.publiqueB64, 'empreinte': accesEmpreinteLisible(p.kid)};
+        // La mère PUBLIE aussi l'adresse de son relais (si elle en a un) : un poste appairé la range dans sa configuration de clinique (`config-clinique.json`).
+        final relais = mere.pont.actif ? mere.adresseRelais : '';
+        return {'v': accesVersion, 'kid': p.kid, 'cle': p.publiqueB64, 'empreinte': accesEmpreinteLisible(p.kid), if (relais.isNotEmpty) 'relais': relais};
       case 'POST /acces':
         await _controlerCadence(origine);
         return traiterEnveloppe(b, origine: 'local');
@@ -323,6 +337,8 @@ class DemandesAccesMere {
       if (etat == daEtatApprouvee && parRelais && codePret) 'cle': cleAppairage,
       'etat': etat,
       'cree_le': r['cree_le'],
+      'relance_le': ?r['relance_le'],
+      'relance_delai_s': (await _delaiRelanceMs()) ~/ 1000,
       'expire_le': (r['cree_le'] as int) + v,
       'identifiant': r['identifiant'],
       'role': r['role_accorde'] ?? r['role'],
@@ -348,7 +364,7 @@ class DemandesAccesMere {
             nom: '${clair['nom'] ?? ''}',
             identifiant: '${clair['identifiant'] ?? ''}',
             role: '${clair['role'] ?? ''}',
-            roles: await rolesProposes(),
+            roles: await rolesDemandables(),
             identifiantsPris: await _identifiantsPris(),
             dejaEnAttentePourCePoste: duPoste,
             enAttente: attente,
@@ -370,6 +386,17 @@ class DemandesAccesMere {
         return _etatPour(id);
       case 'etat':
         if (!existe) throw Err(404, 'demande_inconnue', 'Demande d’accès inconnue de la clinique.', {'geste': 'Déposer la demande'});
+        return _etatPour(id);
+      case 'relancer':
+        // RELANCE (« Relancer l'administrateur ») : au plus une par délai réglé, comptée depuis la précédente relance ou le dépôt ; la relance devient une notification à la cloche.
+        if (!existe) throw Err(404, 'demande_inconnue', 'Demande d’accès inconnue de la clinique.', {'geste': 'Déposer la demande'});
+        final e = await _etatPour(id);
+        final r = (await mere.base.select('SELECT nom,role,poste_nom,cree_le,relance_le FROM demandes_acces WHERE id=?', [id])).first;
+        final refus = daControlerRelance(
+            etat: '${e['etat']}', derniereMs: (r['relance_le'] ?? r['cree_le']) as int?, maintenantMs: maintenantMs(), delaiMs: await _delaiRelanceMs());
+        if (refus != null) return {...e, 'refus': {'code': refus.code, 'motif': refus.motif, 'geste': refus.geste}};
+        await mere.base.exec('UPDATE demandes_acces SET relance_le=? WHERE id=?', [maintenantMs(), id]);
+        await mere.journalAppairage(daEvtRelancee, ref: id, appareil: poste, etiquette: r['poste_nom'], role: 'fileul', utilisateurLibelle: r['nom'], profil: r['role']);
         return _etatPour(id);
       case 'annuler':
         if (!existe) throw Err(404, 'demande_inconnue', 'Demande d’accès inconnue de la clinique.', {'geste': 'Déposer la demande'});
@@ -643,9 +670,14 @@ class DemandeAccesLocale {
     this.parRelais = false,
     this.cleAppairage,
     this.relevee = false,
+    this.relanceLe,
+    this.relanceDelaiS,
   });
 
   final String id, poste, adresse, nom, identifiant, role, posteNom, empreinteAttendue;
+
+  /// La dernière relance acceptée par la mère et le délai réglé entre deux relances (rendus avec l'état).
+  int? relanceLe, relanceDelaiS;
   final PaireAcces paire;
   final int creeLe;
   Map<String, Object?>? empreinte;
@@ -667,6 +699,7 @@ class DemandeAccesLocale {
         'paire': paire.versJson(), 'cree_le': creeLe, 'empreinte': ?empreinte, 'kid': ?kid, 'cle_mere': ?cleMere, 'envoyee_le': ?envoyeeLe, 'etat': etat, 'motif': motif,
         'code': ?code, 'utilisateur': ?utilisateur, 'role_accorde': ?roleAccorde, 'decide_le': ?decideLe, 'expire_le': ?expireLe, 'derniere_erreur': ?derniereErreur,
         if (parRelais) 'par_relais': true, 'cle_appairage': ?cleAppairage, if (relevee) 'relevee': true,
+        'relance_le': ?relanceLe, 'relance_delai_s': ?relanceDelaiS,
       };
 
   static DemandeAccesLocale depuisJson(Map j) => DemandeAccesLocale(
@@ -695,6 +728,8 @@ class DemandeAccesLocale {
         parRelais: j['par_relais'] == true,
         cleAppairage: j['cle_appairage'] as String?,
         relevee: j['relevee'] == true,
+        relanceLe: (j['relance_le'] as num?)?.toInt(),
+        relanceDelaiS: (j['relance_delai_s'] as num?)?.toInt(),
       );
 }
 
@@ -739,7 +774,7 @@ class ClientDemandeAcces {
   }
 
   /// La clé publique et l'empreinte de la clinique à [adresse]. Refus nommé `CLINIQUE_INJOIGNABLE` (réseau) ou `CLINIQUE_NON_RECONNUE` (empreinte saisie différente).
-  Future<({String kid, String cle})> cle(String adresse, {String empreinteAttendue = ''}) async {
+  Future<({String kid, String cle, String relais})> cle(String adresse, {String empreinteAttendue = ''}) async {
     int s;
     Map<String, Object?> j;
     try {
@@ -752,7 +787,7 @@ class ClientDemandeAcces {
     }
     final attendue = accesNormaliserEmpreinte(empreinteAttendue);
     if (attendue.isNotEmpty && attendue != '${j['kid']}'.toLowerCase()) throw RefusDemandeAcces(daRefus(daCliniqueNonReconnue));
-    return (kid: '${j['kid']}', cle: '${j['cle']}');
+    return (kid: '${j['kid']}', cle: '${j['cle']}', relais: '${j['relais'] ?? ''}');
   }
 
   /// Une opération (`deposer`, `etat`, `annuler`) : la demande [d] est mise à jour (état, motif, code, erreur). Un refus nommé de la clinique au dépôt lève [RefusDemandeAcces] ;
@@ -822,6 +857,12 @@ class ClientDemandeAcces {
     d.expireLe = (r['expire_le'] as num?)?.toInt() ?? d.expireLe;
     d.decideLe = (r['decide_le'] as num?)?.toInt() ?? d.decideLe;
     d.roleAccorde = r['role'] as String? ?? d.roleAccorde;
+    d.relanceLe = (r['relance_le'] as num?)?.toInt() ?? d.relanceLe;
+    d.relanceDelaiS = (r['relance_delai_s'] as num?)?.toInt() ?? d.relanceDelaiS;
+    if (r['refus'] is Map) {
+      final x = (r['refus'] as Map).cast<String, Object?>();
+      throw RefusDemandeAcces(RefusAppairage('${x['code']}', '${x['motif']}', '${x['geste']}'));
+    }
     if (d.etat == daEtatApprouvee) {
       d.code = r['code'] as String?;
       d.utilisateur = r['utilisateur'] as String?;

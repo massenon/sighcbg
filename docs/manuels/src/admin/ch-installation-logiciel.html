@@ -39,6 +39,7 @@ build_windows.bat</pre>
 <ol class="etapes">
 <li>Double-cliquer sur <code>SIGH_Poste_Setup_&lt;version&gt;.exe</code>.</li>
 <li>Suivre l’assistant en français. Cocher l’icône de bureau si besoin.</li>
+<li>Page <b>Adresse du relais web de la clinique</b> : saisir l’adresse donnée par l’administrateur (par exemple <code>https://relais.exemple.bj</code>). Un poste fileul neuf y dépose sa demande d’accès sans autre saisie. Laisser vide si on ne la connaît pas : le poste rejoindra la clinique avec un code d’appairage, ou l’adresse se saisira à la main. En installation silencieuse : <code>SIGH_Poste_Setup_&lt;version&gt;.exe /VERYSILENT /RELAIS=https://relais.exemple.bj</code>. L’adresse est écrite dans <code>config-clinique.json</code>, à côté du programme ; une mise à jour sans adresse garde le fichier existant.</li>
 <li>Lancer l’application à la fin de l’installation.</li>
 </ol>
 <p>Les données du poste vivent dans <code>%LOCALAPPDATA%\SIGHCBG\donnees</code> : base, magasin, clé de chiffrement du poste et, sur la mère, ses sauvegardes.</p>

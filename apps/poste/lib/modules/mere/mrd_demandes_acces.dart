@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -5,6 +7,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_sync/sigh_sync.dart' show accesOrigineRelais;
 
 import '../../kit/kit.dart';
+import '../../mere/suivi_demandes_acces.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
 import 'mra_affectation.dart' show demanderMotifAppairage, phraseRefusAppairage;
@@ -67,6 +70,8 @@ class _EtatDemandesAcces extends EtatEcranMra<EcranDemandesAcces> {
       if (mounted) ToastsSigh.afficher(context, phraseRefusAppairage(e), type: TypeToast.erreur);
     }
     await actualiser();
+    // Le bouton de la barre et l'alerte de rappel suivent la décision sans attendre leur prochaine relecture.
+    if (mounted) unawaited(SuiviDemandesAcces.de(ContexteEcran.of(context).magasin).actualiser());
   }
 
   Future<void> _approuver(Map<String, Object?> d) async {

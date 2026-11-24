@@ -47,7 +47,7 @@ import 'reglages_roles.dart';
 import '../comptabilite/documents_fiscaux_synchro.dart' show cleTailleMaxDepotFiscalKo;
 import '../mere/reprise_poste_regles.dart' show cleValiditeCodeAppairage, cleDelaiReponseRelais, cleCheminFileul, cleFenetreRelaisFileul, cleTrancheRelaisFileul, cheminsFileul, cheminFileulRelais, cheminFileulLocal, cheminFileulLesDeux;
 import '../validation/decisions_en_attente.dart' show cleDelaiAlerteMere;
-import '../mere/demande_acces.dart' show daCleValiditeHeures, daCleMaxEnAttente, daCleCadenceParMinute;
+import '../mere/demande_acces.dart' show daCleValiditeHeures, daCleMaxEnAttente, daCleCadenceParMinute, daCleRelanceDelaiMinutes, daCleRappelIntervalleMinutes, daCleRappelReportMinutes;
 import '../mere/sms.dart' show cleSmsRappelRdvActif, cleSmsVoeuxAnniversaireActif, cleSmsHeureExecution, cleSmsDelaiRappelHeures;
 
 const String _reprise = 'Valeur de la graine du code (calendrier du comptable, réunion du 19/08/2026) : à confirmer par la Direction de Baguidi';
@@ -1805,6 +1805,47 @@ final List<DefinitionParametre> definitionsParametres = [
     source: 'Demande d\'accès d\'un fileul (décision du 24/11/2026) ; cadence proposée, à valider',
     branche: true,
     appliquePar: 'Mère (demandes d\'accès des postes fileuls)',
+  ),
+  // Demandes de la Direction du 24/11/2026 (images 159 à 161 : relance de la demande d'accès) : le délai entre deux relances du poste demandeur, l'intervalle et le report de l'alerte de
+  // rappel à la mère sont des réglages datés.
+  DefinitionParametre(
+    cle: daCleRelanceDelaiMinutes,
+    famille: 'mere',
+    type: TypeParametre.entier,
+    defaut: 30,
+    min: 5,
+    max: 1440,
+    libelle: 'Demande d\'accès : délai minimal entre deux relances du poste demandeur (minutes)',
+    aide: 'Un poste en attente de rattachement peut « Relancer l\'administrateur » au plus une fois par ce délai ; plus tôt, la relance est refusée en le disant (RELANCE_TROP_RAPPROCHEE). Valeur proposée, à valider par la Direction. Entier de 5 à 1440 ; hors bornes, la valeur d\'attente de 30 s\'applique. Se règle par une nouvelle version datée.',
+    source: 'Relance de la demande d\'accès (demandes du 24/11/2026) ; délai proposé, à valider',
+    branche: true,
+    appliquePar: 'Mère (relance des demandes d\'accès des postes fileuls)',
+  ),
+  DefinitionParametre(
+    cle: daCleRappelIntervalleMinutes,
+    famille: 'mere',
+    type: TypeParametre.entier,
+    defaut: 60,
+    min: 5,
+    max: 1440,
+    libelle: 'Demandes d\'accès en attente : intervalle de l\'alerte de rappel (minutes)',
+    aide: 'Tant que des demandes d\'accès attendent une décision, l\'alerte « N demandes d\'accès attendent votre décision » s\'ouvre à l\'ouverture de session de qui gère l\'appairage, puis à cet intervalle. Elle n\'est jamais bloquante. Valeur proposée, à valider par la Direction. Entier de 5 à 1440 ; hors bornes, la valeur d\'attente de 60 s\'applique. Se règle par une nouvelle version datée.',
+    source: 'Relance de la demande d\'accès (demandes du 24/11/2026) ; intervalle proposé, à valider',
+    branche: true,
+    appliquePar: 'Poste mère (alerte de rappel des demandes d\'accès)',
+  ),
+  DefinitionParametre(
+    cle: daCleRappelReportMinutes,
+    famille: 'mere',
+    type: TypeParametre.entier,
+    defaut: 120,
+    min: 5,
+    max: 1440,
+    libelle: 'Demandes d\'accès en attente : report de l\'alerte « Plus tard » (minutes)',
+    aide: 'Le bouton « Plus tard » de l\'alerte de rappel la repousse de ce délai. Valeur proposée, à valider par la Direction. Entier de 5 à 1440 ; hors bornes, la valeur d\'attente de 120 s\'applique. Se règle par une nouvelle version datée.',
+    source: 'Relance de la demande d\'accès (demandes du 24/11/2026) ; report proposé, à valider',
+    branche: true,
+    appliquePar: 'Poste mère (alerte de rappel des demandes d\'accès)',
   ),
 
   // --- LES LISTES DE RÉFÉRENCE QUI VIVAIENT EN CODE (lot « listes de référence » de l'inventaire des valeurs en dur, une sous-étape par module) : un réglage `texte` daté,

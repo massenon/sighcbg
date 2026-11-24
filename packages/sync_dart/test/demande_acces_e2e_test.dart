@@ -215,14 +215,18 @@ void main() {
 
   test('RÔLE ÉLEVÉ : geste réservé et confirmation renforcée ; BLOCAGE de l’expéditeur ; EXPIRATION ; ANNULATION par le poste', () async {
     await demarrerMere();
-    final d = await nouvelle('poste-e-0005', identifiant: 'dir.adjoint', role: eleve, nom: 'DIR Adjoint');
+    // Image 161 : un rôle qui gère le système (appairage, administration) n'est jamais DEMANDABLE ; il reste ACCORDABLE à l'approbation (geste réservé, confirmation renforcée).
+    final systeme = await nouvelle('poste-e-0004', identifiant: 'dir.systeme', role: eleve, nom: 'DIR Systeme');
+    expect(daRoleReserveSysteme(eleve, gestesOrigine()), isTrue);
+    await expectLater(client.operer(systeme, 'deposer'), throwsA(isA<RefusDemandeAcces>().having((e) => e.refus.code, 'code', daRoleNonPropose)));
+    final d = await nouvelle('poste-e-0005', identifiant: 'dir.adjoint', nom: 'DIR Adjoint');
     await client.operer(d, 'deposer');
     final ordinaire = ordinaires.first;
-    var r = await admin('POST', '/admin/acces/approuver', {'id': d.id, 'par': 'Admin Local', 'role_approbateur': ordinaire, 'confirmation': 'dir.adjoint'});
+    var r = await admin('POST', '/admin/acces/approuver', {'id': d.id, 'role': eleve, 'par': 'Admin Local', 'role_approbateur': ordinaire, 'confirmation': 'dir.adjoint'});
     expect(r['code'], daApprobationEleveeReservee);
-    r = await admin('POST', '/admin/acces/approuver', {'id': d.id, 'par': 'Admin Local', 'role_approbateur': eleve});
+    r = await admin('POST', '/admin/acces/approuver', {'id': d.id, 'role': eleve, 'par': 'Admin Local', 'role_approbateur': eleve});
     expect(r['code'], daConfirmationRenforcee);
-    r = await admin('POST', '/admin/acces/approuver', {'id': d.id, 'par': 'Admin Local', 'role_approbateur': eleve, 'confirmation': 'dir.adjoint'});
+    r = await admin('POST', '/admin/acces/approuver', {'id': d.id, 'role': eleve, 'par': 'Admin Local', 'role_approbateur': eleve, 'confirmation': 'dir.adjoint'});
     expect(r['statut'], 200, reason: '$r');
 
     // Blocage : la demande est close et les suivantes de ce poste sont refusées.
@@ -260,5 +264,36 @@ void main() {
     final rep = await rq.close();
     expect(rep.statusCode, 403);
     c.close(force: true);
+  });
+
+  test('RELANCE : le poste relance l’administrateur au plus une fois par délai réglé (RELANCE_TROP_RAPPROCHEE) ; la relance est notifiée ; la mère publie son empreinte et son relais', () async {
+    await demarrerMere();
+    // La mère publie son empreinte et l'adresse de son relais : le poste appairé les range dans sa configuration de clinique.
+    final k = await client.cle(base);
+    expect(k.relais, 'http://127.0.0.1:${relais.port}');
+    await expectLater(client.cle(base, empreinteAttendue: '0000-0000-0000-0000'), throwsA(isA<RefusDemandeAcces>().having((e) => e.refus.code, 'code', daCliniqueNonReconnue)));
+    final d = await nouvelle('poste-r-0009', identifiant: 'relance.un');
+    d.empreinte = await _empreinte(_mdp);
+    await client.operer(d, 'deposer');
+    expect(d.relanceDelaiS, 30 * 60, reason: 'le délai réglé (défaut proposé) est rendu au poste');
+    // Trop tôt après le dépôt : refus nommé, rien n'est notifié.
+    await expectLater(client.operer(d, 'relancer'), throwsA(isA<RefusDemandeAcces>().having((e) => e.refus.code, 'code', daRelanceTropRapprochee)));
+    expect((await journal()).where((e) => e['type'] == daEvtRelancee), isEmpty);
+    // Le délai passé : la relance part et devient une notification (demandeur, rôle) ; une seconde relance immédiate est refusée.
+    await mere!.base.exec('UPDATE demandes_acces SET cree_le=cree_le-? WHERE id=?', [31 * 60000, d.id]);
+    await client.operer(d, 'relancer');
+    expect(d.etat, daEtatEnAttente);
+    expect(d.relanceLe, isNotNull);
+    final rel = (await journal()).where((e) => e['type'] == daEvtRelancee).toList();
+    expect(rel, hasLength(1));
+    expect(rel.single['utilisateur_libelle'], 'ESSAI Caisse');
+    expect(appNotification(rel.single).titre, contains('relancée'));
+    await expectLater(client.operer(d, 'relancer'), throwsA(isA<RefusDemandeAcces>().having((e) => e.refus.code, 'code', daRelanceTropRapprochee)));
+    // Une demande tranchée ne se relance plus.
+    expect((await admin('POST', '/admin/acces/refuser', {'id': d.id, 'motif': 'Doublon', 'par': 'Admin Local'}))['statut'], 200);
+    await mere!.base.exec('UPDATE demandes_acces SET relance_le=relance_le-? WHERE id=?', [31 * 60000, d.id]);
+    await expectLater(client.operer(d, 'relancer'), throwsA(isA<RefusDemandeAcces>().having((e) => e.refus.code, 'code', daDemandeClose)));
+    expect(d.etat, daEtatRefusee, reason: 'le poste lit l’état et le motif, même quand la relance est refusée');
+    expect(d.motif, 'Doublon');
   });
 }

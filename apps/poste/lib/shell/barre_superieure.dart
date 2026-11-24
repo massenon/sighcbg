@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show IdentiteClinique;
+import 'package:sigh_domaine/sigh_domaine.dart' show IdentiteClinique, daTexteRappel;
 
 import '../core/config_poste.dart';
 import '../core/identite_poste.dart';
@@ -35,7 +35,9 @@ class BarreSuperieure extends StatelessWidget {
       this.installation,
       this.surInstallation,
       this.selecteurExercice,
-      this.decisionsMere});
+      this.decisionsMere,
+      this.demandesAcces,
+      this.surDemandesAcces});
   final ConfigPoste config;
   final SourceEtatSync etatSync;
   final String nomRole;
@@ -63,6 +65,11 @@ class BarreSuperieure extends StatelessWidget {
 
   /// AI (16/11/2026) : la pastille « N décisions en attente de la mère » (validations, demandes de prix, demandes d'import), absente à zéro.
   final Widget? decisionsMere;
+
+  /// Le nombre de demandes d'accès en attente (poste mère, 24/11/2026) : un bouton (icône et pastille) ouvre l'écran « Demandes d'accès ». La coque ne le pose qu'à qui détient le
+  /// geste « Gérer l'appairage » ; il est absent quand aucune demande n'attend (une commande interdite ou sans objet est absente, pas grisée).
+  final ValueListenable<int>? demandesAcces;
+  final VoidCallback? surDemandesAcces;
 
   /// L'état réel du plein écran (suit F11 et la sortie par le système) ; absent = fenêtre.
   final ValueListenable<bool>? pleinEcran;
@@ -169,6 +176,10 @@ class BarreSuperieure extends StatelessWidget {
                       child: _Outil(cle: 'barre-installation', icone: LucideIcons.listChecks, info: 'Configurations à faire avant l’utilisation', surTap: surInstallation))
                   : const SizedBox.shrink()),
         if (decisionsMere != null) decisionsMere!,
+        if (demandesAcces != null && surDemandesAcces != null)
+          ValueListenableBuilder<int>(
+              valueListenable: demandesAcces!,
+              builder: (_, n, __) => n <= 0 ? const SizedBox.shrink() : _BoutonDemandesAcces(nombre: n, surTap: surDemandesAcces)),
         PastilleSync(source: etatSync),
         const SizedBox(width: 6),
         if (surSynchro != null) _IconeSynchro(source: etatSync, surTap: surSynchro),
@@ -305,6 +316,31 @@ class _Cloche extends StatelessWidget {
     if (c == null) return corps(repli);
     return ListenableBuilder(listenable: c, builder: (_, __) => corps(c.enAttente().length));
   }
+}
+
+/// Le bouton des DEMANDES D'ACCÈS EN ATTENTE (poste mère) : l'icône et la pastille du nombre ; il ouvre l'écran « Demandes d'accès ».
+class _BoutonDemandesAcces extends StatelessWidget {
+  const _BoutonDemandesAcces({required this.nombre, required this.surTap});
+  final int nombre;
+  final VoidCallback? surTap;
+
+  @override
+  Widget build(BuildContext context) => Stack(clipBehavior: Clip.none, children: [
+        _Outil(cle: 'barre-demandes-acces', icone: LucideIcons.userPlus, info: daTexteRappel(nombre), surTap: surTap),
+        Positioned(
+          right: 2,
+          top: 2,
+          child: IgnorePointer(
+            child: Container(
+                key: const Key('demandes-acces-badge'),
+                constraints: const BoxConstraints(minWidth: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                decoration: BoxDecoration(color: JetonsShell.warning500, borderRadius: BorderRadius.circular(8)),
+                child: Text(nombre > 99 ? '99+' : '$nombre',
+                    textAlign: TextAlign.center, style: const TextStyle(color: JetonsShell.navy950, fontSize: 10, fontWeight: FontWeight.w700))),
+          ),
+        ),
+      ]);
 }
 
 class _Outil extends StatelessWidget {

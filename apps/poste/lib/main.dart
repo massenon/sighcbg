@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert' show base64;
-import 'package:sigh_domaine/sigh_domaine.dart' show DroitsGestes, IdentiteClinique, ListesReference, ElementsReference, colElementsReference, colDocumentsFiscaux, parCollectionParametres, cfbEssentielles, droitsDepuisMatrice, tarCollectionsReferentiel, valCollectionValidations, ErreurSchemaDonnees, parametreDateIso, cleEmpreinte, cleLireTexte, cleMajSauvegardeMaxHeures, cleMajValiditeAutorisationHeures, seuilEntierDe, seuilEntierA, schemaDonneesCourant, cleMajRetourArriereMinutes, cleMajArretMaxMinutes, cleMajAgeMaxCopieHeures, epRoleMere, epRoleFileul;
+import 'package:sigh_domaine/sigh_domaine.dart' show DroitsGestes, IdentiteClinique, ListesReference, ElementsReference, colElementsReference, colDocumentsFiscaux, parCollectionParametres, cfbEssentielles, droitsDepuisMatrice, tarCollectionsReferentiel, valCollectionValidations, ErreurSchemaDonnees, parametreDateIso, cleEmpreinte, cleLireTexte, cleMajSauvegardeMaxHeures, cleMajValiditeAutorisationHeures, seuilEntierDe, seuilEntierA, schemaDonneesCourant, cleMajRetourArriereMinutes, cleMajArretMaxMinutes, cleMajAgeMaxCopieHeures, epRoleMere, epRoleFileul, daEtatEnAttente;
 import 'core/profil_poste.dart';
 import 'core/secret_admin.dart';
 import 'core/service_parametres.dart';
@@ -57,6 +57,8 @@ import 'core/theme.dart';
 import 'mere/activation.dart';
 import 'mere/client_mere.dart';
 import 'mere/notifications_appairage.dart';
+import 'mere/suivi_demandes_acces.dart';
+import 'core/config_clinique.dart';
 import 'modules/auth/acc_session.dart';
 import 'modules/registre.dart';
 import 'shell/coque.dart';
@@ -149,6 +151,8 @@ Future<void> main() async {
   // MISE EN SERVICE D'UNE BASE IMPORTÉE (décision 12, 17/11/2026) : si l'administrateur l'a programmée, l'échange des dossiers se fait ICI, avant que le magasin et la base de la mère ne
   // soient ouverts. L'ancien magasin est RENOMMÉ (jamais supprimé) ; un échec laisse le poste sur sa base d'avant et l'écrit au journal.
   ServiceBasePortable.appliquerMiseEnServiceEnAttente(dossierDonnees);
+  // LA CONFIGURATION DE LA CLINIQUE posée à l'installation (adresse du relais, facultativement de la mère et empreinte) : le dossier des données, puis celui de l'exécutable.
+  ConfigCliniquePoste.charger(dossierDonnees: dossierDonnees, dossierExecutable: File(Platform.resolvedExecutable).parent.path);
   // La fenêtre pilotable : un poste sans fenêtre native n'empêche pas le démarrage. Le poste se lance MAXIMISÉ (Direction, 02/11/2026 ; le plein écran du 01/11 reste à la demande) ; si la
   // plateforme refuse, le repli est nommé et la coque le dit au premier affichage. F11 et la barre supérieure basculent ensuite.
   FenetreSysteme? fenetre;
@@ -411,6 +415,13 @@ Future<void> main() async {
           estArchive: (r) => matriceVive.matrice.estArchive(r),
           libelleProfil: (p) => matriceVive.matrice.libelle(p) ?? p)
         ..demarrer();
+      // DEMANDES D'ACCÈS EN ATTENTE (24/11/2026) : le nombre nourrit le bouton de la barre et l'alerte de rappel (réservés au geste « Gérer l'appairage »).
+      SuiviDemandesAcces.de(magasin)
+        ..compter = (() async => [
+              for (final d in ((await consoleAppairage.brut('GET', '/admin/acces/demandes'))['demandes'] as List? ?? const []))
+                if ((d as Map)['etat'] == daEtatEnAttente) d
+            ].length)
+        ..demarrer();
       publicateur ??= PublicateurConfiguration(
           magasin, publierVersMereLocale(port: 9000, admin: secretAdminMere))
         ..demarrer();
@@ -475,6 +486,8 @@ Future<void> main() async {
       await controleur.activer(relais: relais, secretMere: secretMere, cleClinique: cleClinique, nomPoste: nomPoste);
       demarrerPublication();
       demarrerPontMere();
+      // L'adresse du relais saisie à l'activation de la mère devient celle de la configuration de la clinique : la mère la publie aux postes qu'elle appaire.
+      await ConfigCliniquePoste.completer(ConfigClinique.depuisJson({'relais': relais}));
     };
     // La détection de l'étape « appairages » : combien d'appareils la mère connaît (sa console, sur le port local de son service).
     final consoleMere = ClientMere(base: Uri.parse('http://127.0.0.1:9000'), secretAdmin: secretAdminMere);
@@ -512,7 +525,11 @@ Future<void> main() async {
         installation.appliquerCodePremiereConnexion();
       });
     }
-    installation.surRattache = (_) => demarrerApplicationEtPont();
+    installation.surRattache = (adresse) {
+      demarrerApplicationEtPont();
+      // La mère publie l'adresse de son relais et son empreinte : le poste rattaché les range dans sa configuration de clinique (par le relais seul, l'adresse est celle du relais).
+      unawaited(ConfigCliniquePoste.apprendreDe(adresse, parRelais: installation.parametres?.adresseMere != adresse));
+    };
     if (params.mode == ModePoste.mere) {
       demarrerPublication();
       demarrerPontMere();
