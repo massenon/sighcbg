@@ -60,6 +60,8 @@ PaiEntrees entreesPaie(Magasin mag) {
     regimesIndividuels: mag.collection('regimesIndividuels').actives,
     // LES TAUX ET LE BARÈME DATÉS (lot 1 de l'inventaire des valeurs en dur) : CNSS, VPS et barème de l'ITS en vigueur au premier jour de la période.
     parametres: mag.collection(parCollectionParametres).toutes,
+    // MODULE RH, lot 3 (24/11/2026) : la ligne de rémunération VALIDÉE en vigueur au premier jour de la période fait foi (le moteur ignore les autres) ; sans ligne, le salaire du dossier.
+    lignesRemuneration: [for (final f in mag.collection(colLignesRemuneration).toutes) if (!CollectionMagasin.archiveeParLeJeu(f)) f],
   );
 }
 
@@ -68,7 +70,7 @@ PaiTauxPaie tauxPaieDuMois(ContexteEcran c, int mois) =>
     PaiTauxPaie.aLaDate(c.magasin.collection(parCollectionParametres).toutes, paiDateTauxBulletin(paiAnnee(c), mois));
 
 /// Les collections que le calcul de la paie lit : un écran se redessine quand l'une d'elles bouge.
-const collectionsPaie = ['personnel', 'planning', 'evaluations', 'avances', 'participations', 'grillePrimes', 'historiquePrimes', 'heuresSup', 'pretsEtudes', 'modulesActifs', 'exercices', 'obligationsFiscales', 'historiqueObligations', 'regimesTravail', 'regimesIndividuels', parCollectionParametres, 'confirmationsFiscales'];
+const collectionsPaie = ['personnel', 'planning', 'evaluations', 'avances', 'participations', 'grillePrimes', 'historiquePrimes', 'heuresSup', 'pretsEtudes', 'modulesActifs', 'exercices', 'obligationsFiscales', 'historiqueObligations', 'regimesTravail', 'regimesIndividuels', parCollectionParametres, 'confirmationsFiscales', colLignesRemuneration];
 
 Listenable ecoutePaie(ContexteEcran c, [List<String> enPlus = const []]) => ecoute(c, [...collectionsPaie, ...enPlus]);
 

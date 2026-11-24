@@ -298,10 +298,11 @@ class ServiceBasePortable {
       await persistance.conserverAvantMigration(e.key, e.value);
     }
     var fiches = 0;
-    for (final e in ouvert.contenu.collections.entries) {
-      final f = mig.modifiees[e.key] ?? e.value;
+    // Les collections du fichier, plus celles qu'une migration a CRÉÉES (n° 3 : affectations et lignes reprises d'un export au schéma 2) : rien de converti ne reste en mémoire seulement.
+    for (final nom in {...ouvert.contenu.collections.keys, ...mig.modifiees.keys}) {
+      final f = mig.modifiees[nom] ?? ouvert.contenu.collections[nom]!;
       fiches += f.length;
-      await persistance.ecrire(e.key, f);
+      await persistance.ecrire(nom, f);
     }
     final meta = {
       ...metaMigree(contenuMig.meta, mig),

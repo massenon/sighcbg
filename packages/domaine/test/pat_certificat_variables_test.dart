@@ -192,7 +192,8 @@ void main() {
   group('la table des boutons du héros', () {
     final manifeste = File('../referentiels/data/manifeste.json').readAsStringSync();
     // Écrans AJOUTÉS par le poste au manifeste engendré (`DonneesNavigation.ecransAjoutes`) : absents du fichier engendré, présents à l'exécution (24/11/2026 : fiche prescripteur).
-    const ajoutesParLePoste = {'m14-soignant-fiche'};
+    // + 24/11/2026 (module RH, lot 3) : « Affectation de poste ».
+    const ajoutesParLePoste = {'m14-soignant-fiche', 'm10-affectations', 'm3-bloc-dossier', 'm3-poste-soins', 'm3-bloc-programmation'};
     bool existe(String id) => ajoutesParLePoste.contains(id) || manifeste.contains('"id": "$id"');
 
     test('au plus trois boutons par écran, tous vers un écran ou un jeu qui existe', () {

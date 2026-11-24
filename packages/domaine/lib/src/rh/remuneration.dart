@@ -292,7 +292,7 @@ ResultatRemuneration proposerRemuneration({
     return _non('GESTE_RESERVE', 'Proposer une rémunération est réservé aux rôles qui détiennent ce droit.', 'Demander à la Direction de vous accorder le geste « $gesteRemunerationProposer ».', {'geste': gesteRemunerationProposer});
   }
   if (agentId.trim().isEmpty) return _non('AGENT_REQUIS', 'Aucun agent n’est désigné.', 'Choisir l’agent concerné.');
-  if (auteur.trim().isEmpty) return _non('AUTEUR_REQUIS', 'Aucune action anonyme (RG-12) : l’auteur de la proposition est requis.', 'Se connecter avec son compte.');
+  if (auteur.trim().isEmpty) return _non('AUTEUR_REQUIS', 'Aucune action anonyme : l’auteur de la proposition est requis.', 'Se connecter avec son compte.');
   if (nouveauMontant == null || !nouveauMontant.isFinite || nouveauMontant <= 0) {
     return _non('MONTANT_INVALIDE', 'Le nouveau montant doit être un nombre strictement positif.', 'Saisir le salaire de base en francs CFA, supérieur à zéro.');
   }
@@ -396,7 +396,7 @@ ResultatRemuneration deciderRemuneration({
   if (ligne.statut != statutRemProposee) {
     return _non('LIGNE_DEJA_TRAITEE', 'La ligne ${ligne.id} est déjà ${libellesStatutsRemuneration[ligne.statut]?.toLowerCase() ?? ligne.statut}.', 'Une ligne traitée ne se décide pas deux fois ; pour la défaire, proposer une annulation.');
   }
-  if (valideur.trim().isEmpty) return _non('AUTEUR_REQUIS', 'Aucune action anonyme (RG-12) : le valideur est requis.', 'Se connecter avec son compte.');
+  if (valideur.trim().isEmpty) return _non('AUTEUR_REQUIS', 'Aucune action anonyme : le valideur est requis.', 'Se connecter avec son compte.');
   if (_norm(valideur) == _norm(ligne.auteur)) {
     return _non('VALIDATEUR_EST_AUTEUR', 'Le valideur ne peut pas être l’auteur de la proposition.', 'Faire valider la ligne par un autre agent habilité (RH, DAF ou Direction).');
   }

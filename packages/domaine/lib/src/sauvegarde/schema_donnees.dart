@@ -13,11 +13,12 @@
 //  * JOURNALISÉE : chaque migration jouée ajoute une entrée à `meta.migrations` (numéro, nom, date, détail), sans contenu médical (des COMPTES, jamais des fiches) ;
 //  * le schéma n'avance qu'une fois la migration terminée : une migration qui échoue laisse le magasin au numéro d'avant, intact (la copie travaille sur des clones).
 import '../hospitalisation/hos_constantes.dart';
+import '../rh/reprise_rh.dart';
 import 'sauvegarde_horssite.dart' show RefusSauvegarde;
 
 /// LE numéro de schéma des données que ce logiciel écrit. À incrémenter quand la FORME des données change (nouvelle migration en fin de [migrationsDonnees]) : jamais
 /// recopié ailleurs (le poste, la mère, l'export portable et l'écran de mise à jour le lisent ici).
-const int schemaDonneesCourant = 2;
+const int schemaDonneesCourant = 3;
 
 /// La clé de la méta où le numéro de schéma est écrit (magasin du poste : `_meta` ; mère : table `meta`).
 const String schemaCleMeta = 'schema';
@@ -42,13 +43,17 @@ class ContenuDonnees {
 
 /// Ce qu'une migration voit de la situation de départ.
 class ContexteMigration {
-  const ContexteMigration({required this.meta, required this.peuple});
+  const ContexteMigration({required this.meta, required this.peuple, this.reference = const {}});
 
   /// La méta du magasin AVANT la chaîne (lecture seule).
   final Map<String, Object?> meta;
 
   /// Le magasin portait des fiches au départ (un poste neuf n'a rien à convertir).
   final bool peuple;
+
+  /// Des collections du JEU LIVRÉ avec le logiciel (lecture seule), pour une collection que le magasin n'a jamais écrite sur le disque (l'organigramme des postes resté celui du jeu).
+  /// Jamais écrites par la chaîne.
+  final Map<String, List<Map<String, Object?>>> reference;
 }
 
 /// Ce qu'une migration rend : les collections qu'elle a MODIFIÉES (nom → fiches complètes) et un détail de COMPTES pour le journal.
@@ -62,12 +67,21 @@ typedef AppliquerMigration = SortieMigration Function(ContenuDonnees contenu, Co
 
 /// Une migration : son numéro (contigu, à partir de 1), son nom stable (journal) et son libellé lisible.
 class MigrationDonnees {
-  const MigrationDonnees({required this.numero, required this.nom, required this.libelle, required this.appliquer});
+  const MigrationDonnees({required this.numero, required this.nom, required this.libelle, required this.appliquer, this.collectionsAjoutees = const {}});
   final int numero;
   final String nom;
   final String libelle;
   final AppliquerMigration appliquer;
+
+  /// Les collections où cette migration AJOUTE des fiches (jamais n'en retire) : le contrôle d'après migration y admet un compte plus GRAND, nulle part un compte plus petit.
+  final Set<String> collectionsAjoutees;
 }
+
+/// Les collections où les migrations de [depart] (exclu) à [cible] (inclus) de [chaine] ajoutent des fiches (le contrôle d'après migration y admet une hausse).
+Set<String> collectionsAjouteesEntre(List<MigrationDonnees> chaine, int depart, int cible) => {
+      for (final m in chaine)
+        if (m.numero > depart && m.numero <= cible) ...m.collectionsAjoutees
+    };
 
 /// Migration n°1 : les CONSTANTES d'avant le lot B (13/11/2026) : tension « 12/8 » en deux nombres (relevés d'hospitalisation, feuilles d'observation) et diurèse
 /// d'accueil des litres aux millilitres. C'est l'ancienne marque `formeConstantes` du poste, devenue le numéro 1 de la chaîne. La conversion de la diurèse ne se fait QUE
@@ -118,6 +132,28 @@ SortieMigration _m002(ContenuDonnees c, ContexteMigration ctx) {
   return SortieMigration(modifiees, {'champsRetires': retires, 'nomsArchives': noms});
 }
 
+// MIGRATION n° 3 (Direction, 24/11/2026, module RH) : « le champ Poste est LU de l'affectation en cours (valeurs actuelles migrées en première affectation) » et « la ligne de rémunération validée
+// en vigueur fait foi (le champ du contrat devient un rappel aligné par migration) ». Pour chaque agent ACTIF : le poste du dossier devient une première affectation principale (début = embauche,
+// motif « reprise du dossier »), le salaire du dossier une première ligne VALIDÉE (motif et valideur « reprise », date d'effet = embauche). Non destructive (le dossier n'est pas touché),
+// idempotente (identifiants déterministes, un agent déjà affecté ou déjà doté d'une ligne est sauté), aucun montant ni poste inventé ; le journal ne porte que des COMPTES.
+SortieMigration _m003(ContenuDonnees c, ContexteMigration ctx) {
+  final personnel = c.collections['personnel'] ?? const <Map<String, Object?>>[];
+  final postesDisque = c.collections['postes'] ?? const <Map<String, Object?>>[];
+  final postes = postesDisque.isNotEmpty ? postesDisque : (ctx.reference['postes'] ?? const <Map<String, Object?>>[]);
+  final affExistantes = c.collections[colAffectations] ?? const <Map<String, Object?>>[];
+  final remExistantes = c.collections[colLignesRemuneration] ?? const <Map<String, Object?>>[];
+  final aff = repriseAffectations(personnel: personnel, postes: postes, existantes: affExistantes);
+  final rem = repriseRemunerations(personnel: personnel, existantes: remExistantes);
+  return SortieMigration({
+    if (aff.fiches.isNotEmpty) colAffectations: [...affExistantes, ...aff.fiches],
+    if (rem.fiches.isNotEmpty) colLignesRemuneration: [...remExistantes, ...rem.fiches],
+  }, {
+    ...aff.detail,
+    ...rem.detail,
+    'organigrammeLuDuJeu': postesDisque.isEmpty && postes.isNotEmpty,
+  });
+}
+
 /// LA CHAÎNE. On n'ajoute qu'EN FIN, avec le numéro suivant, et on incrémente [schemaDonneesCourant] du même geste ; on ne réécrit jamais une migration déjà livrée.
 final List<MigrationDonnees> migrationsDonnees = [
   MigrationDonnees(
@@ -130,6 +166,12 @@ final List<MigrationDonnees> migrationsDonnees = [
       nom: 'champs-nuls-retires',
       libelle: 'Champs nuls retirés des fiches, leurs noms archivés au journal (non destructive)',
       appliquer: _m002),
+  MigrationDonnees(
+      numero: 3,
+      nom: 'reprise-rh-affectations-remunerations',
+      libelle: 'Dossier du personnel repris : le poste devient une première affectation, le salaire une première ligne de rémunération validée (non destructive)',
+      appliquer: _m003,
+      collectionsAjoutees: {colAffectations, colLignesRemuneration}),
 ];
 
 /// La marque de l'ancienne forme (`formeConstantes`, avant la chaîne) qui équivaut au schéma 1.
@@ -234,7 +276,7 @@ int garderSchema(ContenuDonnees contenu, {int cible = schemaDonneesCourant, Stri
 /// LA CHAÎNE EN MARCHE : amène [contenu] de son schéma à [cible] (par défaut le courant), migration après migration, sur des CLONES : [contenu] n'est jamais modifié
 /// (l'appelant écrit [ResultatMigration.modifiees] et la méta rendue par [metaMigree]). Refuse un schéma plus récent ([ErreurSchemaDonnees]). [horloge] date le journal.
 ResultatMigration migrerDonnees(ContenuDonnees contenu,
-    {List<MigrationDonnees>? chaine, int? cible, required DateTime Function() horloge, String objet = 'Ce magasin'}) {
+    {List<MigrationDonnees>? chaine, int? cible, required DateTime Function() horloge, String objet = 'Ce magasin', Map<String, List<Map<String, Object?>>> reference = const {}}) {
   final c = chaine ?? migrationsDonnees;
   final but = cible ?? (c.isEmpty ? 0 : c.length);
   verifierChaine(c);
@@ -244,7 +286,7 @@ ResultatMigration migrerDonnees(ContenuDonnees contenu,
   if (depart == but) return r;
   // Le travail se fait sur des clones : un échec en cours de route laisse l'original intact.
   final travail = ContenuDonnees({for (final e in contenu.collections.entries) e.key: _clone(e.value)}, Map<String, Object?>.from(contenu.meta));
-  final ctx = ContexteMigration(meta: Map<String, Object?>.unmodifiable(contenu.meta), peuple: peuple);
+  final ctx = ContexteMigration(meta: Map<String, Object?>.unmodifiable(contenu.meta), peuple: peuple, reference: reference);
   for (final m in c) {
     if (m.numero <= depart || m.numero > but) continue;
     final s = m.appliquer(travail, ctx);

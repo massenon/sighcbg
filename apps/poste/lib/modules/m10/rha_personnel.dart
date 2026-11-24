@@ -8,6 +8,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m4/mat_commun.dart';
 import '../m4/mat_crud.dart';
+import '../../donnees/affectations_poste.dart' show textePosteAffiche;
 import 'rha_commun.dart';
 import 'rha_fiche_employe.dart';
 import 'rhb_circuit.dart' show rhbPlanningPoste;
@@ -60,7 +61,7 @@ class EcranPersonnel extends StatelessWidget with EcranMaquette {
                       decoration: const BoxDecoration(color: JetonsShell.slate100, shape: BoxShape.circle),
                       child: Text(rhaInitiales(r['nomComplet']), style: const TextStyle(color: JetonsShell.slate600, fontSize: 10, fontWeight: FontWeight.w600))),
                   const SizedBox(width: 8),
-                  Flexible(child: matCelPatient('${r['nomComplet']}', '${r['poste'] ?? ''}', mono: false)),
+                  Flexible(child: matCelPatient('${r['nomComplet']}', textePosteAffiche(c.magasin, r, c.aujourdhui), mono: false)),
                 ])),
         ColonneTableau(cle: 'fonction', libelle: 'Fonction', texte: (r) => rhaFonctionLabel(r['fonction']), rendu: (_, r) => BadgeSigh(rhaFonctionLabel(r['fonction']), ton: TonSigh.navy)),
         const ColonneTableau(cle: 'service', libelle: 'Service'),
@@ -120,9 +121,11 @@ class EcranPersonnel extends StatelessWidget with EcranMaquette {
         const ChampDef(nom: 'sexe', libelle: 'Sexe', type: TypeChamp.select, options: [OptionChamp('M', 'Masculin'), OptionChamp('F', 'Féminin')], aide: 'Facultatif : le logiciel ne présume pas le sexe d’un agent (« Non renseigné » tant qu’il n’est pas saisi).'),
         const ChampDef(nom: 'telephone', libelle: 'Téléphone', type: TypeChamp.tel),
         ChampDef(nom: 'situation', libelle: 'Situation matrimoniale', type: TypeChamp.select, options: rhaOptions(rhaSituations)),
+        const ChampDef(nom: 'dateNaissance', libelle: 'Date de naissance', type: TypeChamp.date),
         const ChampDef.section('Affectation'),
         ChampDef(nom: 'fonction', libelle: 'Fonction', type: TypeChamp.select, requis: true, options: rhaOptionsFonctions()),
-        const ChampDef(nom: 'poste', libelle: 'Poste occupé', col: ColChamp.plein),
+        // Le poste AFFICHÉ est lu des affectations en cours (module RH, lot 3, 24/11/2026) : ce texte du dossier ne vaut qu'à défaut d'affectation.
+        const ChampDef(nom: 'poste', libelle: 'Poste au dossier', col: ColChamp.plein, aide: 'Le poste affiché est celui des affectations en cours ; ce texte ne vaut qu’à défaut.'),
         // Les deux données d'un médecin que les certificats portent (variables « Titre du médecin » et « Numéro d'ordre du médecin ») : facultatives, jamais inventées ; vides, un texte qui les emploie refuse la délivrance (VARIABLE_SANS_VALEUR).
         const ChampDef(nom: 'titreMedical', libelle: 'Titre médical', indicatif: 'ex. Docteur en médecine', aide: 'Facultatif : repris par les certificats qui emploient la variable « Titre du médecin ».'),
         const ChampDef(nom: 'numeroOrdre', libelle: 'Numéro d’ordre', aide: 'Facultatif : le numéro d’inscription à l’ordre professionnel, repris par les certificats qui emploient la variable « Numéro d’ordre du médecin ».'),
@@ -145,6 +148,9 @@ class EcranPersonnel extends StatelessWidget with EcranMaquette {
         const ChampDef.section('Rémunération et couverture sociale'),
         const ChampDef(nom: 'salaireBase', libelle: 'Salaire de base (FCFA)', type: TypeChamp.nombre, requis: true),
         const ChampDef(nom: 'cnss', libelle: 'Numéro CNSS', aide: 'Facultatif : laissé vide, le numéro est marqué « à renseigner ».'),
+        const ChampDef.section('Sortie'),
+        const ChampDef(nom: 'dateSortie', libelle: 'Date de sortie', type: TypeChamp.date),
+        const ChampDef(nom: 'motifSortie', libelle: 'Motif de sortie', col: ColChamp.plein),
       ],
       valeursInitiales: () => const <String, Object?>{},
       // RIEN EN DUR : à la création, salaire, date d'embauche, catégorie, numéro CNSS (et sexe) sont VIDES. Le salaire et la date sont exigés par le formulaire ;
@@ -205,7 +211,7 @@ class EcranPersonnel extends StatelessWidget with EcranMaquette {
               ('Situation matrimoniale', '${e['situation'] ?? ''}'),
               ('Téléphone', '${e['telephone'] ?? ''}'),
               ('Date d’embauche', rhaDateFR(e['dateEmbauche']) + (e['dateEmbaucheProvisoire'] == true ? ' (provisoire : valeur d’attente)' : '')),
-              ('Poste occupé', '${e['poste'] ?? ''}'),
+              ('Poste occupé', textePosteAffiche(c.magasin, e, c.aujourdhui)),
               if (remuneration) ('Numéro CNSS', '${e['cnss'] ?? ''}${e['cnssProvisoire'] == true ? ' (à renseigner)' : ''}'),
               if (remuneration) ('Salaire de base', moneyOu(e['salaireBase']) + (e['salaireProvisoire'] == true ? ' (provisoire : valeur d’attente)' : '')),
             ]),

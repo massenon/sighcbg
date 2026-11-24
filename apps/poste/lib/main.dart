@@ -267,7 +267,8 @@ Future<void> main() async {
           dossierDonnees: dossierDonnees,
           ageMaxHeures: () => seuilEntierA(fichesParam, cleMajAgeMaxCopieHeures, parametreDateIso(DateTime.now())),
           arretMaxMinutes: () => seuilEntierA(fichesParam, cleMajArretMaxMinutes, parametreDateIso(DateTime.now())),
-          copieEstExport: params.mode != ModePoste.mere);
+          copieEstExport: params.mode != ModePoste.mere,
+          reference: magasin.referenceMigration());
       // Tant que la migration n'est pas faite, ce poste déclare à la mère le format de SON magasin (celui d'avant), pas celui du logiciel.
       final formeLue = e.refus.plus['schemaLu'];
       if (formeLue is int) moteur.schemaDonnees = () => formeLue;

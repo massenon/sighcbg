@@ -75,7 +75,15 @@ class DonneesNavigation {
     'm12-compte-fiche': 'm12-plan-comptable',
     ecranSynchronisationMere: 'mere-supervision',
     ecranSynchronisationFileul: 'cfg-poste',
+    ecranAffectations: ecranModeleAffectations,
   };
+
+  /// « Affectation de poste » (module RH, lot 3, Direction, 24/11/2026) : le registre des affectations et l'organigramme des postes, dans une rangée secondaire « Affectations et carrière » du
+  /// ruban RH ([adapterManifesteJson], étape 7). Ses droits de lecture sont ceux du « Personnel » (dérivés, [ecransAjoutes]) ; écrire relève des gestes réservés `rh_affecter_poste` et
+  /// `rh_cloturer_affectation`.
+  static const String ecranAffectations = 'm10-affectations';
+  static const String ecranModeleAffectations = 'm10-personnel';
+  static const String libelleRangeeAffectations = 'Affectations et carrière';
 
   /// « État de caisse par modalité » et « Rapprochement Mobile Money » (Direction, 23/11/2026) : deux écrans de la rangée « Facturation & Caisse » (domaine Finances), absents de la maquette, ajoutés par
   /// [adapterManifeste] juste après « Recettes par période » (dont ils reçoivent les droits de lecture). Écrire un rapprochement relève du geste réservé `rapprocher_mobile_money`.
@@ -154,6 +162,7 @@ class DonneesNavigation {
     'm14-soignant-fiche': (label: 'Fiche prescripteur / exécutant', icone: 'user-round-cog', apres: null),
     'cfg-analyse-fiche': (label: 'Fiche analyse', icone: 'flask-conical', apres: null),
     'm12-compte-fiche': (label: 'Fiche compte comptable', icone: 'book-open', apres: null),
+    ecranAffectations: (label: 'Affectation de poste', icone: 'briefcase', apres: null),
   };
 
   /// Les écrans qui N'EXISTENT PAS dans un build sans jeu ([LivraisonJeu.sansJeu]) : la réinitialisation de production (archiver ou supprimer l'activité de démonstration de la mère).
@@ -535,6 +544,32 @@ class DonneesNavigation {
           e['moduleLabel'] = libelleRangeeHospitalises;
         }
       }
+    }
+    // 7. « Affectations et carrière » (Direction, 24/11/2026, module RH, lot 3) : une rangée secondaire du module M10 au ruban RH, juste après « Ressources humaines », qui porte « Affectation de
+    //    poste ». L'écran copie l'entrée de son modèle (« Personnel ») : mêmes rôles au manifeste, droits dérivés par [ecransAjoutes]. Le hub M10 le compose avec le module. Idempotent.
+    final modeleAff = ecrans.where((e) => e['id'] == ecranModeleAffectations).firstOrNull;
+    final dejaAff = ecrans.any((e) => e['id'] == ecranAffectations);
+    final m10 = modules.indexWhere((m) => m['code'] == 'M10' && m['domaine'] == domaineRubanRh && m['alias'] != true && m['secondaire'] != true);
+    if (modeleAff != null && !dejaAff && m10 >= 0) {
+      ecrans.add({
+        ...modeleAff,
+        'id': ecranAffectations,
+        'label': _fichesAjoutees[ecranAffectations]!.label,
+        'icone': _fichesAjoutees[ecranAffectations]!.icone,
+        'moduleLabel': libelleRangeeAffectations,
+        'hub': false,
+        'standalone': false,
+      });
+      modules.insert(m10 + 1, {
+        'domaine': domaineRubanRh,
+        'code': 'M10',
+        'label': libelleRangeeAffectations,
+        'icone': 'briefcase',
+        'alias': false,
+        'secondaire': true,
+        'roles': modules[m10]['roles'],
+        'ecrans': [ecranAffectations],
+      });
     }
     return {...j, 'domaines': domaines, 'modules': modules, 'ecrans': ecrans};
   }

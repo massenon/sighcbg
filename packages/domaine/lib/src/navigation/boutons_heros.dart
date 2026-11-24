@@ -12,6 +12,8 @@
 /// de `accesRapides`). Un écran absent de la table garde cette règle seule. Un libellé déjà porté par un bouton n'est jamais reproposé.
 library;
 
+import '../droits/gestes_reserves.dart' show gesteRhAffecterPoste;
+
 /// Le nombre maximal de boutons d'accès rapide d'un héros.
 const int boutonsHerosMax = 3;
 
@@ -65,6 +67,12 @@ const Map<String, List<BoutonHeroDef>> boutonsHerosParEcran = {
   'm9-assures': [BoutonHeroDef.importer('couvertures-assurance')],
   'm10-personnel': [BoutonHeroDef.importer('personnel')],
   'm10-prestataires': [BoutonHeroDef.importer('prestataires')],
+  // Affectation de poste (module RH, lot 3, 24/11/2026) : affecter (geste réservé), le dossier du personnel, l'organigramme de la configuration.
+  'm10-affectations': [
+    BoutonHeroDef.nouveau('Affecter à un poste', geste: gesteRhAffecterPoste),
+    BoutonHeroDef.ecran('m10-personnel'),
+    BoutonHeroDef.ecran('cfg-organisation', libelle: 'Organigramme'),
+  ],
   // Personnel de soins (ruban RH, 24/11/2026) : le dossier du personnel, les comptes utilisateurs, les habilitations (rôles).
   'm14-soignants': [BoutonHeroDef.ecran('m10-personnel'), BoutonHeroDef.ecran('m14-utilisateurs'), BoutonHeroDef.ecran('m14-roles', libelle: 'Habilitations')],
   'm14-soignant-fiche': [BoutonHeroDef.ecran('m10-personnel'), BoutonHeroDef.ecran('m14-utilisateurs'), BoutonHeroDef.ecran('m14-roles', libelle: 'Habilitations')],

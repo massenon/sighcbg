@@ -203,6 +203,11 @@ const cfbEssentielles = <String>[
   'secteurs',
   'postes',
   'personnel',
+  // MODULE RH, lot 3 (Direction, 24/11/2026) : les affectations suivent le dossier du personnel ; les lignes de rémunération et les versions de la grille salariale sont écrites par la mère
+  // seule (famille R), jamais vers un téléphone, chiffrées vers le relais. Les fiches reprises d'un agent fictif du jeu sont fictives (vidées avec lui).
+  'affectations',
+  'lignesRemuneration',
+  'grillesSalariales',
   'soignants',
   'ressources',
   'souscripteurs',
@@ -279,6 +284,9 @@ const cfbFichesDuJeuConservees = <String, String>{
   'utilisateurs': 'fictif',
   'personnel': 'fictif',
   'soignants': 'fictif',
+  // Lot 3 du module RH (24/11/2026) : l'affectation et la ligne de rémunération reprises d'un agent fictif portent le même marquage.
+  'affectations': 'fictif',
+  'lignesRemuneration': 'fictif',
 };
 
 /// Les collections d'ACTIVITÉ que le poste crée À L'USAGE, absentes de `Magasin.collectionsDuJeu` (aucun fichier de jeu à livrer) : sans cette liste, ni l'archivage
@@ -478,6 +486,9 @@ const cfbLibellesCollections = <String, (String, String)>{
   'pathologies': ('M2', 'Référentiel des pathologies'),
   'patients': ('M1', 'Patients'),
   'personnel': ('M10', 'Personnel'),
+  'affectations': ('M10', 'Affectations de poste (versions)'),
+  'lignesRemuneration': ('M10', 'Lignes de rémunération'),
+  'grillesSalariales': ('M10', 'Grille salariale (versions datées)'),
   'pieces': ('M1', 'Pièces certifiantes délivrées'),
   'plagesReactif': ('M5', 'Plages de référence par lot de réactif'),
   'planAnnuel': ('M13', 'Plan de travail annuel — actions'),
