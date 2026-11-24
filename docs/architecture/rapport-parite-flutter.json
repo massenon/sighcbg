@@ -2803,9 +2803,10 @@
    "id": "mere-appareils",
    "mesure": true,
    "attendus": 19,
-   "presents": 17,
-   "taux": 0.895,
+   "presents": 16,
+   "taux": 0.842,
    "manquants": [
+    "horloge à vérifier",
     "agent",
     "dernier contact"
    ]

@@ -448,3 +448,12 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Appareils et appairage | Compteur « Horloge à vérifier » (image 167) | ENLEVER ce compteur de l'écran |
 | Bandeaux | Écrans « Utilisateurs » et « Appareils et appairage » | ENLEVER les bandeaux explicatifs « Aucun compte partagé… » et « Ce module n'existe que sur le poste mère… » (règle générale : aucun bandeau explicatif) |
 | Utilisateurs | Compte tout juste créé | CORRIGER : un compte créé sans double facteur n'affiche pas « Double facteur : Activé » ; un compte jamais connecté n'affiche aucun « dernier accès » (« jamais connecté ») |
+
+## Décisions du 24/11/2026 (routes de la console, bandeaux, deux textes, tests ; images 168 et 169)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Console de la mère | Trois écrans sans route | CRÉER les routes du service de la mère et brancher la console pour « Plages de numéros et baux de stock », « Journal des opérations » et « Lots de tournée (mobiles) » : ils affichent les vraies données, plus de « non disponible » |
+| Bandeaux | Environ 15 écrans de la mère | SUPPRIMER tous les bandeaux explicatifs restants des écrans de la mère (liste de `docs/modifications/console-mere-correctifs-24-11.md`) ; un message d'ÉTAT utile (refus nommé, état de liaison) n'est pas un bandeau explicatif et reste |
+| Rejoindre une clinique (images 168, 169) | Deux textes | SUPPRIMER : « Avec le code d'appairage affiché sur la console de la mère (réseau de la clinique ou relais), ou en demandant l'accès à l'administrateur de la clinique. » et « Votre demande est envoyée à la clinique ; un administrateur l'approuve (il peut changer le rôle) ou la refuse. Votre mot de passe est chiffré sur ce poste : il ne voyage jamais en clair. » |
+| Tests | Deux tests de synchronisation fragiles sous charge | CORRIGER `export_portable_test` et `utilisateur_attribue_mere_test` : indépendants de la charge de la machine |
