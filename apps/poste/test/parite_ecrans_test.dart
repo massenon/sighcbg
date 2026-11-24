@@ -316,6 +316,8 @@ void main() {
 
 /// Libellés de la maquette retirés d'un écran par DÉCISION de la Direction de Baguidi, écran par écran (le rapport les mesure toujours, il ne les réclame plus).
 const Map<String, Set<String>> _retiresParDecision = {
+  // 24/11/2026 : la carte « Lot de migration » (système d'origine, référence du lot, date de tirage) quitte l'écran de reprise de stock : plus aucune mention du logiciel tiers ; écart voulu.
+  'm6-import-grand-stock': {'lot de migration'},
   // 16/11/2026 (section 8) : la facture d'un PATIENT est normalisée MECeF sans acheteur ni AIB — le bloc « FACTURE NORMALISÉE » quitte l'écran.
   'm8-facturation': {'ifu de l’acheteur', 'nom de l’acheteur', 'taux d’aib'},
   // 21/11/2026 : le méga-menu « Importation de données » (26 écrans) quitte le ruban Système, remplacé par le lien « Importation de données » (suffixe « IMP » retiré le 23/11/2026) : le libellé du catalogue des actes, que la maquette

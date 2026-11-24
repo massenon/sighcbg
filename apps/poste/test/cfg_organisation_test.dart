@@ -165,6 +165,11 @@ void main() {
       if (reel.where((x) => x == 'M13').length > attendu.where((x) => x == 'M13').length && donneesNav.matrice.droit(role, 'adm-validations').voir) {
         reel.remove('M13');
       }
+      // Écart voulu (24/11/2026) : « Prescripteurs & exécutants de soins » et « Fiche prescripteur » (M14) passent du ruban Système au ruban RH, dans une rangée « Personnel de soins » : la rangée M14
+      // qu'elle ajoute est retirée de même, seulement quand c'est la matrice qui ouvre l'écran au rôle et que le vecteur n'en portait pas.
+      if (reel.where((x) => x == 'M14').length > attendu.where((x) => x == 'M14').length && donneesNav.matrice.droit(role, 'm14-soignants').voir) {
+        reel.remove('M14');
+      }
       // Quatrième ouverture, du 11/11/2026 : « Mon espace » et « Propositions de planning » (M10) sont des écrans UNIVERSELS, ouverts à tout poste : la rangée M10 qu'ils
       // ajoutent est retirée de même, seulement quand le droit qui l'explique est celui de la matrice et que le vecteur n'en portait pas.
       if (reel.where((x) => x == 'M10').length > attendu.where((x) => x == 'M10').length && donneesNav.matrice.droit(role, 'm10-mes').voir) {
