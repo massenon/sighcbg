@@ -65,7 +65,7 @@ int amorcerTypesCertificatsDirection(Magasin m) {
     }
   }
   if (n > 0) {
-    m.journaliser('Types de pièce certifiante créés (à valider)', 'CFG', 'typesPiece', 'TPC17-TPC19', null, {'types': ouverts.join(', '), 'source': 'Décision de la Direction du 23/11/2026'});
+    m.journaliser('Types de pièce certifiante créés (à valider)', 'CFG', 'typesPiece', 'TPC17-TPC19', null, {'types': ouverts.join(', '), 'source': 'Décision de la Direction'});
   }
   return n;
 }

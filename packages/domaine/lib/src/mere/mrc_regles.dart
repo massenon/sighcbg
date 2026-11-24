@@ -196,21 +196,21 @@ class MrcProfilImport {
   final List<String> facultatives;
 }
 
-/// Inventaire SAGE « Grand Stock » : une ligne par article, `[référence, désignation, quantité, P.R. unitaire, catégorie]` (le P.R. unitaire est le coût
-/// moyen pondéré de SAGE ; zéro signale un article non valorisé dans le document source).
-const mrcProfilSage = MrcProfilImport(
-  'sage-inventaire',
-  'Inventaire SAGE (Grand Stock)',
+/// Inventaire du Grand Stock : une ligne par article, `[référence, désignation, quantité, P.R. unitaire, catégorie]` (le P.R. unitaire est le coût
+/// moyen pondéré du fichier ; zéro signale un article non valorisé dans le document source).
+const mrcProfilInventaire = MrcProfilImport(
+  'reprise-stock',
+  'Inventaire de stock (Grand Stock)',
   'produits',
-  'SAGE_100_GESTION_COMMERCIALE_15.01',
+  'Reprise de stock (fichier importé)',
   ['reference', 'designation', 'quantite', 'pr_unitaire', 'categorie'],
   facultatives: ['unite'],
 );
 
-const mrcProfilsImport = <MrcProfilImport>[mrcProfilSage];
+const mrcProfilsImport = <MrcProfilImport>[mrcProfilInventaire];
 
-/// Les sept familles d'articles de l'inventaire SAGE (D.FAMILLES_ARTICLES).
-const mrcCategoriesSage = {'medicament', 'conso_medical', 'reactif', 'conso_labo', 'petit_materiel', 'entretien', 'fourniture'};
+/// Les sept familles d'articles de l'inventaire (D.FAMILLES_ARTICLES).
+const mrcCategoriesInventaire = {'medicament', 'conso_medical', 'reactif', 'conso_labo', 'petit_materiel', 'entretien', 'fourniture'};
 
 /// Une ligne refusée : son numéro dans le FICHIER (l'en-tête est la ligne 1), la colonne, la valeur lue et le motif.
 class MrcRefusLigne {
@@ -345,8 +345,8 @@ MrcAnalyse mrcAnalyserImport(String texte, MrcProfilImport profil, {Set<String> 
     } else if (pr < 0) {
       refuser('pr_unitaire', 'prix de revient négatif');
     }
-    if (!mrcCategoriesSage.contains(v('categorie'))) {
-      refuser('categorie', 'catégorie inconnue (attendu : ${(mrcCategoriesSage.toList()..sort()).join(', ')})');
+    if (!mrcCategoriesInventaire.contains(v('categorie'))) {
+      refuser('categorie', 'catégorie inconnue (attendu : ${(mrcCategoriesInventaire.toList()..sort()).join(', ')})');
     }
     if (refus.length != avant) fautives.add(fichierLigne);
     if (refus.length == avant) {

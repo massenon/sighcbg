@@ -26,7 +26,7 @@ Les deux audits de **lecture** pèsent à eux seuls **72 %** des jetons des sous
 - L'application mobile ne lit ni le manifeste ni `modulesActifs` : elle ne suit pas les fermetures.
 - Le jeu livré est extrait de la maquette de la clinique d'origine par ~60 scripts, sans script maître ; le jeu n'est pas déterministe (identifiants `Date.now` et `Math.random`). Le dépôt `sighcbg` ne contient pas la maquette : régénérer est impossible ici, le jeu de démonstration Baguidi doit donc être produit par un générateur propre au dépôt.
 - 144 fichiers de test Dart lisent des vecteurs d'identité de la clinique d'origine, 115 chargent le jeu.
-- Une pièce Dart engendrée porte encore des données de la clinique d'origine : liasse fiscale (`cpb_liasse.dart`, `cpc_liasse.dart`), classeur 2025, inventaire SAGE (`donnees_sage.dart`), notes NS 131/132 (`adm_notes_donnees.dart`), `cfb_donnees.dart`, données mobiles.
+- Une pièce Dart engendrée porte encore des données de la clinique d'origine : liasse fiscale (`cpb_liasse.dart`, `cpc_liasse.dart`), classeur 2025, inventaire SAGE (`donnees_reprise.dart`), notes NS 131/132 (`adm_notes_donnees.dart`), `cfb_donnees.dart`, données mobiles.
 
 **Extraction de la maquette Baguidi**
 - Identité complète, 14 spécialités, charte mesurée (`coeur #D32F2F`, `sante #1565C0`, `anthracite #212121`), polices Montserrat et Dancing Script, logo 315 x 324, en-tête imprimé à trois zones.

@@ -764,7 +764,7 @@
 <p>Mettre à jour la <b>mère en premier</b>, puis <b>chaque poste et chaque téléphone</b>, et les <b>synchroniser</b> (voir G.4). Une mère mise à jour après le 1er janvier 2027 rattacherait ses plages antérieures à 2027.</p>
 </div>
 <h2 id="identite-email">D.3 L’e-mail de la clinique et la messagerie</h2>
-<p>L’adresse de la clinique est <b>contact@cliniquebaguidi.com</b> (décision de la Direction du 17/11/2026). C’est une donnée d’<b>identité</b> : elle se lit partout depuis le réglage d’identité, jamais écrite dans le code.</p>
+<p>L’adresse de la clinique est <b>contact@cliniquebaguidi.com</b>. C’est une donnée d’<b>identité</b> : elle se lit partout depuis le réglage d’identité, jamais écrite dans le code.</p>
 <ol class="etapes">
 <li>Ouvrir <span class="ch">Système ➔ Configuration Clinique ➔ Identité &amp; papier à en-tête</span> : le champ <b>Adresse électronique</b> porte l’adresse imprimée sur les pièces.</li>
 <li>Ouvrir <span class="ch">Système ➔ Configuration Clinique ➔ Messagerie (SMTP)</span> : renseigner <b>Serveur SMTP</b>, <b>Port</b>, <b>Chiffrement</b>, <b>Identifiant</b> et <b>Mot de passe</b>.</li>
@@ -1072,7 +1072,7 @@
 
 <p>La pastille passe à l’orange dès la première décision, au rouge au-delà du délai d’alerte. Son info-bulle détaille chaque file.</p>
 <div class="encadre info" data-titre="Paramétrage : l’alerte au bout de 4 heures">
-<p><code>validations.delaiAlerteMereHeures</code> (défaut : 4, versionné par date, décision de la Direction du 16/11/2026). Au-delà, <b>une</b> notification par décision et par destinataire part vers le validateur concerné et vers l’administrateur. Le validateur est lu dans la matrice : rôles qui détiennent le geste (<code>achats_valider</code> pour un circuit d’achat, <code>tarif_decider</code> pour une demande de prix, <code>fiches_aide_valider</code> pour une fiche d’aide, <code>documents_fiscaux_importer</code> pour une liasse…). Un second réglage, <code>validations.delaiPieceAbsenteMinutes</code> (10 minutes), signale une validation déposée dont la pièce n’est pas arrivée. Rien n’est bloqué, rien n’est validé à la place de la mère.</p>
+<p><code>validations.delaiAlerteMereHeures</code> (défaut : 4, versionné par date). Au-delà, <b>une</b> notification par décision et par destinataire part vers le validateur concerné et vers l’administrateur. Le validateur est lu dans la matrice : rôles qui détiennent le geste (<code>achats_valider</code> pour un circuit d’achat, <code>tarif_decider</code> pour une demande de prix, <code>fiches_aide_valider</code> pour une fiche d’aide, <code>documents_fiscaux_importer</code> pour une liasse…). Un second réglage, <code>validations.delaiPieceAbsenteMinutes</code> (10 minutes), signale une validation déposée dont la pièce n’est pas arrivée. Rien n’est bloqué, rien n’est validé à la place de la mère.</p>
 </div>
 <h3>La vérification du compte signataire</h3>
 <p>Chaque décision déposée porte le compte nominatif de l’agent qui l’a prise. Avant tout rejeu, la mère vérifie ce compte dans SES comptes de la clinique. Le verdict revient au fileul sur la même fiche :</p>
@@ -1484,7 +1484,7 @@ node tools/baguidi/demo-liasse.mjs --verifier</pre>
 <tr><td><code>bloc_regles.dart</code> (2)</td><td>Les conclusions de la consultation pré-anesthésique et les décisions de réveil, lues <b>par position</b> : des libellés réglables changeraient la décision d’un compte rendu signé. À porter avec des codes et la validation des praticiens du bloc.</td></tr>
 <tr><td><code>pat_pieces.dart</code> (1)</td><td>Les six examens que le certificat prénuptial exige validés avant délivrance : règle médico-légale.</td></tr>
 <tr><td><code>qual_ged.dart</code> (1)</td><td>Les quatre natures de rattachement d’un document (Patient, Employé, Fournisseur, Administration), portées en toutes lettres par chaque catégorie.</td></tr>
-<tr><td><code>qual_validations.dart</code> (1)</td><td>Liste <b>documentaire</b> des validations de la Direction du 01/09/2026 : aucune logique ne la lit, seulement son nombre.</td></tr>
+<tr><td><code>qual_validations.dart</code> (1)</td><td>Liste <b>documentaire</b> des validations de la Direction : aucune logique ne la lit, seulement son nombre.</td></tr>
 <tr><td><code>rhb_regles.dart</code> (1)</td><td>Le barème d’origine de la note NS 131, lu <b>seulement comme repli</b> d’un magasin sans barème : le barème administrable vit dans ses collections.</td></tr>
 <tr><td><code>sync_dart/…/mere.dart</code> (1)</td><td>La table collection → famille de synchronisation (A à R) : c’est le protocole lui-même ; la rendre réglable romprait l’accord entre postes.</td></tr>
 </tbody>
@@ -1916,7 +1916,7 @@ php artisan relais:superadmin &lt;courriel-à-renseigner&gt; --mot-de-passe='un-
 <tr><td><code>DB_DATABASE</code>, <code>DB_USERNAME</code></td><td><code>CPANEL_relais</code></td><td>Remplacer <code>CPANEL</code> par l’utilisateur cPanel : noms préfixés.</td></tr>
 <tr><td><code>DB_PASSWORD</code></td><td><em>vide</em></td><td>Mot de passe de la base créée dans cPanel.</td></tr>
 <tr><td><code>RELAIS_SECRET_MERE</code></td><td><em>vide</em></td><td>Texte long et aléatoire. <b>Le même</b> texte se saisit à « Activer la mère ».</td></tr>
-<tr><td><code>MAIL_USERNAME</code>, <code>MAIL_FROM_ADDRESS</code>, <code>MAIL_REPLY_TO_ADDRESS</code></td><td><code>contact@cliniquebaguidi.com</code></td><td>Adresse arrêtée par la Direction le 17/11/2026 (D.3). Créer la boîte dans cPanel.</td></tr>
+<tr><td><code>MAIL_USERNAME</code>, <code>MAIL_FROM_ADDRESS</code>, <code>MAIL_REPLY_TO_ADDRESS</code></td><td><code>contact@cliniquebaguidi.com</code></td><td>Adresse de la clinique. Créer la boîte dans cPanel.</td></tr>
 <tr><td><code>MAIL_PASSWORD</code></td><td><em>vide</em></td><td><b>À renseigner</b> : le mot de passe de la boîte créée dans cPanel.</td></tr>
 <tr><td><code>RELAIS_SMS_VALIDITE_HEURES</code></td><td><code>24</code></td><td>Un SMS en attente depuis plus longtemps est abandonné (« expiré », numéro et texte effacés). Au moins 1 (I.2).</td></tr>
 <tr><td><code>RELAIS_SMS_PILOTE</code></td><td><code>journal</code></td><td>Reste « journal » (aucun envoi) tant que le fournisseur n’est pas choisi : passer à <code>vonage</code> ou <code>twilio</code> (I.2).</td></tr>

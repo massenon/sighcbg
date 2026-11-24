@@ -94,7 +94,7 @@ export 'src/achats/achats.dart';
 export 'src/stock/delivrance.dart' hide referenceSuivante, LigneStock;
 export 'src/stock/delivrance_lignes.dart';
 export 'src/stock/emplacements.dart' hide etatStock;
-export 'src/stock/reprise_sage.dart';
+export 'src/stock/reprise_stock.dart';
 export 'src/labo/dem_regles.dart';
 export 'src/imagerie/img_demandes_etats.dart';
 export 'src/imagerie/img_demandes_poste.dart';

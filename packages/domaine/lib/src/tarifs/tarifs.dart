@@ -40,7 +40,7 @@ const String tarCleSeuilVariation = 'tarifsVariationAlertePct';
 const String tarMotifNonCouvert = 'Acte NON COUVERT par les assurances — facturé au patient au tarif non assuré.';
 const String tarMotifSos = 'Les certificats ne sont couverts que par SOS — vérifier la compagnie.';
 const String tarDateSemence = '2026-11-11';
-const String tarMotifGrilleAnalyses = 'Prix de la grille imprimée « Tarifs des analyses de laboratoire » : proposé à la Direction (décision T2 du 11/11/2026), '
+const String tarMotifGrilleAnalyses = 'Prix de la grille imprimée « Tarifs des analyses de laboratoire » : proposé à la Direction, '
     'Oui ou Non analyse par analyse. Il ne change rien tant qu’il n’est pas validé.';
 
 /// Un refus NOMMÉ : le code (stable, testable), le motif (lisible au guichet) et le geste qui corrige. Un refus d'usage porte aussi les pièces en cause.

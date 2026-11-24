@@ -753,7 +753,7 @@
         "Comptable"
       ],
       "suitEcran": false,
-      "aide": "Tenir la fiche d’un tiers payeur, proposer et émettre sa facture (une ou plusieurs prestations, un ou plusieurs patients, jamais une prestation pour deux tiers), enregistrer un règlement reçu. Le caissier propose et émet : il ne décide jamais de l’AIB (geste « aib_tenir »). Décision de la Direction du 23/11/2026 (BE 1) : administrateur, caissier, Directrice Administrative et comptable."
+      "aide": "Tenir la fiche d’un tiers payeur, proposer et émettre sa facture (une ou plusieurs prestations, un ou plusieurs patients, jamais une prestation pour deux tiers), enregistrer un règlement reçu. Le caissier propose et émet : il ne décide jamais de l’AIB (geste « aib_tenir »). Par défaut : administrateur, caissier, Directrice Administrative et comptable."
     },
     {
       "id": "corriger_facture_tiers",
@@ -766,7 +766,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Émettre l’avoir d’une facture à un tiers payeur, lettrer un règlement sur ses factures, défaire un lettrage (motif obligatoire). Décision de la Direction du 23/11/2026 (BE 1) : administrateur, comptable et Directrice Administrative."
+      "aide": "Émettre l’avoir d’une facture à un tiers payeur, lettrer un règlement sur ses factures, défaire un lettrage (motif obligatoire). Par défaut : administrateur, comptable et Directrice Administrative."
     },
     {
       "id": "cloture_inventaire",
@@ -778,7 +778,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Pendant qu’un exercice est EN CLÔTURE, les modules n’y écrivent plus ; seuls les rôles qui détiennent ce droit y passent leurs écritures d’inventaire, en saisie manuelle (la saisie des dépenses, la garde des écritures et la mise de côté des pièces d’un fileul le lisent). Remplace le réglage « liste de rôles » : une case de la fiche de rôle. Origine PROPOSÉE, à valider par la Direction : le Comptable et la DAF (décision AG du 23/11/2026 : liste propre à ce geste, une case de la fiche de rôle)."
+      "aide": "Pendant qu’un exercice est EN CLÔTURE, les modules n’y écrivent plus ; seuls les rôles qui détiennent ce droit y passent leurs écritures d’inventaire, en saisie manuelle (la saisie des dépenses, la garde des écritures et la mise de côté des pièces d’un fileul le lisent). Remplace le réglage « liste de rôles » : une case de la fiche de rôle. Origine PROPOSÉE, à valider par la Direction : le Comptable et la DAF (liste propre à ce geste, une case de la fiche de rôle)."
     },
     {
       "id": "validations_vue_complete",
@@ -835,7 +835,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Modèles d’enquête, tarifs des actes et des analyses, valorisation SAGE, objectifs de pilotage, modèles de badge, jeux d’import, modèles de messages, barème de l’ITS. Origine : la Direction, la DAF et l’administrateur."
+      "aide": "Modèles d’enquête, tarifs des actes et des analyses, valorisation de la reprise de stock, objectifs de pilotage, modèles de badge, jeux d’import, modèles de messages, barème de l’ITS. Origine : la Direction, la DAF et l’administrateur."
     },
     {
       "id": "valider_ref_labo",
@@ -1015,7 +1015,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Publier ou masquer (avec motif) les commentaires libres reçus des patients : seul un commentaire publié paraît dans un rapport ou une impression. Origine proposée (priorité 1 de la Direction, 23/11/2026) : la Direction, la DAF et l’administrateur."
+      "aide": "Publier ou masquer (avec motif) les commentaires libres reçus des patients : seul un commentaire publié paraît dans un rapport ou une impression. Origine proposée : la Direction, la DAF et l’administrateur."
     },
     {
       "id": "rh_confirmer_valeur",
@@ -1141,7 +1141,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Créer, modifier (nouvelle version datée, avec le motif), dupliquer, archiver ou importer un modèle de rapport : nom, destinataire, sections, texte d’introduction et de conclusion. Les quatre modèles d’origine ne sont jamais écrasés ; un rapport déjà généré garde le texte du modèle tel qu’il était. Origine : la Direction et la DAF (demande du 23/11/2026), réglable par rôle."
+      "aide": "Créer, modifier (nouvelle version datée, avec le motif), dupliquer, archiver ou importer un modèle de rapport : nom, destinataire, sections, texte d’introduction et de conclusion. Les quatre modèles d’origine ne sont jamais écrasés ; un rapport déjà généré garde le texte du modèle tel qu’il était. Origine : la Direction et la DAF, réglable par rôle."
     },
     {
       "id": "hos_deposer_soins",
@@ -1192,7 +1192,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Ré-attribuer d’un coup le sigle suivant libre aux éléments non utilisés qui partagent un sigle (jamais une pièce déjà délivrée). Origine : la Direction et l’administrateur (décision du 23/11/2026) ; le droit d’écrire sur l’écran ne suffit plus."
+      "aide": "Ré-attribuer d’un coup le sigle suivant libre aux éléments non utilisés qui partagent un sigle (jamais une pièce déjà délivrée). Origine : la Direction et l’administrateur ; le droit d’écrire sur l’écran ne suffit plus."
     },
     {
       "id": "imagerie_executer",
@@ -2186,7 +2186,7 @@
       "branche": true,
       "sensible": false,
       "aide": "Référentiel de mots-clés qui classe les commentaires PUBLIÉS en thèmes récurrents, écrit « identifiant:Libellé:mot,mot,mot » et séparé par des points-virgules (mots sans accent, sans casse). Une valeur illisible retombe sur la liste d'attente. Se règle par une nouvelle version datée.",
-      "source": "Proposition à valider par la Direction (23/11/2026) : aucun document ne fixe les thèmes ni leurs mots-clés"
+      "source": "Proposition à valider : aucun document ne fixe les thèmes ni leurs mots-clés"
     },
     {
       "cle": "qualite.categoriesPersonnelAppreciation",
@@ -2199,7 +2199,7 @@
       "branche": true,
       "sensible": false,
       "aide": "Les catégories du personnel appréciées, écrites « identifiant:Libellé » et séparées par des points-virgules. Jamais un nom d'agent. Une valeur illisible retombe sur la liste d'attente.",
-      "source": "Proposition à valider par la Direction (23/11/2026) : catégories d'attente"
+      "source": "Proposition à valider : catégories d'attente"
     },
     {
       "cle": "qualite.questionsAppreciationPersonnel",
@@ -2212,7 +2212,7 @@
       "branche": true,
       "sensible": false,
       "aide": "Les questions notées de 1 à 5 du questionnaire d'appréciation du personnel, écrites « Q_CODE:Libellé » et séparées par des points-virgules. Jamais de question libre ni de question qui nomme un agent. Lu à la création du questionnaire ; une valeur illisible retombe sur la liste d'attente.",
-      "source": "Proposition à valider par la Direction (23/11/2026) : aucun document ne fixe le questionnaire"
+      "source": "Proposition à valider : aucun document ne fixe le questionnaire"
     },
     {
       "cle": "qualite.effectifMinimalAppreciation",
@@ -2679,7 +2679,7 @@
       "sensible": false,
       "min": 1,
       "max": 100,
-      "aide": "Sur l'écran de session verrouillée, après ce nombre de mots de passe erronés, l'utilisateur est déconnecté complètement : il doit se reconnecter avec son identifiant (décision de la Direction du 23/11/2026, 10 d'attente). Entier de 1 à 100.",
+      "aide": "Sur l'écran de session verrouillée, après ce nombre de mots de passe erronés, l'utilisateur est déconnecté complètement : il doit se reconnecter avec son identifiant (10 d'attente). Entier de 1 à 100.",
       "source": "Valeur d'attente reprise du code (littéral d'avant le lot « seuils » de l'inventaire des valeurs en dur, 17/11/2026) : à confirmer par la Direction de Baguidi"
     },
     {
@@ -2946,7 +2946,7 @@
       "max": 100,
       "geste": "caisse_parametres",
       "aide": "Au-delà de ce pourcentage du brut de la pièce, une remise exige l’autorisation d’un rôle qui détient le geste « Autoriser une remise exceptionnelle ». PROPOSITION de 10 %, non arrêtée : la Direction la valide ou la remplace par une nouvelle version datée. 0 : toute remise exige une autorisation.",
-      "source": "Proposition posée à la demande de la Direction (réponses du 23/11/2026, nuit) : le seuil n’est pas arrêté, il est « à valider »."
+      "source": "Proposition : le seuil n’est pas arrêté, il est « à valider »."
     },
     {
       "cle": "assurances.fenetreHistoriqueJours",
@@ -3155,7 +3155,7 @@
       "sensible": false,
       "min": 1,
       "max": 24,
-      "aide": "Au-delà de ce nombre d'heures depuis le relevé, la dernière constante d'un patient hospitalisé est dite « périmée » sur « Mon service » (alerte nommée, jamais un jugement clinique). Décision de la Direction du 23/11/2026 : 4 heures, valeur à valider par la clinique. Entier de 1 à 24 ; hors bornes, la valeur d'attente de 4 s'applique. Se règle par une nouvelle version datée.",
+      "aide": "Au-delà de ce nombre d'heures depuis le relevé, la dernière constante d'un patient hospitalisé est dite « périmée » sur « Mon service » (alerte nommée, jamais un jugement clinique). 4 heures, valeur à valider par la clinique. Entier de 1 à 24 ; hors bornes, la valeur d'attente de 4 s'applique. Se règle par une nouvelle version datée.",
       "source": "Valeur d'attente reprise du code (littéral d'avant le lot « seuils » de l'inventaire des valeurs en dur, 17/11/2026) : à confirmer par la Direction de Baguidi"
     },
     {

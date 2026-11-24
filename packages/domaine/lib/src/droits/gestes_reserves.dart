@@ -288,7 +288,7 @@ const String gesteConsulterTableauMobile = 'consulter_tableau_mobile';
 /// le Comptable, le surveillant et l'agent administratif.
 const String gesteValidationsCentreElargi = 'validations_centre_elargi';
 
-/// Valider les référentiels du ressort de la DIRECTION (enquêtes, tarifs des actes et des analyses, valorisation SAGE, objectifs, badges, jeux d'import, modèles de messages,
+/// Valider les référentiels du ressort de la DIRECTION (enquêtes, tarifs des actes et des analyses, valorisation de la reprise de stock, objectifs, badges, jeux d'import, modèles de messages,
 /// barème de l'ITS). Origine : la Direction, la DAF et l'administrateur.
 const String gesteValiderRefDirection = 'valider_ref_direction';
 
@@ -912,14 +912,14 @@ const List<GesteReserve> gestesReserves = [
       module: 'M9',
       ecran: '',
       rolesDefaut: ['admin', 'caissier', 'da', 'comptable'],
-      aide: 'Tenir la fiche d’un tiers payeur, proposer et émettre sa facture (une ou plusieurs prestations, un ou plusieurs patients, jamais une prestation pour deux tiers), enregistrer un règlement reçu. Le caissier propose et émet : il ne décide jamais de l’AIB (geste « aib_tenir »). Décision de la Direction du 23/11/2026 (BE 1) : administrateur, caissier, Directrice Administrative et comptable.'),
+      aide: 'Tenir la fiche d’un tiers payeur, proposer et émettre sa facture (une ou plusieurs prestations, un ou plusieurs patients, jamais une prestation pour deux tiers), enregistrer un règlement reçu. Le caissier propose et émet : il ne décide jamais de l’AIB (geste « aib_tenir »). Par défaut : administrateur, caissier, Directrice Administrative et comptable.'),
   GesteReserve(
       id: gesteCorrigerFactureTiers,
       libelle: 'Corriger une facture à un tiers payeur (avoir, lettrage)',
       module: 'M9',
       ecran: '',
       rolesDefaut: ['admin', 'comptable', 'da'],
-      aide: 'Émettre l’avoir d’une facture à un tiers payeur, lettrer un règlement sur ses factures, défaire un lettrage (motif obligatoire). Décision de la Direction du 23/11/2026 (BE 1) : administrateur, comptable et Directrice Administrative.'),
+      aide: 'Émettre l’avoir d’une facture à un tiers payeur, lettrer un règlement sur ses factures, défaire un lettrage (motif obligatoire). Par défaut : administrateur, comptable et Directrice Administrative.'),
   GesteReserve(
       id: gesteClotureInventaire,
       libelle: 'Passer des écritures d’inventaire pendant la clôture',
@@ -954,7 +954,7 @@ const List<GesteReserve> gestesReserves = [
       module: '*',
       ecran: '',
       rolesDefaut: ['direction', 'da', 'admin'],
-      aide: 'Modèles d’enquête, tarifs des actes et des analyses, valorisation SAGE, objectifs de pilotage, modèles de badge, jeux d’import, modèles de messages, barème de l’ITS. Origine : la Direction, la DAF et l’administrateur.'),
+      aide: 'Modèles d’enquête, tarifs des actes et des analyses, valorisation de la reprise de stock, objectifs de pilotage, modèles de badge, jeux d’import, modèles de messages, barème de l’ITS. Origine : la Direction, la DAF et l’administrateur.'),
   GesteReserve(
       id: gesteValiderRefLabo,
       libelle: 'Valider les variables et unités du laboratoire',
@@ -1052,7 +1052,7 @@ const List<GesteReserve> gestesReserves = [
       module: '*',
       ecran: '',
       rolesDefaut: ['direction', 'da', 'admin'],
-      aide: 'Publier ou masquer (avec motif) les commentaires libres reçus des patients : seul un commentaire publié paraît dans un rapport ou une impression. Origine proposée (priorité 1 de la Direction, 23/11/2026) : la Direction, la DAF et l’administrateur.'),
+      aide: 'Publier ou masquer (avec motif) les commentaires libres reçus des patients : seul un commentaire publié paraît dans un rapport ou une impression. Origine proposée : la Direction, la DAF et l’administrateur.'),
   GesteReserve(
       id: gesteRhConfirmerValeur,
       libelle: 'Confirmer une valeur d’attente du dossier d’un agent',
@@ -1122,7 +1122,7 @@ const List<GesteReserve> gestesReserves = [
       module: 'RAP',
       ecran: 'rapports-generateur',
       rolesDefaut: ['direction', 'da'],
-      aide: 'Créer, modifier (nouvelle version datée, avec le motif), dupliquer, archiver ou importer un modèle de rapport : nom, destinataire, sections, texte d’introduction et de conclusion. Les quatre modèles d’origine ne sont jamais écrasés ; un rapport déjà généré garde le texte du modèle tel qu’il était. Origine : la Direction et la DAF (demande du 23/11/2026), réglable par rôle.'),
+      aide: 'Créer, modifier (nouvelle version datée, avec le motif), dupliquer, archiver ou importer un modèle de rapport : nom, destinataire, sections, texte d’introduction et de conclusion. Les quatre modèles d’origine ne sont jamais écrasés ; un rapport déjà généré garde le texte du modèle tel qu’il était. Origine : la Direction et la DAF, réglable par rôle.'),
   GesteReserve(
       id: gesteHosDeposerSoins,
       libelle: 'Déposer des soins et des administrations depuis un poste',
@@ -1150,7 +1150,7 @@ const List<GesteReserve> gestesReserves = [
       module: '*',
       ecran: '',
       rolesDefaut: ['direction', 'admin'],
-      aide: 'Ré-attribuer d’un coup le sigle suivant libre aux éléments non utilisés qui partagent un sigle (jamais une pièce déjà délivrée). Origine : la Direction et l’administrateur (décision du 23/11/2026) ; le droit d’écrire sur l’écran ne suffit plus.'),
+      aide: 'Ré-attribuer d’un coup le sigle suivant libre aux éléments non utilisés qui partagent un sigle (jamais une pièce déjà délivrée). Origine : la Direction et l’administrateur ; le droit d’écrire sur l’écran ne suffit plus.'),
   GesteReserve(
       id: gesteImagerieExecuter,
       libelle: 'Exécuter l’imagerie sans la prescrire',

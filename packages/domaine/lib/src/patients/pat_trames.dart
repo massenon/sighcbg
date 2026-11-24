@@ -14,7 +14,7 @@ import 'pat_pieces.dart';
 
 /// Le motif porté par la fiche amorcée de chacun des trois types : ce qui reste à valider.
 const String patMotifTypesCertificatsAValider =
-    'Type de pièce créé par la Direction le 23/11/2026 (le gabarit de texte existait sans type de pièce) : sigle et direction proposés, prix à valider ; aucun prix n’a été inventé. À valider par la Direction.';
+    'Type de pièce créé (le gabarit de texte existait sans type de pièce) : sigle et direction proposés, prix à valider ; aucun prix n’a été inventé. À valider par la Direction.';
 
 /// Les trois types créés le 23/11/2026. Le sigle et la direction sont des PROPOSITIONS ; la prestation de grille (`tarifCode`) est ouverte SANS PRIX (« à valider »).
 const patTypesPieceCertificatsDirection = <PatTypePiece>[
@@ -43,7 +43,7 @@ String? patTrameDuType(String typeId, [Map<String, Object?>? fiche]) {
 Map<String, Object?>? patFicheTypeCertificatAAmorcer(PatTypePiece t, Iterable<Map<String, Object?>> typesPiece) {
   final f = patFicheTypePieceAAmorcer(t, typesPiece, motifAValider: patMotifTypesCertificatsAValider);
   if (f == null) return null;
-  return {...f, 'trame': patTramesParDefaut[t.id], 'source': 'Décision de la Direction du 23/11/2026'};
+  return {...f, 'trame': patTramesParDefaut[t.id], 'source': 'Décision de la Direction'};
 }
 
 /// La prestation de grille d'un des trois types : identité SEULE, aucune version de prix (« jamais tarifé » : le prix est à valider, par « Tarifs et prix »).

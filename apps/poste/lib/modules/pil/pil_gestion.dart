@@ -136,7 +136,7 @@ class EcranRentabiliteGroupes extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Les recettes se lisent par groupe de prestation (les catégories des lignes payables) ; les charges par centre de coûts (écritures VALIDÉES de classe 6). Le rapprochement centre → groupe a été ARRÊTÉ par la Direction le 01/09/2026 et s’affiche centre par centre, contestable ligne à ligne. Les charges transverses (administration, entretien, ambulance) ne sont pas ventilées : les répartir exigerait une clé qu’aucun document ne donne — le bénéfice brut se lit AVANT elles. Les deux colonnes viennent de DEUX registres : les recettes des lignes de facture (M8), les charges du journal (M12). Ils ne se calibrent pas l’un sur l’autre, et le jeu de démonstration en porte la marque — c’est la RÉPARTITION entre groupes qui s’y lit, pas le résultat de l’exercice, qui se lit au compte de résultat.';
+      'Les recettes se lisent par groupe de prestation (les catégories des lignes payables) ; les charges par centre de coûts (écritures VALIDÉES de classe 6). Le rapprochement centre → groupe s’affiche centre par centre, contestable ligne à ligne. Les charges transverses (administration, entretien, ambulance) ne sont pas ventilées : les répartir exigerait une clé qu’aucun document ne donne — le bénéfice brut se lit AVANT elles. Les deux colonnes viennent de DEUX registres : les recettes des lignes de facture (M8), les charges du journal (M12). Ils ne se calibrent pas l’un sur l’autre, et le jeu de démonstration en porte la marque — c’est la RÉPARTITION entre groupes qui s’y lit, pas le résultat de l’exercice, qui se lit au compte de résultat.';
 
   @override
   State<EcranRentabiliteGroupes> createState() => _EtatRentabilite();

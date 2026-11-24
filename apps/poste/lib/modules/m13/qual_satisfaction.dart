@@ -29,7 +29,7 @@ class EcranSatisfaction extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Tout est calculé depuis les réponses recueillies — le recueil se fait à l’écran des enquêtes. Le questionnaire, proposé faute de document de cadrage, a été validé par la Direction le 01/09/2026 ; il reste modifiable à l’écran des enquêtes.';
+      'Tout est calculé depuis les réponses recueillies — le recueil se fait à l’écran des enquêtes. Le questionnaire, proposé faute de document de cadrage, reste modifiable à l’écran des enquêtes.';
 
   @override
   Widget build(BuildContext context) {

@@ -314,7 +314,7 @@ class EcranMereImport extends StatefulWidget with EcranMaquette {
   @override
   String get titre => 'Import de migration';
   @override
-  String get description => 'Reprise des données existantes (SAGE, classeurs, jeux de départ) avec traçabilité complète.';
+  String get description => 'Reprise des données existantes (inventaire de stock, classeurs, jeux de départ) avec traçabilité complète.';
   @override
   State<EcranMereImport> createState() => _EtatImport();
 }
@@ -370,7 +370,7 @@ class _EtatImport extends MrcEtatEcran<EcranMereImport> {
               vide: 'Aucun lot importé ni refusé sur ce poste.')),
       const SizedBox(height: 16),
       const NoteSigh(
-          'Profil disponible : inventaire SAGE (Grand Stock). Colonnes : reference; designation; quantite; pr_unitaire; categorie (unite facultative). Le prix de revient nul signale un article non valorisé, jamais valorisé d’office ; le prix de vente reprend le prix d’achat ; aucun seuil d’alerte n’est inventé. Les classeurs Excel ne se lisent pas encore : les exporter en CSV. Le sélecteur de fichier natif est absent (D5) : on saisit le chemin.',
+          'Profil disponible : inventaire de stock (Grand Stock). Colonnes : reference; designation; quantite; pr_unitaire; categorie (unite facultative). Le prix de revient nul signale un article non valorisé, jamais valorisé d’office ; le prix de vente reprend le prix d’achat ; aucun seuil d’alerte n’est inventé. Les classeurs Excel ne se lisent pas encore : les exporter en CSV. Le sélecteur de fichier natif est absent (D5) : on saisit le chemin.',
           icone: LucideIcons.info),
     ]);
   }
@@ -412,7 +412,7 @@ class _EtatModaleImport extends State<_ModaleImport> {
       if (mounted) setState(() => _erreur = 'Fichier illisible : $chemin ($e). Rien n’a été écrit.');
       return;
     }
-    final a = mrcAnalyserImport(texte, mrcProfilSage, codesExistants: widget.src.codesExistants(mrcProfilSage));
+    final a = mrcAnalyserImport(texte, mrcProfilInventaire, codesExistants: widget.src.codesExistants(mrcProfilInventaire));
     if (!a.accepte) widget.src.consignerRefus(a, fichier: chemin, par: widget.par);
     if (!mounted) return;
     setState(() {
@@ -445,7 +445,7 @@ class _EtatModaleImport extends State<_ModaleImport> {
   Widget build(BuildContext context) {
     final a = _analyse;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-      const Text('Profil : Inventaire SAGE (Grand Stock)', style: TextStyle(color: JetonsShell.slate700, fontSize: 13, fontWeight: FontWeight.w600)),
+      const Text('Profil : Inventaire de stock (Grand Stock)', style: TextStyle(color: JetonsShell.slate700, fontSize: 13, fontWeight: FontWeight.w600)),
       const SizedBox(height: 8),
       TextField(
           key: const Key('mrc-chemin'),

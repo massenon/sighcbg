@@ -1517,7 +1517,7 @@
      "Chirurgie",
      "15 000",
      "—",
-     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction le 01/09/2026",
+     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction",
      ""
     ],
     [
@@ -1526,7 +1526,7 @@
      "Chirurgie",
      "150 000",
      "—",
-     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction le 01/09/2026",
+     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction",
      ""
     ],
     [
@@ -1535,7 +1535,7 @@
      "Chirurgie",
      "5 000",
      "—",
-     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction le 01/09/2026",
+     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction",
      ""
     ],
     [
@@ -1544,7 +1544,7 @@
      "Chirurgie",
      "25 000",
      "—",
-     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction le 01/09/2026",
+     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction",
      ""
     ],
     [
@@ -1562,7 +1562,7 @@
      "Chirurgie",
      "60 000",
      "—",
-     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction le 01/09/2026",
+     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction",
      ""
     ],
     [
@@ -1571,7 +1571,7 @@
      "Chirurgie",
      "20 000",
      "—",
-     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction le 01/09/2026",
+     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction",
      ""
     ],
     [
@@ -1580,7 +1580,7 @@
      "Chirurgie",
      "20 000",
      "—",
-     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction le 01/09/2026",
+     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction",
      ""
     ],
     [
@@ -1589,7 +1589,7 @@
      "Chirurgie",
      "12 000",
      "—",
-     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction le 01/09/2026",
+     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction",
      ""
     ],
     [
@@ -1598,7 +1598,7 @@
      "Chirurgie",
      "15 000",
      "—",
-     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction le 01/09/2026",
+     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction",
      ""
     ],
     [
@@ -1607,7 +1607,7 @@
      "Chirurgie",
      "15 000",
      "—",
-     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction le 01/09/2026",
+     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction",
      ""
     ],
     [
@@ -1616,7 +1616,7 @@
      "Gynéco-obstétrique",
      "20 000",
      "15 000− 5 000",
-     "Rapport maternité 27/08/2026 — Module A ; tarif arrêté par la Direction le 01/09/2026Tarif aligné sur l’AMIU (la SAA se pratique par AMIU), arrêté par la Direction le 01/09/2026.",
+     "Rapport maternité 27/08/2026 — Module A ; tarif arrêté par la DirectionTarif aligné sur l’AMIU (la SAA se pratique par AMIU), arrêté par la Direction.",
      ""
     ],
     [
@@ -2686,7 +2686,7 @@
     "Tarifs des analyses de laboratoire BAGUIDI",
     ""
    ],
-   "tiroir": "LAB-HIV — HIVCodeLAB-HIVDésignationHIVFamilleLABOPrix non assuré3 500 FCFAPrix assuré2 500 FCFACouvertureToutes compagniesDocument d’origineTarifs des analyses de laboratoire BAGUIDIPrix arrêté par la Direction le 26/08/2026 — la grille ne le portait pas. Aligné sur les sérologies voisines : hépatite B et TPHA, 2 500 / 3 500."
+   "tiroir": "LAB-HIV — HIVCodeLAB-HIVDésignationHIVFamilleLABOPrix non assuré3 500 FCFAPrix assuré2 500 FCFACouvertureToutes compagniesDocument d’origineTarifs des analyses de laboratoire BAGUIDIPrix arrêté par la Direction — la grille ne le portait pas. Aligné sur les sérologies voisines : hépatite B et TPHA, 2 500 / 3 500."
   },
   {
    "code": "HYD",
@@ -3803,98 +3803,98 @@
      "CONS",
      "Consultation généraliste",
      "Médecine générale",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "CSPE",
      "Consultation spécialiste",
      "Chirurgie",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "CCPN",
      "Consultation prénatale (CPN)",
      "Maternité",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "MATE",
      "Maternité",
      "Maternité",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "OBSE",
      "Mise en observation",
      "Soins et observation",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "HOSP",
      "Hospitalisation",
      "Soins et observation",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "LABO",
      "Laboratoire",
      "Laboratoire",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "PHAR",
      "Pharmacie",
      "Pharmacie",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "SOIN",
      "Soins",
      "Soins et observation",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "ECHO",
      "Échographie",
      "Imagerie médicale",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "CHIR",
      "Chirurgie",
      "Chirurgie",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "DOMI",
      "Soins à domicile",
      "Soins et observation",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "CERT",
      "Certificat médical",
      "Médecine générale",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "AMBU",
      "Ambulance",
      "Accueil",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ]
    ]

@@ -18,7 +18,7 @@ library;
 typedef FicheSpec = Map<String, Object?>;
 
 /// La provenance écrite sur chaque fiche semée.
-const specSource = 'Spécialité de la Clinique Baguidi — modèle de consultation arrêté par la Direction (09/11/2026)';
+const specSource = 'Spécialité de la Clinique Baguidi — modèle de consultation arrêté par la Direction';
 
 /// Un champ de modèle. `type` : `texte` · `longtexte` · `nombre` · `choix` · `oui_non` · `date`.
 Map<String, Object?> _q(String code, String libelle, String type,

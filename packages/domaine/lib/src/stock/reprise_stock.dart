@@ -1,10 +1,10 @@
-/// REPRISE SAGE 100 (M6) — port de `SIGH.sage` (prototype_html/assets/js/data-sage.js) et des règles de `m6-import-grand-stock`.
+/// REPRISE DE STOCK (M6) — règles de `m6-import-grand-stock`.
 ///
-/// Le stock initial n'a pas été saisi : il provient de l'import de l'inventaire « Grand Stock » (SAGE 100, arrêté au 15/07/2026). Le document FAIT FOI sur ce
+/// Le stock initial n'a pas été saisi : il provient de l'import d'un fichier d'inventaire du Grand Stock. Le document FAIT FOI sur ce
 /// qu'il porte ; la valorisation que la clinique ajoute pour les références qu'il ne valorise pas vit à part (collection `valorisationsSage`, une SURCOUCHE
 /// datée et signée) — écraser le document ferait perdre la distinction entre ce qu'il disait et ce que la clinique a décidé.
 ///
-/// Les données (lot d'import, 184 articles, catalogue tarifaire) sont un référentiel STATIQUE de la maquette : `donnees_sage.dart`, ENGENDRÉ par
+/// Les données (lot d'import, 184 articles, catalogue tarifaire) sont un référentiel STATIQUE de la maquette : `donnees_reprise.dart`, ENGENDRÉ par
 /// `prototype_html/build/vecteurs-reprise.js`. Les règles (unité, seuil proposé, rapprochement) sont REJOUÉES sur les vecteurs.
 library;
 
@@ -13,11 +13,11 @@ import 'dart:convert';
 import '../format/format_fr.dart';
 import '../format/js.dart';
 import '../format/recherche.dart';
-import 'donnees_sage.dart';
+import 'donnees_reprise.dart';
 
-/// Un article de l'inventaire SAGE tel que le document le porte.
-class ArticleSage {
-  const ArticleSage({
+/// Un article de l'inventaire repris tel que le document le porte.
+class ArticleReprise {
+  const ArticleReprise({
     required this.code,
     required this.designation,
     required this.quantite,
@@ -55,25 +55,28 @@ class RapprochementTarif {
   final String correspondance;
 }
 
-class ReferentielSage {
-  ReferentielSage._(this.lot, this.articles, this.catalogue, this.categories);
+class ReferentielReprise {
+  ReferentielReprise._(this.lot, this.articles, this.catalogue, this.categories);
   final Map<String, Object?> lot;
-  final List<ArticleSage> articles;
+  final List<ArticleReprise> articles;
   final List<Map<String, Object?>> catalogue;
   final Map<String, String> categories;
 
-  static ReferentielSage? _instance;
+  /// Le référentiel VIDE : la livraison sans jeu ne porte aucun article repris (la clinique importe son fichier d'inventaire).
+  static final ReferentielReprise vide = ReferentielReprise._(const <String, Object?>{}, const <ArticleReprise>[], const <Map<String, Object?>>[], const <String, String>{});
+
+  static ReferentielReprise? _instance;
 
   /// Le référentiel de la maquette, décodé une fois.
-  static ReferentielSage get instance => _instance ??= _lire(donneesSageJson);
+  static ReferentielReprise get instance => _instance ??= _lire(donneesRepriseJson);
 
-  static ReferentielSage _lire(String json) {
+  static ReferentielReprise _lire(String json) {
     final d = (jsonDecode(json) as Map).cast<String, Object?>();
-    return ReferentielSage._(
+    return ReferentielReprise._(
       (d['lot'] as Map).cast(),
       [
         for (final a in (d['articles'] as List).cast<Map>())
-          ArticleSage(
+          ArticleReprise(
             code: '${a['code']}',
             designation: '${a['designation']}',
             quantite: a['quantite'] as num,
@@ -101,13 +104,13 @@ class ReferentielSage {
   /// `SG.rapprochement()` recalculé à partir des désignations du catalogue : les vecteurs le comparent à celui de la maquette.
   List<RapprochementTarif> rapprochement() {
     String cle(String s) => normaliser(s).replaceAll(RegExp(r'[^a-z0-9]'), '');
-    final index = <String, ArticleSage>{for (final a in articles) cle(a.designation): a};
+    final index = <String, ArticleReprise>{for (final a in articles) cle(a.designation): a};
     return [
       for (final t in catalogue)
         () {
           final dt = '${t['designation']}';
           final exact = index[cle(dt)];
-          ArticleSage? approche = exact;
+          ArticleReprise? approche = exact;
           if (approche == null) {
             final kt = cle(dt);
             String debut(String s) => s.length > 10 ? s.substring(0, 10) : s;
@@ -143,14 +146,14 @@ Map<String, Object?>? valorisationDe(Object? code, Iterable<Map<String, Object?>
     valorisations.where((v) => v['code'] == code).firstOrNull;
 
 /// Le prix retenu : celui du document s'il existe, sinon celui qu'on a saisi (`null` : à saisir).
-num? prixRevient(ArticleSage a, Iterable<Map<String, Object?>> valorisations) {
+num? prixRevient(ArticleReprise a, Iterable<Map<String, Object?>> valorisations) {
   if (a.valorise) return a.cump;
   final v = valorisationDe(a.code, valorisations);
   return v == null ? null : v['prixRevient'] as num?;
 }
 
 /// « Non valorisé » veut dire : ni par le document, ni par la clinique.
-bool resteSansPrix(ArticleSage a, Iterable<Map<String, Object?>> valorisations) =>
+bool resteSansPrix(ArticleReprise a, Iterable<Map<String, Object?>> valorisations) =>
     !a.valorise && valorisationDe(a.code, valorisations) == null;
 
 /// Les cinq indicateurs de l'écran.
@@ -172,7 +175,7 @@ class KpisReprise {
 }
 
 KpisReprise kpisReprise(
-    List<ArticleSage> articles, Iterable<Map<String, Object?>> valorisations) {
+    List<ArticleReprise> articles, Iterable<Map<String, Object?>> valorisations) {
   final sans = articles.where((a) => resteSansPrix(a, valorisations)).toList();
   final repris = articles.where((a) => !a.valorise && !resteSansPrix(a, valorisations)).toList();
   final ajoute = repris.fold<num>(
@@ -188,7 +191,7 @@ KpisReprise kpisReprise(
 }
 
 /// La fiche de surcouche à écrire (`saisirValorisation`). [auteur] : l'identifiant de l'agent ; [jour] : `YYYY-MM-DD`.
-Map<String, Object?> ficheValorisation(ArticleSage a,
+Map<String, Object?> ficheValorisation(ArticleReprise a,
         {required num prixRevient,
         required String source,
         String? observation,
@@ -205,5 +208,5 @@ Map<String, Object?> ficheValorisation(ArticleSage a,
     };
 
 /// Le message de succès d'une valorisation : « Référence valorisée. » et son détail.
-String detailValorisation(ArticleSage a, num prixRevient) =>
+String detailValorisation(ArticleReprise a, num prixRevient) =>
     '${a.designation} — ${money(prixRevient, avecDevise: false)} l’unité, soit ${money(prixRevient * a.quantite, avecDevise: false)} de stock.';
