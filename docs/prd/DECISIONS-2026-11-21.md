@@ -306,3 +306,11 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 |---|---|---|
 | Manuel utilisateur | Blocs des écrans déplacés (Accueil) | À CORRIGER après la régénération du catalogue (les blocs restent dans la section Hospitalisation tant que `generer-catalogue.mjs` n'est pas relancé) |
 | Dossier opératoire | Écran vide (image 155) | REPRENDRE l'écran avec son design et son contenu : sélecteur d'intervention, pré/per/post-opératoire, consentement, CPA, check-lists, comptes rendus ; sans bandeaux explicatifs |
+
+## Décisions du 24/11/2026 (appairage : utilisateur attribué, relais, vecteurs RH)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Indicateurs RH corrigés | Vecteurs de la maquette | Les vecteurs de la maquette ne doivent PLUS garder l'ancienne valeur des trois indicateurs corrigés : corriger les vecteurs et rétablir la comparaison (plus d'écart déclaré) |
+| Appairage : utilisateur attribué | Poste fileul et mobile | Le poste fileul ET l'application mobile TIENNENT COMPTE de l'utilisateur attribué ; un poste fileul ne reçoit PLUS les empreintes des mots de passe des autres comptes (seulement le compte attribué) ; le poste attribué se connecte avec le CODE D'APPAIRAGE puis peut CHANGER son mot de passe, sauvegardé au poste ; le compte créé par la mère se synchronise |
+| Synchronisation des postes fileuls | Chemin | PAR LE RELAIS (et non plus seulement le réseau local) : décision de la Direction du 24/11/2026 ; à instruire par une ADR (relais opaque, chiffrement de bout en bout, volumes, révocation) |
