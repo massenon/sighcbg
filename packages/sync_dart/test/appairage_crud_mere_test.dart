@@ -93,6 +93,8 @@ void main() {
       ('specialites', 'S1', {'nom': 'Biologie'}),
     ]) {
       await mere.journaliser({'id': 'cfg-${n++}', 'collection': col, 'fiche': id, 'type': 'creer', 'hlc': 1}, champs, 'mere');
+      // Les comptes voyagent par l'INSTANTANÉ DE COMPTES (24/11/2026), lu dans les fiches de la mère.
+      await mere.ecrire(col, id, Fiche(champs, const {}, false));
     }
     final c = await chez('POST', '/admin/code', {'etiquette': 'Labo', 'role': 'fileul', 'utilisateur': 'USR009', 'utilisateur_libelle': 'Erreur'});
     final m = await chez('POST', '/admin/code/modifier', {'ref': c['ref'], 'utilisateur': 'USR003', 'utilisateur_libelle': 'Bio Labo (Laborantin)', 'profil': 'laborantin', 'par': 'admin'});

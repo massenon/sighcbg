@@ -66,7 +66,14 @@ class _DemarrageState extends State<Demarrage> {
   @override
   Widget build(BuildContext context) {
     final m = _moteur;
-    if (m != null) return SighMobile(moteur: m, coffre: CoffrePinSecurise(widget.stockage, iterations: widget.iterationsPin), horlogeVerrou: widget.horlogeVerrou);
+    if (m != null) {
+      return SighMobile(
+          moteur: m,
+          coffre: CoffrePinSecurise(widget.stockage, iterations: widget.iterationsPin),
+          // Le mot de passe local d'un téléphone ATTRIBUÉ (24/11/2026) : même coffre du système, d'autres clés.
+          coffreMotDePasse: CoffreMotDePasseSecurise(widget.stockage, iterations: widget.iterationsPin),
+          horlogeVerrou: widget.horlogeVerrou);
+    }
     return MaterialApp(
       title: IdentiteClinique.logiciel,
       debugShowCheckedModeBanner: false,
@@ -113,9 +120,12 @@ class EcranStockageIndisponible extends StatelessWidget {
 
 class SighMobile extends StatefulWidget {
   /// [coffre] absent : aucun verrou. C'est le cas des tests d'écran, jamais celui de l'application (`main` le fournit toujours).
-  const SighMobile({super.key, required this.moteur, this.coffre, this.horlogeVerrou});
+  const SighMobile({super.key, required this.moteur, this.coffre, this.coffreMotDePasse, this.horlogeVerrou});
   final MoteurMobile moteur;
   final CoffrePin? coffre;
+
+  /// Le coffre du mot de passe local d'un téléphone ATTRIBUÉ (24/11/2026) ; absent : le code PIN seul (tests d'écran).
+  final CoffrePin? coffreMotDePasse;
 
   /// L'horloge du verrou (le blocage de 30 s se compte avec elle) ; absente, l'heure du téléphone. Les tests la déplacent.
   final DateTime Function()? horlogeVerrou;
@@ -148,6 +158,8 @@ class _SighMobileState extends State<SighMobile> {
           horloge: widget.horlogeVerrou,
           appaire: widget.moteur.profil != null,
           identite: _identite,
+          compte: widget.moteur is ExtensionsCompte ? widget.moteur as ExtensionsCompte : null,
+          coffreMotDePasse: widget.coffreMotDePasse,
           child: child ?? const SizedBox.shrink(),
         ),
       ),

@@ -221,6 +221,24 @@ void main() {
       expect(nouvelle['secteur'], 'hospitalisation');
     });
 
+    test('téléphone ATTRIBUÉ (24/11/2026) : l\'exécutant est le soignant du compte attribué, le nom saisi ne compte plus ; sans rattachement : AGENT_NON_RATTACHE, jamais EXECUTANT_INCONNU', () {
+      final m = hopital();
+      m.collection('personnel').ajouterSansJournal({'id': 'PER-INF', 'statut': 'actif', 'nomComplet': 'Awa K.'});
+      m.collection('soignants').mettreAJour('S1', {'personnelId': 'PER-INF'});
+      m.collection('utilisateurs').ajouterSansJournal({'id': 'USR-INF', 'identifiant': 'awa.k', 'nomComplet': 'Awa K.', 'role': 'infirmier', 'statut': 'actif', 'employeId': 'PER-INF'});
+      m.collection('utilisateurs').ajouterSansJournal({'id': 'USR-SANS', 'identifiant': 'sans', 'nomComplet': 'Sans Dossier', 'role': 'infirmier', 'statut': 'actif'});
+      Fiche attribue(String compte) => {...depot(d.mobGenreServiceAdministrer, 'PR1|0', auteur: 'Nom saisi au hasard'), d.mobChampUtilisateurAppareil: compte};
+      final sans = ExecutionServicePoste.appliquer(m, attribue('USR-SANS'), gestes: gestes(), maintenant: aujourdhui);
+      expect(sans.code, 'AGENT_NON_RATTACHE');
+      final ok = ExecutionServicePoste.appliquer(m, attribue('USR-INF'), gestes: gestes(), maintenant: aujourdhui);
+      expect(ok.etat, d.valDepotAppliquee, reason: '${ok.code} ${ok.motif}');
+      final nouvelle = m.collection('administrations').actives.firstWhere((a) => a['id'] != 'AD0');
+      expect(nouvelle['executantId'], 'S1');
+      final fait = ExecutionServicePoste.appliquer(m, {...depot(d.mobGenreServiceFait, 'T1', auteur: 'Nom saisi au hasard'), d.mobChampUtilisateurAppareil: 'USR-INF'}, gestes: gestes(), maintenant: aujourdhui);
+      expect(fait.etat, d.valDepotAppliquee);
+      expect(m.collection('taches').parId('T1')!['faitPar'], 'Awa K.', reason: 'le geste est fait au nom de l\'utilisateur attribué');
+    });
+
     test('le dépôt d\'un téléphone d\'un autre service est refusé : HORS_SERVICE (cloisonnement RG-13)', () {
       final m = hopital();
       final r = ExecutionServicePoste.appliquer(m, depot(d.mobGenreServiceAdministrer, 'PR1|0', service: svcB), gestes: gestes(), maintenant: aujourdhui);

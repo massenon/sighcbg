@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../core/theme.dart';
+import '../moteur/moteur_mobile.dart' show ExtensionsCompte;
+import 'premiere_connexion.dart';
 
 /// Le pavé du code PIN : douze touches dans l'ordre de la page du simulateur (chiffres, un vide, 0, effacer), quatre points pleins au fur et à mesure.
 class PavePin extends StatelessWidget {
@@ -185,8 +187,13 @@ class _EcranDefinirPinState extends State<EcranDefinirPin> {
 /// l'arrière-plan passé ce délai. L'écran en dessous reste monté (la saisie en cours n'est pas perdue). Sans [coffre], aucun verrou : c'est le cas des
 /// tests d'écran, jamais celui de l'application (`main`).
 class GardeVerrou extends StatefulWidget {
-  const GardeVerrou({super.key, required this.coffre, required this.child, this.delai, this.horloge, this.appaire = true, this.identite});
+  const GardeVerrou({super.key, required this.coffre, required this.child, this.delai, this.horloge, this.appaire = true, this.identite, this.compte, this.coffreMotDePasse});
   final CoffrePin? coffre;
+
+  /// L'UTILISATEUR ATTRIBUÉ (24/11/2026) : quand la mère a attribué le téléphone et que son code d'appairage est gardé, le verrou demande le MOT DE PASSE local (défini à la première
+  /// connexion avec le code) au lieu du code PIN. [compte] absent ou téléphone non attribué : le code PIN, comme avant.
+  final ExtensionsCompte? compte;
+  final CoffrePin? coffreMotDePasse;
   final Widget child;
   final Duration? delai;
   final DateTime Function()? horloge;
@@ -206,6 +213,7 @@ class _GardeVerrouState extends State<GardeVerrou> with WidgetsBindingObserver {
   Timer? _inactivite;
   bool _verrouille = true;
   bool? _aCode;
+  bool? _aMotDePasse;
   DateTime? _quitteLe;
   late MobPin _pin = MobPin(widget.coffre ?? CoffrePinMemoire(), horloge: widget.horloge);
 
@@ -222,7 +230,23 @@ class _GardeVerrouState extends State<GardeVerrou> with WidgetsBindingObserver {
       unawaited(widget.coffre!.aUnCode().then((a) {
         if (mounted) setState(() => _aCode = a);
       }));
+      _lireMotDePasse();
     }
+  }
+
+  void _lireMotDePasse() {
+    final c = widget.coffreMotDePasse;
+    if (c == null) return;
+    unawaited(c.aUnCode().then((a) {
+      if (mounted) setState(() => _aMotDePasse = a);
+    }));
+  }
+
+  /// Le téléphone est-il ATTRIBUÉ (identité reçue de la mère, code d'appairage gardé) ? Alors le mot de passe local remplace le code PIN.
+  bool get _attribue {
+    final c = widget.compte;
+    if (c == null || widget.coffreMotDePasse == null || c.utilisateurAttribue == null) return false;
+    return c.codePremiereConnexionEnAttente || c.codePremiereConnexionConsomme || (_aMotDePasse ?? false);
   }
 
   @override
@@ -256,6 +280,7 @@ class _GardeVerrouState extends State<GardeVerrou> with WidgetsBindingObserver {
       unawaited(widget.coffre!.aUnCode().then((a) {
         if (mounted) setState(() => _aCode = a);
       }));
+      _lireMotDePasse();
     }
   }
 
@@ -286,7 +311,21 @@ class _GardeVerrouState extends State<GardeVerrou> with WidgetsBindingObserver {
     if (widget.coffre == null) return widget.child;
     final enteteVerrou = _couvre ? widget.identite?.call() : null;
     final Widget verrou;
-    if (_aCode == null) {
+    if (_attribue) {
+      verrou = _aMotDePasse == null
+          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+          : !_aMotDePasse!
+              ? EcranPremiereConnexionMobile(
+                  compte: widget.compte!,
+                  coffre: widget.coffreMotDePasse!,
+                  horloge: widget.horloge,
+                  termine: () => setState(() {
+                        _aMotDePasse = true;
+                        _verrouille = false;
+                        _activite();
+                      }))
+              : EcranMotDePasseMobile(key: ValueKey(_pin), compte: widget.compte!, coffre: widget.coffreMotDePasse!, ouvrir: _ouvrir, horloge: widget.horloge);
+    } else if (_aCode == null) {
       verrou = const Scaffold(body: Center(child: CircularProgressIndicator()));
     } else if (!_aCode!) {
       verrou = EcranDefinirPin(

@@ -9,6 +9,7 @@ import 'dart:io' show Platform;
 
 import '../../core/identifiants.dart';
 import '../../core/jetons_shell.dart';
+import '../../core/profil_poste.dart' show UtilisateurPosteCourant;
 import '../../core/service_parametres.dart' show seuilClinique;
 import '../../donnees/verrou_secours_poste.dart';
 import '../../kit/kit.dart';
@@ -121,6 +122,9 @@ class _EtatConnexion extends State<EcranConnexion> {
 
   /// Le compte dont le mot de passe est juste mais à CHANGER avant d'ouvrir la session (mot de passe provisoire, première connexion, renouvellement échu).
   AccCompte? _aChanger;
+
+  /// La saisie était le CODE D'APPAIRAGE de l'utilisateur attribué (24/11/2026) : le panneau est celui de la PREMIÈRE CONNEXION, et la définition du mot de passe consomme le code.
+  bool _premiere = false;
   final _nouveau = TextEditingController();
   final _confirmation = TextEditingController();
 
@@ -150,7 +154,17 @@ class _EtatConnexion extends State<EcranConnexion> {
     if (!_motifLu) {
       _motifLu = true;
       if (ContexteAutonome.of(context).session?.motifFermeture == 'cloturee') _erreur = accMessageSessionCloturee;
+      // Un poste ATTRIBUÉ (24/11/2026) n'ouvre de session que pour son utilisateur : son identifiant est proposé d'office.
+      final attribue = UtilisateurPosteCourant.valeur.value;
+      final compte = attribue == null ? null : ContexteAutonome.of(context).magasin.collection('utilisateurs').parId(attribue);
+      if (compte != null && _id.text.isEmpty) _id.text = '${compte['identifiant'] ?? ''}';
     }
+  }
+
+  /// Le poste est attribué et son utilisateur n'a pas encore ouvert sa première session : l'écran le dit (code d'appairage attendu).
+  bool _codeAttendu(ContexteAutonome x) {
+    final attribue = UtilisateurPosteCourant.valeur.value;
+    return attribue != null && ServiceIdentifiants.de(x.magasin).codeAppairageEnAttente(attribue);
   }
 
   Set<String> _rolesArchives(ContexteAutonome x) => {
@@ -190,6 +204,7 @@ class _EtatConnexion extends State<EcranConnexion> {
     if (r.doitChanger) {
       setState(() {
         _aChanger = c;
+        _premiere = r.premiereConnexion;
         _erreur = null;
       });
       return;
@@ -206,7 +221,9 @@ class _EtatConnexion extends State<EcranConnexion> {
   Future<void> _changer() async {
     final x = ContexteAutonome.of(context);
     final c = _aChanger!;
-    final refus = accControlerNouveauMotDePasse(_nouveau.text, _confirmation.text, identifiant: c.identifiant, ancien: _mdp.text);
+    // À la première connexion, le refus de la politique est NOMMÉ (MOT_DE_PASSE_FAIBLE) avec la règle manquante ; le code d'appairage n'est pas un mot de passe acceptable.
+    final refusPremiere = _premiere ? uaRefusNouveauMotDePasse(_nouveau.text, _confirmation.text, identifiant: c.identifiant, ancien: _mdp.text) : null;
+    final refus = _premiere ? (refusPremiere == null ? null : '${refusPremiere.motif} ${refusPremiere.geste}.') : accControlerNouveauMotDePasse(_nouveau.text, _confirmation.text, identifiant: c.identifiant, ancien: _mdp.text);
     if (refus != null) {
       setState(() => _erreur = refus);
       return;
@@ -224,10 +241,13 @@ class _EtatConnexion extends State<EcranConnexion> {
       return;
     }
     await ServiceIdentifiants.de(x.magasin).definir(id, _nouveau.text, par: c.nom, doitChanger: false, maintenant: x.maintenant);
+    // Le mot de passe est défini et SAUVEGARDÉ AU POSTE (haché Argon2id) ; son empreinte part vers la mère par la synchronisation. Le code d'appairage a servi : il ne vaut plus.
+    if (_premiere) ServiceIdentifiants.de(x.magasin).consommerCodeAppairage(id, maintenant: x.maintenant);
     if (!mounted) return;
     setState(() {
       _occupe = false;
       _aChanger = null;
+      _premiere = false;
     });
     _ouvrirSession(x, c);
   }
@@ -281,8 +301,10 @@ class _EtatConnexion extends State<EcranConnexion> {
   }
 
   Widget _panneauChangement() => SceneAcces(
-        titre: 'Choisir un nouveau mot de passe',
-        sousTitre: 'Le mot de passe provisoire doit être remplacé avant d’ouvrir la session.',
+        titre: _premiere ? 'Première connexion : définir votre mot de passe' : 'Choisir un nouveau mot de passe',
+        sousTitre: _premiere
+            ? 'Le code d’appairage a servi une seule fois. Choisissez votre mot de passe : il est gardé haché sur ce poste, et seule son empreinte est transmise au poste principal.'
+            : 'Le mot de passe provisoire doit être remplacé avant d’ouvrir la session.',
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           ChampAcces(cle: const Key('acces:nouveau'), libelle: 'Nouveau mot de passe', controleur: _nouveau, indicatif: '••••••••', masque: true, autofocus: true),
           const SizedBox(height: 16),
@@ -299,8 +321,9 @@ class _EtatConnexion extends State<EcranConnexion> {
           const SizedBox(height: 16),
           BoutonSigh(libelle: 'Définir le mot de passe et se connecter', taille: TailleBouton.lg, onPressed: _changer),
         ]),
-        pied: LienAcces('← Utiliser un autre compte', onTap: () => setState(() {
+        pied: LienAcces(_premiere ? '← Revenir à la connexion' : '← Utiliser un autre compte', onTap: () => setState(() {
               _aChanger = null;
+              _premiere = false;
               _mdp.clear();
               _erreur = null;
             })),
@@ -322,7 +345,7 @@ class _EtatConnexion extends State<EcranConnexion> {
         const SizedBox(height: 16),
         ChampAcces(
             cle: const Key('acces:motdepasse'),
-            libelle: 'Mot de passe',
+            libelle: _codeAttendu(ContexteAutonome.of(context)) ? 'Code d’appairage (première connexion)' : 'Mot de passe',
             controleur: _mdp,
             indicatif: '••••••••',
             masque: true,
@@ -336,6 +359,13 @@ class _EtatConnexion extends State<EcranConnexion> {
         const SizedBox(height: 16),
         Center(child: LienAcces('J’ai perdu mon mot de passe administrateur', petit: true, onTap: () => ContexteAutonome.of(context).aller('auth-secours'))),
         const SizedBox(height: 16),
+        if (_codeAttendu(ContexteAutonome.of(context)))
+          Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: KeyedSubtree(
+                  key: const Key('acces:premiere-connexion'),
+                  child: NoteSigh('Première connexion sur ce poste : saisissez le code d’appairage remis par l’administrateur, puis choisissez votre mot de passe. Le code ne sert qu’une fois.',
+                      icone: LucideIcons.keyRound))),
         _noteSecurite(noteConnexion),
         if (ServiceIdentifiants.provisoireAffiche != null) _bandeauProvisoire(ServiceIdentifiants.provisoireAffiche!),
       ]),
@@ -496,15 +526,21 @@ class _EtatReinit extends State<EcranReinitialisation> {
     if (!mounted) return;
     setState(() => _occupe = false);
     if (ServiceIdentifiants.provisoireAffiche?.identifiant == c.identifiant) ServiceIdentifiants.provisoireAffiche = null;
-    ToastsSigh.afficher(context, 'Mot de passe mis à jour.', type: TypeToast.succes, detail: 'Conservé haché (Argon2id) ; reconnexion avec le nouveau mot de passe.');
+    final connecte = x.session?.compte != null;
+    ToastsSigh.afficher(context, 'Mot de passe mis à jour.',
+        type: TypeToast.succes,
+        detail: connecte
+            ? 'Enregistré sur ce poste, haché (Argon2id) ; seule son empreinte part vers le poste principal à la synchronisation.'
+            : 'Conservé haché (Argon2id) ; reconnexion avec le nouveau mot de passe.');
+    // Changé depuis le profil d'une session ouverte : on revient à l'accueil du rôle ; sinon, à la connexion.
     _suite = Timer(const Duration(milliseconds: 1000), () {
-      if (mounted) x.aller('index');
+      if (mounted) x.aller(connecte ? (x.donnees?.matrice.accueil(c.role) ?? 'plan-du-site') : 'index');
     });
   }
 
   @override
   Widget build(BuildContext context) => SceneAcces(
-        titre: 'Réinitialiser le mot de passe',
+        titre: ContexteAutonome.of(context).session?.compte != null ? 'Changer mon mot de passe' : 'Réinitialiser le mot de passe',
         sousTitre: 'Politique de mot de passe de la clinique.',
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           ChampAcces(cle: const Key('acces:identifiant'), libelle: 'Identifiant', controleur: _identifiant, indicatif: 'prenom.nom'),
@@ -533,7 +569,9 @@ class _EtatReinit extends State<EcranReinitialisation> {
           const SizedBox(height: 16),
           _noteSecurite('Le mot de passe actuel est vérifié, la politique est appliquée, le nouveau mot de passe est conservé haché (Argon2id) et jamais en clair.'),
         ]),
-        pied: _lienRetour(context, '← Retour à la connexion', 'index'),
+        pied: ContexteAutonome.of(context).session?.compte != null
+            ? LienAcces('← Revenir à mon poste', onTap: () => ContexteAutonome.of(context).aller(ContexteAutonome.of(context).donnees?.matrice.accueil(ContexteAutonome.of(context).session!.compte!.role) ?? 'plan-du-site'))
+            : _lienRetour(context, '← Retour à la connexion', 'index'),
       );
 }
 

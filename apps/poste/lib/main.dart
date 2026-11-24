@@ -484,11 +484,14 @@ Future<void> main() async {
     // Le profil du poste (rôle fixé par le code d'appairage de la mère) borne les écrans ouverts ; l'utilisateur attribué est le seul à ouvrir une session : relus à chaque démarrage.
     ProfilPosteCourant.valeur.value = params.rejoint && params.profilPoste.isNotEmpty ? params.profilPoste : null;
     UtilisateurPosteCourant.valeur.value = params.rejoint && params.utilisateurPoste.isNotEmpty ? params.utilisateurPoste : null;
+    // Un poste ATTRIBUÉ ne garde que le compte de son utilisateur (Direction, 24/11/2026) : un poste mis à jour retire, dès le démarrage, les comptes d'autres utilisateurs qu'il détenait.
+    ServiceIdentifiants.de(magasin).retirerComptesEtrangers(UtilisateurPosteCourant.valeur.value);
     // L'ATTRIBUTION modifiée à la console de la mère (profil daté, utilisateur) arrive par la synchronisation : relue toutes les 10 secondes dans le moteur, appliquée si elle change.
     if (params.mode != ModePoste.mere) {
       Timer.periodic(const Duration(seconds: 10), (_) {
         if (!installation.rattache || !moteur.appaire) return;
         unawaited(installation.appliquerAttribution(profil: moteur.profilPoste ?? '', utilisateur: moteur.utilisateurPoste ?? ''));
+        ServiceIdentifiants.de(magasin).retirerComptesEtrangers(UtilisateurPosteCourant.valeur.value);
       });
     }
     installation.surRattache = (_) => demarrerApplicationEtPont();

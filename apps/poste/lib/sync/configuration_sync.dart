@@ -34,6 +34,9 @@ Set<String> collectionsConfiguration() =>
 /// pas protégées par la garde « réglé sur la mère ».
 const Set<String> collectionsLocalesDuFileul = {'utilisateurs'};
 
+/// Les champs d'un compte que le FILEUL tient lui-même (ils changent à chaque connexion) : une fiche de compte reçue de la mère ne les remplace pas.
+const Set<String> champsLocauxDuCompte = {'echecs', 'dernierAcces', 'reinitialisationDemandeeLe'};
+
 String _empreinte(Fiche f) => jsonEncode(f);
 
 /// Côté MÈRE : publie les fiches de configuration qui ont changé. Un geste sur une collection de configuration réarme une minuterie (1 s) ; la publication
@@ -185,7 +188,13 @@ class ApplicateurConfiguration {
         for (final p in await liste(nom)) {
           final f = <String, Object?>{...p.data, 'id': p.data['id'] ?? p.id, if (p.archive) 'statut': 'archive'};
           final local = col.parId(f['id']);
-          if (nom == 'utilisateurs' && local != null) continue;
+          // UN COMPTE MODIFIÉ PAR LA MÈRE SE SYNCHRONISE (Direction, 24/11/2026) : la fiche reçue remplace la locale, sauf les champs que ce poste tient lui-même (compteur
+          // d'échecs, dernier accès, demande de réinitialisation). Avant ce lot, un compte n'était jamais écrasé : un rôle ou un nom changé à la mère n'arrivait pas.
+          if (nom == 'utilisateurs' && local != null) {
+            final fusion = <String, Object?>{...f, for (final k in champsLocauxDuCompte) if (local.containsKey(k)) k: local[k]};
+            if (col.appliquerDistante(fusion)) n++;
+            continue;
+          }
           if (nom == 'identifiants' && local != null) {
             final distant = DateTime.tryParse('${f['definiLe'] ?? ''}');
             final ici = DateTime.tryParse('${local['definiLe'] ?? ''}');

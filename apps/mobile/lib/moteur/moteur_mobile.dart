@@ -1,4 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:cryptography/cryptography.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:sigh_domaine/sigh_domaine.dart'
@@ -85,6 +89,74 @@ abstract class ExtensionsSynchro {
   Future<void> reappairer({required String code, required String cleClinique, required String agent});
 }
 
+/// L'IDENTITÉ ATTRIBUÉE par la mère au téléphone (24/11/2026) : nom, rôle, agent rattaché (dossier du personnel), fonction. Jamais une empreinte.
+class UtilisateurAttribueMobile {
+  const UtilisateurAttribueMobile({required this.id, required this.nom, this.role, this.agent, this.fonction, this.libelle});
+  final String id, nom;
+  final String? role, agent, fonction, libelle;
+
+  /// Lit l'identité rangée par le moteur (JSON) ; `null` : téléphone non attribué.
+  static UtilisateurAttribueMobile? depuis(String? brut) {
+    if (brut == null || brut.isEmpty) return null;
+    try {
+      final j = (jsonDecode(brut) as Map).cast<String, Object?>();
+      final id = '${j['id'] ?? ''}';
+      if (id.isEmpty) return null;
+      String? v(String k) => j[k] == null || '${j[k]}'.isEmpty ? null : '${j[k]}';
+      return UtilisateurAttribueMobile(id: id, nom: v('nom') ?? id, role: v('role'), agent: v('agent'), fonction: v('fonction'), libelle: v('libelle'));
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+/// L'UTILISATEUR ATTRIBUÉ SUR LE TÉLÉPHONE (24/11/2026) : une interface à part (les faux des tests de l'interface ne la portent que s'ils la veulent).
+abstract class ExtensionsCompte {
+  /// L'identité attribuée par la mère ; `null` : téléphone non attribué (il garde son code PIN).
+  UtilisateurAttribueMobile? get utilisateurAttribue;
+
+  /// Le code d'appairage attend la première connexion (empreinte gardée, non consommée).
+  bool get codePremiereConnexionEnAttente;
+
+  /// Le code d'appairage a déjà servi (CODE_DEJA_UTILISE s'il est ressaisi).
+  bool get codePremiereConnexionConsomme;
+
+  /// La saisie est-elle le code d'appairage ? (comparaison à l'empreinte, sans effet.)
+  Future<bool> verifierCodeAppairage(String saisie);
+
+  /// Le code a servi à la première connexion (le mot de passe local est défini) : il ne vaut plus, et la mère en est avisée.
+  Future<void> consommerCodeAppairage();
+}
+
+/// L'EMPREINTE du code d'appairage gardée par le téléphone : PBKDF2-HMAC-SHA256 salé (comme le code PIN), jamais le code. Le code est normalisé comme la mère l'émet (majuscules).
+class EmpreinteCode {
+  static const int _iterations = 60000;
+
+  static Future<List<int>> _deriver(String code, List<int> sel, int iterations) async {
+    final kdf = Pbkdf2(macAlgorithm: Hmac.sha256(), iterations: iterations, bits: 256);
+    return (await kdf.deriveKeyFromPassword(password: code.trim().toUpperCase(), nonce: sel)).extractBytes();
+  }
+
+  static Future<String> calculer(String code) async {
+    final rng = Random.secure();
+    final sel = List<int>.generate(16, (_) => rng.nextInt(256));
+    return jsonEncode({'sel': base64Encode(sel), 'hache': base64Encode(await _deriver(code, sel, _iterations)), 'iterations': _iterations});
+  }
+
+  static Future<bool> verifier(String? empreinte, String saisie) async {
+    if (empreinte == null || empreinte.isEmpty) return false;
+    final j = jsonDecode(empreinte) as Map;
+    final a = await _deriver(saisie, base64Decode('${j['sel']}'), (j['iterations'] as num).toInt());
+    final b = base64Decode('${j['hache']}');
+    if (a.length != b.length) return false;
+    var d = 0;
+    for (var i = 0; i < a.length; i++) {
+      d |= a[i] ^ b[i];
+    }
+    return d == 0;
+  }
+}
+
 /// Ce que l'interface sait du moteur. Rien d'autre : en test c'est un faux, en production `MoteurMobileSync`.
 abstract class MoteurMobile {
   ProfilMobile? get profil;
@@ -154,7 +226,7 @@ class SourceSync implements SourceMobile {
 }
 
 /// Moteur réel : `packages/sync_dart` (même code que le banc d'essai à plusieurs processus).
-class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDirection, ExtensionsService, ExtensionsSynchro {
+class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDirection, ExtensionsService, ExtensionsSynchro, ExtensionsCompte {
   MoteurMobileSync._(this._m, GraineDroits graine) : _droits = SuiviDroits(graine) {
     _minuterie = Timer.periodic(const Duration(seconds: 2), (_) => actualiser());
     // Un téléphone déjà appairé retrouve son profil, son agent et sa fonction au redémarrage (ils vivent dans la base locale, pas en mémoire). Le profil
@@ -171,6 +243,7 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDire
   /// La date de réception des droits déjà lue (ms) : on ne relit les fiches de la mère que quand elle avance.
   int _droitsLusLe = -1;
   ServiceSoignant? _soignant;
+  String? _utilisateurLu;
   Timer? _minuterie;
   final ValueNotifier<EtatMobile> _etat = ValueNotifier(const EtatMobile());
   final ValueNotifier<TableauRecu?> _tableau = ValueNotifier(null);
@@ -233,7 +306,7 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDire
     // Le rôle des droits est celui de la fonction que la MÈRE a fixée (code d'appairage) : jamais une valeur que le téléphone pourrait choisir.
     _droits.definirRole(mobRoleDroits(reception: _profil == ProfilMobile.receptionSecours, fonction: fonction));
     _soignant = _profil == ProfilMobile.soignant && fonction.isNotEmpty
-        ? ServiceSoignant(SourceSync(_m), session: SessionSoignant(agent: _m.base.meta('agent') ?? '', fonction: fonction), droits: _droits)
+        ? ServiceSoignant(SourceSync(_m), session: SessionSoignant(agent: agent, fonction: fonction), droits: _droits)
         : null;
   }
 
@@ -250,6 +323,9 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDire
       throw StateError('${c['code'] ?? 'appairage_refuse'}|${c['motif'] ?? ''}|${c['geste'] ?? ''}');
     }
     _m.base.poserMeta('agent', agent.trim());
+    // Le CODE D'APPAIRAGE devient le premier secret du téléphone s'il est attribué à un utilisateur : seule son EMPREINTE est gardée (PBKDF2, sel), jamais le code.
+    _m.base.poserMeta('code_premiere', await EmpreinteCode.calculer(code));
+    _m.base.poserMeta('code_premiere_consomme', 0);
     unawaited(_m.boucle());
     // La mère répond à la première relève (quelques secondes si elle est joignable) : on l'attend un moment, puis `actualiser` la guette.
     for (var i = 0; i < 40 && !_adopterReponseMere(); i++) {
@@ -262,6 +338,12 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDire
   Future<void> actualiser() async {
     try {
       if (_profil == null && (_m.base.meta('jeton') ?? '').isNotEmpty) _adopterReponseMere();
+      // L'utilisateur attribué a changé à la console de la mère : le téléphone signe désormais en son nom.
+      final u = _m.base.meta('utilisateur') ?? '';
+      if (_profil != null && u != _utilisateurLu) {
+        _utilisateurLu = u;
+        _bati();
+      }
       final (_, c) = await _m.commande('GET /etat', const {}, const {});
       final j = (c! as Map).cast<String, Object?>();
       await _lireDroits((j['droits_maj_le'] as num?)?.toInt() ?? 0);
@@ -307,6 +389,8 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDire
     }
     // La session précédente est abandonnée : le profil, la fonction et le service reviennent par la bienvenue de la mère (le nouveau code les nomme) ; les vues déjà reçues sont retirées.
     _m.base.poserMeta('agent', agent.trim());
+    _m.base.poserMeta('code_premiere', await EmpreinteCode.calculer(code));
+    _m.base.poserMeta('code_premiere_consomme', 0);
     _profil = null;
     _soignant = null;
     _service.value = null;
@@ -449,7 +533,7 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDire
       cible: cible,
       libelle: libelle,
       patientCode: patientCode,
-      auteur: _m.base.meta('agent') ?? '',
+      auteur: agent,
       role: _droits.role ?? '',
       maintenant: maintenant,
       peutExecuter: _droits.peutGeste(gesteExecuterServiceMobile),
@@ -475,7 +559,7 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDire
       famille: famille,
       id: id,
       libelle: libelle,
-      auteur: _m.base.meta('agent') ?? '',
+      auteur: agent,
       role: role ?? '',
       maintenant: maintenant,
       motif: motif,
@@ -528,8 +612,30 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDire
   @override
   SourceMobile get source => SourceSync(_m);
 
+  /// L'agent au nom duquel le téléphone signe : l'UTILISATEUR ATTRIBUÉ par la mère quand il y en a un (24/11/2026), sinon le nom saisi à l'appairage.
   @override
-  String get agent => _m.base.meta('agent') ?? '';
+  String get agent => utilisateurAttribue?.nom ?? (_m.base.meta('agent') ?? '');
+
+  // --- L'UTILISATEUR ATTRIBUÉ (Direction, 24/11/2026) ---------------------------------------------------------------------------------------------------------------------
+
+  @override
+  UtilisateurAttribueMobile? get utilisateurAttribue => UtilisateurAttribueMobile.depuis(_m.base.meta('utilisateur'));
+
+  @override
+  bool get codePremiereConnexionEnAttente => (_m.base.meta('code_premiere') ?? '').isNotEmpty && _m.base.meta('code_premiere_consomme') != '1';
+
+  @override
+  bool get codePremiereConnexionConsomme => _m.base.meta('code_premiere_consomme') == '1';
+
+  @override
+  Future<bool> verifierCodeAppairage(String saisie) => EmpreinteCode.verifier(_m.base.meta('code_premiere'), saisie);
+
+  @override
+  Future<void> consommerCodeAppairage() async {
+    _m.base.poserMeta('code_premiere_consomme', 1);
+    // La mère date la première connexion et la notifie : un message chiffré qui ne porte que sa date (jamais le code ni le mot de passe).
+    await _m.commande('POST /premiere-connexion', const {}, const {});
+  }
 
   @override
   Future<String?> appareil() async {

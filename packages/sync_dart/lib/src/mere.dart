@@ -10,7 +10,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:sigh_domaine/sigh_domaine.dart'
-    show hosCollectionsFusion, appEvtCodeEmis, appEvtCodeModifie, appEvtCodeAnnule, appEvtCodeExpire, appEvtAppareilAppaire, appEvtAppareilModifie, appEvtAppareilRevoque, appEvtEchec, appRefusValidite, appRefusMotif, appLibelleEvenement, hosDecider, hosRefusDroit, champRoleAuteur, DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, collectionsIdentiteContenu, gestionReferenceProvisoire, gestionReferenceDefinitiveDe, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, cleDelaiReponseRelais, seuilEntierA, DroitsGestes, gesteValiderADistance, gesteConsulterTableauMobile, decisionSigneeDeposeeControler, decisionSigneeNormaliserDepot, decisionRefusPublicationSuspendue, refusRejeuSessionCloturee, mereCleSauvegardeScansMinutes, mobGenresService, mobRefusPublicationSuspendue, mobRefusServiceNonAffecte, mobDepotServiceControler, mobPeutExecuterService, mobDepotServiceNormaliser;
+    show hosCollectionsFusion, appEvtPremiereConnexion, uaCollectionComptes, uaCollectionEmpreintes, UaFicheCompte, uaComptesDuPoste, uaRefusEmpreinteDuPoste, appEvtCodeEmis, appEvtCodeModifie, appEvtCodeAnnule, appEvtCodeExpire, appEvtAppareilAppaire, appEvtAppareilModifie, appEvtAppareilRevoque, appEvtEchec, appRefusValidite, appRefusMotif, appLibelleEvenement, hosDecider, hosRefusDroit, champRoleAuteur, DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, collectionsIdentiteContenu, gestionReferenceProvisoire, gestionReferenceDefinitiveDe, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, cleDelaiReponseRelais, seuilEntierA, DroitsGestes, gesteValiderADistance, gesteConsulterTableauMobile, decisionSigneeDeposeeControler, decisionSigneeNormaliserDepot, decisionRefusPublicationSuspendue, refusRejeuSessionCloturee, mereCleSauvegardeScansMinutes, mobGenresService, mobRefusPublicationSuspendue, mobRefusServiceNonAffecte, mobDepotServiceControler, mobPeutExecuterService, mobDepotServiceNormaliser;
 
 import 'commun.dart';
 import 'depot.dart';
@@ -311,7 +311,10 @@ Future<void> migrerSeriesPatients(Depot base) async {
 }
 
 class Appareil {
-  Appareil(this.uuid, this.role, [this.profil, this.fonction, this.service]);
+  Appareil(this.uuid, this.role, [this.profil, this.fonction, this.service, this.utilisateur]);
+
+  /// L'UTILISATEUR SYSTÈME attribué à l'appareil par son code (24/11/2026), lu dans la table de la mère à chaque échange ; `null` : appareil partagé (ou téléphone non attribué).
+  final String? utilisateur;
   final String uuid;
   final String role;
   final String? profil;
@@ -471,6 +474,8 @@ class Mere {
       ('codes', 'cree_le', 'BIGINT'), ('codes', 'expire_note', 'INTEGER DEFAULT 0'), ('codes', 'appareil', 'TEXT'), ('codes', 'par', 'TEXT'),
       ('appareils', 'utilisateur', 'TEXT'), ('appareils', 'utilisateur_libelle', 'TEXT'), ('appareils', 'version', 'TEXT'), ('appareils', 'profil_version', 'BIGINT'),
       ('appareils', 'revoque_le', 'BIGINT'), ('appareils', 'motif_revocation', 'TEXT'), ('appareils', 'code_ref', 'TEXT'),
+      // L'UTILISATEUR ATTRIBUÉ (24/11/2026) : la date de sa PREMIÈRE connexion sur l'appareil et « mot de passe défini » (oui/non), jamais le secret.
+      ('appareils', 'premiere_connexion', 'BIGINT'), ('appareils', 'mdp_defini', 'INTEGER DEFAULT 0'),
     ]) {
       try {
         await base.exec('ALTER TABLE $t ADD COLUMN $c $ty');
@@ -579,6 +584,60 @@ class Mere {
     if (!RegExp(r'^[A-Za-z0-9_.:-]{1,64}$').hasMatch(u)) throw Err(422, 'utilisateur_invalide', 'Utilisateur système invalide.', {'geste': 'Choisir l’utilisateur dans la liste'});
     final l = '${b['utilisateur_libelle'] ?? ''}'.trim();
     return (utilisateur: u, libelle: l.isEmpty ? u : (l.length > 120 ? l.substring(0, 120) : l));
+  }
+
+  // --- L'UTILISATEUR ATTRIBUÉ (Direction, 24/11/2026) -------------------------------------------------------------------------------------------
+  /// L'INSTANTANÉ DE COMPTES d'un poste fileul : les fiches `utilisateurs` et `identifiants` qu'il a le droit de détenir (règle du domaine `uaComptesDuPoste` : un poste attribué, le
+  /// seul compte de son utilisateur ; un poste partagé, les comptes, sans l'empreinte des comptes qui n'ouvrent pas de session sur lui). Rendu avec une version (`v`, empreinte du
+  /// contenu) : le poste la renvoie au tirage suivant et ne reçoit l'instantané que s'il a changé (création, modification, révocation, changement d'attribution).
+  Future<Map<String, Object?>> comptesDuPoste(Appareil app) async {
+    final lignes = await base.select("SELECT collection,id,data,fieldseq,archive FROM fiches WHERE collection IN ('$uaCollectionComptes','$uaCollectionEmpreintes') ORDER BY collection,id");
+    final comptes = <UaFicheCompte>[
+      for (final r in lignes)
+        if (r['collection'] == uaCollectionComptes) (id: '${r['id']}', data: (jsonDecode(r['data'] as String) as Map).cast<String, Object?>(), archive: (r['archive'] as int) != 0)
+    ];
+    final ailleurs = {
+      for (final r in await base.select("SELECT utilisateur FROM appareils WHERE role='fileul' AND etat<>'revoque' AND uuid<>? AND COALESCE(utilisateur,'')<>''", [app.uuid])) '${r['utilisateur']}'
+    };
+    final sel = uaComptesDuPoste(utilisateurAttribue: app.utilisateur, comptes: comptes, attribuesAilleurs: ailleurs);
+    final fiches = [
+      for (final r in lignes)
+        if ((r['collection'] == uaCollectionComptes && sel.comptes.contains(r['id'])) || (r['collection'] == uaCollectionEmpreintes && sel.empreintes.contains(r['id'])))
+          {'collection': r['collection'], 'id': r['id'], 'data': jsonDecode(r['data'] as String), 'fieldseq': jsonDecode(r['fieldseq'] as String), 'archive': (r['archive'] as int) != 0}
+    ];
+    return {'v': sha256hex(enJson(fiches)), 'fiches': fiches};
+  }
+
+  /// La PREMIÈRE CONNEXION de l'utilisateur attribué sur son appareil (code d'appairage consommé, mot de passe défini) : datée une fois, « mot de passe défini » à oui, une ligne au
+  /// journal d'appairage (RG-12, sans secret) qui devient la notification « Première connexion de X ». Sans utilisateur attribué : rien.
+  Future<void> noterPremiereConnexion(String uuid) async {
+    final r = await base.select('SELECT etiquette,role,utilisateur,utilisateur_libelle,profil,premiere_connexion FROM appareils WHERE uuid=?', [uuid]);
+    if (r.isEmpty || '${r.first['utilisateur'] ?? ''}'.isEmpty) return;
+    final a = r.first;
+    if (a['premiere_connexion'] != null) {
+      await base.exec('UPDATE appareils SET mdp_defini=1 WHERE uuid=?', [uuid]);
+      return;
+    }
+    await base.exec('UPDATE appareils SET premiere_connexion=?, mdp_defini=1 WHERE uuid=?', [maintenantMs(), uuid]);
+    await journalAppairage(appEvtPremiereConnexion,
+        appareil: uuid, etiquette: a['etiquette'], role: a['role'], utilisateur: a['utilisateur'], utilisateurLibelle: a['utilisateur_libelle'], profil: a['profil']);
+  }
+
+  /// L'IDENTITÉ ATTRIBUÉE qu'un téléphone affiche (nom, rôle, agent rattaché, fonction), lue de la fiche du compte à la mère ; `null` : téléphone non attribué. Jamais d'empreinte.
+  Future<Map<String, Object?>?> identiteAttribuee(String? utilisateur, String? libelle) async {
+    if (utilisateur == null || utilisateur.isEmpty) return null;
+    final f = await lire(uaCollectionComptes, utilisateur);
+    final d = f?.data ?? const <String, Object?>{};
+    String? v(Object? x) => x == null || '$x'.trim().isEmpty ? null : '$x'.trim();
+    return {
+      'id': utilisateur,
+      'nom': v(d['nomComplet']) ?? v(d['nom']) ?? v(d['identifiant']) ?? v(libelle) ?? utilisateur,
+      'identifiant': ?v(d['identifiant']),
+      'role': ?v(d['role']),
+      'agent': ?(v(d['employeId']) ?? v(d['personnelId'])),
+      'fonction': ?v(d['fonction']),
+      'libelle': ?v(libelle),
+    };
   }
 
   /// La durée de validité d'un code : celle choisie à l'émission (bornée par la définition du réglage), sinon le réglage de la clinique.
@@ -701,6 +760,16 @@ class Mere {
       // L'état que la mère détient : un fileul ne retire sa demande (`retiree`) que tant qu'elle attend.
       final r = refusDemandeImportDuFileul('${type == 'creer' ? 'creer' : 'modifier'}', champsOp, etatActuel: f == null || '${f.data['etat'] ?? ''}'.isEmpty ? null : '${f.data['etat']}');
       if (r != null) return refus(r[0], r[1], r[2]);
+    }
+    // L'UTILISATEUR ATTRIBUÉ (24/11/2026) : un poste fileul attribué n'écrit que l'empreinte du mot de passe de SON utilisateur ; l'empreinte d'un compte révoqué ne s'accepte de
+    // personne. Refus nommé (règle du domaine), journal technique sans secret (le compte et le poste, jamais l'empreinte).
+    if (collection == uaCollectionEmpreintes && app.role == 'fileul') {
+      final compte = await lire(uaCollectionComptes, ficheId);
+      final r = uaRefusEmpreinteDuPoste(utilisateurAttribue: app.utilisateur, compteId: ficheId, compte: compte?.data, compteArchive: compte?.archive ?? false);
+      if (r != null) {
+        await evenement('alerte', 'comptes', '${r.code} : empreinte du compte $ficheId refusée (poste ${app.uuid})');
+        return refus(r.code, r.motif, r.geste);
+      }
     }
 
     // L'HOSPITALISATION (23/11/2026) : soins, ordres, prescriptions et administrations d'un poste. La mère applique les règles du domaine (droit relu, acte fait jamais défait, double administration,
@@ -997,7 +1066,7 @@ class Mere {
     if (schema != null && schema.isNotEmpty) await base.exec('UPDATE appareils SET version=? WHERE uuid=?', ['format $schema', a['uuid']]);
     // ÉCART DE VERSION (BG 2 et BG 5, 23/11/2026) : un fileul dont le format des données s'écarte de celui de la mère de plus que la tolérance reçoit l'erreur 426 nommée ; il garde sa file.
     if (a['role'] == 'fileul') await controlerEcartFileul(base, '${a['uuid']}', req.headers.value('x-sigh-schema'), DateTime.fromMillisecondsSinceEpoch(maintenantMs()));
-    return Appareil(a['uuid'] as String, a['role'] as String, a['profil'] as String?, a['fonction'] as String?, a['service'] as String?);
+    return Appareil(a['uuid'] as String, a['role'] as String, a['profil'] as String?, a['fonction'] as String?, a['service'] as String?, a['utilisateur'] as String?);
   }
 
   /// L'icône de synchronisation de la barre supérieure (24/11/2026) : l'état RÉEL de la liaison au relais, et les trois gestes (envoyer, recevoir, demander aux fileuls). Droit d'administration ;
@@ -1099,7 +1168,7 @@ class Mere {
     final rbac = [for (final r in await base.select("SELECT data FROM fiches WHERE collection='rbac' AND archive=0")) (jsonDecode(r['data'] as String) as Map).cast<String, Object?>()];
     final r = mobDepotServiceControler(champs, fonctionAppairee: fonction, peutExecuter: mobPeutExecuterService(DroitsGestes(fiches: rbac), fonction));
     if (r != null) return refus(r.code, r.motif, r.geste);
-    op['champs'] = mobDepotServiceNormaliser(champs, fonctionAppairee: fonction, service: app.service);
+    op['champs'] = mobDepotServiceNormaliser(champs, fonctionAppairee: fonction, service: app.service, utilisateur: app.utilisateur);
     return null;
   }
 
@@ -1150,6 +1219,10 @@ class Mere {
             op['champs'] = {...((op['champs'] ?? {}) as Map).cast<String, Object?>(), 'fonction': app.fonction};
           }
           r = await traiter(op, app);
+        }
+        // L'utilisateur attribué a défini (ou changé) son mot de passe sur son poste : la première fois, c'est sa PREMIÈRE CONNEXION (datée, notifiée, sans secret).
+        if (app.role == 'fileul' && op['collection'] == uaCollectionEmpreintes && (r['statut'] == 'acceptee' || r['statut'] == 'fusionnee') && op['fiche'] == app.utilisateur) {
+          await noterPremiereConnexion(app.uuid);
         }
         if (app.role == 'mobile' && r['statut'] == 'acceptee' && op['type'] == 'creer') {
           await base.exec('INSERT INTO portee(appareil,collection,fiche) VALUES(?,?,?) ON CONFLICT DO NOTHING', [app.uuid, op['collection'], op['fiche']]);
@@ -1331,7 +1404,18 @@ class Mere {
         final filtre = exclues.isEmpty ? '' : ' AND collection NOT IN (${List.filled(exclues.length, '?').join(',')})';
         // Un fileul ne reçoit que les demandes d'import qu'il a créées (la mère, jamais appelée ici par un fileul, garde tout) : le filtre est dans la requête.
         final reserve = (app.role == 'mere' ? '' : _sqlDemandesDuPoste) + (app.role == 'mobile' ? sqlPrescriptionsDesMobilesSeules : '');
-        final ops = (await base.select('SELECT seq,id,appareil,collection,fiche,type,champs FROM operations WHERE seq>?$filtre$reserve ORDER BY seq LIMIT ?', [depuis, ...exclues, if (app.role != 'mere') app.uuid, limite]))
+        // L'UTILISATEUR ATTRIBUÉ (24/11/2026) : un poste fileul ne reçoit PLUS les comptes par le flux d'opérations. Un poste qui sait lire l'INSTANTANÉ DE COMPTES (il envoie
+        // `comptes`) le reçoit filtré pour lui (`comptesDuPoste`) ; un poste attribué d'une version antérieure ne reçoit, par le flux, que les fiches de SON utilisateur. Le filtre est
+        // dans la requête : jamais une empreinte d'un autre compte ne quitte la mère vers un poste attribué.
+        final attribue = app.role == 'fileul' ? (app.utilisateur ?? '') : '';
+        final instantane = app.role == 'fileul' && q.containsKey('comptes');
+        final comptesSql = instantane
+            ? " AND collection NOT IN ('$uaCollectionComptes','$uaCollectionEmpreintes')"
+            : attribue.isNotEmpty
+                ? " AND NOT (collection IN ('$uaCollectionComptes','$uaCollectionEmpreintes') AND fiche<>?)"
+                : '';
+        final ops = (await base.select('SELECT seq,id,appareil,collection,fiche,type,champs FROM operations WHERE seq>?$filtre$reserve$comptesSql ORDER BY seq LIMIT ?',
+                [depuis, ...exclues, if (app.role != 'mere') app.uuid, if (!instantane && attribue.isNotEmpty) attribue, limite]))
             .map((o) => {...o, 'champs': jsonDecode(o['champs'] as String)})
             .toList();
         await base.exec('UPDATE appareils SET dernier_seq = CASE WHEN dernier_seq > ? THEN dernier_seq ELSE ? END WHERE uuid=?', [depuis, depuis, app.uuid]);
@@ -1342,6 +1426,10 @@ class Mere {
         if (app.role == 'fileul') {
           final p = (await base.select('SELECT profil,utilisateur,profil_version FROM appareils WHERE uuid=?', [app.uuid])).first;
           poste = {'profil': p['profil'], 'utilisateur': p['utilisateur'], 'profil_version': p['profil_version']};
+          if (instantane) {
+            final cp = await comptesDuPoste(app);
+            if (cp['v'] != q['comptes']) poste['comptes'] = cp;
+          }
         }
         return {'ops': ops, 'fin': ops.length < limite, 'epoch': epoch, 'resync': (marque == null || marque.isEmpty) ? null : marque, if (poste != null) 'poste': poste};
       case 'POST /sync/plage':
@@ -1415,6 +1503,8 @@ class Mere {
         }
         await base.exec('UPDATE appareils SET etiquette=?, utilisateur=?, utilisateur_libelle=?, profil=?, profil_version=? WHERE uuid=?', [etiq, util, utilLib, profil, versionProfil, b['uuid']]);
         await journalAppairage(appEvtAppareilModifie, appareil: '${b['uuid']}', etiquette: etiq, role: a1['role'], utilisateur: util, utilisateurLibelle: utilLib, profil: profil, par: b['par']);
+        // Un TÉLÉPHONE dont l'utilisateur attribué change reçoit sa nouvelle identité (nom, rôle, agent) par un message chiffré : il la signe et l'affiche sans nouvel appairage.
+        if (a1['role'] == 'mobile' && util != a1['utilisateur']) await pont.publier('${b['uuid']}', {'type': 'attribution', 'utilisateur': await identiteAttribuee(util, utilLib)});
         return {'ok': true, 'profil_version': versionProfil};
       case 'POST /admin/code/modifier':
       case 'POST /admin/code/annuler':
@@ -1512,7 +1602,7 @@ class Mere {
           'epoch': await base.metaInt('epoch'),
           'seq_max': await seqMax(),
           'appareils': (await base.select(
-                  'SELECT uuid,etiquette,role,etat,dernier_contact,dernier_seq,derive_ms,profil,fonction,appaire_le,service,utilisateur,utilisateur_libelle,version,profil_version,revoque_le,motif_revocation FROM appareils'))
+                  'SELECT uuid,etiquette,role,etat,dernier_contact,dernier_seq,derive_ms,profil,fonction,appaire_le,service,utilisateur,utilisateur_libelle,version,profil_version,revoque_le,motif_revocation,premiere_connexion,mdp_defini FROM appareils'))
               .toList(),
           // Les codes ÉMIS et pas encore saisis (jamais le code lui-même, seulement sa RÉFÉRENCE) : le tableau des appareils montre « Code émis » dès l'émission.
           'codes': (await base.select(

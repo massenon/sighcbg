@@ -240,6 +240,7 @@ void main() {
       var n = 0;
       for (final (col, id, champs) in [
         ('utilisateurs', 'USR002', {'nomComplet': 'Awa Caisse', 'role': 'caissier', 'statut': 'actif'}),
+        ('utilisateurs', 'USR007', {'nomComplet': 'Ines Soins', 'role': 'infirmier', 'statut': 'actif', 'employeId': 'PER7'}),
         ('identifiants', 'USR002', {'hash': 'h', 'sel': 's'}),
         ('rbac', 'caissier', {'role': 'caissier', 'droitsGestes': <String, Object?>{}}),
         ('parametres', 'caisse.x@2026-01-01@1', {'cle': 'caisse.x', 'valeur': 1}),
@@ -247,6 +248,8 @@ void main() {
         ('installationClinique', 'identite', {'nom': 'Clinique d’essai'}),
       ]) {
         await mere.journaliser({'id': 'cfg-e2e-${n++}', 'collection': col, 'fiche': id, 'type': 'creer', 'hlc': 1}, champs, 'mere');
+        // Les comptes voyagent par l'INSTANTANÉ DE COMPTES (24/11/2026), lu dans les fiches de la mère.
+        await mere.ecrire(col, id, Fiche(champs, const {}, false));
       }
       final code = await chez('POST', '/admin/code', {'etiquette': 'Caisse 2', 'role': 'fileul', 'profil': 'caissier', 'utilisateur': 'USR002', 'utilisateur_libelle': 'Awa Caisse (Caissier)', 'par': 'admin'});
       expect(code['statut'], 200, reason: '$code');
@@ -274,11 +277,33 @@ void main() {
       }
       expect(lm, isNotNull, reason: 'le mobile appairé figure au tableau (alertes mère=${mere.pont.alertes})');
       expect(lm!['utilisateur_libelle'], 'Ines Soins (Infirmier)');
+      // L'UTILISATEUR ATTRIBUÉ AU TÉLÉPHONE (24/11/2026) : la bienvenue porte son identité (nom, rôle, agent ; jamais une empreinte) ; le poste attribué ne détient que SON compte.
+      Map? ident0;
+      for (var i = 0; i < 20 && ident0 == null; i++) {
+        await m.cycle();
+        final (_, em) = await m.commande('GET /etat', const {}, const {});
+        ident0 = (em! as Map)['utilisateur'] as Map?;
+        if (ident0 == null) await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
+      final ident = ident0!.cast<String, Object?>();
+      expect((ident['id'], ident['nom'], ident['role'], ident['agent']), ('USR007', 'Ines Soins', 'infirmier', 'PER7'));
+      expect({for (final r in f.base.select("SELECT id FROM confirme WHERE collection='utilisateurs'")) r['id']}, {'USR002'}, reason: 'le poste attribué ne reçoit pas le compte du téléphone');
+      // La PREMIÈRE CONNEXION sur le téléphone (code consommé, mot de passe local défini) : un message chiffré PAR LE RELAIS, sans secret ; la mère la date et la notifie.
+      expect((await m.commande('POST /premiere-connexion', const {}, const {})).$1, 200);
+      Map<String, Object?>? pc;
+      for (var i = 0; i < 20; i++) {
+        await m.cycle();
+        pc = await appareilDe(m.uuid);
+        if (pc?['premiere_connexion'] != null) break;
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
+      expect(pc!['premiere_connexion'], isA<int>(), reason: 'la mère a relevé la première connexion du téléphone');
+      expect(pc['mdp_defini'], 1);
       // Un second fileul qui rejoue le code : refus nommé ET journalisé.
       final g = Fileul(ConfigFileul(port: 0, mere: 'http://127.0.0.1:${mere.portEcoute}', dbChemin: ':memory:'));
       expect((await g.commande('POST /appairer', {'code': code['code']}, const {})).$1, 403);
       final journal = [for (final e in ((await chez('GET', '/admin/appairage/journal'))['evenements'] as List)) (e as Map)['type']];
-      expect(journal, containsAllInOrder(['code_emis', 'appareil_appaire', 'code_emis', 'appareil_appaire', 'appairage_echec']));
+      expect(journal, containsAllInOrder(['code_emis', 'appareil_appaire', 'code_emis', 'appareil_appaire', 'premiere_connexion', 'appairage_echec']));
       expect(jsonEncode(await chez('GET', '/admin/appairage/journal')), isNot(contains('${code['code']}')));
     });
   });
