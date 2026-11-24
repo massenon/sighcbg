@@ -85,10 +85,13 @@ void main() {
     tmp = Directory.systemTemp.createTempSync('sigh-demande-acces-');
     relais = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     relais.listen((req) async {
-      await utf8.decoder.bind(req).join();
-      req.response.headers.contentType = ContentType.json;
-      req.response.write(req.uri.path == '/mere/appareils' ? '{"appareils":[]}' : '{}');
-      await req.response.close();
+      // Un relais muet d'essai : la mère peut y être encore en train d'écrire quand l'essai se termine (connexion coupée, sans effet).
+      try {
+        await utf8.decoder.bind(req).join();
+        req.response.headers.contentType = ContentType.json;
+        req.response.write(req.uri.path == '/mere/appareils' ? '{"appareils":[]}' : '{}');
+        await req.response.close();
+      } catch (_) {}
     });
     final libre = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
     port = libre.port;
