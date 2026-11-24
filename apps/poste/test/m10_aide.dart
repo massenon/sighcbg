@@ -8,6 +8,7 @@ import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
+import 'aide_remuneration.dart';
 
 /// Aides communes aux tests de M10 (RH) : les écrans sont montés sur le MAGASIN du poste, à l'horloge 30/10/2026 10 h de la maquette, et rejouent les
 /// vecteurs `rh.json` tirés des écrans réels.
@@ -32,6 +33,8 @@ Magasin poste(Map<String, List<M>> collections) => Magasin({
     }, 'POSTE');
 
 Future<void> ouvrir(WidgetTester t, Magasin m, String ecran, {String role = 'admin', DateTime? horloge}) async {
+  // Parité avec la maquette : l'administrateur lit la rémunération par sa fiche de rôle (module RH, lot 4, 24/11/2026).
+  if (role == 'admin') accorderConsultationRemuneration(m);
   t.view.physicalSize = const Size(1600, 1100);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.resetPhysicalSize);

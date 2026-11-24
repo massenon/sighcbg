@@ -62,6 +62,13 @@ String libelleMotifRemuneration(LigneRemuneration l) {
 
 void toastRefusRh(BuildContext ctx, RefusRh r) => ToastsSigh.afficher(ctx, 'Geste refusé.', type: TypeToast.erreur, detail: '${r.code} : ${r.motif} ${r.geste}');
 
+/// Les trois façons de calculer le nouveau montant (code lu par la logique de la modale → libellé).
+const Map<String, String> codesCalculMontant = {
+  'montant': 'Saisir le nouveau montant',
+  'pourcentage': 'Appliquer un pourcentage',
+  'grille': 'Catégorie et échelon de la grille',
+};
+
 /// Les motifs proposés à la saisie (l'embauche et la reprise sont posées par le contrat et la migration).
 const List<String> motifsProposables = [motifRemAnciennete, motifRemPromotion, motifRemMerite, motifRemConvention, motifRemIndexation, motifRemAutre];
 
@@ -72,10 +79,8 @@ void ouvrirProposerAugmentation(BuildContext ctx, ContexteEcran c, String agentI
   final grille = service.grilleALaDate(c.aujourdhui).grille;
   final agent = m.collection('personnel').parId(agentId);
   final champs = <ChampDef>[
-    const ChampDef(nom: 'mode', libelle: 'Calcul du nouveau montant', type: TypeChamp.select, requis: true, col: ColChamp.plein, options: [
-      OptionChamp('montant', 'Saisir le nouveau montant'),
-      OptionChamp('pourcentage', 'Appliquer un pourcentage'),
-      OptionChamp('grille', 'Catégorie et échelon de la grille'),
+    ChampDef(nom: 'mode', libelle: 'Calcul du nouveau montant', type: TypeChamp.select, requis: true, col: ColChamp.plein, options: [
+      for (final e in codesCalculMontant.entries) OptionChamp(e.key, e.value),
     ]),
     ChampDef(nom: 'montant', libelle: 'Nouveau salaire de base (FCFA)', type: TypeChamp.nombre, condition: (controle: 'mode', quand: const ['montant']), requisSi: (v) => v['mode'] == 'montant'),
     ChampDef(nom: 'pourcentage', libelle: 'Pourcentage d’évolution (%)', type: TypeChamp.nombre, condition: (controle: 'mode', quand: const ['pourcentage']), requisSi: (v) => v['mode'] == 'pourcentage'),

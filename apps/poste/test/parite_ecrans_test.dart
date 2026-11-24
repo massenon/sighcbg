@@ -20,6 +20,7 @@ import 'aide_etat_maquette.dart';
 import 'aide_polices.dart';
 import 'activation_test.dart' show FauxService;
 import 'parite/extracteur.dart';
+import 'aide_remuneration.dart';
 
 /// MESURE DE PARITÉ N1 (contenu) de chaque écran PORTÉ contre la fiche extraite de la maquette
 /// (`docs/architecture/ecrans/<id>.json`, engendrée par `node build/extraire-ecrans.js`).
@@ -47,7 +48,8 @@ void main() {
         : null;
   }
 
-  final magasin = avecEtatMaquette(Magasin.depuisDossier(Magasin.collectionsDuJeu));
+  // Module RH, lot 4 (24/11/2026) : l'administrateur de la mesure lit la rémunération par sa fiche de rôle (le geste n'est plus d'origine que pour la DAF et la Direction).
+  final magasin = accorderConsultationRemuneration(avecEtatMaquette(Magasin.depuisDossier(Magasin.collectionsDuJeu)));
   // Le jeu de la maquette n'a aucune prescription en file (elles naissent d'une consultation) : on en pose deux pour que la file se DESSINE
   // et que sa parité soit mesurée sur une file réelle, pas sur son état vide.
   final f0 = magasin.collection('factures').actives.first;
@@ -229,7 +231,8 @@ void main() {
   // 24/11/2026 : « Prescripteurs & exécutants de soins » et sa fiche passent du ruban Système au ruban RH (rangée « Personnel de soins ») ; la fiche est reprise (sélecteur, onglets, indicateurs) : écart voulu, Direction.
   // 24/11/2026 : « Visites aux hospitalisés », « Sorties d'hospitalisation », « Sortie contre avis médical », « Plan des lits » et « Chambres & lits » passent du ruban Hospitalisation au ruban Accueil (rangée « Hospitalisés et lits ») : écart voulu, Direction (ruban_accueil_hospitalises_test.dart).
   // 24/11/2026 (module RH, lot 3) : « Affectation de poste » (m10-affectations, rangée « Affectations et carrière » du ruban RH) : écran de la cible sans équivalent à la maquette, écart voulu, Direction (rh_affectations_ecran_test.dart).
-  const ecransDeLaCible = {'m10-affectations', 'ins-premiere', 'ins-rejoindre', 'auth-secours', 'cfg-operateurs-gsm', 'm2-tarifs-consultation', 'm8-etat-caisse-modalite', 'm8-rapprochement-mm', 'm1-elements-medicaux', 'mere-synchronisation', 'cfg-synchronisation', 'm8-facture-fiche', 'm7-facture-fournisseur-fiche', 'm7-fournisseur-fiche', 'm9-compagnie-fiche', 'm6-produit-fiche', 'cfg-acte-fiche', 'm1-piece-fiche', 'm5-resultat-fiche', 'm14-soignant-fiche', 'cfg-analyse-fiche', 'm12-compte-fiche', 'm8-factures-tiers', 'm8-sessions-caisse', 'm8-remboursements-caisse', 'm8-credits-patients', 'm8-parametres-caisse', 'm3-bloc-programmation', 'm3-bloc-dossier', 'm3-poste-soins'};
+  // 24/11/2026 (module RH, lot 4) : « Propositions à valider » (m10-remunerations-a-valider), « Grille salariale » (m10-grille-salariale), rangée « Affectations et carrière », et l'import du classeur de la grille (imp-grille-salariale) : écrans de la cible sans équivalent à la maquette, écart voulu, Direction (rh_remuneration_ecran_test.dart).
+  const ecransDeLaCible = {'m10-remunerations-a-valider', 'm10-grille-salariale', 'imp-grille-salariale', 'm10-affectations', 'ins-premiere', 'ins-rejoindre', 'auth-secours', 'cfg-operateurs-gsm', 'm2-tarifs-consultation', 'm8-etat-caisse-modalite', 'm8-rapprochement-mm', 'm1-elements-medicaux', 'mere-synchronisation', 'cfg-synchronisation', 'm8-facture-fiche', 'm7-facture-fournisseur-fiche', 'm7-fournisseur-fiche', 'm9-compagnie-fiche', 'm6-produit-fiche', 'cfg-acte-fiche', 'm1-piece-fiche', 'm5-resultat-fiche', 'm14-soignant-fiche', 'cfg-analyse-fiche', 'm12-compte-fiche', 'm8-factures-tiers', 'm8-sessions-caisse', 'm8-remboursements-caisse', 'm8-credits-patients', 'm8-parametres-caisse', 'm3-bloc-programmation', 'm3-bloc-dossier', 'm3-poste-soins'};
   // + 23/11/2026 : « Programmation du bloc », « Dossier opératoire » et « Mon service » (modules hospitaliers courants, m3_bloc_programmation_test.dart) : écrans de la cible sans équivalent à la maquette.
   final portes = ecransPortes(
           controleur: ControleurPoste(

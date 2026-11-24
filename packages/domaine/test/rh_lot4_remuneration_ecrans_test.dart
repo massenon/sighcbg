@@ -46,6 +46,19 @@ void main() {
     });
   });
 
+  test('paramètres de la prime et des congés d’ancienneté : réglables à l’écran (famille « rh » du panneau générique ; taux et seuil par la confirmation fiscale), aucun inventé', () {
+    for (final cle in ['rh.primeAnciennetePlafondAns', 'rh.congesAnciennete', 'rh.effectifCibleBloquant']) {
+      final d = definitionDeParametre(cle)!;
+      expect(d.famille, 'rh', reason: cle);
+      expect(parFamillesReglageDedie.contains(d.famille), isFalse, reason: '$cle se règle au panneau « Paramètres »');
+    }
+    expect(definitionDeParametre('rh.congesAnciennete')!.defaut, '', reason: 'aucun palier inventé');
+    expect(definitionDeParametre('rh.primeAnciennetePlafondAns')!.defaut, 0, reason: '0 : aucun plafond');
+    for (final cle in [paiCleAncienneteTaux, paiCleAncienneteSeuil]) {
+      expect(definitionDeParametre(cle)!.famille, paiFamilleBaremes, reason: '$cle : réglage dédié (confirmation fiscale)');
+    }
+  });
+
   test('« Régler la grille salariale » : la DAF et la Direction d’origine, ni la RH ni l’administrateur ; une fiche de rôle accorde', () {
     final d = DroitsGestes(fiches: const []);
     expect(d.rolesAvec(gesteRhReglerGrille, const ['admin', 'rh', 'da', 'direction', 'comptable']), ['da', 'direction']);

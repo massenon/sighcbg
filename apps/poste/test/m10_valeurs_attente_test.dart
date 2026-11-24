@@ -6,11 +6,13 @@ import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 
 import 'aide_polices.dart';
+import 'aide_remuneration.dart';
 import 'm14_aide.dart';
 
 /// Les VALEURS D'ATTENTE de M10 (jeu LIVRÉ de Baguidi) : le salaire, la date d'embauche et le tarif d'un vacataire que la Direction n'a pas encore remis sont
 /// marqués « provisoire » / « à fournir » (icône ET libellé) ; les modifier les ARRÊTE, dans la même écriture, donc au même journal (RG-12).
-Magasin magasinLivre() => Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
+// Module RH, lot 4 (24/11/2026) : l'administrateur lit la rémunération par sa fiche de rôle (le geste n'est plus d'origine que pour la DAF et la Direction).
+Magasin magasinLivre() => accorderConsultationRemuneration(Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu'));
 
 void main() {
   setUpAll(chargerPolices);
