@@ -20,7 +20,12 @@ import 'pont.dart' show Enveloppes, decompresserCharge;
 part 'fileul_relais.dart';
 
 class ConfigFileul {
-  ConfigFileul({required this.port, required this.mere, required this.dbChemin, this.nom = 'poste', this.decalageMs = 0, this.intervalleMs = 150, this.cleStockage = '', this.cleClinique = '', this.chemin, this.sondageMereMs = 60000});
+  ConfigFileul({required this.port, required this.mere, required this.dbChemin, this.nom = 'poste', this.decalageMs = 0, this.intervalleMs = 150, this.cleStockage = '', this.cleClinique = '', this.chemin, this.sondageMereMs = 60000, this.delaiMereMs = 1500});
+
+  /// Délai (ms) d'une requête vers la mère en réseau local : connexion, envoi et lecture de la réponse. 1,5 s en service (au-delà, le poste bascule sur le relais ou réessaie) ;
+  /// les essais qui font tourner une VRAIE mère sur une machine chargée le portent à une échéance large (24/11/2026) : sous charge, une réponse de la mère pouvait dépasser
+  /// 1,5 s et l'échange échouait sans que la logique soit en cause.
+  final int delaiMereMs;
 
   /// Cadence (ms) à laquelle un poste qui passe par le relais demande à la mère, en réseau local, si le relais a changé (ADR-0010). Cadence interne du moteur.
   final int sondageMereMs;
@@ -100,7 +105,7 @@ class Fileul {
     if (base.meta('curseur') == null) base.poserMeta('curseur', 0);
     if (base.meta('epoch') == null) base.poserMeta('epoch', 1);
     etat.suspendu = base.meta('suspendu') == '1';
-    _client.connectionTimeout = const Duration(milliseconds: 1500);
+    _client.connectionTimeout = Duration(milliseconds: cfg.delaiMereMs);
     _client.idleTimeout = const Duration(seconds: 3);
   }
 
@@ -110,7 +115,7 @@ class Fileul {
   /// Redirige le fileul vers une autre mère (« rejoindre une clinique » : l'adresse n'est connue qu'à l'exécution). Les requêtes suivantes partent vers
   /// la nouvelle adresse ; l'état de synchronisation déjà tenu (jetons, curseur) n'est pas touché, l'appairage qui suit le renouvelle.
   void rediriger(String mere) => cfg = ConfigFileul(
-      port: cfg.port, mere: mere, dbChemin: cfg.dbChemin, nom: cfg.nom, decalageMs: cfg.decalageMs, intervalleMs: cfg.intervalleMs, cleStockage: cfg.cleStockage, cleClinique: cfg.cleClinique, chemin: cfg.chemin, sondageMereMs: cfg.sondageMereMs);
+      port: cfg.port, mere: mere, dbChemin: cfg.dbChemin, nom: cfg.nom, decalageMs: cfg.decalageMs, intervalleMs: cfg.intervalleMs, cleStockage: cfg.cleStockage, cleClinique: cfg.cleClinique, chemin: cfg.chemin, sondageMereMs: cfg.sondageMereMs, delaiMereMs: cfg.delaiMereMs);
 
   final Etat etat = Etat();
   final HttpClient _client = HttpClient();
@@ -237,14 +242,14 @@ class Fileul {
   // --- réseau ---------------------------------------------------------------------------------------------
   Future<Map<String, Object?>> http1(String methode, String chemin, [Map<String, Object?>? corps, bool essai = false]) async {
     final jeton = base.meta('jeton');
-    final req = await _client.openUrl(methode, Uri.parse('${cfg.mere}$chemin')).timeout(const Duration(milliseconds: 1500));
+    final req = await _client.openUrl(methode, Uri.parse('${cfg.mere}$chemin')).timeout(Duration(milliseconds: cfg.delaiMereMs));
     req.headers.contentType = ContentType.json;
     if (jeton != null && jeton.isNotEmpty) req.headers.set('Authorization', 'Bearer $jeton');
     // Le FORMAT des données que ce poste écrit : la mère le compare au sien (BG 2 et BG 5).
     req.headers.set('X-Sigh-Schema', '${schemaDonnees?.call() ?? schemaDonneesCourant}');
     if (corps != null) req.add(utf8.encode(enJson(corps)));
-    final rep = await req.close().timeout(const Duration(milliseconds: 1500));
-    final texte = await utf8.decoder.bind(rep).join().timeout(const Duration(milliseconds: 1500));
+    final rep = await req.close().timeout(Duration(milliseconds: cfg.delaiMereMs));
+    final texte = await utf8.decoder.bind(rep).join().timeout(Duration(milliseconds: cfg.delaiMereMs));
     final j = (jsonDecode(texte) as Map).cast<String, Object?>();
     final code = j['code'] as String?;
     if (rep.statusCode == majStatutEcartVersion) {
@@ -286,10 +291,10 @@ class Fileul {
   }
 
   Future<void> _renouveler() async {
-    final req = await _client.postUrl(Uri.parse('${cfg.mere}/renouveler')).timeout(const Duration(milliseconds: 1500));
+    final req = await _client.postUrl(Uri.parse('${cfg.mere}/renouveler')).timeout(Duration(milliseconds: cfg.delaiMereMs));
     req.headers.contentType = ContentType.json;
     req.add(utf8.encode(enJson({'renouvellement': base.meta('renouvellement')})));
-    final rep = await req.close().timeout(const Duration(milliseconds: 1500));
+    final rep = await req.close().timeout(Duration(milliseconds: cfg.delaiMereMs));
     final j = (jsonDecode(await utf8.decoder.bind(rep).join()) as Map).cast<String, Object?>();
     if (rep.statusCode >= 400) {
       if (j['code'] == 'appareil_revoque') {

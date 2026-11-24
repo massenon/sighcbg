@@ -25,6 +25,24 @@ Future<Uint8List> fichier({int bloc = 2048}) => ExportPortable.sceller(
 
 Matcher refus(String code) => throwsA(isA<ErreurExport>().having((e) => e.code, 'code', code));
 
+/// ÉCHÉANCE LARGE des requêtes du fileul vers la mère (24/11/2026) : en service elle est de 1,5 s ; sur une machine chargée (suite parallèle), une réponse de la VRAIE mère
+/// la dépassait et l'échange levait « mere_ne_repond_pas » (cause prouvée en ramenant l'échéance à 5 ms : même refus). L'essai porte sur la logique, pas sur la vitesse.
+const delaiEssaiMs = 120000;
+
+/// Efface un dossier d'essai en attendant que Windows relâche ses fichiers (base SQLite, sauvegarde) : on réessaie jusqu'à une échéance large, sur l'ÉTAT (le dossier
+/// a disparu), jamais après un délai fixe unique.
+Future<void> effacerAvecEcheance(Directory d, {Duration echeance = const Duration(seconds: 60)}) async {
+  final fin = DateTime.now().add(echeance);
+  while (d.existsSync()) {
+    try {
+      d.deleteSync(recursive: true);
+    } on FileSystemException {
+      if (DateTime.now().isAfter(fin)) rethrow;
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+  }
+}
+
 void main() {
   group('le fichier', () {
     test('aller-retour sur plusieurs blocs : le contenu relu égale le contenu scellé, sans les exclusions', () async {
@@ -65,10 +83,13 @@ void main() {
 
     test('vérifier ne fait que lire : aucun fichier créé, le rapport redonne le manifeste', () async {
       final o = await fichier();
-      final avant = Directory.systemTemp.listSync().length;
-      final r = await ExportPortable.verifier(o, cle);
+      // Le dossier temporaire du SYSTÈME est partagé avec les autres essais qui tournent en parallèle (-j 4) : le compter faisait échouer l'essai dès qu'un voisin y créait
+      // ou effaçait un dossier (24/11/2026). Le dossier temporaire vu par `verifier` est ici un dossier propre à l'essai : il ne mesure que ce que `verifier` écrit.
+      final isole = Directory.systemTemp.createTempSync('sigh-export-verifier-');
+      addTearDown(() => effacerAvecEcheance(isole));
+      final r = await IOOverrides.runZoned(() => ExportPortable.verifier(o, cle), getSystemTempDirectory: () => isole);
       expect(r.contenuOk, isTrue);
-      expect(Directory.systemTemp.listSync().length, avant);
+      expect(isole.listSync(), isEmpty);
     });
   });
 
@@ -102,7 +123,7 @@ void main() {
   group('mère et fileuls', () {
     late Directory tmp;
     setUp(() => tmp = Directory.systemTemp.createTempSync('sigh-export-'));
-    tearDown(() => tmp.deleteSync(recursive: true));
+    tearDown(() => effacerAvecEcheance(tmp));
     String chemin(String n) => '${tmp.path}/$n';
     ConfigMere cfgMere(String db) => ConfigMere(port: 0, dbChemin: chemin(db), admin: 'adm', cleBase64: base64.encode(cle), dossierSauvegardes: chemin('sauv-$db'));
 
@@ -121,7 +142,7 @@ void main() {
 
     Future<Fileul> poste(String base, {Map<String, Object?> code = const {}}) async {
       final c = (await http(base, 'POST', '/admin/code', {'role': 'fileul', 'etiquette': 'P', ...code}))['code'];
-      final f = Fileul(ConfigFileul(port: 0, mere: base, dbChemin: ':memory:'));
+      final f = Fileul(ConfigFileul(port: 0, mere: base, dbChemin: ':memory:', delaiMereMs: delaiEssaiMs));
       expect((await f.commande('POST /appairer', {'code': c}, const {})).$1, 200);
       return f;
     }
@@ -197,7 +218,7 @@ void main() {
       expect(ouvert.manifeste.compteurs['sync.file'], 2);
       expect(jsonEncode(ouvert.contenu.sync).contains('jeton'), isFalse);
 
-      final f2 = Fileul(ConfigFileul(port: 0, mere: baseA, dbChemin: ':memory:'));
+      final f2 = Fileul(ConfigFileul(port: 0, mere: baseA, dbChemin: ':memory:', delaiMereMs: delaiEssaiMs));
       expect(f2.reprendreEtat(ouvert.contenu.sync!)['repris'], 2);
       expect(f2.reprendreEtat(ouvert.contenu.sync!)['refus'], 'POSTE_NON_NEUF');
       final emis = await http(baseA, 'POST', '/admin/code', {'role': 'fileul', 'etiquette': 'Poste caisse', 'reprise': f1.uuid});
@@ -221,14 +242,14 @@ void main() {
       final redemande = await http(baseA, 'POST', '/admin/code', {'role': 'fileul', 'reprise': f1.uuid});
       expect(redemande['statut'], 409);
       expect(redemande['code'], 'deja_repris');
-      final f3 = Fileul(ConfigFileul(port: 0, mere: baseA, dbChemin: ':memory:'));
+      final f3 = Fileul(ConfigFileul(port: 0, mere: baseA, dbChemin: ':memory:', delaiMereMs: delaiEssaiMs));
       final (statutDouble, repDouble) = await f3.commande('POST /appairer', {'code': secondCode}, const {});
       expect(statutDouble, 409);
       expect((repDouble as Map)['code'], 'deja_repris');
       expect((await a.base.select("SELECT utilise FROM codes WHERE code=?", [secondCode])).first['utilise'], 0, reason: 'le code refusé ne se consume pas');
       // Un appairage ordinaire ne rapporte aucune reprise.
       final ordinaire = (await http(baseA, 'POST', '/admin/code', {'role': 'fileul', 'etiquette': 'Ordinaire'}))['code'];
-      final f4 = Fileul(ConfigFileul(port: 0, mere: baseA, dbChemin: ':memory:'));
+      final f4 = Fileul(ConfigFileul(port: 0, mere: baseA, dbChemin: ':memory:', delaiMereMs: delaiEssaiMs));
       final (_, repOrdinaire) = await f4.commande('POST /appairer', {'code': ordinaire}, const {});
       expect((repOrdinaire as Map).containsKey('reprise'), isFalse);
       await a.arreter();

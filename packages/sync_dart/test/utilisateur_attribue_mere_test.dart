@@ -9,6 +9,10 @@ import 'package:sigh_sync/src/fileul.dart';
 import 'package:sigh_sync/src/mere.dart';
 import 'package:test/test.dart';
 
+/// ÉCHÉANCE LARGE des requêtes du fileul vers la mère (24/11/2026) : en service elle est de 1,5 s ; sur une machine chargée (suite parallèle), une réponse de la VRAIE mère
+/// la dépassait et l'échange levait « mere_ne_repond_pas » (cause prouvée en ramenant l'échéance à 5 ms : même refus). L'essai porte sur la logique, pas sur la vitesse.
+const delaiEssaiMs = 120000;
+
 void main() {
   late Directory tmp;
   late HttpServer relais;
@@ -43,7 +47,7 @@ void main() {
   Future<Fileul> appairer(String etiquette, String? utilisateur) async {
     final c = await chez('POST', '/admin/code', {'etiquette': etiquette, 'role': 'fileul', 'profil': 'caissier', 'utilisateur': ?utilisateur, 'utilisateur_libelle': ?(utilisateur == null ? null : '$utilisateur (Caissier)')});
     expect(c['statut'], 200, reason: '$c');
-    final f = Fileul(ConfigFileul(port: 0, mere: base, dbChemin: ':memory:', nom: etiquette));
+    final f = Fileul(ConfigFileul(port: 0, mere: base, dbChemin: ':memory:', nom: etiquette, delaiMereMs: delaiEssaiMs));
     final (st, rep) = await f.commande('POST /appairer', {'code': c['code']}, const {});
     expect(st, 200, reason: '$rep');
     await f.echangerMaintenant(tirerAussi: true);
@@ -58,12 +62,19 @@ void main() {
   setUp(() async {
     tmp = Directory.systemTemp.createTempSync('sigh-utilisateur-attribue-');
     relais = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    // Le faux relais est FERMÉ de force au démontage, parfois pendant qu'un dépôt de la boucle de la mère (`/depot`) arrive encore : la lecture de la requête lève alors
+    // « Connection closed while receiving data ». Sans garde, cette erreur sans rapport avec l'essai était imputée à l'essai en cours (échec vu sous la suite parallèle,
+    // 24/11/2026, reproduit sous charge : `HttpException … uri = /depot` au `tearDown`). Le démontage d'un faux relais n'est pas l'objet de l'essai : l'erreur est absorbée ici.
     relais.listen((req) async {
-      await utf8.decoder.bind(req).join();
-      req.response.headers.contentType = ContentType.json;
-      req.response.write(req.uri.path == '/mere/appareils' ? '{"appareils":[]}' : '{}');
-      await req.response.close();
-    });
+      try {
+        await utf8.decoder.bind(req).join();
+        req.response.headers.contentType = ContentType.json;
+        req.response.write(req.uri.path == '/mere/appareils' ? '{"appareils":[]}' : '{}');
+        await req.response.close();
+      } on IOException catch (_) {
+        // relais fermé pendant l'échange
+      }
+    }, onError: (Object _) {});
     mere = await Mere.creer(ConfigMere(port: 0, dbChemin: ':memory:', admin: 'adm', dossierSauvegardes: '${tmp.path}/s', relais: 'http://127.0.0.1:${relais.port}'));
     await mere.demarrer();
     base = 'http://127.0.0.1:${mere.portEcoute}';
