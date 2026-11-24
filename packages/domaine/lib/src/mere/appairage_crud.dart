@@ -33,6 +33,9 @@ const String appEvtAppareilModifie = 'appareil_modifie';
 const String appEvtAppareilRevoque = 'appareil_revoque';
 const String appEvtEchec = 'appairage_echec';
 
+/// L'UTILISATEUR ATTRIBUÉ a ouvert sa PREMIÈRE session sur son appareil (code d'appairage, puis mot de passe défini au poste ou au téléphone) : Direction, 24/11/2026.
+const String appEvtPremiereConnexion = 'premiere_connexion';
+
 /// Les types d'événements, dans l'ordre du cycle de vie.
 const List<String> appTypesEvenements = [
   appEvtCodeEmis,
@@ -40,6 +43,7 @@ const List<String> appTypesEvenements = [
   appEvtCodeAnnule,
   appEvtCodeExpire,
   appEvtAppareilAppaire,
+  appEvtPremiereConnexion,
   appEvtAppareilModifie,
   appEvtAppareilRevoque,
   appEvtEchec,
@@ -57,6 +61,7 @@ String appLibelleEvenement(String type) => switch (type) {
       appEvtAppareilModifie => 'Appareil modifié',
       appEvtAppareilRevoque => 'Appareil révoqué',
       appEvtEchec => 'Échec d’appairage',
+      appEvtPremiereConnexion => 'Première connexion',
       _ => 'Appairage',
     };
 
@@ -101,6 +106,8 @@ String appLibelleType(String? role) => switch (role) {
     appEvtAppareilModifie => 'L’appareil a été modifié ($genre$pour$profil). La nouvelle version lui parvient à son prochain échange.$par',
     appEvtAppareilRevoque => 'L’appareil est révoqué : il est coupé à son prochain échange, ses données locales sont conservées et la ligne reste au registre.$motif$par',
     appEvtEchec => 'Une tentative d’appairage a été refusée : ${appLibelleEchec(s('motif_code'))}. Aucun appareil n’a été ajouté.',
+    appEvtPremiereConnexion =>
+      'Première connexion de ${s('utilisateur_libelle').isEmpty ? 'l’utilisateur attribué' : s('utilisateur_libelle')} sur le $genre $nom : le code d’appairage a servi une fois, le mot de passe est défini (jamais transmis en clair).',
     _ => 'Événement d’appairage.$par',
   };
   return (titre: titre, detail: detail);
