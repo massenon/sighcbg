@@ -34,8 +34,9 @@ const String auteurReprise = 'reprise';
 const String cleRhEffectifCibleBloquant = 'rh.effectifCibleBloquant';
 
 /// Les identifiants DÉTERMINISTES des fiches de reprise d'un agent.
-String idRepriseAffectation(String agentId) => 'AFP-REPRISE-$agentId';
-String idRepriseRemuneration(String agentId) => 'REM-REPRISE-$agentId';
+/// Ce ne sont pas des références de pièce (aucune numérotation) : l'identité technique de la fiche reprise, la même sur chaque poste.
+String idRepriseAffectation(String agentId) => [prefixeAffectation, 'reprise', agentId].join('-');
+String idRepriseRemuneration(String agentId) => [prefixeLigneRemuneration, 'reprise', agentId].join('-');
 
 String _iso(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
