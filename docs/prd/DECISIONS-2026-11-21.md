@@ -360,3 +360,11 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Sujet | Point | Décision |
 |---|---|---|
 | Rattachement d'un fileul installé avant l'appairage | « Rejoindre une clinique » avec choix du rôle | DEMANDE D'ACCÈS APPROUVÉE À LA MÈRE : le fileul saisit nom, rôle souhaité (rôles par défaut), identifiant et mot de passe (jamais en clair) ; la demande attend l'approbation de l'administrateur à la mère (qui peut changer le rôle ou refuser) ; à l'approbation le compte est créé, le poste est appairé et reçoit sa configuration ; d'ici là le poste est « en attente de rattachement » ; PAS d'inscription libre |
+
+## Demandes du 24/11/2026 (circuit RH, limites du relais, manuels PDF)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Rôle RH | Étapes du circuit | DONNER AUSSI au RH les étapes du circuit (`rh_etape_surveillant`, `rh_etape_daf`) : tous les gestes `rh_*` (la séparation des tâches avec le Surveillant et la DAF est à la charge de la fiche de rôle : réglable) |
+| Relais : limites à corriger | Banc, scans et baux, téléphone, silence, TOTP | À CORRIGER : scénario FILEUL-RELAIS stable (ports libres, plus de collision) ; scans et baux de stock par le relais ; message dédié sur le téléphone ; alerte de silence par poste ; QR de la clé TOTP ; essai sur un vrai cPanel et dans un navigateur à faire à l'installation |
+| Manuels | PDF | CONVERTIR TOUS les manuels en PDF et les placer dans `docs/manuels` (à plat) ; polices des pages de garde AU MOINS 12 pt (10,5 pt jugé petit) ; guide général simplifié : MAXIMUM 100 pages |
