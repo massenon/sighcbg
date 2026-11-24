@@ -22,6 +22,7 @@
 import '../mecef/imprimante_caisse.dart' show cleImprimanteModele, cleImprimanteLargeurPapier, cleImprimanteInterface, cleImprimanteIntegree, imprimanteLargeurDefautMm;
 import '../acces/acc_support.dart' show accEditeurAuteurSemence, accEditeurFonctionSemence, accEditeurEmailsSemence, accEditeurTelephoneSemence, accEditeurHorairesSemence, accEditeurVersionSemence;
 import '../mecef/mode.dart' show mecefModeleBoitierDefaut;
+import '../mecef/boitier_usb.dart';
 import '../sauvegarde/sauvegarde_horssite.dart';
 import '../qualite/qual_points_collecte.dart' show qualClePointsCollecte, qualPointsCollecteSemence;
 import '../qualite/qual_rapports.dart' show qualCleThemesCommentaires, qualThemesSemence, qualCleCategoriesPersonnel, qualCategoriesPersonnelSemence, qualCleEffectifMinimal, qualEffectifMinimalPlancher, qualCleQuestionsPersonnel, qualQuestionsPersonnelSemence;
@@ -82,6 +83,69 @@ final List<DefinitionParametre> definitionsParametres = [
     source: 'Le boîtier MECeF de Baguidi est un ELTRADE CC300',
     branche: true,
     appliquePar: 'Configuration MECeF, pièce et journal MECeF',
+  ),
+  // LA LIAISON USB DU BOÎTIER (décision de la Direction du 24/11/2026 : le CC300 se branche en USB, l'adresse ou le port se règlent à l'installation, jamais en dur).
+  // Cinq réglages de CLINIQUE (famille `mecef`, geste `reglage_mecef`). Aucune spécification officielle du CC300 n'est publique : l'adresse et la route sont celles
+  // du pilote NON officiel relevé le 24/11/2026 (docs/guides/MECEF-ELTRADE-CC300-RECHERCHES-24-11.md), le délai est une valeur d'attente ; tout est « à valider ».
+  DefinitionParametre(
+    cle: cleBoitierVoie,
+    famille: 'mecef',
+    type: TypeParametre.choix,
+    choix: boitierVoies,
+    libellesChoix: boitierLibellesVoies,
+    defaut: boitierVoieDefaut,
+    libelle: 'Boîtier MECeF — liaison USB',
+    aide: 'Comment le boîtier branché en USB est joint : par un pilote local qui l\'expose en HTTP sur le poste, ou par le port série virtuel (COM) que crée le pilote du constructeur. Non réglée : rien n\'est tenté. L\'émission des factures reste non branchée (jeu de commandes non publié).',
+    source: 'Liaison USB, voie à relever sur le boîtier réel : à valider',
+    branche: true,
+    appliquePar: 'Configuration fiscale (Tester le boîtier) et refus de certification',
+  ),
+  DefinitionParametre(
+    cle: cleBoitierAdresseLocale,
+    famille: 'mecef',
+    type: TypeParametre.texte,
+    defaut: boitierAdresseLocaleDefaut,
+    libelle: 'Boîtier MECeF — adresse locale du pilote',
+    aide: 'Voie « pilote local » : l\'adresse HTTP du pilote sur ce poste (boucle locale seulement).',
+    source: 'Adresse du pilote non officiel relevée le 24/11/2026 : à valider avec le pilote livré par le distributeur',
+    branche: true,
+    appliquePar: 'Tester le boîtier',
+  ),
+  DefinitionParametre(
+    cle: cleBoitierCheminTest,
+    famille: 'mecef',
+    type: TypeParametre.texte,
+    defaut: boitierCheminTestDefaut,
+    libelle: 'Boîtier MECeF — route de contrôle du pilote',
+    aide: 'Voie « pilote local » : la route qui dit si le boîtier est prêt.',
+    source: 'Route du pilote non officiel relevée le 24/11/2026 : à valider avec le pilote livré par le distributeur',
+    branche: true,
+    appliquePar: 'Tester le boîtier',
+  ),
+  DefinitionParametre(
+    cle: cleBoitierPortSerie,
+    famille: 'mecef',
+    type: TypeParametre.texte,
+    defaut: boitierPortSerieDefaut,
+    libelle: 'Boîtier MECeF — port série virtuel',
+    aide: 'Voie « port série » : le port créé par le pilote USB du constructeur (COMn sous Windows), à choisir dans la liste détectée sur le poste de caisse.',
+    source: 'Aucun port fourni, à relever à l\'installation : à valider',
+    branche: true,
+    appliquePar: 'Tester le boîtier',
+  ),
+  DefinitionParametre(
+    cle: cleBoitierDelaiSecondes,
+    famille: 'mecef',
+    type: TypeParametre.entier,
+    defaut: boitierDelaiDefautSecondes,
+    min: boitierDelaiMinSecondes,
+    max: 120,
+    bornesStrictes: true,
+    libelle: 'Boîtier MECeF — délai de réponse (secondes)',
+    aide: 'Au-delà, le test dit « pas de réponse » et la vente reste en attente de certification.',
+    source: 'Valeur d\'attente, à valider sur le boîtier réel',
+    branche: true,
+    appliquePar: 'Tester le boîtier',
   ),
   // L'IMPRIMANTE DE CAISSE (décision de la Direction de Baguidi du 16/11/2026, E3761) : trois réglages de CLINIQUE de la famille `mecef` (réglés sous le geste
   // `reglage_mecef`, à l'écran « Configuration fiscale »). le modèle est celui du boîtier MECeF (ELTRADE CC300, décision du 17/11/2026 : une seule machine, deux fonctions) ; l'interface est semée VIDE (« à renseigner », à
