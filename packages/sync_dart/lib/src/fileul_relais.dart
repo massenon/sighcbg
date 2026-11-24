@@ -9,6 +9,93 @@ part of 'fileul.dart';
 /// Métadonnées (table `meta` du poste) : `relais` (adresse), `relais_jeton`, `relais_cle`, `relais_cle_prec`, `relais_n` (dernier rang réservé), `relais_recu_n` (dernier rang
 /// relevé), `relais_recu_annonce`, `relais_abo` (abonnement en vigueur), `relais_abonne` (`1` : l'abonnement est déposé), `relais_resync` (resynchronisation en cours).
 extension CanalRelaisFileul on Fileul {
+  /// LOT F : un poste appairé PAR LE RELAIS SEUL attend la bienvenue de la mère (elle valide l'appairage à sa relève). D'ici là, il ne fait que déposer son `hello` et relever.
+  bool get attenteBienvenue => base.meta('relais_attente_bienvenue') == '1';
+
+  /// LOT F (ADR-0010) : APPAIRAGE PAR LE RELAIS SEUL (poste hors du bâtiment, qui ne joint jamais la mère en réseau local). L'écran « Rejoindre une clinique existante » donne
+  /// l'adresse du RELAIS, le code d'appairage et la clé d'appairage que la console de la mère a montrés avec le code. Le poste échange le code contre un jeton d'appareil au relais,
+  /// dépose un `hello` chiffré par la clé d'appairage, puis attend au plus [tours] tours la BIENVENUE de la mère (jetons, époque, profil, utilisateur, clé d'appareil neuve).
+  /// Mère éteinte : 202 nommé, l'appairage se terminera seul à la prochaine relève de la mère. Refus nommés (adresse, code, clé, refus du relais ou de la mère).
+  Future<(int, Object?)> appairerParRelais(Map<String, Object?> b, {int tours = 40}) async {
+    final adresse = normaliserAdresseRelais('${b['adresse'] ?? ''}');
+    final code = '${b['code'] ?? ''}'.trim();
+    final cle = '${b['cle'] ?? ''}'.replaceAll(RegExp(r'\s'), '');
+    if (!adresseRelaisValide(adresse)) {
+      return (422, {'code': 'adresse_relais_invalide', 'motif': 'L’adresse « $adresse » n’est pas celle d’un relais.', 'geste': 'Saisir l’adresse complète du relais, en https://'});
+    }
+    if (code.isEmpty) return (422, {'code': 'code_requis', 'motif': 'Le code d’appairage est obligatoire.', 'geste': 'Recopier le code affiché par la console de la mère'});
+    List<int>? octets;
+    try {
+      octets = base64.decode(cle);
+    } catch (_) {}
+    if (octets == null || octets.length != 32) {
+      return (422, {'code': 'cle_appairage_invalide', 'motif': 'La clé d’appairage saisie n’est pas complète.', 'geste': 'Recopier la clé d’appairage affichée avec le code, sans rien omettre'});
+    }
+    if ((base.meta('jeton') ?? '').isNotEmpty) {
+      return (409, {'code': 'deja_appaire', 'motif': 'Ce poste est déjà appairé.', 'geste': 'Pour le rattacher à une autre clinique, le réinstaller'});
+    }
+    final Map<String, Object?> r;
+    try {
+      final req = await _client.postUrl(Uri.parse('$adresse/appairage')).timeout(_delaiRelais);
+      req.headers.contentType = ContentType.json;
+      req.add(utf8.encode(enJson({'code': code, 'uuid': uuid})));
+      final rep = await req.close().timeout(_delaiRelais);
+      final texte = await utf8.decoder.bind(rep).join().timeout(_delaiRelais);
+      r = texte.trim().startsWith('{') ? (jsonDecode(texte) as Map).cast<String, Object?>() : <String, Object?>{};
+      if (rep.statusCode >= 400) {
+        return (rep.statusCode, {'code': r['code'] ?? 'relais_${rep.statusCode}', 'motif': '${r['motif'] ?? 'Le relais refuse le code.'}', 'geste': '${r['geste'] ?? 'Demander un nouveau code à la console de la mère'}'});
+      }
+    } catch (_) {
+      return (503, {'code': 'relais_injoignable', 'motif': 'Le relais ne répond pas à $adresse.', 'geste': 'Vérifier l’adresse et la connexion Internet de ce poste, puis recommencer'});
+    }
+    if (r['jeton'] is! String || !(r['jeton'] as String).contains('.')) {
+      return (502, {'code': 'relais_reponse_invalide', 'motif': 'Le relais n’a pas rendu de jeton d’appareil.', 'geste': 'Vérifier l’adresse : elle doit être celle du relais de la clinique'});
+    }
+    base.tx(() {
+      base.poserMeta('relais', adresse);
+      base.poserMeta('relais_jeton', r['jeton']);
+      base.poserMeta('relais_cle', cle);
+      base.poserMeta('relais_cle_prec', '');
+      base.poserMeta('relais_abonne', '');
+      base.poserMeta('relais_attente_bienvenue', '1');
+      base.poserMeta('relais_refus', '');
+      base.poserMeta('relais_a_reappairer', 0);
+      for (final k in const ['relais_n', 'relais_recu_n', 'relais_recu_annonce']) {
+        base.poserMeta(k, 0);
+      }
+    });
+    await _verrouEchange.executer(() async {
+      await _reserver({'type': 'hello', 'role': 'fileul', 'code': code, 'nom': cfg.nom, 'schema': schemaDonnees?.call() ?? schemaDonneesCourant});
+      try {
+        await _deposerRelais();
+      } catch (_) {/* le dépôt repartira au tour suivant */}
+    });
+    return attendreBienvenue(tours: tours);
+  }
+
+  /// Attend la bienvenue (au plus [tours] tours). 200 : appairé ; 403 : refus nommé de la mère ; 202 : la mère n'a pas encore relevé le relais.
+  Future<(int, Object?)> attendreBienvenue({int tours = 40}) async {
+    for (var i = 0; i < tours; i++) {
+      try {
+        await _verrouEchange.executer(() async {
+          await _deposerRelais();
+          await _releverRelais();
+        });
+      } catch (_) {/* relais lent ou coupé : on réessaie */}
+      final refus = base.meta('relais_refus') ?? '';
+      if (refus.isNotEmpty) return (403, (jsonDecode(refus) as Map).cast<String, Object?>());
+      if (!attenteBienvenue) {
+        return (200, {'uuid': uuid, 'par': 'relais', if ((base.meta('profil') ?? '') != '') 'profil': base.meta('profil'), if ((base.meta('utilisateur') ?? '') != '') 'utilisateur': base.meta('utilisateur')});
+      }
+      await Future<void>.delayed(Duration(milliseconds: cfg.intervalleMs));
+    }
+    return (202, {
+      'code': 'appairage_en_attente', 'uuid': uuid,
+      'motif': 'Le relais a accepté le code ; la mère validera l’appairage à sa prochaine relève du relais.',
+      'geste': 'Laisser ce poste allumé et relié à Internet : l’appairage se terminera seul'
+    });
+  }
+
   /// Ce poste a-t-il des lettres de créance du relais ?
   bool get relie => (base.meta('relais_jeton') ?? '').isNotEmpty && (base.meta('relais_cle') ?? '').isNotEmpty;
 
@@ -116,6 +203,11 @@ extension CanalRelaisFileul on Fileul {
   /// Relève la boîte, s'abonne si besoin, dépose ce qui attend. Lève `_Suspendu`, `_ErrHttp` (refus nommé du relais) ou une erreur réseau : la boucle les range comme au chemin local.
   Future<void> cycleRelais() async {
     await _releverRelais();
+    if (attenteBienvenue) {
+      // Lot F : rien d'autre ne part avant la bienvenue de la mère (la mère ne connaît pas encore ce poste).
+      await _deposerRelais();
+      return;
+    }
     if (base.meta('relais_abonne') != '1') {
       final abo = '${base.metaInt('relais_abo') + 1}';
       base.poserMeta('relais_abo', abo);
@@ -239,6 +331,30 @@ extension CanalRelaisFileul on Fileul {
         final em = nb(p['epoch_mere']).toInt();
         if (em != base.metaInt('epoch')) traiterEpoque(em, epochSuppression: nb(p['epoch_suppression']).toInt());
         base.poserMeta('relais_abonne', '');
+      case 'bienvenue':
+        // Lot F : la mère a relevé le `hello` de ce poste. Refus nommé : rangé, affiché, rien d'autre ne part. Sinon : jetons de la mère (le réseau local servira aussi, s'il est
+        // joignable), époque, profil, utilisateur attribué et clé d'appareil neuve (l'ancienne, celle d'appairage, reste lisible pour ce qui est déjà en route).
+        if (!attenteBienvenue) return;
+        if (p['erreur'] != null) {
+          base.poserMeta('relais_refus', enJson({'code': p['erreur'], 'motif': p['motif'] ?? 'La mère refuse l’appairage.', 'geste': 'Demander un nouveau code et une nouvelle clé à la console de la mère'}));
+          base.poserMeta('relais_attente_bienvenue', '');
+          base.poserMeta('relais_jeton', '');
+          etat.relaisErreur = '${p['erreur']}';
+          return;
+        }
+        base.poserMeta('jeton', p['jeton']);
+        base.poserMeta('renouvellement', p['renouvellement']);
+        base.poserMeta('epoch', p['epoch']);
+        base.poserMeta('suspendu', 0);
+        base.poserMeta('profil', '${p['profil'] ?? ''}');
+        base.poserMeta('utilisateur', '${p['utilisateur'] ?? ''}');
+        base.poserMeta('comptes_v', '');
+        base.poserMeta('relais_cle_prec', base.meta('relais_cle') ?? '');
+        base.poserMeta('relais_cle', '${p['cle']}');
+        base.poserMeta('relais_attente_bienvenue', '');
+        base.poserMeta('relais_abonne', '');
+        etat.suspendu = false;
+        etat.relaisErreur = null;
       case 'cle':
         // ROTATION : la clé neuve chiffre tout ce qui suit ; l'ancienne reste lisible pour les enveloppes déjà en route.
         base.poserMeta('relais_cle_prec', base.meta('relais_cle') ?? '');

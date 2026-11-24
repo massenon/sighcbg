@@ -700,6 +700,8 @@ class Fileul {
           if ((j['utilisateur'] ?? '') != '') 'utilisateur': j['utilisateur'],
           if (j['reprise'] is Map) 'reprise': j['reprise']
         });
+      case 'POST /appairer-relais':
+        return appairerParRelais(b, tours: (b['tours'] as num?)?.toInt() ?? 40);
       case 'GET /etat-portable':
         return (200, etatPortable());
       case 'POST /reprendre-etat':
@@ -768,7 +770,7 @@ class Fileul {
 
           'comptes_refuses': comptesRefuses, 'utilisateur': utilisateurPoste,
 
-          'chemin': etat.chemin, 'relie': relie, 'relais_erreur': etat.relaisErreur, 'a_reappairer': base.meta('relais_a_reappairer') == '1', 'relais_recu_n': base.metaInt('relais_recu_n'),
+          'chemin': etat.chemin, 'relie': relie, 'relais_erreur': etat.relaisErreur, 'a_reappairer': base.meta('relais_a_reappairer') == '1', 'attente_bienvenue': attenteBienvenue, 'relais_refus': base.meta('relais_refus') ?? '', 'relais_recu_n': base.metaInt('relais_recu_n'),
           'relais_a_deposer': base.select('SELECT COUNT(*) AS n FROM relais_envois WHERE depose=0').first['n'],
           'uuid': uuid, 'epoch': base.metaInt('epoch'), 'curseur': base.metaInt('curseur'),
           'en_attente': base.select("SELECT COUNT(*) AS n FROM file WHERE etat='en_attente'").first['n'],

@@ -23,6 +23,7 @@ import 'synchro_sante.dart';
 import 'satisfaction_en_ligne.dart';
 import 'sms_mere.dart';
 import 'reglages_mere.dart' show seuilMere;
+import 'maj_mere.dart' show controlerEcartFileul;
 
 /// Chiffrement des enveloppes : même format que le banc Node (`crypto.js`) — nonce de 12 octets, `ct = chiffré ‖ tag`,
 /// métadonnées authentifiées (AAD = `id|appareil|dir|n`). Une enveloppe déplacée, rejouée sous un autre rang ou altérée
@@ -254,22 +255,26 @@ class Pont {
 
   /// Les clés à essayer, dans l'ordre, pour un dépôt de [uuid] : la sienne puis la précédente ; un appareil inconnu (premier `hello`) : la clé de clinique (téléphone) puis les clés
   /// d'appairage des codes de poste en attente (appairage par le relais seul). Sous le verrou.
-  Future<List<Enveloppes>> envEntree(String uuid) async {
+  Future<List<Enveloppes>> envEntree(String uuid) async => [for (final (c, _) in await _envEntreeOrigine(uuid)) c];
+
+  /// Les clés d'entrée et leur ORIGINE : `null` pour la clé de l'appareil ou de la clinique, `cle_code:<ref>` pour la clé d'appairage d'un code de poste (lot F : la mère vérifie que le
+  /// code présenté dans le `hello` est bien celui dont la clé a ouvert l'enveloppe).
+  Future<List<(Enveloppes, String?)>> _envEntreeOrigine(String uuid) async {
     final cur = await _cleMeta('cle_relais:$uuid');
-    if (cur != null) return [cur, ?await _cleMeta('cle_relais_prec:$uuid')];
+    if (cur != null) return [(cur, null), if (await _cleMeta('cle_relais_prec:$uuid') case final p?) (p, null)];
     return [
-      env,
-      for (final r in await base.select("SELECT v FROM meta WHERE k LIKE 'cle_code:%'"))
-        if ('${r['v'] ?? ''}'.isNotEmpty) Enveloppes(base64.decode('${r['v']}')),
+      (env, null),
+      for (final r in await base.select("SELECT k, v FROM meta WHERE k LIKE 'cle_code:%'"))
+        if ('${r['v'] ?? ''}'.isNotEmpty) (Enveloppes(base64.decode('${r['v']}')), '${r['k']}'),
     ];
   }
 
-  Future<Map<String, Object?>> _dechiffrerDe(String uuid, Map enveloppe) async {
-    final cles = await _sous(() => envEntree(uuid));
+  Future<(Map<String, Object?>, String?)> _dechiffrerDe(String uuid, Map enveloppe) async {
+    final cles = await _sous(() => _envEntreeOrigine(uuid));
     Object? derniere;
-    for (final c in cles) {
+    for (final (c, origine) in cles) {
       try {
-        return await c.dechiffrer(enveloppe);
+        return (await c.dechiffrer(enveloppe), origine);
       } catch (e) {
         derniere = e;
       }
@@ -384,11 +389,16 @@ class Pont {
   }
 
   /// Sous le verrou ET dans une transaction (appelée depuis `relever`).
-  Future<void> traiterEnveloppe(String uuid, Map<String, Object?> p) async {
+  Future<void> traiterEnveloppe(String uuid, Map<String, Object?> p, {String? cleCode}) async {
     if (p['type'] == 'hello') {
       if ((await base.select('SELECT 1 FROM appareils WHERE uuid=?', [uuid])).isNotEmpty) return;
       final r = await base.select('SELECT * FROM codes WHERE code=?', ['${p['code'] ?? ''}']);
       final c = r.isEmpty ? null : r.first;
+      // LOT F (ADR-0010) : un POSTE qui s'appaire par le relais seul (hors du bâtiment). Son `hello` est ouvert par la clé d'appairage de son code.
+      if (cleCode != null || p['role'] == 'fileul') {
+        await helloPoste(uuid, p, c, cleCode);
+        return;
+      }
       final annule = c != null && ((c['annule'] ?? 0) as int) != 0;
       if (c == null || c['role'] != 'mobile' || annule || (c['utilise'] as int) != 0 || maintenantMs() > (c['expire'] as int)) {
         alerter({'type': 'appareil_inconnu', 'appareil': uuid});
@@ -442,6 +452,58 @@ class Pont {
         await publier(uuid, {'type': 'accuse', 'erreur': e.code, 'epoch_mere': e.corps['epoch_mere'], if (e.corps['epoch_suppression'] != null) 'epoch_suppression': e.corps['epoch_suppression']});
       }
     }
+  }
+
+  /// LOT F (ADR-0010) : APPAIRAGE D'UN POSTE PAR LE RELAIS SEUL (poste hors du bâtiment, qui ne joint jamais la mère en réseau local). La console a remis avec le code une CLÉ
+  /// D'APPAIRAGE (`POST /admin/code-relais`, rangée sous `cle_code:<ref>`) ; le poste a échangé le code contre un jeton au relais puis déposé un `hello` chiffré par cette clé. La mère
+  /// le VALIDE à sa relève : le code doit être celui dont la clé a ouvert l'enveloppe, un code de poste, ni annulé, ni utilisé, ni échu, et le format du poste accepté. Elle crée
+  /// l'appareil comme l'appairage local (profil, utilisateur attribué, journal), puis publie la BIENVENUE chiffrée par la clé d'appairage : jetons de la mère, époque, profil,
+  /// utilisateur et une CLÉ D'APPAREIL NEUVE qui chiffre tout ce qui suit (bascule au rang de la bienvenue). La clé d'appairage est oubliée. Un refus est publié NOMMÉ (le poste le
+  /// lit et l'affiche) et journalisé. Sous le verrou ET dans la transaction de [relever].
+  Future<void> helloPoste(String uuid, Map<String, Object?> p, Map<String, Object?>? c, String? cleCode) async {
+    final cleAppairage = cleCode == null ? '' : (await base.meta(cleCode) ?? '');
+    Future<void> refuser(String code, String motif) async {
+      alerter({'type': 'appairage_relais_refuse', 'appareil': uuid, 'code': code});
+      await mere.journalAppairage(appEvtEchec, ref: c?['ref'] as String?, etiquette: c?['etiquette'], role: 'fileul', utilisateurLibelle: c?['utilisateur_libelle'], motifCode: code);
+      if (cleAppairage.isNotEmpty) {
+        await base.poserMeta('cle_relais:$uuid', cleAppairage);
+        await publier(uuid, {'type': 'bienvenue', 'erreur': code, 'motif': motif});
+      }
+      await base.poserMeta('bloque:$uuid', 'refuse');
+    }
+
+    if (c == null || cleCode == null || cleCode != 'cle_code:${c['ref']}' || c['role'] != 'fileul') {
+      return refuser('code_invalide', 'Ce code d’appairage ne correspond pas à la clé saisie, ou n’est pas un code de poste.');
+    }
+    if (((c['annule'] ?? 0) as int) != 0) return refuser('code_annule', 'Ce code a été annulé sur la mère.');
+    if ((c['utilise'] as int) != 0) return refuser('code_utilise', 'Ce code a déjà servi (usage unique).');
+    if (maintenantMs() > (c['expire'] as int)) return refuser('code_expire', 'Ce code a expiré.');
+    try {
+      await controlerEcartFileul(base, uuid, p['schema'] == null ? null : '${p['schema']}', DateTime.fromMillisecondsSinceEpoch(maintenantMs()));
+    } on Err catch (e) {
+      return refuser(e.code, e.motif.isEmpty ? 'Le format des données de ce poste n’est pas accepté par la mère.' : e.motif);
+    }
+    await base.exec('UPDATE codes SET utilise=1, appareil=? WHERE code=?', [uuid, c['code']]);
+    await base.exec('INSERT INTO appareils(uuid,etiquette,role,etat,appaire_le,profil,utilisateur,utilisateur_libelle,profil_version,code_ref,version) VALUES(?,?,?,?,?,?,?,?,?,?,?)', [
+      uuid, c['etiquette'], 'fileul', 'actif', maintenantMs(), c['profil'], c['utilisateur'], c['utilisateur_libelle'], maintenantMs(), c['ref'],
+      p['schema'] == null ? null : 'format ${p['schema']}'
+    ]);
+    await mere.journalAppairage(appEvtAppareilAppaire,
+        ref: c['ref'] as String?, appareil: uuid, etiquette: c['etiquette'], role: 'fileul', utilisateur: c['utilisateur'], utilisateurLibelle: c['utilisateur_libelle'], profil: c['profil']);
+    final jetons = await mere.emettreJetons(uuid);
+    final hasard = Random.secure();
+    final cleNeuve = base64.encode(List<int>.generate(32, (_) => hasard.nextInt(256)));
+    // La bienvenue part chiffrée par la clé d'appairage (la seule que le poste connaisse) ; tout ce qui suit, par la clé neuve.
+    await base.poserMeta('cle_relais_prec:$uuid', cleAppairage);
+    await base.poserMeta('cle_relais:$uuid', cleNeuve);
+    await base.poserMeta('a_reappairer:$uuid', 0);
+    await publier(uuid, {
+      'type': 'bienvenue', 'uuid': uuid, 'epoch': await base.metaInt('epoch'), ...jetons, 'cle': cleNeuve,
+      if (c['profil'] != null) 'profil': c['profil'],
+      if (c['utilisateur'] != null) 'utilisateur': c['utilisateur'],
+    });
+    await base.poserMeta('cle_bascule_n:$uuid', await base.metaInt('sortie_n:$uuid'));
+    await base.exec('DELETE FROM meta WHERE k=?', [cleCode]);
   }
 
   /// LES MESSAGES D'UN POSTE FILEUL PAR LE RELAIS (ADR-0010). Sous le verrou ET dans la transaction de [relever]. Rend `true` si le message est traité ici ; `push` suit le chemin commun
@@ -594,15 +656,16 @@ class Pont {
           break;
         }
         Map<String, Object?> p;
+        String? origine;
         try {
-          p = await _dechiffrerDe(uuid, enveloppe);
+          (p, origine) = await _dechiffrerDe(uuid, enveloppe);
         } catch (_) {
           alerter({'type': 'authentification', 'appareil': uuid, 'n': n});
           await _sous(() => base.poserMeta('bloque:$uuid', 'auth'));
           break;
         }
         await _sous(() => base.tx(() async {
-              await traiterEnveloppe(uuid, p);
+              await traiterEnveloppe(uuid, p, cleCode: origine);
               await base.poserMeta('recu_n:$uuid', n);
               // Un dépôt du téléphone est un signe de vie : l'écran « Synchronisation » le juge sur ce dernier contact.
               await base.exec('UPDATE appareils SET dernier_contact=? WHERE uuid=?', [maintenantMs(), uuid]);

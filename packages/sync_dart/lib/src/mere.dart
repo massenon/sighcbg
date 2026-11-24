@@ -2198,6 +2198,38 @@ class Mere {
 
   static final Random _hasard = Random.secure();
 
+  /// LOT F (ADR-0010) : APPAIRAGE D'UN POSTE PAR LE RELAIS SEUL. Pour un code de POSTE déjà émis (`ref`), la mère tire une CLÉ D'APPAIRAGE (256 bits, rangée sous `cle_code:<ref>`,
+  /// jamais transmise au relais) et déclare au relais l'EMPREINTE du code (profil « poste », même échéance). La console montre la clé UNE fois, avec le code et l'adresse du relais :
+  /// le poste hors du bâtiment les saisit à l'écran « Rejoindre une clinique existante ». La mère validera l'appairage à sa relève (`Pont.helloPoste`). Refus nommés : relais non
+  /// configuré, code inconnu, déjà utilisé, annulé ou échu, code qui n'est pas celui d'un poste, relais injoignable ou qui refuse. La base d'abord (sous verrou), le relais ensuite.
+  Future<Object?> codeRelaisPoste(HttpRequest req, Map<String, Object?> b) async {
+    adminOk(req);
+    if (!pont.actif) throw Err(409, 'relais_non_configure', 'La mère n’a pas de relais configuré : ce poste ne peut s’appairer qu’en réseau local.', {'geste': 'Renseigner l’adresse du relais web à l’activation de la mère, ou appairer le poste dans le bâtiment'});
+    final ref = '${b['ref'] ?? ''}';
+    final cle = base64.encode(List<int>.generate(32, (_) => _hasard.nextInt(256)));
+    final c = await verrou.executer(() async {
+      final r = await base.select('SELECT * FROM codes WHERE ref=?', [ref]);
+      if (r.isEmpty) throw Err(404, 'code_inconnu', 'Aucun code d’appairage ne porte cette référence.', {'geste': 'Générer un nouveau code de poste'});
+      final c = r.first;
+      if (c['role'] != 'fileul') throw Err(409, 'code_pas_poste', 'Ce code est celui d’un téléphone : il s’appaire déjà par le relais.', {'geste': 'Générer un code de poste'});
+      if (((c['annule'] ?? 0) as int) != 0) throw Err(409, 'code_annule', 'Ce code a été annulé.', {'geste': 'Générer un nouveau code de poste'});
+      if ((c['utilise'] as int) != 0) throw Err(409, 'code_utilise', 'Ce code a déjà servi.', {'geste': 'Générer un nouveau code de poste'});
+      if (maintenantMs() > (c['expire'] as int)) throw Err(409, 'code_expire', 'Ce code a expiré.', {'geste': 'Générer un nouveau code de poste'});
+      await base.poserMeta('cle_code:$ref', cle);
+      return c;
+    });
+    try {
+      await pont.declarerCode(sha256hex('${c['code']}'), profil: 'poste', expireLe: c['expire'] as int);
+    } on Err catch (e) {
+      await verrou.executer(() => base.exec('DELETE FROM meta WHERE k=?', ['cle_code:$ref']));
+      throw Err(503, 'relais_refuse_code', 'Le relais a refusé le code (${e.code}) : ce poste ne peut pas encore s’appairer par le relais.', {'geste': 'Vérifier le secret de la mère et l’adresse du relais'});
+    } catch (_) {
+      await verrou.executer(() => base.exec('DELETE FROM meta WHERE k=?', ['cle_code:$ref']));
+      throw Err(503, 'relais_injoignable', 'Le relais ne répond pas : la clé d’appairage n’a pas été émise.', {'geste': 'Vérifier la connexion Internet de la mère, puis recommencer'});
+    }
+    return {'ref': ref, 'cle': cle, 'adresse': adresseRelais, 'expire': c['expire']};
+  }
+
   /// L'ADRESSE DU RELAIS EN VIGUEUR : celle du lancement, sauf si « Changer de relais » en a posé une autre (ADR-0010). Le secret de la mère auprès de ce relais va avec.
   late String adresseRelais = cfg.relais;
   late String secretRelais = cfg.secretRelais;
@@ -2333,6 +2365,8 @@ class Mere {
                 ? await changerRelais(req, b) // réseau (nouveau relais) : jamais sous le verrou de la base
             : cle == 'POST /sync/relais'
                 ? await liaisonRelaisFileul(req) // réseau (relais) : jamais sous le verrou de la base
+            : cle == 'POST /admin/code-relais'
+                ? await codeRelaisPoste(req, b) // réseau (relais) : jamais sous le verrou de la base
             : req.uri.path.startsWith('/admin/synchro/')
                 ? await routeSynchroBarre(cle, req) // réseau (relais) : jamais sous le verrou de la base
             : req.uri.path.startsWith('/admin/horssite/')
