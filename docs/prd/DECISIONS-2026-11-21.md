@@ -242,3 +242,15 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Jeux de données | Catalogue des analyses ; Parc technique et maintenance | À VIDER aussi (exporter puis vider) |
 | Rechargement des classeurs | Essai réel | À FAIRE : recharger un classeur de tarifs par l'écran d'import sur l'installation d'essai (et tester l'ouverture des classeurs) |
 | Textes retirés (suite) | Bandeaux des images 140 à 144 | Supprimer : seuils de variation brutale (laboratoire) ; « Les bornes dépendent du réactif… » ; « Les familles viennent du document… » (Grand Stock) ; « Ce prototype fonctionne intégralement hors ligne… » ; aide « Oui : le boîtier MECeF est AUSSI l'imprimante de caisse… Source : Décision de la Direction de Baguidi du 17/11/2026… » |
+
+## Demandes du 24/11/2026 (suite, images 145 à 149)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Manuels | Détaillé par utilisateur ET général simplifié | Manuels DÉTAILLÉS pour chaque profil (en cours) ET UN MANUEL D'UTILISATION GÉNÉRAL SIMPLIFIÉ de 100 pages MAXIMUM |
+| Textes retirés (suite) | Bandeaux des images 145 et 146 ; toute mention « Direction » avec une date ; tout bandeau contenant le mot SAGE | SUPPRIMER (source du ticket de caisse « décision de la Direction de Baguidi du 16/11/2026… » ; « Source : Inventaire SAGE 100 « Grand Stock »… ») |
+| Reprise du Grand Stock (SAGE) | Données de test et écrans | VIDER TOUTES les données de test de « Articles repris » et « Points à traiter » (image 147) ; SUPPRIMER tout ce qui est SAGE (bandeau des 32 articles sans prix de revient, carte « Lot de migration IMPORT-SAGE-20260715 », images 148 et 149) |
+| Contrôle d'identité | Exemption du nom de l'éditeur | CONFIRMÉE : seule la forme complète « Dr MASSENON Rhodes » est exemptée, le nom seul reste signalé |
+| Coordonnées de l'éditeur | Dépôt public | SAISIES À L'INSTALLATION (pas dans le dépôt) : graine vide dans le code, saisie dans l'assistant de première installation |
+| Valeurs en dur | Énumérations du protocole e-MCF | RIEN NE DOIT RESTER EN DUR : types de facture, groupes de taxe et modes de paiement se lisent d'un référentiel/paramètre daté, plus de plafond toléré |
+| Installation | Ordre | Reconstruire l'installateur et réinstaller QUAND LES AGENTS ONT FINI ET LES MANUELS SONT FAITS |
