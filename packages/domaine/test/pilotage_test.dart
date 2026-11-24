@@ -422,6 +422,15 @@ void main() {
       graphiques(vue, d['graphiques'], 'admin');
       classements(vue, d['classements'], 'admin');
     });
+
+    test('« Comptes utilisateurs » compte les comptes réels, pas les agents (24/11/2026) : deux comptes sans aucun agent affichent 2, jamais 0', () {
+      PilVue vue(int? comptes) => pilAdmin(
+          personnel: const <PilFiche>[], audit: const <PilFiche>[], patients: 0, produits: 0, analyses: 0, assureurs: 0, comptes: 0, comptesUtilisateurs: comptes);
+      String valeur(PilVue v) => v.kpis.firstWhere((k) => k.libelle == 'Comptes utilisateurs').valeur;
+      expect(valeur(vue(2)), '2');
+      expect(valeur(vue(0)), '0');
+      expect(valeur(vue(null)), '0', reason: 'sans compteur fourni, le calcul de la maquette (agents) reste');
+    });
   });
 
   // =====================================================================================================================================

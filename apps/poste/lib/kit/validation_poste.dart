@@ -19,7 +19,7 @@ import 'ton.dart';
 /// vecteurs de la maquette) sur le magasin du poste. Équivalent de `K.boutonValider`, `K.badgeValidation`, `K.peutValider` et `K.remettreAValider`.
 ///
 /// Doctrine : le domaine rend ce qu'il faut écrire ; c'est ICI que l'on écrit, journalise (RG-12) et notifie. Le rôle vient de la SESSION (`c.role`), jamais
-/// de l'écran. Le geste est UNITAIRE : aucune méthode ne valide plusieurs éléments. Une commande interdite est ABSENTE (jamais grisée) et le moteur refait le
+/// de l'écran. Le geste est UNITAIRE ; la VALIDATION EN MASSE (24/11/2026, [validerEnMasse]) ne fait que le répéter ligne par ligne, sous le même rôle. Une commande interdite est ABSENTE (jamais grisée) et le moteur refait le
 /// contrôle. La validation écrit le marquage et ses trois traces, rien d'autre ; toute modification d'un élément validé le remet « à valider »
 /// ([remettre], appelé par l'écran qui modifie).
 ///
@@ -151,6 +151,96 @@ class ValidationPoste {
     final j = r.journal!;
     m.journaliser(j.action, j.module, j.entite, j.reference, j.avant, j.apres);
     return r;
+  }
+
+  // --- VALIDATION EN MASSE (Direction, 24/11/2026) ------------------------------------------------------------------------------------------
+  //
+  // Le MÊME geste que l'unitaire, répété par ligne : [valider] est appelé pour chaque élément à valider, avec le rôle de la SESSION, le même moteur du domaine
+  // et la même ligne de journal par élément (RG-12). Un refus se nomme PAR LIGNE, rien n'est écrit pour elle, les autres sont validées ; une seconde passe ne
+  // trouve plus rien à valider (idempotent). Une ligne de synthèse s'ajoute au journal. Le geste unitaire n'est pas modifié.
+
+  /// Les cibles de [lignes] qui attendent la validation de ce profil (ni déjà validées, ni déjà transmises à la mère). Vide hors des rôles de la famille.
+  List<Object?> aValiderParmi(ValidationCrud v, Iterable<Fiche> lignes) {
+    if (!peutValider(v.famille)) return const [];
+    final out = <Object?>[];
+    for (final f in lignes) {
+      final cible = v.cible == null ? f['id'] : v.cible!(f);
+      if (cible == null) continue;
+      final e = etat(v.famille, cible);
+      if (e == null || !e.enAttente) continue;
+      if (etatDepot(v.famille, cible)?.enAttente ?? false) continue;
+      out.add(cible);
+    }
+    return out;
+  }
+
+  /// Valide chaque cible de [cibles] par le geste unitaire ; rend le bilan.
+  ResultatMasse validerEnMasse(String famille, Iterable<Object?> cibles) {
+    final bilan = ResultatMasse();
+    for (final cible in cibles) {
+      final libelle = etat(famille, cible)?.libelle ?? '$cible';
+      final r = valider(famille, cible);
+      if (!r.ok) {
+        bilan.refuses.add(LigneRefusMasse(libelle, r.refus!));
+      } else if (r.depose) {
+        bilan.deposes++;
+      } else {
+        bilan.valides++;
+      }
+    }
+    final fam = valFamille(famille);
+    if (fam != null && (bilan.valides + bilan.deposes + bilan.refuses.length) > 0) {
+      m.journaliser('Validation en masse', fam.module, fam.libelle, famille, null,
+          {'validées': bilan.valides, 'transmises à la mère': bilan.deposes, 'refusées': bilan.refuses.length, 'rôle': c.role});
+    }
+    return bilan;
+  }
+
+  /// Le texte d'un bilan de masse (toast) et sa liste de refus (une ligne par refus : libellé, code, motif).
+  static String resumeMasse(ResultatMasse b) => [
+        if (b.valides > 0) '${b.valides} validé(s)',
+        if (b.deposes > 0) '${b.deposes} transmis à la mère',
+        if (b.refuses.isNotEmpty) '${b.refuses.length} refusé(s)',
+      ].join(', ');
+
+  /// Le bouton « Tout valider (N) » d'une liste : ABSENT hors des rôles de la famille et quand rien n'attend. [lignes] : les lignes de l'écran (actives).
+  Widget? boutonMasse(BuildContext ctx, ValidationCrud v, Iterable<Fiche> lignes, {VoidCallback? apres, String? libelle, Key? key}) {
+    final cibles = aValiderParmi(v, lignes);
+    if (cibles.isEmpty) return null;
+    return BoutonSigh(
+        key: key ?? Key('val:masse:${v.famille}'),
+        libelle: libelle ?? 'Tout valider (${cibles.length})',
+        icone: LucideIcons.shieldCheck,
+        taille: TailleBouton.sm,
+        variante: VarianteBouton.secondaire,
+        onPressed: () async {
+          final ok = await confirmerSigh(ctx,
+              titre: 'Tout valider (${cibles.length})',
+              message: 'La validation atteste que chacun des ${cibles.length} éléments à valider a été vérifié par un profil habilité. Chaque validation est journalisée, '
+                  'ne modifie aucune valeur ; un élément refusé est nommé et laissé « à valider », les autres sont validés.',
+              libelleOk: 'Tout valider');
+          if (!ok || !ctx.mounted) return;
+          final b = validerEnMasse(v.famille, cibles);
+          if (!ctx.mounted) return;
+          apres?.call();
+          afficherBilanMasse(ctx, b);
+        });
+  }
+
+  /// Le bilan à l'écran : un toast, et la LISTE des lignes refusées (motif et geste de correction) quand il y en a.
+  static void afficherBilanMasse(BuildContext ctx, ResultatMasse b) {
+    ToastsSigh.afficher(ctx, resumeMasse(b), type: b.refuses.isEmpty ? TypeToast.succes : TypeToast.attention);
+    if (b.refuses.isEmpty) return;
+    afficherModale<void>(ctx,
+        titre: 'Lignes refusées (${b.refuses.length})',
+        sousTitre: 'Rien n’a été écrit pour ces lignes ; les autres ont été validées.',
+        corps: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final l in b.refuses)
+            Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text('${l.libelle} — ${l.refus.motif}${l.refus.geste == null ? '' : ' (${l.refus.geste})'}', style: const TextStyle(fontSize: 14, height: 20 / 14))),
+        ]),
+        pied: (fermer) => [BoutonSigh(libelle: 'Fermer', variante: VarianteBouton.secondaire, onPressed: fermer)]);
   }
 
   /// Le bouton dans une liste d'actions (`...vp.boutons(...)`) : vide quand la commande est absente.
@@ -374,6 +464,21 @@ class ValidationPoste {
               apres?.call();
             }));
   }
+}
+
+/// Une ligne refusée par la validation en masse : son libellé et le refus nommé du moteur.
+class LigneRefusMasse {
+  const LigneRefusMasse(this.libelle, this.refus);
+  final String libelle;
+  final RefusValidation refus;
+}
+
+/// Le bilan d'une validation en masse : combien validées sur la mère, combien déposées à la mère (fileul), et les lignes refusées (rien d'écrit pour elles).
+class ResultatMasse {
+  ResultatMasse();
+  int valides = 0;
+  int deposes = 0;
+  final List<LigneRefusMasse> refuses = [];
 }
 
 /// `validation: { famille, cible?, siChange?, label? }` du `K.crud` de la maquette : l'élément de la ligne se valide par le geste unitaire du moteur de

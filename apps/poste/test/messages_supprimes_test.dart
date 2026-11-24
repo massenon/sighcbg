@@ -42,13 +42,21 @@ const _supprimesLe23112026 = <String>[
   'Grille de la note ',
 ];
 
+/// Demandes de la Direction du 24/11/2026 (images 128 à 131 : bandeaux du boîtier ELTRADE CC300 et de l'imprimante de caisse ; aide du secret de la mère). Texte seul : les règles restent.
+const _supprimesLe24112026 = <String>[
+  'Boîtier physique : ',
+  'est à la fois le MECeF et l’imprimante de caisse',
+  'Ce réglage DÉCRIT l’appareil',
+  'dans le fichier .env du relais',
+];
+
 void main() {
   test('les messages supprimés le 23/11/2026 ne reviennent pas dans les littéraux de lib/ et du domaine', () {
     final fautes = <String>[];
     for (final racine in ['lib', '../../packages/domaine/lib']) {
       for (final f in Directory(racine).listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
         for (final t in litteraux(f.readAsStringSync())) {
-          for (final x in _supprimesLe23112026) {
+          for (final x in [..._supprimesLe23112026, ..._supprimesLe24112026]) {
             if (t.contains(x)) fautes.add('${f.path} : $x');
           }
         }

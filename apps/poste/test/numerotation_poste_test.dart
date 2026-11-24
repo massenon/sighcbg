@@ -81,6 +81,55 @@ void main() {
     expect(numeroSuivant('achats.commandes', date: '2026-12-02', existants: const []), 'CMD-2026-00001');
   });
 
+  test('VALIDATION EN MASSE (24/11/2026) : toutes les séries « à valider » sont arrêtées d\u2019un coup, une version datée et journalisée par série ; sans le geste, un refus nommé et rien d\u2019écrit ; idempotent', () {
+    final auj = DateTime(2026, 11, 24, 9);
+    final m = vide(auj);
+    brancherNumerotation(m);
+    final svc = ServiceValidationsDeposees.de(m)..horloge = () => auj;
+    int enAttente() => Numerotation.semences.where((s) => Numerotation.serie(s.code, date: auj).aValider).length;
+    final avant = enAttente();
+    expect(avant, greaterThan(1));
+    // Sans le geste réservé : UN refus nommé pour tout le lot, rien d'écrit.
+    final sans = svc.validerSeriesEnMasse(role: 'caissier', acteur: 'Caisse', estMere: true);
+    expect(sans.refusGlobal!.code, 'NUMEROTATION_RESERVEE');
+    expect(sans.validees, 0);
+    expect(m.collection(colSeriesNumerotation).toutes, isEmpty);
+    // Avec le geste : tout est arrêté, une version par série.
+    final r = svc.validerSeriesEnMasse(role: 'da', acteur: 'DAF', estMere: true);
+    expect(r.refusGlobal, isNull);
+    expect(r.validees + r.refusees.length, avant, reason: 'chaque série en attente est validée ou refusée nommément');
+    expect(m.collection(colSeriesNumerotation).toutes, hasLength(r.validees));
+    expect(enAttente(), r.refusees.length, reason: 'une série refusée reste « à valider », les autres sont arrêtées');
+    for (final l in r.refusees) {
+      expect(l.refus.code, isNotEmpty);
+      expect(l.refus.geste, isNotNull);
+    }
+    expect(m.collection(colSeriesNumerotation).toutes.every((f) => f['aValider'] == false && f['creePar'] == 'DAF'), isTrue);
+    expect(m.collection('audit').toutes.where((a) => '${a['action']}'.contains('Validation en masse de la numérotation')), hasLength(1), reason: 'RG-12 : une ligne de synthèse');
+    // Idempotent : une seconde passe ne retrouve rien de nouveau à valider.
+    final encore = svc.validerSeriesEnMasse(role: 'da', acteur: 'DAF', estMere: true);
+    expect(encore.validees, 0);
+    expect(m.collection(colSeriesNumerotation).toutes, hasLength(r.validees));
+  });
+
+  test('VALIDATION EN MASSE sur un fileul : chaque série est DÉPOSÉE à la mère (rien d\u2019écrit au fileul) ; une seconde passe ne dépose rien de plus', () {
+    final auj = DateTime(2026, 11, 24, 9);
+    final f = vide(auj);
+    brancherNumerotation(f);
+    final svc = ServiceValidationsDeposees.de(f)
+      ..etiquette = 'F1'
+      ..horloge = () => auj;
+    final r = svc.validerSeriesEnMasse(role: 'da', acteur: 'DAF', estMere: false);
+    expect(r.deposees, greaterThan(1));
+    expect(r.validees, 0);
+    expect(f.collection(colSeriesNumerotation).toutes, isEmpty);
+    final deposes = f.collection('validationsDeposees').toutes.length;
+    final encore = svc.validerSeriesEnMasse(role: 'da', acteur: 'DAF', estMere: false);
+    expect([encore.deposees, encore.validees], [0, 0]);
+    expect(encore.enAttente, r.deposees);
+    expect(f.collection('validationsDeposees').toutes, hasLength(deposes));
+  });
+
   test('les plages des bons suivent la série : numéro de la plage, puis référence PROVISOIRE de la série une fois la plage épuisée', () {
     final auj = DateTime(2026, 11, 16, 9);
     final m = vide(auj);

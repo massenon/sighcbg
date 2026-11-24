@@ -72,7 +72,7 @@ void main() {
   casM14('la configuration MECeF affiche le modèle et « adaptateur ELTRADE CC300 : intégration à fournir par l’éditeur du boîtier » ; le modèle se règle et se versionne', (t) async {
     final m = magasin();
     await ouvrirM14(t, m, 'mecef-config', horloge: aujourdhui);
-    expect(find.textContaining('Boîtier physique : ELTRADE CC300'), findsOneWidget);
+    expect(find.textContaining('Boîtier physique : ELTRADE CC300'), findsNothing, reason: 'bandeau retiré par la Direction (24/11/2026)');
     expect(find.byKey(const Key('mecef-adaptateur-boitier')), findsOneWidget);
     expect(find.textContaining('Adaptateur ELTRADE CC300 : intégration à fournir par l’éditeur du boîtier (adaptateur non configuré)'), findsOneWidget);
     await saisir(t, 'modele', 'ELTRADE CC300 v2');
@@ -119,7 +119,6 @@ void main() {
     final boitier = modeleBoitierDuPoste(m, aujourdhui);
     expect(boitier, isNotNull);
     expect([i.integree, i.modele, i.interface, i.largeurMm, i.aRenseigner], [true, boitier, imprimanteInterfaceIntegree, 80, false]);
-    expect(i.mentionIntegree, contains('une machine, deux fonctions'));
     final dep = serviceParametres(m, auteur: () => 'DAF', horloge: () => aujourdhui);
     expect(dep.regler(cleImprimanteIntegree, false, parametreDateIso(aujourdhui), motif: 'imprimante distincte').ok, isTrue);
     final distincte = imprimanteCaisseDuPoste(m, aujourdhui);
@@ -141,10 +140,11 @@ void main() {
     expect(find.descendant(of: carte, matching: find.text('à renseigner')), findsNothing);
     expect(find.descendant(of: carte, matching: find.text('80 mm')), findsOneWidget);
     expect(find.descendant(of: carte, matching: find.text('À valider : à renseigner par la clinique')), findsNothing);
-    expect(find.byKey(const Key('mecef:imprimante-integree')), findsOneWidget);
-    expect(find.textContaining('une machine, deux fonctions'), findsWidgets);
-    expect(find.byKey(const Key('mecef:boitier-imprimante')), findsOneWidget, reason: 'la carte du boîtier le dit aussi');
-    expect(find.descendant(of: carte, matching: find.textContaining('aucun pilote d’impression n’est branché')), findsOneWidget);
+    // Bandeaux retirés par la Direction (24/11/2026) : « une machine, deux fonctions » (×2) et « Ce réglage DÉCRIT l’appareil… ».
+    expect(find.byKey(const Key('mecef:imprimante-integree')), findsNothing);
+    expect(find.byKey(const Key('mecef:boitier-imprimante')), findsNothing);
+    expect(find.textContaining('est à la fois le MECeF et l’imprimante de caisse'), findsNothing);
+    expect(find.textContaining('aucun pilote d’impression n’est branché'), findsNothing);
     // Une largeur hors bornes est refusée en le disant, rien n'est écrit.
     await saisir(t, 'imprimanteLargeur', '300');
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Enregistrer l’imprimante'));

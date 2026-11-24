@@ -354,10 +354,14 @@ PilVue pilAdmin({
   required int analyses,
   required int assureurs,
   required int comptes,
+  int? comptesUtilisateurs,
 }) {
   final echecs = audit.where((a) => a['succes'] == false).length;
+  // Correction du 24/11/2026 : « Comptes utilisateurs » compte les COMPTES RÉELS du magasin (collection `utilisateurs`, ceux que liste l'écran Utilisateurs), jamais les
+  // agents du personnel (un compte d'amorçage ou de secours n'a pas d'agent : le tableau de bord affichait 0 pendant que l'écran en listait 2). Sans le paramètre, le calcul
+  // historique de la maquette (un agent = un compte) reste celui des vecteurs.
   final v = PilVue(kpis: [
-    PilKpi('Comptes utilisateurs', nombre(personnel.length), ton: 'navy'),
+    PilKpi('Comptes utilisateurs', nombre(comptesUtilisateurs ?? personnel.length), ton: 'navy'),
     PilKpi('Actions journalisées', nombre(audit.length), indice: 'Aucune action anonyme', ton: 'info'),
     PilKpi('Tentatives infructueuses', nombre(echecs), ton: echecs > 0 ? 'attention' : 'succes'),
     // La maquette ÉCRIT « Aujourd'hui · 02h00 — automatique » : une constante, pas un état de sauvegarde (écart E1003).

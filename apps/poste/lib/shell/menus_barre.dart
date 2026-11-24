@@ -64,8 +64,11 @@ Future<void> ouvrirActionsRapides(BuildContext context, {required DonneesNavigat
                   ])));
 }
 
+/// Les initiales d'un nom (« Awa Koné » : AK) ou, quand il n'a pas d'espace, d'un IDENTIFIANT de compte (« admin.essai » : AE ; « admin » : A). Un compte sans agent rattaché
+/// affiche donc toujours les initiales de son identifiant, jamais un rond vide (24/11/2026).
 String initialesDe(String s) {
-  final m = s.trim().split(RegExp(r'\s+')).where((x) => x.isNotEmpty).toList();
+  final t = s.trim();
+  final m = t.split(RegExp(t.contains(RegExp(r'\s')) ? r'\s+' : r'[._\-]+')).where((x) => x.isNotEmpty).toList();
   if (m.isEmpty) return '?';
   return (m.first[0] + (m.length > 1 ? m[1][0] : '')).toUpperCase();
 }

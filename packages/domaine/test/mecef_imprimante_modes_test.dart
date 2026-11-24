@@ -27,7 +27,6 @@ void main() {
       expect(Parametres.validerFiche(Parametres.semer(def), const [], const []), isNull);
       final i = imprimanteCaisseEnVigueur(integree: true, modeleBoitier: ' Boîtier X ', modele: 'Autre', interface: 'USB', largeur: 80);
       expect([i.integree, i.modele, i.interface, i.aRenseigner], [true, 'Boîtier X', imprimanteInterfaceIntegree, false]);
-      expect(i.mentionIntegree, 'Le boîtier Boîtier X est à la fois le MECeF et l’imprimante de caisse (ticket 80 mm) : une machine, deux fonctions.');
       expect(i.resume, 'Imprimante de caisse : Boîtier X — papier 80 mm — interface : $imprimanteInterfaceIntegree');
       // le modèle du boîtier n'est pas renseigné : l'imprimante intégrée le dit « à renseigner »
       final sans = imprimanteCaisseEnVigueur(integree: true, modeleBoitier: '');

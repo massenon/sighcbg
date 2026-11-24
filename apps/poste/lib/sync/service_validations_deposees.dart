@@ -9,7 +9,17 @@ import '../donnees/magasin.dart';
 import '../donnees/planning_rh_poste.dart';
 import '../core/service_parametres.dart';
 import '../donnees/reglages_clinique_poste.dart';
+import '../kit/validation_poste.dart' show LigneRefusMasse;
 import '../modules/m14/commun_m14.dart' show rolesDe;
+
+/// Le bilan de la validation en masse de la numérotation : séries arrêtées sur la mère, déposées à la mère (fileul), déjà en attente d'elle, refusées (nommément), ou le refus unique du geste.
+class ResultatValidationSeries {
+  int validees = 0;
+  int deposees = 0;
+  int enAttente = 0;
+  final List<LigneRefusMasse> refusees = [];
+  RefusValidation? refusGlobal;
+}
 
 /// LA CONTINUITÉ DE SERVICE DES VALIDATIONS AU POSTE (Direction, 15/11/2026) : « une validation à faire ne doit JAMAIS empêcher le fileul de travailler ; le poste de la mère
 /// n'est pas fait pour valider, c'est un poste qui porte la clinique ». Le moteur pur est `validation_deposee.dart` (domaine) ; ce service y branche le magasin, le journal et le
@@ -585,6 +595,45 @@ class ServiceValidationsDeposees {
     final v = magasin.collection(colSeriesNumerotation).inserer(c.version!).fiche;
     magasin.journaliser('Modification d’une série de numérotation (geste réservé)', 'CFG', 'Série de numérotation', code, avant, {...c.version!, 'par': acteur, 'rôle': role});
     return (refus: null, version: v, depot: null, dejaDepose: false);
+  }
+
+  /// VALIDATION EN MASSE de la numérotation (Direction, 24/11/2026) : arrête d'un coup toutes les séries « à valider » (semences) en écrivant, pour chacune, UNE version
+  /// datée d'aujourd'hui qui reprend son format tel quel (sans le modifier), motif « Validation en masse de la numérotation », au journal (RG-12) : c'est exactement le geste
+  /// réservé `numerotation_modifier` de [modifierSerie], série par série. Sans le geste : UN refus nommé pour tout le lot, rien d'écrit. Une série au format incomplet ou invalide,
+  /// ou qui a déjà une version à cette date, est REFUSÉE nommément (code, motif, geste) et reste « à valider » ; les autres sont validées. Idempotent : une série déjà arrêtée,
+  /// ou dont la validation attend déjà la mère, n'est pas retraitée. Sur un poste rattaché, chaque validation est DÉPOSÉE à la mère (famille R) au lieu d'être écrite.
+  ResultatValidationSeries validerSeriesEnMasse({required String role, required String acteur, required bool estMere, DroitsGestes? gestes}) {
+    final g = gestes ?? this.gestes;
+    final bilan = ResultatValidationSeries();
+    if (!g.peut(role, gesteNumerotationModifier)) {
+      final geste = gesteReserve(gesteNumerotationModifier);
+      bilan.refusGlobal = RefusValidation('NUMEROTATION_RESERVEE',
+          'Valider la numérotation est le geste réservé « ${geste?.libelle ?? gesteNumerotationModifier} » : le rôle « $role » ne le détient pas.',
+          'Demander à un rôle qui détient le geste, ou à la Direction de l’accorder dans Rôles et permissions › Gestes réservés');
+      return bilan;
+    }
+    final aujourdhui = '${_maintenant.year.toString().padLeft(4, '0')}-${_maintenant.month.toString().padLeft(2, '0')}-${_maintenant.day.toString().padLeft(2, '0')}';
+    for (final s in Numerotation.semences) {
+      final serie = Numerotation.serie(s.code, date: _maintenant);
+      if (!serie.aValider) continue;
+      if (depotSerieEnAttente(s.code) != null) {
+        bilan.enAttente++;
+        continue;
+      }
+      final r = modifierSerie(s.code, const {}, aujourdhui, role: role, acteur: acteur, estMere: estMere, motif: 'Validation en masse de la numérotation', gestes: g);
+      if (r.refus != null) {
+        bilan.refusees.add(LigneRefusMasse(serie.libelle, r.refus!));
+      } else if (r.version != null) {
+        bilan.validees++;
+      } else {
+        bilan.deposees++;
+      }
+    }
+    if (bilan.validees + bilan.deposees + bilan.refusees.length > 0) {
+      magasin.journaliser('Validation en masse de la numérotation', 'CFG', 'Série de numérotation', 'numerotation', null,
+          {'validées': bilan.validees, 'transmises à la mère': bilan.deposees, 'refusées': bilan.refusees.length, 'par': acteur, 'rôle': role});
+    }
+    return bilan;
   }
 
   /// Le dernier dépôt de CE poste pour la série [code] qui attend la mère (`null` : aucun).

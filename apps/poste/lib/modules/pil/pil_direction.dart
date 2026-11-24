@@ -288,7 +288,7 @@ class EcranAdmin extends StatelessWidget with EcranMaquette {
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     return ListenableBuilder(
-      listenable: pilEcoute(c, ['personnel', 'audit', 'patients', 'produits', 'assureurs', 'analyses', 'tentativesConnexion']),
+      listenable: pilEcoute(c, ['personnel', 'utilisateurs', 'audit', 'patients', 'produits', 'assureurs', 'analyses', 'tentativesConnexion']),
       builder: (context, _) {
         final audit = pilActives(c, 'audit');
         final v = pilAdmin(
@@ -298,7 +298,9 @@ class EcranAdmin extends StatelessWidget with EcranMaquette {
             produits: pilActives(c, 'produits').length,
             analyses: collectionAnalyses(c.magasin).actives.length,
             assureurs: pilActives(c, 'assureurs').length,
-            comptes: cpaPlanEnFiches().length);
+            comptes: cpaPlanEnFiches().length,
+            // Les comptes RÉELS du magasin (24/11/2026), ceux que liste l'écran Utilisateurs : jamais un compteur figé ni le nombre d'agents.
+            comptesUtilisateurs: pilActives(c, 'utilisateurs').length);
         final tentatives = pilActives(c, 'tentativesConnexion').length;
         return pilPile([
           PilPremierRegard(
