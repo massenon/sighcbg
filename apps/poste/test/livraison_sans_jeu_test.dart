@@ -7,6 +7,7 @@ import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/shell/recherche_globale.dart' show ecranOuvertAuRole;
 import 'package:sigh_poste/donnees/magasin.dart';
+import 'package:sigh_poste/donnees/persistance.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/modules/cfg/cfb_livraison.dart';
 import 'package:sigh_poste/modules/cfg/cfb_systeme.dart';
@@ -114,6 +115,15 @@ void main() {
     expect(c.collection('produits').toutes, isNotEmpty);
     LivraisonJeu.epurerMagasin(c);
     expect(c.collection('produits').toutes, isEmpty);
+  });
+
+  test("l'ordre RÉEL du démarrage : épurer le jeu de départ puis brancher la persistance ne lève pas (poste blanc au premier lancement, 24/11/2026)", () async {
+    final m = sansJeu();
+    LivraisonJeu.epurerMagasin(m);
+    final dossier = Directory.systemTemp.createTempSync('sigh_demarrage_');
+    addTearDown(() => dossier.deleteSync(recursive: true));
+    await m.brancherPersistance(PersistanceFichiers('${dossier.path}/magasin'), migrer: false);
+    expect(m.collection('patients').toutes, isEmpty, reason: 'zéro patient : le jeu de départ est épuré');
   });
 
   casM14('build sans jeu : l\'onglet « Jeux de test » et « Réinitialiser le jeu de données » sont ABSENTS (non grisés) ; le reste de l\'écran reste', (t) async {

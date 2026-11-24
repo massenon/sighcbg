@@ -56,7 +56,7 @@ class LivraisonJeu {
   static void epurerMagasin(Magasin m) {
     // Le journal n'est pas touché ici : il est vide dans les assets épurés, et les lignes que le chargement a pu y écrire (migrations) doivent rester (RG-12).
     final noms = [for (final n in collectionsLivrees()) if (n != 'audit') n];
-    final epure = epurer({for (final n in noms) n: m.collection(n).toutes});
-    epure.forEach((n, l) => m.collection(n).remplacerContenu(l));
+    // Sur les jeux de DÉPART, sans ouvrir de collection : la persistance se branche ensuite et exige un magasin encore vierge (sinon le poste reste blanc au démarrage).
+    m.epurerJeuxDeDepart(epurer, noms);
   }
 }

@@ -359,6 +359,19 @@ class Magasin {
   /// Les problèmes de relecture du dernier démarrage (fichier illisible mis de côté), à dire à l'écran.
   List<String> get problemesPersistance => _persistance?.problemes ?? const [];
 
+  /// Épure les JEUX DE DÉPART (ceux des assets) SANS ouvrir aucune collection : un build sans jeu garde ainsi son garde-fou avant le branchement de la persistance, qui exige
+  /// qu'aucune collection n'ait encore été lue (`brancherPersistance`). Ouvrir les collections ici faisait refuser le démarrage (fenêtre blanche, 24/11/2026).
+  void epurerJeuxDeDepart(Map<String, List<Fiche>> Function(Map<String, List<Fiche>>) epurer, Iterable<String> noms) {
+    // Magasin déjà lu (tests, outils) : l'épuration passe par les collections ouvertes, comme avant.
+    if (_c.isNotEmpty) {
+      final epure = epurer({for (final n in noms) n: collection(n).toutes});
+      epure.forEach((n, l) => collection(n).remplacerContenu(l));
+      return;
+    }
+    final brut = <String, List<Fiche>>{for (final n in noms) if (_jeux.containsKey(n)) n: [for (final f in _jeux[n]!) f]};
+    epurer(brut).forEach((n, l) => _jeux[n] = l);
+  }
+
   /// BRANCHE LE DISQUE. Ce qui a été écrit lors d'un démarrage précédent REMPLACE le jeu d'origine, collection par collection ; une collection jamais
   /// écrite reste celle du jeu. Ensuite chaque écriture marque sa collection, et une minuterie (400 ms après le dernier geste) ne réécrit que celles
   /// qui ont changé : sérialiser tout le magasin à chaque geste serait quadratique. À appeler UNE fois, avant la première lecture d'une collection.
