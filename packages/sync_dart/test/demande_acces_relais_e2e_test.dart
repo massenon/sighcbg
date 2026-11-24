@@ -138,10 +138,10 @@ void main() {
       cheminPoste.coupe = false;
       // La mère publie sa clé au relais (son tour) ; l'empreinte lue au relais est celle de la console.
       final empreinteConsole = (await chez('GET', '/admin/acces/demandes'))['empreinte'];
-      // MÈRE COUPÉE du relais : le dépôt est gardé par le relais, personne ne le relève.
+      // MÈRE COUPÉE du relais AVANT le dépôt (sans course avec son tour) : le dépôt est gardé par le relais, personne ne le relève.
+      cheminMere.coupe = true;
       await jusqua(d, () => d.etat == daEtatEnAttente, 'dépôt accepté par le relais');
       expect(accesEmpreinteLisible(d.kid!), empreinteConsole);
-      cheminMere.coupe = true;
       await client.operer(d, 'deposer'); // rejeu : rien de nouveau
       await Future<void>.delayed(const Duration(seconds: 2));
       expect(await ligneMere(d.id), isEmpty, reason: 'la mère coupée du relais n’a rien relevé');
@@ -155,7 +155,18 @@ void main() {
 
       // Opacité : le relais ne garde ni nom, ni identifiant, ni empreinte, ni jeton en clair.
       final db = sqlite3.open('${relais!.dossier.path}${Platform.pathSeparator}relais.sqlite', mode: OpenMode.readOnly);
-      final stocke = jsonEncode(db.select('SELECT * FROM relais_demandes_acces').map((r) => Map.of(r)).toList());
+      // Le relais écrit dans la même base : une lecture refusée par un verrou est simplement reprise.
+      var lignes = <Map<String, Object?>>[];
+      for (var essai = 0; essai < 20; essai++) {
+        try {
+          lignes = db.select('SELECT * FROM relais_demandes_acces').map((r) => Map<String, Object?>.of(r)).toList();
+          break;
+        } on SqliteException {
+          if (essai == 19) rethrow;
+          await Future<void>.delayed(const Duration(milliseconds: 250));
+        }
+      }
+      final stocke = jsonEncode(lignes);
       db.dispose();
       for (final clair in ['ESSAI', 'awa.caisse', ordinaires.first, (await _empreinte(_mdp))['hash'] as String, accesJetonSuivi(d), 'Poste à domicile']) {
         expect(stocke, isNot(contains(clair)), reason: 'le relais ne voit jamais « $clair »');
