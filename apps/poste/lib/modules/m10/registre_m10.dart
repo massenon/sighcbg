@@ -9,8 +9,10 @@ import 'rha_dashboard.dart';
 import 'rha_fiches_poste.dart';
 import 'rha_missions.dart';
 import 'rha_personnel.dart';
+import 'rha_grille_salariale.dart';
 import 'rha_prestataires.dart';
 import 'rha_profil.dart';
+import 'rha_remuneration.dart';
 import 'rhb_evaluations.dart';
 import 'rhb_planning.dart';
 import 'rhb_presences.dart';
@@ -63,4 +65,7 @@ final Map<String, ConstruireEcran> ecransM10 = {
   'm10-securite-entretien': (c, cfg) => const EcranSecuriteEntretien(),
   // Module RH, lot 3 (24/11/2026) : « Affectation de poste » (registre, organigramme des postes), rangée « Affectations et carrière » du ruban RH.
   DonneesNavigation.ecranAffectations: (c, cfg) => const EcranAffectations(),
+  // Module RH, lot 4 (24/11/2026) : « Propositions à valider » (rémunérations) et « Grille salariale », même rangée.
+  DonneesNavigation.ecranRemunerationsAValider: (c, cfg) => const EcranRemunerationsAValider(),
+  DonneesNavigation.ecranGrilleSalariale: (c, cfg) => const EcranGrilleSalariale(),
 };

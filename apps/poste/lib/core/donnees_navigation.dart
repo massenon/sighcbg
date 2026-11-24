@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../donnees/magasin.dart';
+import '../donnees/remunerations_poste.dart' as rem show ecranRemunerationsAValider, ecranGrilleSalariale;
 import '../modules/cfg/cfb_livraison.dart' show LivraisonJeu;
 import 'referentiel_barre.dart';
 
@@ -76,6 +77,9 @@ class DonneesNavigation {
     ecranSynchronisationMere: 'mere-supervision',
     ecranSynchronisationFileul: 'cfg-poste',
     ecranAffectations: ecranModeleAffectations,
+    ecranRemunerationsAValider: ecranModeleAffectations,
+    ecranGrilleSalariale: ecranModeleAffectations,
+    ecranImportGrilleSalariale: 'imp-personnel',
   };
 
   /// « Affectation de poste » (module RH, lot 3, Direction, 24/11/2026) : le registre des affectations et l'organigramme des postes, dans une rangée secondaire « Affectations et carrière » du
@@ -84,6 +88,16 @@ class DonneesNavigation {
   static const String ecranAffectations = 'm10-affectations';
   static const String ecranModeleAffectations = 'm10-personnel';
   static const String libelleRangeeAffectations = 'Affectations et carrière';
+
+  /// « Propositions à valider » et « Grille salariale » (module RH, lot 4, Direction, 24/11/2026) : deux écrans de la rangée « Affectations et carrière », droits de lecture du « Personnel »
+  /// (dérivés) ; décider relève du geste `rh_valider_remuneration`, régler la grille de `rh_regler_grille`, lire un montant de `rh_consulter_remuneration`. L'import du classeur de la grille
+  /// (`imp-grille-salariale`) se range à la rangée « Importation » et n'est ouvert qu'aux détenteurs de `rh_regler_grille` ([ecransReservesAGeste]).
+  static const String ecranRemunerationsAValider = rem.ecranRemunerationsAValider;
+  static const String ecranGrilleSalariale = rem.ecranGrilleSalariale;
+  static const String ecranImportGrilleSalariale = 'imp-grille-salariale';
+
+  /// Les écrans de la rangée « Affectations et carrière », dans l'ordre du ruban.
+  static const List<String> ecransRangeeAffectations = [ecranAffectations, ecranRemunerationsAValider, ecranGrilleSalariale];
 
   /// « État de caisse par modalité » et « Rapprochement Mobile Money » (Direction, 23/11/2026) : deux écrans de la rangée « Facturation & Caisse » (domaine Finances), absents de la maquette, ajoutés par
   /// [adapterManifeste] juste après « Recettes par période » (dont ils reçoivent les droits de lecture). Écrire un rapprochement relève du geste réservé `rapprocher_mobile_money`.
@@ -113,7 +127,7 @@ class DonneesNavigation {
   static const Map<String, String> ecransOuvertsParGeste = {ecranRemboursementsCaisse: gesteCaisseValiderBonRetour, ecranSessionsCaisse: gesteCaisseSession};
 
   /// Les écrans RÉSERVÉS à un geste (écran → geste) : seuls ses détenteurs les ouvrent, quel que soit le droit de l'écran modèle.
-  static const Map<String, String> ecransReservesAGeste = {ecranParametresCaisse: gesteCaisseParametres};
+  static const Map<String, String> ecransReservesAGeste = {ecranParametresCaisse: gesteCaisseParametres, ecranImportGrilleSalariale: gesteRhReglerGrille};
 
   /// « Éléments médicaux » (Direction, 23/11/2026) : l'écran des référentiels d'allergies et d'antécédents, ajouté à la rangée « Patients & Dossier médical » (domaine Soins) juste après
   /// « Antécédents & allergies » dont il reçoit les droits (lecture, écriture, archivage) : un écran voisin du même module, sans entrée dans `rbac.json`.
@@ -163,6 +177,9 @@ class DonneesNavigation {
     'cfg-analyse-fiche': (label: 'Fiche analyse', icone: 'flask-conical', apres: null),
     'm12-compte-fiche': (label: 'Fiche compte comptable', icone: 'book-open', apres: null),
     ecranAffectations: (label: 'Affectation de poste', icone: 'briefcase', apres: null),
+    ecranRemunerationsAValider: (label: 'Propositions à valider', icone: 'badge-check', apres: ecranAffectations),
+    ecranGrilleSalariale: (label: 'Grille salariale', icone: 'table-2', apres: ecranRemunerationsAValider),
+    ecranImportGrilleSalariale: (label: 'Importation de la grille salariale', icone: 'upload', apres: null),
   };
 
   /// Les écrans qui N'EXISTENT PAS dans un build sans jeu ([LivraisonJeu.sansJeu]) : la réinitialisation de production (archiver ou supprimer l'activité de démonstration de la mère).
@@ -547,19 +564,23 @@ class DonneesNavigation {
     }
     // 7. « Affectations et carrière » (Direction, 24/11/2026, module RH, lot 3) : une rangée secondaire du module M10 au ruban RH, juste après « Ressources humaines », qui porte « Affectation de
     //    poste ». L'écran copie l'entrée de son modèle (« Personnel ») : mêmes rôles au manifeste, droits dérivés par [ecransAjoutes]. Le hub M10 le compose avec le module. Idempotent.
+    //    Module RH, lot 4 (24/11/2026) : la rangée porte aussi « Propositions à valider » et « Grille salariale » ([ecransRangeeAffectations]), chacun copié du même modèle.
     final modeleAff = ecrans.where((e) => e['id'] == ecranModeleAffectations).firstOrNull;
     final dejaAff = ecrans.any((e) => e['id'] == ecranAffectations);
     final m10 = modules.indexWhere((m) => m['code'] == 'M10' && m['domaine'] == domaineRubanRh && m['alias'] != true && m['secondaire'] != true);
     if (modeleAff != null && !dejaAff && m10 >= 0) {
-      ecrans.add({
-        ...modeleAff,
-        'id': ecranAffectations,
-        'label': _fichesAjoutees[ecranAffectations]!.label,
-        'icone': _fichesAjoutees[ecranAffectations]!.icone,
-        'moduleLabel': libelleRangeeAffectations,
-        'hub': false,
-        'standalone': false,
-      });
+      for (final id in ecransRangeeAffectations) {
+        if (ecrans.any((e) => e['id'] == id)) continue;
+        ecrans.add({
+          ...modeleAff,
+          'id': id,
+          'label': _fichesAjoutees[id]!.label,
+          'icone': _fichesAjoutees[id]!.icone,
+          'moduleLabel': libelleRangeeAffectations,
+          'hub': false,
+          'standalone': false,
+        });
+      }
       modules.insert(m10 + 1, {
         'domaine': domaineRubanRh,
         'code': 'M10',
@@ -568,7 +589,7 @@ class DonneesNavigation {
         'alias': false,
         'secondaire': true,
         'roles': modules[m10]['roles'],
-        'ecrans': [ecranAffectations],
+        'ecrans': ecransRangeeAffectations,
       });
     }
     return {...j, 'domaines': domaines, 'modules': modules, 'ecrans': ecrans};

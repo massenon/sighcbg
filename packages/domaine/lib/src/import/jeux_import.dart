@@ -1017,6 +1017,8 @@ final List<JeuImport> jeuxImport = [
   jeuCouverturesAssurance,
   // Le prix d'achat des produits par proposition (même fabrique, même chemin que l'écran « Changer le prix d'achat »), restreint à la mère.
   jeuTarifsProduits,
+  // Module RH, lot 4 (24/11/2026) : la grille salariale (catégories, échelons, coefficients ; aucun montant), restreinte, son écran `imp-grille-salariale` ajouté par le poste.
+  jeuGrilleSalariale,
 ];
 
 /// Les anciens identifiants de jeu qui survivent à une refonte (un fichier ou une demande d'avant : `actes` devient `tarifs`).

@@ -12,7 +12,7 @@
 /// de `accesRapides`). Un écran absent de la table garde cette règle seule. Un libellé déjà porté par un bouton n'est jamais reproposé.
 library;
 
-import '../droits/gestes_reserves.dart' show gesteRhAffecterPoste;
+import '../droits/gestes_reserves.dart' show gesteRhAffecterPoste, gesteRhReglerGrille;
 
 /// Le nombre maximal de boutons d'accès rapide d'un héros.
 const int boutonsHerosMax = 3;
@@ -72,6 +72,14 @@ const Map<String, List<BoutonHeroDef>> boutonsHerosParEcran = {
     BoutonHeroDef.nouveau('Affecter à un poste', geste: gesteRhAffecterPoste),
     BoutonHeroDef.ecran('m10-personnel'),
     BoutonHeroDef.ecran('cfg-organisation', libelle: 'Organigramme'),
+  ],
+  // Rémunération et grille salariale (module RH, lot 4, 24/11/2026) : le dossier du personnel et les écrans voisins de la rangée ; la grille propose sa nouvelle version (geste réservé) et
+  // l'import de son classeur.
+  'm10-remunerations-a-valider': [BoutonHeroDef.ecran('m10-personnel'), BoutonHeroDef.ecran('m10-grille-salariale'), BoutonHeroDef.ecran('m10-affectations')],
+  'm10-grille-salariale': [
+    BoutonHeroDef.nouveau('Nouvelle version', geste: gesteRhReglerGrille),
+    BoutonHeroDef.importer('grille-salariale', geste: gesteRhReglerGrille),
+    BoutonHeroDef.ecran('m10-remunerations-a-valider'),
   ],
   // Personnel de soins (ruban RH, 24/11/2026) : le dossier du personnel, les comptes utilisateurs, les habilitations (rôles).
   'm14-soignants': [BoutonHeroDef.ecran('m10-personnel'), BoutonHeroDef.ecran('m14-utilisateurs'), BoutonHeroDef.ecran('m14-roles', libelle: 'Habilitations')],
