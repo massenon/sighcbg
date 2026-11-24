@@ -488,10 +488,10 @@ const List<IntentionAst> catalogueAstDefaut = [
     groupe: 'Aide',
     libelle: 'Procédures : comment faire, où saisir, qui valide',
     ecransLecture: [],
-    sources: ['collection `fichesAide` (type aide : titre, motsCles, etapes, ecrans, roles facultatif, statut validee, validePar, valideLe) — AUCUNE fiche n’est livrée : le contenu est écrit et validé par la Direction (écran `aide-apropos` : texte fixe sur l’éditeur et le support)'],
+    sources: ['collection `fichesAide` (type aide : titre, motsCles, etapes, ecrans, roles facultatif, statut validee, validePar, valideLe) — les neuf fiches attendues sont livrées RÉDIGÉES (`fichesAideRedigees`), jamais validées : la validation est un acte de la Direction (écran `aide-apropos` : texte fixe sur l’éditeur et le support)'],
     statut: 'petit_lot',
     raison: 'Reconnue et LIVRÉE pour dire « pas de fiche » (décision du 16/11/2026) : le contenu des procédures n’existe pas, l’inventer serait précisément ce que l’assistant s’interdit. '
-        'Le MÉCANISME est prêt (fiche validée citée avec son validateur, fiche réservée à des rôles, fiche proposée jamais citée) ; tant qu’aucune fiche n’est écrite et validée par la Direction, la réponse est « pas de fiche validée », jamais un mode d’emploi improvisé.',
+        'Le MÉCANISME est prêt (fiche validée citée avec son validateur, fiche réservée à des rôles, fiche proposée jamais citée) ; tant qu’aucune fiche n’est validée par la Direction (les neuf sont rédigées, en attente de validation), la réponse est « pas de fiche validée », jamais un mode d’emploi improvisé.',
     indices: [('comment faire', 6), ('comment', 4), ('ou je saisis', 5), ('ou saisir', 5), ('procedure', 4), ('mode d emploi', 6), ('ou je note', 6), ('ou on note', 6), ('ou noter', 6)],
     refus: ['PAS_DE_FICHE'],
     exemple: 'Comment enregistrer une sortie contre avis médical ?',
