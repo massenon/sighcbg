@@ -26,6 +26,10 @@ return [
     'enveloppe_octets_max' => (int) env('RELAIS_ENVELOPPE_OCTETS_MAX', 4194304),
     'quota_boite_octets' => (int) env('RELAIS_QUOTA_BOITE_OCTETS', 67108864),
     'retention_boites_jours' => (int) env('RELAIS_RETENTION_BOITES_JOURS', 7),
+    // Demande d'accès par le relais (24/11/2026) : taille maximale (octets) du CORPS d'une requête du canal d'accès, refusée sans être décodée. Les bornes de gestion (validité,
+    // plafond des demandes en attente, cadence par adresse, taille du chiffré) sont les réglages datés de la MÈRE, publiés avec sa clé : jamais ici. Rétention après échéance ou
+    // clôture : `retention_boites_jours` (nettoyage `relais:nettoyer`).
+    'acces_corps_octets_max' => (int) env('RELAIS_ACCES_CORPS_OCTETS_MAX', 16384),
     // Lot I : fenêtre (jours) des échecs de dépôt et des renvois montrés au panneau (Boîtes, Synchronisation).
     'echecs_jours' => (int) env('RELAIS_ECHECS_JOURS', 7),
 
