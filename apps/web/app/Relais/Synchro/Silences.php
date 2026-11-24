@@ -148,7 +148,7 @@ class Silences
             $ligne = $ouvertes->get($s['appareil']);
             if ($silencieux && ! $ligne) {
                 DB::table('relais_silences')->insert(['appareil' => $s['appareil'], 'type' => $s['type'], 'dernier_signe' => $s['dernier'],
-                    'seuil_min' => intdiv($seuil + 59999, 60000), 'debut' => $maintenant]);
+                    'seuil_min' => (int) ceil($seuil / 60000), 'debut' => $maintenant]);
                 DB::table('relais_audit')->insert(['quand' => $maintenant, 'acteur' => 'système', 'action' => 'silence_ouvert',
                     'detail' => self::LIBELLES_TYPE[$s['type']].' '.$s['appareil'].' : silence de '.Format::duree($maintenant - $s['dernier'])]);
                 $ouverts++;
