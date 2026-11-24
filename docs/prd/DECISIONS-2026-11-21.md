@@ -299,3 +299,10 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | RH · droits | Consultation de la rémunération ; rôle RH | UN SEUL droit de consultation, réglable ; rôle RH ROUVERT (sans droit paie par défaut) |
 | RH · dossier du personnel | Champs et poste affiché | Date de naissance, date et motif de sortie FACULTATIFS ; le champ « Poste » est LU de l'affectation en cours (valeurs actuelles migrées en première affectation) |
 | RH · statistiques | Seuil et visibilité | Petit effectif : masquage sous 5 agents ; visibles par Direction, DAF, RH et administrateur (réglable) ; masse salariale et salaire moyen exigent en plus le droit de consultation de la rémunération |
+
+## Demandes du 24/11/2026 (suite, image 155)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Manuel utilisateur | Blocs des écrans déplacés (Accueil) | À CORRIGER après la régénération du catalogue (les blocs restent dans la section Hospitalisation tant que `generer-catalogue.mjs` n'est pas relancé) |
+| Dossier opératoire | Écran vide (image 155) | REPRENDRE l'écran avec son design et son contenu : sélecteur d'intervention, pré/per/post-opératoire, consentement, CPA, check-lists, comptes rendus ; sans bandeaux explicatifs |

@@ -2387,9 +2387,11 @@
    "id": "m6-import-grand-stock",
    "mesure": true,
    "attendus": 38,
-   "presents": 38,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 37,
+   "taux": 0.974,
+   "manquants": [
+    "lot de migration"
+   ]
   },
   {
    "id": "m6-inventaire",
