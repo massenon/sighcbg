@@ -48,7 +48,7 @@ import '../validation/decisions_en_attente.dart' show cleDelaiAlerteMere;
 import '../mere/sms.dart' show cleSmsRappelRdvActif, cleSmsVoeuxAnniversaireActif, cleSmsHeureExecution, cleSmsDelaiRappelHeures;
 
 const String _reprise = 'Valeur de la graine du code (calendrier du comptable, réunion du 19/08/2026) : à confirmer par la Direction de Baguidi';
-const String _sourceEditeur = 'Identité de l’éditeur du logiciel saisie à l’installation (Direction, 24/11/2026) : graine vide, modifiable par le geste réservé, jamais une donnée de la clinique d’origine';
+const String _sourceEditeur = 'Identité de l’éditeur du logiciel saisie à l’installation : graine vide, modifiable par le geste réservé, jamais une donnée de la clinique d’origine';
 const String _attente = 'Valeur d\'attente reprise du code (littéral d\'avant le lot « seuils » de l\'inventaire des valeurs en dur, 17/11/2026) : à confirmer par la Direction de Baguidi';
 const String _decisions = 'Valeur d\'attente reprise de la réplique d\'origine : à confirmer par la Direction de Baguidi';
 
@@ -93,7 +93,7 @@ final List<DefinitionParametre> definitionsParametres = [
     // Aide retirée (Direction, 24/11/2026, image 144) : « Oui : le boîtier MECeF est AUSSI l'imprimante de caisse (ticket 80 mm)… ». Oui : modèle et interface sont ceux du boîtier ; Non : imprimante distincte.
     aide: '',
     // Source d'origine retirée de l'affichage le 24/11/2026 (image 144) : Décision de la Direction de Baguidi du 17/11/2026 (docs/prd/DECISIONS-16-11-ASSISTANT-AI-AK.md, §11) : le boîtier ELTRADE CC300 est à la fois le MECeF et l\imprimante de caisse (ticket 80 mm) ; largeur du papier à valider.
-    source: 'Décision de la Direction de Baguidi du 17/11/2026 : largeur du papier à valider',
+    source: 'Largeur du papier à valider par la clinique',
     branche: true,
     geste: gesteReglageImprimanteCaisse,
     appliquePar: 'Configuration fiscale (affiché) et ticket de caisse',
