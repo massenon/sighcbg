@@ -13,7 +13,7 @@ import '../format/js.dart';
 import '../format/recherche.dart' show trierPar;
 import '../hospitalisation/hos_regles.dart' show hosTousLits;
 import '../referentiels/regles.dart' show joursEntre, resultatRendu;
-import '../rh/rha_regles.dart' show rhaFonctionLabel, rhaTypePlanningLabel;
+import '../rh/rha_regles.dart' show rhaEvaluationsDeLaPeriode, rhaFonctionLabel, rhaPeriodeEvaluation, rhaTypePlanningLabel;
 import '../rh/rhb_regles.dart' show vacationCompteRh;
 import '../comptabilite/cpa_referentiels.dart' show cpaCentresCout;
 import '../administration/adm_notes_donnees.dart' show admNs131, admNs132, AdmNoteService;
@@ -625,7 +625,8 @@ class TbaRh {
   final TbaGraphique parService, planningDuJour;
 }
 
-TbaRh tbaRh({required Iterable<FicheTba> personnel, required Iterable<FicheTba> planning, required DateTime auj}) {
+/// `evaluations` : le registre des évaluations (collection `evaluations`) ; sans lui « Évaluations du mois » est « Non calculable » (jamais l'effectif, écart C7).
+TbaRh tbaRh({required Iterable<FicheTba> personnel, required Iterable<FicheTba> planning, required DateTime auj, Iterable<FicheTba>? evaluations}) {
   final p = personnel.toList();
   final jour = iso(auj);
   final gardes = planning.where((x) => x['date'] == jour && x['type'] == 'garde' && vacationCompteRh(x)).length;
@@ -643,10 +644,14 @@ TbaRh tbaRh({required Iterable<FicheTba> personnel, required Iterable<FicheTba> 
       note: 'Le rôle est archivé, non supprimé : la Direction pourra le recréer depuis la matrice des droits sans retoucher le logiciel.',
     ),
     kpis: [
-      TbaKpi('Effectif total', nombre(p.length), indice: 'Organigramme : 44 agents', ton: 'navy', icone: 'users-round'),
+      // L'indice ne porte plus un nombre d'agents écrit en dur (écart C8) : l'effectif total est le compte de l'organigramme.
+      TbaKpi('Effectif total', nombre(p.length), indice: 'Organigramme de la clinique', ton: 'navy', icone: 'users-round'),
       TbaKpi('Masse salariale (base)', moneyOu(sommeOuNul(p.map((x) => x['salaireBase'])), 'Non renseignée'), ton: 'info', icone: 'banknote'),
       TbaKpi('Agents de garde aujourd’hui', nombre(gardes), ton: 'warning', icone: 'moon'),
-      TbaKpi('Évaluations du mois', nombre(p.length), indice: 'Barème NS 131', ton: 'success', icone: 'clipboard-check'),
+      evaluations == null
+          ? const TbaKpi('Évaluations du mois', 'Non calculable', indice: 'Registre des évaluations non fourni', ton: 'success', icone: 'clipboard-check')
+          : TbaKpi('Évaluations du mois', nombre(rhaEvaluationsDeLaPeriode(evaluations, auj).length),
+              indice: '${rhaPeriodeEvaluation(auj)} · barème NS 131', ton: 'success', icone: 'clipboard-check'),
     ],
     parFonction: [
       for (final e in trierPar([for (final e in g.entries) (rhaFonctionLabel(e.key), e.value.length)], (e) => e.$2, descendant: true)) e

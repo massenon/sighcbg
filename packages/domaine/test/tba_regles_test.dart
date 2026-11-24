@@ -22,11 +22,13 @@ M carte(M e, String titre) => [
       for (final b in blocs(e)) for (final c in liste(b['cartes'] ?? const [])) if (c['titre'] == titre || '${c['titre']}'.startsWith(titre)) c
     ].first;
 
-void kpis(List<TbaKpi> obtenus, M e) {
+/// `ecarts` : les indicateurs CORRIGÉS depuis la maquette (C7 : « Évaluations du mois » ; C8 : l'indice de l'effectif sans « 44 agents » en dur) ; on ne compare plus leur valeur ni leur indice.
+void kpis(List<TbaKpi> obtenus, M e, {Set<String> ecarts = const {}}) {
   final attendus = kpisDe(e);
   expect(obtenus.length, attendus.length);
   for (var i = 0; i < attendus.length; i++) {
     expect(n(obtenus[i].libelle), attendus[i]['label']);
+    if (ecarts.contains(attendus[i]['label'])) continue;
     expect(n(obtenus[i].valeur), attendus[i]['valeur'], reason: obtenus[i].libelle);
     expect(obtenus[i].indice == null ? null : n(obtenus[i].indice!), attendus[i]['indice'], reason: '${obtenus[i].libelle} : indice');
   }
@@ -215,7 +217,7 @@ void main() {
     final v = obj(e['dash-rh']);
     final d = tbaRh(personnel: jeu('personnel'), planning: jeu('planning'), auj: auj);
     premier(d.premier, v);
-    kpis(d.kpis, v);
+    kpis(d.kpis, v, ecarts: {'Effectif total', 'Évaluations du mois'});
     classement(d.parFonction, carte(v, 'Effectif par fonction'));
     graphique(d.parService, carte(v, 'Répartition du personnel par service'));
     graphique(d.planningDuJour, carte(v, 'Planning du jour'));

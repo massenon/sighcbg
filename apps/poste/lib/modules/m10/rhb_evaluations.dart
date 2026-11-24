@@ -34,7 +34,7 @@ class EcranEvaluations extends StatelessWidget with EcranMaquette {
       BlocBareme(contexte: context),
       KpiGrilleSigh(kpis: [
         KpiSigh(libelle: 'Évaluations enregistrées', valeur: nombre(evs.length), icone: LucideIcons.clipboardCheck, ton: TonSigh.navy),
-        KpiSigh(libelle: 'Agents à évaluer', valeur: nombre(rhbActives(c, 'personnel').length), icone: LucideIcons.usersRound, ton: TonSigh.info),
+        KpiSigh(libelle: 'Agents à évaluer', valeur: rhaKpiAgentsAEvaluer(rhbActives(c, 'personnel'), evs, c.aujourdhui).valeur, icone: LucideIcons.usersRound, ton: TonSigh.info),
         KpiSigh(
             libelle: 'Avec prélèvement',
             valeur: nombre(evs.where((e) => (e['prelevementPct'] as num? ?? 0) > 0).length),

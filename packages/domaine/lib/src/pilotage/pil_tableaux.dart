@@ -773,7 +773,8 @@ final List<PilSource> pilSourcesCroise = [
     {
       'service': PilAxe('Service', (r, d) => _ou(r['service'], '—')),
       'fonction': PilAxe('Fonction', (r, d) => _ou(r['fonction'], '—')),
-      'sexe': PilAxe('Sexe', (r, d) => r['sexe'] == 'F' ? 'Féminin' : 'Masculin'),
+      // Le dossier « ne présume pas le sexe » : un agent sans sexe renseigné n'est PAS compté Masculin (écart C9).
+      'sexe': PilAxe('Sexe', (r, d) => r['sexe'] == 'F' ? 'Féminin' : (r['sexe'] == 'M' ? 'Masculin' : 'Non renseigné')),
       'categorie': PilAxe('Catégorie', (r, d) => _ou(r['categorie'], '—')),
     },
     {'nombre': PilMesure('Effectif', null, _un), 'masse': PilMesure('Masse salariale de base', 'FCFA', (r) => _nb(r['salaireBase']))},
