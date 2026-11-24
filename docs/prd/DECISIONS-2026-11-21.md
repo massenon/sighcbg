@@ -419,3 +419,12 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 |---|---|---|
 | Matériel de la clinique | Photos du serveur et de la baie réseau (images 162 à 164) | CONSTATS : un serveur HP en tour (modèle lisible à confirmer sur l'étiquette ; gamme ProLiant ML310e probable), lecteur DVD, 4 ports USB en façade ; une baie réseau fermée avec au moins deux commutateurs TP-Link 24 ports « 10/100 Mbps » et un D-Link « 10/100 », câblage non étiqueté. Réseau local en FAST ETHERNET (100 Mbit/s) : les sauvegardes, les scans et la première synchronisation d'un poste sont à dimensionner pour ce débit. Système, mémoire et disques du serveur : À RELEVER sur place avant de fixer le poste mère |
 | Installateur | OCR | L'installateur d'essai est construit SANS moteur de lecture des scans (`SIGH_OCR=aucun`) : la lecture automatique des scans est désactivée. Livraison : à construire AVEC le moteur (Node et 7-Zip requis) si la Direction veut l'OCR |
+
+## Décisions du 24/11/2026 (boîtier en USB, pastille, tests, installateur avec OCR)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Boîtier ELTRADE CC300 | Mode de connexion | USB (la référence du boîtier est celle des recherches du 24/11/2026). L'adaptateur doit se brancher par USB (port série virtuel ou pilote local), l'adresse ou le port se réglant à l'installation, jamais en dur |
+| Pastille de synchronisation | Fileul fraîchement appairé | À CORRIGER : tant qu'un fileul appairé n'a pas fait son premier échange réussi avec la mère, la pastille ne dit pas « Synchronisé » mais « En attente du premier échange » |
+| Tests | Stabilité | À CORRIGER : les deux tests sensibles à la charge (`silence_par_poste_e2e`, `assistant_mesure_test`) ne dépendent plus de la charge de la machine ; suite complète relancée après les corrections |
+| Installateur | OCR | Reconstruire AVEC le moteur de lecture des scans (OCR) ; essai piloté demandé (« go ») ; les décisions en suspens se valident une à une |
