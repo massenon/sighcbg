@@ -486,6 +486,8 @@ void _organisation(Contexte ctx) {
     _PosteOrg('AE', 'AES', 'Agent d’Entretien et de Service', 'agentadmin', 5, 6, 727, 785, 60, 36, barre: 722, coude: (487, 453)),
     _PosteOrg('CVA/ AIM', 'CVA/ AIM', 'Conducteur de Véhicule Administratif/ Agent d’Infrastructure et Maintenance', 'ambulancier', 5, 6, 488, 792, 134, 36, barre: 722, coude: (487, 453)),
     _PosteOrg('RI', 'RI', 'Responsable informatique', 'admin', 5, 6, 885, 785, 60, 36, barre: 722, coude: (487, 453)),
+    // POSTE FICTIF de démonstration (24/11/2026) : le second agent de la Direction n'a pas de poste à la fiche FCH_GRH_006. Sans code ni légende, accolé au Directeur Général ; marqué fictif.
+    _PosteOrg('', null, 'Assistant de Direction', 'direction', 1, 1, 570, 97, 122, 34, lien: 'accole'),
   ];
   // La légende suit l'ordre du document (RSI avant RA, AES avant CVA/ AIM) : ce n'est pas l'ordre du graphe.
   const ordreLegende = ['DG/ MC', 'SM', 'MG', 'MP', 'CARH', 'RE', 'RM', 'RR', 'RL', 'RSI', 'RA', 'AR', 'FC', 'ADS', 'AE', 'CVA/ AIM', 'AS', 'RI'];
@@ -513,7 +515,8 @@ void _organisation(Contexte ctx) {
         if (x.lien != null) 'lien': x.lien,
         if (x.barre != null) 'barre': x.barre,
         if (x.coude != null) ...{'coudeX': x.coude!.$1, 'coudeY': x.coude!.$2},
-        'source': sourcePoste,
+        'source': x.libelle == 'Assistant de Direction' ? 'Poste fictif de démonstration (24/11/2026), à confirmer par la Direction : absent de la fiche FCH_GRH_006' : sourcePoste,
+        if (x.libelle == 'Assistant de Direction') 'fictif': true,
       }
   ]);
   // Les mentions de la fiche (référence, date, version, titres, mention de propriété) et la grille du graphe : la GRAINE du domaine, amorcée en base. C'est la

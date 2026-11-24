@@ -137,6 +137,40 @@ void main() {
     });
   });
 
+  group('jeu de démonstration : 8 agents sur 8 (24/11/2026)', () {
+    List<F> lire(String nom) => [for (final x in (jsonDecode(File('assets/donnees/jeu/$nom.json').readAsStringSync()) as List)) (x as Map).cast<String, Object?>()];
+
+    test('la migration n° 3 d’un magasin v2 du jeu reprend les 8 agents ; un agent non fictif au poste non reconnu reste à affecter à la main (compté, listé, rien créé)', () async {
+      final personnel = lire('personnel').where((e) => e['statut'] != 'archive').toList();
+      final agents = personnel.where((e) => correspondancesPosteDossierJeu.any((c) => c.agentId == e['id'])).toList();
+      expect(agents.length, 8);
+      final intrus = {'id': 'm-900', 'nomComplet': 'AGENT REEL', 'poste': 'Comptable', 'service': 'Comptabilité', 'dateEmbauche': '2024-01-01', 'statut': 'actif'};
+      final p = PersistanceMemoire({'personnel': [...agents, intrus], 'postes': lire('postes')})..meta = {'schema': 2, 'formeConstantes': Magasin.formeConstantes};
+      copieEtExportFaits();
+      final r = await migration(p).migrer(aLeDroit: true);
+      expect(r.controleOk, isTrue);
+      final aff = p.contenu[colAffectations]!;
+      expect({for (final a in aff) a['agentId']}, {for (final c in correspondancesPosteDossierJeu) c.agentId}, reason: '8 sur 8, d’après la table explicite');
+      expect(aff.length, 8);
+      expect(r.agentsAAffecter, ['AGENT REEL'], reason: 'la règle prudente tient : « Comptable » seul ne se devine pas pour un agent non fictif');
+      expect(((p.meta['migrations'] as List).last as Map)['postesSansCorrespondance'], 1);
+      expect(jsonEncode(p.meta['migrations']), isNot(contains('AGENT REEL')), reason: 'le journal ne porte que des comptes');
+    });
+
+    test('les deux comptables et les deux agents RH vont à leurs postes de la table ; l’organigramme du jeu porte le poste fictif de la Direction', () {
+      final postes = lire('postes');
+      final aff = repriseAffectations(personnel: lire('personnel'), postes: postes);
+      expect(aff.reprises, 8);
+      expect(aff.sansCorrespondance, 0);
+      String poste(String agent) => '${postes.firstWhere((p) => p['id'] == aff.fiches.firstWhere((a) => a['agentId'] == agent)['posteId'])['poste']}';
+      expect(poste('m-002'), 'Responsable Comptable');
+      expect(poste('m-007'), 'Facturation Caisse');
+      expect(poste('m-006'), 'Assistant de Direction');
+      expect(postes.firstWhere((p) => p['poste'] == 'Assistant de Direction')['fictif'], true);
+      expect(lire('affectations').length, 8, reason: 'le générateur lit la même table que la migration');
+    });
+  });
+
   group('export portable au schéma 2', () {
     Future<ServiceBasePortable> service(Magasin m) async => ServiceBasePortable(
         magasin: m, dossierDonnees: tmp.path, role: () => 'fileul', cleClinique: () async => cle, peut: (_) => true, rattache: () => false);

@@ -323,8 +323,11 @@ class _EtatMigrationDemarrage extends State<EcranMigrationDemarrage> {
                                           await widget.surMere?.call(r.schemaApres);
                                           _fini = r.controleOk;
                                           final alerte = r.alerteArret == null ? '' : ' ${r.alerteArret!.code} : ${r.alerteArret!.motif}.';
+                                          final aAffecter = r.agentsAAffecter.isEmpty
+                                              ? ''
+                                              : ' ${r.agentsAAffecter.length} agent(s) à affecter à la main (poste du dossier non reconnu à l’organigramme, aucune affectation créée) : ${r.agentsAAffecter.join(', ')}. Écran « Affectation de poste », une fois le logiciel relancé.';
                                           _message = r.controleOk
-                                              ? 'Migration terminée en ${r.duree.inSeconds} s : format ${r.schemaApres}, contrôle conforme (aucune fiche perdue).$alerte Fermer puis relancer le logiciel.'
+                                              ? 'Migration terminée en ${r.duree.inSeconds} s : format ${r.schemaApres}, contrôle conforme (aucune fiche perdue).$alerte$aAffecter Fermer puis relancer le logiciel.'
                                               : 'Contrôle EN ÉCART : ${r.ecarts}. Ne pas continuer : utiliser le retour arrière (restaurer la copie vérifiée).$alerte';
                                         }),
                                 child: const Text('Lancer la migration')),

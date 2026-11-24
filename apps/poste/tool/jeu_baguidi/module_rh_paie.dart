@@ -66,16 +66,9 @@ void generer(Contexte ctx) {
 ///  - les deux comptables : l'un au poste « Responsable Comptable », l'autre, qui tient la caisse du jeu (`caissierDuJeu` du module clinique), à « Facturation Caisse » ;
 ///  - les deux agents des ressources humaines au poste « Chargé de l'Administration et des Ressources Humaines » (effectif cible 1 : le sureffectif se lit à l'organigramme) ;
 ///  - l'infirmier, seul de son secteur, au poste « Responsable Soin Infirmier » ;
-///  - le second agent de la Direction n'a pas de poste à l'organigramme : il reste « hors affectation » (rien n'est inventé ; la RH l'affecte).
-const Map<String, String> _posteOrganigramme = {
-  'm-001': 'DG/ MC',
-  'm-002': 'Responsable Comptable',
-  'm-003': 'CARH',
-  'm-004': 'MG',
-  'm-005': 'RSI',
-  'm-007': 'FC',
-  'm-008': 'CARH',
-};
+///  - le second agent de la Direction est affecté au poste FICTIF « Assistant de Direction », ajouté au jeu (socle.dart) faute de poste à la fiche FCH_GRH_006 : 8 agents sur 8 sont repris.
+/// La table est celle du domaine (`correspondancesPosteDossierJeu`) : le générateur et la migration n° 3 d'un magasin du jeu lisent la MÊME source.
+final Map<String, String> _posteOrganigramme = {for (final c in d.correspondancesPosteDossierJeu) c.agentId: c.poste};
 
 /// Une affectation PRINCIPALE par agent rattaché à l'organigramme, à la date d'embauche d'attente du dossier. Fictive (marquée : le vidage du jeu la retire avec l'agent).
 void _affectations(Contexte ctx) {

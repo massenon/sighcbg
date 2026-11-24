@@ -40,13 +40,13 @@ void main() {
     IdentiteClinique.reinitialiser();
   });
 
-  test('le jeu livré : dix-neuf postes, une fiche documentaire, deux pages, dix-huit abréviations', () {
+  test('le jeu livré : dix-neuf postes réels et un poste fictif de démonstration, une fiche documentaire, deux pages, dix-huit abréviations', () {
     final m = livre();
-    expect(m.collection('postes').actives.length, 19);
+    expect(m.collection('postes').actives.length, 20, reason: '19 postes de la fiche FCH_GRH_006 + « Assistant de Direction » (fictif, 24/11/2026)');
     final f = fiche(m);
     expect(f.pages.length, 2);
     expect(f.pages[0], isA<PageGraphe>());
-    expect((f.pages[0] as PageGraphe).scene.cases.length, 19);
+    expect((f.pages[0] as PageGraphe).scene.cases.length, 20);
     expect((f.pages[1] as PageLegende).lignes.map((l) => l.code).toList(), [
       'DG/MC', 'SM', 'MG', 'MP', 'CARH', 'RE', 'RM', 'RR', 'RL', 'RSI', 'RA', 'AR', 'FC', 'ADS', 'AES', 'CVA/ AIM', 'AS', 'RI'
     ]);
@@ -76,7 +76,7 @@ void main() {
     final id = m.collection('postes').inserer({'poste': 'Responsable Qualité', 'code': 'RQ', 'parentId': 'PST001', 'role': 'agentadmin', 'effectif': 1, 'niveau': 3}).fiche['id'];
     var f = fiche(m);
     final scene = (f.pages[0] as PageGraphe).scene;
-    expect(scene.cases.length, 20);
+    expect(scene.cases.length, 21);
     expect(scene.cases.firstWhere((c) => c.id == id).texte, 'RQ');
     expect(scene.traits.any((t) => t.x2 == scene.cases.firstWhere((c) => c.id == id).cx), isTrue, reason: 'relié à son rattachement');
     expect((f.pages[1] as PageLegende).lignes.map((l) => l.code), contains('RQ'));
@@ -88,7 +88,7 @@ void main() {
     f = fiche(m);
     final s2 = (f.pages[0] as PageGraphe).scene;
     expect(s2.cases.any((c) => c.id == 'PST003' || c.id == id), isFalse);
-    expect(s2.cases.length, 18);
+    expect(s2.cases.length, 19);
     final codes = (f.pages[1] as PageLegende).lignes.map((l) => l.code).toList();
     expect(codes.contains('MG'), isFalse);
     expect(codes.contains('RQ'), isFalse);
