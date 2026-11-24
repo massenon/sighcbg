@@ -507,8 +507,43 @@ class DonneesNavigation {
         }
       }
     }
+    // 6. « Hospitalisés et lits » (Direction, 24/11/2026, images 153 et 154) : « Visites aux hospitalisés », « Sorties d'hospitalisation », « Sortie contre avis médical », « Plan des lits » et « Chambres & lits »
+    //    quittent le ruban Hospitalisation (M3) pour le ruban ACCUEIL, dans une rangée secondaire du même module M3 (le hub M3 les garde : il compose le module entier). Seuls le rattachement et le fil
+    //    d'Ariane changent : identifiants et droits d'écran restent ceux de la matrice. Un ruban paraît pour un rôle dès qu'une de ses rangées a un écran qu'il ouvre ; chaque lien suit le droit de
+    //    SON écran (le rôle qui fait l'hospitalisation voit donc Accueil avec ces liens). Idempotent.
+    final sourceM3 = modules.indexWhere((m) =>
+        m['code'] == moduleHospitalises && m['domaine'] != domaineRubanAccueil && m['alias'] != true && m['secondaire'] != true && ((m['ecrans'] as List?) ?? const []).contains(ecransHospitalises.first));
+    final dejaM3 = modules.any((m) => m['code'] == moduleHospitalises && m['domaine'] == domaineRubanAccueil && m['label'] == libelleRangeeHospitalises);
+    if (sourceM3 >= 0 && !dejaM3 && domaines.any((d) => d['nom'] == domaineRubanAccueil)) {
+      final m3 = modules[sourceM3];
+      final presents = [for (final id in ecransHospitalises) if (((m3['ecrans'] as List?) ?? const []).contains(id)) id];
+      modules[sourceM3] = {...m3, 'ecrans': [for (final id in (m3['ecrans'] as List)) if (!presents.contains(id)) id]};
+      final dernierAccueil = modules.lastIndexWhere((m) => m['domaine'] == domaineRubanAccueil && m['alias'] != true);
+      modules.insert(dernierAccueil >= 0 ? dernierAccueil + 1 : modules.length, {
+        'domaine': domaineRubanAccueil,
+        'code': moduleHospitalises,
+        'label': libelleRangeeHospitalises,
+        'icone': 'bed-double',
+        'alias': false,
+        'secondaire': true,
+        'roles': m3['roles'],
+        'ecrans': presents,
+      });
+      for (final e in ecrans) {
+        if (presents.contains(e['id'])) {
+          e['domaine'] = domaineRubanAccueil;
+          e['moduleLabel'] = libelleRangeeHospitalises;
+        }
+      }
+    }
     return {...j, 'domaines': domaines, 'modules': modules, 'ecrans': ecrans};
   }
+
+  /// « Hospitalisés et lits » (Direction, 24/11/2026) : la rangée du ruban Accueil qui porte les cinq écrans déplacés du ruban Hospitalisation ; un SEUL réglage, lu ici (ordre des liens = ordre de cette liste).
+  static const ecransHospitalises = ['m3-visites-patients', 'm3-sorties', 'm3-sortie-avis-medical', 'm3-plan-lits', 'm3-chambres'];
+  static const moduleHospitalises = 'M3';
+  static const domaineRubanAccueil = 'Accueil';
+  static const libelleRangeeHospitalises = 'Hospitalisés et lits';
 
   /// « Personnel de soins » (Direction, 24/11/2026) : la rangée du ruban RH qui porte « Prescripteurs & exécutants de soins » et sa fiche ; un SEUL réglage de libellé et de ruban, lu ici.
   static const ecranSoignants = 'm14-soignants';

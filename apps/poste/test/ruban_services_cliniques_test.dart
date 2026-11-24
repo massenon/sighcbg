@@ -71,10 +71,12 @@ void main() {
     final mdt = apres.rangees.firstWhere((r) => r.domaine == nom && r.label == 'Médecine du travail');
     expect([for (final id in mdt.ecrans) apres.ecran(id)!.label], ['Visites de médecine du travail', 'Entreprises clientes et salariés', 'Conventions de visites']);
     expect(apres.rangees.firstWhere((r) => r.domaine == nom && r.label == 'Spécialités').ecrans, ['m2-specialites']);
-    expect(labels['M3'], containsAll(['Admissions', 'Plan des lits', 'Feuille de température', 'Score de Glasgow', 'Sortie contre avis médical']));
+    expect(labels['M3'], containsAll(['Admissions', 'Feuille de température', 'Score de Glasgow']));
+    // 24/11/2026 : 5 écrans (visites, sorties, sortie contre avis médical, plan des lits, chambres) passent au ruban Accueil (ruban_accueil_hospitalises_test.dart).
+    expect(labels['M3']!.toSet().intersection({'Plan des lits', 'Chambres & lits', 'Sortie contre avis médical', 'Visites aux hospitalisés'}), isEmpty);
     expect(labels['M4'], containsAll(['Partogramme', 'Registre des naissances', 'Registre des décès']));
-    // 23/11/2026 : + « Programmation du bloc », « Dossier opératoire » et « Mon service » (modules hospitaliers courants) : 20 écrans de la maquette + 3 écrans de la cible.
-    expect(labels['M3']!.length, 23);
+    // 23/11/2026 : + « Programmation du bloc », « Dossier opératoire » et « Mon service » (modules hospitaliers courants) : 20 écrans de la maquette + 3 écrans de la cible, moins les 5 écrans déplacés vers Accueil le 24/11/2026.
+    expect(labels['M3']!.length, 18);
     expect(labels['M3'], containsAll(['Programmation du bloc', 'Dossier opératoire', 'Mon service (poste de soins)']));
     expect(labels['M4']!.length, 14);
     // Le Laboratoire (M5) reste dans « Soins » avec TOUS ses écrans (catalogue, banque de sang, donneurs…).
