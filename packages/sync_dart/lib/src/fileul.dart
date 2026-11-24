@@ -9,7 +9,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:sigh_domaine/sigh_domaine.dart' show DocErreur, anneeCreationDossier, codePatient, docSha256, majStatutEcartVersion, schemaDonneesCourant;
+import 'package:sigh_domaine/sigh_domaine.dart' show DocErreur, anneeCreationDossier, codePatient, docSha256, majStatutEcartVersion, schemaDonneesCourant, uaCollectionsComptes, uaFicheEtrangere;
 
 import 'commun.dart';
 import 'depot.dart' show Verrou;
@@ -302,6 +302,7 @@ class Fileul {
         base.exec('DELETE FROM $t');
       }
       base.poserMeta('curseur', 0);
+      base.poserMeta('comptes_v', '');
       base.poserMeta('epoch', epochMere);
       base.poserMeta('resync_ack', '');
     });
@@ -313,10 +314,39 @@ class Fileul {
   /// Appelé (une fois) quand la mère annonce une suppression physique de son jeu de test : le poste y purge son activité locale. `null` : le moteur seul (banc) n'a pas de magasin à purger.
   void Function(int epoch)? surSuppressionPhysique;
 
+  /// Les fiches de compte ÉTRANGÈRES refusées à l'arrivée depuis le démarrage (une mère d'une version antérieure, ou une erreur) : jamais rangées, comptées pour l'essai et le diagnostic.
+  int comptesRefuses = 0;
+
+  /// L'INSTANTANÉ DE COMPTES de la mère (24/11/2026) : les fiches `utilisateurs` et `identifiants` que ce poste a le droit de détenir. Il REMPLACE l'état confirmé de ces deux
+  /// collections (un compte retiré de l'instantané — changement d'attribution, révocation — disparaît du poste) ; une fiche étrangère à l'utilisateur attribué est refusée même si la
+  /// mère l'envoyait. La file des saisies (un mot de passe changé ici et pas encore parti) n'est pas touchée : elle se superpose à l'état confirmé.
+  void appliquerComptes(Map<String, Object?> instantane) {
+    final fiches = [for (final x in ((instantane['fiches'] ?? const []) as List)) (x as Map).cast<String, Object?>()];
+    base.tx(() {
+      final gardees = <String>{};
+      for (final f in fiches) {
+        final c = '${f['collection']}', id = '${f['id']}';
+        if (!uaCollectionsComptes.contains(c) || uaFicheEtrangere(collection: c, ficheId: id, utilisateurAttribue: utilisateurPoste)) {
+          comptesRefuses++;
+          continue;
+        }
+        ecrireConfirme(c, id, _S(((f['data'] ?? {}) as Map).cast<String, Object?>(), ((f['fieldseq'] ?? {}) as Map).cast<String, Object?>(), f['archive'] == true, true));
+        gardees.add('$c/$id');
+      }
+      for (final c in uaCollectionsComptes) {
+        for (final r in base.select('SELECT id FROM confirme WHERE collection=?', [c])) {
+          if (!gardees.contains('$c/${r['id']}')) base.exec('DELETE FROM confirme WHERE collection=? AND id=?', [c, r['id']]);
+        }
+      }
+      base.poserMeta('comptes_v', '${instantane['v'] ?? ''}');
+    });
+  }
+
   Future<void> tirer() async {
     var plein = false;
     for (;;) {
-      final j = await http1('GET', '/sync/pull?depuis=${base.meta('curseur')}&limite=500&epoch=${base.meta('epoch')}');
+      // `comptes` : la version de l'instantané de comptes que ce poste détient (24/11/2026) ; la mère ne le renvoie que s'il a changé.
+      final j = await http1('GET', '/sync/pull?depuis=${base.meta('curseur')}&limite=500&epoch=${base.meta('epoch')}&comptes=${Uri.encodeQueryComponent(base.meta('comptes_v') ?? '')}');
       final resync = j['resync'] as String?;
       // L'ATTRIBUTION EN VIGUEUR (profil, utilisateur, version datée du profil) que la mère rend à chaque tirage : une modification faite à la console arrive sans nouvel appairage.
       final poste = j['poste'];
@@ -329,11 +359,19 @@ class Fileul {
         plein = true;
         base.exec('DELETE FROM confirme');
         base.poserMeta('curseur', 0);
+        base.poserMeta('comptes_v', '');
         continue;
       }
+      if (poste is Map && poste['comptes'] is Map) appliquerComptes((poste['comptes'] as Map).cast<String, Object?>());
       base.tx(() {
         for (final o in (j['ops'] as List)) {
           final op = (o as Map);
+          // REFUS À L'ARRIVÉE (24/11/2026) : une fiche de compte qui n'est pas celle de l'utilisateur attribué n'est jamais rangée (le curseur avance quand même).
+          if (uaFicheEtrangere(collection: '${op['collection']}', ficheId: '${op['fiche']}', utilisateurAttribue: utilisateurPoste)) {
+            comptesRefuses++;
+            base.poserMeta('curseur', op['seq']);
+            continue;
+          }
           final s = lireConfirme(op['collection'] as String, op['fiche'] as String);
           appliquer(s, op, (op['seq'] as num).toInt());
           ecrireConfirme(op['collection'] as String, op['fiche'] as String, s);
@@ -491,6 +529,7 @@ class Fileul {
     base.tx(() {
       base.exec('DELETE FROM confirme');
       base.poserMeta('curseur', 0);
+      base.poserMeta('comptes_v', '');
     });
   }
 
@@ -512,6 +551,8 @@ class Fileul {
         base.poserMeta('profil', '${j['profil'] ?? ''}');
         // L'UTILISATEUR SYSTÈME attribué par le code (24/11/2026) : ce poste n'ouvre de session que pour lui (règle du domaine `appRefusSessionPoste`). Sans attribution : poste partagé.
         base.poserMeta('utilisateur', '${j['utilisateur'] ?? ''}');
+        // Un nouvel appairage redemande l'instantané de comptes entier (l'attribution a pu changer).
+        base.poserMeta('comptes_v', '');
         etat.suspendu = false;
         // Une REPRISE d'identité est dite telle que la mère la rapporte (le poste remplacé, le nombre de plages et de baux repris) : le poste neuf n'a pas à la deviner.
         return (200, {
@@ -583,6 +624,7 @@ class Fileul {
         return (200, {
           'hors_ligne': etat.horsLigne, 'tentatives': etat.tentatives, 'suspendu': etat.suspendu, 'cycles': etat.cycles,
           'derniere_erreur': etat.derniereErreur, 'exports': etat.exports,
+          'comptes_refuses': comptesRefuses, 'utilisateur': utilisateurPoste,
           'uuid': uuid, 'epoch': base.metaInt('epoch'), 'curseur': base.metaInt('curseur'),
           'en_attente': base.select("SELECT COUNT(*) AS n FROM file WHERE etat='en_attente'").first['n'],
           'a_traiter': base.select("SELECT resultat FROM file WHERE etat='refusee'").map((r) => jsonDecode(r['resultat'] as String)).toList(),

@@ -269,6 +269,8 @@ class Mobile {
         base.poserMeta('profil', p['profil'] ?? '');
         base.poserMeta('fonction', p['fonction'] ?? '');
         base.poserMeta('service', p['service'] ?? '');
+        // L'UTILISATEUR ATTRIBUÉ (24/11/2026) : l'identité que la mère a attribuée au téléphone (nom, rôle, agent, fonction ; jamais une empreinte). Vide : téléphone non attribué.
+        base.poserMeta('utilisateur', p['utilisateur'] is Map ? enJson(p['utilisateur']) : '');
         base.poserMeta('bienvenu', 1);
       case 'lot':
         base.poserMeta('lot_expire', p['expire']);
@@ -277,6 +279,9 @@ class Mobile {
           ecrireConfirme(x['collection'] as String, x['id'] as String,
               _S((x['data'] as Map).cast<String, Object?>(), (x['fieldseq'] as Map).cast<String, Object?>(), x['archive'] == true, true, true));
         }
+      case 'attribution':
+        // L'utilisateur attribué a changé à la console de la mère : la nouvelle identité remplace l'ancienne (le téléphone signe désormais en son nom).
+        base.poserMeta('utilisateur', p['utilisateur'] is Map ? enJson(p['utilisateur']) : '');
       case 'droits':
         // L'instantané de configuration de la mère : les droits (`rbac`, `modulesActifs`) et les réglages de la liste blanche mobile (`parametres`). Jamais du lot, donc jamais purgé
         // à l'expiration de la tournée. Une fiche déjà connue se fusionne champ par champ (le plus récent l'emporte) : une opération reçue avant l'instantané ne régresse pas.
@@ -472,9 +477,21 @@ class Mobile {
         base.poserMeta('suspendu', 0);
         suspendu = false;
         base.poserMeta('sortie_n', 1);
+        base.poserMeta('premiere_connexion_signalee', 0);
         final env = await _env.chiffrer({'type': 'hello', 'code': b['code'], 'plateforme': 'banc'}, id: '$uuid-1', appareil: uuid, dir: 'vers_mere', n: 1);
         base.exec('INSERT INTO envois(n,enveloppe,ops) VALUES(?,?,?)', [1, enJson(env), '[]']);
         return (200, {'uuid': uuid});
+      case 'POST /premiere-connexion':
+        // La PREMIÈRE CONNEXION de l'utilisateur attribué (code d'appairage consommé, mot de passe local défini) : un message chiffré à la mère, qui la date et la notifie. Il ne porte
+        // AUCUN secret (ni le code, ni le mot de passe, ni son empreinte) : sa date seule. Envoyé une fois.
+        if ((base.meta('utilisateur') ?? '').isEmpty) return (409, {'code': 'telephone_non_attribue', 'motif': 'Ce téléphone n’est attribué à aucun utilisateur.', 'geste': 'Utiliser le code PIN'});
+        if (base.meta('premiere_connexion_signalee') == '1') return (200, {'deja': true});
+        final np = base.metaInt('sortie_n') + 1;
+        base.poserMeta('sortie_n', np);
+        final envp = await _env.chiffrer({'type': 'premiere_connexion', 'le': maintenantMs()}, id: '$uuid-$np', appareil: uuid, dir: 'vers_mere', n: np);
+        base.exec('INSERT INTO envois(n,enveloppe,ops) VALUES(?,?,?)', [np, enJson(envp), '[]']);
+        base.poserMeta('premiere_connexion_signalee', 1);
+        return (200, {'ok': true});
       case 'GET /secret':
         return (200, {'jeton': base.meta('jeton')});
       case 'POST /synchroniser':
@@ -515,6 +532,7 @@ class Mobile {
         return (200, {
           'hors_ligne': horsLigne, 'tentatives': tentatives, 'suspendu': suspendu, 'exports': exports, 'alertes': alertes,
           'uuid': uuid, 'bienvenu': base.meta('bienvenu') == '1', 'profil': (base.meta('profil') ?? '').isEmpty ? null : base.meta('profil'), 'fonction': (base.meta('fonction') ?? '').isEmpty ? null : base.meta('fonction'), 'service': (base.meta('service') ?? '').isEmpty ? null : base.meta('service'), 'epoch': base.metaInt('epoch', 1), 'curseur_n': base.metaInt('curseur_n'),
+          'utilisateur': (base.meta('utilisateur') ?? '').isEmpty ? null : jsonDecode(base.meta('utilisateur')!),
           'lot_expire': base.metaInt('lot_expire'), 'droits_maj_le': base.metaInt('droits_maj_le'),
           'derniere_sync_le': base.metaInt('sync_ok_le') == 0 ? null : base.metaInt('sync_ok_le'), 'derniere_erreur': derniereErreur, 'protocole': versionProtocole,
           'suspendue_le': base.metaInt('publication_suspendue_le') == 0 ? null : base.metaInt('publication_suspendue_le'),
@@ -532,7 +550,7 @@ class Mobile {
 
   /// Les réglages de session que le RÉAPPAIRAGE remplace (identité de l'appareil comprise) : sauvegardés avant, rendus si le nouveau code est refusé.
   static const List<String> _metaSession = [
-    'uuid', 'cle', 'jeton', 'epoch', 'suspendu', 'sortie_n', 'curseur_n', 'profil', 'fonction', 'service', 'bienvenu', 'plage_prochain', 'plage_fin', 'plage_annee', 'droits_maj_le', 'lot_expire',
+    'uuid', 'cle', 'jeton', 'epoch', 'suspendu', 'sortie_n', 'curseur_n', 'profil', 'fonction', 'service', 'utilisateur', 'premiere_connexion_signalee', 'bienvenu', 'plage_prochain', 'plage_fin', 'plage_annee', 'droits_maj_le', 'lot_expire',
     'mon_service', 'mon_service_recu_le', 'tableau_direction', 'tableau_direction_avant', 'tableau_direction_recu_le', 'publication_suspendue_le', 'sync_ok_le',
   ];
 

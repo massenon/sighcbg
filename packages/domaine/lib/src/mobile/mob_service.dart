@@ -451,15 +451,20 @@ RefusMobile? mobDepotServiceControler(Map<String, Object?> d, {required String f
 
 /// Ce que la mère retient d'un dépôt : les champs du dépôt, sans AUCUN champ de verdict (seule la mère les écrit), avec le rôle FIXÉ à l'appairage, l'état « déposée » et le SERVICE FIXÉ de l'appareil
 /// (le périmètre : la mère refusera tout soin d'un autre service).
-Map<String, Object?> mobDepotServiceNormaliser(Map<String, Object?> champs, {required String fonctionAppairee, required String? service}) => {
+Map<String, Object?> mobDepotServiceNormaliser(Map<String, Object?> champs, {required String fonctionAppairee, required String? service, String? utilisateur}) => {
       for (final e in champs.entries)
-        if (!valChampsVerdictDepot.contains(e.key) && e.key != 'notifieLe' && e.key != 'serviceAppareil') e.key: e.value,
+        if (!valChampsVerdictDepot.contains(e.key) && e.key != 'notifieLe' && e.key != 'serviceAppareil' && e.key != mobChampUtilisateurAppareil) e.key: e.value,
       'statut': 'actif',
       'etat': valDepotDeposee,
       'demandeRole': fonctionAppairee,
       'demandePoste': 'mobile',
       'serviceAppareil': service ?? '',
+      if ((utilisateur ?? '').isNotEmpty) mobChampUtilisateurAppareil: utilisateur,
     };
+
+/// L'UTILISATEUR ATTRIBUÉ au téléphone (24/11/2026), FIXÉ par la mère sur le dépôt (jamais celui que le téléphone déclarerait) : l'exécutant d'une administration est retrouvé par ce compte,
+/// plus par le nom saisi à l'appairage.
+const String mobChampUtilisateurAppareil = 'utilisateurAppareil';
 
 /// Le refus d'un soin ou d'un traitement qui n'est pas du service du téléphone (RG-13).
 RefusMobile mobRefusHorsService(String service) => RefusMobile(

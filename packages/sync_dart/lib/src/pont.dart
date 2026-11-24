@@ -367,12 +367,21 @@ class Pont {
       final fin = debut + 19;
       await base.exec('INSERT INTO plages(appareil,nom,debut,fin,annee) VALUES(?,?,?,?,?)', [uuid, 'patients', debut, fin, annee]);
       await base.poserMeta('sortie_seq:$uuid', await mere.seqMax());
-      await publier(uuid, {'type': 'bienvenue', 'epoch': await base.metaInt('epoch'), 'plage': {'debut': debut, 'fin': fin, 'annee': annee}, 'profil': c['profil'] ?? 'soignant', 'fonction': c['fonction'], 'service': c['service']});
+      // L'UTILISATEUR ATTRIBUÉ (24/11/2026) : la bienvenue porte l'identité attribuée (nom, rôle, agent rattaché, fonction ; jamais une empreinte) que le téléphone affiche et sous laquelle
+      // il signe ses gestes. Un code non attribué n'en porte aucune (le téléphone garde le nom saisi et son code PIN).
+      final identite = await mere.identiteAttribuee(c['utilisateur'] as String?, c['utilisateur_libelle'] as String?);
+      await publier(uuid, {'type': 'bienvenue', 'epoch': await base.metaInt('epoch'), 'plage': {'debut': debut, 'fin': fin, 'annee': annee}, 'profil': c['profil'] ?? 'soignant', 'fonction': c['fonction'], 'service': c['service'], 'utilisateur': ?identite});
       return;
     }
     final r = await base.select('SELECT * FROM appareils WHERE uuid=?', [uuid]);
     if (r.isEmpty || r.first['etat'] == 'revoque') return;
-    final app = Appareil(uuid, r.first['role'] as String, r.first['profil'] as String?, r.first['fonction'] as String?, r.first['service'] as String?);
+    final app = Appareil(uuid, r.first['role'] as String, r.first['profil'] as String?, r.first['fonction'] as String?, r.first['service'] as String?, r.first['utilisateur'] as String?);
+    // La PREMIÈRE CONNEXION de l'utilisateur attribué sur son téléphone (code d'appairage consommé, mot de passe local défini) : datée et notifiée à la mère, sans aucun secret
+    // (le message ne porte que sa date ; le mot de passe du téléphone ne le quitte jamais).
+    if (p['type'] == 'premiere_connexion') {
+      await mere.noterPremiereConnexion(uuid);
+      return;
+    }
     if (p['type'] == 'push') {
       try {
         await publier(uuid, {'type': 'accuse', 'resultats': (await mere.pousser(app, p))['resultats']});
