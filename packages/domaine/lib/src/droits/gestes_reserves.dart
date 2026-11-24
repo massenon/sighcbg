@@ -495,13 +495,14 @@ const String gesteRhAffecterPoste = 'rh_affecter_poste';
 /// CLÔTURER (ou archiver, avec motif) une affectation : une affectation ne se supprime jamais. Origine : RH, DAF et Direction.
 const String gesteRhCloturerAffectation = 'rh_cloturer_affectation';
 
-/// PROPOSER une ligne de rémunération (augmentation) : exige aussi le droit de consulter la rémunération. Origine : RH et DAF.
+/// PROPOSER une ligne de rémunération (augmentation) : exige aussi le droit de consulter la rémunération. Origine : RH, DAF et Direction (Direction, 24/11/2026 : la RH propose,
+/// valide et consulte ; tous les droits du domaine RH au rôle RH).
 const String gesteRhProposerRemuneration = 'rh_proposer_remuneration';
 
 /// VALIDER ou rejeter une ligne de rémunération : JAMAIS son auteur (séparation des personnes, comparée sur l'identifiant de l'agent, aucun droit ne la lève). Origine : RH, DAF et Direction.
 const String gesteRhValiderRemuneration = 'rh_valider_remuneration';
 
-/// CONSULTER la rémunération : UN SEUL droit, réglable, pour les écrans, l'import et les statistiques de masse. Origine : DAF et Direction.
+/// CONSULTER la rémunération : UN SEUL droit, réglable, pour les écrans, l'import et les statistiques de masse. Origine : RH, DAF et Direction (Direction, 24/11/2026).
 const String gesteRhConsulterRemuneration = 'rh_consulter_remuneration';
 
 /// CONSULTER la carrière d'un agent (frise des affectations, sans montants). Origine : RH, DAF et Direction.
@@ -511,7 +512,8 @@ const String gesteRhConsulterCarriere = 'rh_consulter_carriere';
 const String gesteRhStatistiques = 'rh_statistiques';
 
 /// RÉGLER LA GRILLE SALARIALE (module RH, lot 4, 24/11/2026) : poser une nouvelle version datée de la grille (catégories, échelons, coefficients, valeur de référence, règle de passage, motif) ou
-/// l'importer par classeur. Une version ne se réécrit jamais. Origine PROPOSÉE (à valider par la Direction) : la DAF et la Direction.
+/// l'importer par classeur. Une version ne se réécrit jamais. Origine : la RH, la DAF et la Direction (Direction, 24/11/2026 : tous les
+/// droits du domaine RH au rôle RH).
 const String gesteRhReglerGrille = 'rh_regler_grille';
 
 /// Le référentiel des gestes réservés. Une donnée du domaine : le code l'interroge, il ne recopie jamais ses identifiants ni ses rôles d'origine.
@@ -1331,8 +1333,8 @@ const List<GesteReserve> gestesReserves = [
       libelle: 'Proposer une augmentation de rémunération',
       module: 'M10',
       ecran: '',
-      rolesDefaut: ['rh', 'da'],
-      aide: 'Proposer une ligne de rémunération datée (ancien et nouveau montant, motif) ; elle n’entre en vigueur qu’après validation par une autre personne. Origine proposée, à valider par la Direction : la RH et la DAF.'),
+      rolesDefaut: ['rh', 'da', 'direction'],
+      aide: 'Proposer une ligne de rémunération datée (ancien et nouveau montant, motif) ; elle n’entre en vigueur qu’après validation par une autre personne. Origine (Direction, 24/11/2026) : la RH, la DAF et la Direction.'),
   GesteReserve(
       id: gesteRhValiderRemuneration,
       libelle: 'Valider ou rejeter une ligne de rémunération',
@@ -1345,8 +1347,8 @@ const List<GesteReserve> gestesReserves = [
       libelle: 'Consulter la rémunération du personnel',
       module: 'M10',
       ecran: '',
-      rolesDefaut: ['da', 'direction'],
-      aide: 'Le SEUL droit de lire les montants (fiche, carrière, import, masse salariale et salaire moyen des statistiques). Sans lui, la mention « Information réservée » s’affiche. Origine proposée, à valider par la Direction : la DAF et la Direction.'),
+      rolesDefaut: ['rh', 'da', 'direction'],
+      aide: 'Le SEUL droit de lire les montants (fiche, carrière, import, masse salariale et salaire moyen des statistiques). Sans lui, la mention « Information réservée » s’affiche. Origine (Direction, 24/11/2026) : la RH, la DAF et la Direction.'),
   GesteReserve(
       id: gesteRhConsulterCarriere,
       libelle: 'Consulter la carrière d’un agent',
@@ -1366,8 +1368,8 @@ const List<GesteReserve> gestesReserves = [
       libelle: 'Régler la grille salariale',
       module: 'M10',
       ecran: '',
-      rolesDefaut: ['da', 'direction'],
-      aide: 'Poser une nouvelle version datée de la grille salariale (catégories, échelons, coefficients, valeur de référence, règle de passage d’échelon, motif), ou l’importer par classeur. Une version ne se réécrit jamais. Origine proposée, à valider par la Direction : la DAF et la Direction.'),
+      rolesDefaut: ['rh', 'da', 'direction'],
+      aide: 'Poser une nouvelle version datée de la grille salariale (catégories, échelons, coefficients, valeur de référence, règle de passage d’échelon, motif), ou l’importer par classeur. Une version ne se réécrit jamais. Origine (Direction, 24/11/2026) : la RH, la DAF et la Direction.'),
 ];
 
 GesteReserve? gesteReserve(String id) {
