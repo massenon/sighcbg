@@ -393,7 +393,13 @@ void main() {
       for (final n in noms.where(connues.contains))
         n: n == 'modulesActifs'
             ? liste(jsonDecode(File('../../apps/poste/assets/donnees/modulesActifs.reference.json').readAsStringSync()))
-            : n == 'rbac' ? liste(jsonDecode(File('../../apps/poste/assets/donnees/rbac.reference.json').readAsStringSync())) : jeu(n)
+            // La référence porte depuis le 24/11/2026 la fiche RH ROUVERTE (`tools/baguidi/reporter-role-rouvert.mjs`) : le vecteur, lui, l'a mesurée archivée.
+            : n == 'rbac'
+                ? [
+                    for (final f in liste(jsonDecode(File('../../apps/poste/assets/donnees/rbac.reference.json').readAsStringSync())))
+                      f['role'] == 'rh' ? {...f, 'statut': 'archive'} : f
+                  ]
+                : jeu(n)
     };
     test('contenu du jeu : collections, enregistrements, actifs, archivés', () {
       final stats = [for (final n in fiches.keys) cfbStatCollection(n, fiches[n]!)];
