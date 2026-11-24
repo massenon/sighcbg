@@ -37,6 +37,12 @@ const String appEvtEchec = 'appairage_echec';
 /// L'UTILISATEUR ATTRIBUÉ a ouvert sa PREMIÈRE session sur son appareil (code d'appairage, puis mot de passe défini au poste ou au téléphone) : Direction, 24/11/2026.
 const String appEvtPremiereConnexion = 'premiere_connexion';
 
+/// ALERTE DE SILENCE PAR POSTE (Direction, 24/11/2026 ; lot G du plan ADR-0010) : le relais (tâche planifiée) constate qu'un appareil ne donne plus signe au-delà du délai
+/// réglé pour son type (réglage daté du relais) ; la mère le relève et l'écrit au journal d'appairage (cloche des gestionnaires de l'appairage). Au retour de l'appareil, l'alerte
+/// s'efface d'elle-même (événement « de retour », la notification de silence est marquée lue).
+const String appEvtAppareilSilencieux = 'appareil_silencieux';
+const String appEvtAppareilDeRetour = 'appareil_de_retour';
+
 /// Les types d'événements, dans l'ordre du cycle de vie.
 const List<String> appTypesEvenements = [
   appEvtCodeEmis,
@@ -48,6 +54,8 @@ const List<String> appTypesEvenements = [
   appEvtAppareilModifie,
   appEvtAppareilRevoque,
   appEvtEchec,
+  appEvtAppareilSilencieux,
+  appEvtAppareilDeRetour,
 ];
 
 /// Le type de notification écrit au centre des notifications du poste (collection `notifications`, champ `type`).
@@ -63,6 +71,8 @@ String appLibelleEvenement(String type) => switch (type) {
       appEvtAppareilRevoque => 'Appareil révoqué',
       appEvtEchec => 'Échec d’appairage',
       appEvtPremiereConnexion => 'Première connexion',
+      appEvtAppareilSilencieux => 'Appareil silencieux',
+      appEvtAppareilDeRetour => 'Appareil de retour',
       _ when daTypesEvenements.contains(type) => daLibelleEvenement(type),
       _ => 'Appairage',
     };
@@ -119,6 +129,8 @@ String appLibelleType(String? role) => switch (role) {
     appEvtEchec => 'Une tentative d’appairage a été refusée : ${appLibelleEchec(s('motif_code'))}. Aucun appareil n’a été ajouté.',
     appEvtPremiereConnexion =>
       'Première connexion de ${s('utilisateur_libelle').isEmpty ? 'l’utilisateur attribué' : s('utilisateur_libelle')} sur le $genre $nom : le code d’appairage a servi une fois, le mot de passe est défini (jamais transmis en clair).',
+    appEvtAppareilSilencieux => 'Le $genre ne donne plus signe au relais (${s('motif').isEmpty ? 'au-delà du délai réglé' : s('motif')}). Vérifier qu’il est allumé et relié (réseau, Internet) ; l’alerte s’efface d’elle-même à son retour.',
+    appEvtAppareilDeRetour => 'Le $genre donne de nouveau signe au relais : l’alerte de silence est levée.',
     _ => 'Événement d’appairage.$par',
   };
   return (titre: titre, detail: detail);
@@ -126,7 +138,7 @@ String appLibelleType(String? role) => switch (role) {
 
 /// La priorité de la notification : une révocation et un échec se voient (haute), le reste est une information (normale).
 String appPrioriteNotification(String type) =>
-    type == appEvtAppareilRevoque || type == appEvtEchec || type == daEvtRecue || type == daEvtBloquee ? 'haute' : 'normale';
+    type == appEvtAppareilRevoque || type == appEvtEchec || type == appEvtAppareilSilencieux || type == daEvtRecue || type == daEvtBloquee ? 'haute' : 'normale';
 
 // --- L'état d'une ligne du tableau ------------------------------------------------------------------------------------------------------------
 

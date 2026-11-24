@@ -12,7 +12,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:cryptography/cryptography.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show Parametres, appEvtAppareilAppaire, appEvtEchec, mobProfilDirection, anneeDeSerie, lireCodePatient, mobPeutPrescrire, parCollectionParametres, synchroAssainirFileuls, synchroFileulPublie, cleFenetreRelaisFileul, cleTrancheRelaisFileul;
+import 'package:sigh_domaine/sigh_domaine.dart' show Parametres, appEvtAppareilAppaire, appEvtEchec, appEvtAppareilSilencieux, appEvtAppareilDeRetour, mobProfilDirection, anneeDeSerie, lireCodePatient, mobPeutPrescrire, parCollectionParametres, synchroAssainirFileuls, synchroFileulPublie, cleFenetreRelaisFileul, cleTrancheRelaisFileul;
 
 import 'commun.dart';
 import 'depot.dart';
@@ -808,6 +808,8 @@ class Pont {
     // Satisfaction en ligne : rien sans relais configuré ; publication à chaque tour, relève au plus chaque minute.
     tour(satisfaction.tour, 5000);
     tour(sms.tour, 5000);
+    // ALERTE DE SILENCE PAR POSTE (24/11/2026, lot G) : les silences calculés par la tâche planifiée du relais, relevés pour la cloche et le tableau d'appairage.
+    tour(releverSilences, 5000);
     // L'historique de l'écran « Synchronisation » : un relevé par intervalle réglé (10 min par défaut), les changements d'état seuls sont inscrits.
     tour(() async {
       await releverSynchronisation(mere);
@@ -817,6 +819,42 @@ class Pont {
       await rel('POST', '/mere/battement', {});
       await rel('POST', '/mere/indicateurs', {'indicateurs': await indicateursBattement()});
     }, 300);
+  }
+
+  /// L'ALERTE DE SILENCE PAR POSTE (Direction, 24/11/2026 ; lot G du plan ADR-0010). Le relais (tâche planifiée) tient les silences ouverts par appareil (délai daté par type,
+  /// réglé au panneau) ; la mère les relève (`GET /mere/silences`) et écrit au journal d'appairage un événement « appareil silencieux » à l'ouverture et « appareil de retour » à la
+  /// fermeture : la cloche des rôles qui gèrent l'appairage les reçoit (le poste efface la notification de silence au retour). Le tableau d'appairage lit la liste en cours
+  /// (`GET /admin/etat` → `silences`). La ligne de la mère elle-même n'est pas notifiée ici (la mère qui la lit est revenue). Un relais sans cette route : rien (refus avalé).
+  Future<void> releverSilences() async {
+    final j = await rel('GET', '/mere/silences');
+    final liste = [
+      for (final s in ((j['silences'] ?? const []) as List))
+        if (s is Map && '${s['type']}' != 'mere') s.cast<String, Object?>()
+    ];
+    await _sous(() async {
+      final avant = [for (final s in (jsonDecode(await base.meta('silences_relais') ?? '[]') as List)) (s as Map).cast<String, Object?>()];
+      final idsAvant = {for (final s in avant) '${s['appareil']}'};
+      final idsMaintenant = {for (final s in liste) '${s['appareil']}'};
+      Future<void> noter(Map<String, Object?> s, String type) async {
+        final uuid = '${s['appareil']}';
+        final a = await base.select('SELECT etiquette, role, utilisateur, utilisateur_libelle, profil FROM appareils WHERE uuid=?', [uuid]);
+        final ligne = a.isEmpty ? const <String, Object?>{} : a.first;
+        final dernier = s['dernier_signe'];
+        final depuisMin = dernier is int ? ((maintenantMs() - dernier) ~/ 60000) : null;
+        await mere.journalAppairage(type,
+            appareil: uuid, etiquette: ligne['etiquette'] ?? uuid, role: ligne['role'] ?? (s['type'] == 'poste' ? 'fileul' : 'mobile'),
+            utilisateur: ligne['utilisateur'], utilisateurLibelle: ligne['utilisateur_libelle'], profil: ligne['profil'],
+            motif: type == appEvtAppareilSilencieux ? 'dernier signe il y a ${depuisMin ?? '?'} min, délai ${s['seuil_min']} min' : null);
+      }
+
+      for (final s in liste) {
+        if (!idsAvant.contains('${s['appareil']}')) await noter(s, appEvtAppareilSilencieux);
+      }
+      for (final s in avant) {
+        if (!idsMaintenant.contains('${s['appareil']}')) await noter(s, appEvtAppareilDeRetour);
+      }
+      await base.poserMeta('silences_relais', enJson(liste));
+    });
   }
 
   /// Les indicateurs de battement que la mère publie au relais : des compteurs agrégés (jamais un nom), la VERSION DU PROTOCOLE ([versionProtocole], décision U 9) et l'état des fileuls

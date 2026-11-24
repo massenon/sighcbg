@@ -1758,6 +1758,8 @@ class Mere {
               '${r['uuid']}'
           ],
           'relais_adresse': adresseRelais,
+          // ALERTE DE SILENCE PAR POSTE (24/11/2026, lot G) : les appareils que le relais dit silencieux (identifiant, type, dernier signe, délai, début), effacés à leur retour.
+          'silences': jsonDecode(await base.meta('silences_relais') ?? '[]'),
           // Le chemin du dernier échange de chaque poste fileul (`local` ou `relais`) ; absent : jamais échangé.
           'chemins': {for (final r in await base.select("SELECT k, v FROM meta WHERE k LIKE 'chemin:%'")) '${r['k']}'.substring('chemin:'.length): '${r['v']}'},
           // Les codes ÉMIS et pas encore saisis (jamais le code lui-même, seulement sa RÉFÉRENCE) : le tableau des appareils montre « Code émis » dès l'émission.

@@ -33,11 +33,16 @@ Future<Map<String, Object?>> appeler(String methode, String url, {Map<String, St
 
 /// Le VRAI relais : migré, servi par le serveur intégré de PHP depuis `public/` (comme `php artisan serve`, mais en lisant les variables d'environnement).
 class RelaisPhp {
-  RelaisPhp(this.port, this._proc, this.dossier);
+  RelaisPhp(this.port, this._proc, this.dossier, [this._env = const {}, this._web = '']);
   final int port;
   final Process _proc;
   final Directory dossier;
+  final Map<String, String> _env;
+  final String _web;
   String get url => 'http://127.0.0.1:$port';
+
+  /// Une commande artisan de CE relais (même base, mêmes variables) : la tâche planifiée du cron, jouée à la main par l'essai.
+  Future<ProcessResult> artisan(List<String> args) => Process.run('php', ['artisan', ...args], workingDirectory: _web, environment: _env, runInShell: true);
 
   static String? indisponible() {
     final web = Directory('../../apps/web');
@@ -73,13 +78,13 @@ class RelaisPhp {
   /// compilées, fichier de secours TOTP dans le dossier jetable de l'instance : jamais `apps/web/bootstrap/cache`, dont
   /// les `rename()` simultanés échouaient sous Windows) ; port tiré du système au dernier moment, et un autre si PHP
   /// meurt (port pris entre-temps) ; le port rendu est celui où CE serveur, toujours vivant, répond.
-  static Future<RelaisPhp> lancer() async {
+  static Future<RelaisPhp> lancer({Map<String, String> plus = const {}}) async {
     final web = Directory('../../apps/web').absolute;
     final dossier = Directory.systemTemp.createTempSync('relais-appairage-');
     final base = '${dossier.path}${Platform.pathSeparator}relais.sqlite';
     File(base).createSync();
     Directory('${dossier.path}${Platform.pathSeparator}caches${Platform.pathSeparator}vues').createSync(recursive: true);
-    final env = {
+    final env = <String, String>{
       ...Platform.environment,
       'APP_KEY': 'base64:${base64.encode(List.generate(32, (i) => i + 1))}',
       'APP_ENV': 'local',
@@ -99,6 +104,7 @@ class RelaisPhp {
       'APP_ROUTES_CACHE': _cache(web, dossier, 'routes.php'),
       'APP_EVENTS_CACHE': _cache(web, dossier, 'events.php'),
       'VIEW_COMPILED_PATH': '${dossier.path}${Platform.pathSeparator}caches${Platform.pathSeparator}vues',
+      ...plus,
     };
     final m = await Process.run('php', ['artisan', 'migrate', '--force', '--no-interaction'], workingDirectory: web.path, environment: env, runInShell: true);
     if (m.exitCode != 0) throw StateError('migration du relais impossible : ${m.stderr}${m.stdout}');
@@ -114,7 +120,7 @@ class RelaisPhp {
       unawaited(proc.exitCode.then((_) => mort = true));
       proc.stdout.transform(utf8.decoder).listen(journal.write);
       proc.stderr.transform(utf8.decoder).listen(journal.write);
-      final r = RelaisPhp(port, proc, dossier);
+      final r = RelaisPhp(port, proc, dossier, env, web.path);
       for (var i = 0; i < 100 && !mort; i++) {
         try {
           if ((await appeler('GET', '${r.url}/up'))['statut'] == 200) {
