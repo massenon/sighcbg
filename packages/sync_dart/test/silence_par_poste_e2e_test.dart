@@ -21,9 +21,17 @@ void main() {
   late Mere mere;
   late Directory dossier;
 
+  // Le délai de silence raccourci par le banc. Le test NE DÉPEND PAS de la charge de la machine (décision du 24/11/2026) : aucune pause fixe ;
+  // « pas de silence » ne s'affirme que sur un échange dont la durée MESURÉE (signe puis cron) est restée sous ce délai, et l'ouverture du silence s'attend
+  // comme un ÉTAT, avec une échéance large.
+  // Pourquoi 15 s et plus 2,5 s : un signe suivi du cron (`php artisan`) prend déjà ≈ 2,2 s sur une machine au repos (mesuré le 24/11/2026). Avec 2,5 s, un échange un peu
+  // lent ouvrait un silence passager que la relève automatique de la mère (toutes les 5 s, hors du contrôle du test) notait au journal : événements en double, test rouge.
+  const seuilMs = 15000;
+  const echeance = Duration(minutes: 2);
+
   setUp(() async {
     if (raison != null) return;
-    relais = await RelaisPhp.lancer(plus: {'RELAIS_BANC': 'true', 'RELAIS_SILENCE_MS_BANC': '2500'});
+    relais = await RelaisPhp.lancer(plus: {'RELAIS_BANC': 'true', 'RELAIS_SILENCE_MS_BANC': '$seuilMs'});
     dossier = Directory.systemTemp.createTempSync('silence-poste-');
     mere = await Mere.creer(ConfigMere(
         port: 0, dbChemin: ':memory:', admin: 'adm-essai', relais: relais!.url, secretRelais: secretMere, cleBase64: base64.encode(List.filled(32, 5)),
@@ -49,21 +57,39 @@ void main() {
     expect(r.exitCode, 0, reason: '${r.stdout}${r.stderr}');
   }
 
+  /// Un signe au relais (relève et dépôt) PUIS le cron, rejoués jusqu'à ce que l'ensemble tienne sous le délai de silence, mesuré : alors, et alors seulement, le relais
+  /// a forcément jugé le poste « récent » (signe postérieur au début de la mesure, jugement antérieur à sa fin). Une machine chargée rejoue ; elle ne fait pas rougir.
+  Future<void> signeFraisPuisCron(Fileul f) async {
+    final limite = DateTime.now().add(echeance);
+    while (true) {
+      final chrono = Stopwatch()..start();
+      await f.cycleRelais();
+      await cron();
+      if (chrono.elapsedMilliseconds < seuilMs) return;
+      if (DateTime.now().isAfter(limite)) fail('aucun échange signe + cron n’a tenu sous $seuilMs ms en ${echeance.inMinutes} min');
+    }
+  }
+
   test('SILENCE PAR POSTE : le poste se tait, le cron du relais ouvre l’alerte, la mère la note (cloche et tableau) ; il revient, tout s’efface de soi-même', skip: raison, () async {
     final code = await chez('POST', '/admin/code', {'etiquette': 'Poste du laboratoire', 'role': 'fileul', 'profil': 'caissier'});
     final f = Fileul(ConfigFileul(port: 0, mere: 'http://127.0.0.1:${mere.portEcoute}', dbChemin: ':memory:', nom: 'Labo', chemin: cheminFileulRelais));
     expect((await f.commande('POST /appairer', {'code': code['code']}, const {})).$1, 200);
     expect(f.relie, isTrue, reason: '${f.etat.relaisErreur}');
-    await f.cycleRelais(); // un signe au relais (relève et dépôt)
-    await cron();
+    await signeFraisPuisCron(f);
     await mere.pont.releverSilences();
     expect((await chez('GET', '/admin/etat'))['silences'], isEmpty, reason: 'il vient de parler : pas de silence');
 
-    // Le poste se tait au-delà du délai (raccourci par le banc : 2,5 s).
-    await Future<void>.delayed(const Duration(milliseconds: 3200));
-    await cron();
-    await mere.pont.releverSilences();
-    final silences = (await chez('GET', '/admin/etat'))['silences'] as List;
+    // Le poste se tait au-delà du délai (raccourci par le banc) : on ATTEND l'état « silence ouvert », cron joué comme le ferait cPanel, échéance large.
+    final limite = DateTime.now().add(echeance);
+    late List silences;
+    while (true) {
+      await cron();
+      await mere.pont.releverSilences();
+      silences = (await chez('GET', '/admin/etat'))['silences'] as List;
+      if (silences.any((s) => (s as Map)['appareil'] == f.uuid)) break;
+      if (DateTime.now().isAfter(limite)) fail('le silence du poste ne s’est pas ouvert en ${echeance.inMinutes} min');
+      await Future<void>.delayed(const Duration(milliseconds: 250)); // intervalle de sondage, pas une attente de résultat
+    }
     expect(silences.map((s) => (s as Map)['appareil']), contains(f.uuid), reason: 'le tableau d’appairage le montre');
     expect((silences.firstWhere((s) => (s as Map)['appareil'] == f.uuid) as Map)['type'], 'poste');
     final evt = (await journal()).where((e) => e['type'] == appEvtAppareilSilencieux && e['appareil'] == f.uuid).toList();
@@ -75,9 +101,8 @@ void main() {
     await mere.pont.releverSilences();
     expect((await journal()).where((e) => e['type'] == appEvtAppareilSilencieux && e['appareil'] == f.uuid), hasLength(1));
 
-    // Le poste revient : effacement automatique.
-    await f.cycleRelais();
-    await cron();
+    // Le poste revient : effacement automatique (signe et cron tenus sous le délai, mesuré).
+    await signeFraisPuisCron(f);
     await mere.pont.releverSilences();
     expect(((await chez('GET', '/admin/etat'))['silences'] as List).map((s) => (s as Map)['appareil']), isNot(contains(f.uuid)));
     expect((await journal()).where((e) => e['type'] == appEvtAppareilDeRetour && e['appareil'] == f.uuid), hasLength(1));

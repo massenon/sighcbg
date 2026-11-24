@@ -190,7 +190,10 @@ class MoteurFileul {
             ? 'Ce poste est suspendu par la mère : aucune saisie ne part.'
             : base.horsLigne
                 ? 'La liaison avec la mère est coupée ; les saisies restent ici et partiront au retour.'
-                : 'La liaison avec la mère fonctionne.');
+                : dernierSynchro == null
+                    // Décision du 24/11/2026 : tant qu'aucun échange n'a réussi, on le dit (jamais « fonctionne » sur une liaison jamais éprouvée).
+                    ? 'Aucun échange réussi avec la mère depuis l’appairage : ce poste attend son premier échange. Les saisies restent ici et partiront à ce moment-là.'
+                    : 'La liaison avec la mère fonctionne.');
   }
 
   /// Ce poste a-t-il déjà été appairé à une mère ? (Un jeton existe, même révoqué depuis : la liaison existe donc, elle est seulement coupée.)

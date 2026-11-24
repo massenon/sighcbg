@@ -105,6 +105,25 @@ void main() {
       await _capture(t, '134-synchro-modale-a-jour');
     });
 
+    testWidgets('EN ATTENTE DU PREMIER ÉCHANGE (décision du 24/11/2026) : un fileul appairé sans échange réussi ne dit pas « À jour » ; la fenêtre dit qu’aucun échange n’a réussi depuis l’appairage', (t) async {
+      final etat = ValueNotifier(const EtatSync(
+          niveau: NiveauSync.premierEchange,
+          liaison: LiaisonPoste.fileul,
+          detail: 'Aucun échange réussi avec la mère depuis l’appairage : ce poste attend son premier échange. Les saisies restent ici et partiront à ce moment-là.'));
+      await _ouvrirModale(t, etat, actions: FauxActions(), droit: true);
+      expect(find.text('En attente du premier échange'), findsOneWidget);
+      expect(find.text('À jour'), findsNothing);
+      expect(find.text('Aucun échange réussi depuis l’appairage.'), findsOneWidget);
+      expect(find.textContaining('ce poste attend son premier échange'), findsOneWidget);
+      // Les gestes restent offerts : « Envoyer » peut justement déclencher ce premier échange.
+      expect(find.byKey(const Key('synchro-envoyer')), findsOneWidget);
+      // Le premier échange daté : « À jour ».
+      etat.value = EtatSync(niveau: NiveauSync.synchronise, liaison: LiaisonPoste.fileul, dernierSucces: _t0);
+      await t.pump();
+      expect(find.text('À jour'), findsOneWidget);
+      expect(find.text('En attente du premier échange'), findsNothing);
+    });
+
     testWidgets('ENVOI EN COURS : la fenêtre le dit, les éléments en attente sont comptés', (t) async {
       final etat = ValueNotifier(EtatSync(niveau: NiveauSync.enCours, enAttente: 4, liaison: LiaisonPoste.fileul, dernierSucces: _t0));
       await _ouvrirModale(t, etat, actions: FauxActions(), droit: true);
@@ -250,6 +269,10 @@ void main() {
       etat.value = const EtatSync(niveau: NiveauSync.horsLigne, liaison: LiaisonPoste.fileul);
       await t.pump();
       expect(find.byKey(const Key('synchro-point-horsLigne')), findsOneWidget);
+      etat.value = const EtatSync(niveau: NiveauSync.premierEchange, liaison: LiaisonPoste.fileul);
+      await t.pump();
+      expect(find.byKey(const Key('synchro-point-premierEchange')), findsOneWidget);
+      expect(find.byTooltip('Synchronisation : En attente du premier échange'), findsOneWidget);
       etat.value = EtatSync(niveau: NiveauSync.synchronise, echecs: [echecDepuisErreurFileul('suspendu')]);
       await t.pump();
       expect(find.byKey(const Key('synchro-point-echec')), findsOneWidget);
@@ -280,6 +303,9 @@ void main() {
       expect(voyantDe(const EtatSync(niveau: NiveauSync.synchronise, aTraiter: 1)), VoyantSync.echec);
       expect(voyantDe(const EtatSync(niveau: NiveauSync.suspendu)), VoyantSync.echec);
       expect(voyantDe(const EtatSync(niveau: NiveauSync.enRetard)), VoyantSync.retard);
+      expect(voyantDe(const EtatSync(niveau: NiveauSync.premierEchange)), VoyantSync.premierEchange);
+      // Un refus nommé passe avant l'attente du premier échange (il faut agir).
+      expect(voyantDe(const EtatSync(niveau: NiveauSync.premierEchange, echecs: [EchecSync(code: 'x', motif: 'y')])), VoyantSync.echec);
       expect(voyantDe(const EtatSync(niveau: NiveauSync.synchronise)), VoyantSync.aJour);
     });
 

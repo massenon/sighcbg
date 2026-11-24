@@ -1,10 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../core/jetons_shell.dart';
 import '../core/theme.dart';
 
 /// Ce que l'agent doit pouvoir lire à tout instant (spec §5.8, EF-SYNC-14) : jamais un voyant muet.
-enum NiveauSync { synchronise, enCours, enRetard, horsLigne, suspendu, autonome }
+/// [premierEchange] (décision de la Direction du 24/11/2026) : un poste FILEUL appairé qui n'a encore réussi aucun échange avec la mère ; il ne dit pas « Synchronisé » tant que ce premier échange n'est pas daté.
+enum NiveauSync { synchronise, enCours, enRetard, horsLigne, suspendu, autonome, premierEchange }
 
 /// À QUOI CE POSTE EST RELIÉ (24/11/2026) : la mère se juge sur sa liaison au RELAIS, un fileul sur sa liaison à la MÈRE, un poste autonome n'a aucune liaison à juger.
 enum LiaisonPoste { autonome, fileul, mere }
@@ -67,12 +69,14 @@ class EtatSync {
         return 'Poste suspendu';
       case NiveauSync.autonome:
         return 'Autonome';
+      case NiveauSync.premierEchange:
+        return 'En attente du premier échange';
     }
   }
 }
 
-/// Les quatre états que la barre supérieure dit en un coup d'œil (plus « En retard » et « Autonome » quand ils sont vrais).
-enum VoyantSync { aJour, envoi, echec, retard, horsLigne, autonome }
+/// Les quatre états que la barre supérieure dit en un coup d'œil (plus « En retard », « Autonome » et « En attente du premier échange » quand ils sont vrais).
+enum VoyantSync { aJour, envoi, echec, retard, horsLigne, autonome, premierEchange }
 
 /// L'état global lu pour l'icône et pour la fenêtre : [enAction] vaut vrai pendant un « Envoyer » ou un « Recevoir » demandé à la main.
 /// Ordre : autonome > hors ligne (la liaison est coupée, c'est la cause) > envoi en cours > échec (refus nommé, poste suspendu) > en retard > à jour.
@@ -82,6 +86,7 @@ VoyantSync voyantDe(EtatSync e, {bool enAction = false}) {
   if (enAction || e.niveau == NiveauSync.enCours) return VoyantSync.envoi;
   if (e.niveau == NiveauSync.suspendu || e.echecs.isNotEmpty || e.aTraiter > 0) return VoyantSync.echec;
   if (e.niveau == NiveauSync.enRetard) return VoyantSync.retard;
+  if (e.niveau == NiveauSync.premierEchange) return VoyantSync.premierEchange;
   return VoyantSync.aJour;
 }
 
@@ -92,6 +97,7 @@ String libelleVoyant(VoyantSync v) => switch (v) {
       VoyantSync.retard => 'En retard',
       VoyantSync.horsLigne => 'Hors ligne',
       VoyantSync.autonome => 'Autonome',
+      VoyantSync.premierEchange => 'En attente du premier échange',
     };
 
 /// Source d'état : l'interface ne connaît pas le moteur (`sigh_sync`), elle écoute une valeur.
@@ -111,6 +117,8 @@ class PastilleSync extends StatelessWidget {
         NiveauSync.horsLigne => (ThemeSigh.attention, ThemeSigh.attentionFond),
         NiveauSync.suspendu => (ThemeSigh.danger, ThemeSigh.dangerFond),
         NiveauSync.autonome => (ThemeSigh.navy, ThemeSigh.navyDoux),
+        // Teinte neutre : ce n'est ni une réussite ni une panne, le poste attend.
+        NiveauSync.premierEchange => (JetonsShell.slate600, JetonsShell.slate100),
       };
 
   String _duree(Duration d) {

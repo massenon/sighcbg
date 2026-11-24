@@ -249,6 +249,7 @@ class _IconeSynchro extends StatelessWidget {
         VoyantSync.retard => JetonsShell.warning400,
         VoyantSync.horsLigne => JetonsShell.warning400,
         VoyantSync.autonome => JetonsShell.navy200,
+        VoyantSync.premierEchange => JetonsShell.slate300,
       };
 
   @override

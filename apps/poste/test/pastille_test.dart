@@ -34,6 +34,12 @@ void main() {
     source.value = const EtatSync(niveau: NiveauSync.suspendu);
     await t.pump();
     expect(find.text('Poste suspendu'), findsOneWidget);
+
+    // Décision du 24/11/2026 : un fileul appairé sans échange réussi n'affiche pas « Synchronisé ».
+    source.value = EtatSync(niveau: NiveauSync.premierEchange, liaison: LiaisonPoste.fileul, depuis: maintenant.subtract(const Duration(seconds: 20)));
+    await t.pump();
+    expect(find.text('En attente du premier échange · depuis 20 s'), findsOneWidget);
+    expect(find.textContaining('Synchronisé'), findsNothing);
   });
 
   testWidgets('la pastille porte un libellé d\'accessibilité complet',

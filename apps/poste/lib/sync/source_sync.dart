@@ -53,7 +53,7 @@ class InstantaneSync {
 
 typedef LireInstantane = Future<InstantaneSync> Function();
 
-/// Règle de lecture, dans l'ordre : suspendu > hors ligne > en retard (des opérations attendent) > synchronisé.
+/// Règle de lecture, dans l'ordre : suspendu > hors ligne > en retard > en cours (des opérations attendent) > en attente du premier échange (fileul sans échange réussi daté) > synchronisé.
 /// Une panne du moteur lui-même se lit « hors ligne » : jamais un voyant resté vert faute de réponse.
 EtatSync lireEtat(InstantaneSync i, {DateTime? depuis}) {
   EtatSync fait(NiveauSync n, {bool avecDepuis = true}) => EtatSync(
@@ -72,6 +72,9 @@ EtatSync lireEtat(InstantaneSync i, {DateTime? depuis}) {
   // La mère se juge au relais : « en retard » vient du jugement du domaine (battement tardif), pas d'un compte d'opérations.
   if (i.enRetard) return fait(NiveauSync.enRetard);
   if (i.enAttente > 0) return fait(NiveauSync.enCours);
+  // Décision de la Direction du 24/11/2026 : un fileul appairé sans aucun échange réussi daté n'est pas « Synchronisé », il attend son premier échange.
+  // La mère (liaison au relais) et le poste autonome ne passent pas par ici.
+  if (i.liaison == LiaisonPoste.fileul && i.dernierSucces == null) return fait(NiveauSync.premierEchange);
   return fait(NiveauSync.synchronise, avecDepuis: false);
 }
 
