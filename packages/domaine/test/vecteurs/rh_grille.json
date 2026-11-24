@@ -1,0 +1,58 @@
+{
+  "_commentaire": "Lot 2 RH (24/11/2026) : grille salariale reglable. Aucun montant de clinique : valeurs de reference d'essai.",
+  "structureParDefaut": {
+    "nbCategories": 6,
+    "nbEchelons": 5,
+    "dureeEchelonMois": 24,
+    "valeurReference": null,
+    "aValider": true,
+    "coefficients": {
+      "C1": [100, 103, 106, 109, 112],
+      "C2": [125, 128.75, 132.5, 136.25, 140],
+      "C6": [330, 339.9, 349.8, 359.7, 369.6]
+    }
+  },
+  "salaires": [
+    {"nom": "point 1000, C1 echelon 1", "valeurReference": 1000, "unite": "point", "categorie": "C1", "echelon": 1, "montant": 100000},
+    {"nom": "point 1000, C2 echelon 3", "valeurReference": 1000, "unite": "point", "categorie": "C2", "echelon": 3, "montant": 132500},
+    {"nom": "salaire de base de reference 80000 : C1 echelon 1", "valeurReference": 80000, "unite": "salaire_base", "categorie": "C1", "echelon": 1, "montant": 80000},
+    {"nom": "salaire de base de reference 80000 : C2 echelon 2", "valeurReference": 80000, "unite": "salaire_base", "categorie": "C2", "echelon": 2, "montant": 103000},
+    {"nom": "valeur de reference vide : non calculable", "valeurReference": null, "unite": "point", "categorie": "C1", "echelon": 1, "montant": null},
+    {"nom": "valeur de reference zero : non calculable", "valeurReference": 0, "unite": "point", "categorie": "C1", "echelon": 1, "montant": null},
+    {"nom": "categorie inconnue", "valeurReference": 1000, "unite": "point", "categorie": "Z9", "echelon": 1, "montant": null},
+    {"nom": "echelon inconnu", "valeurReference": 1000, "unite": "point", "categorie": "C1", "echelon": 9, "montant": null}
+  ],
+  "passageEchelon": [
+    {"nom": "la veille du terme : pas encore", "duree": 24, "categorie": "C1", "depart": 1, "dateDepart": "2020-01-15", "dateRef": "2022-01-14", "attendu": 1},
+    {"nom": "au terme : un echelon de plus", "duree": 24, "categorie": "C1", "depart": 1, "dateDepart": "2020-01-15", "dateRef": "2022-01-15", "attendu": 2},
+    {"nom": "deux durees", "duree": 24, "categorie": "C1", "depart": 1, "dateDepart": "2020-01-15", "dateRef": "2024-01-15", "attendu": 3},
+    {"nom": "borne au dernier echelon", "duree": 24, "categorie": "C1", "depart": 4, "dateDepart": "2010-01-01", "dateRef": "2030-01-01", "attendu": 5},
+    {"nom": "sans regle de duree : echelon conserve", "duree": null, "categorie": "C1", "depart": 2, "dateDepart": "2010-01-01", "dateRef": "2030-01-01", "attendu": 2},
+    {"nom": "date de reference avant le depart", "duree": 24, "categorie": "C1", "depart": 2, "dateDepart": "2026-01-01", "dateRef": "2025-01-01", "attendu": 2},
+    {"nom": "29 fevrier : depart le 29, reference le 28 fevrier suivant", "duree": 12, "categorie": "C1", "depart": 1, "dateDepart": "2024-02-29", "dateRef": "2025-02-28", "attendu": 1},
+    {"nom": "29 fevrier : reference le 1er mars suivant", "duree": 12, "categorie": "C1", "depart": 1, "dateDepart": "2024-02-29", "dateRef": "2025-03-01", "attendu": 2}
+  ],
+  "controle": [
+    {"nom": "la structure par defaut est coherente", "grille": "defaut", "codes": []},
+    {"nom": "aucune categorie", "grille": {"categories": []}, "codes": ["GRILLE_VIDE"]},
+    {"nom": "coefficient decroissant", "grille": {"categories": [{"code": "A", "libelle": "A", "echelons": [{"rang": 1, "coefficient": 100}, {"rang": 2, "coefficient": 90}]}]}, "codes": ["COEFFICIENT_DECROISSANT"]},
+    {"nom": "echelons avec un trou", "grille": {"categories": [{"code": "A", "libelle": "A", "echelons": [{"rang": 1, "coefficient": 100}, {"rang": 3, "coefficient": 120}]}]}, "codes": ["ECHELONS_NON_CONSECUTIFS"]},
+    {"nom": "coefficient nul", "grille": {"categories": [{"code": "A", "libelle": "A", "echelons": [{"rang": 1, "coefficient": 0}]}]}, "codes": ["COEFFICIENT_INVALIDE"]},
+    {"nom": "code en double", "grille": {"categories": [{"code": "A", "libelle": "A", "echelons": [{"rang": 1, "coefficient": 100}]}, {"code": "a", "libelle": "A bis", "echelons": [{"rang": 1, "coefficient": 110}]}]}, "codes": ["CATEGORIE_DOUBLON"]},
+    {"nom": "categories desordonnees", "grille": {"categories": [{"code": "A", "libelle": "A", "echelons": [{"rang": 1, "coefficient": 200}]}, {"code": "B", "libelle": "B", "echelons": [{"rang": 1, "coefficient": 100}]}]}, "codes": ["CATEGORIES_DESORDONNEES"]},
+    {"nom": "valeur de reference negative", "grille": {"valeurReference": -1, "categories": [{"code": "A", "libelle": "A", "echelons": [{"rang": 1, "coefficient": 100}]}]}, "codes": ["VALEUR_REFERENCE_INVALIDE"]},
+    {"nom": "categorie sans echelon", "grille": {"categories": [{"code": "A", "libelle": "A", "echelons": []}]}, "codes": ["ECHELONS_ABSENTS"]}
+  ],
+  "versions": {
+    "fiches": [
+      {"id": "G0", "dateEffet": null, "valeurReference": 1000, "uniteReference": "point", "categories": [{"code": "A", "libelle": "A", "echelons": [{"rang": 1, "coefficient": 100}]}]},
+      {"id": "G1", "dateEffet": "2027-01-01", "valeurReference": 1100, "uniteReference": "point", "categories": [{"code": "A", "libelle": "A", "echelons": [{"rang": 1, "coefficient": 100}]}]},
+      {"id": "G2", "dateEffet": "2028-01-01", "valeurReference": 1200, "uniteReference": "point", "statut": "archive", "categories": [{"code": "A", "libelle": "A", "echelons": [{"rang": 1, "coefficient": 100}]}]}
+    ],
+    "cas": [
+      {"date": "2026-12-31", "valeurReference": 1000},
+      {"date": "2027-01-01", "valeurReference": 1100},
+      {"date": "2029-06-01", "valeurReference": 1100}
+    ]
+  }
+}

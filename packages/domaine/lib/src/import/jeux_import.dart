@@ -35,6 +35,7 @@ part 'jeux_import_tarifs.dart';
 part 'jeux_import_prix_produits.dart';
 part 'jeux_import_referentiels.dart';
 part 'jeux_import_assurance.dart';
+part 'jeux_import_rh.dart';
 
 typedef _V = Map<String, Object?>;
 
