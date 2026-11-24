@@ -55,6 +55,7 @@ import 'core/parametres_poste.dart';
 import 'core/theme.dart';
 import 'mere/activation.dart';
 import 'mere/client_mere.dart';
+import 'mere/notifications_appairage.dart';
 import 'modules/auth/acc_session.dart';
 import 'modules/registre.dart';
 import 'shell/coque.dart';
@@ -361,6 +362,7 @@ Future<void> main() async {
     await installation.attacher(stockage, await activation.parametres());
     // MÈRE : ses configurations et ses comptes partent vers le relais et les fileuls par le journal. FILEUL RATTACHÉ : il les reprend.
     PublicateurConfiguration? publicateur;
+    NotificationsAppairage? notificationsAppairage;
     void demarrerPublication() {
       // Lot L0 : la MÈRE sème le défaut (version 0) de chaque paramètre déclaré, une seule fois ; les fileuls reçoivent ces fiches par le journal. Le semis part
       // ensuite avec le reste de la configuration, chiffré vers le relais.
@@ -396,6 +398,16 @@ Future<void> main() async {
       // AI (16/11/2026) : une décision reçue et non appliquée au-delà du délai réglé s'alerte (validateur concerné et administrateur), sans rien bloquer.
       AlerteDecisionsMere.de(magasin)
         ..matrice = (() => matriceVive.matrice)
+        ..demarrer();
+      // APPAIRAGE (24/11/2026) : chaque événement du journal d'appairage de la mère devient une entrée d'audit et une notification à la cloche des rôles qui gèrent l'appairage.
+      final consoleAppairage = ClientMere(base: Uri.parse('http://127.0.0.1:9000'), secretAdmin: secretAdminMere);
+      notificationsAppairage ??= NotificationsAppairage(
+          magasin: magasin,
+          lireJournal: (depuis) async => [
+                for (final e in ((await consoleAppairage.brut('GET', '/admin/appairage/journal?depuis=$depuis'))['evenements'] as List? ?? const [])) (e as Map).cast<String, Object?>()
+              ],
+          estArchive: (r) => matriceVive.matrice.estArchive(r),
+          libelleProfil: (p) => matriceVive.matrice.libelle(p) ?? p)
         ..demarrer();
       publicateur ??= PublicateurConfiguration(
           magasin, publierVersMereLocale(port: 9000, admin: secretAdminMere))
@@ -467,8 +479,17 @@ Future<void> main() async {
     installation.compterAppareils = () async => (await consoleMere.etat()).appareils.length;
     installation.rattacherMoteur = ({required adresse, required code}) => moteur.rattacher(adresse, code);
     installation.lireProfilPoste = () => moteur.profilPoste;
-    // Le profil du poste (rôle fixé par le code d'appairage de la mère) borne les écrans ouverts : relu à chaque démarrage.
+    installation.lireUtilisateurPoste = () => moteur.utilisateurPoste;
+    // Le profil du poste (rôle fixé par le code d'appairage de la mère) borne les écrans ouverts ; l'utilisateur attribué est le seul à ouvrir une session : relus à chaque démarrage.
     ProfilPosteCourant.valeur.value = params.rejoint && params.profilPoste.isNotEmpty ? params.profilPoste : null;
+    UtilisateurPosteCourant.valeur.value = params.rejoint && params.utilisateurPoste.isNotEmpty ? params.utilisateurPoste : null;
+    // L'ATTRIBUTION modifiée à la console de la mère (profil daté, utilisateur) arrive par la synchronisation : relue toutes les 10 secondes dans le moteur, appliquée si elle change.
+    if (params.mode != ModePoste.mere) {
+      Timer.periodic(const Duration(seconds: 10), (_) {
+        if (!installation.rattache || !moteur.appaire) return;
+        unawaited(installation.appliquerAttribution(profil: moteur.profilPoste ?? '', utilisateur: moteur.utilisateurPoste ?? ''));
+      });
+    }
     installation.surRattache = (_) => demarrerApplicationEtPont();
     if (params.mode == ModePoste.mere) {
       demarrerPublication();

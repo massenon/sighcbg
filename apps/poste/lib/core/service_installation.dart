@@ -93,6 +93,23 @@ class ServiceInstallation extends ChangeNotifier {
   /// Le profil du poste que la mère a fixé à l'appairage (posé par `main`, qui détient le moteur) ; `null` : aucun, le poste n'est pas borné.
   String? Function()? lireProfilPoste;
 
+  /// L'utilisateur système que la mère a attribué au poste (posé par `main`) ; `null` : poste partagé.
+  String? Function()? lireUtilisateurPoste;
+
+  /// L'ATTRIBUTION reçue de la mère à un tirage (profil, utilisateur) : rangée dans les réglages du poste si elle a changé, et appliquée (bornes des écrans, connexion).
+  Future<void> appliquerAttribution({required String profil, required String utilisateur}) async {
+    final st = _stockage;
+    final p = _parametres;
+    if (st == null || p == null || !p.rejoint) return;
+    if (p.profilPoste == profil && p.utilisateurPoste == utilisateur) return;
+    _parametres = p.avec(profilPoste: profil, utilisateurPoste: utilisateur);
+    await st.ecrire(_parametres!);
+    ProfilPosteCourant.valeur.value = profil.isEmpty ? null : profil;
+    UtilisateurPosteCourant.valeur.value = utilisateur.isEmpty ? null : utilisateur;
+    _magasin.journaliser('Attribution du poste reçue de la mère', 'M14', 'Poste', utilisateur.isEmpty ? 'poste partagé' : utilisateur, null, {'profil': profil});
+    notifyListeners();
+  }
+
   /// Ce que la mère a repris au dernier rattachement, si le code était un code de REPRISE (le poste remplacé, les plages et les baux passés) ; `null` sinon.
   RepRepriseFaite? derniereReprise;
 
@@ -131,10 +148,12 @@ class ServiceInstallation extends ChangeNotifier {
       final courant = (await st.lire()) ?? _parametres!;
       final clos = EtatInstallation.vide.creer(maintenant: maintenant, par: 'Rattachement').cloturer(maintenant: maintenant, par: 'Rattachement');
       final profil = lireProfilPoste?.call() ?? '';
-      _parametres = courant.avec(adresseMere: a, rejoint: true, installation: clos, profilPoste: profil);
+      final utilisateur = lireUtilisateurPoste?.call() ?? '';
+      _parametres = courant.avec(adresseMere: a, rejoint: true, installation: clos, profilPoste: profil, utilisateurPoste: utilisateur);
       await st.ecrire(_parametres!);
       _etat = clos;
       ProfilPosteCourant.valeur.value = profil.isEmpty ? null : profil;
+      UtilisateurPosteCourant.valeur.value = utilisateur.isEmpty ? null : utilisateur;
     }
     _magasin.journaliser('Poste rattaché à la clinique', 'M14', 'Poste', a, null, null);
     surRattache?.call(a);

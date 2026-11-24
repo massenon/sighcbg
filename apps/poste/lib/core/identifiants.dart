@@ -7,6 +7,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../donnees/gestes_magasin.dart';
 import '../donnees/magasin.dart';
 import 'service_parametres.dart';
+import 'profil_poste.dart';
 
 /// AUTHENTIFICATION LOCALE DU POSTE (A5, décision de la Direction du 31/10/2026).
 ///
@@ -177,6 +178,14 @@ class ServiceIdentifiants {
       const d = AccDecision(AccIssue.refuse, message: accMessageTemporairePerime, motif: accMotifTemporairePerime);
       _ecrireTentative(id, AccDecision(AccIssue.refuse, compte: decision.compte, message: d.message, motif: d.motif), maintenant, poste);
       return const ResultatConnexion(decision: d, motifJournal: accMotifTemporairePerime);
+    }
+    // POSTE ATTRIBUÉ (24/11/2026) : un poste dont le code d'appairage a été attribué à un utilisateur système n'ouvre de session QUE pour lui. Refus NOMMÉ, tentative écrite (RG-12) ;
+    // le compteur d'échecs ne bouge pas (le mot de passe était juste).
+    final horsAttribution = decision.accepte ? appRefusSessionPoste(utilisateurAttribue: UtilisateurPosteCourant.valeur.value, compteId: cle) : null;
+    if (horsAttribution != null) {
+      final d = AccDecision(AccIssue.refuse, compte: decision.compte, message: '${horsAttribution.motif} ${horsAttribution.geste}.', motif: 'Poste attribué à un autre utilisateur système');
+      _ecrireTentative(id, d, maintenant, poste);
+      return ResultatConnexion(decision: d, motifJournal: d.motif);
     }
     _col.mettreAJour(cle, accApresSucces(maintenant));
     if (decision.accepte) {

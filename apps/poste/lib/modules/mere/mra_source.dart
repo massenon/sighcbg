@@ -18,13 +18,18 @@ abstract class SourceMra {
   Future<({String code, String cle})> codeMobile(String etiquette, {required String profil, String? fonction, String? service});
 
   /// Les mêmes codes AVEC la durée de validité que la mère annonce. Par défaut (une source qui ne la connaît pas) : aucune durée, et l'écran dit que la mère n'annonce rien.
-  Future<CodeEmis> codeAppareilEmis(String etiquette, {String? profil}) async => CodeEmis(code: await codeAppareil(etiquette));
-  Future<CodeMobileEmis> codeMobileEmis(String etiquette, {required String profil, String? fonction, String? service}) async {
+  /// [attribution] : l'utilisateur système auquel le code est ATTRIBUÉ (`utilisateur`, `utilisateur_libelle`), la durée choisie (`validite_min`) et l'auteur (`par`) ; 24/11/2026.
+  Future<CodeEmis> codeAppareilEmis(String etiquette, {String? profil, Map<String, Object?> attribution = const {}}) async => CodeEmis(code: await codeAppareil(etiquette));
+  Future<CodeMobileEmis> codeMobileEmis(String etiquette, {required String profil, String? fonction, String? service, Map<String, Object?> attribution = const {}}) async {
     final r = await codeMobile(etiquette, profil: profil, fonction: fonction, service: service);
     return CodeMobileEmis(code: r.code, cle: r.cle);
   }
 
   Future<void> revoquer(String uuid);
+
+  /// LE CRUD DE L'APPAIRAGE (24/11/2026) : `POST /admin/code/modifier`, `/admin/code/annuler`, `/admin/appareil/modifier`, `/admin/appareil/revoquer`, `GET /admin/appairage/journal`.
+  /// Un refus de la mère remonte en [ErreurMere] (code, motif, geste).
+  Future<Map<String, Object?>> appairage(String methode, String chemin, [Map<String, Object?>? corps]);
   Future<void> debloquer(String uuid);
   Future<void> renvoyerATous();
 
@@ -155,10 +160,14 @@ class SourceMraClient implements SourceMra {
   Future<({String code, String cle})> codeMobile(String etiquette, {required String profil, String? fonction, String? service}) =>
       client.codeMobile(etiquette, profil: profil, fonction: fonction, service: service);
   @override
-  Future<CodeEmis> codeAppareilEmis(String etiquette, {String? profil}) => client.emettreCodeAppareil(etiquette, profil: profil);
+  Future<CodeEmis> codeAppareilEmis(String etiquette, {String? profil, Map<String, Object?> attribution = const {}}) =>
+      client.emettreCodeAppareil(etiquette, profil: profil, attribution: attribution);
+
   @override
-  Future<CodeMobileEmis> codeMobileEmis(String etiquette, {required String profil, String? fonction, String? service}) =>
-      client.codeMobileEmis(etiquette, profil: profil, fonction: fonction, service: service);
+  Future<Map<String, Object?>> appairage(String methode, String chemin, [Map<String, Object?>? corps]) => client.brut(methode, chemin, corps);
+  @override
+  Future<CodeMobileEmis> codeMobileEmis(String etiquette, {required String profil, String? fonction, String? service, Map<String, Object?> attribution = const {}}) =>
+      client.codeMobileEmis(etiquette, profil: profil, fonction: fonction, service: service, attribution: attribution);
   @override
   Future<void> revoquer(String uuid) => client.revoquer(uuid);
   @override
