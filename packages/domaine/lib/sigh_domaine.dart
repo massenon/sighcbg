@@ -67,6 +67,7 @@ export 'src/mecef/facture_tiers_payeur.dart';
 export 'src/mecef/facture_tiers_suite.dart';
 export 'src/mecef/facture_tiers_synchro.dart';
 export 'src/mecef/mode.dart';
+export 'src/mecef/adaptateur_dgi.dart';
 export 'src/mecef/facture_patient.dart';
 export 'src/mecef/imprimante_caisse.dart';
 export 'src/mecef/etat_caisse_mecef.dart';
