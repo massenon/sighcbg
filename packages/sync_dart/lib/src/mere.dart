@@ -10,7 +10,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:sigh_domaine/sigh_domaine.dart'
-    show hosCollectionsFusion, appEvtCodeEmis, appEvtCodeModifie, appEvtCodeAnnule, appEvtCodeExpire, appEvtAppareilAppaire, appEvtAppareilModifie, appEvtAppareilRevoque, appEvtEchec, appRefusValidite, appRefusMotif, appLibelleEvenement, hosDecider, hosRefusDroit, champRoleAuteur, DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, collectionsIdentiteContenu, gestionReferenceProvisoire, gestionReferenceDefinitiveDe, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, seuilEntierA, DroitsGestes, gesteValiderADistance, gesteConsulterTableauMobile, decisionSigneeDeposeeControler, decisionSigneeNormaliserDepot, decisionRefusPublicationSuspendue, refusRejeuSessionCloturee, mereCleSauvegardeScansMinutes, mobGenresService, mobRefusPublicationSuspendue, mobRefusServiceNonAffecte, mobDepotServiceControler, mobPeutExecuterService, mobDepotServiceNormaliser;
+    show hosCollectionsFusion, appEvtCodeEmis, appEvtCodeModifie, appEvtCodeAnnule, appEvtCodeExpire, appEvtAppareilAppaire, appEvtAppareilModifie, appEvtAppareilRevoque, appEvtEchec, appRefusValidite, appRefusMotif, appLibelleEvenement, hosDecider, hosRefusDroit, champRoleAuteur, DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, collectionsIdentiteContenu, gestionReferenceProvisoire, gestionReferenceDefinitiveDe, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, cleDelaiReponseRelais, seuilEntierA, DroitsGestes, gesteValiderADistance, gesteConsulterTableauMobile, decisionSigneeDeposeeControler, decisionSigneeNormaliserDepot, decisionRefusPublicationSuspendue, refusRejeuSessionCloturee, mereCleSauvegardeScansMinutes, mobGenresService, mobRefusPublicationSuspendue, mobRefusServiceNonAffecte, mobDepotServiceControler, mobPeutExecuterService, mobDepotServiceNormaliser;
 
 import 'commun.dart';
 import 'depot.dart';
@@ -332,6 +332,7 @@ class ConfigMere {
     required this.dbChemin,
     this.admin = 'admin-banc',
     this.codeTtl,
+    this.delaiReponseRelaisMs,
     this.jetonTtl = 24 * 3600 * 1000,
     this.relais = '',
     this.secretRelais = 'secret-mere',
@@ -388,6 +389,9 @@ class ConfigMere {
   /// SURCHARGE de lancement (`--code-ttl`, en millisecondes) de la durée de validité d'un code d'appairage : un banc d'essai qui éprouve l'expiration en quelques centaines de millisecondes.
   /// `null` (production) : la durée est le RÉGLAGE de la mère [cleValiditeCodeAppairage], daté et borné, lu à chaque émission (voir `Mere.validiteCodeMs`) ; jamais une valeur écrite ici.
   final int? codeTtl;
+
+  /// SURCHARGE du délai d'attente d'une réponse du relais (millisecondes) ; `null` : le réglage daté `relais.delaiReponseMs` de la mère, relu en service (voir `Mere.delaiRelaisMs`).
+  final int? delaiReponseRelaisMs;
   final int jetonTtl;
   final String relais;
   final String secretRelais;
@@ -414,6 +418,11 @@ class Mere {
   HttpServer? _serveur;
   Timer? _sauvegardeur;
   Timer? _sauvegardeurScans;
+  Timer? _relectureDelaiRelais;
+
+  /// Le délai d'attente d'une réponse du relais en vigueur (millisecondes) : la surcharge de lancement, sinon le réglage daté `relais.delaiReponseMs` relu dans la base
+  /// ([relireDelaiRelais], à l'ouverture puis chaque minute), sinon la valeur d'attente de la définition. Lu par le pont à chaque appel du relais.
+  late int delaiRelaisMs = cfg.delaiReponseRelaisMs ?? delaiReponseRelaisDefautMs();
   bool _scansEnCours = false;
   bool _destinationScansAbsente = false;
 
@@ -468,6 +477,7 @@ class Mere {
     if (await base.meta('reinit_ouverte') == null) await base.poserMeta('reinit_ouverte', 0);
     final m = Mere._(cfg, base);
     if (cfg.dossierFichiers.isNotEmpty) m.stockFichiers = StockFichiers(cfg.dossierFichiers);
+    await m.relireDelaiRelais();
     await m.pont.initialiser();
     await m.pair.initialiser();
     m.horsSite = HorsSiteMere(
@@ -2015,6 +2025,17 @@ class Mere {
     return seuilEntierA(fiches, cleValiditeCodeAppairage, jour) * 60 * 1000;
   }
 
+  /// Relit le réglage daté `relais.delaiReponseMs` (version en vigueur aujourd'hui ; hors bornes : la valeur d'attente). La surcharge de lancement l'emporte.
+  Future<void> relireDelaiRelais() async {
+    if (cfg.delaiReponseRelaisMs != null) return;
+    final fiches = [
+      for (final r in await base.select('SELECT data FROM fiches WHERE collection=?', [parCollectionParametres])) (jsonDecode(r['data'] as String) as Map).cast<String, Object?>()
+    ];
+    final j = DateTime.fromMillisecondsSinceEpoch(maintenantMs());
+    final jour = '${j.year.toString().padLeft(4, '0')}-${j.month.toString().padLeft(2, '0')}-${j.day.toString().padLeft(2, '0')}';
+    delaiRelaisMs = seuilEntierA(fiches, cleDelaiReponseRelais, jour);
+  }
+
   /// Le code d'un mobile : la base d'abord (sous verrou), puis le relais (réseau, hors verrou — une panne d'Internet
   /// ne doit jamais bloquer les postes de la clinique).
   Future<Object?> codeMobile(HttpRequest req, Map<String, Object?> b) async {
@@ -2063,6 +2084,7 @@ class Mere {
     });
     // Copie locale des scans : on regarde chaque minute si la période réglée est écoulée (la copie est incrémentale : elle ne coûte presque rien tant que rien ne change).
     _sauvegardeurScans = Timer.periodic(const Duration(minutes: 1), (_) => unawaited(copierScansSiDu()));
+    _relectureDelaiRelais = Timer.periodic(const Duration(minutes: 1), (_) => unawaited(verrou.executer(relireDelaiRelais).catchError((Object _) {})));
     _serveur!.listen((req) async {
       final b = await corpsJson(req);
       final q = req.uri.queryParameters;
@@ -2125,6 +2147,7 @@ class Mere {
     horsSite.arreter();
     _sauvegardeur?.cancel();
     _sauvegardeurScans?.cancel();
+    _relectureDelaiRelais?.cancel();
     await _serveur?.close(force: true);
     await base.fermer();
   }

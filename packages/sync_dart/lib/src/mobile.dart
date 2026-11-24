@@ -16,12 +16,15 @@ import 'mere.dart' show collectionsConfigurationPoste, familles;
 import 'pont.dart' show Enveloppes;
 
 class ConfigMobile {
-  ConfigMobile({required this.port, required this.relais, required this.dbChemin, this.nom = 'mobile', this.intervalleMs = 150});
+  ConfigMobile({required this.port, required this.relais, required this.dbChemin, this.nom = 'mobile', this.intervalleMs = 150, this.delaiReponseRelaisMs});
   final int port;
   final String relais;
   final String dbChemin;
   final String nom;
   final int intervalleMs;
+
+  /// Le délai d'attente d'une réponse du relais (réglage `relais.delaiReponseMs` injecté par l'application) ; `null` : la valeur d'attente de la définition du domaine.
+  final int? delaiReponseRelaisMs;
 }
 
 class _Suspendu implements Exception {}
@@ -49,6 +52,9 @@ class _S {
 Set<String> get collectionsReglees => {...collectionsConfigurationPoste, ...familles.entries.where((e) => e.value == 'R').map((e) => e.key)};
 
 class Mobile {
+  /// Le délai d'attente d'une réponse du relais : le réglage injecté, sinon la valeur d'attente de la définition du domaine (jamais un nombre écrit ici).
+  Duration get _delaiRelais => Duration(milliseconds: cfg.delaiReponseRelaisMs ?? delaiReponseRelaisDefautMs());
+
   Mobile(this.cfg) : base = Base(cfg.dbChemin) {
     base.exec('''
       CREATE TABLE IF NOT EXISTS confirme (collection TEXT, id TEXT, data TEXT, fieldseq TEXT, archive INTEGER, dulot INTEGER DEFAULT 0, PRIMARY KEY (collection, id));
@@ -184,13 +190,13 @@ class Mobile {
   }
 
   Future<Map<String, Object?>> rel(String methode, String chemin, [Map<String, Object?>? corps]) async {
-    final req = await _http.openUrl(methode, Uri.parse('$adresseRelais$chemin')).timeout(const Duration(milliseconds: delaiReponseRelaisMs));
+    final req = await _http.openUrl(methode, Uri.parse('$adresseRelais$chemin')).timeout(_delaiRelais);
     req.headers.contentType = ContentType.json;
     final jeton = base.meta('jeton');
     if (jeton != null && jeton.isNotEmpty) req.headers.set('Authorization', 'Bearer $jeton');
     if (corps != null) req.add(utf8.encode(enJson(corps)));
-    final rep = await req.close().timeout(const Duration(milliseconds: delaiReponseRelaisMs));
-    final texte = await utf8.decoder.bind(rep).join().timeout(const Duration(milliseconds: delaiReponseRelaisMs));
+    final rep = await req.close().timeout(_delaiRelais);
+    final texte = await utf8.decoder.bind(rep).join().timeout(_delaiRelais);
     final j = texte.isEmpty ? <String, Object?>{} : (jsonDecode(texte) as Map).cast<String, Object?>();
     if (rep.statusCode == 401 && j['code'] == 'appareil_revoque') {
       revoque();
@@ -445,11 +451,11 @@ class Mobile {
         final Map<String, Object?> j;
         final int statut;
         try {
-          final req = await _http.postUrl(Uri.parse('$adresse/appairage')).timeout(const Duration(milliseconds: delaiReponseRelaisMs));
+          final req = await _http.postUrl(Uri.parse('$adresse/appairage')).timeout(_delaiRelais);
           req.headers.contentType = ContentType.json;
           req.add(utf8.encode(enJson({'code': b['code'], 'uuid': uuid})));
-          final rep = await req.close().timeout(const Duration(milliseconds: delaiReponseRelaisMs));
-          final texte = await utf8.decoder.bind(rep).join().timeout(const Duration(milliseconds: delaiReponseRelaisMs));
+          final rep = await req.close().timeout(_delaiRelais);
+          final texte = await utf8.decoder.bind(rep).join().timeout(_delaiRelais);
           statut = rep.statusCode;
           try {
             j = texte.trim().startsWith('{') ? (jsonDecode(texte) as Map).cast<String, Object?>() : <String, Object?>{};

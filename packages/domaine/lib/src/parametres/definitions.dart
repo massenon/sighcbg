@@ -43,7 +43,7 @@ import '../mobile/mob_bornes.dart' show mobDefinitionsBornes;
 import 'parametres.dart';
 import 'reglages_roles.dart';
 import '../comptabilite/documents_fiscaux_synchro.dart' show cleTailleMaxDepotFiscalKo;
-import '../mere/reprise_poste_regles.dart' show cleValiditeCodeAppairage;
+import '../mere/reprise_poste_regles.dart' show cleValiditeCodeAppairage, cleDelaiReponseRelais;
 import '../validation/decisions_en_attente.dart' show cleDelaiAlerteMere;
 import '../mere/sms.dart' show cleSmsRappelRdvActif, cleSmsVoeuxAnniversaireActif, cleSmsHeureExecution, cleSmsDelaiRappelHeures;
 
@@ -1622,6 +1622,20 @@ final List<DefinitionParametre> definitionsParametres = [
     source: _attente,
     branche: true,
     appliquePar: 'Mère (émission des codes d\'appairage) et écrans d\'appairage',
+  ),
+  // Consigne de la Direction (24/11/2026) : « rien ne reste en dur ». Le délai d'attente d'une réponse du relais (mère et téléphone) est un réglage daté, plus une constante du moteur.
+  DefinitionParametre(
+    cle: cleDelaiReponseRelais,
+    famille: 'mere',
+    type: TypeParametre.entier,
+    defaut: 15000,
+    min: 1500,
+    max: 120000,
+    libelle: 'Relais : délai d\'attente d\'une réponse (millisecondes)',
+    aide: 'Au-delà de ce délai sans réponse du relais, la mère et le téléphone concluent « relais injoignable » et réessaient plus tard. Un relais d\'essai (serveur intégré de PHP) ou un hébergement mutualisé au premier appel répondent lentement : trop court, le téléphone ne s\'appaire jamais. Valeur d\'attente, à valider par la Direction. Entier de 1 500 à 120 000 ; hors bornes, la valeur d\'attente de 15 000 s\'applique. Se règle par une nouvelle version datée ; la mère la relit en service, le téléphone reçoit la valeur d\'attente.',
+    source: _attente,
+    branche: true,
+    appliquePar: 'Mère (pont vers le relais) et téléphone (moteur mobile)',
   ),
   // Consigne de la Direction (18/11/2026, point 4) : un poste rattaché dépose la demande d'import de la liasse ; la taille du document déposé est BORNÉE par un réglage, jamais par un nombre écrit.
   DefinitionParametre(

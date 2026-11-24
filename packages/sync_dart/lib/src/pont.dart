@@ -164,14 +164,14 @@ class Pont {
   }
 
   Future<Map<String, Object?>> _relReel(String methode, String chemin, Map<String, Object?>? corps, bool signer) async {
-    final req = await _http.openUrl(methode, Uri.parse('${mere.cfg.relais}$chemin')).timeout(const Duration(milliseconds: delaiReponseRelaisMs));
+    final req = await _http.openUrl(methode, Uri.parse('${mere.cfg.relais}$chemin')).timeout(Duration(milliseconds: mere.delaiRelaisMs));
     req.headers.contentType = ContentType.json;
     req.headers.set('x-mere', mere.cfg.secretRelais);
     final octets = corps == null ? null : utf8.encode(enJson(corps));
     if (signer && octets != null) req.headers.set('x-signature', 'sha256=${PublicationIndicateurs.signer(mere.cfg.secretRelais, octets)}');
     if (octets != null) req.add(octets);
-    final rep = await req.close().timeout(const Duration(milliseconds: delaiReponseRelaisMs));
-    final texte = await utf8.decoder.bind(rep).join().timeout(const Duration(milliseconds: delaiReponseRelaisMs));
+    final rep = await req.close().timeout(Duration(milliseconds: mere.delaiRelaisMs));
+    final texte = await utf8.decoder.bind(rep).join().timeout(Duration(milliseconds: mere.delaiRelaisMs));
     final j = texte.isEmpty || !texte.trimLeft().startsWith('{') ? <String, Object?>{} : (jsonDecode(texte) as Map).cast<String, Object?>();
     if (rep.statusCode >= 400) throw Err(rep.statusCode, '${j['code'] ?? 'http_${rep.statusCode}'}', '${j['motif'] ?? ''}');
     _dernierOk = maintenantMs();

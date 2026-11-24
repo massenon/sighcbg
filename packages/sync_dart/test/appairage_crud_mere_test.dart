@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'package:sigh_sync/src/commun.dart' show delaiReponseRelaisDefautMs;
 import 'package:sigh_sync/src/fileul.dart';
 import 'package:sigh_sync/src/mere.dart';
 import 'package:test/test.dart';
@@ -171,5 +172,23 @@ void main() {
     expect(j[3]['motif_code'], 'code_invalide');
     expect((await journal()).where((e) => e['type'] == appEvtCodeExpire), hasLength(1), reason: 'un code expiré ne se journalise qu’une fois');
     expect(jsonEncode(j), isNot(contains('ZZZZZZZZ')), reason: 'le code saisi n’est jamais journalisé');
+  });
+
+  test('le DÉLAI D’ATTENTE du relais est un RÉGLAGE daté (relais.delaiReponseMs) : valeur d’attente de la définition, version en vigueur relue, hors bornes ignorée ; le mobile reçoit la valeur injectée', () async {
+    await demarrer();
+    final d = definitionDeParametre(cleDelaiReponseRelais)!;
+    expect(mere.delaiRelaisMs, seuilSeme(cleDelaiReponseRelais), reason: 'sans version posée : la valeur d’attente de la définition');
+    Future<void> regler(Object v, int version) => mere.base.exec('INSERT INTO fiches(collection,id,data,fieldseq,archive) VALUES(?,?,?,?,?)', [
+          parCollectionParametres, '$cleDelaiReponseRelais@2000-01-0$version@$version',
+          jsonEncode({...Parametre(cle: cleDelaiReponseRelais, famille: d.famille, type: d.type, valeur: v, defaut: d.defaut, dateEffet: '2000-01-0$version', version: version, auteur: 'Test', motif: 'essai', creeLe: '2026-11-24T08:00:00.000').toJson(), 'statut': 'actif'}),
+          '{}', 0
+        ]);
+    await regler(40000, 1);
+    await mere.relireDelaiRelais();
+    expect(mere.delaiRelaisMs, 40000);
+    await regler(10, 2);
+    await mere.relireDelaiRelais();
+    expect(mere.delaiRelaisMs, seuilSeme(cleDelaiReponseRelais), reason: 'hors bornes : la valeur d’attente, jamais zéro');
+    expect(delaiReponseRelaisDefautMs(), d.defaut);
   });
 }
