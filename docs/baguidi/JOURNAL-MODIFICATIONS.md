@@ -230,3 +230,7 @@ Les captures d'écran envoyées avec les demandes du 21 et du 23/11/2026 sont co
 ## 24/11/2026 : jeux gardés, parc technique vidé, rechargement réel des classeurs
 
 - Grille de primes, barème NS 131 et objectifs de pilotage GARDÉS (modifiables à leur écran) ; catalogue des analyses et parc technique vidés (la semence de code du parc et du répertoire des ambulances ne s'applique plus sans jeu, `parc-technique.xlsx` exporté) ; les 16 classeurs d'import rechargés par le vrai moteur (deux défauts corrigés : création de la première prestation sur référentiel vide, secteurs d'import) ; bandeaux des images 140 à 144 et citations « Décision de la Direction … (docs/prd/…) » retirés des textes affichés. Détail : `docs/modifications/jeux-gardes-vides-rechargement-24-11.md`.
+
+## 24/11/2026 : les neuf fiches d'aide de l'assistant rédigées, « Tout valider »
+
+- Les neuf fiches attendues (Q4, Q29, Q58, Q64, Q68, Q80, Q84, Q94, Q99) sont RÉDIGÉES et chargées au démarrage à l'état « écrite, en attente de validation » (jamais validées : l'assistant répond encore « pas de fiche validée ») ; bouton « Tout valider (N) » à l'écran des fiches d'aide (refus nommé `PROFESSIONNEL_NOMME_REQUIS` pour la check-liste du bloc), bandeau d'état fidèle ; Q84 : l'écran « Notes de service » ne crée pas de note, la fiche le dit. Voir `docs/modifications/fiches-aide-assistant-redigees-24-11.md`.

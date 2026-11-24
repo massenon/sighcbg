@@ -259,6 +259,7 @@ export 'src/specialites/spec_travail.dart';
 export 'src/assistant/ast_texte.dart';
 export 'src/assistant/ast_catalogue.dart';
 export 'src/administration/fiches_aide.dart';
+export 'src/administration/fiches_aide_redigees.dart';
 export 'src/administration/fiches_aide_synchro.dart';
 export 'src/assistant/ast_reconnaissance.dart';
 export 'src/assistant/ast_contexte.dart';

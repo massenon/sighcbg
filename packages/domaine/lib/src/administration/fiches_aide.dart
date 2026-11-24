@@ -10,7 +10,8 @@
 ///  * la VALIDATION est un geste réservé ([gesteFichesAideValider]), distinct de la rédaction (le droit d'écrire l'écran) : l'auteur d'une fiche ne la valide pas ;
 ///  * une fiche qui engage un PROFESSIONNEL (la check-liste du bloc, Q94) porte un `domainePro` : sa validation exige le geste de ce professionnel ([DomaineProFicheAide.geste]) ET un champ
 ///    « validé par (professionnel) » non vide et daté. La Direction ne valide pas à la place d'un chirurgien ;
-///  * le CONTENU des fiches n'est écrit par personne ici : la liste des fiches ATTENDUES ([fichesAideAttendues], relue du document des 100 questions) dit ce qui manque, avec son statut CALCULÉ.
+///  * le CONTENU des neuf fiches attendues est rédigé dans `fiches_aide_redigees.dart` (livré « proposé », jamais validé) ; la liste des fiches ATTENDUES ([fichesAideAttendues], relue du document des 100 questions) dit ce qui manque ou attend, avec son statut CALCULÉ ;
+///  * la VALIDATION EN MASSE (« Tout valider ») répète le geste unitaire ; la fiche d'un professionnel n'y est validée que par ce professionnel ([validerFicheAideEnMasse]).
 ///
 /// Fonctions PURES : le poste y branche sa collection, son journal et la matrice ; la mère Dart et le banc Node en reprennent la règle d'écriture ([refusEcritureFicheAide]), à l'identique.
 library;
@@ -77,8 +78,8 @@ class FicheAideAttendue {
   final String? domainePro;
 }
 
-/// Les fiches attendues, lues du document des 100 questions. Neuf : sept procédures (Q4, Q29, Q58, Q64, Q68, Q80, Q84), la check-liste du bloc (Q94, dont la fiche ne s'écrit qu'APRÈS la
-/// validation de la check-liste par le professionnel nommé) et la définition d'un avoir (Q99). AUCUNE n'est écrite ici.
+/// Les fiches attendues, lues du document des 100 questions. Neuf : sept procédures (Q4, Q29, Q58, Q64, Q68, Q80, Q84), la check-liste du bloc (Q94, rédigée mais validée seulement par le
+/// professionnel nommé) et la définition d'un avoir (Q99). Leur contenu est rédigé dans `fiches_aide_redigees.dart`.
 const List<FicheAideAttendue> fichesAideAttendues = [
   FicheAideAttendue(4, 'Administrateur système', 'Comment je crée un nouvel utilisateur et je lui donne un rôle ?', ficheAideTypeAide),
   FicheAideAttendue(29, 'Infirmier / Sage-femme', 'Comment je note la sortie d\'un patient hospitalisé ?', ficheAideTypeAide),
@@ -336,6 +337,46 @@ VerdictFicheAide validerFicheAide({
     'valideLe': _iso(maintenant),
     if (pro != null) ...{'professionnel': professionnel!.trim(), 'professionnelLe': professionnelLe!.trim()},
   }, archiver: _plein(fiche['remplace']) ? '${fiche['remplace']}' : null);
+}
+
+/// LA VALIDATION EN MASSE (« Tout valider », Direction, 24/11/2026) : répète le geste unitaire [validerFicheAide] fiche par fiche, sous le même rôle, avec les mêmes gardes. Une fiche qui engage un
+/// professionnel ne se valide en masse que par CE professionnel (il détient le geste de son domaine) : il atteste alors l'avoir relue, son nom et la date du jour sont portés sur la fiche. Toute
+/// autre personne reçoit le refus nommé [codeProfessionnelNommeRequis] pour cette fiche, les autres fiches étant validées. Rien n'est jamais validé sans validateur nommé.
+const String codeProfessionnelNommeRequis = 'PROFESSIONNEL_NOMME_REQUIS';
+
+/// Le rôle [role] peut-il valider cette fiche en masse ? `proposee`, geste de validation détenu, et, pour une fiche qui engage un professionnel, le geste de ce professionnel aussi.
+bool ficheAideValidableEnMasse(Map<String, Object?> fiche, {required String role, required DroitsGestes gestes}) {
+  if (fiche['statut'] != ficheAideProposee || !gestes.peut(role, gesteFichesAideValider)) return false;
+  final pro = domaineProFicheAide(_plein(fiche['domainePro']) ? '${fiche['domainePro']}' : null);
+  return pro == null || gestes.peut(role, pro.geste);
+}
+
+VerdictFicheAide validerFicheAideEnMasse({
+  required Map<String, Object?>? fiche,
+  required String role,
+  required String validateurId,
+  required String validateurNom,
+  required DateTime maintenant,
+  required DroitsGestes gestes,
+  required Iterable<String> rolesConnus,
+  bool estFileul = false,
+}) {
+  final pro = fiche == null ? null : domaineProFicheAide(_plein(fiche['domainePro']) ? '${fiche['domainePro']}' : null);
+  if (pro != null && fiche!['statut'] == ficheAideProposee && gestes.peut(role, gesteFichesAideValider) && !gestes.peut(role, pro.geste)) {
+    return VerdictFicheAide.refus(codeProfessionnelNommeRequis, 'Cette fiche engage un professionnel (${pro.libelle}) : elle ne se valide pas en masse, ni par une autre personne que lui. Le professionnel nommé la relit et la valide lui-même.',
+        'Faire valider la fiche par le professionnel concerné, depuis « Valider » sur sa ligne (son nom et la date de sa validation y sont portés).');
+  }
+  return validerFicheAide(
+      fiche: fiche,
+      role: role,
+      validateurId: validateurId,
+      validateurNom: validateurNom,
+      maintenant: maintenant,
+      gestes: gestes,
+      rolesConnus: rolesConnus,
+      professionnel: pro == null ? null : validateurNom,
+      professionnelLe: pro == null ? null : _iso(maintenant),
+      estFileul: estFileul);
 }
 
 /// ARCHIVE une fiche (RG-14 : jamais une suppression) : le motif et l'auteur sont obligatoires. Rend le patch à écrire (marques d'archivage ; le statut passe à `archive`, l'ancien est gardé).

@@ -5,15 +5,17 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../../core/jetons_shell.dart';
 import '../../core/service_installation.dart';
 import '../../kit/kit.dart';
+import '../../kit/validation_poste.dart' show LigneRefusMasse, ResultatMasse, ValidationPoste;
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
 import '../../sync/service_validations_deposees.dart';
 
 /// `cfg-fiches-aide` — « Fiches d'aide de l'assistant » : rédiger, valider et archiver les fiches que l'assistant cite (intentions I26 « comment faire » et I27 « c'est quoi »).
 ///
-/// L'assistant ne répond JAMAIS de mémoire : il cite une fiche écrite et VALIDÉE, avec son validateur nommé et la date, sinon il dit « pas de fiche validée ». Cet écran ne livre AUCUN contenu : il porte le
-/// gabarit vide, la liste des neuf fiches attendues (relue du document des 100 questions) avec leur statut CALCULÉ, et les gestes. Le contenu est écrit puis validé par la Direction ; une fiche qui
-/// engage un professionnel (la check-liste du bloc) ne se valide qu'avec le geste de ce professionnel, son nom et la date.
+/// L'assistant ne répond JAMAIS de mémoire : il cite une fiche écrite et VALIDÉE, avec son validateur nommé et la date, sinon il dit « pas de fiche validée ». Le logiciel LIVRE les neuf fiches attendues
+/// RÉDIGÉES (chargées au démarrage, jamais validées : `fichesAideRedigees`) ; l'écran porte le gabarit vide, la liste des neuf fiches attendues (relue du document des 100 questions) avec leur
+/// statut CALCULÉ, et les gestes. La validation est un acte de la Direction, un par un ou « Tout valider » ; une fiche qui engage un professionnel (la check-liste du bloc) ne se valide qu'avec le geste
+/// de ce professionnel, son nom et la date.
 ///
 /// Placement : la CONFIGURATION de la clinique (l'assistant est un réglage de ce que la clinique dit à ses agents) ; la rédaction est le droit d'ÉCRIRE l'écran (matrice), la validation est un GESTE
 /// RÉSERVÉ distinct (`fiches_aide_valider`). Une commande interdite est ABSENTE, jamais grisée. La liste des rôles auxquels une fiche peut être réservée est celle de la MATRICE.
@@ -251,17 +253,7 @@ class _EtatFichesAide extends State<EcranFichesAide> {
       setState(() => _refus = v.refus);
       return;
     }
-    col.mettreAJour(_aValider, v.fiche!, journaliser: false);
-    c.magasin.journaliser('Validation', 'CFG', 'Fiche d’aide', '$_aValider', {'statut': ficheAideProposee}, {'statut': ficheAideValidee, 'validePar': v.fiche!['validePar'], 'valideLe': v.fiche!['valideLe'], if (v.fiche!.containsKey('professionnel')) 'professionnel': v.fiche!['professionnel']});
-    // Une fiche qui en REMPLACE une autre : l'ancienne est archivée (RG-14), jamais supprimée.
-    final ancienne = v.archiver == null ? null : col.parId(v.archiver);
-    if (ancienne != null) {
-      final ar = archiverFicheAide(fiche: ancienne, motif: 'Remplacée par la fiche $_aValider, validée le ${_jour(v.fiche!['valideLe'])}', auteurNom: a.nom, maintenant: c.aujourdhui);
-      if (ar.accepte) {
-        col.mettreAJour(v.archiver, ar.fiche!, journaliser: false);
-        c.magasin.journaliser('Archivage', 'CFG', 'Fiche d’aide', '${v.archiver}', {'statut': ancienne['statut']}, {'statut': ficheAideArchivee, 'motif': ar.fiche!['motifArchivage']});
-      }
-    }
+    _ecrireValidation(c, '$_aValider', v);
     ToastsSigh.afficher(context, 'Fiche validée.', type: TypeToast.succes, detail: 'L’assistant la cite désormais, avec votre nom et la date.');
     setState(() {
       _confirmation = 'Fiche « ${f!['titre']} » validée par ${a.nom} : l’assistant la cite.';
@@ -270,6 +262,80 @@ class _EtatFichesAide extends State<EcranFichesAide> {
       _pro.clear();
       _proLe.clear();
     });
+  }
+
+  /// Écrit une validation ACCEPTÉE par le moteur (unitaire ou en masse) : le patch sur la fiche, UNE ligne de journal (RG-12), et l'archivage de la fiche remplacée (jamais supprimée).
+  void _ecrireValidation(ContexteEcran c, String id, VerdictFicheAide v) {
+    final col = c.magasin.collection(colFichesAide);
+    final a = acteur(c);
+    col.mettreAJour(id, v.fiche!, journaliser: false);
+    c.magasin.journaliser('Validation', 'CFG', 'Fiche d’aide', id, {'statut': ficheAideProposee}, {'statut': ficheAideValidee, 'validePar': v.fiche!['validePar'], 'valideLe': v.fiche!['valideLe'], if (v.fiche!.containsKey('professionnel')) 'professionnel': v.fiche!['professionnel']});
+    // Une fiche qui en REMPLACE une autre : l'ancienne est archivée (RG-14), jamais supprimée.
+    final ancienne = v.archiver == null ? null : col.parId(v.archiver);
+    if (ancienne != null) {
+      final ar = archiverFicheAide(fiche: ancienne, motif: 'Remplacée par la fiche $id, validée le ${_jour(v.fiche!['valideLe'])}', auteurNom: a.nom, maintenant: c.aujourdhui);
+      if (ar.accepte) {
+        col.mettreAJour(v.archiver, ar.fiche!, journaliser: false);
+        c.magasin.journaliser('Archivage', 'CFG', 'Fiche d’aide', '${v.archiver}', {'statut': ancienne['statut']}, {'statut': ficheAideArchivee, 'motif': ar.fiche!['motifArchivage']});
+      }
+    }
+  }
+
+  /// Les fiches RÉDIGÉES qui attendent (proposées, sans demande de validation déjà transmise) : ce que « Tout valider » parcourt.
+  List<Map<String, Object?>> _enAttente(ContexteEcran c, List<Map<String, Object?>> fiches) {
+    final service = ServiceValidationsDeposees.de(c.magasin);
+    return [for (final f in fiches) if (f['statut'] == ficheAideProposee && service.depotFicheAideEnAttente(f) == null) f];
+  }
+
+  /// « Tout valider (N) » : le geste unitaire répété, fiche par fiche, sous le rôle de la session. Une fiche refusée est NOMMÉE (code, motif, geste) et reste proposée ; les autres sont validées. Une ligne de
+  /// journal par fiche, plus une ligne de synthèse. Idempotent : une fiche déjà validée n'est plus « en attente », rejouer ne fait rien.
+  Future<void> _toutValider(ContexteEcran c, List<Map<String, Object?>> cibles, int n) async {
+    final ok = await confirmerSigh(context,
+        titre: 'Tout valider ($n)',
+        message: 'La validation atteste que vous avez relu chacune des fiches à valider telle que l’assistant la citera : votre nom et la date du jour seront portés sur chacune. '
+            'Vous ne validez pas une fiche dont vous êtes l’auteur, et une fiche qui engage un professionnel ne se valide qu’avec le geste de ce professionnel. '
+            'Chaque validation est journalisée ; une fiche refusée est nommée et reste « proposée », les autres sont validées.',
+        libelleOk: 'Tout valider');
+    if (!ok || !mounted) return;
+    final col = c.magasin.collection(colFichesAide);
+    final a = acteur(c);
+    final fileul = ServiceInstallation.de(c.magasin).rattache;
+    final gestes = droitsGestesEcran(c);
+    final bilan = ResultatMasse();
+    for (final cible in cibles) {
+      final id = '${cible['id']}';
+      final f = col.parId(id) ?? cible;
+      final libelle = '${f['titre']}';
+      final v = validerFicheAideEnMasse(fiche: f, role: c.role, validateurId: a.utilisateurId, validateurNom: a.nom, maintenant: c.aujourdhui, gestes: gestes, rolesConnus: _rolesConnus(c));
+      if (!v.accepte) {
+        bilan.refuses.add(LigneRefusMasse(libelle, RefusValidation(v.refus!.code, v.refus!.motif, v.refus!.geste)));
+        continue;
+      }
+      if (fileul) {
+        // Un poste rattaché DÉPOSE chaque demande ; la mère les rejoue avec ses contrôles.
+        final pro = domaineProFicheAide(f['domainePro'] as String?) != null;
+        final d = ServiceValidationsDeposees.de(c.magasin).deposerFicheAideValider(f,
+            role: c.role, validateurId: a.utilisateurId, validateurNom: a.nom, professionnel: pro ? a.nom : null, professionnelLe: pro ? iso(c.aujourdhui) : null, gestes: gestes);
+        if (!d.ok) {
+          bilan.refuses.add(LigneRefusMasse(libelle, RefusValidation(d.refus!.code, d.refus!.motif, d.refus!.geste)));
+        } else {
+          bilan.deposes++;
+        }
+        continue;
+      }
+      _ecrireValidation(c, id, v);
+      bilan.valides++;
+    }
+    c.magasin.journaliser('Validation en masse', 'CFG', 'Fiche d’aide', colFichesAide, null,
+        {'validées': bilan.valides, 'transmises à la mère': bilan.deposes, 'refusées': bilan.refuses.length, 'rôle': c.role});
+    if (!mounted) return;
+    setState(() {
+      _aValider = null;
+      _refus = null;
+      _confirmation = 'Validation en masse : ${ValidationPoste.resumeMasse(bilan)}.'
+          '${bilan.refuses.isEmpty ? '' : ' Non validée(s), laissée(s) « proposée(s) » : ${[for (final l in bilan.refuses) '${l.libelle} (${l.refus.code})'].join(' ; ')}.'}';
+    });
+    ValidationPoste.afficherBilanMasse(context, bilan);
   }
 
   void _archiver(ContexteEcran c) {
@@ -332,14 +398,15 @@ class _EtatFichesAide extends State<EcranFichesAide> {
     final proposees = statuts.values.where((s) => s == attendueProposee).length;
     final validees = statuts.values.where((s) => s == attendueValidee).length;
     final total = fichesAideAttendues.length;
-    final texte = aEcrire == total
-        ? 'Aucune des $total fiches attendues n’est encore écrite : tant qu’aucune n’est validée, l’assistant répond « pas de fiche validée » à ces questions (jamais de mémoire). Le contenu est à écrire et à faire valider par la Direction.'
-        : '$total fiches attendues : $aEcrire pas encore écrite(s), $proposees écrite(s) en attente de validation, $validees validée(s). Tant qu’une fiche n’est pas validée, l’assistant répond « pas de fiche validée ».';
+    final redigees = proposees + validees;
+    final texte = 'Sur les $total fiches attendues : $redigees rédigée(s), $validees validée(s). '
+        '${aEcrire > 0 ? '$aEcrire reste(nt) à écrire. ' : ''}'
+        'Tant qu’une fiche n’est pas validée, l’assistant répond « pas de fiche validée » à sa question (jamais de mémoire).';
     return CarteSigh(
       titre: 'Fiches attendues ($total, document des 100 questions)',
       sansRemplissage: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 8), child: NoteSigh(texte, key: const Key('aide:attendues'), ton: aEcrire > 0 ? TonSigh.attention : TonSigh.succes, icone: LucideIcons.fileText)),
+        Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 8), child: NoteSigh(texte, key: const Key('aide:attendues'), ton: validees < total ? TonSigh.attention : TonSigh.succes, icone: LucideIcons.fileText)),
         MiniTableauSigh(colonnes: [
           ColonneMini('Question', (f) => '', rendu: (f) => Text('Q${f['numero']}', style: const TextStyle(fontWeight: FontWeight.w600))),
           ColonneMini('Posée par', (f) => '${f['role']}'),
@@ -382,6 +449,26 @@ class _EtatFichesAide extends State<EcranFichesAide> {
           ],
         ]),
       );
+
+  /// Le bouton « Tout valider (N) » : ABSENT sans le geste de validation et quand rien ne peut être validé par ce rôle. N = les fiches rédigées que le rôle de la session a le droit de valider.
+  Widget _boutonTout(ContexteEcran c, List<Map<String, Object?>> fiches, bool peutValider) {
+    if (!peutValider) return const SizedBox.shrink();
+    final gestes = droitsGestesEcran(c);
+    final attente = _enAttente(c, fiches);
+    final n = attente.where((f) => ficheAideValidableEnMasse(f, role: c.role, gestes: gestes)).length;
+    if (n == 0) return const SizedBox.shrink();
+    return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Align(
+            alignment: Alignment.centerRight,
+            child: BoutonSigh(
+                key: const Key('aide:tout-valider'),
+                libelle: 'Tout valider ($n)',
+                icone: LucideIcons.shieldCheck,
+                variante: VarianteBouton.secondaire,
+                taille: TailleBouton.sm,
+                onPressed: () => _toutValider(c, attente, n))));
+  }
 
   Widget _tableauFiches(ContexteEcran c, List<Map<String, Object?>> fiches, {required bool peutRediger, required bool peutValider}) {
     final service = ServiceValidationsDeposees.de(c.magasin);
@@ -554,6 +641,7 @@ class _EtatFichesAide extends State<EcranFichesAide> {
             ),
           ],
           const SizedBox(height: 16),
+          _boutonTout(c, fiches, peutValider),
           _tableauFiches(c, fiches, peutRediger: peutRediger, peutValider: peutValider),
         ]);
       },

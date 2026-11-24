@@ -46,7 +46,7 @@ void main() {
     final m = magasin(const []);
     await ouvrirM14(t, m, 'cfg-fiches-aide', role: validateur);
     expect(find.byKey(const Key('aide:attendues')), findsOneWidget);
-    expect(find.textContaining('Aucune des 9 fiches attendues n’est encore écrite'), findsOneWidget);
+    expect(find.textContaining('Sur les 9 fiches attendues : 0 rédigée(s), 0 validée(s). 9 reste(nt) à écrire.'), findsOneWidget);
     expect(find.text('Pas encore écrite'), findsNWidgets(9));
     for (final a in fichesAideAttendues) {
       expect(find.text('Q${a.numero}'), findsOneWidget, reason: 'Q${a.numero}');
@@ -223,7 +223,7 @@ void main() {
     expect(m.collection(colFichesAide).toutes.single['questionAttendue'], 58);
     expect(find.text('Pas encore écrite'), findsNWidgets(8));
     expect(find.text('Écrite, en attente de validation'), findsOneWidget);
-    expect(find.textContaining('8 pas encore écrite(s), 1 écrite(s) en attente'), findsOneWidget);
+    expect(find.textContaining('Sur les 9 fiches attendues : 1 rédigée(s), 0 validée(s). 8 reste(nt) à écrire.'), findsOneWidget);
   });
 
   casM14('un poste rattaché peut rédiger ET valider : la validation est TRANSMISE à la mère, la fiche reste proposée, la commande disparaît et le badge dit « en attente » ; la mère jamais nommée comme seule porte', (t) async {

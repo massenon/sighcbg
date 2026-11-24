@@ -23,6 +23,7 @@ import 'donnees/maj_poste.dart';
 import 'donnees/maj_parcours_poste.dart';
 import 'modules/cfg/cfg_parcours_maj.dart' show EcranMigrationDemarrage;
 import 'donnees/cle_clinique_poste.dart';
+import 'donnees/fiches_aide_redigees_poste.dart';
 import 'donnees/magasin.dart';
 import 'donnees/tarifs_poste.dart';
 import 'modules/m2/cs_tarifs_consultation.dart' show assurerConsultationsSpecialites;
@@ -296,6 +297,8 @@ Future<void> main() async {
   // (ou un poste autonome) reconstruit les collections de lecture ; un fileul les reçoit avec la configuration.
   TarifsPoste.reprendre(magasin, fileul: params.rejoint && params.mode != ModePoste.mere);
   ServiceInstallation.de(magasin).modeFileul = params.mode == ModePoste.fileul;
+  // LES NEUF FICHES D'AIDE RÉDIGÉES (Direction, 24/11/2026) : chargées « proposées », jamais validées ; la mère et chaque fileul posent les mêmes (identifiant fixe), la validation voyage ensuite.
+  chargerFichesAideRedigees(magasin);
   // LE PRIX D'ACHAT DES PRODUITS (circuit des produits) : chaque article actif reçoit sa version 1 (« reprise », sans date inventée) ; la fiche suit ensuite la version en vigueur. La mère seule écrit.
   if (!(params.rejoint && params.mode != ModePoste.mere)) {
     TarifsPoste.assurerProduits(magasin);
