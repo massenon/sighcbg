@@ -1721,7 +1721,7 @@ final List<DefinitionParametre> definitionsParametres = [
     defaut: cheminFileulRelais,
     libelle: 'Synchronisation : chemin des postes fileuls vers la mère',
     aide: 'Par le relais (défaut, décision du 24/11/2026) : les postes déposent leurs saisies chiffrées au relais et y relèvent ce que la mère publie pour eux ; le port 9000 de la mère n\'a pas à être ouvert. Réseau local seul : l\'ancien chemin. Les deux : le réseau local quand la mère répond (plus rapide), le relais sinon. Un poste appairé sans relais reste sur le réseau local. Valeur proposée, à valider par la Direction. Se règle par une nouvelle version datée ; les postes la lisent à leur prochain échange.',
-    source: 'Décision de la Direction du 24/11/2026 (ADR-0010) ; défaut « relais » proposé, à valider',
+    source: 'Chemin des postes fileuls (ADR-0010) ; défaut « relais » proposé, à valider',
     branche: true,
     appliquePar: 'Poste fileul (moteur de synchronisation)',
   ),
