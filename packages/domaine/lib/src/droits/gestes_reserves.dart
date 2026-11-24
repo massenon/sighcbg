@@ -481,6 +481,30 @@ const String gesteSyncDeclencher = 'sync_declencher';
 /// RÉGLER LES COORDONNÉES DE L’ÉDITEUR du logiciel (nom, fonction, adresses, téléphone, horaires ; Direction, 24/11/2026) : lues par « Contactez l’éditeur » ET « Aide & À propos » (une source). Chaque modification est une version datée, synchronisée du poste vers le relais. Origine : l’administrateur seul.
 const String gesteReglageEditeur = 'reglage_editeur';
 
+/// MODULE RH, affectation de poste, rémunération, carrière et statistiques (réponses de la Direction du 24/11/2026) : sept gestes réservés, réglables par rôle, jamais écrits en
+/// dur dans un écran. Les origines ci-dessous sont des PROPOSITIONS à valider par la Direction.
+///
+/// AFFECTER un agent à un poste (tous types : principale, intérim, mutation, promotion, détachement). Origine : RH, DAF et Direction.
+const String gesteRhAffecterPoste = 'rh_affecter_poste';
+
+/// CLÔTURER (ou archiver, avec motif) une affectation : une affectation ne se supprime jamais. Origine : RH, DAF et Direction.
+const String gesteRhCloturerAffectation = 'rh_cloturer_affectation';
+
+/// PROPOSER une ligne de rémunération (augmentation) : exige aussi le droit de consulter la rémunération. Origine : RH et DAF.
+const String gesteRhProposerRemuneration = 'rh_proposer_remuneration';
+
+/// VALIDER ou rejeter une ligne de rémunération : JAMAIS son auteur (séparation des personnes, comparée sur l'identifiant de l'agent, aucun droit ne la lève). Origine : RH, DAF et Direction.
+const String gesteRhValiderRemuneration = 'rh_valider_remuneration';
+
+/// CONSULTER la rémunération : UN SEUL droit, réglable, pour les écrans, l'import et les statistiques de masse. Origine : DAF et Direction.
+const String gesteRhConsulterRemuneration = 'rh_consulter_remuneration';
+
+/// CONSULTER la carrière d'un agent (frise des affectations, sans montants). Origine : RH, DAF et Direction.
+const String gesteRhConsulterCarriere = 'rh_consulter_carriere';
+
+/// OUVRIR l'écran des statistiques RH (masse salariale et salaire moyen exigent en plus la consultation de la rémunération). Origine : Direction, DAF, RH et administrateur.
+const String gesteRhStatistiques = 'rh_statistiques';
+
 /// Le référentiel des gestes réservés. Une donnée du domaine : le code l'interroge, il ne recopie jamais ses identifiants ni ses rôles d'origine.
 const List<GesteReserve> gestesReserves = [
   GesteReserve(
@@ -1272,6 +1296,55 @@ const List<GesteReserve> gestesReserves = [
       ecran: 'cfg-systeme',
       rolesDefaut: ['admin'],
       aide: 'Nom, fonction, adresses e-mail, téléphone et horaires de l’éditeur du logiciel, affichés par « Contactez l’éditeur » et « Aide & À propos ». Chaque modification est une version datée. Les horaires vides ne sont pas affichés. Origine : l’administrateur.'),
+  GesteReserve(
+      id: gesteRhAffecterPoste,
+      libelle: 'Affecter un agent à un poste',
+      module: 'M10',
+      ecran: '',
+      rolesDefaut: ['rh', 'da', 'direction'],
+      aide: 'Ouvrir une affectation (principale, intérim, mutation, promotion, détachement) : un agent peut occuper plusieurs postes, un poste porte plusieurs titulaires jusqu’à son effectif cible. Une affectation ne se supprime jamais. Origine proposée, à valider par la Direction : la RH, la DAF et la Direction.'),
+  GesteReserve(
+      id: gesteRhCloturerAffectation,
+      libelle: 'Clôturer ou archiver une affectation',
+      module: 'M10',
+      ecran: '',
+      rolesDefaut: ['rh', 'da', 'direction'],
+      aide: 'Poser la date de fin et le motif d’une affectation, ou l’archiver avec motif : elle reste lisible dans l’historique, rien n’est supprimé. Origine proposée, à valider par la Direction : la RH, la DAF et la Direction.'),
+  GesteReserve(
+      id: gesteRhProposerRemuneration,
+      libelle: 'Proposer une augmentation de rémunération',
+      module: 'M10',
+      ecran: '',
+      rolesDefaut: ['rh', 'da'],
+      aide: 'Proposer une ligne de rémunération datée (ancien et nouveau montant, motif) ; elle n’entre en vigueur qu’après validation par une autre personne. Origine proposée, à valider par la Direction : la RH et la DAF.'),
+  GesteReserve(
+      id: gesteRhValiderRemuneration,
+      libelle: 'Valider ou rejeter une ligne de rémunération',
+      module: 'M10',
+      ecran: '',
+      rolesDefaut: ['rh', 'da', 'direction'],
+      aide: 'Valider ou rejeter une ligne proposée, jamais celle dont on est l’auteur : aucun droit ne lève cette séparation. Origine proposée, à valider par la Direction : la RH, la DAF et la Direction.'),
+  GesteReserve(
+      id: gesteRhConsulterRemuneration,
+      libelle: 'Consulter la rémunération du personnel',
+      module: 'M10',
+      ecran: '',
+      rolesDefaut: ['da', 'direction'],
+      aide: 'Le SEUL droit de lire les montants (fiche, carrière, import, masse salariale et salaire moyen des statistiques). Sans lui, la mention « Information réservée » s’affiche. Origine proposée, à valider par la Direction : la DAF et la Direction.'),
+  GesteReserve(
+      id: gesteRhConsulterCarriere,
+      libelle: 'Consulter la carrière d’un agent',
+      module: 'M10',
+      ecran: '',
+      rolesDefaut: ['rh', 'da', 'direction'],
+      aide: 'Lire la frise chronologique des affectations d’un agent (postes, services, types, dates), sans aucun montant. Origine proposée, à valider par la Direction : la RH, la DAF et la Direction.'),
+  GesteReserve(
+      id: gesteRhStatistiques,
+      libelle: 'Ouvrir les statistiques RH',
+      module: 'PIL',
+      ecran: '',
+      rolesDefaut: ['direction', 'da', 'rh', 'admin'],
+      aide: 'Ouvrir l’écran des statistiques RH du ruban Pilotage ; la masse salariale et le salaire moyen exigent en plus le droit de consulter la rémunération ; sous cinq agents, une cellule est masquée. Origine proposée, à valider par la Direction : la Direction, la DAF, la RH et l’administrateur.'),
 ];
 
 GesteReserve? gesteReserve(String id) {

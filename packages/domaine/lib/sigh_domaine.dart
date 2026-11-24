@@ -214,6 +214,8 @@ export 'src/rh/remuneration.dart';
 export 'src/rh/grille_salariale.dart';
 export 'src/rh/prime_anciennete.dart';
 export 'src/rh/frise_carriere.dart';
+export 'src/rh/affectation_poste.dart';
+export 'src/rh/anciennete.dart';
 export 'src/tableaux_de_bord/tbb_regles.dart';
 export 'src/pilotage/pil_vue.dart';
 export 'src/pilotage/pil_stats.dart';
