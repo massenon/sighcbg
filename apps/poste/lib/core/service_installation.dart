@@ -107,6 +107,8 @@ class ServiceInstallation extends ChangeNotifier {
     ProfilPosteCourant.valeur.value = profil.isEmpty ? null : profil;
     UtilisateurPosteCourant.valeur.value = utilisateur.isEmpty ? null : utilisateur;
     _magasin.journaliser('Attribution du poste reçue de la mère', 'M14', 'Poste', utilisateur.isEmpty ? 'poste partagé' : utilisateur, null, {'profil': profil});
+    // Un poste attribué ne garde que le compte de son utilisateur : l'ancien compte (fiche, empreinte, code) quitte le poste (Direction, 24/11/2026).
+    ServiceIdentifiants.de(_magasin).retirerComptesEtrangers(utilisateur);
     notifyListeners();
   }
 
@@ -154,6 +156,14 @@ class ServiceInstallation extends ChangeNotifier {
       _etat = clos;
       ProfilPosteCourant.valeur.value = profil.isEmpty ? null : profil;
       UtilisateurPosteCourant.valeur.value = utilisateur.isEmpty ? null : utilisateur;
+    }
+    // L'UTILISATEUR ATTRIBUÉ (Direction, 24/11/2026) : le code d'appairage devient son PREMIER secret, gardé sous forme d'empreinte seulement ; les comptes d'autres utilisateurs
+    // que le poste détiendrait (jeu d'origine, ancienne configuration) le quittent.
+    final attribue = lireUtilisateurPoste?.call() ?? '';
+    if (attribue.isNotEmpty) {
+      final ident = ServiceIdentifiants.de(_magasin);
+      ident.retirerComptesEtrangers(attribue);
+      await ident.poserCodeAppairage(attribue, code, maintenant: maintenant);
     }
     _magasin.journaliser('Poste rattaché à la clinique', 'M14', 'Poste', a, null, null);
     surRattache?.call(a);
@@ -332,7 +342,15 @@ class ServiceInstallation extends ChangeNotifier {
 
   /// Nombre de comptes qui PEUVENT se connecter : ceux dont un mot de passe est défini. Les fiches `utilisateurs` du jeu de démonstration, sans mot de passe,
   /// ne comptent pas : elles ne permettent aucune connexion.
-  int comptesConnectables() => _magasin.collection('identifiants').toutes.length;
+  int comptesConnectables() {
+    final n = _magasin.collection('identifiants').toutes.length;
+    // Un poste attribué dont l'utilisateur n'a pas encore de mot de passe est connectable par son CODE D'APPAIRAGE dès que sa fiche de compte est arrivée (24/11/2026).
+    final u = UtilisateurPosteCourant.valeur.value ?? (_parametres?.utilisateurPoste ?? '');
+    if (u.isNotEmpty && _magasin.collection('identifiants').parId(u) == null && _magasin.collection('utilisateurs').parId(u) != null && ServiceIdentifiants.de(_magasin).codeAppairageEnAttente(u)) {
+      return n + 1;
+    }
+    return n;
+  }
 
   /// Faut-il proposer l'assistant au démarrage ? Oui si le service est actif, que le poste n'a jamais été installé et qu'aucun compte ne peut se connecter.
   bool propose() => actif && posteVide(_etat, nombreComptes: comptesConnectables());

@@ -147,6 +147,10 @@ class ServiceIdentifiants {
       return ResultatConnexion(decision: decision, motifJournal: decision.motif);
     }
     final cle = '${compte['id'] ?? id}';
+    // LA PREMIÈRE CONNEXION PAR LE CODE D'APPAIRAGE (Direction, 24/11/2026) : sur un poste attribué, le premier secret de l'utilisateur attribué est le code d'appairage (valable
+    // une fois, gardé ici sous forme d'EMPREINTE seulement). Reconnu, il ouvre le changement OBLIGATOIRE du mot de passe ; consommé, il est refusé en le nommant.
+    final premiere = await _premiereConnexion(compte: compte, cle: cle, identifiant: id, saisie: motDePasse, decision: decision, maintenant: maintenant, poste: poste);
+    if (premiere != null) return premiere;
     final f = _col.parId(cle);
     if (f == null) {
       await _leurre(motDePasse);
@@ -196,6 +200,124 @@ class ServiceIdentifiants {
     }
     return ResultatConnexion(
         decision: decision, doitChanger: decision.accepte && accChangementObligatoire(f, maintenant), motifJournal: decision.motif);
+  }
+
+  // --- LE CODE D'APPAIRAGE, PREMIER SECRET DE L'UTILISATEUR ATTRIBUÉ (Direction, 24/11/2026) ------------------------------------------------------------------------
+  /// La collection LOCALE de l'empreinte du code d'appairage (une fiche `CAP-<compte>`) : jamais synchronisée (elle n'est dans aucune liste de collections qui voyagent), jamais
+  /// le code en clair. Elle est retirée quand l'attribution change.
+  static const String collectionCodesAppairage = 'codesAppairage';
+  CollectionMagasin get _codes => _magasin.collection(collectionCodesAppairage);
+  static String _idCode(String utilisateurId) => 'CAP-$utilisateurId';
+
+  /// Le code saisi à « Rejoindre une clinique », normalisé comme la mère l'émet (majuscules, sans espaces autour).
+  static String normaliserCode(String saisie) => saisie.trim().toUpperCase();
+
+  /// Range l'EMPREINTE Argon2id du code d'appairage attribué à [utilisateurId] (au rattachement du poste). Le code lui-même n'est gardé nulle part.
+  Future<void> poserCodeAppairage(String utilisateurId, String code, {required DateTime maintenant}) async {
+    if (utilisateurId.isEmpty || code.trim().isEmpty) return;
+    final p = parametres;
+    final sel = _tirerSel();
+    final hash = await _deriver(normaliserCode(code), sel, p);
+    final fiche = <String, Object?>{
+      'id': _idCode(utilisateurId),
+      'utilisateurId': utilisateurId,
+      'hash': base64.encode(hash),
+      'sel': base64.encode(sel),
+      'memoireKio': p.memoireKio,
+      'iterations': p.iterations,
+      'parallelisme': p.parallelisme,
+      'longueur': p.longueur,
+      'poseLe': maintenant.toIso8601String(),
+      'consommeLe': null,
+    };
+    if (_codes.parId(fiche['id']) == null) {
+      _codes.ajouterSansJournal(fiche);
+    } else {
+      _codes.appliquerDistante(fiche);
+    }
+    // Le journal dit le GESTE, jamais le code (RG-12).
+    _magasin.journaliser('Code d’appairage gardé pour la première connexion', 'M14', 'Identifiant', utilisateurId, null, {'empreinte': 'argon2id'});
+  }
+
+  /// Le code d'appairage de [utilisateurId] attend-il encore la première connexion (empreinte gardée, non consommée) ?
+  bool codeAppairageEnAttente(String utilisateurId) {
+    final f = _codes.parId(_idCode(utilisateurId));
+    return f != null && f['consommeLe'] == null;
+  }
+
+  /// Le code a servi : la première session est ouverte et le mot de passe est défini. Il ne vaudra plus (CODE_DEJA_UTILISE) ; son empreinte reste pour le reconnaître et le dire.
+  void consommerCodeAppairage(String utilisateurId, {required DateTime maintenant}) {
+    final f = _codes.parId(_idCode(utilisateurId));
+    if (f == null || f['consommeLe'] != null) return;
+    _codes.appliquerDistante({...f, 'consommeLe': maintenant.toIso8601String()});
+    _magasin.journaliser('Première connexion par le code d’appairage', 'M14', 'Identifiant', utilisateurId, null, {'codeConsomme': true});
+  }
+
+  /// UN POSTE ATTRIBUÉ NE GARDE QUE LE COMPTE DE SON UTILISATEUR (Direction, 24/11/2026) : les fiches de compte, les empreintes de mot de passe et les codes d'appairage d'un autre
+  /// compte quittent le poste (reçus avant ce lot, ou avant un changement d'attribution). Retrait LOCAL, sans opération de synchronisation : la mère garde tout. Rend le nombre de fiches
+  /// retirées ; rien pour un poste partagé.
+  int retirerComptesEtrangers(String? utilisateurAttribue) {
+    final a = (utilisateurAttribue ?? '').trim();
+    if (a.isEmpty) return 0;
+    var n = 0;
+    for (final (nom, garder) in [
+      (uaCollectionComptes, (Fiche f) => '${f['id']}' == a),
+      (uaCollectionEmpreintes, (Fiche f) => '${f['id']}' == a),
+      (collectionCodesAppairage, (Fiche f) => '${f['id']}' == _idCode(a)),
+    ]) {
+      final col = _magasin.collection(nom);
+      final gardees = [for (final f in col.toutes) if (garder(f)) f];
+      if (gardees.length == col.toutes.length) continue;
+      n += col.toutes.length - gardees.length;
+      col.remplacerContenu(gardees);
+    }
+    if (n > 0) _magasin.journaliser('Comptes étrangers retirés du poste attribué', 'M14', 'Poste', a, null, {'fichesRetirees': n});
+    return n;
+  }
+
+  /// Le chemin du code d'appairage à la connexion : `null` quand le chemin ordinaire s'applique (poste partagé, autre compte, code absent, saisie qui n'est pas le code alors
+  /// qu'un mot de passe existe) ; sinon la décision à rendre (première connexion, ou refus nommé écrit dans `tentativesConnexion`).
+  Future<ResultatConnexion?> _premiereConnexion(
+      {required Map<String, Object?> compte, required String cle, required String identifiant, required String saisie, required AccDecision decision, required DateTime maintenant, required String poste}) async {
+    final attribue = UtilisateurPosteCourant.valeur.value;
+    if (attribue == null || attribue != cle) return null;
+    final fc = _codes.parId(_idCode(cle));
+    if (fc == null) return null;
+    final fin = accVerrouJusqua(fc, maintenant);
+    if (fin != null && fc['consommeLe'] == null) {
+      final d = AccDecision(AccIssue.refuse, compte: decision.compte, message: accMessageVerrou(fin), motif: accMotifCompteVerrouille);
+      _ecrireTentative(identifiant, d, maintenant, poste);
+      return ResultatConnexion(decision: d, verrouJusqua: fin, motifJournal: accMotifCompteVerrouille);
+    }
+    final p = AccParametresHachage.depuisFiche(fc);
+    final calcule = await _deriver(normaliserCode(saisie), base64.decode('${fc['sel']}'), p);
+    final correspond = _egaux(calcule, base64.decode('${fc['hash']}'));
+    final issue = uaIssueCode(codeConnu: true, consomme: fc['consommeLe'] != null, correspond: correspond, motDePasseDefini: _col.parId(cle) != null);
+    switch (issue) {
+      case UaIssueCode.cheminOrdinaire:
+        return null;
+      case UaIssueCode.premiereConnexion:
+        if (!decision.accepte) {
+          // Le code est juste, mais le compte ou son rôle est archivé : le refus de l'état du compte s'applique (RG-14), nommé.
+          _ecrireTentative(identifiant, decision, maintenant, poste);
+          return ResultatConnexion(decision: decision, motifJournal: decision.motif);
+        }
+        _codes.appliquerDistante({...fc, ...accApresSucces(maintenant)});
+        return ResultatConnexion(decision: decision, doitChanger: true, premiereConnexion: true, motifJournal: 'Première connexion par le code d’appairage');
+      case UaIssueCode.dejaUtilise:
+        final r = uaRefus(uaCodeDejaUtilise);
+        final d = AccDecision(AccIssue.refuse, compte: decision.compte, message: '${r.motif} ${r.geste}.', motif: r.code);
+        _ecrireTentative(identifiant, d, maintenant, poste);
+        return ResultatConnexion(decision: d, motifJournal: r.code);
+      case UaIssueCode.invalide:
+        final ap = accApresEchec(fc, maintenant, dureeVerrou: Duration(minutes: seuilClinique(_magasin, cleDureeVerrouCompte, maintenant)));
+        _codes.appliquerDistante({...fc, ...ap.patch});
+        final r = uaRefus(uaCodeAppairageInvalide);
+        final DateTime? fin2 = ap.verrouille ? DateTime.parse('${ap.patch['verrouJusqua']}') : null;
+        final d = AccDecision(AccIssue.refuse, compte: decision.compte, message: fin2 != null ? accMessageVerrou(fin2) : '${r.motif} ${r.geste}.', motif: fin2 != null ? accMotifVerrouPose : r.code);
+        _ecrireTentative(identifiant, d, maintenant, poste);
+        return ResultatConnexion(decision: d, verrouJusqua: fin2, motifJournal: d.motif);
+    }
   }
 
   void _ecrireTentative(String identifiant, AccDecision d, DateTime maintenant, String poste) {
@@ -415,8 +537,11 @@ class ProvisoireAdmin {
 }
 
 class ResultatConnexion {
-  const ResultatConnexion({required this.decision, this.doitChanger = false, this.verrouJusqua, this.motifJournal});
+  const ResultatConnexion({required this.decision, this.doitChanger = false, this.verrouJusqua, this.motifJournal, this.premiereConnexion = false});
   final AccDecision decision;
+
+  /// La saisie était le CODE D'APPAIRAGE de l'utilisateur attribué (24/11/2026) : la première session s'ouvre après la DÉFINITION du mot de passe, qui consomme le code.
+  final bool premiereConnexion;
 
   /// Le mot de passe est juste mais son changement est obligatoire (première connexion, mot de passe provisoire ou renouvellement échu).
   final bool doitChanger;

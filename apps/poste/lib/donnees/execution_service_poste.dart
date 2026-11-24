@@ -33,7 +33,11 @@ class ExecutionServicePoste {
     if (controle != null) return _refus(controle.code, controle.motif, controle.geste);
     final service = '${depot['serviceAppareil'] ?? ''}';
     if (service.isEmpty) return _refus(d.mobRefusServiceNonAffecte.code, d.mobRefusServiceNonAffecte.motif, d.mobRefusServiceNonAffecte.geste);
-    final auteur = '${depot['demandePar']}';
+    // L'UTILISATEUR ATTRIBUÉ au téléphone (24/11/2026, fixé par la mère sur le dépôt, jamais déclaré par le téléphone) : le geste est fait EN SON NOM.
+    final attribue = '${depot[d.mobChampUtilisateurAppareil] ?? ''}';
+    final compteAttribue = attribue.isEmpty ? null : m.collection('utilisateurs').parId(attribue);
+    final agentAttribue = compteAttribue == null ? null : d.agentDepuisCompte(compteAttribue, personnel: m.collection('personnel').actives, soignants: m.collection('soignants').actives);
+    final auteur = agentAttribue?.nom ?? '${depot['demandePar']}';
     final cible = '${depot['cible']}';
     final iso = maintenant.toUtc().toIso8601String();
     final mere = (auteurMere ?? () => 'Poste mère')();
@@ -83,6 +87,20 @@ class ExecutionServicePoste {
       }
       return _refus('ADMINISTRATION_NON_DUE', 'Ce passage n’est pas dû au service d’hospitalisation (le rang du passage décide du secteur).', 'Rafraîchir « Mon service »');
     }
+    // Téléphone ATTRIBUÉ : l'exécutant est le soignant rattaché au compte attribué (dossier du personnel, sinon son nom), plus le nom saisi à l'appairage. Sans rattachement, le refus
+    // est nommé `AGENT_NON_RATTACHE` : `EXECUTANT_INCONNU` ne vaut que pour un téléphone non attribué.
+    if (attribue.isNotEmpty) {
+      final soignants = m.collection('soignants').actives.where((x) => x['execute'] == true);
+      final execA = agentAttribue == null
+          ? null
+          : (soignants.where((x) => agentAttribue.personnelId != null && '${x['personnelId']}' == agentAttribue.personnelId).firstOrNull ??
+              soignants.where((x) => '${x['nomComplet']}'.trim().toLowerCase() == agentAttribue.nom.trim().toLowerCase()).firstOrNull);
+      if (execA == null) {
+        return _refus('AGENT_NON_RATTACHE', 'Le compte attribué à ce téléphone n’est rattaché à aucun soignant qui exécute les soins à la clinique.',
+            'Rattacher le compte à son dossier du personnel (Utilisateurs), puis refaire le geste');
+      }
+      return _administrer(m, due, pres, prescriptionId, execA, auteur, depot, maintenant, mere, service);
+    }
     // L'exécutant est l'agent du téléphone, retrouvé par son NOM dans les soignants qui exécutent les soins (jamais une identité choisie sur le téléphone).
     final nom = auteur.trim().toLowerCase();
     final exec = m.collection('soignants').actives.where((x) => '${x['nomComplet']}'.trim().toLowerCase() == nom && x['execute'] == true).firstOrNull;
@@ -90,6 +108,12 @@ class ExecutionServicePoste {
       // L'exécutant est retrouvé par le NOM d'appairage, sinon refus nommé ; la phrase se lit sans jargon sur le téléphone (Direction, 23/11/2026).
       return _refus(d.mobCodeExecutantInconnu, '${d.mobTexteExecutantInconnu} (nom reçu : « $auteur », aucun soignant qui exécute les soins ne le porte à la clinique).', d.mobGesteExecutantInconnu);
     }
+    return _administrer(m, due, pres, prescriptionId, exec, auteur, depot, maintenant, mere, service);
+  }
+
+  /// L'administration elle-même, par le geste de l'écran du poste (`hosAdministrer`), au nom de [auteur] (l'utilisateur attribué, ou le nom d'appairage d'un téléphone non attribué).
+  static IssueService _administrer(Magasin m, Map<String, Object?> due, Map<String, Object?> pres, String prescriptionId, Map<String, Object?> exec, String auteur,
+      Map<String, Object?> depot, DateTime maintenant, String mere, String service) {
     try {
       final res = EcranAdministrations.administrer(m, due, {'executantId': exec['id'], 'observation': '${depot['observation'] ?? ''}'}, maintenant);
       if (!res.ok) return _refus('ADMINISTRATION_REFUSEE', '${res.motif}', 'Corriger la cause à la clinique, puis refaire le geste');

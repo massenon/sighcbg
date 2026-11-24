@@ -33,7 +33,9 @@ class Appareil {
       this.version,
       this.profilVersion,
       this.revoqueLe,
-      this.motifRevocation});
+      this.motifRevocation,
+      this.premiereConnexion,
+      this.motDePasseDefini = false});
   final String uuid;
   final String etiquette;
   final String role;
@@ -60,6 +62,10 @@ class Appareil {
   final DateTime? revoqueLe;
   final String? motifRevocation;
 
+  /// L'UTILISATEUR ATTRIBUÉ (24/11/2026) : la date de sa PREMIÈRE connexion sur l'appareil et « mot de passe défini » (oui/non). Jamais le secret.
+  final DateTime? premiereConnexion;
+  final bool motDePasseDefini;
+
   bool get revoque => etat == 'revoque';
 
   factory Appareil.depuis(Map<String, Object?> j) => Appareil(
@@ -83,6 +89,8 @@ class Appareil {
         profilVersion: _dateOuNulle(j['profil_version']),
         revoqueLe: _dateOuNulle(j['revoque_le']),
         motifRevocation: j['motif_revocation'] as String?,
+        premiereConnexion: _dateOuNulle(j['premiere_connexion']),
+        motDePasseDefini: j['mdp_defini'] == 1 || j['mdp_defini'] == true,
       );
 }
 
