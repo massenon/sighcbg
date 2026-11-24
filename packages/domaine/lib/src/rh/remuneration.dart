@@ -413,6 +413,31 @@ ResultatRemuneration deciderRemuneration({
   ));
 }
 
+/// LA DERNIÈRE PÉRIODE DE PAIE VALIDÉE (`AAAA-MM`) parmi des bulletins (fiches `bulletins` : `annee`, `mois` de 0 à 11, `statutBulletin`) : la plus récente dont un bulletin est validé ou
+/// diffusé, pour [agentId] s'il est donné (un bulletin validé ne se réécrit pas, celui des autres agents ne fige pas cet agent). Les bulletins archivés sont ignorés. `null` : aucune.
+/// Module RH, lot 4 (24/11/2026) : l'écran la passe à [proposerRemuneration] et à [deciderRemuneration] (`PAIE_DEJA_VALIDEE`).
+String? dernierePeriodePaieValidee(Iterable<Map<String, Object?>> bulletins, {String? agentId}) {
+  String? max;
+  for (final b in bulletins) {
+    if (b['statut'] == 'archive') continue;
+    final s = b['statutBulletin'];
+    if (s != 'valide' && s != 'diffuse') continue;
+    if (agentId != null && '${b['employeId'] ?? b['agentId'] ?? ''}' != agentId) continue;
+    final a = _num(b['annee']), m = _num(b['mois']);
+    if (a == null || m == null || m < 0 || m > 11) continue;
+    final p = '${a.toInt().toString().padLeft(4, '0')}-${(m.toInt() + 1).toString().padLeft(2, '0')}';
+    if (max == null || p.compareTo(max) > 0) max = p;
+  }
+  return max;
+}
+
+/// Le NOUVEAU MONTANT tiré d'un POURCENTAGE d'évolution appliqué à l'[ancien] montant, arrondi au franc. `null` (non calculable, jamais zéro) sans ancien montant strictement positif ou
+/// sans pourcentage lisible. Module RH, lot 4 (24/11/2026) : la modale « Proposer une augmentation » l'affiche avant d'écrire.
+int? montantDepuisPourcentage(num? ancien, num? pourcentage) {
+  if (ancien == null || ancien <= 0 || pourcentage == null || !pourcentage.isFinite) return null;
+  return (ancien * (1 + pourcentage / 100)).round();
+}
+
 /// Le salaire que la PAIE lit pour [agentId] à [date] : la ligne en vigueur, ou le repli défini. `source` : `ligne_validee`, ou `dossier_non_valide` (aucune ligne validée : on
 /// utilise le salaire du dossier, signalé « non validé »). `montant` nul : ni ligne ni salaire au dossier (non calculable).
 ({num? montant, String source, String? ligneId, bool valide}) salairePourPaie(Iterable<LigneRemuneration> lignes, String agentId, String date, {num? salaireDossier}) {

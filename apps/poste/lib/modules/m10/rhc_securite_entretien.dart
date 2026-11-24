@@ -8,6 +8,7 @@ import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import 'rha_commun.dart' show voitRemunerationAgent;
 import 'rhb_commun.dart';
 import 'rhb_circuit.dart';
 import 'rhc_commun.dart';
@@ -53,7 +54,8 @@ class EcranSecuriteEntretien extends StatelessWidget with EcranMaquette {
         KpiSigh(libelle: 'Agents de sécurité', valeur: nombre(agents.where((e) => e['fonction'] == 'securite').length), icone: LucideIcons.shield, ton: TonSigh.navy),
         KpiSigh(libelle: 'Agents d’entretien', valeur: nombre(agents.where((e) => e['fonction'] == 'entretien').length), icone: LucideIcons.sprayCan, ton: TonSigh.info),
         KpiSigh(libelle: 'En poste aujourd’hui', valeur: nombre(enPoste), icone: LucideIcons.userCheck, ton: TonSigh.succes),
-        KpiSigh(libelle: 'Masse salariale', valeur: money(rhcSomme(agents, 'salaireBase')), icone: LucideIcons.banknote, ton: TonSigh.neutre),
+        // Module RH, lot 4 (24/11/2026) : un montant de rémunération ne s'affiche qu'avec le geste `rh_consulter_remuneration`.
+        KpiSigh(libelle: 'Masse salariale', valeur: voitRemunerationAgent(c) ? money(rhcSomme(agents, 'salaireBase')) : 'Masqué', icone: LucideIcons.banknote, ton: TonSigh.neutre),
       ]),
       // Légendes reprises telles quelles des plannings de la clinique.
       LayoutBuilder(builder: (_, k) {
@@ -236,13 +238,13 @@ class EcranSecuriteEntretien extends StatelessWidget with EcranMaquette {
 
   // ---- Les agents ------------------------------------------------------------------------------------------------------------------------------------
 
-  static List<ChampDef> _champsAgent() => const [
-        ChampDef(nom: 'nomComplet', libelle: 'Nom et prénoms', requis: true, col: ColChamp.plein),
-        ChampDef(nom: 'fonction', libelle: 'Fonction', type: TypeChamp.select, requis: true, sansPreselection: true, options: [OptionChamp('securite', 'Agent de sécurité'), OptionChamp('entretien', 'Agent d’entretien')]),
-        ChampDef(nom: 'poste', libelle: 'Poste occupé'),
-        ChampDef(nom: 'dateEmbauche', libelle: 'Date d’embauche', type: TypeChamp.date, requis: true),
-        ChampDef(nom: 'salaireBase', libelle: 'Salaire de base (FCFA)', type: TypeChamp.nombre, requis: true),
-        ChampDef(nom: 'telephone', libelle: 'Téléphone'),
+  static List<ChampDef> _champsAgent({bool salaire = true}) => [
+        const ChampDef(nom: 'nomComplet', libelle: 'Nom et prénoms', requis: true, col: ColChamp.plein),
+        const ChampDef(nom: 'fonction', libelle: 'Fonction', type: TypeChamp.select, requis: true, sansPreselection: true, options: [OptionChamp('securite', 'Agent de sécurité'), OptionChamp('entretien', 'Agent d’entretien')]),
+        const ChampDef(nom: 'poste', libelle: 'Poste occupé'),
+        const ChampDef(nom: 'dateEmbauche', libelle: 'Date d’embauche', type: TypeChamp.date, requis: true),
+        if (salaire) const ChampDef(nom: 'salaireBase', libelle: 'Salaire de base (FCFA)', type: TypeChamp.nombre, requis: true),
+        const ChampDef(nom: 'telephone', libelle: 'Téléphone'),
       ];
 
   static num _nombre(Object? v) {
@@ -270,7 +272,7 @@ class EcranSecuriteEntretien extends StatelessWidget with EcranMaquette {
             rendu: (_, e) => BadgeSigh(rhbFonctionLabel(e['fonction']), ton: e['fonction'] == 'securite' ? TonSigh.navy : TonSigh.info)),
         const ColonneTableau(cle: 'poste', libelle: 'Poste'),
         ColonneTableau(cle: 'dateEmbauche', libelle: 'Embauche', sansCoupure: true, texte: (e) => rhcDate(e['dateEmbauche'])),
-        ColonneTableau(cle: 'salaireBase', libelle: 'Salaire', droite: true, texte: (e) => rhcMontant(e['salaireBase'])),
+        ColonneTableau(cle: 'salaireBase', libelle: 'Salaire', droite: true, texte: (e) => voitRemunerationAgent(c) ? rhcMontant(e['salaireBase']) : 'Masqué'),
       ],
       actionsLigne: (_, e) => [
         if (c.droit.editer) BoutonIcone(icone: LucideIcons.pencil, libelle: 'Modifier', onPressed: () => _saisir(ctx, c, e)),
@@ -281,7 +283,8 @@ class EcranSecuriteEntretien extends StatelessWidget with EcranMaquette {
 
   void _saisir(BuildContext ctx, ContexteEcran c, Fiche? existant) {
     final col = c.magasin.collection('personnel');
-    final ctl = ControleurFormulaire(_champsAgent(), existant != null ? rhcEnTexte(existant) : const <String, Object?>{}); // RIEN EN DUR : ni fonction, ni date d'embauche, ni salaire pré-remplis
+    final salaire = voitRemunerationAgent(c);
+    final ctl = ControleurFormulaire(_champsAgent(salaire: salaire), existant != null ? rhcEnTexte(existant) : const <String, Object?>{}); // RIEN EN DUR : ni fonction, ni date d'embauche, ni salaire pré-remplis
     afficherModale<void>(ctx,
         titre: existant == null ? 'Nouvel agent de sécurité ou d’entretien' : 'Modifier l’enregistrement',
         sousTitre: existant == null ? 'Les champs marqués d’un astérisque sont obligatoires.' : '${existant['matricule'] ?? existant['id']}',
@@ -298,7 +301,7 @@ class EcranSecuriteEntretien extends StatelessWidget with EcranMaquette {
                       ToastsSigh.afficher(ctx, 'Le formulaire comporte des erreurs.', type: TypeToast.erreur);
                       return;
                     }
-                    final fiche = <String, Object?>{...v, 'salaireBase': _nombre(v['salaireBase'])};
+                    final fiche = <String, Object?>{...v, if (salaire) 'salaireBase': _nombre(v['salaireBase'])};
                     fermer();
                     if (existant == null) {
                       // Sécurité, entretien et chauffeurs sont rattachés à la Direction : un seul intitulé de service. Le matricule SUIT la série du registre,

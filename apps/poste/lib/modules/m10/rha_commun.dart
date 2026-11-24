@@ -16,7 +16,10 @@ import '../m4/mat_commun.dart';
 /// LA RÉMUNÉRATION D'UN AGENT (décision de la Direction du 17/11/2026, point 1) : salaire, numéro CNSS, primes, retenues d'évaluation, couvertures et honoraires de régime ne se lisent
 /// qu'avec le droit d'ÉCRIRE l'écran ou de VOIR l'écran des primes (`m10-primes`). Le critère est la MATRICE, jamais un nom de rôle : le Surveillant ouvre la fiche du personnel en
 /// lecture seule (surcharge d'écran de sa fiche) sans que rien de ce qui se paie ni de ce qui se soigne ne s'affiche. Hors coque (matrice non branchée), rien n'est masqué.
-bool voitRemunerationAgent(ContexteEcran c) => c.droit.editer || (c.donnees?.matrice.peutVoir(c.role, 'm10-primes') ?? true);
+///
+/// MODULE RH, lot 4 (réponses de la Direction du 24/11/2026 : « UN SEUL droit de consultation, réglable ») : le critère est désormais le geste réservé `rh_consulter_remuneration` (DAF et
+/// Direction d'origine, la fiche de rôle accorde ou retire), et lui seul. Écrire l'écran ne donne plus la lecture du salaire (défaut corrigé : le salaire du contrat s'affichait sans contrôle).
+bool voitRemunerationAgent(ContexteEcran c) => c.donnees == null || gestePeutEcran(c, gesteRhConsulterRemuneration);
 
 /// LA PORTÉE DE LA SESSION SUR LE PERSONNEL (BF 1 à 7, Direction, 23/11/2026), tirée des DROITS, jamais d'un nom de rôle : « complète » quand la session lit tout le personnel, rémunération
 /// comprise (administrateur, DAF, Direction : aucun périmètre d'équipe) ; « équipe » quand elle détient le geste « ouvrir la fiche du personnel de son équipe » sans lire tout ; « aucune »

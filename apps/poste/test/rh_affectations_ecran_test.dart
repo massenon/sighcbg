@@ -26,6 +26,8 @@ const _sortie = '../../docs/modifications/captures-direction-2026-11-24';
 /// Le jeu livré (Baguidi), avec les affectations que la migration n° 3 aurait reprises du dossier.
 Magasin magasin({bool reprise = true}) {
   final m = Magasin.depuisDossier([...Magasin.collectionsDuJeu], 'assets/donnees/jeu')..horloge = (() => auj);
+  // Le jeu livre ses affectations de démonstration depuis le lot 4 (24/11/2026) : on part d'un registre vide, puis la reprise du dossier s'il le faut.
+  m.collection(colAffectations).remplacerContenu(const []);
   if (reprise) {
     final r = repriseAffectations(personnel: m.collection('personnel').toutes, postes: m.collection('postes').toutes);
     m.collection(colAffectations).remplacerContenu(r.fiches);

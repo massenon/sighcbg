@@ -29,7 +29,7 @@ class EcranPersonnel extends StatelessWidget with EcranMaquette {
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     final col = c.magasin.collection('personnel');
-    // La rémunération (salaire, CNSS) se lit avec le droit d'écrire l'écran ou de voir l'écran des primes ; sinon la colonne le DIT (décision du 17/11/2026).
+    // La rémunération (salaire, CNSS) se lit avec le geste `rh_consulter_remuneration` (module RH, lot 4, 24/11/2026 : un seul droit) ; sinon la colonne le DIT.
     final remuneration = voitRemunerationAgent(c);
     // L'ÉQUIPE DU SURVEILLANT (BF, 23/11/2026) : à la portée « équipe » (geste « ouvrir la fiche de son équipe », sans lecture complète), la liste est celle des agents de SES services, sans
     // lui-même (`equipeDeLaSessionRh`), et ni catégorie, ni ancienneté, ni CNSS, ni salaire ne s'y lisent (masquage au domaine). Les autres portées gardent la liste entière.
@@ -146,7 +146,8 @@ class EcranPersonnel extends StatelessWidget with EcranMaquette {
         const ChampDef(nom: 'categorie', libelle: 'Catégorie / échelon', indicatif: 'ex. E3-1', aide: 'Facultatif : laissée vide, la catégorie est marquée « à renseigner » (aucune valeur par défaut).'),
         const ChampDef(nom: 'dateEmbauche', libelle: 'Date d’embauche', type: TypeChamp.date, requis: true),
         const ChampDef.section('Rémunération et couverture sociale'),
-        const ChampDef(nom: 'salaireBase', libelle: 'Salaire de base (FCFA)', type: TypeChamp.nombre, requis: true),
+        // MODULE RH, lot 4 (24/11/2026) : le salaire n'est saisi ni lu sans le droit de consulter la rémunération (le champ est ABSENT ; la valeur enregistrée est conservée).
+        if (remuneration) const ChampDef(nom: 'salaireBase', libelle: 'Salaire de base (FCFA)', type: TypeChamp.nombre, requis: true),
         const ChampDef(nom: 'cnss', libelle: 'Numéro CNSS', aide: 'Facultatif : laissé vide, le numéro est marqué « à renseigner ».'),
         const ChampDef.section('Sortie'),
         const ChampDef(nom: 'dateSortie', libelle: 'Date de sortie', type: TypeChamp.date),
@@ -156,7 +157,7 @@ class EcranPersonnel extends StatelessWidget with EcranMaquette {
       // RIEN EN DUR : à la création, salaire, date d'embauche, catégorie, numéro CNSS (et sexe) sont VIDES. Le salaire et la date sont exigés par le formulaire ;
       // la catégorie et le numéro CNSS peuvent rester vides, et sont alors MARQUÉS « à renseigner » (valeur d'attente) au lieu d'être inventés.
       transformer: (ctx, v) {
-        final f = rhaAgentEnregistrable({...v, 'salaireBase': rhaNum(v['salaireBase'])});
+        final f = rhaAgentEnregistrable({...v, if (remuneration) 'salaireBase': rhaNum(v['salaireBase'])});
         // Aucun service supplémentaire : le champ n'est pas écrit (la fiche reste celle de la maquette).
         if (((f['servicesEquipe'] as List?) ?? const []).isEmpty) f.remove('servicesEquipe');
         return {...f, ...rhaMarquerVides(f, rhaAttentePersonnel)};
@@ -164,7 +165,7 @@ class EcranPersonnel extends StatelessWidget with EcranMaquette {
       // MODIFIER une valeur d'attente (salaire, date d'embauche) l'ARRÊTE : le drapeau « provisoire » tombe dans la même écriture, donc au même journal (RG-12 :
       // ancienne et nouvelle valeur, drapeau compris). Une valeur laissée telle quelle garde son marquage.
       transformerExistante: (ctx, v, existante) {
-        final f = rhaAgentEnregistrable({...v, 'salaireBase': rhaNum(v['salaireBase'])});
+        final f = rhaAgentEnregistrable({...v, 'salaireBase': remuneration ? rhaNum(v['salaireBase']) : existante?['salaireBase']});
         // Retirer tous les services supplémentaires d'un agent qui en avait : la liste vide s'écrit ; sinon le champ reste absent.
         if (((f['servicesEquipe'] as List?) ?? const []).isEmpty && existante?['servicesEquipe'] == null) f.remove('servicesEquipe');
         return {...f, ...rhaValeursArretees(existante, f, rhaAttentePersonnel), ...rhaMarquerVides(f, rhaAttentePersonnel)};

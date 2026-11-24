@@ -10,7 +10,10 @@ import '../../shell/gestes_ecran.dart';
 import '../m13/adm_commun.dart';
 import '../m4/mat_commun.dart';
 import '../../donnees/affectations_poste.dart' show textePosteAffiche;
+import '../../donnees/remunerations_poste.dart' show lignesRemunerationDuMagasin;
 import 'rha_affectations.dart' show OngletAffectationsAgent;
+import 'rha_carriere.dart' show OngletCarriereAgent, voitCarriere;
+import 'rha_remuneration.dart' show OngletRemunerationAgent;
 import 'rha_commun.dart';
 import 'rha_planning_individuel.dart';
 
@@ -68,6 +71,10 @@ class FicheEmploye extends StatelessWidget {
         OngletDef(id: 'infos', libelle: 'Informations', construire: (_) => _infosVivantes(e, auj, remuneration)),
         // AFFECTATIONS (module RH, lot 3, 24/11/2026) : la frise des postes occupés, l'ancienneté dans la clinique et dans le poste.
         OngletDef(id: 'affectations', libelle: 'Affectations', construire: (_) => OngletAffectationsAgent(agent: e, c: c, ctx: ctx, ancienneteVisible: !reserve)),
+        // RÉMUNÉRATION et CARRIÈRE (module RH, lot 4, 24/11/2026) : l'historique des lignes (montants masqués sans `rh_consulter_remuneration`) et la frise de carrière (sous
+        // `rh_consulter_carriere`). Ni l'un ni l'autre à la portée d'équipe.
+        if (!reserve) OngletDef(id: 'remuneration', libelle: 'Rémunération', construire: (_) => OngletRemunerationAgent(agent: e, c: c, ctx: ctx)),
+        if (!reserve && voitCarriere(c)) OngletDef(id: 'carriere', libelle: 'Carrière', construire: (_) => OngletCarriereAgent(agent: e, c: c)),
         OngletDef(id: 'planning', libelle: 'Planning du mois', construire: (_) => _planning(vac, gardes, permanences)),
         // PLANNING INDIVIDUEL (16/11/2026) : le régime effectif de l'agent, son calendrier (semaine ou mois) et l'édition de son régime individuel.
         OngletDef(id: 'planning-individuel', libelle: 'Planning individuel', construire: (_) => OngletPlanningIndividuel(agent: e, c: c, ctx: ctx)),
@@ -165,9 +172,17 @@ class FicheEmploye extends StatelessWidget {
           ('Date de naissance', rhaVrai(e['dateNaissance']) ? rhaDateFR(e['dateNaissance']) : null),
           ('Date de sortie', rhaVrai(e['dateSortie']) ? rhaDateFR(e['dateSortie']) : null),
           ('Motif de sortie', e['motifSortie'] as String?),
-          ('Salaire de base', remuneration ? moneyOu(e['salaireBase']) + (e['salaireProvisoire'] == true ? ' (provisoire : valeur d’attente à confirmer)' : '') : remunerationReservee),
+          // Le salaire FAIT FOI par la ligne validée en vigueur (réponses de la Direction du 24/11/2026) ; le champ du dossier n'en est que le rappel, dit tel quel sans ligne.
+          ('Salaire de base', remuneration ? _salaireAffiche(e, auj) : remunerationReservee),
         ]),
       );
+  }
+
+  /// Le salaire de base affiché : la ligne VALIDÉE en vigueur, sinon le salaire du dossier, dit « non validé » (aucun montant inventé).
+  String _salaireAffiche(Fiche e, DateTime auj) {
+    final l = ligneEnVigueur(lignesRemunerationDuMagasin(c.magasin), '${e['id']}', iso(auj));
+    if (l != null) return money(l.nouveauMontant);
+    return moneyOu(e['salaireBase']) + (e['salaireProvisoire'] == true ? ' (provisoire : valeur d’attente à confirmer)' : (rhaVrai(e['salaireBase']) ? ' (dossier, non validé)' : ''));
   }
 
   Widget _planning(List<Fiche> vac, int gardes, int permanences) {

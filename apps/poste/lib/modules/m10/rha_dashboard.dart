@@ -27,6 +27,12 @@ class EcranDashboardRh extends StatelessWidget with EcranMaquette {
           final jour = rhaPlanningDuJour(c.magasin.collection('planning').actives, c.aujourdhui);
           final parService = rhaParService(p);
           final planning = rhaRepartitionPlanning(jour);
+          // CONFIDENTIALITÉ (module RH, lot 4, 24/11/2026) : masse salariale et salaire moyen exigent le geste `rh_consulter_remuneration` ; sans lui, « Masqué » (jamais zéro).
+          final remuneration = voitRemunerationAgent(c);
+          final kpis = [
+            for (final k in rhaKpisDashboard(p, jour, c.aujourdhui, evaluations: c.magasin.collection('evaluations').actives))
+              remuneration || (k.libelle != 'Masse salariale (base)' && k.libelle != 'Salaire moyen') ? k : RhaKpi(k.libelle, 'Masqué', ton: k.ton)
+          ];
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             SectionSigh(
               titre: 'Accès rapides',
@@ -42,7 +48,7 @@ class EcranDashboardRh extends StatelessWidget with EcranMaquette {
             ),
             const SizedBox(height: 16),
             KpiGrilleSigh(
-                kpis: rhaKpisW(rhaKpisDashboard(p, jour, c.aujourdhui, evaluations: c.magasin.collection('evaluations').actives), const [
+                kpis: rhaKpisW(kpis, const [
               LucideIcons.usersRound,
               LucideIcons.banknote,
               LucideIcons.calculator,
@@ -65,7 +71,9 @@ class EcranDashboardRh extends StatelessWidget with EcranMaquette {
             rhaCartes([
               CarteSigh(
                   titre: 'Masse salariale par service',
-                  child: sommeOuNul(p.map((e) => e['salaireBase'])) == null
+                  child: !remuneration
+                      ? const MentionRemunerationReservee()
+                      : sommeOuNul(p.map((e) => e['salaireBase'])) == null
                       ? const Text('Aucun salaire de base renseigné : la masse salariale par service n’est pas calculable.', key: Key('rha:masse:vide'))
                       : GraphiqueBarres(
                           horizontal: true,

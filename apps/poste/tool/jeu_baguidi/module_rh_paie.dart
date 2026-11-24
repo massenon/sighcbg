@@ -47,12 +47,68 @@ void generer(Contexte ctx) {
   _planning(ctx, agent, conges, ajouter);
   _presences(ctx, t, agent, conges, ajouter);
   _heuresSup(ctx, agent, ajouter);
+  // MODULE RH, lot 4 (24/11/2026) : les affectations et les lignes de rémunération du jeu, AVANT la paie (le bulletin lit la ligne validée en vigueur).
+  _affectations(ctx);
+  _remunerations(ctx);
   _paie(ctx, agent, compteDe, ajouter);
 
   ctx.note('rh_paie : ${ctx.fiches('contrats').length} contrats, ${ctx.fiches('fichesPoste').length} fiches de poste, ${ctx.fiches('conges').length} congés, '
       '${ctx.fiches('planning').length} vacations, ${ctx.fiches('presences').length} pointages, ${ctx.fiches('heuresSup').length} déclarations d\'heures, '
       '${ctx.fiches('avances').length} avance, ${ctx.fiches('pretsEtudes').length} prêt, ${ctx.fiches('bulletins').length} bulletins, '
-      '${ctx.fiches('ecritures').where((e) => e['journal'] == 'SAL').length} lignes d\'écriture de paie');
+      '${ctx.fiches('ecritures').where((e) => e['journal'] == 'SAL').length} lignes d\'écriture de paie, '
+      '${ctx.fiches('affectations').length} affectations, ${ctx.fiches('lignesRemuneration').length} lignes de rémunération');
+}
+
+// --- affectations et rémunérations (module RH, lot 4, 24/11/2026) ---------------------------------------------------------------------------------
+
+/// Le poste de l'ORGANIGRAMME (code de la fiche FCH_GRH_006, ou intitulé quand le poste n'a pas de code) de chaque agent du jeu. L'intitulé du dossier (« Comptable ») ne se lit pas tel quel
+/// à l'organigramme (« Responsable Comptable ») : la correspondance est posée ICI, explicitement, et non devinée. Choix à connaître :
+///  - les deux comptables : l'un au poste « Responsable Comptable », l'autre, qui tient la caisse du jeu (`caissierDuJeu` du module clinique), à « Facturation Caisse » ;
+///  - les deux agents des ressources humaines au poste « Chargé de l'Administration et des Ressources Humaines » (effectif cible 1 : le sureffectif se lit à l'organigramme) ;
+///  - l'infirmier, seul de son secteur, au poste « Responsable Soin Infirmier » ;
+///  - le second agent de la Direction n'a pas de poste à l'organigramme : il reste « hors affectation » (rien n'est inventé ; la RH l'affecte).
+const Map<String, String> _posteOrganigramme = {
+  'm-001': 'DG/ MC',
+  'm-002': 'Responsable Comptable',
+  'm-003': 'CARH',
+  'm-004': 'MG',
+  'm-005': 'RSI',
+  'm-007': 'FC',
+  'm-008': 'CARH',
+};
+
+/// Une affectation PRINCIPALE par agent rattaché à l'organigramme, à la date d'embauche d'attente du dossier. Fictive (marquée : le vidage du jeu la retire avec l'agent).
+void _affectations(Contexte ctx) {
+  final postes = ctx.fiches('postes');
+  String posteDe(String cle) => '${postes.firstWhere((p) => p['code'] == cle || p['poste'] == cle)['id']}';
+  ctx.remplacer('affectations', [
+    for (final p in ctx.fiches('personnel'))
+      if (_posteOrganigramme.containsKey(p['id']))
+        {
+          ...d.Affectation(
+            id: 'AFP-jeu-${p['id']}',
+            agentId: '${p['id']}',
+            posteId: posteDe(_posteOrganigramme[p['id']]!),
+            serviceId: '${p['service'] ?? ''}',
+            debut: DateTime.utc(Contexte.debutFenetre.year, Contexte.debutFenetre.month, Contexte.debutFenetre.day),
+            motif: 'Affectation de démonstration (fictive), à confirmer par la RH',
+            auteur: 'Jeu de démonstration',
+            creeLe: Contexte.maintenant,
+          ).toJson(),
+          'debutProvisoire': true,
+          'fictif': true,
+          'source': _sourceDemo,
+        }
+  ]);
+}
+
+/// Une PREMIÈRE LIGNE VALIDÉE par agent : le salaire d'attente du dossier repris (la fonction de reprise du domaine, la même que la migration n° 3), marquée fictive et provisoire. AUCUNE
+/// augmentation, proposée ou validée, n'est inventée : on ne fait pas porter une décision fictive à une personne réelle.
+void _remunerations(Contexte ctx) {
+  final r = d.repriseRemunerations(personnel: ctx.fiches('personnel'));
+  ctx.remplacer('lignesRemuneration', [
+    for (final f in r.fiches) {...f, 'statut': d.statutRemValidee, 'fictif': true, 'valeurFictive': true, 'source': _sourceDemo}
+  ]);
 }
 
 // --- contrats ----------------------------------------------------------------------------------------------------------------------------------
@@ -274,6 +330,8 @@ d.PaiEntrees _entrees(Contexte ctx) => d.PaiEntrees(
       sanctionsNs131: d.paiActivites(ctx.collection('modulesActifs').toutes).sanctionsNs131,
       obligationsFiscales: ctx.collection('obligationsFiscales').toutes,
       historiqueObligations: ctx.collection('historiqueObligations').toutes,
+      // Module RH, lot 4 (24/11/2026) : la ligne validée en vigueur au premier jour de la période fait foi, comme au poste (`entreesPaie`).
+      lignesRemuneration: ctx.collection('lignesRemuneration').toutes,
     );
 
 /// Génère le lot d'un mois (par [auteur], un agent des RH) ; le valide si [validateur] est donné, en posant l'écriture et les retenues comme le fait
