@@ -9,7 +9,6 @@ import 'package:sigh_poste/donnees/affectations_poste.dart';
 import 'package:sigh_poste/donnees/base_portable_poste.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/maj_parcours_poste.dart';
-import 'package:sigh_poste/donnees/maj_poste.dart';
 import 'package:sigh_poste/donnees/persistance.dart';
 import 'package:sigh_sync/sigh_sync.dart';
 import 'aide_nettoyage.dart';
