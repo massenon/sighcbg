@@ -4,7 +4,7 @@ library;
 export 'src/commun.dart' show arg, uuid7, Err, versionProtocole;
 export 'src/mere.dart' show Mere, ConfigMere;
 // La demande d'accès d'un poste fileul non appairé (24/11/2026) : le canal chiffré, la file de la mère, le client du poste.
-export 'src/demande_acces.dart' show DemandesAccesMere, DemandeAccesLocale, ClientDemandeAcces, RefusDemandeAcces, PaireAcces, accesEmpreinteLisible, accesNormaliserEmpreinte, accesKid, accesVersion, accesNormaliserAdresse, accesAdresseValide;
+export 'src/demande_acces.dart' show DemandesAccesMere, DemandeAccesLocale, ClientDemandeAcces, RefusDemandeAcces, PaireAcces, accesEmpreinteLisible, accesNormaliserEmpreinte, accesKid, accesVersion, accesNormaliserAdresse, accesAdresseValide, accesOrigineRelais, accesJetonSuivi;
 export 'src/fileul.dart' show Fileul, ConfigFileul;
 export 'src/maj_mere.dart' show schemaDeLaMere, deploiementEnCours, declarerDeploiement, verdictEcartMere, marquerSchemaMere, etatMiseAJourMere, controlerEcartFileul;
 export 'src/mobile.dart' show Mobile, ConfigMobile;
