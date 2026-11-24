@@ -3361,7 +3361,7 @@
    "cibles": [
     "personnel"
    ],
-   "source": "Organigramme et liste du personnel de la clinique (docs/) : 44 agents.",
+   "source": "Organigramme et liste du personnel de la clinique (docs/).",
    "fichier": "modele-import-personnel",
    "entetes": [
     "Matricule",

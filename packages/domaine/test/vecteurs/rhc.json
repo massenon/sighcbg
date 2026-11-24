@@ -6429,7 +6429,7 @@
      {
       "libelle": "Agents ayant un dossier patient",
       "valeur": "18",
-      "indice": "sur 44 agents"
+      "indice": "sur {effectif} agents"
      },
      {
       "libelle": "Prestations prises en charge",
@@ -6452,7 +6452,7 @@
     "cartes": [
      "Prestations au personnel"
     ],
-    "texte": "Période Depuis toujours 30 derniers jours Trois derniers mois Six derniers mois Douze derniers mois Fonction Toutes les fonctions Aide-soignant(e) Caissière Accueil / Secrétaire médical Infirmier(ère) Sage-femme TSL (Technicien Supérieur de Laboratoire) Ingénieur biomédical Médecin Direction Comptable Gestionnaire de stock Dispensatrice Agent de sécurité Agent d’entretien Chauffeur coursier Imprimer l’état Agents ayant un dossier patient 18 sur 44 agents Prestations prises en charge 0 Valeur de l’avantage 0 FCFA Ni recette, ni créance Agents effectivement soignés 0 Ce tableau ne se saisit pas. Il se remplit dès qu’un agent est reçu en consultation, qu’une analyse lui est prescrite ou qu’il est hospitalisé — parce que son dossier patient porte son matricule. Pour corriger une ligne, il faut corriger la prestation d’origine dans son module : une saisie ici créerait une seconde vérité, dive",
+    "texte": "Période Depuis toujours 30 derniers jours Trois derniers mois Six derniers mois Douze derniers mois Fonction Toutes les fonctions Aide-soignant(e) Caissière Accueil / Secrétaire médical Infirmier(ère) Sage-femme TSL (Technicien Supérieur de Laboratoire) Ingénieur biomédical Médecin Direction Comptable Gestionnaire de stock Dispensatrice Agent de sécurité Agent d’entretien Chauffeur coursier Imprimer l’état Agents ayant un dossier patient 18 sur {effectif} agents Prestations prises en charge 0 Valeur de l’avantage 0 FCFA Ni recette, ni créance Agents effectivement soignés 0 Ce tableau ne se saisit pas. Il se remplit dès qu’un agent est reçu en consultation, qu’une analyse lui est prescrite ou qu’il est hospitalisé — parce que son dossier patient porte son matricule. Pour corriger une ligne, il faut corriger la prestation d’origine dans son module : une saisie ici créerait une seconde vérité, dive",
     "etat": {
      "titre": "État de la prise en charge du personnel",
      "sousTitre": "30 derniers jours",
@@ -6525,7 +6525,7 @@
      {
       "libelle": "Agents ayant un dossier patient",
       "valeur": "18",
-      "indice": "sur 44 agents"
+      "indice": "sur {effectif} agents"
      },
      {
       "libelle": "Prestations prises en charge",
@@ -6652,7 +6652,7 @@
      "Prestations par fonction",
      "Les dix agents les plus pris en charge"
     ],
-    "texte": "Période Depuis toujours 30 derniers jours Trois derniers mois Six derniers mois Douze derniers mois Fonction Toutes les fonctions Aide-soignant(e) Caissière Accueil / Secrétaire médical Infirmier(ère) Sage-femme TSL (Technicien Supérieur de Laboratoire) Ingénieur biomédical Médecin Direction Comptable Gestionnaire de stock Dispensatrice Agent de sécurité Agent d’entretien Chauffeur coursier Imprimer l’état Agents ayant un dossier patient 18 sur 44 agents Prestations prises en charge 10 Valeur de l’avantage 24 000 FCFA Ni recette, ni créance · 4 sans montant renseigné (non comptées) Agents effectivement soignés 9 Ce tableau ne se saisit pas. Il se remplit dès qu’un agent est reçu en consultation, qu’une analyse lui est prescrite ou qu’il est hospitalisé — parce que son dossier patient porte son matricule. Pour corriger une ligne, il faut corriger la prestation d’origine dans son module : ",
+    "texte": "Période Depuis toujours 30 derniers jours Trois derniers mois Six derniers mois Douze derniers mois Fonction Toutes les fonctions Aide-soignant(e) Caissière Accueil / Secrétaire médical Infirmier(ère) Sage-femme TSL (Technicien Supérieur de Laboratoire) Ingénieur biomédical Médecin Direction Comptable Gestionnaire de stock Dispensatrice Agent de sécurité Agent d’entretien Chauffeur coursier Imprimer l’état Agents ayant un dossier patient 18 sur {effectif} agents Prestations prises en charge 10 Valeur de l’avantage 24 000 FCFA Ni recette, ni créance · 4 sans montant renseigné (non comptées) Agents effectivement soignés 9 Ce tableau ne se saisit pas. Il se remplit dès qu’un agent est reçu en consultation, qu’une analyse lui est prescrite ou qu’il est hospitalisé — parce que son dossier patient porte son matricule. Pour corriger une ligne, il faut corriger la prestation d’origine dans son module : ",
     "etat": {
      "titre": "État de la prise en charge du personnel",
      "sousTitre": "Trois derniers mois",
@@ -6807,7 +6807,7 @@
      {
       "libelle": "Agents ayant un dossier patient",
       "valeur": "18",
-      "indice": "sur 44 agents"
+      "indice": "sur {effectif} agents"
      },
      {
       "libelle": "Prestations prises en charge",
@@ -7035,7 +7035,7 @@
      "Les dix agents les plus pris en charge",
      "Valeur mensuelle de l’avantage"
     ],
-    "texte": "Période Depuis toujours 30 derniers jours Trois derniers mois Six derniers mois Douze derniers mois Fonction Toutes les fonctions Aide-soignant(e) Caissière Accueil / Secrétaire médical Infirmier(ère) Sage-femme TSL (Technicien Supérieur de Laboratoire) Ingénieur biomédical Médecin Direction Comptable Gestionnaire de stock Dispensatrice Agent de sécurité Agent d’entretien Chauffeur coursier Imprimer l’état Agents ayant un dossier patient 18 sur 44 agents Prestations prises en charge 57 Valeur de l’avantage 214 000 FCFA Ni recette, ni créance · 8 sans montant renseigné (non comptées) Agents effectivement soignés 17 Ce tableau ne se saisit pas. Il se remplit dès qu’un agent est reçu en consultation, qu’une analyse lui est prescrite ou qu’il est hospitalisé — parce que son dossier patient porte son matricule. Pour corriger une ligne, il faut corriger la prestation d’origine dans son module ",
+    "texte": "Période Depuis toujours 30 derniers jours Trois derniers mois Six derniers mois Douze derniers mois Fonction Toutes les fonctions Aide-soignant(e) Caissière Accueil / Secrétaire médical Infirmier(ère) Sage-femme TSL (Technicien Supérieur de Laboratoire) Ingénieur biomédical Médecin Direction Comptable Gestionnaire de stock Dispensatrice Agent de sécurité Agent d’entretien Chauffeur coursier Imprimer l’état Agents ayant un dossier patient 18 sur {effectif} agents Prestations prises en charge 57 Valeur de l’avantage 214 000 FCFA Ni recette, ni créance · 8 sans montant renseigné (non comptées) Agents effectivement soignés 17 Ce tableau ne se saisit pas. Il se remplit dès qu’un agent est reçu en consultation, qu’une analyse lui est prescrite ou qu’il est hospitalisé — parce que son dossier patient porte son matricule. Pour corriger une ligne, il faut corriger la prestation d’origine dans son module ",
     "etat": {
      "titre": "État de la prise en charge du personnel",
      "sousTitre": "Six derniers mois",
@@ -7262,7 +7262,7 @@
      {
       "libelle": "Agents ayant un dossier patient",
       "valeur": "18",
-      "indice": "sur 44 agents"
+      "indice": "sur {effectif} agents"
      },
      {
       "libelle": "Prestations prises en charge",
@@ -7490,7 +7490,7 @@
      "Les dix agents les plus pris en charge",
      "Valeur mensuelle de l’avantage"
     ],
-    "texte": "Période Depuis toujours 30 derniers jours Trois derniers mois Six derniers mois Douze derniers mois Fonction Toutes les fonctions Aide-soignant(e) Caissière Accueil / Secrétaire médical Infirmier(ère) Sage-femme TSL (Technicien Supérieur de Laboratoire) Ingénieur biomédical Médecin Direction Comptable Gestionnaire de stock Dispensatrice Agent de sécurité Agent d’entretien Chauffeur coursier Imprimer l’état Agents ayant un dossier patient 18 sur 44 agents Prestations prises en charge 71 Valeur de l’avantage 280 500 FCFA Ni recette, ni créance · 10 sans montant renseigné (non comptées) Agents effectivement soignés 18 Ce tableau ne se saisit pas. Il se remplit dès qu’un agent est reçu en consultation, qu’une analyse lui est prescrite ou qu’il est hospitalisé — parce que son dossier patient porte son matricule. Pour corriger une ligne, il faut corriger la prestation d’origine dans son module",
+    "texte": "Période Depuis toujours 30 derniers jours Trois derniers mois Six derniers mois Douze derniers mois Fonction Toutes les fonctions Aide-soignant(e) Caissière Accueil / Secrétaire médical Infirmier(ère) Sage-femme TSL (Technicien Supérieur de Laboratoire) Ingénieur biomédical Médecin Direction Comptable Gestionnaire de stock Dispensatrice Agent de sécurité Agent d’entretien Chauffeur coursier Imprimer l’état Agents ayant un dossier patient 18 sur {effectif} agents Prestations prises en charge 71 Valeur de l’avantage 280 500 FCFA Ni recette, ni créance · 10 sans montant renseigné (non comptées) Agents effectivement soignés 18 Ce tableau ne se saisit pas. Il se remplit dès qu’un agent est reçu en consultation, qu’une analyse lui est prescrite ou qu’il est hospitalisé — parce que son dossier patient porte son matricule. Pour corriger une ligne, il faut corriger la prestation d’origine dans son module",
     "etat": {
      "titre": "État de la prise en charge du personnel",
      "sousTitre": "Douze derniers mois",
@@ -7726,7 +7726,7 @@
      {
       "libelle": "Agents ayant un dossier patient",
       "valeur": "18",
-      "indice": "sur 44 agents"
+      "indice": "sur {effectif} agents"
      },
      {
       "libelle": "Prestations prises en charge",
@@ -7954,7 +7954,7 @@
      "Les dix agents les plus pris en charge",
      "Valeur mensuelle de l’avantage"
     ],
-    "texte": "Période Depuis toujours 30 derniers jours Trois derniers mois Six derniers mois Douze derniers mois Fonction Toutes les fonctions Aide-soignant(e) Caissière Accueil / Secrétaire médical Infirmier(ère) Sage-femme TSL (Technicien Supérieur de Laboratoire) Ingénieur biomédical Médecin Direction Comptable Gestionnaire de stock Dispensatrice Agent de sécurité Agent d’entretien Chauffeur coursier Imprimer l’état Agents ayant un dossier patient 18 sur 44 agents Prestations prises en charge 71 Valeur de l’avantage 280 500 FCFA Ni recette, ni créance · 10 sans montant renseigné (non comptées) Agents effectivement soignés 18 Ce tableau ne se saisit pas. Il se remplit dès qu’un agent est reçu en consultation, qu’une analyse lui est prescrite ou qu’il est hospitalisé — parce que son dossier patient porte son matricule. Pour corriger une ligne, il faut corriger la prestation d’origine dans son module",
+    "texte": "Période Depuis toujours 30 derniers jours Trois derniers mois Six derniers mois Douze derniers mois Fonction Toutes les fonctions Aide-soignant(e) Caissière Accueil / Secrétaire médical Infirmier(ère) Sage-femme TSL (Technicien Supérieur de Laboratoire) Ingénieur biomédical Médecin Direction Comptable Gestionnaire de stock Dispensatrice Agent de sécurité Agent d’entretien Chauffeur coursier Imprimer l’état Agents ayant un dossier patient 18 sur {effectif} agents Prestations prises en charge 71 Valeur de l’avantage 280 500 FCFA Ni recette, ni créance · 10 sans montant renseigné (non comptées) Agents effectivement soignés 18 Ce tableau ne se saisit pas. Il se remplit dès qu’un agent est reçu en consultation, qu’une analyse lui est prescrite ou qu’il est hospitalisé — parce que son dossier patient porte son matricule. Pour corriger une ligne, il faut corriger la prestation d’origine dans son module",
     "etat": {
      "titre": "État de la prise en charge du personnel",
      "sousTitre": "Depuis l’origine",
@@ -8192,7 +8192,7 @@
      {
       "libelle": "Agents ayant un dossier patient",
       "valeur": "18",
-      "indice": "sur 44 agents"
+      "indice": "sur {effectif} agents"
      },
      {
       "libelle": "Prestations prises en charge",
@@ -8955,7 +8955,7 @@
      {
       "libelle": "Agents ayant un dossier patient",
       "valeur": "18",
-      "indice": "sur 44 agents"
+      "indice": "sur {effectif} agents"
      },
      {
       "libelle": "Prestations prises en charge",
@@ -9115,14 +9115,14 @@
       ""
      ]
     ],
-    "texte": "Période Depuis toujours 30 derniers jours Trois derniers mois Six derniers mois Douze derniers mois Fonction Toutes les fonctions Aide-soignant(e) Caissière Accueil / Secrétaire médical Infirmier(ère) Sage-femme TSL (Technicien Supérieur de Laboratoire) Ingénieur biomédical Médecin Direction Comptable Gestionnaire de stock Dispensatrice Agent de sécurité Agent d’entretien Chauffeur coursier Imprimer l’état Agents ayant un dossier patient 18 sur 44 agents Prestations prises en charge 14 Valeur de"
+    "texte": "Période Depuis toujours 30 derniers jours Trois derniers mois Six derniers mois Douze derniers mois Fonction Toutes les fonctions Aide-soignant(e) Caissière Accueil / Secrétaire médical Infirmier(ère) Sage-femme TSL (Technicien Supérieur de Laboratoire) Ingénieur biomédical Médecin Direction Comptable Gestionnaire de stock Dispensatrice Agent de sécurité Agent d’entretien Chauffeur coursier Imprimer l’état Agents ayant un dossier patient 18 sur {effectif} agents Prestations prises en charge 14 Valeur de"
    },
    "infirmier": {
     "kpis": [
      {
       "libelle": "Agents ayant un dossier patient",
       "valeur": "18",
-      "indice": "sur 44 agents"
+      "indice": "sur {effectif} agents"
      },
      {
       "libelle": "Prestations prises en charge",
@@ -9342,14 +9342,14 @@
       ""
      ]
     ],
-    "texte": "Période Depuis toujours 30 derniers jours Trois derniers mois Six derniers mois Douze derniers mois Fonction Toutes les fonctions Aide-soignant(e) Caissière Accueil / Secrétaire médical Infirmier(ère) Sage-femme TSL (Technicien Supérieur de Laboratoire) Ingénieur biomédical Médecin Direction Comptable Gestionnaire de stock Dispensatrice Agent de sécurité Agent d’entretien Chauffeur coursier Imprimer l’état Agents ayant un dossier patient 18 sur 44 agents Prestations prises en charge 35 Valeur de"
+    "texte": "Période Depuis toujours 30 derniers jours Trois derniers mois Six derniers mois Douze derniers mois Fonction Toutes les fonctions Aide-soignant(e) Caissière Accueil / Secrétaire médical Infirmier(ère) Sage-femme TSL (Technicien Supérieur de Laboratoire) Ingénieur biomédical Médecin Direction Comptable Gestionnaire de stock Dispensatrice Agent de sécurité Agent d’entretien Chauffeur coursier Imprimer l’état Agents ayant un dossier patient 18 sur {effectif} agents Prestations prises en charge 35 Valeur de"
    },
    "securite": {
     "kpis": [
      {
       "libelle": "Agents ayant un dossier patient",
       "valeur": "18",
-      "indice": "sur 44 agents"
+      "indice": "sur {effectif} agents"
      },
      {
       "libelle": "Prestations prises en charge",
@@ -9368,14 +9368,14 @@
      }
     ],
     "lignes": [],
-    "texte": "Période Depuis toujours 30 derniers jours Trois derniers mois Six derniers mois Douze derniers mois Fonction Toutes les fonctions Aide-soignant(e) Caissière Accueil / Secrétaire médical Infirmier(ère) Sage-femme TSL (Technicien Supérieur de Laboratoire) Ingénieur biomédical Médecin Direction Comptable Gestionnaire de stock Dispensatrice Agent de sécurité Agent d’entretien Chauffeur coursier Imprimer l’état Agents ayant un dossier patient 18 sur 44 agents Prestations prises en charge 0 Valeur de "
+    "texte": "Période Depuis toujours 30 derniers jours Trois derniers mois Six derniers mois Douze derniers mois Fonction Toutes les fonctions Aide-soignant(e) Caissière Accueil / Secrétaire médical Infirmier(ère) Sage-femme TSL (Technicien Supérieur de Laboratoire) Ingénieur biomédical Médecin Direction Comptable Gestionnaire de stock Dispensatrice Agent de sécurité Agent d’entretien Chauffeur coursier Imprimer l’état Agents ayant un dossier patient 18 sur {effectif} agents Prestations prises en charge 0 Valeur de "
    },
    "sage_femme": {
     "kpis": [
      {
       "libelle": "Agents ayant un dossier patient",
       "valeur": "18",
-      "indice": "sur 44 agents"
+      "indice": "sur {effectif} agents"
      },
      {
       "libelle": "Prestations prises en charge",
@@ -9445,16 +9445,16 @@
       ""
      ]
     ],
-    "texte": "Période Depuis toujours 30 derniers jours Trois derniers mois Six derniers mois Douze derniers mois Fonction Toutes les fonctions Aide-soignant(e) Caissière Accueil / Secrétaire médical Infirmier(ère) Sage-femme TSL (Technicien Supérieur de Laboratoire) Ingénieur biomédical Médecin Direction Comptable Gestionnaire de stock Dispensatrice Agent de sécurité Agent d’entretien Chauffeur coursier Imprimer l’état Agents ayant un dossier patient 18 sur 44 agents Prestations prises en charge 5 Valeur de "
+    "texte": "Période Depuis toujours 30 derniers jours Trois derniers mois Six derniers mois Douze derniers mois Fonction Toutes les fonctions Aide-soignant(e) Caissière Accueil / Secrétaire médical Infirmier(ère) Sage-femme TSL (Technicien Supérieur de Laboratoire) Ingénieur biomédical Médecin Direction Comptable Gestionnaire de stock Dispensatrice Agent de sécurité Agent d’entretien Chauffeur coursier Imprimer l’état Agents ayant un dossier patient 18 sur {effectif} agents Prestations prises en charge 5 Valeur de "
    }
   },
   "vide": {
-   "texte": "Période Depuis toujours 30 derniers jours Trois derniers mois Six derniers mois Douze derniers mois Fonction Toutes les fonctions Aide-soignant(e) Caissière Accueil / Secrétaire médical Infirmier(ère) Sage-femme TSL (Technicien Supérieur de Laboratoire) Ingénieur biomédical Médecin Direction Comptable Gestionnaire de stock Dispensatrice Agent de sécurité Agent d’entretien Chauffeur coursier Imprimer l’état Agents ayant un dossier patient 18 sur 44 agents Prestations prises en charge 0 Valeur de l’avantage 0 FCFA Ni recette, ni créance Agents effectivement soignés 0 Ce tableau ne se saisit pas.",
+   "texte": "Période Depuis toujours 30 derniers jours Trois derniers mois Six derniers mois Douze derniers mois Fonction Toutes les fonctions Aide-soignant(e) Caissière Accueil / Secrétaire médical Infirmier(ère) Sage-femme TSL (Technicien Supérieur de Laboratoire) Ingénieur biomédical Médecin Direction Comptable Gestionnaire de stock Dispensatrice Agent de sécurité Agent d’entretien Chauffeur coursier Imprimer l’état Agents ayant un dossier patient 18 sur {effectif} agents Prestations prises en charge 0 Valeur de l’avantage 0 FCFA Ni recette, ni créance Agents effectivement soignés 0 Ce tableau ne se saisit pas.",
    "kpis": [
     {
      "libelle": "Agents ayant un dossier patient",
      "valeur": "18",
-     "indice": "sur 44 agents"
+     "indice": "sur {effectif} agents"
     },
     {
      "libelle": "Prestations prises en charge",
