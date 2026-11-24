@@ -95,14 +95,17 @@ class ServiceDemandeAcces extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Les rôles proposés : les rôles actifs de la matrice (jamais une liste écrite ici).
-  static List<DaRole> rolesProposes(MatriceDroits? m) =>
-      m == null ? const [] : daRolesProposes(m.rolesBruts, archives: {for (final r in m.rolesBruts) if (m.estArchive('${r['id']}')) '${r['id']}'});
+  /// Les rôles proposés : les rôles actifs de la matrice, MOINS ceux qui gèrent le système (gestion de l'appairage, administration du système : image 161), dérivés des gestes en
+  /// force [gestes] ; jamais une liste écrite ici.
+  static List<DaRole> rolesProposes(MatriceDroits? m, {DroitsGestes? gestes}) => m == null
+      ? const []
+      : daRolesDemandables(m.rolesBruts,
+          archives: {for (final r in m.rolesBruts) if (m.estArchive('${r['id']}')) '${r['id']}'}, gestes: gestes ?? DroitsGestes(fiches: const [], estArchive: m.estArchive));
 
   /// L'adresse telle qu'on la tape : celle de la mère en réseau local (`http://192.168.1.10:9000`) ou celle du relais (comme à l'activation de la mère, `https://` ajouté).
   static String? controlerAdresse(String saisie) {
     final a = accesNormaliserAdresse(saisie);
-    if (a.isEmpty) return 'L’adresse de la clinique est obligatoire.';
+    if (a.isEmpty) return daRefus(daAdresseCliniqueAbsente).motif;
     if (!accesAdresseValide(a)) return 'Adresse invalide : saisissez l’adresse de la mère (ex. http://192.168.1.10:9000) ou celle du relais (ex. https://relais.exemple.bj).';
     return null;
   }
@@ -122,6 +125,7 @@ class ServiceDemandeAcces extends ChangeNotifier {
   }) async {
     await charger();
     if (enCours && _d!.etat == daEtatEnAttente) return daRefus(daDemandeDejaEnAttente);
+    if (accesNormaliserAdresse(adresse).isEmpty) return daRefus(daAdresseCliniqueAbsente);
     final refusAdresse = controlerAdresse(adresse);
     if (refusAdresse != null) return RefusAppairage(daCliniqueInjoignable, refusAdresse, 'Corriger l’adresse');
     final r = daControlerSaisie(
@@ -178,6 +182,44 @@ class ServiceDemandeAcces extends ChangeNotifier {
       } else {
         refus = RefusAppairage('rattachement_impossible', r, 'Réessayer : le rattachement repart à la prochaine actualisation');
       }
+    }
+    await _ranger();
+    return refus;
+  }
+
+  /// Le délai réglé entre deux relances : celui que la mère a rendu avec l'état ; à défaut, la valeur proposée du réglage (graine du registre des paramètres).
+  int delaiRelanceMs() {
+    final s = _d?.relanceDelaiS;
+    if (s != null && s > 0) return s * 1000;
+    return ((definitionDeParametre(daCleRelanceDelaiMinutes)?.defaut as num?) ?? 0).toInt() * 60000;
+  }
+
+  /// La relance précédente (ou, à défaut, l'envoi de la demande) : le point de départ du délai.
+  int? get _departRelance => _d?.relanceLe ?? _d?.envoyeeLe ?? _d?.creeLe;
+
+  /// L'heure à partir de laquelle « Relancer l'administrateur » est de nouveau possible (`null` : tout de suite).
+  DateTime? prochaineRelance(DateTime maintenant) {
+    final dep = _departRelance;
+    if (dep == null) return null;
+    final t = dep + delaiRelanceMs();
+    return t > maintenant.millisecondsSinceEpoch ? DateTime.fromMillisecondsSinceEpoch(t) : null;
+  }
+
+  /// RELANCER L'ADMINISTRATEUR : au plus une relance par délai réglé (`RELANCE_TROP_RAPPROCHEE`, contrôlé ici puis revérifié par la mère, qui en fait une notification). Une demande
+  /// pas encore arrivée repart (renvoi). Rend le refus, ou `null`.
+  Future<RefusAppairage?> relancer({required DateTime maintenant}) async {
+    await charger();
+    final d = _d;
+    if (d == null) return daRefus(daDemandeClose);
+    final local = daControlerRelance(etat: d.etat, derniereMs: _departRelance, maintenantMs: maintenant.millisecondsSinceEpoch, delaiMs: delaiRelanceMs());
+    if (local != null) return local;
+    if (d.etat == daEtatNonEnvoyee) return actualiser(maintenant: maintenant);
+    RefusAppairage? refus;
+    try {
+      await client.operer(d, 'relancer', maintenant: maintenant);
+      _magasin.journaliser('Demande d’accès relancée', 'M14', 'Poste', d.identifiant, null, {'role': d.role});
+    } on RefusDemandeAcces catch (e) {
+      refus = e.refus;
     }
     await _ranger();
     return refus;

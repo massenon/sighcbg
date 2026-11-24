@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_sync/sigh_sync.dart' show accesEmpreinteLisible;
 
+import '../../core/config_clinique.dart';
 import '../../core/demande_acces_poste.dart';
 import '../../core/jetons_shell.dart';
 import '../../core/service_installation.dart';
@@ -25,8 +26,10 @@ class _EtatPanneauDemande extends State<PanneauDemandeAcces> {
   final _mdp = TextEditingController();
   final _conf = TextEditingController();
   final _adresse = TextEditingController();
-  final _empreinte = TextEditingController();
   String? _role;
+
+  /// « Saisir l'adresse manuellement » : un chemin réservé, replié, pour ne pas bloquer un poste dont l'installation n'a pas posé l'adresse de la clinique.
+  bool _manuel = false;
   String? _erreur;
   bool _occupe = false;
 
@@ -40,7 +43,7 @@ class _EtatPanneauDemande extends State<PanneauDemandeAcces> {
 
   @override
   void dispose() {
-    for (final c in [_nom, _id, _mdp, _conf, _adresse, _empreinte]) {
+    for (final c in [_nom, _id, _mdp, _conf, _adresse]) {
       c.dispose();
     }
     super.dispose();
@@ -49,19 +52,21 @@ class _EtatPanneauDemande extends State<PanneauDemandeAcces> {
   Future<void> _envoyer(List<DaRole> roles) async {
     if (_occupe) return;
     final x = ContexteAutonome.of(context);
+    // L'adresse et l'empreinte viennent de la CONFIGURATION posée à l'installation ; l'empreinte connue est vérifiée en silence (`CLINIQUE_NON_RECONNUE`).
+    final config = ConfigCliniquePoste.valeur.value;
     setState(() {
       _occupe = true;
       _erreur = null;
     });
     final r = await ServiceDemandeAcces.de(x.magasin).deposer(
-        adresse: _adresse.text,
+        adresse: config.vide ? _adresse.text : config.adresseDemande,
         nom: _nom.text,
         identifiant: _id.text,
         role: _role ?? '',
         motDePasse: _mdp.text,
         confirmation: _conf.text,
         roles: roles,
-        empreinteClinique: _empreinte.text,
+        empreinteClinique: config.empreinte,
         maintenant: x.maintenant);
     if (!mounted) return;
     setState(() {
@@ -79,7 +84,24 @@ class _EtatPanneauDemande extends State<PanneauDemandeAcces> {
   @override
   Widget build(BuildContext context) {
     final x = ContexteAutonome.of(context);
-    final roles = ServiceDemandeAcces.rolesProposes(x.donnees?.matrice);
+    final m = x.donnees?.matrice;
+    final roles = ServiceDemandeAcces.rolesProposes(m,
+        gestes: m == null ? null : DroitsGestes(fiches: x.magasin.collection('rbac').actives, estArchive: m.estArchive, ecranActif: m.ecranActif));
+    return ValueListenableBuilder<ConfigClinique>(valueListenable: ConfigCliniquePoste.valeur, builder: (_, config, __) => _formulaire(roles, config));
+  }
+
+  Widget _formulaire(List<DaRole> roles, ConfigClinique config) {
+    // Sans configuration de la clinique : un message clair et le chemin manuel, replié ; aucun champ tant que l'adresse manque.
+    if (config.vide && !_manuel) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const NoteSigh('Ce poste n’a pas encore l’adresse de la clinique : demandez-la à l’administrateur ou utilisez un code d’appairage.',
+            key: Key('dac:sans-adresse'), ton: TonSigh.attention, icone: LucideIcons.mapPinOff),
+        const SizedBox(height: 12),
+        Align(
+            alignment: Alignment.centerLeft,
+            child: LienAcces('Saisir l’adresse manuellement', key: const Key('dac:manuel'), onTap: () => setState(() => _manuel = true))),
+      ]);
+    }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const Text('Votre demande est envoyée à la clinique ; un administrateur l’approuve (il peut changer le rôle) ou la refuse. Votre mot de passe est chiffré sur ce poste : il ne voyage jamais en clair.',
           style: TextStyle(color: JetonsShell.slate600, fontSize: 12, height: 16 / 12)),
@@ -104,15 +126,7 @@ class _EtatPanneauDemande extends State<PanneauDemandeAcces> {
       const SizedBox(height: 12),
       reglesPolitiqueAcces(_mdp.text, _id.text.trim()),
       const SizedBox(height: 16),
-      ChampAcces(cle: const Key('dac:adresse'), libelle: 'Adresse de la clinique', controleur: _adresse, indicatif: 'http://192.168.1.10:9000 ou https://relais.exemple.bj'),
-      const SizedBox(height: 4),
-      const Text('L’adresse de la mère en réseau local, ou celle du relais de la clinique (saisie comme à l’activation de la mère).',
-          style: TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
-      const SizedBox(height: 16),
-      ChampAcces(cle: const Key('dac:empreinte'), libelle: 'Empreinte de la clinique (facultatif)', controleur: _empreinte, indicatif: 'XXXX-XXXX-XXXX-XXXX'),
-      const SizedBox(height: 4),
-      const Text('Affichée sur le poste mère, à « Demandes d’accès » : la saisir garantit que la demande part à la bonne clinique.',
-          style: TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
+      if (_manuel && config.vide) ChampAcces(cle: const Key('dac:adresse'), libelle: 'Adresse de la clinique', controleur: _adresse, indicatif: 'https://relais.exemple.bj'),
       if (_erreur != null) Padding(padding: const EdgeInsets.only(top: 16), child: MessageErreurAcces(_erreur!)),
       const SizedBox(height: 16),
       BoutonSigh(
@@ -165,6 +179,21 @@ class _EtatAttente extends State<EcranAttenteRattachement> {
     });
   }
 
+  /// « Relancer l'administrateur » : la mère reçoit la relance comme une notification ; au plus une par délai réglé (`RELANCE_TROP_RAPPROCHEE`, dit avec l'heure possible).
+  Future<void> _relancer() async {
+    if (_occupe) return;
+    setState(() => _occupe = true);
+    final r = await _service!.relancer(maintenant: ContexteAutonome.of(context).maintenant);
+    if (!mounted) return;
+    setState(() {
+      _occupe = false;
+      _message = r == null ? null : '${r.motif} ${r.geste}.';
+      _relance = r == null;
+    });
+  }
+
+  bool _relance = false;
+
   Future<void> _annuler() async {
     final ok = await confirmerSigh(context,
         titre: 'Annuler la demande ?', message: 'La clinique est prévenue si elle a reçu la demande. Vous pourrez en déposer une nouvelle.', libelleOk: 'Annuler la demande');
@@ -214,17 +243,32 @@ class _EtatAttente extends State<EcranAttenteRattachement> {
               if (d.kid != null) _ligne('Empreinte de la clinique', accesEmpreinteLisible(d.kid!)),
               if (d.expireLe != null && d.etat == daEtatEnAttente) _ligne('Valable jusqu’au', _date(d.expireLe)),
               if (d.decideLe != null) _ligne('Décision le', _date(d.decideLe)),
+              if (d.relanceLe != null) _ligne('Dernière relance', _date(d.relanceLe), cle: 'dac:derniere-relance'),
               if (_message != null) Padding(padding: const EdgeInsets.only(top: 12), child: MessageErreurAcces(_message!)),
+              if (_relance && _message == null)
+                const Padding(
+                    padding: EdgeInsets.only(top: 12),
+                    child: NoteSigh('L’administrateur est relancé : la clinique a reçu la relance.', key: Key('dac:relance-ok'), ton: TonSigh.succes, icone: LucideIcons.bellRing)),
               const SizedBox(height: 16),
               if (d.etat == daEtatRattache || (d.etat == daEtatApprouvee && ServiceInstallation.de(x.magasin).rattache))
                 BoutonSigh(key: const Key('dac:connexion'), libelle: 'Aller à la connexion', taille: TailleBouton.lg, icone: LucideIcons.logIn, onPressed: () => x.aller('index'))
-              else if (!close)
+              else if (!close) ...[
+                if (d.etat == daEtatEnAttente)
+                  BoutonSigh(
+                      key: const Key('dac:relancer'),
+                      libelle: _occupe ? 'Envoi…' : 'Relancer l’administrateur',
+                      taille: TailleBouton.lg,
+                      icone: LucideIcons.bellRing,
+                      onPressed: _occupe ? null : _relancer),
+                if (d.etat == daEtatEnAttente) const SizedBox(height: 8),
                 BoutonSigh(
                     key: const Key('dac:renvoyer'),
-                    libelle: _occupe ? 'Envoi…' : 'Renvoyer',
+                    libelle: _occupe ? 'Envoi…' : (d.etat == daEtatEnAttente ? 'Actualiser l’état' : 'Renvoyer'),
+                    variante: d.etat == daEtatEnAttente ? VarianteBouton.secondaire : VarianteBouton.primaire,
                     taille: TailleBouton.lg,
                     icone: LucideIcons.refreshCw,
                     onPressed: _occupe ? null : _renvoyer),
+              ],
               const SizedBox(height: 8),
               if (d.etat != daEtatRattache)
                 BoutonSigh(

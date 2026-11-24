@@ -58,6 +58,7 @@ import 'mere/activation.dart';
 import 'mere/client_mere.dart';
 import 'mere/notifications_appairage.dart';
 import 'mere/suivi_demandes_acces.dart';
+import 'core/config_clinique.dart';
 import 'modules/auth/acc_session.dart';
 import 'modules/registre.dart';
 import 'shell/coque.dart';
@@ -150,6 +151,8 @@ Future<void> main() async {
   // MISE EN SERVICE D'UNE BASE IMPORTÉE (décision 12, 17/11/2026) : si l'administrateur l'a programmée, l'échange des dossiers se fait ICI, avant que le magasin et la base de la mère ne
   // soient ouverts. L'ancien magasin est RENOMMÉ (jamais supprimé) ; un échec laisse le poste sur sa base d'avant et l'écrit au journal.
   ServiceBasePortable.appliquerMiseEnServiceEnAttente(dossierDonnees);
+  // LA CONFIGURATION DE LA CLINIQUE posée à l'installation (adresse du relais, facultativement de la mère et empreinte) : le dossier des données, puis celui de l'exécutable.
+  ConfigCliniquePoste.charger(dossierDonnees: dossierDonnees, dossierExecutable: File(Platform.resolvedExecutable).parent.path);
   // La fenêtre pilotable : un poste sans fenêtre native n'empêche pas le démarrage. Le poste se lance MAXIMISÉ (Direction, 02/11/2026 ; le plein écran du 01/11 reste à la demande) ; si la
   // plateforme refuse, le repli est nommé et la coque le dit au premier affichage. F11 et la barre supérieure basculent ensuite.
   FenetreSysteme? fenetre;
@@ -483,6 +486,8 @@ Future<void> main() async {
       await controleur.activer(relais: relais, secretMere: secretMere, cleClinique: cleClinique, nomPoste: nomPoste);
       demarrerPublication();
       demarrerPontMere();
+      // L'adresse du relais saisie à l'activation de la mère devient celle de la configuration de la clinique : la mère la publie aux postes qu'elle appaire.
+      await ConfigCliniquePoste.completer(ConfigClinique.depuisJson({'relais': relais}));
     };
     // La détection de l'étape « appairages » : combien d'appareils la mère connaît (sa console, sur le port local de son service).
     final consoleMere = ClientMere(base: Uri.parse('http://127.0.0.1:9000'), secretAdmin: secretAdminMere);
@@ -520,7 +525,11 @@ Future<void> main() async {
         installation.appliquerCodePremiereConnexion();
       });
     }
-    installation.surRattache = (_) => demarrerApplicationEtPont();
+    installation.surRattache = (adresse) {
+      demarrerApplicationEtPont();
+      // La mère publie l'adresse de son relais et son empreinte : le poste rattaché les range dans sa configuration de clinique (par le relais seul, l'adresse est celle du relais).
+      unawaited(ConfigCliniquePoste.apprendreDe(adresse, parRelais: installation.parametres?.adresseMere != adresse));
+    };
     if (params.mode == ModePoste.mere) {
       demarrerPublication();
       demarrerPontMere();
