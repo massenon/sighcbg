@@ -10,5 +10,7 @@
  "sagefemme": 34,
  "infirmier": 36,
  "administration": 40,
- "general": 34
+ "general": 36,
+ "radiologie": 37,
+ "assurance": 42
 }
