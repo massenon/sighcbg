@@ -8,6 +8,7 @@ import '../../core/jetons_shell.dart';
 import '../../core/service_installation.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
+import '../../mere/activation.dart' show ActivationRefusee;
 
 /// LA MODALE « CONFIGURATIONS À FAIRE AVANT L'UTILISATION » (PRD-POSTE-premiere-installation, EF-INST-03 à 07, PLAN étapes 6 à 8). Elle s'ouvre toute seule sur le
 /// tableau de bord de l'administrateur après l'installation, se rouvre par la pastille de la barre, et ne se rouvre plus seule une fois l'assistant clos.
@@ -245,8 +246,28 @@ class _EtatCorps extends State<_Corps> {
           aide: 'À ranger sur papier, sous scellé : sans elle, rien de ce qui quitte le serveur ne peut être restauré.'),
       ChampDef(nom: 'nom', libelle: 'Nom de ce poste (facultatif)', col: ColChamp.plein, aide: 'Ce que le panneau du relais affichera, par exemple « Poste principal, bureau de la Direction ».'),
     ], {});
-    final etat = ValueNotifier<({String? erreur, bool injoignable})>((erreur: null, injoignable: false));
+    // Le DERNIER REFUS du relais, nommé (code, motif, geste) ; `mere_deja_active` d'une mère silencieuse propose le REMPLACEMENT (confirmation renforcée).
+    final etat = ValueNotifier<ActivationRefusee?>(null);
     var occupe = false;
+    Future<void> tenter(Map<String, Object?> v, void Function() fermer, {bool remplacer = false, String? confirmation}) async {
+      if (occupe) return;
+      occupe = true;
+      final refus = await service.activer(
+          relais: '${v['relais']}',
+          secretMere: '${v['secret']}',
+          cleClinique: '${v['cle']}',
+          nomPoste: v['nom'] == null || '${v['nom']}'.trim().isEmpty ? null : '${v['nom']}',
+          remplacer: remplacer,
+          confirmation: confirmation);
+      occupe = false;
+      if (refus == null) {
+        fermer();
+        return;
+      }
+      // La modale reste ouverte avec le refus NOMMÉ ; si le relais ne répond pas, le report est proposé.
+      etat.value = refus;
+    }
+
     afficherModale<void>(context,
         titre: 'Activer la mère',
         taille: TailleModale.md,
@@ -254,8 +275,27 @@ class _EtatCorps extends State<_Corps> {
             valueListenable: etat,
             builder: (cc, st, _) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   FormulaireSigh(controleur: f),
-                  if (st.erreur != null) Padding(padding: const EdgeInsets.only(top: 12), child: NoteSigh(st.erreur!, key: const Key('ins:erreur-activation'), icone: LucideIcons.triangleAlert)),
-                  if (st.injoignable)
+                  if (st != null)
+                    Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: NoteSigh('${st.motif}${st.geste.isEmpty ? '' : ' ${st.geste}.'} (${st.code})', key: const Key('ins:erreur-activation'), icone: LucideIcons.triangleAlert)),
+                  // REMPLACEMENT DE LA MÈRE (reprise après réinstallation) : offert SEULEMENT quand le relais dit que l'ancienne mère ne bat plus ; une mère vivante, jamais.
+                  if (st != null && st.remplacementPossible)
+                    Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: BoutonSigh(
+                            key: const Key('ins:remplacer-mere'),
+                            libelle: 'Remplacer la mère',
+                            icone: LucideIcons.replace,
+                            variante: VarianteBouton.danger,
+                            onPressed: () async {
+                              final v = f.valider();
+                              if (v == null) return;
+                              final saisi = await confirmerRemplacementMere(cc, st.etiquetteActuelle!);
+                              if (saisi == null || !cc.mounted) return;
+                              await tenter(v, () => Navigator.of(cc, rootNavigator: true).pop(), remplacer: true, confirmation: saisi);
+                            })),
+                  if (st != null && st.code == 'relais_injoignable')
                     Padding(
                         padding: const EdgeInsets.only(top: 12),
                         child: BoutonSigh(
@@ -274,20 +314,52 @@ class _EtatCorps extends State<_Corps> {
                   libelle: 'Activer',
                   icone: LucideIcons.server,
                   onPressed: () async {
-                    if (occupe) return;
                     final v = f.valider();
                     if (v == null) return;
-                    occupe = true;
-                    final refus = await service.activer(
-                        relais: '${v['relais']}', secretMere: '${v['secret']}', cleClinique: '${v['cle']}', nomPoste: v['nom'] == null || '${v['nom']}'.trim().isEmpty ? null : '${v['nom']}');
-                    occupe = false;
-                    if (refus == null) {
-                      fermer();
-                      return;
-                    }
-                    // La modale reste ouverte avec le refus NOMMÉ ; si le relais ne répond pas, le report est proposé.
-                    etat.value = (erreur: refus.motif, injoignable: refus.code == 'relais_injoignable');
+                    await tenter(v, fermer);
                   }),
             ]);
   }
+}
+
+/// CONFIRMATION RENFORCÉE DU REMPLACEMENT DE LA MÈRE (essai piloté du 24/11/2026) : l'administrateur recopie le NOM de l'ancienne mère que le relais a donné ; « Remplacer »
+/// n'agit qu'avec ce nom exact (casse et espaces ignorés), et le relais le vérifie à son tour. Rend le nom saisi, ou `null` (annulé).
+Future<String?> confirmerRemplacementMere(BuildContext context, String ancienne) {
+  final saisie = TextEditingController();
+  final erreur = ValueNotifier<String?>(null);
+  String norme(String s) => s.trim().toLowerCase();
+  return afficherModale<String>(context,
+      titre: 'Remplacer la mère',
+      taille: TailleModale.sm,
+      corps: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        NoteSigh(
+            'La mère « $ancienne » est déclarée au relais mais ne bat plus. La remplacer fait de CE poste la mère de la clinique (reprise après réinstallation) ; '
+            'l’ancienne ne pourra plus se déclarer. Le remplacement est inscrit au journal du relais.',
+            ton: TonSigh.attention,
+            icone: LucideIcons.triangleAlert),
+        const SizedBox(height: 12),
+        TextField(
+            key: const Key('ins:remplacer-confirmation'),
+            controller: saisie,
+            decoration: InputDecoration(labelText: 'Recopier le nom de l’ancienne mère : $ancienne')),
+        ValueListenableBuilder<String?>(
+            valueListenable: erreur,
+            builder: (_, e, __) => e == null
+                ? const SizedBox.shrink()
+                : Padding(padding: const EdgeInsets.only(top: 8), child: NoteSigh(e, key: const Key('ins:remplacer-erreur'), icone: LucideIcons.triangleAlert))),
+      ]),
+      pied: (fermer) => [
+            BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+            BoutonSigh(
+                key: const Key('ins:remplacer-valider'),
+                libelle: 'Remplacer',
+                variante: VarianteBouton.danger,
+                onPressed: () {
+                  if (norme(saisie.text) != norme(ancienne)) {
+                    erreur.value = 'Le nom saisi n’est pas celui de l’ancienne mère (confirmation_remplacement_invalide). Recopier « $ancienne », puis confirmer.';
+                    return;
+                  }
+                  Navigator.of(context, rootNavigator: true).pop(saisie.text.trim());
+                }),
+          ]);
 }

@@ -9,19 +9,31 @@ import '../core/parametres_poste.dart';
 
 /// Refus nommé de l'activation : le message dit POURQUOI et ce qui reste possible. Jamais une exception muette.
 class ActivationRefusee implements Exception {
-  ActivationRefusee(this.code, this.motif);
+  ActivationRefusee(this.code, this.motif, {this.geste = '', this.etiquetteActuelle, this.silencieuse});
   final String code;
   final String motif;
+
+  /// Le geste de correction que le relais nomme (vide : aucun).
+  final String geste;
+
+  /// `mere_deja_active` / `mere_vivante` : le NOM de la mère déjà déclarée au relais et si elle ne bat plus (`true` : elle peut être remplacée, avec la saisie de ce nom).
+  final String? etiquetteActuelle;
+  final bool? silencieuse;
+
+  /// Le relais propose le REMPLACEMENT de la mère : une mère est déclarée, elle ne bat plus, et son nom est connu (il sera exigé en confirmation).
+  bool get remplacementPossible => code == 'mere_deja_active' && silencieuse == true && (etiquetteActuelle ?? '').isNotEmpty;
   @override
   String toString() => motif;
 }
 
 /// Ce que l'activation demande au RELAIS (apps/web : `POST /mere/activer`, `/mere/desactiver`).
 abstract class RelaisMere {
+  /// [confirmation] : le nom de l'ancienne mère saisi par l'administrateur, exigé par le relais pour un remplacement (`remplacer: true`).
   Future<void> activer(
       {required String uuid,
       required String etiquette,
-      required bool remplacer});
+      required bool remplacer,
+      String? confirmation});
   Future<void> desactiver(String uuid);
 }
 
@@ -69,16 +81,20 @@ class RelaisMereHttp implements RelaisMere {
           'Le site joint n’a pas accepté la demande : ce n’est probablement pas le relais web. Vérifiez l’adresse du relais (le site hébergé sur Internet, ou un relais local d’essai), puis recommencez.');
     }
     throw ActivationRefusee('${j['code'] ?? 'relais_refuse'}',
-        motif.isEmpty ? 'Le relais a refusé la demande. Vérifiez l’adresse et le secret, puis recommencez.' : motif);
+        motif.isEmpty ? 'Le relais a refusé la demande. Vérifiez l’adresse et le secret, puis recommencez.' : motif,
+        geste: '${j['geste'] ?? ''}'.trim(),
+        etiquetteActuelle: j['etiquette_actuelle'] == null ? null : '${j['etiquette_actuelle']}',
+        silencieuse: j['silencieuse'] is bool ? j['silencieuse'] as bool : null);
   }
 
   @override
   Future<void> activer(
           {required String uuid,
           required String etiquette,
-          required bool remplacer}) =>
+          required bool remplacer,
+          String? confirmation}) =>
       _post('/mere/activer',
-          {'uuid': uuid, 'etiquette': etiquette, 'remplacer': remplacer});
+          {'uuid': uuid, 'etiquette': etiquette, 'remplacer': remplacer, if (remplacer) 'confirmation': confirmation ?? ''});
 
   @override
   Future<void> desactiver(String uuid) =>
@@ -88,7 +104,10 @@ class RelaisMereHttp implements RelaisMere {
 /// Le service de la mère tel que l'application le pilote (HTTP de synchronisation, base, planificateur).
 abstract class ServiceMere {
   bool get enMarche;
-  Future<void> demarrer();
+
+  /// [relais] et [secretRelais] : ceux saisis à l'ACTIVATION (assistant, dialogue « Activer la mère »). La mère les range dans sa base (ils valent aussi aux démarrages suivants) :
+  /// sans eux, son pont vers le relais restait inactif (essai piloté du 24/11/2026). Au redémarrage d'une mère, rien : elle relit les siens.
+  Future<void> demarrer({String? relais, String? secretRelais});
   Future<void> arreter();
 }
 
@@ -108,10 +127,10 @@ class ServiceMereLocal implements ServiceMere {
   bool get enMarche => _mere != null;
 
   @override
-  Future<void> demarrer() async {
+  Future<void> demarrer({String? relais, String? secretRelais}) async {
     if (_mere != null) return;
     garde?.call();
-    final m = await Mere.creer(config);
+    final m = await Mere.creer(config, relaisActive: relais, secretActive: secretRelais);
     await m.demarrer();
     _mere = m;
   }
@@ -197,7 +216,8 @@ class ActivationMere {
       required String secretMere,
       required String cleClinique,
       String? nomPoste,
-      bool remplacer = false}) async {
+      bool remplacer = false,
+      String? confirmation}) async {
     final p = await parametres();
     if (p.mode == ModePoste.mere && service.enMarche) return p;
     relais = normaliserAdresseRelais(relais);
@@ -217,11 +237,17 @@ class ActivationMere {
     final etiquette = (nomPoste == null || nomPoste.trim().isEmpty)
         ? p.nomPoste
         : nomPoste.trim();
+    // REMPLACEMENT DE LA MÈRE : confirmation renforcée, le nom de l'ancienne mère est exigé (le relais le vérifie aussi).
+    if (remplacer && (confirmation ?? '').trim().isEmpty) {
+      throw ActivationRefusee('confirmation_remplacement_requise', 'Pour remplacer la mère, saisissez le nom de l’ancienne mère tel que le relais l’a donné.',
+          geste: 'Recopier le nom de l’ancienne mère, puis confirmer');
+    }
     final r = relaisPour(relais.trim(), secretMere.trim());
     await r.activer(
-        uuid: p.uuidPoste, etiquette: etiquette, remplacer: remplacer);
+        uuid: p.uuidPoste, etiquette: etiquette, remplacer: remplacer, confirmation: remplacer ? confirmation!.trim() : null);
     try {
-      await service.demarrer();
+      // L'adresse et le secret ACCEPTÉS par le relais partent à la mère : c'est elle qui relèvera, battra et déclarera les codes des téléphones.
+      await service.demarrer(relais: relais.trim(), secretRelais: secretMere.trim());
     } catch (e) {
       try {
         await r.desactiver(p.uuidPoste);

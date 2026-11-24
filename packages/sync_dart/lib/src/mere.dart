@@ -456,7 +456,10 @@ class Mere {
   /// Le rapport de la dernière sauvegarde des scans (copiés, inchangés, altérés, manquants) ; `null` : service des fichiers fermé.
   Map<String, Object?>? dernierRapportScans;
 
-  static Future<Mere> creer(ConfigMere cfg) async {
+  /// [relaisActive] / [secretActive] : l'adresse et le secret du relais saisis à L'ACTIVATION de la mère par le poste (assistant, dialogue « Activer la mère »). Ils sont POSÉS dans la
+  /// base (comme « Changer de relais ») et l'emportent donc aussi aux démarrages suivants. Sans eux, la mère d'une application installée ne connaissait jamais son relais : son pont
+  /// restait inactif (aucune relève, aucun battement) et chaque code de mobile était annulé « relais injoignable » (essai piloté du 24/11/2026).
+  static Future<Mere> creer(ConfigMere cfg, {String? relaisActive, String? secretActive}) async {
     final base = await Depot.ouvrir(cfg.dbChemin, cfg.cleStockage);
     await base.initialiser(_ddl);
     // LA VERSION DU FORMAT DES DONNÉES (décision 12, 17/11/2026) : un dépôt écrit par une version PLUS RÉCENTE du logiciel est REFUSÉ en le nommant, avant tout geste qui le
@@ -504,7 +507,11 @@ class Mere {
     final m = Mere._(cfg, base);
     if (cfg.dossierFichiers.isNotEmpty) m.stockFichiers = StockFichiers(cfg.dossierFichiers);
     await m.relireDelaiRelais();
-    // ADR-0010 (déplacement du relais) : l'adresse et le secret posés par « Changer de relais » l'emportent sur ceux du lancement.
+    if ((relaisActive ?? '').trim().isNotEmpty && (secretActive ?? '').trim().isNotEmpty) {
+      await base.poserMeta('relais_adresse', normaliserAdresseRelais(relaisActive!));
+      await base.poserMeta('relais_secret', secretActive!.trim());
+    }
+    // ADR-0010 (déplacement du relais) : l'adresse et le secret posés par « Changer de relais » (ou à l'activation) l'emportent sur ceux du lancement.
     final adr = await base.meta('relais_adresse') ?? '';
     if (adr.isNotEmpty) {
       m.adresseRelais = adr;
@@ -2488,6 +2495,11 @@ class Mere {
   /// ne doit jamais bloquer les postes de la clinique).
   Future<Object?> codeMobile(HttpRequest req, Map<String, Object?> b) async {
     adminOk(req);
+    // Un téléphone ne parle qu'au relais : sans relais configuré, aucun code n'est créé (pas de ligne « Code annulé » fantôme au tableau) et le refus est nommé (24/11/2026).
+    if (!pont.actif) {
+      throw Err(409, 'relais_non_configure', 'La mère n’a pas de relais configuré : un téléphone ne peut pas s’appairer, aucun code n’a été créé.',
+          {'geste': 'Renseigner l’adresse et le secret du relais (écran Relais, « Changer de relais »), puis générer le code'});
+    }
     final code = codeAppairage();
     final aff = affectationMobile(b);
     final att = attributionDe(b);
@@ -2505,8 +2517,13 @@ class Mere {
     } catch (e) {
       // Un code que le relais ne connaît pas ne peut appairer personne : il est RETIRÉ et le refus est nommé (avant, l'erreur remontait brute et le code restait émis, jamais appairable).
       // RG-14 : le code jamais émis est ANNULÉ (il reste au registre), jamais effacé ; aucun téléphone ne peut l'utiliser.
-      await verrou.executer(() => base.exec("UPDATE codes SET annule=1, motif='relais injoignable : code jamais émis', expire_note=1 WHERE code=?", [code]));
-      if (e is Err && e.statut != 0) {
+      // Le motif de la ligne annulée NOMME le refus (code et geste) : la ligne du tableau s'explique seule, même après la fermeture du message d'émission.
+      final refuse = e is Err && e.statut != 0;
+      final motifLigne = refuse
+          ? 'relais_refuse_code (${e.code}) : code jamais émis. Vérifier le secret de la mère et l’adresse du relais, puis générer un nouveau code'
+          : 'relais_injoignable : code jamais émis. Vérifier l’adresse du relais et la connexion, puis générer un nouveau code';
+      await verrou.executer(() => base.exec('UPDATE codes SET annule=1, motif=?, expire_note=1 WHERE code=?', [motifLigne, code]));
+      if (refuse) {
         throw Err(503, 'relais_refuse_code', 'Le relais a refusé le code d’appairage (${e.code}${e.corps['motif'] == null || '${e.corps['motif']}'.isEmpty ? '' : ' : ${e.corps['motif']}'}).', {'geste': 'Vérifier le secret de la mère et l’adresse du relais (écran Relais), puis générer un nouveau code'});
       }
       throw Err(503, 'relais_injoignable', 'Le relais ne répond pas : le code n’a pas été émis, aucun téléphone ne pourrait l’utiliser.', {'geste': 'Vérifier l’adresse du relais et la connexion Internet de ce poste, puis générer un nouveau code'});

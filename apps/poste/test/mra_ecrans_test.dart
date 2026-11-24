@@ -585,6 +585,13 @@ void main() {
       expect(phraseRefusAppairage(ErreurMere(409, 'appareil_deja_appaire', '')), contains('déjà appairé'));
       expect(phraseRefusAppairage(TimeoutException('x')), contains('ne répond pas'));
       await t.pump(const Duration(seconds: 10));
+      // Essai piloté du 24/11/2026 : le refus d'émission RESTE à l'écran (fenêtre, pas un message éphémère) avec son code, et dit que la ligne « Code annulé » porte ce motif.
+      expect(find.byKey(const Key('mra:refus-code')), findsOneWidget);
+      expect(find.text('Code du refus : relais_injoignable'), findsOneWidget);
+      expect(find.textContaining('« Code annulé »'), findsOneWidget);
+      src.refus_ = null;
+      await toucher(t, find.byKey(const Key('mra:refus-code-fermer')));
+      expect(find.byKey(const Key('mra:refus-code')), findsNothing);
       await fin(t);
     });
 

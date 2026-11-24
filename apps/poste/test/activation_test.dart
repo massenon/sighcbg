@@ -15,8 +15,9 @@ class FauxRelais implements RelaisMere {
   Future<void> activer(
       {required String uuid,
       required String etiquette,
-      required bool remplacer}) async {
-    appels.add('activer $uuid $etiquette remplacer=$remplacer');
+      required bool remplacer,
+      String? confirmation}) async {
+    appels.add('activer $uuid $etiquette remplacer=$remplacer${confirmation == null ? '' : ' confirmation=$confirmation'}');
     if (refus != null) throw refus!;
   }
 
@@ -32,9 +33,13 @@ class FauxService implements ServiceMere {
   Object? echec;
   @override
   bool get enMarche => marche;
+  String? relaisRecu;
+  String? secretRecu;
   @override
-  Future<void> demarrer() async {
+  Future<void> demarrer({String? relais, String? secretRelais}) async {
     if (echec != null) throw echec!;
+    relaisRecu = relais;
+    secretRecu = secretRelais;
     marche = true;
   }
 
@@ -153,13 +158,39 @@ void main() {
     expect((await activation.parametres()).mode, ModePoste.fileul);
   });
 
-  test('reprise explicite : « remplacer » est transmis', () async {
+  test('reprise explicite : « remplacer » est transmis avec le nom de l’ancienne mère ; sans ce nom, refus nommé et aucun appel au relais', () async {
+    await expectLater(
+        activation.activer(relais: 'https://r.bj', secretMere: 's', cleClinique: cle, remplacer: true),
+        throwsA(isA<ActivationRefusee>().having((e) => e.code, 'code', 'confirmation_remplacement_requise').having((e) => e.geste, 'geste', isNotEmpty)));
+    expect(relais.appels, isEmpty);
     await activation.activer(
         relais: 'https://r.bj',
         secretMere: 's',
         cleClinique: cle,
-        remplacer: true);
-    expect(relais.appels.single, contains('remplacer=true'));
+        remplacer: true,
+        confirmation: ' Serveur DAF ');
+    expect(relais.appels.single, contains('remplacer=true confirmation=Serveur DAF'));
+  });
+
+  test('l’adresse et le secret ACCEPTÉS par le relais partent au service de la mère (sans eux, son pont restait inactif : essai piloté du 24/11/2026)', () async {
+    await activation.activer(relais: 'relais.exemple.bj', secretMere: ' secret-m ', cleClinique: cle);
+    expect(service.relaisRecu, 'https://relais.exemple.bj');
+    expect(service.secretRecu, 'secret-m');
+  });
+
+  test('le refus mere_deja_active du relais réel porte le nom de l’ancienne mère et son silence : le remplacement n’est proposé que si elle ne bat plus', () async {
+    final client = MockClient((req) async => http.Response(
+        '{"code":"mere_deja_active","motif":"Une mère est déjà active : « Serveur DAF ».","etiquette_actuelle":"Serveur DAF","silencieuse":true,"geste":"La remplacer"}', 409,
+        headers: {'content-type': 'application/json; charset=utf-8'}));
+    final r = RelaisMereHttp(base: Uri.parse('https://r.bj'), secretMere: 's', client: client);
+    await expectLater(
+        r.activer(uuid: 'u', etiquette: 'e', remplacer: false),
+        throwsA(isA<ActivationRefusee>()
+            .having((e) => e.etiquetteActuelle, 'ancienne', 'Serveur DAF')
+            .having((e) => e.remplacementPossible, 'remplaçable', isTrue)
+            .having((e) => e.geste, 'geste', 'La remplacer')));
+    expect(ActivationRefusee('mere_deja_active', 'x', etiquetteActuelle: 'Serveur DAF', silencieuse: false).remplacementPossible, isFalse,
+        reason: 'une mère vivante ne se remplace pas : le bouton n’est pas offert');
   });
 
   test('l’adresse du relais se tape sans https:// : le poste l’ajoute ; une adresse complète est gardée telle quelle', () {

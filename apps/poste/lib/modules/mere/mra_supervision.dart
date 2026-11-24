@@ -501,7 +501,9 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
       }
       await actualiser();
     } catch (e) {
-      if (mounted) ToastsSigh.afficher(context, phraseRefusAppairage(e), type: TypeToast.erreur);
+      // Le refus reste à l'écran (code, motif, geste) ; le tableau est relu pour que la ligne d'un code annulé s'affiche avec son motif, jamais muette.
+      if (mounted) await afficherRefusEmissionCode(context, e, mobile: mobile);
+      await actualiser();
     }
   }
 

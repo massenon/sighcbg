@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -15,16 +17,22 @@ import 'package:sigh_poste/sync/etat_sync.dart';
 import 'activation_test.dart' show FauxService;
 
 /// Relais simulé qui applique la règle du vrai : une seule mère.
-RelaisMere relaisUnique(List<String> journal, {String? dejaActive}) =>
+/// Comme le vrai (`RelaisController::activerMere`) : le refus nomme l'ancienne mère et dit si elle bat ; un remplacement exige son nom ; une mère vivante ne se remplace pas.
+RelaisMere relaisUnique(List<String> journal, {String? dejaActive, bool silencieuse = true}) =>
     RelaisMereHttp(
       base: Uri.parse('https://relais.test'),
       secretMere: 's3cret',
       client: MockClient((req) async {
-        journal.add('${req.method} ${req.url.path} ${req.headers['x-mere']}');
+        journal.add('${req.method} ${req.url.path} ${req.headers['x-mere']}${req.body.contains('"remplacer":true') ? ' ${req.body}' : ''}');
         if (dejaActive != null && req.url.path == '/mere/activer') {
+          final corps = jsonDecode(req.body) as Map;
+          final plus = '"etiquette_actuelle":"$dejaActive","silencieuse":$silencieuse';
+          if (corps['remplacer'] == true && !silencieuse) return http.Response('{"code":"mere_vivante","motif":"La mère « $dejaActive » a battu.",$plus}', 409);
+          if (corps['remplacer'] == true && '${corps['confirmation']}'.trim().toLowerCase() == dejaActive.toLowerCase()) return http.Response('{"ok":true}', 200);
+          if (corps['remplacer'] == true) return http.Response('{"code":"confirmation_remplacement_invalide","motif":"Le nom saisi n’est pas celui de l’ancienne mère.",$plus}', 422);
           return http.Response(
-              '{"code":"mere_deja_active","motif":"Une mère est déjà active : « $dejaActive »."}',
-              409);
+              '{"code":"mere_deja_active","motif":"Une mère est déjà active : « $dejaActive ».",$plus}',
+              409, headers: {'content-type': 'application/json; charset=utf-8'});
         }
         return http.Response('{"ok":true}', 200);
       }),
@@ -33,12 +41,12 @@ RelaisMere relaisUnique(List<String> journal, {String? dejaActive}) =>
 final donnees = DonneesNavigation.depuisDossier();
 
 ControleurPoste controleur(
-    {String? dejaActive, List<String>? journal, FauxService? service}) {
+    {String? dejaActive, bool silencieuse = true, List<String>? journal, FauxService? service}) {
   final j = journal ?? <String>[];
   final act = ActivationMere(
       stockage: StockageMemoire(),
       service: service ?? FauxService(),
-      relaisPour: (_, __) => relaisUnique(j, dejaActive: dejaActive));
+      relaisPour: (_, __) => relaisUnique(j, dejaActive: dejaActive, silencieuse: silencieuse));
   return ControleurPoste(
       activation: act,
       config: const ConfigPoste(mode: ModePoste.fileul, role: 'admin'));
@@ -102,6 +110,40 @@ void main() {
     expect(find.byKey(const Key('domaine-Poste mère')), findsNothing);
     expect(find.byKey(const Key('remplacer')), findsOneWidget,
         reason: 'la reprise explicite n\'est proposée qu\'après ce refus');
+  });
+
+  testWidgets('REMPLACEMENT DE LA MÈRE : confirmation renforcée (nom de l’ancienne mère) ; un nom faux ne part pas ; le bon nom remplace et le poste devient mère', (t) async {
+    final journal = <String>[];
+    final c = controleur(dejaActive: 'Serveur DAF', journal: journal);
+    await monter(t, c);
+    await ouvrirPoste(t);
+    await remplir(t);
+    await t.tap(find.byKey(const Key('activer')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('remplacer')));
+    await t.pumpAndSettle();
+    expect(find.textContaining('ne bat plus'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('ins:remplacer-confirmation')), 'Autre poste');
+    await t.tap(find.byKey(const Key('ins:remplacer-valider')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('ins:remplacer-erreur')), findsOneWidget, reason: 'un nom faux est refusé à l’écran, rien ne part au relais');
+    expect(journal.where((l) => l.contains('"remplacer":true')), isEmpty);
+    await t.enterText(find.byKey(const Key('ins:remplacer-confirmation')), ' serveur daf ');
+    await t.tap(find.byKey(const Key('ins:remplacer-valider')));
+    await t.pumpAndSettle();
+    expect(journal.last, contains('"confirmation":"serveur daf"'));
+    expect(find.byKey(const Key('domaine-Poste mère')), findsOneWidget, reason: 'le poste a remplacé la mère silencieuse');
+  });
+
+  testWidgets('une mère VIVANTE : le refus est nommé (code, motif, geste) et le remplacement n’est PAS proposé', (t) async {
+    final c = controleur(dejaActive: 'Serveur DAF', silencieuse: false);
+    await monter(t, c);
+    await ouvrirPoste(t);
+    await remplir(t);
+    await t.tap(find.byKey(const Key('activer')));
+    await t.pumpAndSettle();
+    expect(find.textContaining('mere_deja_active'), findsOneWidget);
+    expect(find.byKey(const Key('remplacer')), findsNothing);
   });
 
   testWidgets('réglages : le secret de la mère et la clé de clinique ont leur œil, masqués par défaut', (t) async {

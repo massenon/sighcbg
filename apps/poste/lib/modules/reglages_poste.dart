@@ -7,6 +7,7 @@ import '../core/controleur_poste.dart';
 import '../core/theme.dart';
 import '../kit/kit.dart';
 import '../mere/activation.dart';
+import 'auth/ins_modale.dart' show confirmerRemplacementMere;
 import '../shell/contexte_ecran.dart';
 import '../sync/etat_sync.dart';
 import 'package:sigh_domaine/sigh_domaine.dart' show dateFR;
@@ -40,13 +41,24 @@ class _ReglagesPosteState extends State<ReglagesPoste> {
   final _nom = TextEditingController(text: 'Serveur de la clinique');
   String? _erreur;
   String? _codeErreur;
+  ActivationRefusee? _refus;
   bool _occupe = false;
 
-  Future<void> _activer({bool remplacer = false}) async {
+  /// REMPLACEMENT DE LA MÈRE : la saisie du nom de l'ancienne mère d'abord (confirmation renforcée), puis l'activation avec `remplacer`.
+  Future<void> _remplacer() async {
+    final ancienne = _refus?.etiquetteActuelle;
+    if (ancienne == null) return;
+    final saisi = await confirmerRemplacementMere(context, ancienne);
+    if (saisi == null || !mounted) return;
+    await _activer(remplacer: true, confirmation: saisi);
+  }
+
+  Future<void> _activer({bool remplacer = false, String? confirmation}) async {
     setState(() {
       _occupe = true;
       _erreur = null;
       _codeErreur = null;
+      _refus = null;
     });
     try {
       await widget.controleur.activer(
@@ -54,14 +66,16 @@ class _ReglagesPosteState extends State<ReglagesPoste> {
           secretMere: _secret.text,
           cleClinique: _cle.text,
           nomPoste: _nom.text,
-          remplacer: remplacer);
+          remplacer: remplacer,
+          confirmation: confirmation);
       _secret.clear();
       _cle.clear();
     } on ActivationRefusee catch (e) {
       if (mounted) {
         setState(() {
-          _erreur = e.motif;
+          _erreur = '${e.motif}${e.geste.isEmpty ? '' : ' ${e.geste}.'} (${e.code})';
           _codeErreur = e.code;
+          _refus = e;
         });
       }
     } finally {
@@ -154,11 +168,12 @@ class _ReglagesPosteState extends State<ReglagesPoste> {
               onPressed: _occupe ? null : _activer,
               icon: const Icon(Icons.dns),
               label: Text(_occupe ? 'Activation…' : 'Activer le mode mère')),
-          // Reprise après sinistre : proposée SEULEMENT quand le relais a dit « une mère existe » (jamais d'emblée).
-          if (_codeErreur == 'mere_deja_active')
+          // Reprise après sinistre : proposée SEULEMENT quand le relais a dit « une mère existe ET elle ne bat plus » (jamais d'emblée, jamais pour une mère vivante),
+          // avec la saisie du nom de l'ancienne mère.
+          if (_codeErreur == 'mere_deja_active' && (_refus?.remplacementPossible ?? false))
             OutlinedButton(
                 key: const Key('remplacer'),
-                onPressed: _occupe ? null : () => _activer(remplacer: true),
+                onPressed: _occupe ? null : _remplacer,
                 child: const Text('Remplacer la mère silencieuse')),
         ]),
       ]);

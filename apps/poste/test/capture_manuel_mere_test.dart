@@ -218,7 +218,7 @@ class _ServiceFaux implements ServiceMere {
   @override
   bool get enMarche => _marche;
   @override
-  Future<void> demarrer() async => _marche = true;
+  Future<void> demarrer({String? relais, String? secretRelais}) async => _marche = true;
   @override
   Future<void> arreter() async => _marche = false;
 }
@@ -229,7 +229,7 @@ class _RelaisFaux implements RelaisMere {
   _RelaisFaux(this.relais, this.secret);
   final String relais, secret;
   @override
-  Future<void> activer({required String uuid, required String etiquette, required bool remplacer}) async {
+  Future<void> activer({required String uuid, required String etiquette, required bool remplacer, String? confirmation}) async {
     if (relais.contains('hors-ligne')) {
       throw ActivationRefusee('relais_injoignable', 'Le relais n’a pas répondu : l’activation exige de le joindre (une seule mère par clinique). SocketException: échec de la connexion');
     }
@@ -316,7 +316,7 @@ void main() {
   scenario('installation : poste neuf, administrateur, code de secours, assistant, activation de la mère', (t) async {
     final (m, _, act) = await _posteNeuf(t);
     final service = ServiceInstallation.de(m);
-    service.activerMere = ({required relais, required secretMere, required cleClinique, nomPoste}) async {
+    service.activerMere = ({required relais, required secretMere, required cleClinique, nomPoste, remplacer = false, confirmation}) async {
       await act.activer(relais: relais, secretMere: secretMere, cleClinique: cleClinique, nomPoste: nomPoste);
     };
     final session = SessionPoste(exigeConnexion: true, horloge: () => maintenantDemo);

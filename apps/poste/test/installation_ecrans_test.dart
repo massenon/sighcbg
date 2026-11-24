@@ -271,7 +271,7 @@ void mainModale() {
         expect((t.widget(find.byKey(Key('ins:motif-$id'))) as Text).data, contains('Activer d’abord la mère'));
         expect(find.byKey(Key('ins:verifier-cfg-entetes')), findsNothing, reason: 'une étape verrouillée n’offre aucune commande');
       }
-      service.activerMere = ({required relais, required secretMere, required cleClinique, nomPoste}) async =>
+      service.activerMere = ({required relais, required secretMere, required cleClinique, nomPoste, remplacer = false, confirmation}) async =>
           throw ActivationRefusee('relais_injoignable', 'Le relais n’a pas répondu : l’activation exige de le joindre.');
       await remplirActivation(t);
       expect(find.byKey(const Key('ins:erreur-activation')), findsOneWidget);
@@ -283,10 +283,44 @@ void mainModale() {
       await fin(t);
     });
 
+    testWidgets('REMPLACEMENT DE LA MÈRE dans « Activer la mère » : offert seulement pour une ancienne mère silencieuse, avec la saisie de son nom ; une mère vivante : refus nommé, rien d’offert', (t) async {
+      final (_, _, service) = await installeEtConnecte(t);
+      var silencieuse = false;
+      final appels = <String>[];
+      service.activerMere = ({required relais, required secretMere, required cleClinique, nomPoste, remplacer = false, confirmation}) async {
+        appels.add('remplacer=$remplacer confirmation=$confirmation');
+        if (remplacer && confirmation == 'Ancien serveur') return;
+        throw ActivationRefusee('mere_deja_active', 'Une mère est déjà active : « Ancien serveur ».',
+            geste: silencieuse ? 'La remplacer en saisissant son nom' : 'Arrêter d’abord l’ancienne mère', etiquetteActuelle: 'Ancien serveur', silencieuse: silencieuse);
+      };
+      await remplirActivation(t);
+      expect(find.textContaining('mere_deja_active'), findsOneWidget, reason: 'le refus est nommé (code, motif, geste)');
+      expect(find.textContaining('Arrêter d’abord l’ancienne mère'), findsOneWidget);
+      expect(find.byKey(const Key('ins:remplacer-mere')), findsNothing, reason: 'une mère vivante ne se remplace pas');
+      silencieuse = true;
+      await toucher(t, find.byKey(const Key('ins:activer-valider')));
+      for (var i = 0; i < 3; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      await toucher(t, find.byKey(const Key('ins:remplacer-mere')));
+      await t.enterText(find.byKey(const Key('ins:remplacer-confirmation')), 'Mauvais nom');
+      await toucher(t, find.byKey(const Key('ins:remplacer-valider')));
+      expect(find.byKey(const Key('ins:remplacer-erreur')), findsOneWidget);
+      expect(appels.where((a) => a.startsWith('remplacer=true')), isEmpty, reason: 'un nom faux ne part pas');
+      await t.enterText(find.byKey(const Key('ins:remplacer-confirmation')), 'Ancien serveur');
+      await toucher(t, find.byKey(const Key('ins:remplacer-valider')));
+      for (var i = 0; i < 3; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(appels.last, 'remplacer=true confirmation=Ancien serveur');
+      expect(service.etat.etat('mere'), EtapeEtat.faite);
+      await fin(t);
+    });
+
     testWidgets('l’activation réussie marque l’étape et passe par le geste réel du poste', (t) async {
       final (_, _, service) = await installeEtConnecte(t);
       Map<String, String?>? recu;
-      service.activerMere = ({required relais, required secretMere, required cleClinique, nomPoste}) async =>
+      service.activerMere = ({required relais, required secretMere, required cleClinique, nomPoste, remplacer = false, confirmation}) async =>
           recu = {'relais': relais, 'secret': secretMere, 'cle': cleClinique};
       await remplirActivation(t);
       expect(recu!['relais'], 'https://relais.exemple.bj');
@@ -297,7 +331,7 @@ void mainModale() {
 
     testWidgets('la clôture exige les quatre étapes ET un second administrateur ; une fois close, la pastille disparaît et le dernier administrateur ne s’archive plus', (t) async {
       final (m, _, service) = await installeEtConnecte(t);
-      service.activerMere = ({required relais, required secretMere, required cleClinique, nomPoste}) async {};
+      service.activerMere = ({required relais, required secretMere, required cleClinique, nomPoste, remplacer = false, confirmation}) async {};
       await remplirActivation(t);
       expect((t.widget(find.byKey(const Key('ins:cloturer'))) as BoutonSigh).onPressed, isNull, reason: 'il reste des étapes');
       expect(find.textContaining('second administrateur est obligatoire'), findsOneWidget);

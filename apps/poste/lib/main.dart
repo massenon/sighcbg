@@ -482,8 +482,8 @@ Future<void> main() async {
       demarrerApplication();
       demarrerPontFileul();
     }
-    installation.activerMere = ({required relais, required secretMere, required cleClinique, nomPoste}) async {
-      await controleur.activer(relais: relais, secretMere: secretMere, cleClinique: cleClinique, nomPoste: nomPoste);
+    installation.activerMere = ({required relais, required secretMere, required cleClinique, nomPoste, remplacer = false, confirmation}) async {
+      await controleur.activer(relais: relais, secretMere: secretMere, cleClinique: cleClinique, nomPoste: nomPoste, remplacer: remplacer, confirmation: confirmation);
       demarrerPublication();
       demarrerPontMere();
       // L'adresse du relais saisie à l'activation de la mère devient celle de la configuration de la clinique : la mère la publie aux postes qu'elle appaire.

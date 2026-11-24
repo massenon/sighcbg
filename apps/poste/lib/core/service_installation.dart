@@ -83,7 +83,7 @@ class ServiceInstallation extends ChangeNotifier {
   bool _gardePosee = false;
 
   /// Le geste réel d'activation de la mère (posé par `main`, qui détient le contrôleur du poste). `null` : l'activation n'est pas disponible sur ce poste.
-  Future<void> Function({required String relais, required String secretMere, required String cleClinique, String? nomPoste})? activerMere;
+  Future<void> Function({required String relais, required String secretMere, required String cleClinique, String? nomPoste, bool remplacer, String? confirmation})? activerMere;
 
   /// Le geste réel de rattachement (posé par `main`, qui détient le moteur de synchronisation) : redirige vers la mère et consomme le code d'appairage.
   ///
@@ -280,15 +280,15 @@ class ServiceInstallation extends ChangeNotifier {
 
   /// Active la mère (étape A) par le geste réel du poste, puis range le résultat. Rend le refus NOMMÉ, ou `null` si c'est fait. Un relais injoignable laisse
   /// l'étape ouverte : l'appelant propose alors de la REPORTER ([reporterMere]).
-  Future<ActivationRefusee?> activer({required String relais, required String secretMere, required String cleClinique, String? nomPoste}) async {
+  Future<ActivationRefusee?> activer({required String relais, required String secretMere, required String cleClinique, String? nomPoste, bool remplacer = false, String? confirmation}) async {
     final geste = activerMere;
     if (geste == null) return ActivationRefusee('activation_indisponible', 'L’activation de la mère n’est pas disponible sur ce poste.');
     try {
-      await geste(relais: relais, secretMere: secretMere, cleClinique: cleClinique, nomPoste: nomPoste);
+      await geste(relais: relais, secretMere: secretMere, cleClinique: cleClinique, nomPoste: nomPoste, remplacer: remplacer, confirmation: confirmation);
     } on ActivationRefusee catch (e) {
       return e;
     }
-    _magasin.journaliser('Mère activée', 'M14', 'Poste', _parametres?.uuidPoste ?? '', null, {'relais': relais});
+    _magasin.journaliser(remplacer ? 'Mère remplacée (reprise après réinstallation)' : 'Mère activée', 'M14', 'Poste', _parametres?.uuidPoste ?? '', null, {'relais': relais, if (remplacer) 'ancienne': confirmation});
     await relire();
     await poser(_etat.marquer('mere', EtapeEtat.faite));
     return null;

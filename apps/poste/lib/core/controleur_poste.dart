@@ -38,13 +38,15 @@ class ControleurPoste extends ChangeNotifier {
       required String secretMere,
       required String cleClinique,
       String? nomPoste,
-      bool remplacer = false}) async {
+      bool remplacer = false,
+      String? confirmation}) async {
     final p = await activation.activer(
         relais: relais,
         secretMere: secretMere,
         cleClinique: cleClinique,
         nomPoste: nomPoste,
-        remplacer: remplacer);
+        remplacer: remplacer,
+        confirmation: confirmation);
     _config =
         ConfigPoste(mode: p.mode, role: _config.role, nomPoste: p.nomPoste);
     _activeDepuis = p.activeDepuis;

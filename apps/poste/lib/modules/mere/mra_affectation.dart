@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../kit/kit.dart';
@@ -154,6 +155,25 @@ String phraseRefusAppairage(Object e) {
     return 'Le service de la mère ne répond pas : vérifier qu’il est démarré sur ce poste, puis réessayer.';
   }
   return '$e';
+}
+
+/// LE REFUS D'ÉMISSION D'UN CODE, DIT À L'ÉCRAN (essai piloté du 24/11/2026) : une fenêtre qui reste ouverte (pas un message éphémère), avec le CODE du refus, son motif et le
+/// geste. Avant, un échec de déclaration au relais ne laissait qu'une ligne « Code annulé » au tableau, sans explication visible à l'émission.
+Future<void> afficherRefusEmissionCode(BuildContext context, Object e, {bool mobile = true}) {
+  final code = e is ErreurMere ? e.code : (e is TimeoutException || e is SocketException ? 'mere_injoignable' : 'erreur');
+  return afficherModale<void>(context,
+      titre: mobile ? 'Le code du téléphone n’a pas été émis' : 'Le code n’a pas été émis',
+      taille: TailleModale.sm,
+      corps: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        NoteSigh(phraseRefusAppairage(e), key: const Key('mra:refus-code'), ton: TonSigh.danger, icone: LucideIcons.triangleAlert),
+        const SizedBox(height: 8),
+        Text('Code du refus : $code', key: const Key('mra:refus-code-nom'), style: const TextStyle(fontSize: 12, color: Colors.black54)),
+        if (code == 'relais_injoignable' || code == 'relais_refuse_code')
+          const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text('Aucun téléphone ne peut utiliser ce code : il figure au tableau comme « Code annulé », avec ce motif.', style: TextStyle(fontSize: 12, color: Colors.black54))),
+      ]),
+      pied: (fermer) => [BoutonSigh(key: const Key('mra:refus-code-fermer'), libelle: 'Fermer', onPressed: fermer)]);
 }
 
 /// Demande à l'administrateur le nom, le profil et (pour un soignant) la fonction du téléphone à appairer. `null` : annulé.
