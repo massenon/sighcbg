@@ -147,7 +147,9 @@ void main() {
       await attendre(() => f.base.metaInt('curseur') >= seqMax, [f], 'le fileul doit atteindre le seq de la mère ($seqMax) par le relais (curseur=${f.base.metaInt('curseur')}, erreur=${f.etat.derniereErreur}, alertes=${mere.pont.alertes})');
       expect(f.etat.chemin, cheminFileulRelais);
       final recus = {for (final r in f.base.select('SELECT collection FROM confirme')) r['collection']};
-      expect(recus, containsAll(['utilisateurs', 'specialites']));
+      // Depuis le 24/11/2026 (utilisateur attribué) les COMPTES ne voyagent plus par le flux d'opérations : ils arrivent dans l'instantané de comptes filtré pour le poste (`poste.comptes`).
+      expect(recus, contains('specialites'));
+      expect(recus, isNot(contains('utilisateurs')));
       expect(f.base.select("SELECT COUNT(*) AS n FROM confirme WHERE collection='specialites'").first['n'], 650);
       expect(f.base.metaInt('relais_recu_n'), greaterThan(2), reason: 'plusieurs tranches');
       // OPACITÉ : le relais ne détient que du chiffré ; ni le nom d'un compte ni une collection ne s'y lisent, même décodés du base64.

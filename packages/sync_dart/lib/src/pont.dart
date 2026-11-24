@@ -490,7 +490,7 @@ class Pont {
   /// compressées, depuis le plus avancé de son curseur relais et de son dernier tirage en réseau local (ce qu'il a déjà reçu en local ne repart pas au relais), sans dépasser la fenêtre
   /// d'avance au-delà de son dernier accusé. L'attribution (`poste`) et la marque de resynchronisation partent avec chaque tranche, et seules quand elles changent. Sous le verrou.
   Future<void> diffuserFileuls() => _sous(() async {
-        final postes = await base.select("SELECT uuid,profil,fonction,service,dernier_seq FROM appareils WHERE role='fileul' AND etat='actif'");
+        final postes = await base.select("SELECT uuid,profil,fonction,service,utilisateur,dernier_seq FROM appareils WHERE role='fileul' AND etat='actif'");
         if (postes.isEmpty) return;
         final maintenant = DateTime.fromMillisecondsSinceEpoch(maintenantMs());
         final fenetre = await seuilMere(base, cleFenetreRelaisFileul, maintenant);
@@ -500,7 +500,7 @@ class Pont {
           final uuid = a['uuid'] as String;
           final abo = await base.meta('fr_abo:$uuid') ?? '';
           if (abo.isEmpty) continue;
-          final app = Appareil(uuid, 'fileul', a['profil'] as String?, a['fonction'] as String?, a['service'] as String?);
+          final app = Appareil(uuid, 'fileul', a['profil'] as String?, a['fonction'] as String?, a['service'] as String?, a['utilisateur'] as String?);
           for (var t = 0; t < 4; t++) {
             if (await base.metaInt('sortie_n:$uuid') - await base.metaInt('fr_ack:$uuid') >= fenetre) break;
             final local = ((await base.select('SELECT dernier_seq FROM appareils WHERE uuid=?', [uuid])).first['dernier_seq'] as num? ?? 0).toInt();
