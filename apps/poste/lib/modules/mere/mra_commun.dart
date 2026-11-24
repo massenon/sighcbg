@@ -39,10 +39,7 @@ abstract class EcranMra extends StatefulWidget with EcranMaquette {
   /// Autres écrans de la console proposés en tête de page (identifiant, libellé).
   List<(String, String)> get voisins;
 
-  @override
-  String get regle =>
-      'Ce module n’existe que sur le poste mère (serveur local). Il n’affiche que ce que le moteur de synchronisation annonce : '
-      'ce qu’il ne fournit pas est indiqué « non disponible », jamais remplacé par une valeur supposée.';
+  // Aucun bandeau explicatif (Direction, 24/11/2026) : l'écran ne porte plus de note « règle » ; un refus du service se dit dans la bannière de panne (code, motif, geste).
 
   @override
   List<Widget> actionsEntete(BuildContext context) {

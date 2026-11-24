@@ -8,7 +8,7 @@ library;
 import '../organisation/services_clinique.dart' show ServicesClinique;
 import '../consultation/cs_referentiels.dart' show csSecteursSoins;
 import 'sec_donnees.dart';
-import '../droits/gestes_reserves.dart' show DroitsGestes, gesteReserve, gestesOrigine, gesteDoubleFacteurImpose;
+import '../droits/gestes_reserves.dart' show DroitsGestes, gesteReserve, gesteDoubleFacteurImpose;
 
 typedef FicheSec = Map<String, Object?>;
 
@@ -53,8 +53,11 @@ String? secVerifierCompte(FicheSec saisie,
 }
 
 /// `transform` : ce qui est ÉCRIT. Le secret ne franchit pas cette ligne. [agent] : la fiche du personnel désignée par `employeId` (ou `null`).
-/// [jour] : `AAAA-MM-JJ` du jour. Un compte neuf naît avec un dernier accès (le jour) et zéro échec ; une modification n'y touche pas (E591 :
-/// la maquette les remettait à zéro à chaque correction de fiche).
+/// [jour] : `AAAA-MM-JJ` du jour. Un compte neuf naît avec zéro échec et SANS dernier accès (écart voulu, 24/11/2026 : la maquette posait le jour de création,
+/// l'écran disait « dernier accès … il y a 1 j » d'un compte jamais connecté ; seul l'accès réel le pose). Une modification n'y touche pas (E591 :
+/// la maquette les remettait à zéro à chaque correction de fiche). Le double facteur n'est JAMAIS déclaré activé par la transformation (écart voulu, 24/11/2026 :
+/// la maquette le cochait pour les rôles qui portent « Double facteur imposé au rôle » ; l'écran disait « Activé » d'un compte jamais enrôlé). Un rôle qui
+/// l'exige se lit « À activer » (`secDoubleFacteurExige`) tant que l'agent ne l'a pas activé.
 FicheSec secTransformerCompte(FicheSec saisie,
     {FicheSec? record,
     FicheSec? agent,
@@ -80,10 +83,8 @@ FicheSec secTransformerCompte(FicheSec saisie,
     v['service'] = secVrai(v['service']) ? v['service'] : agent['service'];
   }
   if (record == null) {
-    if (!secVrai(v['dernierAcces'])) v['dernierAcces'] = jour;
     v['echecs'] ??= 0;
   }
-  if ((gestes ?? gestesOrigine()).peut('${v['role'] ?? ''}', gesteDoubleFacteurImpose)) v['mfa'] = true;
   return v;
 }
 

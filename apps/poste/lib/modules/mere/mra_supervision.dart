@@ -620,7 +620,6 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
         kpiMra('Appareils actifs', actifs?.length, icone: LucideIcons.monitorSmartphone),
         kpiMra('Postes fileuls', actifs?.where((a) => a.role == 'fileul').length, icone: LucideIcons.monitor),
         kpiMra('Mobiles', actifs?.where((a) => a.role == 'mobile').length, icone: LucideIcons.smartphone),
-        kpiMra('Horloge à vérifier', e?.derives.length, ton: e == null || e.derives.isEmpty ? TonSigh.succes : TonSigh.attention, icone: LucideIcons.clock),
         kpiMra('Codes en attente', e?.codes.length, icone: LucideIcons.keyRound),
       ]),
       if (ecriture)
@@ -652,7 +651,8 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
               variante: VarianteBouton.secondaire,
               onPressed: () async {
                 await actualiser();
-                if (mounted) ToastsSigh.afficher(context, 'Tableau des appareils actualisé.', type: TypeToast.succes);
+                // Une lecture refusée ou sans réponse ne se dit pas « actualisé » : le refus est nommé (code, motif, geste).
+                if (mounted) ToastsSigh.afficher(context, panne ?? 'Tableau des appareils actualisé.', type: panne == null ? TypeToast.succes : TypeToast.erreur);
               })),
       if (e != null && e.derives.isNotEmpty)
         NoteSigh('Horloge à vérifier (dérive supérieure à 2 min) : ${e.derives.map((u) => nomAppareil(u, noms)).join(', ')}.', ton: TonSigh.attention),

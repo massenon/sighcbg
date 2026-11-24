@@ -19,6 +19,9 @@ import 'mot_de_passe.dart';
 /// « Sécurité des comptes » : un seul comportement (24/11/2026). Exigé et pas encore activé : « À activer », jamais « Non requis » ; la connexion n'est pas bloquée.
 bool _doubleFacteurExige(ContexteEcran c, Map<String, Object?> u) => secDoubleFacteurExige('${u['role']}', gestes: gestesEcran(c));
 
+/// Le dernier accès d'un compte, ou « Jamais connecté » (aucun accès n'est inventé à la création).
+String _dernierAcces(Map<String, Object?> u) => dateIso(u['dernierAcces']) == null ? jamaisConnecte : dateFrOuVide(u['dernierAcces']);
+
 String _etatDoubleFacteur(ContexteEcran c, Map<String, Object?> u) => secVrai(u['mfa']) ? 'Activé' : (_doubleFacteurExige(c, u) ? 'À activer' : 'Non requis');
 
 /// `m14-utilisateurs` — « Utilisateurs » : les comptes individuels, leur rôle, leur état et le double facteur.
@@ -34,9 +37,8 @@ class EcranUtilisateurs extends StatelessWidget with EcranMaquette {
   String get description =>
       'Registre des comptes individuels : rôles attribués, état d’activation et double facteur (fiches de gestion).';
 
-  @override
-  String get regle =>
-      'Aucun compte partagé : chaque agent dispose d’un identifiant individuel. Le double facteur est exigé pour les rôles à privilèges élevés (geste réservé « Double facteur imposé au rôle ») : tant qu’il n’est pas activé, le compte est signalé « À activer » (Modifier le compte › Authentification à deux facteurs). La connexion n’est jamais bloquée : le compte d’amorçage doit pouvoir entrer pour l’activer.';
+  // Aucun bandeau explicatif (Direction, 24/11/2026). La règle reste : un compte par agent ; le double facteur exigé pour les rôles qui portent le geste réservé
+  // « Double facteur imposé au rôle » se dit « À activer » tant qu'il n'est pas activé, sans jamais bloquer la connexion.
 
   @override
   Widget build(BuildContext context) {
@@ -137,10 +139,14 @@ class EcranUtilisateurs extends StatelessWidget with EcranMaquette {
           cle: 'dernierAcces',
           libelle: 'Dernier accès',
           sansCoupure: true,
-          texte: (u) => dateFrOuVide(u['dernierAcces']),
+          // Un compte jamais connecté n'a AUCUN dernier accès (24/11/2026) : « Jamais connecté », pas la date de création.
+          texte: (u) => dateIso(u['dernierAcces']) == null ? jamaisConnecte : dateFrOuVide(u['dernierAcces']),
           rendu: (_, u) {
             final d = dateIso(u['dernierAcces']);
-            final j = d == null ? 0 : nbJoursEntre(d, c.aujourdhui);
+            if (d == null) {
+              return const Text(jamaisConnecte, style: TextStyle(color: JetonsShell.slate400, fontSize: 12, height: 16 / 12));
+            }
+            final j = nbJoursEntre(d, c.aujourdhui);
             return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
@@ -311,7 +317,7 @@ class EcranUtilisateurs extends StatelessWidget with EcranMaquette {
                   ? const BadgeSigh('Activé', ton: TonSigh.info)
                   : (_doubleFacteurExige(c, u) ? const BadgeSigh('À activer : exigé pour ce rôle', ton: TonSigh.attention) : const BadgeSigh('Non requis'))
             ),
-            ('Dernier accès', dateFrOuVide(u['dernierAcces'])),
+            ('Dernier accès', _dernierAcces(u)),
             ('Mot de passe', etatIdentifiant(m, '${u['id']}', c.aujourdhui)),
             ('Tentatives infructueuses', '${u['echecs'] ?? 0}'),
             ('Compte créé le', dateFrOuVide(u['creeLe'])),
@@ -381,7 +387,7 @@ class EcranUtilisateurs extends StatelessWidget with EcranMaquette {
                   {'k': 'Matricule de l’agent', 'v': '${u['matricule'] ?? '—'}'},
                   {'k': 'Poste occupé', 'v': '${u['poste'] ?? '—'}'},
                   {'k': 'Date de création du compte', 'v': dateFrOuVide(u['creeLe'])},
-                  {'k': 'Dernier accès', 'v': dateFrOuVide(u['dernierAcces'])},
+                  {'k': 'Dernier accès', 'v': _dernierAcces(u)},
                   {
                     'k': 'Modules accessibles',
                     'v': modulesOuverts(m, '${u['role']}').join(', ')

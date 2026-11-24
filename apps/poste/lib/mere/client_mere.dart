@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -13,6 +14,16 @@ class ErreurMere implements Exception {
   final String geste;
   @override
   String toString() => motif.isEmpty ? code : '$code — $motif${geste.isEmpty ? '' : ' ($geste)'}';
+}
+
+/// La mère n'a PAS répondu (délai dépassé) ou n'est pas joignable : ce n'est pas un refus de sa part ([ErreurMere]), mais la console le nomme de la même façon (code, motif, geste).
+class MereSansReponse implements Exception {
+  MereSansReponse(this.code, this.motif, this.geste);
+  final String code;
+  final String motif;
+  final String geste;
+  @override
+  String toString() => '$code — $motif ($geste)';
 }
 
 class Appareil {
@@ -352,10 +363,16 @@ DateTime? _dateOuNulle(Object? v) => v is num ? DateTime.fromMillisecondsSinceEp
 /// la mère décide — un refus s'affiche avec la cause que la mère a nommée.
 class ClientMere {
   ClientMere(
-      {required this.base, required this.secretAdmin, http.Client? client})
+      {required this.base, required this.secretAdmin, http.Client? client, this.delaiReponse = const Duration(seconds: 15), this.delaiEcriture = const Duration(minutes: 3)})
       : _http = client ?? http.Client();
   final Uri base;
   final String secretAdmin;
+
+  /// Au-delà, la console dit « le service de la mère n'a pas répondu » ([MereSansReponse]) au lieu d'attendre sans fin.
+  final Duration delaiReponse;
+
+  /// Une écriture (sauvegarde, réinitialisation, dépôt) peut durer : son délai est plus long, jamais infini.
+  final Duration delaiEcriture;
   final http.Client _http;
 
   Map<String, String> get _entetes =>
@@ -364,16 +381,30 @@ class ClientMere {
   Future<Map<String, Object?>> _appel(String methode, String chemin,
       [Map<String, Object?>? corps]) async {
     final uri = base.resolve(chemin);
-    final rep = methode == 'GET'
-        ? await _http.get(uri, headers: _entetes)
-        : await _http.post(uri,
-            headers: _entetes, body: jsonEncode(corps ?? {}));
+    final http.Response rep;
+    try {
+      rep = await (methode == 'GET'
+              ? _http.get(uri, headers: _entetes)
+              : _http.post(uri, headers: _entetes, body: jsonEncode(corps ?? {})))
+          .timeout(methode == 'GET' ? delaiReponse : delaiEcriture);
+    } on TimeoutException {
+      // Essai piloté du 24/11/2026 : une mère qui accepte la connexion sans jamais répondre laissait la console muette (« non disponible » sans cause). Le silence se NOMME.
+      throw MereSansReponse('mere_sans_reponse', 'Le service de la mère n’a pas répondu en ${(methode == 'GET' ? delaiReponse : delaiEcriture).inSeconds} s ($methode ${uri.path}).',
+          'Actualiser ; si le silence persiste, redémarrer le poste mère et transmettre le journal technique au support');
+    } on Exception catch (e) {
+      throw MereSansReponse('mere_injoignable', 'Le service de la mère est injoignable à ${base.host}:${base.port} ($e).',
+          'Vérifier que le mode mère est activé sur ce poste (Ce poste), puis actualiser');
+    }
     final decode =
         rep.body.isEmpty ? <String, Object?>{} : jsonDecode(rep.body);
     if (rep.statusCode >= 400) {
       final m = decode is Map ? decode : const {};
-      throw ErreurMere(rep.statusCode,
-          '${m['code'] ?? 'http_${rep.statusCode}'}', '${m['motif'] ?? ''}', '${m['geste'] ?? ''}');
+      final code = '${m['code'] ?? 'http_${rep.statusCode}'}';
+      // Le refus du secret d'administration n'a pas de geste côté mère : la console le donne (un poste construit avec un autre SIGH_ADMIN que celui de son service).
+      final geste = '${m['geste'] ?? ''}'.isEmpty && code == 'admin_requis'
+          ? 'Ce poste n’a pas le secret d’administration de la mère : reconstruire l’installateur avec le même SIGH_ADMIN'
+          : '${m['geste'] ?? ''}';
+      throw ErreurMere(rep.statusCode, code, '${m['motif'] ?? ''}', geste);
     }
     return decode is Map ? decode.cast<String, Object?>() : {'liste': decode};
   }

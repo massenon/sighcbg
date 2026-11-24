@@ -80,8 +80,12 @@ String initiales(String s) => s
     .toUpperCase();
 
 /// `C.daysBetween(a, b)` : jours entiers arrondis.
+/// Nombre de JOURS CALENDAIRES de [a] à [b] (24/11/2026 : un accès du jour se dit « il y a 0 j » ; l'arrondi d'une différence en heures disait « il y a 1 j » le soir).
 int nbJoursEntre(DateTime a, DateTime b) =>
-    (b.difference(a).inMilliseconds / 86400000).round();
+    DateTime.utc(b.year, b.month, b.day).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
+
+/// Ce que dit un compte qui ne s'est jamais connecté (pas de « dernier accès » inventé).
+const String jamaisConnecte = 'Jamais connecté';
 
 DateTime? dateIso(Object? v) => DateTime.tryParse('${v ?? ''}');
 
