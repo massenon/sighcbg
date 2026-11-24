@@ -19,6 +19,10 @@
       }
     },
     "D": {
+      "packages/domaine/lib/src/mecef/adaptateur_dgi.dart": {
+        "plafond": 3,
+        "motif": "PROTOCOLE EXTERNE, justifié le 24/11/2026 (recherche e-MCF) : les trois listes sont le VOCABULAIRE FERMÉ de l'API publique e-MCF de la DGI du Bénin (types de facture FV/FA/EV/EA, groupes de taxe A à F, modes de paiement), repris du Swagger officiel ; ce sont des codes de protocole échangés avec un service tiers, pas des valeurs de clinique ni des règles métier ; le taux d'une taxe, lui, se lit au paramètre fiscal daté."
+      },
       "packages/domaine/lib/src/mere/ventilations_clinique.dart": {
         "plafond": 1,
         "motif": "STRUCTUREL, justifié le 23/11/2026 (lot mobile de la Direction, ventilations non nominatives) : `_libelles` est la table de PRÉSENTATION des CODES de ventilation (mode de paiement, catégorie de prestation, tranche d'ancienneté, catégorie de produit) vers un libellé français, comme `valLibelleRole` ; ce n'est pas une règle métier, un code inconnu s'affiche en clair (`ventLibelle`) et le libellé ne voyage jamais (seuls les codes partent). Le seuil de petits effectifs (`ventSeuilPetitEffectif` = 5) est la règle de cloisonnement RG-13 voulue par la Direction (jamais un effectif inférieur à 5), plancher que le validateur impose : graine, pas un paramètre abaissable."
