@@ -276,7 +276,8 @@ void main() {
       // Depuis le 24/11/2026, les écrans de la table DÉCLARENT leur propre « Importer » (Tarifs et prix, Grand Stock…) : le héros ne le double plus (cas suivant). Le bouton du héros
       // s'éprouve donc sur la grille salariale (module RH, lot 4), qui n'en déclare pas, au premier rôle d'origine du geste qui la règle et qui voit l'écran.
       final m = magasin();
-      final role = gesteReserve(gesteRhReglerGrille)!.rolesDefaut.firstWhere((r) => donneesNav.matrice.peutVoir(r, 'm10-grille-salariale'));
+      // Le rôle RH (rouvert le 24/11/2026) voit la grille mais n'a pas le droit d'importer le personnel dont dépend l'import de la grille : le rôle éprouvé est le premier d'origine qui voit l'écran ET peut importer.
+      final role = gesteReserve(gesteRhReglerGrille)!.rolesDefaut.firstWhere((r) => donneesNav.matrice.peutVoir(r, 'm10-grille-salariale') && donneesNav.matrice.peutVoir(r, 'imp-personnel'));
       await ouvrirM14(t, m, 'm10-grille-salariale', role: role);
       expect(find.byKey(const Key('importer-grille-salariale')), findsNothing, reason: 'l’écran ne déclare pas d’import : seul le héros le propose');
       final bouton = find.byKey(const Key('heros:m10-grille-salariale:importer'));

@@ -71,8 +71,10 @@ void main() {
       final jeuRbac = jeu().collection('rbac').toutes;
       for (final r in rolesRouverts) {
         expect(jeuRbac.firstWhere((f) => f['role'] == r)['statut'], 'actif', reason: r);
-        expect(donnees.referenceRbac!.firstWhere((f) => f['role'] == r)['statut'], 'archive', reason: 'référence : $r');
-        expect(donnees.matrice.estArchive(r), isTrue, reason: 'rbac.json (engendré) les a extraits archivés');
+        // Décision du 24/11/2026 : le rôle RH est rouvert DANS la matrice et dans la référence (fiche RBAC05, outil `reporter-role-rouvert`) ; le pharmacien reste archivé à l'extraction.
+        final rouvertALaMatrice = r == 'rh';
+        expect(donnees.referenceRbac!.firstWhere((f) => f['role'] == r)['statut'], rouvertALaMatrice ? 'actif' : 'archive', reason: 'référence : $r');
+        expect(donnees.matrice.estArchive(r), !rouvertALaMatrice, reason: rouvertALaMatrice ? 'rbac.json : le RH est rouvert (24/11/2026)' : 'rbac.json (engendré) les a extraits archivés');
       }
       expect({for (final f in jeuRbac) if (f['statut'] == 'archive') f['role']}, isEmpty, reason: 'plus aucun rôle archivé au jeu livré');
     });

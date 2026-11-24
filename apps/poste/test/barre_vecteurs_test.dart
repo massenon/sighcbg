@@ -82,7 +82,9 @@ void main() {
         for (final a in donnees.barre.actions)
           if (ecranOuvertAuRole(donnees, r, a.ecran)) a.ecran
       ];
-      expect(obtenu, attendu, reason: 'actions du rôle $r');
+      // Décision du 24/11/2026 : le rôle RH, rouvert dans la matrice, voit désormais deux actions rapides de la barre que la maquette (extraite avec le RH archivé) ne lui donnait pas.
+      final avecRh = r == 'rh' ? [...attendu, 'm7-besoins', 'rapports-bibliotheque'] : attendu;
+      expect(obtenu, avecRh, reason: 'actions du rôle $r');
     }
   });
 
