@@ -405,3 +405,10 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 |---|---|---|
 | Rôles | Correction : pas de rôles « Agent » | ANNULE la création des rôles `agent_radiologie` et `agent_assurance` (demande mal comprise) : la Direction parlait du RESPONSABLE RADIOLOGIE et du RESPONSABLE ASSURANCE, qui existent déjà. AUCUN rôle « Agent Radiologie » ni « Agent Assurance » n'est créé, pour éviter la confusion |
 | Manuels | Responsable Radiologie et Responsable Assurance | ÉCRIRE le manuel d'utilisation du Responsable Radiologie (`responsable_radiologie`) et celui du Responsable Assurance (`responsable_assurance`), en PDF à plat dans `docs/manuels` |
+
+## Décisions du 24/11/2026 (écrans du rôle RH, installation en parallèle de la suite)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Rôle RH | Écrans de la matrice des droits | OUI : DONNER au rôle RH les écrans de son domaine RH dans la matrice des droits, AVEC la fiche du personnel (`m10-personnel`) et les écrans RH ajoutés par le poste (affectations, propositions à valider, grille salariale, statistiques RH, import de la grille), sans aucun droit comptable ni paramètre hors RH |
+| Installation d'essai | En même temps que la suite | Désinstaller, supprimer `%LOCALAPPDATA%\SIGHCBG`, construire, installer (la construction attend la correction de la matrice du RH) |
