@@ -23,7 +23,8 @@ void main() {
     test('une machine, deux fonctions : intégrée, l’imprimante prend le modèle du boîtier et son interface ; le réglage est semé à « oui »', () {
       final def = definitionDeParametre(cleImprimanteIntegree)!;
       expect([def.famille, def.type, def.defaut, def.mobile], ['mecef', TypeParametre.booleen, true, false]);
-      expect(def.source, contains('ELTRADE CC300'));
+      // Le 24/11/2026 la source affichée ne cite plus le boîtier ni une décision datée (textes retirés) : elle dit seulement que la largeur du papier est à valider.
+      expect(def.source, contains('papier'));
       expect(Parametres.validerFiche(Parametres.semer(def), const [], const []), isNull);
       final i = imprimanteCaisseEnVigueur(integree: true, modeleBoitier: ' Boîtier X ', modele: 'Autre', interface: 'USB', largeur: 80);
       expect([i.integree, i.modele, i.interface, i.aRenseigner], [true, 'Boîtier X', imprimanteInterfaceIntegree, false]);
