@@ -347,3 +347,10 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Rôle RH | Droits | TOUS les droits du domaine RH dans son rôle (écrans M10 et paie M11, tous les gestes rh_*, droit paie), réglable |
 | Réattribution et téléphones | Nouveau code ; anciens téléphones | Confirmé : réappairage avec un NOUVEAU CODE ; les téléphones appairés avant le lot gardent le code PIN jusqu'à un réappairage |
 | Manuels | Par rôle, général simplifié, page de garde | LANCER les manuels d'utilisation PAR RÔLE et le manuel général simplifié (100 pages maximum) ; la PREMIÈRE PAGE (garde) porte : ÉDITEUR (nom, fonction, deux téléphones, deux courriels : valeurs du fichier local) + l'ingénieur KOWI Alfred, MAÎTRISE D'ŒUVRE (FAGUEZ SARL, cabinet d'accompagnement des PME dans le cadre du PAEB, Projet d'Appui à l'Entrepreneuriat au Bénin) et « Version 1.0.0 — Novembre 2026 » ; les coordonnées viennent d'un fichier LOCAL non versionné (dépôt public) |
+
+## Décisions du 24/11/2026 (garde-fou de couverture, chemin par défaut des fileuls)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Manuels : page de garde | Garde-fou | ENLEVÉ : la page de garde réelle (fichier hors dépôt) est celle de TOUS les manuels, versionnés compris ; sans fichier, couverture neutre sans échec |
+| Synchronisation des fileuls | Chemin par défaut (réseau local de la clinique avec PC central) | `les_deux` : LOCAL D'ABORD (direct avec le PC central, marche sans Internet), RELAIS EN SECOURS (mère injoignable, poste à distance) ; une seule file idempotente ; réglable par clinique ; le relais sert aussi aux téléphones et à la copie hors site |
