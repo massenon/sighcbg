@@ -112,8 +112,9 @@ void main() {
       // Le vecteur date de la maquette. Décision de la Direction du 14/11/2026 : les prestataires externes voyagent comme les natures de facture (jeu d'import « direct et demande »),
       // donc de la configuration de la mère, donc essentielles : le vidage les conserve. Seul écart avec le vecteur, nommé ici.
       // Décision du 23/11/2026 (caisse par sessions) : le référentiel des coupures de caisse (billetage) est de la configuration de la mère : essentielle, le vidage le conserve.
+      // Décision du 23/11/2026 : les modèles de texte des certificats (versions datées, geste `certificat_modeles_regler`) sont de la configuration de la mère : le vidage les conserve.
       // Décision du 20/11/2026 : les types et les modalités de versement sont de la configuration de la mère (famille R), donc essentielles : le vidage les conserve.
-      expect(cfbEssentielles, unorderedEquals([...(c['essentielles'] as List).cast<String>(), 'prestataires', 'installationClinique', 'confirmationsFiscales', 'typesVersement', 'modalitesVersement', 'coupuresCaisse']));
+      expect(cfbEssentielles, unorderedEquals([...(c['essentielles'] as List).cast<String>(), 'prestataires', 'installationClinique', 'confirmationsFiscales', 'typesVersement', 'modalitesVersement', 'coupuresCaisse', 'modelesCertificat']));
       final lib = obj(c['libelles']);
       // Lot PTA (Direction de Baguidi, 17/11/2026) : `planAnnuel` porte désormais les ACTIONS du plan de travail annuel ; son libellé le dit. Seul écart avec le vecteur, nommé ici.
       for (final k in lib.keys) {
