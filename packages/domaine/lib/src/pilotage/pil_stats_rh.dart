@@ -15,6 +15,7 @@
 /// SANS date de sortie n'est compté dans aucun effectif (on ignore quand il est parti) : le nombre de ces fiches est dit en avertissement, sans nom.
 library;
 
+import '../format/format_fr.dart' show dateFR;
 import '../mere/ventilations_clinique.dart' show ventSeuilPetitEffectif;
 import '../paie/pai_moteur.dart' show paiPeriodeLibelle;
 import '../rh/planning_rh.dart' show RefusRh;
@@ -393,7 +394,7 @@ StatsRh statsRhCalculer(EntreeStatsRh e) {
   }
 
   indicateurs.add(IndicateurStatRh('effectif', 'Effectif à la date de référence', _compte(nbRef, seuil), 'personnes',
-      'Agents présents le ${e.dateReference} : embauchés, pas encore partis, non archivés sans date de sortie.'));
+      'Agents présents le ${dateFR(ref)} : embauchés, pas encore partis, non archivés sans date de sortie.'));
   blocs.add(repartition('effectif_service', 'Effectif par service', 'Un service de moins de $seuil agents est masqué (petit effectif).',
       parCle(aLaDate, (a) => a.service, (s) => s, 'Service non renseigné')));
   blocs.add(repartition('effectif_fonction', 'Effectif par fonction', 'Une fonction de moins de $seuil agents est masquée (petit effectif).',

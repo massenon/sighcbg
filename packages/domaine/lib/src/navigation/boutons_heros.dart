@@ -73,6 +73,8 @@ const Map<String, List<BoutonHeroDef>> boutonsHerosParEcran = {
     BoutonHeroDef.ecran('m10-personnel'),
     BoutonHeroDef.ecran('cfg-organisation', libelle: 'Organigramme'),
   ],
+  // Statistiques RH (ruban Pilotage, 24/11/2026) : le dossier du personnel, les affectations, le tableau de bord RH. Chaque bouton n'apparaît que si l'écran visé est ouvert au rôle (jamais grisé).
+  'pil-stats-rh': [BoutonHeroDef.ecran('m10-personnel'), BoutonHeroDef.ecran('m10-affectations'), BoutonHeroDef.ecran('dash-rh', libelle: 'Pilotage RH')],
   // Personnel de soins (ruban RH, 24/11/2026) : le dossier du personnel, les comptes utilisateurs, les habilitations (rôles).
   'm14-soignants': [BoutonHeroDef.ecran('m10-personnel'), BoutonHeroDef.ecran('m14-utilisateurs'), BoutonHeroDef.ecran('m14-roles', libelle: 'Habilitations')],
   'm14-soignant-fiche': [BoutonHeroDef.ecran('m10-personnel'), BoutonHeroDef.ecran('m14-utilisateurs'), BoutonHeroDef.ecran('m14-roles', libelle: 'Habilitations')],

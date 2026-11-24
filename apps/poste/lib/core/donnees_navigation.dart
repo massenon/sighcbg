@@ -76,6 +76,7 @@ class DonneesNavigation {
     ecranSynchronisationMere: 'mere-supervision',
     ecranSynchronisationFileul: 'cfg-poste',
     ecranAffectations: ecranModeleAffectations,
+    ecranStatsRh: ecranModeleStatsRh,
   };
 
   /// « Affectation de poste » (module RH, lot 3, Direction, 24/11/2026) : le registre des affectations et l'organigramme des postes, dans une rangée secondaire « Affectations et carrière » du
@@ -84,6 +85,13 @@ class DonneesNavigation {
   static const String ecranAffectations = 'm10-affectations';
   static const String ecranModeleAffectations = 'm10-personnel';
   static const String libelleRangeeAffectations = 'Affectations et carrière';
+
+  /// « Statistiques RH » (module RH, lot 5b, Direction, 24/11/2026) : l'écran du ruban Pilotage, dans une rangée secondaire « RH » juste après « Pilotage & analyse » ([adapterManifesteJson], étape 8).
+  /// Il s'ouvre SEULEMENT sous le geste réservé `rh_statistiques` ([ecransReservesAGeste]) : Direction, DAF, RH et administrateur à l'origine, réglable par la fiche de rôle. Masse salariale et
+  /// salaire moyen exigent en plus `rh_consulter_remuneration` (l'écran les retire sans lui). Modèle de rangement : « Coût global de l'agent ».
+  static const String ecranStatsRh = 'pil-stats-rh';
+  static const String ecranModeleStatsRh = 'm10-cout-agent';
+  static const String libelleRangeeStatsRh = 'RH';
 
   /// « État de caisse par modalité » et « Rapprochement Mobile Money » (Direction, 23/11/2026) : deux écrans de la rangée « Facturation & Caisse » (domaine Finances), absents de la maquette, ajoutés par
   /// [adapterManifeste] juste après « Recettes par période » (dont ils reçoivent les droits de lecture). Écrire un rapprochement relève du geste réservé `rapprocher_mobile_money`.
@@ -113,7 +121,7 @@ class DonneesNavigation {
   static const Map<String, String> ecransOuvertsParGeste = {ecranRemboursementsCaisse: gesteCaisseValiderBonRetour, ecranSessionsCaisse: gesteCaisseSession};
 
   /// Les écrans RÉSERVÉS à un geste (écran → geste) : seuls ses détenteurs les ouvrent, quel que soit le droit de l'écran modèle.
-  static const Map<String, String> ecransReservesAGeste = {ecranParametresCaisse: gesteCaisseParametres};
+  static const Map<String, String> ecransReservesAGeste = {ecranParametresCaisse: gesteCaisseParametres, ecranStatsRh: gesteRhStatistiques};
 
   /// « Éléments médicaux » (Direction, 23/11/2026) : l'écran des référentiels d'allergies et d'antécédents, ajouté à la rangée « Patients & Dossier médical » (domaine Soins) juste après
   /// « Antécédents & allergies » dont il reçoit les droits (lecture, écriture, archivage) : un écran voisin du même module, sans entrée dans `rbac.json`.
@@ -163,6 +171,7 @@ class DonneesNavigation {
     'cfg-analyse-fiche': (label: 'Fiche analyse', icone: 'flask-conical', apres: null),
     'm12-compte-fiche': (label: 'Fiche compte comptable', icone: 'book-open', apres: null),
     ecranAffectations: (label: 'Affectation de poste', icone: 'briefcase', apres: null),
+    ecranStatsRh: (label: 'Statistiques RH', icone: 'chart-column', apres: null),
   };
 
   /// Les écrans qui N'EXISTENT PAS dans un build sans jeu ([LivraisonJeu.sansJeu]) : la réinitialisation de production (archiver ou supprimer l'activité de démonstration de la mère).
@@ -569,6 +578,32 @@ class DonneesNavigation {
         'secondaire': true,
         'roles': modules[m10]['roles'],
         'ecrans': [ecranAffectations],
+      });
+    }
+    // 8. « RH » au ruban Pilotage (Direction, 24/11/2026, module RH, lot 5b) : une rangée secondaire du module PIL, juste après « Pilotage & analyse », qui porte « Statistiques RH ». L'écran copie l'entrée de son
+    //    modèle (« Coût global de l'agent ») ; ses droits sont réservés au geste `rh_statistiques` ([ecransReservesAGeste]). Idempotent.
+    final modeleStats = ecrans.where((e) => e['id'] == ecranModeleStatsRh).firstOrNull;
+    final dejaStats = ecrans.any((e) => e['id'] == ecranStatsRh);
+    final pil = modules.indexWhere((m) => m['code'] == 'PIL' && m['alias'] != true && m['secondaire'] != true);
+    if (modeleStats != null && !dejaStats && pil >= 0) {
+      ecrans.add({
+        ...modeleStats,
+        'id': ecranStatsRh,
+        'label': _fichesAjoutees[ecranStatsRh]!.label,
+        'icone': _fichesAjoutees[ecranStatsRh]!.icone,
+        'moduleLabel': libelleRangeeStatsRh,
+        'hub': false,
+        'standalone': false,
+      });
+      modules.insert(pil + 1, {
+        'domaine': modules[pil]['domaine'],
+        'code': 'PIL',
+        'label': libelleRangeeStatsRh,
+        'icone': 'users',
+        'alias': false,
+        'secondaire': true,
+        'roles': modules[pil]['roles'],
+        'ecrans': [ecranStatsRh],
       });
     }
     return {...j, 'domaines': domaines, 'modules': modules, 'ecrans': ecrans};
