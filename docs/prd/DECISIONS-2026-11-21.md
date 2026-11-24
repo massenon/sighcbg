@@ -314,3 +314,10 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Indicateurs RH corrigés | Vecteurs de la maquette | Les vecteurs de la maquette ne doivent PLUS garder l'ancienne valeur des trois indicateurs corrigés : corriger les vecteurs et rétablir la comparaison (plus d'écart déclaré) |
 | Appairage : utilisateur attribué | Poste fileul et mobile | Le poste fileul ET l'application mobile TIENNENT COMPTE de l'utilisateur attribué ; un poste fileul ne reçoit PLUS les empreintes des mots de passe des autres comptes (seulement le compte attribué) ; le poste attribué se connecte avec le CODE D'APPAIRAGE puis peut CHANGER son mot de passe, sauvegardé au poste ; le compte créé par la mère se synchronise |
 | Synchronisation des postes fileuls | Chemin | PAR LE RELAIS (et non plus seulement le réseau local) : décision de la Direction du 24/11/2026 ; à instruire par une ADR (relais opaque, chiffrement de bout en bout, volumes, révocation) |
+
+## Précisions du 24/11/2026 (ordre des lots, adresse du relais)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Module RH : ordre des lots | Lots 4 et 5b | On NE LES LANCE PAS en parallèle maintenant : attendre la fusion du lot 3 (magasin, schéma 3, écrans d'affectation) |
+| Relais web de production | Adresse | https://sighcbg.digitonpro.com (hébergement mutualisé : pas de processus permanent, pas de WebSocket) ; saisie à l'activation de la mère, jamais écrite en dur dans le code |
