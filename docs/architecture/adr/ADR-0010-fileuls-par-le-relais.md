@@ -1,5 +1,5 @@
 # ADR-0010 — Les postes fileuls parlent à la mère par le relais ; le réseau local devient un accélérateur optionnel
-Statut : proposé le 24/11/2026, en application de la décision de la Direction du 24/11/2026 (« les postes fileuls PASSENT PAR LE RELAIS », `docs/prd/DECISIONS-2026-11-21.md`, section « Décisions du 24/11/2026 (appairage : utilisateur attribué, relais, vecteurs RH) ») ; à accepter par la Direction.
+Statut : **accepté** le 24/11/2026 par la Direction, avec la précision du même jour : la clinique a un RÉSEAU LOCAL où les PC communiquent autour d'un PC central (la mère) ; le chemin PAR DÉFAUT des fileuls est `les_deux` (**le réseau local d'abord, le relais en secours**), le relais restant le chemin des téléphones et de la copie hors site. Proposé le 24/11/2026 en application de la décision « les postes fileuls PASSENT PAR LE RELAIS » (`docs/prd/DECISIONS-2026-11-21.md`, section « Décisions du 24/11/2026 (appairage : utilisateur attribué, relais, vecteurs RH) »).
 Date : 2026-11-24
 Concerne : synchronisation, sécurité, relais, poste fileul
 Précise : ADR-0001 (hub en étoile : la mère reste l'unique autorité), ADR-0005 (relais opaque), ADR-0006 (journaux pair : il n'est pas modifié). Ne remplace aucune ADR.
@@ -36,7 +36,7 @@ Toute la synchronisation du fileul passe par le relais (dépôts et relèves chi
 Le relais devient le **chemin du fileul** ; le réseau local reste un **chemin rapide optionnel**, utilisé quand la mère répond. Les deux chemins transportent **la même file d'opérations** et **le même journal de la mère** ; l'idempotence par identité (id d'opération à l'envoi, `seq` de la mère à la réception) interdit toute double application.
 - Avantages : applique la décision ; un poste hors du bâtiment fonctionne ; dans le bâtiment, la vitesse du réseau local est gardée quand on la veut ; coupure d'Internet sans effet sur les postes du bâtiment en mode « les deux ».
 - Inconvénients : deux transports à maintenir et à éprouver ; règle de bascule à expliquer ; un peu de volume au relais même quand le réseau local suffit (limité : la mère ne publie au relais que ce que le fileul n'a pas déjà tiré en local).
-- Coût d'exploitation : une option de clinique à choisir (défaut proposé : relais), rien à régler poste par poste.
+- Coût d'exploitation : une option de clinique (défaut `les_deux`, décision du 24/11/2026), rien à régler poste par poste.
 
 ### D. Un tunnel générique (requête/réponse HTTP encapsulée au relais)
 Encapsuler chaque appel `GET /sync/pull` dans une enveloppe et attendre la réponse.
@@ -46,10 +46,12 @@ Encapsuler chaque appel `GET /sync/pull` dans une enveloppe et attendre la répo
 
 **Option C.** Écrite au présent.
 
-1. **Chemin par défaut.** L'option de clinique `sync.cheminFileul` (paramètre daté en base, famille `mere`, défaut **`relais`**, à valider) vaut `relais`, `local` ou `les_deux`.
+1. **Chemin par défaut.** L'option de clinique `sync.cheminFileul` (paramètre daté en base, famille `mere`, défaut **`les_deux`**, décision de la Direction du 24/11/2026) vaut `les_deux`, `relais` ou `local`.
+   - `les_deux` (défaut) : **le réseau local d'abord** (le fileul synchronise directement avec la mère quand elle répond sur le réseau de la clinique : instantané, sans Internet) ; **le relais en secours** quand elle n'y répond pas (poste à distance, panne du réseau local) ; retour au réseau local dès qu'il redevient possible, sans intervention. Local réussi, le relais n'est relevé que pour ses accusés et sa panne ne rend pas le poste « hors ligne ».
    - `relais` : le fileul se synchronise par le relais seul (dépôt de ses opérations, relève de ce que la mère publie pour lui).
    - `local` : l'ancien chemin seul (`/sync/pull`, `/sync/push`).
-   - `les_deux` : le réseau local d'abord quand la mère répond ; sinon le relais, sans geste de l'utilisateur.
+   - Le chemin du dernier échange (« Réseau local », « Relais », « Hors ligne ») s'affiche dans la fenêtre « Synchronisation » du poste et au tableau des appareils de la mère (colonne « Chemin »).
+   - Le port 9000 du PC central reste **ouvert au pare-feu** du réseau de la clinique : c'est le chemin ordinaire des postes sur site.
    - **Repli** : un fileul qui n'a pas de lettres de créance du relais (appairé avant ce lot, ou mère sans relais configuré) reste sur le réseau local, quelle que soit l'option.
 2. **Jamais deux vérités.** Une seule file d'opérations au fileul ; la mère reste la seule autorité (`seq`). Une opération porte son identifiant (UUID v7) : déposée par les deux chemins, la mère la reconnaît (table `resultats`, rejeu) et ne l'applique qu'une fois. À la réception, le fileul n'applique une opération que si son `seq` dépasse son curseur ; une page dont le début dépasse le curseur (trou) n'est pas appliquée et le fileul se réabonne à son curseur.
 3. **Réutiliser le canal chiffré des téléphones.** Le fileul obtient un jeton d'appareil au relais (`POST /appairage`, empreinte du code) ; il dépose dans sa boîte `vers_mere` et relève sa boîte privée (sens technique `vers_mobile`, nom conservé : on ne renomme pas un identifiant technique) ; la mère relève `vers_mere` (elle traite déjà les dépôts par appareil) et publie dans la boîte de l'appareil. Messages du fileul : `hello` (appairage par le relais seul), `abonner` (point de départ : son curseur et son époque), `push` (opérations), `plage` (numéros de dossier), `ack_resync`, `recu` (accusé de ce qu'il a relevé). Messages de la mère : `bienvenue`, `pull` (une tranche du journal filtrée pour lui, compressée), `accuse` (résultats d'un `push`), `plage_rep`, `epoch`, `cle` (rotation). Aucune route nouvelle n'est nécessaire au transport ; le relais n'apprend rien de nouveau.
@@ -101,4 +103,4 @@ On ne fait **pas** :
 
 - Essai de bout en bout (vraie mère, vrai relais Laravel `php -S`, vrais fileuls, relais lent d'essai) : deux fileuls hors ligne, mère coupée puis revenue, relais coupé puis revenu, zéro opération perdue ou appliquée deux fois, convergence.
 - Mesures à l'installation : volume du premier téléchargement (octets au relais), latence médiane d'une saisie vue par un autre poste, quota consommé par semaine.
-- Revue après un mois d'exploitation au pilote : choix du défaut (`relais` ou `les_deux`) confirmé ou changé par une nouvelle version datée du paramètre.
+- Revue après un mois d'exploitation au pilote : le défaut `les_deux` (décision du 24/11/2026) confirmé ou changé par une nouvelle version datée du paramètre.
