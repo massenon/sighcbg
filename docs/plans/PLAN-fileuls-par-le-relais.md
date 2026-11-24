@@ -65,6 +65,11 @@ Audit : Tableau, Appareils, Boîtes, Codes, Synchronisation, Alertes, Journal, H
 1. FAIT : page **Appareils** : type « Poste fileul » (étiquette du code), dernière relève, rang relevé, rang accusé par la mère, octets en attente ; révocation d'urgence (`RelaisFileulTest::test_relais_le_panneau_…`).
 2. Reste : **Boîtes** : par appareil et par sens, rangs déposé/relevé/accusé, plancher de nettoyage, échecs de dépôt nommés (`quota_depasse`, `enveloppe_trop_grosse`, compteur par jour, sans contenu) ; **Synchronisation** : retard par fileul (rang publié − rang accusé), état de la mère (dernier battement, rangs du journal) ; **Codes** : codes de poste et de mobile (état, dates ; jamais l'utilisateur ni le rôle : décision du 24/11/2026, la création reste à la mère) ; **Tableau** : nombre de postes reliés, en retard, à réappairer (compteurs). Tests PHP : un par page (présence des colonnes, absence de contenu, opacité : aucune clé `utilisateur`/`role` en base du relais).
 
+## Lot K — Sécurité du relais en production (consignes du 24/11/2026) — FAIT sauf (e) et durcissement CSP
+
+FAIT (`tests/Feature/RelaisSecuriteProductionTest.php`, 8 essais) : (a) `RestreindreAdressesPanneau` (`RELAIS_PANNEAU_ADRESSES`, IP et CIDR, panneau et canal Livewire, refus journalisé, routes des appareils exclues) ; (b) `EntetesSecurite` : HTTPS obligatoire (redirection des pages, `https_requis` pour l'API), HSTS, cookies `Secure`/`HttpOnly`/`SameSite=strict` (`production.env.exemple`) ; (c) `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, CSP réglable ; (d) limiteurs `panneau-connexion`, `relais-appairage`, `relais-appareil` (mère exceptée), blocage journalisé ; (f) journal d'accès du panneau ; (g)(h) liste de contrôle et procédure de secours dans `docs/guides/DEPLOIEMENT-CPANEL.md`.
+RESTE : (e) double authentification TOTP du panneau (RFC 6238 en PHP pur, secret chiffré par `APP_KEY`, codes de secours, page d'inscription et de saisie, tests) ; CSP sans `'unsafe-eval'` (version CSP d'Alpine pour Livewire, à éprouver page par page) ; réglage de la liste d'adresses au panneau (aujourd'hui `.env` seul, plus sûr : un panneau qui se verrouille lui-même ne se rouvre que par le `.env`).
+
 ## Lot J — Reste à faire (hors des lots ci-dessus)
 
 - Scans (blocs de fichiers) par le relais (aujourd'hui réseau local seul, refus nommé `mere_injoignable`).
