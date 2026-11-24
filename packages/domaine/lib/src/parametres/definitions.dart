@@ -38,6 +38,8 @@ import '../notifications/routage_notifications.dart';
 import '../paie/pai_baremes.dart';
 import '../configuration/cfb_donnees.dart' show cfbCcibTotal;
 import '../rh/rhc_regles.dart' show rhcCleMontantStandard, rhcMontantStandardSemence;
+import '../pilotage/pil_stats_rh.dart' show statRhCleSeuil, statRhCleBornesAge, statRhCleBornesAnciennete, statRhBornesAgeSemence, statRhBornesAncienneteSemence;
+import '../mere/ventilations_clinique.dart' show ventSeuilPetitEffectif;
 import '../administration/adm_regles.dart' show admCleForfaitAmbulance, admClePrixKmAmbulance, admForfaitAmbulanceSemence, admPrixKmAmbulanceSemence;
 import '../mobile/mob_bornes.dart' show mobDefinitionsBornes;
 import 'parametres.dart';
@@ -1553,6 +1555,41 @@ final List<DefinitionParametre> definitionsParametres = [
     source: 'Proposition à valider par la Direction de Baguidi : aucune valeur arrêtée',
     branche: false,
     appliquePar: 'Affectation de poste (m10)',
+  ),
+  DefinitionParametre(
+    cle: statRhCleSeuil,
+    famille: 'rh',
+    type: TypeParametre.entier,
+    defaut: ventSeuilPetitEffectif,
+    min: ventSeuilPetitEffectif,
+    max: 100,
+    libelle: 'Statistiques RH : effectif en dessous duquel une cellule est masquée',
+    aide: 'Une cellule dont l\'effectif est inférieur à ce nombre s\'affiche « Effectif trop faible » (écran et export) : aucune statistique n\'est montrée sur un petit groupe d\'agents. Jamais moins de 5. Valeur d\'attente, à valider par la Direction. Se règle par une nouvelle version datée.',
+    source: 'Proposition à valider par la Direction de Baguidi : aucune valeur arrêtée',
+    branche: true,
+    appliquePar: 'Statistiques RH',
+  ),
+  DefinitionParametre(
+    cle: statRhCleBornesAge,
+    famille: 'rh',
+    type: TypeParametre.texte,
+    defaut: statRhBornesAgeSemence,
+    libelle: 'Statistiques RH : bornes des tranches d\'âge (années)',
+    aide: 'Les âges où commence chaque tranche, séparés par des virgules et croissants (par exemple « 25,35,45,55 » : moins de 25 ans, 25 à 34 ans, 35 à 44 ans, 45 à 54 ans, 55 ans et plus). Valeur illisible : la valeur d\'attente s\'applique. Valeur d\'attente, à valider par la Direction. Se règle par une nouvelle version datée.',
+    source: 'Proposition à valider par la Direction de Baguidi : aucune valeur arrêtée',
+    branche: true,
+    appliquePar: 'Statistiques RH',
+  ),
+  DefinitionParametre(
+    cle: statRhCleBornesAnciennete,
+    famille: 'rh',
+    type: TypeParametre.texte,
+    defaut: statRhBornesAncienneteSemence,
+    libelle: 'Statistiques RH : bornes des tranches d\'ancienneté (années)',
+    aide: 'Les anciennetés où commence chaque tranche, séparées par des virgules et croissantes (par exemple « 1,3,5,10 »). Valeur illisible : la valeur d\'attente s\'applique. Valeur d\'attente, à valider par la Direction. Se règle par une nouvelle version datée.',
+    source: 'Proposition à valider par la Direction de Baguidi : aucune valeur arrêtée',
+    branche: true,
+    appliquePar: 'Statistiques RH',
   ),
   DefinitionParametre(
     cle: 'specialites.preavisVisiteMedecineTravailJours',

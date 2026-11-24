@@ -97,8 +97,8 @@ String nomFeuilleValide(String nom) {
 }
 
 /// Une feuille d'un classeur à plusieurs feuilles : son nom (31 caractères au plus, rendu unique), son en-tête figé, ses lignes ; [filtre] : filtre automatique sur l'en-tête.
-class FeuilleXlsx {
-  const FeuilleXlsx({required this.nom, required this.entetes, required this.lignes, this.filtre = true});
+class FeuilleDeClasseur {
+  const FeuilleDeClasseur({required this.nom, required this.entetes, required this.lignes, this.filtre = true});
   final String nom;
   final List<String> entetes;
   final List<List<CelluleXlsx>> lignes;
@@ -191,10 +191,10 @@ String _xmlFeuille(List<String> entetes, Iterable<List<CelluleXlsx>> lignes, {re
 /// Écrit le classeur d'une seule feuille : [entetes] en première ligne (gras, figée), puis [lignes]. Rend les octets du fichier .xlsx.
 /// [maintenant] date les entrées du zip (déterministe : un test fixe l'instant).
 Uint8List ecrireXlsx({required String feuille, required List<String> entetes, required Iterable<List<CelluleXlsx>> lignes, required DateTime maintenant}) =>
-    ecrireClasseurXlsx([FeuilleXlsx(nom: feuille, entetes: entetes, lignes: [for (final l in lignes) l])], maintenant: maintenant);
+    ecrireClasseurXlsx([FeuilleDeClasseur(nom: feuille, entetes: entetes, lignes: [for (final l in lignes) l])], maintenant: maintenant);
 
 /// Écrit un classeur de PLUSIEURS feuilles (au moins une), dans l'ordre donné. Mêmes cellules, mêmes limites et mêmes refus que [ecrireXlsx].
-Uint8List ecrireClasseurXlsx(List<FeuilleXlsx> feuilles, {required DateTime maintenant}) {
+Uint8List ecrireClasseurXlsx(List<FeuilleDeClasseur> feuilles, {required DateTime maintenant}) {
   if (feuilles.isEmpty) throw const RefusExport('EXPORT_SANS_FEUILLE', 'aucune feuille à exporter', 'Choisir au moins un bloc à exporter.');
   // Les feuilles sont validées AVANT d'écrire quoi que ce soit (un refus ne laisse aucun classeur à moitié construit).
   final xmls = [for (final f in feuilles) _xmlFeuille(f.entetes, f.lignes, filtre: f.filtre)];

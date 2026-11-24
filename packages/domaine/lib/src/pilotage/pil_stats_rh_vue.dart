@@ -26,10 +26,11 @@ String statRhTexteValeur(ValeurStatRh v, String unite, {String manque = '', bool
   return avecUnite && (unite == 'ans' || unite == 'mois' || unite == 'jours') ? '$t $unite' : t;
 }
 
-/// Une tuile d'indicateur : libellé, valeur écrite, définition (sous la valeur), et l'état de la valeur (pour le ton et l'étiquette d'accessibilité).
+/// Une tuile d'indicateur : libellé, valeur écrite (« Non calculable » ou « Effectif trop faible » quand ce n'est pas un nombre), définition (sous la valeur), la donnée
+/// manquante nommée quand la valeur n'est pas calculable, et l'état de la valeur (pour le ton et l'étiquette d'accessibilité).
 class TuileStatRh {
-  const TuileStatRh(this.id, this.libelle, this.texte, this.definition, {this.masquee = false, this.calculable = true});
-  final String id, libelle, texte, definition;
+  const TuileStatRh(this.id, this.libelle, this.texte, this.definition, {this.masquee = false, this.calculable = true, this.manque = ''});
+  final String id, libelle, texte, definition, manque;
   final bool masquee, calculable;
 }
 
@@ -45,7 +46,8 @@ List<TuileStatRh> statsRhTuiles(StatsRh s, {required bool droitRemuneration}) {
   for (final id in statRhIndicateursCles) {
     final i = s.indicateur(id);
     if (i == null) continue;
-    t.add(TuileStatRh(i.id, i.libelle, statRhTexteValeur(i.valeur, i.unite, manque: i.manque, avecUnite: true), i.definition, masquee: i.valeur.masquee, calculable: i.valeur.calculable));
+    t.add(TuileStatRh(i.id, i.libelle, statRhTexteValeur(i.valeur, i.unite, avecUnite: true), i.definition,
+        masquee: i.valeur.masquee, calculable: i.valeur.calculable, manque: i.valeur.calculable ? '' : i.manque));
   }
   if (droitRemuneration) {
     final b = s.bloc('masse_salariale');
@@ -53,9 +55,9 @@ List<TuileStatRh> statsRhTuiles(StatsRh s, {required bool droitRemuneration}) {
       final derniere = b.lignes.isEmpty ? null : b.lignes.last;
       final v = derniere == null || derniere.cellules.length < 2 ? const ValeurStatRh.nonCalculable() : derniere.cellules[1];
       final manque = b.calculable ? 'salaire des agents rémunérés' : b.manque;
-      t.add(TuileStatRh('masse_salariale_mois', derniere == null ? 'Masse salariale du mois' : 'Masse salariale de ${derniere.etiquette.toLowerCase()}', statRhTexteValeur(v, 'FCFA', manque: manque),
+      t.add(TuileStatRh('masse_salariale_mois', derniere == null ? 'Masse salariale du mois' : 'Masse salariale de ${derniere.etiquette.toLowerCase()}', statRhTexteValeur(v, 'FCFA'),
           'Somme des salaires en vigueur des agents présents le dernier jour du mois.',
-          masquee: v.masquee, calculable: v.calculable));
+          masquee: v.masquee, calculable: v.calculable, manque: v.calculable ? '' : manque));
     }
   }
   return t;
@@ -71,7 +73,8 @@ class FeuilleStatRh {
   final List<List<Object>> lignes;
 }
 
-String _enteteColonne(ColonneStatRh c) => c.unite.isEmpty || c.libelle.contains(c.unite) ? c.libelle : '${c.libelle} (${c.unite})';
+/// L'en-tête d'une colonne : l'unité y figure quand elle n'est pas déjà dite par le libellé (« % », « FCFA », « ans », « mois ») ; « personnes », « places » et « jours » se lisent dans le libellé.
+String statRhEnteteColonne(ColonneStatRh c) => c.unite.isEmpty || c.libelle.contains(c.unite) || const {'personnes', 'places', 'jours'}.contains(c.unite) ? c.libelle : '${c.libelle} (${c.unite})';
 
 Object _cellule(ValeurStatRh v, String unite, {String manque = ''}) => v.nombre != null ? v.nombre! : statRhTexteValeur(v, unite, manque: manque);
 
@@ -103,7 +106,7 @@ List<FeuilleStatRh> statsRhFeuilles(StatsRh s, {required bool droitRemuneration,
       ]));
       continue;
     }
-    feuilles.add(FeuilleStatRh(b.titre, ['Libellé', for (final c in b.colonnes) _enteteColonne(c)], [
+    feuilles.add(FeuilleStatRh(b.titre, ['Libellé', for (final c in b.colonnes) statRhEnteteColonne(c)], [
       for (final l in b.lignes) [l.etiquette, for (var j = 0; j < l.cellules.length; j++) _cellule(l.cellules[j], j < b.colonnes.length ? b.colonnes[j].unite : '')],
     ]));
   }

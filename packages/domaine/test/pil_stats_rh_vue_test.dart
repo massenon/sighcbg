@@ -63,7 +63,8 @@ void main() {
       final t = {for (final x in statsRhTuiles(calcul(), droitRemuneration: false)) x.id: x};
       expect(t['effectif']!.texte, '17');
       expect(t['turnover']!.calculable, isFalse);
-      expect(t['turnover']!.texte, contains('date de sortie'));
+      expect(t['turnover']!.texte, 'Non calculable');
+      expect(t['turnover']!.manque, 'date de sortie');
     });
   });
 
@@ -128,9 +129,9 @@ void main() {
     CelluleXlsx t(String s) => CelluleTexte(s);
     test('trois feuilles, noms rendus uniques, une seule en-tête par feuille', () {
       final octets = ecrireClasseurXlsx([
-        FeuilleXlsx(nom: 'Effectifs', entetes: const ['a'], lignes: [[t('x')]]),
-        FeuilleXlsx(nom: 'effectifs', entetes: const ['a'], lignes: [[const CelluleNombre(3)]], filtre: false),
-        FeuilleXlsx(nom: 'Notes: [méthode]', entetes: const ['a', 'b'], lignes: const []),
+        FeuilleDeClasseur(nom: 'Effectifs', entetes: const ['a'], lignes: [[t('x')]]),
+        FeuilleDeClasseur(nom: 'effectifs', entetes: const ['a'], lignes: [[const CelluleNombre(3)]], filtre: false),
+        FeuilleDeClasseur(nom: 'Notes: [méthode]', entetes: const ['a', 'b'], lignes: const []),
       ], maintenant: instant);
       final b = latin1.decode(octets);
       for (final n in ['xl/worksheets/sheet1.xml', 'xl/worksheets/sheet2.xml', 'xl/worksheets/sheet3.xml']) {
@@ -143,7 +144,7 @@ void main() {
     });
     test('le classeur d’une feuille est inchangé (ecrireXlsx délègue)', () {
       final a = ecrireXlsx(feuille: 'F', entetes: const ['a'], lignes: [[t('x')]], maintenant: instant);
-      final b = ecrireClasseurXlsx([FeuilleXlsx(nom: 'F', entetes: const ['a'], lignes: [[t('x')]])], maintenant: instant);
+      final b = ecrireClasseurXlsx([FeuilleDeClasseur(nom: 'F', entetes: const ['a'], lignes: [[t('x')]])], maintenant: instant);
       expect(b, a);
     });
   });
