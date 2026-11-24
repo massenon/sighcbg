@@ -233,3 +233,12 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Relais web | Journaux | Supprimer les logs du relais (fait le 24/11/2026) |
 | Application mobile | APK | Construire et lancer l'APK |
 | Appairage | Bug | On n'arrive pas à appairer un poste ni le mobile : rien ne s'enregistre dans le tableau ; détecter le bug ; on doit pouvoir appairer des postes pour les profils Comptable, Gestionnaire de stock, RH, Direction, Accueil, Caisse-Pharmacie, Laborantin/Biologiste, Médecin, Sage-femme, Infirmier |
+
+## Demandes du 24/11/2026 (suite, images 140 à 144)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Jeux vidés (arbitrage) | Grille de primes, barème des sanctions, objectifs de pilotage | ON LES GARDE (ils restent modifiables) : retirés de la table de vidage |
+| Jeux de données | Catalogue des analyses ; Parc technique et maintenance | À VIDER aussi (exporter puis vider) |
+| Rechargement des classeurs | Essai réel | À FAIRE : recharger un classeur de tarifs par l'écran d'import sur l'installation d'essai (et tester l'ouverture des classeurs) |
+| Textes retirés (suite) | Bandeaux des images 140 à 144 | Supprimer : seuils de variation brutale (laboratoire) ; « Les bornes dépendent du réactif… » ; « Les familles viennent du document… » (Grand Stock) ; « Ce prototype fonctionne intégralement hors ligne… » ; aide « Oui : le boîtier MECeF est AUSSI l'imprimante de caisse… Source : Décision de la Direction de Baguidi du 17/11/2026… » |
