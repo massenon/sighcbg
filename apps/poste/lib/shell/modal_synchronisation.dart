@@ -148,6 +148,8 @@ class _EtatCorps extends State<CorpsSynchronisation> {
             Text(_phrase(e, v), key: const Key('synchro-phrase'), style: const TextStyle(fontSize: 14, color: JetonsShell.slate700, height: 1.35)),
             const SizedBox(height: 12),
             if (lien != null) _ligne('Liaison', lien),
+            // Décision du 24/11/2026 : le chemin du dernier échange (réseau local d'abord, relais en secours).
+            if (libelleCheminSync(e) != null) _ligne('Chemin utilisé', libelleCheminSync(e)!, cle: 'synchro-chemin'),
             _ligne('Dernière synchronisation réussie', succes, cle: 'synchro-dernier-succes'),
             _ligne('En attente d’envoi', attente, cle: 'synchro-en-attente'),
             if (e.aTraiter > 0) _ligne('Refusés à traiter', '${e.aTraiter}'),

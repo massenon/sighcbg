@@ -3,6 +3,7 @@
 namespace App\Livewire\Panneau;
 
 use App\Relais\Format;
+use App\Relais\Synchro\Boites;
 use App\Relais\Synchro\Etat;
 use App\Relais\Synchro\Reglages;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +46,11 @@ class Synchronisation extends Component
             'mere' => Etat::mere($maintenant),
             'fileuls' => Etat::fileuls($maintenant),
             'mereMuette' => Etat::mereSilencieuse($maintenant),
-            'mobiles' => Etat::mobiles($maintenant),
+            'mobiles' => array_values(array_filter(Etat::mobiles($maintenant), fn ($m) => $m['profil'] !== 'poste')),
+            // Lot I (ADR-0010) : les postes fileuls et les téléphones PAR LE RELAIS, tels que le relais les voit (rangs, retard, attente, échecs, renvois, dernier échange).
+            'parRelais' => $nature === 'mere' ? [] : Boites::filtrer(Boites::parAppareil($maintenant), ['toutes' => 'tous', 'fileul' => 'poste', 'mobile' => 'mobile'][$nature], false),
+            'journal' => Boites::journalMere(),
+            'echecsLibelles' => Boites::ECHECS,
             'reglages' => Reglages::toutes(),
             'resume' => $resume,
             'releves' => $releves,

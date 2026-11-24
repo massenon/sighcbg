@@ -40,9 +40,10 @@ const String cleValiditeCodeAppairage = 'mere.validiteCodeAppairageMinutes';
 /// Réglage daté de la clinique (famille « mere »), lu par la mère ; le téléphone reçoit la valeur injectée ou, à défaut, la valeur d'attente de la définition.
 const String cleDelaiReponseRelais = 'relais.delaiReponseMs';
 
-/// LE CHEMIN D'UN POSTE FILEUL VERS LA MÈRE (ADR-0010, décision de la Direction du 24/11/2026 : « les postes fileuls passent par le relais »). Réglage daté de la clinique (famille « mere ») :
-/// `relais` (défaut : dépôts et relèves chiffrés au relais), `local` (l'ancien chemin en réseau local seul), `les_deux` (réseau local d'abord quand la mère répond, relais sinon). Un poste
-/// sans lettres de créance du relais reste sur le réseau local quelle que soit la valeur (repli).
+/// LE CHEMIN D'UN POSTE FILEUL VERS LA MÈRE (ADR-0010, décisions de la Direction du 24/11/2026). Réglage daté de la clinique (famille « mere ») : `les_deux` (DÉFAUT : le réseau local
+/// d'abord, quand la mère répond sur le réseau de la clinique, instantané et sans Internet ; le relais en SECOURS quand elle n'y répond pas : poste à distance, panne du réseau local ;
+/// retour au local dès qu'il redevient possible), `relais` (relais seul), `local` (réseau local seul). Une seule file d'opérations, idempotente par identité, quel que soit le chemin. Un
+/// poste sans lettres de créance du relais reste sur le réseau local quelle que soit la valeur (repli).
 const String cleCheminFileul = 'sync.cheminFileul';
 const String cheminFileulRelais = 'relais';
 const String cheminFileulLocal = 'local';

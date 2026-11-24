@@ -1111,6 +1111,8 @@ class Mere {
     if (sha256hex(m.group(2)!) != a['jeton_hash']) throw Err(401, 'jeton_invalide', 'Jeton invalide.');
     if (maintenantMs() > (a['jeton_expire'] as int)) throw Err(401, 'jeton_expire', 'Jeton expiré.');
     await base.exec('UPDATE appareils SET dernier_contact=? WHERE uuid=?', [maintenantMs(), a['uuid']]);
+    // Le CHEMIN du dernier échange d'un poste (décision du 24/11/2026 : réseau local d'abord, relais en secours) : affiché au tableau des appareils.
+    if (a['role'] == 'fileul' && await base.meta('chemin:${a['uuid']}') != 'local') await base.poserMeta('chemin:${a['uuid']}', 'local');
     // La VERSION que l'appareil annonce (format de ses données) : la colonne « Version » du tableau des appareils (24/11/2026).
     final schema = req.headers.value('x-sigh-schema');
     if (schema != null && schema.isNotEmpty) await base.exec('UPDATE appareils SET version=? WHERE uuid=?', ['format $schema', a['uuid']]);
@@ -1754,6 +1756,8 @@ class Mere {
               '${r['uuid']}'
           ],
           'relais_adresse': adresseRelais,
+          // Le chemin du dernier échange de chaque poste fileul (`local` ou `relais`) ; absent : jamais échangé.
+          'chemins': {for (final r in await base.select("SELECT k, v FROM meta WHERE k LIKE 'chemin:%'")) '${r['k']}'.substring('chemin:'.length): '${r['v']}'},
           // Les codes ÉMIS et pas encore saisis (jamais le code lui-même, seulement sa RÉFÉRENCE) : le tableau des appareils montre « Code émis » dès l'émission.
           'codes': (await base.select(
                   'SELECT ref,etiquette,role,profil,fonction,service,expire,cree_le,utilisateur,utilisateur_libelle FROM codes WHERE utilise=0 AND COALESCE(annule,0)=0 AND expire>? ORDER BY expire DESC',
@@ -2308,6 +2312,38 @@ class Mere {
 
   static final Random _hasard = Random.secure();
 
+  /// LOT F (ADR-0010) : APPAIRAGE D'UN POSTE PAR LE RELAIS SEUL. Pour un code de POSTE déjà émis (`ref`), la mère tire une CLÉ D'APPAIRAGE (256 bits, rangée sous `cle_code:<ref>`,
+  /// jamais transmise au relais) et déclare au relais l'EMPREINTE du code (profil « poste », même échéance). La console montre la clé UNE fois, avec le code et l'adresse du relais :
+  /// le poste hors du bâtiment les saisit à l'écran « Rejoindre une clinique existante ». La mère validera l'appairage à sa relève (`Pont.helloPoste`). Refus nommés : relais non
+  /// configuré, code inconnu, déjà utilisé, annulé ou échu, code qui n'est pas celui d'un poste, relais injoignable ou qui refuse. La base d'abord (sous verrou), le relais ensuite.
+  Future<Object?> codeRelaisPoste(HttpRequest req, Map<String, Object?> b) async {
+    adminOk(req);
+    if (!pont.actif) throw Err(409, 'relais_non_configure', 'La mère n’a pas de relais configuré : ce poste ne peut s’appairer qu’en réseau local.', {'geste': 'Renseigner l’adresse du relais web à l’activation de la mère, ou appairer le poste dans le bâtiment'});
+    final ref = '${b['ref'] ?? ''}';
+    final cle = base64.encode(List<int>.generate(32, (_) => _hasard.nextInt(256)));
+    final c = await verrou.executer(() async {
+      final r = await base.select('SELECT * FROM codes WHERE ref=?', [ref]);
+      if (r.isEmpty) throw Err(404, 'code_inconnu', 'Aucun code d’appairage ne porte cette référence.', {'geste': 'Générer un nouveau code de poste'});
+      final c = r.first;
+      if (c['role'] != 'fileul') throw Err(409, 'code_pas_poste', 'Ce code est celui d’un téléphone : il s’appaire déjà par le relais.', {'geste': 'Générer un code de poste'});
+      if (((c['annule'] ?? 0) as int) != 0) throw Err(409, 'code_annule', 'Ce code a été annulé.', {'geste': 'Générer un nouveau code de poste'});
+      if ((c['utilise'] as int) != 0) throw Err(409, 'code_utilise', 'Ce code a déjà servi.', {'geste': 'Générer un nouveau code de poste'});
+      if (maintenantMs() > (c['expire'] as int)) throw Err(409, 'code_expire', 'Ce code a expiré.', {'geste': 'Générer un nouveau code de poste'});
+      await base.poserMeta('cle_code:$ref', cle);
+      return c;
+    });
+    try {
+      await pont.declarerCode(sha256hex('${c['code']}'), profil: 'poste', expireLe: c['expire'] as int);
+    } on Err catch (e) {
+      await verrou.executer(() => base.exec('DELETE FROM meta WHERE k=?', ['cle_code:$ref']));
+      throw Err(503, 'relais_refuse_code', 'Le relais a refusé le code (${e.code}) : ce poste ne peut pas encore s’appairer par le relais.', {'geste': 'Vérifier le secret de la mère et l’adresse du relais'});
+    } catch (_) {
+      await verrou.executer(() => base.exec('DELETE FROM meta WHERE k=?', ['cle_code:$ref']));
+      throw Err(503, 'relais_injoignable', 'Le relais ne répond pas : la clé d’appairage n’a pas été émise.', {'geste': 'Vérifier la connexion Internet de la mère, puis recommencer'});
+    }
+    return {'ref': ref, 'cle': cle, 'adresse': adresseRelais, 'expire': c['expire']};
+  }
+
   /// L'ADRESSE DU RELAIS EN VIGUEUR : celle du lancement, sauf si « Changer de relais » en a posé une autre (ADR-0010). Le secret de la mère auprès de ce relais va avec.
   late String adresseRelais = cfg.relais;
   late String secretRelais = cfg.secretRelais;
@@ -2376,6 +2412,8 @@ class Mere {
       }
       await base.exec("DELETE FROM meta WHERE k LIKE 'cle_code:%'");
       await evenement('info', 'relais', 'Relais changé : $ancienne → $adresse ; $n appareil(s) à réappairer');
+      // Le journal d'appairage (et donc la cloche des rôles qui gèrent l'appairage) le dit aussi : chaque appareil passé par le relais est à réappairer.
+      await journalAppairage(appEvtAppareilModifie, etiquette: 'Relais de la clinique', par: b['par'], motif: 'relais changé : $n appareil(s) à réappairer');
       return n;
     });
     return {'ok': true, 'adresse': adresse, 'a_reappairer': marques};
@@ -2443,6 +2481,8 @@ class Mere {
                 ? await changerRelais(req, b) // réseau (nouveau relais) : jamais sous le verrou de la base
             : cle == 'POST /sync/relais'
                 ? await liaisonRelaisFileul(req) // réseau (relais) : jamais sous le verrou de la base
+            : cle == 'POST /admin/code-relais'
+                ? await codeRelaisPoste(req, b) // réseau (relais) : jamais sous le verrou de la base
             : req.uri.path.startsWith('/admin/synchro/')
                 ? await routeSynchroBarre(cle, req) // réseau (relais) : jamais sous le verrou de la base
             : req.uri.path.startsWith('/admin/horssite/')

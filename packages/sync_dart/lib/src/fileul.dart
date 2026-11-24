@@ -450,6 +450,17 @@ class Fileul {
   Future<void> echangerMaintenant({bool pousser = false, bool tirerAussi = false}) => _verrouEchange.executer(() async {
         if (etat.suspendu) throw Err(423, 'poste_suspendu', 'Ce poste est suspendu par la mère : aucune saisie ne part.', {'geste': 'Demander à l’administrateur de réactiver ce poste'});
         try {
+          // `les_deux` : le même tour que la boucle (réseau local d'abord, relais en secours) ; un « Envoyer » réussit si l'un des deux chemins passe.
+          if (chemin == cheminFileulLesDeux) {
+            await _tourSelonChemin();
+            etat.horsLigne = false;
+            etat.tentatives = 0;
+            etat.derniereErreur = null;
+            final t1 = maintenant();
+            _dernierOkEcrit = t1;
+            base.poserMeta('dernier_ok', t1);
+            return;
+          }
           if (chemin == cheminFileulRelais) {
             await cycleRelais();
             await _accuserResync();
@@ -514,15 +525,32 @@ class Fileul {
       return;
     }
     if (c == cheminFileulLesDeux) {
+      // Décision de la Direction du 24/11/2026 : LE RÉSEAU LOCAL D'ABORD, LE RELAIS EN SECOURS. Local réussi : le relais n'est relevé que pour ses accusés (une saisie partie par
+      // le relais avant le retour du réseau local), et sa panne ne rend PAS le poste « hors ligne ». Local en échec : le relais porte le tour, et sa panne aussi est une panne.
+      var localOk = false;
       try {
         await _tourLocal();
         etat.chemin = cheminFileulLocal;
+        localOk = true;
       } on _Suspendu {
         rethrow;
       } on _Epoque {
         rethrow;
       } catch (_) {
         etat.chemin = cheminFileulRelais;
+      }
+      if (localOk) {
+        if (!relie) return;
+        try {
+          await cycleRelais();
+          await _accuserResync();
+          etat.relaisErreur = null;
+        } on _Suspendu {
+          rethrow;
+        } catch (e) {
+          etat.relaisErreur = e is _ErrHttp ? (e.code ?? 'http_${e.statut}') : 'relais_injoignable';
+        }
+        return;
       }
       await cycleRelais();
       await _accuserResync();
@@ -708,6 +736,8 @@ class Fileul {
           if ((j['utilisateur'] ?? '') != '') 'utilisateur': j['utilisateur'],
           if (j['reprise'] is Map) 'reprise': j['reprise']
         });
+      case 'POST /appairer-relais':
+        return appairerParRelais(b, tours: (b['tours'] as num?)?.toInt() ?? 40);
       case 'GET /etat-portable':
         return (200, etatPortable());
       case 'POST /reprendre-etat':
@@ -776,7 +806,7 @@ class Fileul {
 
           'comptes_refuses': comptesRefuses, 'utilisateur': utilisateurPoste,
 
-          'chemin': etat.chemin, 'relie': relie, 'relais_erreur': etat.relaisErreur, 'a_reappairer': base.meta('relais_a_reappairer') == '1', 'relais_recu_n': base.metaInt('relais_recu_n'),
+          'chemin': etat.chemin, 'relie': relie, 'relais_erreur': etat.relaisErreur, 'a_reappairer': base.meta('relais_a_reappairer') == '1', 'attente_bienvenue': attenteBienvenue, 'relais_refus': base.meta('relais_refus') ?? '', 'relais_recu_n': base.metaInt('relais_recu_n'),
           'relais_a_deposer': base.select('SELECT COUNT(*) AS n FROM relais_envois WHERE depose=0').first['n'],
           'uuid': uuid, 'epoch': base.metaInt('epoch'), 'curseur': base.metaInt('curseur'),
           'en_attente': base.select("SELECT COUNT(*) AS n FROM file WHERE etat='en_attente'").first['n'],

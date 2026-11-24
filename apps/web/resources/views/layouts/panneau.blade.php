@@ -31,6 +31,7 @@
         'Sécurité' => [
             'panneau.journal' => ['Journal d’audit du relais', 'journal'],
             'panneau.superadmin' => ['Comptes superadmin', 'comptes'],
+            'panneau.securite' => ['Double authentification', 'cle'],
             'panneau.opacite' => ['Preuve d’opacité', 'cadenas'],
         ],
         'Exploitation' => [

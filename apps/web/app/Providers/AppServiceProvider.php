@@ -50,6 +50,8 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // (a) Le canal Livewire du panneau suit la même liste d'adresses que le panneau.
-        Livewire::setUpdateRoute(fn ($handle) => Route::post('/livewire/update', $handle)->middleware(['web', 'adresses-panneau']));
+        // (e) Lot K : la double authentification s'applique aussi au canal, et elle est PERSISTANTE (rejouée avec la route de la page d'origine du composant).
+        Livewire::setUpdateRoute(fn ($handle) => Route::post('/livewire/update', $handle)->middleware(['web', 'adresses-panneau', 'totp']));
+        Livewire::addPersistentMiddleware([\App\Http\Middleware\ExigerDoubleAuthentification::class]);
     }
 }

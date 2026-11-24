@@ -59,7 +59,8 @@ async function monde(opts = {}) {
     /* SIGH_MERE / SIGH_FILEUL / SIGH_MOBILE = dart : le MÊME banc pilote l'exécutable Dart (packages/sync_dart/build/) ;
        l'exécutable annonce « PRET <port> » sur sa sortie standard. On peut MÉLANGER (mère Dart, postes Node…). */
     const exe = { 'mere.js': 'mere', 'fileul.js': 'fileul', 'mobile.js': 'mobile', 'pair-fileul.js': 'pair' }[script];
-    if (exe && process.env['SIGH_' + exe.toUpperCase()] === 'dart') {
+    /* `opts.dart` (scénario FILEUL-RELAIS) : la mère et les postes sont TOUJOURS les exécutables Dart (le protocole des postes par le relais n'existe qu'en Dart). */
+    if (exe && (process.env['SIGH_' + exe.toUpperCase()] === 'dart' || (opts.dart && (exe === 'mere' || exe === 'fileul')))) {
       const bin = path.join(__dirname, '..', '..', 'sync_dart', 'build', exe + '_bundle', 'bundle', 'bin', exe);
       const proc = require('node:child_process').spawn(bin, args, { stdio: ['ignore', 'pipe', 'inherit'] });
       let tampon = '';
@@ -1182,6 +1183,7 @@ Object.assign(scenarios, require('./scenarios-appairage.js')({ monde, verifier: 
 Object.assign(scenarios, require('./scenarios-fiches-aide.js')({ monde, verifier: (...a) => verifier(...a), attendre, dormir, titre: (t) => { courant = t; } }));
 Object.assign(scenarios, require('./scenarios-aide-liasse.js')({ monde, verifier: (...a) => verifier(...a), attendre, dormir, titre: (t) => { courant = t; } }));
 Object.assign(scenarios, require('./scenarios-base-portable.js')({ monde, verifier: (...a) => verifier(...a), attendre, dormir, titre: (t) => { courant = t; } }));
+Object.assign(scenarios, require('./scenarios-fileul-relais.js')({ monde, verifier: (...a) => verifier(...a), attendre, dormir, titre: (t) => { courant = t; } }));
 Object.assign(scenarios, require('./scenarios-sms.js')({ monde, verifier: (...a) => verifier(...a), attendre, dormir, titre: (t) => { courant = t; } }));
 
 /* --- exécution ------------------------------------------------------------------------------ */

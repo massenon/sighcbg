@@ -19,7 +19,11 @@ class InstantaneSync {
       this.liaison,
       this.dernierSucces,
       this.echecs = const [],
-      this.detail = ''});
+      this.detail = '',
+      this.chemin});
+
+  /// Le chemin du dernier échange (`local`, `relais`) d'un poste fileul ; `null` : sans objet.
+  final String? chemin;
 
   /// Ce poste n'a aucune liaison à juger (aucune mère rejointe, ou mère sans relais) : « Autonome », jamais « Hors ligne ».
   final bool autonome;
@@ -60,7 +64,8 @@ EtatSync lireEtat(InstantaneSync i, {DateTime? depuis}) {
       liaison: i.liaison,
       dernierSucces: i.dernierSucces,
       echecs: i.echecs,
-      detail: i.detail);
+      detail: i.detail,
+      chemin: i.chemin);
   if (i.autonome) return fait(NiveauSync.autonome, avecDepuis: false);
   if (i.suspendu) return fait(NiveauSync.suspendu);
   if (i.horsLigne) return fait(NiveauSync.horsLigne);
@@ -111,7 +116,8 @@ class SourceSyncPeriodique extends ValueNotifier<EtatSync> {
         liaison: e.liaison,
         dernierSucces: e.dernierSucces,
         echecs: e.echecs,
-        detail: e.detail);
+        detail: e.detail,
+        chemin: e.chemin);
     value = e;
   }
 

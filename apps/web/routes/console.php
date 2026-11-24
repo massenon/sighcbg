@@ -21,3 +21,6 @@ Illuminate\Support\Facades\Schedule::command('relais:exporter')->dailyAt('03:00'
 
 /* ADR-0009 : envoi des SMS déposés par la mère, chaque minute (plafond du jour, cinq tentatives, effacement après envoi). Aucun démon : le cron `schedule:run`. */
 Illuminate\Support\Facades\Schedule::command('relais:sms-envoyer')->everyMinute()->withoutOverlapping();
+
+/* Lot K (consigne (e) du 24/11/2026) : secours de la double authentification par FICHIER déposé sur le serveur (sans SSH). Rien à faire tant que le fichier n'existe pas. */
+Illuminate\Support\Facades\Schedule::command('relais:totp-reinitialiser --fichier')->everyMinute()->withoutOverlapping();

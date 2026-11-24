@@ -26,6 +26,8 @@ return [
     'enveloppe_octets_max' => (int) env('RELAIS_ENVELOPPE_OCTETS_MAX', 4194304),
     'quota_boite_octets' => (int) env('RELAIS_QUOTA_BOITE_OCTETS', 67108864),
     'retention_boites_jours' => (int) env('RELAIS_RETENTION_BOITES_JOURS', 7),
+    // Lot I : fenêtre (jours) des échecs de dépôt et des renvois montrés au panneau (Boîtes, Synchronisation).
+    'echecs_jours' => (int) env('RELAIS_ECHECS_JOURS', 7),
 
     // CONSIGNES DE SÉCURITÉ DU RELAIS EN PRODUCTION (Direction, 24/11/2026 ; ADR-0010 ; liste de contrôle dans docs/guides/DEPLOIEMENT-CPANEL.md). Tout se règle dans le .env (sans SSH).
     // (a) Adresses autorisées pour le PANNEAU (IP ou CIDR, séparées par des virgules) ; vide : aucune restriction (essai seulement). Jamais appliqué aux routes des appareils.
@@ -33,14 +35,20 @@ return [
     // (b) HTTPS obligatoire (redirection des pages, refus nommé des appels d'API en HTTP) et durée HSTS (secondes ; 0 : pas d'en-tête).
     'https_obligatoire' => (bool) env('RELAIS_HTTPS_OBLIGATOIRE', false),
     'hsts_secondes' => (int) env('RELAIS_HSTS_SECONDES', 31536000),
-    // (c) En-têtes : politique de référent et CSP des pages HTML. Livewire 3 et Alpine (version standard) demandent 'unsafe-inline' et 'unsafe-eval' pour leurs scripts :
-    // à durcir avec la version CSP d'Alpine (plan, lot K). Aucune ressource externe : 'self' seulement.
+    // (c) En-têtes : politique de référent et CSP des pages HTML. Lot K : SANS 'unsafe-eval' ; Livewire sert sa version « CSP » d'Alpine (config/livewire.php, `csp_safe`), qui
+    // évalue les expressions par un analyseur au lieu de `new Function`. 'unsafe-inline' reste pour les scripts : deux
+    // pages (consultation, satisfaction) ont un bloc de script en ligne (Livewire, lui, ne pose aucun script en ligne) ; le retirer exigerait de sortir ces blocs dans des fichiers. Aucune ressource externe : 'self' seulement.
     'referrer_policy' => env('RELAIS_REFERRER_POLICY', 'same-origin'),
-    'csp' => env('RELAIS_CSP', "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self' data:; form-action 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'"),
+    'csp' => env('RELAIS_CSP', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self' data:; form-action 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'"),
     // (d) Limitation des tentatives par minute (blocage temporaire journalisé) : connexion au panneau, codes d'appairage, dépôts et relèves d'un appareil (la mère n'est pas limitée).
     'debit_connexion_par_minute' => (int) env('RELAIS_DEBIT_CONNEXION_PAR_MINUTE', 6),
     'debit_appairage_par_minute' => (int) env('RELAIS_DEBIT_APPAIRAGE_PAR_MINUTE', 10),
     'debit_appareil_par_minute' => (int) env('RELAIS_DEBIT_APPAREIL_PAR_MINUTE', 600),
+    // (e) Double authentification TOTP du panneau (lot K) : obligatoire en production (chaque compte l'active à sa première connexion) ; nombre de codes de secours ; fichier de
+    // secours (hors de public/) déposé par le gestionnaire de fichiers de cPanel pour réinitialiser un compte qui a perdu son téléphone (tâche planifiée relais:totp-reinitialiser).
+    'totp_obligatoire' => (bool) env('RELAIS_TOTP_OBLIGATOIRE', false),
+    'totp_codes_secours' => (int) env('RELAIS_TOTP_CODES_SECOURS', 10),
+    'totp_fichier_secours' => env('RELAIS_TOTP_FICHIER_SECOURS', storage_path('app/totp-reinitialiser.txt')),
     // (f) Journal d'accès du panneau (qui, quand, adresse, méthode et chemin ; jamais un corps).
     'journal_acces_panneau' => (bool) env('RELAIS_JOURNAL_ACCES_PANNEAU', true),
 

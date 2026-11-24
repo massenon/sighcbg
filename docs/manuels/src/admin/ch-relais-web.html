@@ -152,7 +152,7 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
 </figure>
 
 <h3 id="rw-synchro">7.4.3 Synchronisation</h3>
-<p>L’état de la mère, de ses postes (fileuls) et des téléphones : dernier contact, retard, enveloppes en attente. Lecture seule : des compteurs et des heures, jamais un contenu. Les pastilles disent <b>À jour</b>, <b>En retard</b> ou <b>Silencieux</b> ; « Non publié » signale une donnée que la mère n’a pas encore envoyée.</p>
+<p>L’état de la mère, de ses postes (fileuls) et des téléphones : dernier contact, retard, enveloppes en attente. La carte <b>Par le relais : postes fileuls et téléphones</b> montre, pour chaque appareil passé par le relais, le dernier échange, le retard (enveloppes publiées par la mère et pas encore relevées), la file vers la mère (dépôts pas encore accusés), les renvois et les échecs de dépôt nommés ; la carte « Mère » dit aussi le rang de son journal chiffré. Lecture seule : des compteurs et des heures, jamais un contenu. Les pastilles disent <b>À jour</b>, <b>En retard</b> ou <b>Silencieux</b> ; « Non publié » signale une donnée que la mère n’a pas encore envoyée.</p>
 <figure class="capture" data-capture="captures/relais-07-synchronisation" data-recadrage="0,0,1440,1100" data-cibles='[{"cle":"carte:MÈRE","de":"bas"},{"cle":"carte:FILEULS","de":"gauche"},{"cle":"carte:MOBILES","de":"gauche"}]'>
 <figcaption>Synchronisation : la mère, deux postes (l’un est silencieux) et les mobiles.</figcaption>
 </figure>
@@ -204,13 +204,13 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
 </div>
 
 <h3 id="rw-boites">7.4.6 Boîtes aux lettres</h3>
-<p>Pour chaque téléphone : enveloppes déposées par la mère (« Vers le mobile »), envoyées par le téléphone (« Depuis le mobile »), dernier rang reçu, taille, plus ancienne enveloppe. Une boîte qui grossit longtemps signale un téléphone éteint ou hors réseau.</p>
+<p>Pour chaque téléphone <b>et chaque poste fileul</b> : rangs publiés par la mère et relevés par l’appareil, rangs déposés par l’appareil et accusés par la mère, plancher de nettoyage, enveloppes et octets en attente, <b>renvois</b> (un dépôt reçu deux fois, appliqué une fois) et <b>échecs de dépôt nommés</b> sur 7 jours (« Boîte pleine », « Enveloppe trop grosse », « Rang déjà pris »), dernier échange, plus ancienne enveloppe ; le journal chiffré de la mère. Filtres : type d’appareil, « seulement en retard, silencieux ou en échec ». Une boîte qui grossit longtemps signale un appareil éteint ou hors réseau.</p>
 <figure class="capture" data-capture="captures/relais-13-boites" data-cibles='[{"cle":"carte:BOÎTES","de":"gauche"},{"cle":"col:Vers le mobile","de":"haut"}]'>
 <figcaption>Les boîtes aux lettres des deux téléphones.</figcaption>
 </figure>
 
 <h3 id="rw-codes">7.4.7 Codes d’appairage</h3>
-<p>Un code d’appairage est un code à usage unique qui relie un nouveau téléphone au relais. <b>Il se génère sur la console de la mère</b> (écran « Appareils et appairage ») ; le relais n’en garde que l’<b>empreinte</b> (jamais le code lisible) et la page est en <b>lecture seule</b>. Un code expire (15 minutes par défaut) et ne sert qu’une fois.</p>
+<p>Un code d’appairage est un code à usage unique qui relie un nouveau téléphone, ou un poste fileul, au relais. <b>Il se génère sur la console de la mère</b> (écran « Appareils et appairage ») ; le relais n’en garde que l’<b>empreinte</b> (jamais le code lisible, jamais l’utilisateur ni le rôle). Le panneau le <b>lit</b> (filtres par état et par type d’appareil) et peut le <b>couper d’urgence</b> (bouton <b>Couper</b> sur un code valide, journalisé) : un code coupé est refusé à l’appairage (<code>code_coupe</code>). Aucun code ne se crée au relais. Un code expire (15 minutes par défaut) et ne sert qu’une fois.</p>
 <figure class="capture" data-capture="captures/relais-14-codes" data-cibles='[{"cle":"carte:CODES VALIDES","de":"bas"},{"cle":"puce:Utilisé","de":"haut"},{"cle":"puce:Expiré","de":"haut"}]'>
 <figcaption>Codes : deux utilisés, un expiré.</figcaption>
 </figure>
@@ -546,6 +546,20 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
   <li>Le panneau n’est accessible qu’au superadmin ; toute action est <b>journalisée</b> ; la connexion est limitée à 6 essais par minute ; les pages portent <code>noindex</code> (pas d’indexation par les moteurs de recherche).</li>
   <li>Le relais ne charge <b>aucune ressource extérieure</b> (polices et scripts sont embarqués).</li>
   <li>La page <b>Preuve d’opacité</b> se consulte régulièrement : elle doit toujours dire « Aucune » clé au relais.</li>
-  <li>Le double facteur pour le panneau n’est pas encore disponible (colonne « Non activé »).</li>
+  <li>La <b>double authentification</b> du panneau (7.13) s’active par compte ; en production, <code>RELAIS_TOTP_OBLIGATOIRE=true</code> l’impose à chaque compte à sa connexion suivante.</li>
+</ul>
+
+<h2 id="rw-totp">7.13 La double authentification du panneau</h2>
+<p>Après le mot de passe, le panneau demande un <b>code à six chiffres</b> affiché par une application d’authentification du téléphone de l’administrateur (heure du téléphone à jour). Aucun service extérieur n’est appelé : le secret est engendré par le relais et conservé chiffré.</p>
+<h3>Procédure 13 : activer la double authentification</h3>
+<ol>
+  <li>Menu <b>Sécurité</b>, <b>Double authentification</b>, <b>Activer la double authentification</b>.</li>
+  <li>Dans l’application du téléphone, ajouter un compte « par clé de configuration » (type basé sur l’heure) et saisir la <b>clé</b> affichée (les espaces ne comptent pas). Aucun code QR n’est dessiné : la clé se saisit à la main.</li>
+  <li>Saisir le code que l’application affiche, puis <b>Confirmer</b>.</li>
+  <li>Recopier les <b>dix codes de secours</b> et les ranger hors de l’ordinateur : chacun ne sert qu’une fois, à la place du code du téléphone ; ils ne seront plus montrés.</li>
+</ol>
+<p><b>Nouveaux codes de secours</b> et <b>Désactiver</b> exigent un code valide. Activation, désactivation, codes refusés et codes de secours utilisés sont inscrits au <b>Journal d’audit</b>.</p>
+<div class="encadre attention"><span class="titre">Téléphone perdu et plus aucun code de secours</span><p>Dans cPanel, « Gestionnaire de fichiers », dossier du relais : créer le fichier <code>storage/app/totp-reinitialiser.txt</code> contenant le courriel du compte (une ligne). Dans la minute, la tâche planifiée désactive la double authentification de ce compte, efface le fichier et l’inscrit au journal. Se connecter avec le mot de passe, puis réactiver la double authentification.</p></div>
+<ul>
 </ul>
 

@@ -6,6 +6,8 @@ Décision d'architecture : `docs/architecture/adr/ADR-0010-fileuls-par-le-relais
 
 ## 1. Ce qui change pour la clinique
 
+> **Mis à jour le 24/11/2026 (ADR-0010 acceptée)** : le chemin PAR DÉFAUT est devenu `les_deux` (réseau local d'abord, relais en secours) ; le port 9000 du PC central reste ouvert. Suite : `docs/modifications/relais-suite-lots-24-11.md`.
+
 - Un poste fileul se synchronise **par le relais** (défaut) : il dépose ses saisies chiffrées au relais et y relève ce que la mère publie pour lui. Le relais ne voit que du chiffré, des rangs et des tailles ; chaque poste a sa **clé d'appareil**, que le relais ne connaît pas.
 - Le chemin se règle pour toute la clinique : paramètre daté **`sync.cheminFileul`** (`relais` par défaut, `local`, `les_deux`), famille « mere ». Deux réglages bornent le volume : `sync.fenetreRelaisFileul` (20 enveloppes d'avance) et `sync.trancheRelaisFileul` (300 opérations par tranche). Valeurs proposées, à valider.
 - **Repli** : un poste sans lettres de créance du relais (mère sans relais, ou relais injoignable à l'appairage) reste sur le réseau local ; il redemande ses lettres chaque minute quand il joint la mère.

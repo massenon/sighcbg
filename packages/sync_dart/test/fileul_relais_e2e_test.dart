@@ -8,7 +8,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:sigh_domaine/sigh_domaine.dart' show cheminFileulLesDeux, cheminFileulRelais;
+import 'package:sigh_domaine/sigh_domaine.dart' show cheminFileulLesDeux, cheminFileulLocal, cheminFileulRelais;
 import 'package:sigh_sync/src/fileul.dart';
 import 'package:sigh_sync/src/mere.dart';
 import 'package:test/test.dart';
@@ -99,7 +99,7 @@ void main() {
     }
   }
 
-  Future<Fileul> appairerPoste(String etiquette, {String chemin = cheminFileulRelais, int sondageMereMs = 60000}) async {
+  Future<Fileul> appairerPoste(String etiquette, {String? chemin = cheminFileulRelais, int sondageMereMs = 60000}) async {
     final code = await chez('POST', '/admin/code', {'etiquette': etiquette, 'role': 'fileul', 'profil': 'caissier'});
     expect(code['statut'], 200, reason: '$code');
     final f = Fileul(ConfigFileul(port: 0, mere: versMere.url, dbChemin: ':memory:', nom: etiquette, chemin: chemin, sondageMereMs: sondageMereMs));
@@ -183,6 +183,36 @@ void main() {
       final lignes = await mere.base.select("SELECT COUNT(*) AS n FROM operations WHERE id=?", [w['id']]);
       expect(lignes.first['n'], 1, reason: 'une seule application, quel que soit le nombre de chemins');
       expect('${f.base.select('SELECT etat FROM file WHERE id=?', [w['id']]).first['etat']}', 'acceptee');
+    });
+
+    test('BASCULE (défaut `les_deux`, décision du 24/11/2026) : réseau local d’abord ; réseau local coupé, le relais prend le relais ; rétabli, retour au local, même au milieu d’un échange ; zéro perte, zéro doublon ; la mère dit le chemin', () async {
+      final f = await appairerPoste('Accueil bascule', chemin: null); // aucune surcharge : le réglage de la clinique, défaut `les_deux`
+      expect(f.chemin, cheminFileulLesDeux);
+      String etatOp(Map<String, Object?> w) => '${f.base.select('SELECT etat FROM file WHERE id=?', [w['id']]).first['etat']}';
+      Map<String, Object?> saisie(String fiche) => f.ecrire({'type': 'creer', 'collection': 'patients', 'fiche': fiche, 'champs': {'nom': fiche.toUpperCase(), 'dateCreation': '2026-11-24'}});
+      final w1 = saisie('p-b1');
+      await attendre(() => etatOp(w1) == 'acceptee' && f.etat.chemin == cheminFileulLocal, [f], 'réseau local d’abord (chemin=${f.etat.chemin})');
+      expect((await chez('GET', '/admin/etat'))['chemins'], containsPair(f.uuid, 'local'));
+      versMere.coupe = true;
+      final w2 = saisie('p-b2');
+      await attendre(() => etatOp(w2) == 'acceptee' && f.etat.chemin == cheminFileulRelais, [f], 'le relais en secours (chemin=${f.etat.chemin}, erreur=${f.etat.derniereErreur})');
+      expect(f.etat.horsLigne, isFalse, reason: 'le relais porte le poste : il n’est pas hors ligne');
+      expect((await chez('GET', '/admin/etat'))['chemins'], containsPair(f.uuid, 'relais'));
+      // Une saisie déposée au relais, pas encore accusée ; le réseau local revient AU MILIEU de l'échange.
+      final w3 = saisie('p-b3');
+      await f.cycleRelais();
+      versMere.coupe = false;
+      await attendre(() => etatOp(w3) == 'acceptee' && f.etat.chemin == cheminFileulLocal, [f], 'retour au réseau local sans intervention (chemin=${f.etat.chemin})');
+      final w4 = saisie('p-b4');
+      await attendre(() => etatOp(w4) == 'acceptee' && f.base.select('SELECT 1 FROM relais_ops').isEmpty, [f], 'dernière saisie par le réseau local');
+      for (final w in [w1, w2, w3, w4]) {
+        final n = (await mere.base.select('SELECT COUNT(*) AS n FROM operations WHERE id=?', [w['id']])).first['n'];
+        expect(n, 1, reason: 'une seule application de ${w['id']}, quel que soit le chemin');
+      }
+      for (final p in ['p-b1', 'p-b2', 'p-b3', 'p-b4']) {
+        expect(await mere.lire('patients', p), isNotNull, reason: 'aucune perte : $p');
+      }
+      expect(f.base.select("SELECT 1 FROM file WHERE etat='en_attente'"), isEmpty);
     });
 
     test('ROTATION de la clé d’appareil puis RÉVOCATION : la synchronisation continue sous la clé neuve ; révoqué, le poste se suspend', () async {

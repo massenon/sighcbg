@@ -3,6 +3,13 @@ import 'package:sigh_poste/sync/etat_sync.dart';
 import 'package:sigh_poste/sync/source_sync.dart';
 
 void main() {
+  test('décision du 24/11/2026 : le chemin du dernier échange d’un fileul se dit « Réseau local », « Relais » ou « Hors ligne » ; sans objet pour la mère', () {
+    expect(libelleCheminSync(lireEtat(const InstantaneSync(liaison: LiaisonPoste.fileul, chemin: 'local'))), 'Réseau local');
+    expect(libelleCheminSync(lireEtat(const InstantaneSync(liaison: LiaisonPoste.fileul, chemin: 'relais'))), 'Relais');
+    expect(libelleCheminSync(lireEtat(const InstantaneSync(liaison: LiaisonPoste.fileul, chemin: 'local', horsLigne: true))), 'Hors ligne');
+    expect(libelleCheminSync(lireEtat(const InstantaneSync(liaison: LiaisonPoste.mere, chemin: 'local'))), isNull);
+  });
+
   test(
       'lecture de l\'état : suspendu > hors ligne > en cours > synchronisé, jamais un voyant muet',
       () {
