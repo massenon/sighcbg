@@ -457,3 +457,10 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Bandeaux | Environ 15 écrans de la mère | SUPPRIMER tous les bandeaux explicatifs restants des écrans de la mère (liste de `docs/modifications/console-mere-correctifs-24-11.md`) ; un message d'ÉTAT utile (refus nommé, état de liaison) n'est pas un bandeau explicatif et reste |
 | Rejoindre une clinique (images 168, 169) | Deux textes | SUPPRIMER : « Avec le code d'appairage affiché sur la console de la mère (réseau de la clinique ou relais), ou en demandant l'accès à l'administrateur de la clinique. » et « Votre demande est envoyée à la clinique ; un administrateur l'approuve (il peut changer le rôle) ou la refuse. Votre mot de passe est chiffré sur ce poste : il ne voyage jamais en clair. » |
 | Tests | Deux tests de synchronisation fragiles sous charge | CORRIGER `export_portable_test` et `utilisateur_attribue_mere_test` : indépendants de la charge de la machine |
+
+## Constats de l'essai piloté du 24/11/2026 (soir)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Essai piloté du 24/11/2026 (installateur avec OCR) | Émission d'un code d'appairage de mobile | À CORRIGER (bloquant) : le code généré à la console est « annulé » avec le motif « relais injoignable : code jamais émis » ; le relais (joignable) ne reçoit AUCUNE requête de la mère après l'activation : le pont de la mère vers le relais ne fonctionne plus (régression des lots récents sur le relais) |
+| Reprise de la mère après réinstallation | Remplacement d'une mère silencieuse | À CORRIGER : le dialogue « Activer la mère » refuse (« Une mère est déjà active… ») sans proposer le remplacement d'une mère silencieuse que le relais accepte pourtant (reprise après sinistre) ; offrir « Remplacer la mère » quand l'ancienne ne bat plus, avec confirmation renforcée |
