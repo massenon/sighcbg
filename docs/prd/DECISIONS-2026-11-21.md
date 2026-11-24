@@ -354,3 +354,9 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 |---|---|---|
 | Manuels : page de garde | Garde-fou | ENLEVÉ : la page de garde réelle (fichier hors dépôt) est celle de TOUS les manuels, versionnés compris ; sans fichier, couverture neutre sans échec |
 | Synchronisation des fileuls | Chemin par défaut (réseau local de la clinique avec PC central) | `les_deux` : LOCAL D'ABORD (direct avec le PC central, marche sans Internet), RELAIS EN SECOURS (mère injoignable, poste à distance) ; une seule file idempotente ; réglable par clinique ; le relais sert aussi aux téléphones et à la copie hors site |
+
+## Décision du 24/11/2026 (demande d'accès d'un fileul)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Rattachement d'un fileul installé avant l'appairage | « Rejoindre une clinique » avec choix du rôle | DEMANDE D'ACCÈS APPROUVÉE À LA MÈRE : le fileul saisit nom, rôle souhaité (rôles par défaut), identifiant et mot de passe (jamais en clair) ; la demande attend l'approbation de l'administrateur à la mère (qui peut changer le rôle ou refuser) ; à l'approbation le compte est créé, le poste est appairé et reçoit sa configuration ; d'ici là le poste est « en attente de rattachement » ; PAS d'inscription libre |
