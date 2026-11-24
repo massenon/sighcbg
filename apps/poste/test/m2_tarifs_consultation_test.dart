@@ -111,13 +111,14 @@ void main() {
       expect(find.text(money(6000, avecDevise: false)), findsWidgets);
     });
 
-    cas('un type de spécialité sans prix : la commande ouvre « Nouvelle prestation » préremplie (famille consultation, libellé de la spécialité)', (t) async {
+    cas('un type de spécialité sans prix : la commande ouvre « Fixer le prix » prérempli (famille consultation, libellé de la spécialité), jamais « Nouvelle prestation » (25/11/2026)', (t) async {
       final m = magasin();
       await ouvrir(t, m, 'm2-tarifs-consultation', role: 'admin');
       await t.enterText(find.byType(TextField).first, 'Santé publique');
       await t.pump(const Duration(milliseconds: 400));
       await toucher(t, find.byTooltip('Proposer / Modifier le prix').first);
-      expect(find.text('Nouvelle prestation'), findsWidgets);
+      expect(find.text('Fixer le prix'), findsWidgets);
+      expect(find.text('Nouvelle prestation'), findsNothing);
       final libelle = t.widget<TextField>(find.descendant(of: find.byKey(const Key('kit:champ:libelle')), matching: find.byType(TextField)));
       expect(libelle.controller?.text, 'Consultation — Santé publique');
     });

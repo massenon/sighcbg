@@ -57,8 +57,11 @@ void main() {
     expect(find.textContaining('Premier', findRichText: true), findsNothing);
   });
 
-  testWidgets('un contenu illisible s’affiche vide sans lever', (t) async {
+  testWidgets('un contenu qui n’est pas un document Delta (ancien texte brut) s’affiche tel quel, sans lever (25/11/2026)', (t) async {
     await t.pumpWidget(_hote(const EditeurTexteRiche(valeur: '{pas du json', lectureSeule: true)));
     expect(t.takeException(), isNull);
+    await t.pumpWidget(_hote(const EditeurTexteRiche(valeur: 'Ancienne observation\nsur deux lignes', lectureSeule: true)));
+    expect(t.takeException(), isNull);
+    expect(find.textContaining('Ancienne observation', findRichText: true), findsOneWidget);
   });
 }

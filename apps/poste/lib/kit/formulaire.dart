@@ -67,6 +67,7 @@ class ChampDef {
     this.lectureSeule = false,
     this.proposition,
     this.propositionDepend,
+    this.stockageTexte = false,
   });
 
   /// Séparateur de section : `col-span-6 border-t pt-3`, libellé 12/16 en 600, majuscules, interlettrage large.
@@ -89,7 +90,8 @@ class ChampDef {
         variables = const [],
         lectureSeule = false,
         proposition = null,
-        propositionDepend = null;
+        propositionDepend = null,
+        stockageTexte = false;
 
   final String nom;
   final String libelle;
@@ -131,6 +133,26 @@ class ChampDef {
   /// La valeur PROPOSÉE du champ à partir des autres : recalculée à chaque changement du champ [propositionDepend] (le texte du modèle quand on change de type de pièce).
   final String Function(Map<String, Object?> valeurs)? proposition;
   final String? propositionDepend;
+
+  /// Texte riche RÉTRO-COMPATIBLE (audit du 25/11/2026) : un champ multiligne d'avant l'éditeur riche garde son nom et son TEXTE BRUT ([nom] : impressions, exports, recherche, synchronisation
+  /// inchangés) ; le document Delta est rangé à côté, sous [nomRiche]. À l'ouverture, le Delta est relu s'il existe, sinon l'ancien texte brut est converti sans perte.
+  final bool stockageTexte;
+
+  /// Le champ qui porte le document Delta d'un champ à [stockageTexte] : `<nom>Riche`.
+  String get nomRiche => '${nom}Riche';
+}
+
+/// Le document Delta d'une valeur de champ riche : un Delta lisible tel quel, un ancien texte brut converti (sans perte), vide sinon.
+String deltaDeValeur(Object? v) {
+  final s = '${v ?? ''}';
+  if (s.trim().isEmpty) return '';
+  return texteRicheRefus(s) == null ? s : texteRicheDepuisTexte(s);
+}
+
+/// La valeur INITIALE d'un champ riche à [ChampDef.stockageTexte] dans une fiche : son Delta (`<nom>Riche`) s'il existe, sinon son ancien texte brut converti.
+String valeurRicheDeFiche(Map<String, Object?> fiche, String nom) {
+  final riche = '${fiche['${nom}Riche'] ?? ''}';
+  return riche.trim().isNotEmpty && !texteRicheVide(riche) ? riche : deltaDeValeur(fiche[nom]);
 }
 
 /// État d'un formulaire. Les valeurs sont des chaînes (texte, date ISO, nombre saisi), des `bool` (case) ou des `List<String>`.
@@ -139,6 +161,7 @@ class ControleurFormulaire extends ChangeNotifier {
     for (final c in champs) {
       if (c.type == TypeChamp.section) continue;
       var v = initial[c.nom];
+      if (c.type == TypeChamp.texteRiche && c.stockageTexte) v = valeurRicheDeFiche(initial, c.nom);
       // Une liste native sélectionne d'office sa première entrée : conservé pour les champs obligatoires.
       if (c.type == TypeChamp.select &&
           c.requis &&
@@ -207,6 +230,13 @@ class ControleurFormulaire extends ChangeNotifier {
       } else if (c.valider != null && !vide) {
         final m = c.valider!(v, _valeurs);
         if (m != null) erreurs[c.nom] = m;
+      }
+      if (c.type == TypeChamp.texteRiche && c.stockageTexte) {
+        // Le texte brut garde le nom du champ (rien ne change pour qui le lit) ; le Delta va à côté.
+        final delta = deltaDeValeur(v);
+        sortie[c.nom] = texteRicheVide(delta) ? '' : texteRicheEnTexte(delta);
+        sortie[c.nomRiche] = texteRicheVide(delta) ? '' : delta;
+        continue;
       }
       sortie[c.nom] = v;
     }
