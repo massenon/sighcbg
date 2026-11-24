@@ -115,7 +115,10 @@ void main() {
       expect((j as Map)['code'], 'appairage_en_attente');
       expect(f.attenteBienvenue, isTrue);
       mere = await lancerMere();
-      await attendre(() => !f.attenteBienvenue, [f], 'la mère relève le hello et répond (alertes=${mere.pont.alertes})');
+      // L'écran « Rejoindre » redemande : le code n'est pas représenté au relais (il est consommé), le poste attend de nouveau la bienvenue.
+      final (st3, j3) = await f.commande('POST /appairer-relais', {'adresse': c['adresse'], 'code': c['code'], 'cle': c['cle'], 'tours': 400}, const {});
+      expect(st3, 200, reason: '$j3 (alertes=${mere.pont.alertes})');
+      expect(f.attenteBienvenue, isFalse);
       expect(f.base.meta('jeton'), isNotEmpty);
       expect((await mere.base.select('SELECT 1 FROM appareils WHERE uuid=?', [f.uuid])), isNotEmpty);
     });

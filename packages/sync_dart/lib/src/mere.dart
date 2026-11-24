@@ -2298,6 +2298,8 @@ class Mere {
       }
       await base.exec("DELETE FROM meta WHERE k LIKE 'cle_code:%'");
       await evenement('info', 'relais', 'Relais changé : $ancienne → $adresse ; $n appareil(s) à réappairer');
+      // Le journal d'appairage (et donc la cloche des rôles qui gèrent l'appairage) le dit aussi : chaque appareil passé par le relais est à réappairer.
+      await journalAppairage(appEvtAppareilModifie, etiquette: 'Relais de la clinique', par: b['par'], motif: 'relais changé : $n appareil(s) à réappairer');
       return n;
     });
     return {'ok': true, 'adresse': adresse, 'a_reappairer': marques};

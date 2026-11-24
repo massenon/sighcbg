@@ -17,6 +17,8 @@ extension CanalRelaisFileul on Fileul {
   /// dépose un `hello` chiffré par la clé d'appairage, puis attend au plus [tours] tours la BIENVENUE de la mère (jetons, époque, profil, utilisateur, clé d'appareil neuve).
   /// Mère éteinte : 202 nommé, l'appairage se terminera seul à la prochaine relève de la mère. Refus nommés (adresse, code, clé, refus du relais ou de la mère).
   Future<(int, Object?)> appairerParRelais(Map<String, Object?> b, {int tours = 40}) async {
+    // Déjà en attente de la bienvenue (mère éteinte au premier essai) : on attend de nouveau, sans redemander le code au relais (il est consommé).
+    if (attenteBienvenue) return attendreBienvenue(tours: tours);
     final adresse = normaliserAdresseRelais('${b['adresse'] ?? ''}');
     final code = '${b['code'] ?? ''}'.trim();
     final cle = '${b['cle'] ?? ''}'.replaceAll(RegExp(r'\s'), '');

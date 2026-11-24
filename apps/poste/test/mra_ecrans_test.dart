@@ -197,6 +197,17 @@ Future<void> fin(WidgetTester t) async {
 
 Finder bouton(String libelle) => find.widgetWithText(BoutonSigh, libelle);
 
+/// Lot F et ADR-0010 : la mère rend la clé d'appairage et l'adresse du relais (`/admin/code-relais`), le nombre d'appareils à réappairer (`/admin/relais/changer`).
+class SourceRelaisMra extends SourceFauxMra {
+  @override
+  Future<Map<String, Object?>> appairage(String methode, String chemin, [Map<String, Object?>? corps]) async {
+    await super.appairage(methode, chemin, corps);
+    if (chemin == '/admin/code-relais') return {'ref': corps?['ref'], 'cle': 'CLE-APPAIRAGE-ESSAI', 'adresse': 'https://relais.exemple.bj'};
+    if (chemin == '/admin/relais/changer') return {'ok': true, 'a_reappairer': 2};
+    return {'ok': true};
+  }
+}
+
 /// Le champ « Nom » d'un formulaire d'appairage (le dernier champ texte est désormais la durée de validité).
 Finder champNom() => find.descendant(of: find.byKey(const Key('kit:champ:etiquette')), matching: find.byType(TextField));
 
@@ -260,6 +271,43 @@ void main() {
       expect(find.widgetWithText(BoutonSigh, 'Annuler le code'), findsOneWidget);
       expect(find.widgetWithText(BoutonSigh, 'Révoquer'), findsOneWidget, reason: 'un appareil révoqué n’a plus la commande');
       await _captureMra(t, '153-appairage-tableau-crud');
+      await fin(t);
+    });
+
+    testWidgets('ADR-0010 : « Tourner la clé », « Clé hors du bâtiment », « Changer de relais » et l’état « À réappairer » ; chaque geste part à la mère, jamais le code', (t) async {
+      final b = etatCrud();
+      final s = SourceRelaisMra()
+        ..etatMere = EtatMere(
+            epoch: 1, seqMax: 9, repSeq: 9, conflitsOuverts: 0, alertes: const [], derives: const [], bloques: const [], reinitOuverte: false, restauration: null,
+            codes: b.codes, codesClos: b.codesClos, appareils: b.appareils, aReappairer: const {'u-1'}, relaisAdresse: 'https://relais.exemple.bj');
+      await monter(t, EcranMraAppareils(source: s, maintenant: () => _t0), donnees: DonneesNavigation.depuisDossier(), magasin: magasinComptes(), taille: const Size(1900, 1100));
+      expect(find.text('À réappairer'), findsOneWidget, reason: 'l’appareil marqué après le changement de relais');
+      expect(find.byKey(const Key('mra-a-reappairer')), findsOneWidget);
+      // TOURNER LA CLÉ : confirmation, puis la route de la mère.
+      t.widget<BoutonSigh>(bouton('Tourner la clé')).onPressed!();
+      await t.pump(const Duration(milliseconds: 400));
+      expect(find.text('Tourner la clé de ce poste ?'), findsOneWidget);
+      expect(s.gestesAppairage, isEmpty, reason: 'rien ne part avant la confirmation');
+      await toucher(t, bouton('Tourner la clé').last);
+      expect(s.gestesAppairage.last.$1, '/admin/appareil/tourner-cle');
+      expect(s.gestesAppairage.last.$2['uuid'], 'u-1');
+      // CLÉ HORS DU BÂTIMENT pour le code de poste en attente : par sa référence ; la clé et l'adresse du relais s'affichent une fois.
+      t.widget<BoutonSigh>(bouton('Clé hors du bâtiment')).onPressed!();
+      await t.pump(const Duration(milliseconds: 400));
+      expect(s.gestesAppairage.last.$1, '/admin/code-relais');
+      expect(s.gestesAppairage.last.$2['ref'], 'r-1');
+      expect(find.text('CLE-APPAIRAGE-ESSAI'), findsOneWidget);
+      expect(find.textContaining('https://relais.exemple.bj'), findsWidgets);
+      expect(find.byKey(const Key('mra-cle-unique')), findsOneWidget);
+      await toucher(t, bouton('Fermer'));
+      // CHANGER DE RELAIS : adresse et secret du nouveau relais.
+      await toucher(t, find.byKey(const Key('mra-changer-relais')));
+      await t.enterText(find.byKey(const Key('mra-relais-nouveau')), 'https://nouveau.exemple.bj');
+      await t.enterText(find.byKey(const Key('mra-relais-secret')), 'secret-du-nouveau-relais');
+      await toucher(t, find.byKey(const Key('mra-relais-confirmer')));
+      expect(s.gestesAppairage.last.$1, '/admin/relais/changer');
+      expect(s.gestesAppairage.last.$2['adresse'], 'https://nouveau.exemple.bj');
+      expect(s.gestesAppairage.last.$2['secret'], 'secret-du-nouveau-relais');
       await fin(t);
     });
 

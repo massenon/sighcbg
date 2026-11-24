@@ -194,7 +194,9 @@ class EtatMere {
       this.marqueResync,
       this.acksResync = const [],
       this.codes = const [],
-      this.codesClos = const []});
+      this.codesClos = const [],
+      this.aReappairer = const {},
+      this.relaisAdresse = ''});
   final int epoch;
   final int seqMax;
   final int repSeq;
@@ -215,6 +217,10 @@ class EtatMere {
 
   /// Les codes jamais utilisés, EXPIRÉS ou ANNULÉS (ils restent au registre, RG-14).
   final List<CodeEnAttente> codesClos;
+
+  /// ADR-0010 : les appareils marqués « À réappairer » après un changement de relais, et l'adresse du relais en vigueur (vide : aucun relais).
+  final Set<String> aReappairer;
+  final String relaisAdresse;
 
   /// Opérations de la mère pas encore répliquées (chiffrées) vers le relais.
   int get retardRelais => seqMax - repSeq;
@@ -240,6 +246,8 @@ class EtatMere {
             .toList(),
         codes: ((j['codes'] ?? const []) as List).map((x) => CodeEnAttente.depuis((x as Map).cast<String, Object?>())).toList(),
         codesClos: ((j['codes_clos'] ?? const []) as List).map((x) => CodeEnAttente.depuis((x as Map).cast<String, Object?>())).toList(),
+        aReappairer: {for (final x in (j['a_reappairer'] as List? ?? const [])) '$x'},
+        relaisAdresse: '${j['relais_adresse'] ?? ''}',
       );
 }
 
@@ -294,8 +302,11 @@ class CodeReprise {
 /// Un code d'appairage (poste ordinaire) tel que la mère l'émet : le code, l'instant où il expire et la durée de validité QU'ELLE annonce. Un écran n'écrit jamais cette durée : si la mère
 /// n'annonce rien (`null`), il le dit. Le code ne figure dans aucune représentation texte.
 class CodeEmis {
-  const CodeEmis({required this.code, this.expireMs, this.validiteSecondes});
+  const CodeEmis({required this.code, this.expireMs, this.validiteSecondes, this.ref});
   final String code;
+
+  /// La référence du code (jamais le code) : elle sert à demander la clé d'appairage d'un poste hors du bâtiment (lot F).
+  final String? ref;
   final int? expireMs;
   final int? validiteSecondes;
   @override
@@ -377,7 +388,7 @@ class ClientMere {
   /// Le code d'un poste ordinaire AVEC la durée de validité que la mère annonce (réglage de la mère, daté et borné).
   Future<CodeEmis> emettreCodeAppareil(String etiquette, {String? profil, Map<String, Object?> attribution = const {}}) async {
     final r = await _appel('POST', '/admin/code', {'etiquette': etiquette, 'role': 'fileul', if (profil != null && profil.isNotEmpty) 'profil': profil, ...attribution});
-    return CodeEmis(code: '${r['code']}', expireMs: _entierOuNul(r['expire']), validiteSecondes: _entierOuNul(r['validite_s']));
+    return CodeEmis(code: '${r['code']}', expireMs: _entierOuNul(r['expire']), validiteSecondes: _entierOuNul(r['validite_s']), ref: r['ref'] == null ? null : '${r['ref']}');
   }
 
   Future<String> codeAppareil(String etiquette) async => (await emettreCodeAppareil(etiquette)).code;

@@ -479,6 +479,8 @@ Future<void> main() async {
     final consoleMere = ClientMere(base: Uri.parse('http://127.0.0.1:9000'), secretAdmin: secretAdminMere);
     installation.compterAppareils = () async => (await consoleMere.etat()).appareils.length;
     installation.rattacherMoteur = ({required adresse, required code}) => moteur.rattacher(adresse, code);
+    // Lot F (ADR-0010) : un poste hors du bâtiment rejoint la clinique par le relais seul (adresse du relais, code et clé d'appairage).
+    installation.rattacherParRelaisMoteur = ({required adresse, required code, required cle}) => moteur.rattacherParRelais(adresse, code, cle);
     installation.lireProfilPoste = () => moteur.profilPoste;
     installation.lireUtilisateurPoste = () => moteur.utilisateurPoste;
     // Le profil du poste (rôle fixé par le code d'appairage de la mère) borne les écrans ouverts ; l'utilisateur attribué est le seul à ouvrir une session : relus à chaque démarrage.

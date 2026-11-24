@@ -319,8 +319,126 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
     await actualiser();
   }
 
-  Future<void> _appairer({required bool mobile}) async {
+  /// LOT F (ADR-0010) : la CLÉ D'APPAIRAGE d'un poste HORS DU BÂTIMENT (il ne joint jamais la mère en réseau local). La mère la tire pour un code de poste en attente et déclare le
+  /// code au relais ; la clé s'affiche UNE fois, avec l'adresse du relais (le code, lui, s'est affiché à son émission). Refus nommé (relais non configuré, code utilisé…).
+  Future<void> _cleHorsBatiment({required String ref, required String etiquette, String? code}) async {
     final s = source;
+    if (s == null) return;
+    final Map<String, Object?> r;
+    try {
+      r = await s.appairage('POST', '/admin/code-relais', {'ref': ref, 'par': _par});
+    } catch (e) {
+      if (mounted) ToastsSigh.afficher(context, phraseRefusAppairage(e), type: TypeToast.erreur);
+      return;
+    }
+    if (!mounted) return;
+    final cle = '${r['cle'] ?? ''}';
+    final adresse = '${r['adresse'] ?? ''}';
+    final c = ContexteEcran.of(context);
+    await afficherModale<void>(context,
+        titre: 'Poste hors du bâtiment',
+        sousTitre: etiquette,
+        taille: TailleModale.sm,
+        corps: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Sur le poste, à « Rejoindre une clinique existante », choisir « Par le relais (Internet) » et saisir :', style: styleMraPetit),
+          const SizedBox(height: 8),
+          Text('Adresse du relais : $adresse', key: const Key('mra-relais-adresse')),
+          if (code != null) Text('Code d’appairage : $code', key: const Key('mra-relais-code')),
+          if (code == null) const Text('Code d’appairage : celui affiché à son émission (il ne se réaffiche pas).', style: styleMraPetit),
+          const SizedBox(height: 8),
+          const Text('Clé d’appairage :'),
+          SelectableText(cle, key: const Key('mra-cle-appairage'), style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+          const SizedBox(height: 8),
+          const Text('La clé ne s’affiche qu’une fois et ne sert qu’avec ce code. Ne jamais l’envoyer par messagerie : la remettre en main propre ou la dicter. La mère valide l’appairage quand elle relève le relais.',
+              key: Key('mra-cle-unique'), style: styleMraPetit),
+        ]),
+        pied: (fermer) => [
+              BoutonSigh(
+                  key: const Key('mra-cle-copier'),
+                  libelle: 'Copier la clé',
+                  icone: LucideIcons.copy,
+                  variante: VarianteBouton.secondaire,
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: cle));
+                    if (context.mounted) ToastsSigh.afficher(context, 'Clé copiée.', type: TypeToast.succes);
+                  }),
+              BoutonSigh(
+                  key: const Key('mra-cle-imprimer'),
+                  libelle: 'Imprimer',
+                  icone: LucideIcons.printer,
+                  variante: VarianteBouton.secondaire,
+                  onPressed: () => afficherApercu(
+                      context,
+                      PieceA4(
+                          titre: 'Appairage d’un poste hors du bâtiment',
+                          sousTitre: etiquette,
+                          reference: PieceA4.reference_(c.aujourdhui, ImpressionPoste.prochainNumero()),
+                          utilisateur: _par,
+                          edite: c.aujourdhui,
+                          cartouche: [('Appareil', etiquette), ('Type', 'Poste fileul (par le relais)'), ('Adresse du relais', adresse)],
+                          blocs: [
+                            if (code != null) BlocTexte('Code : $code', gras: true),
+                            BlocTexte('Clé d’appairage : $cle', gras: true),
+                            const BlocTexte('À saisir sur le poste, « Rejoindre une clinique existante », « Par le relais (Internet) ». Usage unique. Ne pas transmettre par messagerie.'),
+                          ]))),
+              BoutonSigh(libelle: 'Fermer', onPressed: fermer),
+            ]);
+  }
+
+  /// TOURNER LA CLÉ (ADR-0010) d'un poste relié au relais : soupçon de fuite, rotation périodique. La mère tire une clé neuve, la bascule se fait à un rang annoncé ; rien ne se perd.
+  /// Journalisé (« appareil modifié : clé du relais tournée ») et annoncé à la cloche des rôles qui gèrent l'appairage.
+  Future<void> _tournerCle(Appareil a) async {
+    final ok = await confirmerSigh(context,
+        titre: 'Tourner la clé de ce poste ?',
+        message:
+            '« ${a.etiquette.isEmpty ? a.uuid : a.etiquette} » recevra une clé d’appareil neuve par sa boîte du relais. Ses saisies continuent ; l’ancienne clé reste lisible pour ce qui est déjà en route.',
+        libelleOk: 'Tourner la clé');
+    if (!ok || !mounted) return;
+    await _geste('/admin/appareil/tourner-cle', {'uuid': a.uuid, 'par': _par}, ok: 'Clé tournée : le poste la reçoit à son prochain échange avec le relais.');
+  }
+
+  /// CHANGER DE RELAIS (ADR-0010 : déplacement vers un autre hébergement). Nouvelle adresse et secret de la mère du NOUVEAU relais ; la mère l'éprouve d'abord (rien ne change s'il
+  /// refuse) ; puis chaque appareil passé par le relais est « À réappairer » (ses données locales sont gardées). Les postes qui joignent la mère se relient seuls ; les téléphones et
+  /// les postes hors du bâtiment reçoivent un nouveau code. Le service de la mère doit être redémarré ensuite (sauvegarde hors site).
+  Future<void> _changerRelais(String actuel) async {
+    final adresse = TextEditingController(text: 'https://');
+    final secret = TextEditingController();
+    final ok = await afficherModale<bool>(context,
+        titre: 'Changer de relais',
+        sousTitre: actuel.isEmpty ? 'Aucun relais en vigueur' : 'Relais actuel : $actuel',
+        taille: TailleModale.sm,
+        corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          TextField(key: const Key('mra-relais-nouveau'), controller: adresse, decoration: const InputDecoration(labelText: 'Adresse du nouveau relais (https://…)')),
+          const SizedBox(height: 8),
+          TextField(key: const Key('mra-relais-secret'), controller: secret, obscureText: true, decoration: const InputDecoration(labelText: 'Secret de la mère du nouveau relais (RELAIS_SECRET_MERE)')),
+          const SizedBox(height: 12),
+          const NoteSigh(
+              'Le nouveau relais est éprouvé d’abord : s’il refuse, rien ne change. Ensuite, chaque poste et chaque téléphone passé par le relais est « À réappairer » : leurs données locales sont gardées. Les postes qui joignent la mère en réseau local se relient seuls ; les téléphones et les postes hors du bâtiment demandent un nouveau code. Redémarrer ensuite le service de la mère.',
+              icone: LucideIcons.triangleAlert,
+              ton: TonSigh.attention),
+        ]),
+        pied: (fermer) => [
+              BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+              BoutonSigh(key: const Key('mra-relais-confirmer'), libelle: 'Changer de relais', variante: VarianteBouton.danger, onPressed: () => Navigator.of(context).pop(true)),
+            ]);
+    // Les contrôleurs ne sont pas libérés ici : la modale se ferme encore (animation) ; ils suivent l'écran.
+    final a = adresse.text.trim();
+    final sec = secret.text;
+    if (ok != true || !mounted) return;
+    final s = source;
+    if (s == null) return;
+    try {
+      final r = await s.appairage('POST', '/admin/relais/changer', {'adresse': a, 'secret': sec, 'par': _par});
+      if (mounted) {
+        ToastsSigh.afficher(context, 'Relais changé : ${r['a_reappairer'] ?? 0} appareil(s) à réappairer. Redémarrer le service de la mère.', type: TypeToast.succes);
+      }
+    } catch (e) {
+      if (mounted) ToastsSigh.afficher(context, phraseRefusAppairage(e), type: TypeToast.erreur);
+    }
+    await actualiser();
+  }
+
+  Future<void> _appairer({required bool mobile}) async {    final s = source;
     if (s == null) return;
     final String etiquette;
     String profil = '';
@@ -360,7 +478,7 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
         if (mounted) await _afficherCode(etiquette: etiquette, code: r.code, cle: r.cle, validite: r.validiteSecondes, profil: profil, fonction: fonction, utilisateur: utilisateur?.libelle);
       } else {
         final r = await s.codeAppareilEmis(etiquette, profil: profilPoste, attribution: att);
-        if (mounted) await _afficherCode(etiquette: etiquette, code: r.code, validite: r.validiteSecondes, profilPoste: profilPoste, utilisateur: utilisateur?.libelle);
+        if (mounted) await _afficherCode(etiquette: etiquette, code: r.code, validite: r.validiteSecondes, profilPoste: profilPoste, utilisateur: utilisateur?.libelle, ref: r.ref);
       }
       await actualiser();
     } catch (e) {
@@ -370,7 +488,7 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
 
   /// L'AFFICHAGE UNIQUE du code (il ne se relit jamais ensuite : la mère n'en garde que la référence au tableau), avec Copier et Imprimer.
   Future<void> _afficherCode(
-      {required String etiquette, required String code, String? cle, int? validite, String profil = '', String? fonction, String? profilPoste, String? utilisateur}) async {
+      {required String etiquette, required String code, String? cle, int? validite, String profil = '', String? fonction, String? profilPoste, String? utilisateur, String? ref}) async {
     final matrice = ContexteEcran.of(context).donnees?.matrice;
     final c = ContexteEcran.of(context);
     await afficherModale<void>(context,
@@ -395,6 +513,14 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
           ],
         ]),
         pied: (fermer) => [
+              // Lot F : un POSTE hors du bâtiment s'appaire par le relais seul ; la clé d'appairage se demande ici, une fois (relais configuré).
+              if (cle == null && ref != null && (_etat.valeur?.relaisAdresse ?? '').isNotEmpty)
+                BoutonSigh(
+                    key: const Key('mra-hors-batiment'),
+                    libelle: 'Poste hors du bâtiment',
+                    icone: LucideIcons.globe,
+                    variante: VarianteBouton.secondaire,
+                    onPressed: () => _cleHorsBatiment(ref: ref, etiquette: etiquette, code: code)),
               BoutonSigh(
                   key: const Key('mra-copier'),
                   libelle: 'Copier',
@@ -482,7 +608,14 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
           if (gerer) BoutonSigh(libelle: 'Appairer un poste', icone: LucideIcons.monitor, onPressed: () => _appairer(mobile: false)),
           if (gerer) BoutonSigh(libelle: 'Appairer un mobile', icone: LucideIcons.smartphone, variante: VarianteBouton.secondaire, onPressed: () => _appairer(mobile: true)),
           BoutonSigh(libelle: 'Renvoyer vers tous', icone: LucideIcons.refreshCw, variante: VarianteBouton.secondaire, onPressed: _renvoyer),
+          if (gerer && e != null) BoutonSigh(key: const Key('mra-changer-relais'), libelle: 'Changer de relais', icone: LucideIcons.globe, variante: VarianteBouton.secondaire, onPressed: () => _changerRelais(e.relaisAdresse)),
         ]),
+      // ADR-0010 : après un changement de relais, les appareils à réappairer sont dits (leurs données locales sont gardées).
+      if (e != null && e.aReappairer.isNotEmpty)
+        NoteSigh(
+            'À réappairer après le changement de relais : ${e.aReappairer.map((u) => nomAppareil(u, noms)).join(', ')}. Un poste qui joint la mère en réseau local se relie seul ; sinon, lui donner un nouveau code (et, hors du bâtiment, une clé d’appairage).',
+            key: const Key('mra-a-reappairer'),
+            ton: TonSigh.attention),
       Align(
           alignment: Alignment.centerLeft,
           child: BoutonSigh(
@@ -547,8 +680,12 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
                           ? 'À vérifier (écart ${(a.deriveMs / 60000).round()} min)'
                           : 'Conforme',
                   'version': a.version ?? nonDisponible,
-                  'etat': a.revoque ? appLibelleEtat(appEtatRevoque) : (e.bloques.contains(a.uuid) ? appLibelleEtat(appEtatBloque) : appLibelleEtat(appEtatAppaire)),
-                  'ton': a.revoque ? TonSigh.danger : (e.bloques.contains(a.uuid) ? TonSigh.attention : TonSigh.succes),
+                  'etat': a.revoque
+                      ? appLibelleEtat(appEtatRevoque)
+                      : e.aReappairer.contains(a.uuid)
+                          ? 'À réappairer'
+                          : (e.bloques.contains(a.uuid) ? appLibelleEtat(appEtatBloque) : appLibelleEtat(appEtatAppaire)),
+                  'ton': a.revoque ? TonSigh.danger : (e.aReappairer.contains(a.uuid) || e.bloques.contains(a.uuid) ? TonSigh.attention : TonSigh.succes),
                 },
               // Les codes jamais utilisés, EXPIRÉS ou ANNULÉS : ils restent au registre (RG-14).
               for (final (i, c) in (e?.codesClos ?? const <CodeEnAttente>[]).indexed) ligneCode('clos:${c.ref ?? i}', c),
@@ -565,6 +702,8 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
                       final enAttente = !b.annule && b.expire.isAfter(maintenant());
                       return [
                         if (enAttente) BoutonSigh(libelle: 'Modifier', taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _modifierCode(b)),
+                        if (enAttente && b.role != 'mobile' && e!.relaisAdresse.isNotEmpty)
+                          BoutonSigh(libelle: 'Clé hors du bâtiment', taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _cleHorsBatiment(ref: b.ref!, etiquette: b.etiquette)),
                         BoutonSigh(libelle: 'Régénérer', taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _regenerer(b)),
                         if (enAttente) BoutonSigh(libelle: 'Annuler le code', taille: TailleBouton.sm, variante: VarianteBouton.danger, onPressed: () => _annuler(b)),
                       ];
@@ -574,6 +713,8 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
                       if (!b.revoque && e!.bloques.contains(b.uuid))
                         BoutonSigh(libelle: 'Débloquer', taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => geste((x) => x.debloquer(b.uuid), ok: 'Appareil débloqué.')),
                       if (!b.revoque && gerer) BoutonSigh(libelle: 'Modifier', taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _modifierAppareil(b)),
+                      if (!b.revoque && gerer && b.role == 'fileul' && e!.relaisAdresse.isNotEmpty)
+                        BoutonSigh(libelle: 'Tourner la clé', taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _tournerCle(b)),
                       if (!b.revoque && gerer) BoutonSigh(libelle: 'Révoquer', taille: TailleBouton.sm, variante: VarianteBouton.danger, onPressed: () => _revoquer(b)),
                     ];
                   }
@@ -584,6 +725,9 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
         ('Modifier', 'un code en attente : nom, utilisateur, profil ; un appareil appairé : nom, utilisateur, profil (nouvelle version datée, reçue à son prochain échange).'),
         ('Régénérer, Annuler le code', 'un nouveau code remplace l’ancien (annulé) ; un code annulé ou expiré reste au registre.'),
         ('Révoquer', 'motif obligatoire ; l’appareil est coupé à son prochain échange ; ses données locales sont conservées ; la ligne reste (aucune suppression).'),
+        ('Poste hors du bâtiment, Clé hors du bâtiment', 'pour un code de poste en attente : une clé d’appairage affichée une fois avec l’adresse du relais ; le poste s’appaire par le relais seul, la mère valide à sa relève.'),
+        ('Tourner la clé', 'une clé d’appareil neuve pour un poste relié au relais (soupçon de fuite, rotation) ; journalisée et annoncée à la cloche.'),
+        ('Changer de relais', 'nouvelle adresse et secret, nouveau relais éprouvé d’abord ; chaque appareil passé par le relais devient « À réappairer », ses données locales sont gardées ; journalisé et annoncé à la cloche.'),
         ('Notifications', 'chaque événement (code émis, modifié, annulé, expiré ; appareil appairé, modifié, révoqué ; échec d’appairage) est écrit au journal et annoncé à la cloche des rôles qui gèrent l’appairage.'),
       ]),
     ]);

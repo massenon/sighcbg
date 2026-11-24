@@ -76,6 +76,19 @@ class MoteurFileul {
     return appairer(code);
   }
 
+  /// LOT F (ADR-0010) : rattache ce poste à une clinique PAR LE RELAIS SEUL (poste hors du bâtiment) : adresse du relais, code d'appairage et clé d'appairage montrés par la
+  /// console de la mère. Rend `true` si la mère a validé l'appairage, `false` s'il est EN ATTENTE (mère éteinte : il se terminera seul ; un nouvel appel attend de nouveau).
+  /// Refus nommé (`StateError` « code — motif ») sinon.
+  Future<bool> rattacherParRelais(String adresse, String code, String cle) async {
+    final (statut, corps) = await _fileul.commande('POST /appairer-relais', {'adresse': adresse, 'code': code, 'cle': cle}, const {});
+    if (statut == 202) return false;
+    if (statut >= 400) {
+      final c = corps is Map ? corps : const {};
+      throw StateError('${c['code'] ?? 'appairage_refuse'}${c['motif'] != null ? ' — ${c['motif']}' : ''}');
+    }
+    return true;
+  }
+
   /// Les fiches d'une collection telles que la mère les a diffusées (état confirmé du fileul).
   Future<List<PieceSync>> liste(String collection) => pieces.liste(collection);
 
@@ -165,8 +178,8 @@ class MoteurFileul {
           if (j['a_reappairer'] == true)
             const EchecSync(
                 code: 'a_reappairer',
-                motif: 'Le relais de la clinique a changé : ce poste est à réappairer. Ses données sont gardées et ses saisies repartiront.',
-                geste: 'Il se relie seul dès qu’il joint la mère en réseau local ; sinon, demander un nouveau code à l’administrateur'),
+                motif: 'Ce poste doit être réappairé : le relais de la clinique a changé. Ses données sont gardées et ses saisies repartiront.',
+                geste: 'Demandez un nouveau code à l’administrateur (il se relie aussi seul s’il joint la mère en réseau local)'),
           for (final r in refus) EchecSync(code: r.code, motif: r.motif.isEmpty ? 'La mère a refusé cette saisie.' : r.motif, geste: r.geste),
         ],
         detail: base.suspendu

@@ -423,6 +423,52 @@ void mainRejoindre() {
       await fin(t);
     });
 
+    testWidgets('LOT F : par le relais (poste hors du bâtiment) : adresse du RELAIS, code et clé ; refus nommés ; attente de la mère dite, puis « Vérifier de nouveau » rattache', (t) async {
+      final m = await posteNeuf(t);
+      final service = ServiceInstallation.de(m);
+      var validee = false;
+      final appels = <String>[];
+      service.rattacherParRelaisMoteur = ({required adresse, required code, required cle}) async {
+        appels.add('$adresse $code $cle');
+        if (cle == 'COURTE') throw StateError('cle_appairage_invalide — clé incomplète');
+        if (code == 'COUPE234') throw StateError('code_coupe — coupé au panneau');
+        return validee;
+      };
+      final s = SessionPoste(exigeConnexion: true, horloge: () => auj);
+      await monter(t, m, s);
+      await toucher(t, find.byKey(const Key('ins:rejoindre')));
+      await toucher(t, find.text('Par le relais (Internet)'));
+      expect(find.text('Adresse du relais'), findsOneWidget);
+      expect(find.byKey(const Key('rej:cle')), findsOneWidget, reason: 'la clé d’appairage se saisit avec le code');
+
+      await saisir(t, 'rej:adresse', 'https://relais.exemple.bj');
+      await saisir(t, 'rej:code', 'ABCD2345');
+      await saisir(t, 'rej:cle', 'COURTE');
+      await toucher(t, find.byKey(const Key('rej:valider')));
+      await calculer(t);
+      expect(find.textContaining('n’est pas complète'), findsOneWidget);
+      await saisir(t, 'rej:code', 'COUPE234');
+      await saisir(t, 'rej:cle', 'CLE-ESSAI');
+      await toucher(t, find.byKey(const Key('rej:valider')));
+      await calculer(t);
+      expect(find.textContaining('coupé au panneau du relais'), findsOneWidget);
+
+      // La mère n'a pas encore relevé le relais : ce n'est pas un refus, l'écran le dit et propose de vérifier de nouveau.
+      await saisir(t, 'rej:code', 'ABCD2345');
+      await toucher(t, find.byKey(const Key('rej:valider')));
+      await calculer(t);
+      expect(find.byKey(const Key('rej:attente-mere')), findsOneWidget);
+      expect(find.text('Vérifier de nouveau'), findsOneWidget);
+      expect(service.rattache, isFalse);
+      validee = true;
+      await toucher(t, find.byKey(const Key('rej:valider')));
+      await calculer(t);
+      expect(service.rattache, isTrue);
+      expect(appels.last, 'https://relais.exemple.bj ABCD2345 CLE-ESSAI');
+      expect(find.text('Réception de la configuration'), findsOneWidget);
+      await fin(t);
+    });
+
     testWidgets('un CODE DE REPRISE se saisit au même endroit : l’écran dit ce que la mère a repris, et nomme les refus (poste inconnu, déjà repris)', (t) async {
       final m = await posteNeuf(t);
       final service = ServiceInstallation.de(m);

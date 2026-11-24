@@ -90,6 +90,13 @@ class ServiceInstallation extends ChangeNotifier {
   /// Rend ce que la mère rapporte d'une REPRISE d'identité (`{de, plages, baux}`) ou `null` (appairage ordinaire).
   Future<Object?> Function({required String adresse, required String code})? rattacherMoteur;
 
+  /// LOT F (ADR-0010) : le geste réel de rattachement PAR LE RELAIS SEUL (posé par `main`) : adresse du relais, code et clé d'appairage. Rend `true` (la mère a validé) ou
+  /// `false` (en attente : la mère n'a pas encore relevé le relais).
+  Future<bool> Function({required String adresse, required String code, required String cle})? rattacherParRelaisMoteur;
+
+  /// Le texte rendu par [rejoindre] quand l'appairage par le relais attend la mère : ce n'est pas un refus, l'écran le dit comme une attente.
+  static const attenteMere = 'Le relais a accepté le code : la mère validera l’appairage à sa prochaine relève. Laissez ce poste allumé et relié à Internet, puis « Vérifier de nouveau ».';
+
   /// Le profil du poste que la mère a fixé à l'appairage (posé par `main`, qui détient le moteur) ; `null` : aucun, le poste n'est pas borné.
   String? Function()? lireProfilPoste;
 
@@ -128,22 +135,41 @@ class ServiceInstallation extends ChangeNotifier {
     return null;
   }
 
+  /// Les règles de l'adresse du RELAIS (lot F) : `https://hôte` (ex. `https://relais.exemple.bj`) ; `http://` n'est admis que pour un essai.
+  static String? controlerAdresseRelais(String saisie) {
+    final a = saisie.trim();
+    if (a.isEmpty) return 'L’adresse du relais est obligatoire.';
+    if (!_adresse.hasMatch(a)) return 'Adresse invalide : saisissez l’adresse du relais, https://… (ex. https://relais.exemple.bj).';
+    return null;
+  }
+
   /// REJOINDRE UNE CLINIQUE : redirige le moteur vers la mère, consomme le code d'appairage, range l'adresse et marque le poste RATTACHÉ. L'assistant n'a
   /// plus rien à proposer sur un poste rattaché : il est clos d'office. Rend le refus NOMMÉ (code expiré, déjà utilisé, mère injoignable…), ou `null`.
-  Future<String?> rejoindre({required String adresse, required String code, required DateTime maintenant}) async {
-    final refusAdresse = controlerAdresse(adresse);
+  ///
+  /// [cle] non vide : appairage PAR LE RELAIS SEUL (lot F, poste hors du bâtiment) ; [adresse] est alors celle du RELAIS. En attente de la mère : rend [attenteMere].
+  Future<String?> rejoindre({required String adresse, required String code, required DateTime maintenant, String cle = ''}) async {
+    final parRelais = cle.trim().isNotEmpty;
+    final refusAdresse = parRelais ? controlerAdresseRelais(adresse) : controlerAdresse(adresse);
     if (refusAdresse != null) return refusAdresse;
     if (code.trim().isEmpty) return 'Le code d’appairage est obligatoire.';
     final geste = rattacherMoteur;
-    if (geste == null) return 'Le rattachement à une clinique n’est pas disponible sur ce poste.';
+    final gesteRelais = rattacherParRelaisMoteur;
+    if ((parRelais ? gesteRelais : geste) == null) return 'Le rattachement à une clinique n’est pas disponible sur ce poste.';
     final a = adresse.trim().replaceAll(RegExp(r'/+$'), '');
     derniereReprise = null;
     try {
-      derniereReprise = repLireRepriseFaite(await geste(adresse: a, code: code.trim().toUpperCase()));
+      if (parRelais) {
+        final valide = await gesteRelais!(adresse: a, code: code.trim().toUpperCase(), cle: cle.trim());
+        if (!valide) return attenteMere;
+      } else {
+        derniereReprise = repLireRepriseFaite(await geste!(adresse: a, code: code.trim().toUpperCase()));
+      }
     } on StateError catch (e) {
       return _motifAppairage(e.message);
     } catch (e) {
-      return 'La mère n’a pas répondu à $a (${e.runtimeType}). Vérifiez l’adresse, le réseau et que la mère est démarrée.';
+      return parRelais
+          ? 'Le relais n’a pas répondu à $a (${e.runtimeType}). Vérifiez l’adresse et la connexion Internet de ce poste.'
+          : 'La mère n’a pas répondu à $a (${e.runtimeType}). Vérifiez l’adresse, le réseau et que la mère est démarrée.';
     }
     final st = _stockage;
     if (st != null) {
@@ -151,7 +177,8 @@ class ServiceInstallation extends ChangeNotifier {
       final clos = EtatInstallation.vide.creer(maintenant: maintenant, par: 'Rattachement').cloturer(maintenant: maintenant, par: 'Rattachement');
       final profil = lireProfilPoste?.call() ?? '';
       final utilisateur = lireUtilisateurPoste?.call() ?? '';
-      _parametres = courant.avec(adresseMere: a, rejoint: true, installation: clos, profilPoste: profil, utilisateurPoste: utilisateur);
+      // Par le relais, l'adresse de la MÈRE n'est pas connue de ce poste : on garde celle qu'il avait (le chemin local reste un accélérateur facultatif).
+      _parametres = courant.avec(adresseMere: parRelais ? courant.adresseMere : a, rejoint: true, installation: clos, profilPoste: profil, utilisateurPoste: utilisateur);
       await st.ecrire(_parametres!);
       _etat = clos;
       ProfilPosteCourant.valeur.value = profil.isEmpty ? null : profil;
@@ -180,6 +207,13 @@ class ServiceInstallation extends ChangeNotifier {
       'code_utilise' => 'Ce code d’appairage a déjà servi. Demandez-en un nouveau sur la mère.',
       'appareil_deja_appaire' => 'Cet appareil est déjà appairé : demandez à la mère de le révoquer, puis de générer un nouveau code.',
       'code_invalide' || 'code_inconnu' => 'Code d’appairage inconnu. Vérifiez-le ou demandez-en un nouveau sur la mère.',
+      // Lot F : refus de l'appairage par le relais (relais, clé, mère qui relève).
+      'code_annule' => 'Ce code a été annulé sur la mère. Demandez-en un nouveau.',
+      'code_coupe' => 'Ce code a été coupé au panneau du relais. Demandez un nouveau code à la console de la mère.',
+      'cle_appairage_invalide' => 'La clé d’appairage saisie n’est pas complète : recopiez-la telle que la console de la mère l’affiche avec le code.',
+      'adresse_relais_invalide' => 'L’adresse du relais n’est pas valide : saisissez https://… telle que l’administrateur l’a donnée.',
+      'relais_injoignable' => 'Le relais ne répond pas. Vérifiez l’adresse et la connexion Internet de ce poste.',
+      'deja_appaire' => 'Ce poste est déjà appairé à une clinique.',
       // Un code de REPRISE refusé : le poste à remplacer est inconnu de la mère, ou a déjà été repris (règles du domaine, mêmes mots que la console de la mère).
       'appareil_inconnu' || 'deja_repris' => '${repRefus(code, motifMere: motifMere).motif} ${repRefus(code, motifMere: motifMere).geste}',
       _ => 'La mère a refusé l’appairage : $brut',
