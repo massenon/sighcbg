@@ -2863,9 +2863,12 @@
    "id": "mere-integrite",
    "mesure": true,
    "attendus": 12,
-   "presents": 12,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 10,
+   "taux": 0.833,
+   "manquants": [
+    "débloquer",
+    "révoquer"
+   ]
   },
   {
    "id": "mere-journal-operations",

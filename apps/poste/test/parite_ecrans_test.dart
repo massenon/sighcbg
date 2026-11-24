@@ -326,6 +326,9 @@ const Map<String, Set<String>> _retiresParDecision = {
   // 24/11/2026 : le tableau « Appairage des postes et des mobiles » est refait en CRUD complet : la colonne « Agent » devient « Utilisateur système » (le code est attribué à un compte) et « Dernier contact » devient « Dernier échange » ; écart voulu.
   // 24/11/2026 (essai piloté, image 167) : le compteur « Horloge à vérifier » quitte l'écran (la colonne Horloge et la note des appareils en dérive restent) ; écart voulu.
   'mere-appareils': {'agent', 'dernier contact', 'horloge à vérifier'},
+  // 24/11/2026 (routes de la console, bandeaux) : la note d'explication « Débloquer remet l'appareil… ; Révoquer le retire… » quitte l'écran Intégrité. Les commandes Débloquer et
+  // Révoquer restent sur chaque ligne d'appareil bloqué : sans appareil bloqué (jeu de mesure), leur nom n'est plus à l'écran ; écart voulu.
+  'mere-integrite': {'débloquer', 'révoquer'},
   // 24/11/2026 : la carte « Lot de migration » (système d'origine, référence du lot, date de tirage) quitte l'écran de reprise de stock : plus aucune mention du logiciel tiers ; écart voulu.
   'm6-import-grand-stock': {'lot de migration'},
   // 16/11/2026 (section 8) : la facture d'un PATIENT est normalisée MECeF sans acheteur ni AIB — le bloc « FACTURE NORMALISÉE » quitte l'écran.
