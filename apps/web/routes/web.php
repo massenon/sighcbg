@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ConsultationController;
+use App\Http\Controllers\DoubleAuthController;
 use App\Http\Controllers\PanneauAuthController;
 use App\Http\Controllers\SmtpController;
 use App\Livewire\Panneau\Alertes;
@@ -8,6 +9,7 @@ use App\Livewire\Panneau\Appareils;
 use App\Livewire\Panneau\Boites;
 use App\Livewire\Panneau\Codes;
 use App\Livewire\Panneau\Consultation;
+use App\Livewire\Panneau\DoubleAuthentification;
 use App\Livewire\Panneau\Hebergement;
 use App\Livewire\Panneau\Indicateurs;
 use App\Livewire\Panneau\Journal;
@@ -29,7 +31,11 @@ Route::prefix('panneau')->middleware('adresses-panneau')->group(function () {
     Route::post('/connexion', [PanneauAuthController::class, 'connecter'])->name('panneau.connexion.envoi')->middleware(['guest', 'throttle:panneau-connexion']);
 
     // Les écrans du module RLS (maquette), chacun une page Livewire, plus « Synchronisation » (lot RLS-SYNC). Tout est derrière l'authentification ET réservé au superadmin.
-    Route::middleware(['auth', 'superadmin'])->group(function () {
+    // Lot K (consigne (e)) : la double authentification (`totp`) s'interpose après le mot de passe ; la saisie du code et la page d'activation lui échappent.
+    Route::middleware(['auth', 'superadmin', 'totp'])->group(function () {
+        Route::get('/totp', [DoubleAuthController::class, 'formulaire'])->name('panneau.totp');
+        Route::post('/totp', [DoubleAuthController::class, 'verifier'])->name('panneau.totp.envoi')->middleware('throttle:panneau-connexion');
+        Route::get('/securite', DoubleAuthentification::class)->name('panneau.securite');
         Route::get('/', Tableau::class)->name('panneau.tableau');
         // Lecture seule : indicateurs agrégés non nominatifs publiés par la mère (ADR-0007). Aucune route d'écriture n'existe pour cette page.
         Route::get('/clinique', TableauClinique::class)->name('panneau.clinique');
