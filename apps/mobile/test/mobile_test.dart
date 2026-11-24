@@ -54,7 +54,9 @@ void main() {
     await t.ensureVisible(find.byKey(const Key('appairer')));
     await t.tap(find.byKey(const Key('appairer')));
     await t.pumpAndSettle();
-    expect(find.textContaining('code_invalide'), findsOneWidget);
+    // Le refus est DIT EN FRANÇAIS (`phraseRefusAppairageMobile`), jamais le code technique.
+    expect(find.textContaining('Code d’appairage inconnu'), findsOneWidget);
+    expect(find.textContaining('code_invalide'), findsNothing);
     expect(find.byKey(const Key('appairer')), findsOneWidget);
   });
 

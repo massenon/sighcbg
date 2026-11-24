@@ -115,7 +115,8 @@ void main() {
       // Décision du 24/11/2026 : le référentiel e-MCF de la DGI (types de facture, groupes de taxe, modes de paiement) est de la configuration de la mère, lue par l'adaptateur : le vidage le conserve.
       // Décision du 23/11/2026 : les modèles de texte des certificats (versions datées, geste `certificat_modeles_regler`) sont de la configuration de la mère : le vidage les conserve.
       // Décision du 20/11/2026 : les types et les modalités de versement sont de la configuration de la mère (famille R), donc essentielles : le vidage les conserve.
-      expect(cfbEssentielles, unorderedEquals([...(c['essentielles'] as List).cast<String>(), 'prestataires', 'installationClinique', 'confirmationsFiscales', 'typesVersement', 'modalitesVersement', 'coupuresCaisse', 'modelesCertificat', 'referentielsEmcf']));
+      // Décision du 24/11/2026 (module RH, lot 3) : les affectations, les lignes de rémunération et les grilles salariales sont écrites par la mère seule : essentielles, le vidage les conserve.
+      expect(cfbEssentielles, unorderedEquals([...(c['essentielles'] as List).cast<String>(), 'prestataires', 'installationClinique', 'confirmationsFiscales', 'typesVersement', 'modalitesVersement', 'coupuresCaisse', 'modelesCertificat', 'referentielsEmcf', 'affectations', 'lignesRemuneration', 'grillesSalariales']));
       final lib = obj(c['libelles']);
       // Lot PTA (Direction de Baguidi, 17/11/2026) : `planAnnuel` porte désormais les ACTIONS du plan de travail annuel ; son libellé le dit. Seul écart avec le vecteur, nommé ici.
       for (final k in lib.keys) {

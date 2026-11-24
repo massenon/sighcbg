@@ -560,8 +560,9 @@ class Mere {
   /// La durée EN VIGUEUR de la fenêtre de réinitialisation : le réglage daté `mere.fenetreReinitMinutes` lu au registre de la mère, sinon sa valeur d'attente.
   Future<Duration> fenetreReinit() async => Duration(minutes: await seuilMere(base, mrbCleFenetreReinit, DateTime.fromMillisecondsSinceEpoch(maintenantMs())));
 
-  Future<void> evenement(String niveau, String source, String message) =>
-      base.exec('INSERT INTO evenements(quand,niveau,source,message) VALUES(?,?,?,?)', [maintenantMs(), niveau, source, message]);
+  /// Une ligne du journal technique ; [quand] (ms) date l'événement à l'heure d'un relevé qui en est l'auteur (par défaut l'horloge de la mère).
+  Future<void> evenement(String niveau, String source, String message, {int? quand}) =>
+      base.exec('INSERT INTO evenements(quand,niveau,source,message) VALUES(?,?,?,?)', [quand ?? maintenantMs(), niveau, source, message]);
 
   /// À appeler HORS verrou (alerte venue d'une minuterie, erreur interne d'une requête).
   void evenementAsync(String niveau, String source, String message) {

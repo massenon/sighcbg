@@ -159,10 +159,10 @@ Future<int?> releverSynchronisation(Mere m, {int? maintenant}) async {
     final e = '${f['etat']}';
     apres[cle] = e;
     if (avant.containsKey(cle) && avant[cle] != e) {
-      await m.verrou.executer(() => m.evenement('info', 'synchro', '« $nom » : ${synchroLibelleEtat(avant[cle]!)} → ${synchroLibelleEtat(e)}. ${f['detail']}'));
+      await m.verrou.executer(() => m.evenement('info', 'synchro', '« $nom » : ${synchroLibelleEtat(avant[cle]!)} → ${synchroLibelleEtat(e)}. ${f['detail']}', quand: now));
       inscrits++;
     } else if (!avant.containsKey(cle) && e != synchroAJour) {
-      await m.verrou.executer(() => m.evenement('info', 'synchro', '« $nom » : ${synchroLibelleEtat(e)}. ${f['detail']}'));
+      await m.verrou.executer(() => m.evenement('info', 'synchro', '« $nom » : ${synchroLibelleEtat(e)}. ${f['detail']}', quand: now));
       inscrits++;
     }
   }
