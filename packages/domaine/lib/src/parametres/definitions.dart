@@ -47,6 +47,7 @@ import 'reglages_roles.dart';
 import '../comptabilite/documents_fiscaux_synchro.dart' show cleTailleMaxDepotFiscalKo;
 import '../mere/reprise_poste_regles.dart' show cleValiditeCodeAppairage, cleDelaiReponseRelais, cleCheminFileul, cleFenetreRelaisFileul, cleTrancheRelaisFileul, cheminsFileul, cheminFileulRelais, cheminFileulLocal, cheminFileulLesDeux;
 import '../validation/decisions_en_attente.dart' show cleDelaiAlerteMere;
+import '../mere/demande_acces.dart' show daCleValiditeHeures, daCleMaxEnAttente;
 import '../mere/sms.dart' show cleSmsRappelRdvActif, cleSmsVoeuxAnniversaireActif, cleSmsHeureExecution, cleSmsDelaiRappelHeures;
 
 const String _reprise = 'Valeur de la graine du code (calendrier du comptable, réunion du 19/08/2026) : à confirmer par la Direction de Baguidi';
@@ -1764,6 +1765,33 @@ final List<DefinitionParametre> definitionsParametres = [
     source: _attente,
     branche: true,
     appliquePar: 'Import de la liasse fiscale depuis un poste rattaché (dépôt et application par la mère)',
+  ),
+  // Décision de la Direction du 24/11/2026 (demande d'accès d'un fileul approuvée à la mère) : la durée de validité d'une demande et le plafond des demandes en attente sont des réglages datés.
+  DefinitionParametre(
+    cle: daCleValiditeHeures,
+    famille: 'mere',
+    type: TypeParametre.entier,
+    defaut: 72,
+    min: 1,
+    max: 720,
+    libelle: 'Demande d\'accès d\'un poste fileul : durée de validité (heures)',
+    aide: 'Une demande d\'accès déposée par un poste fileul (nom, rôle souhaité, identifiant, empreinte du mot de passe) attend l\'approbation à la mère au plus cette durée ; au-delà, elle est expirée et le poste le dit (DEMANDE_EXPIREE). Valeur proposée, à valider par la Direction. Entier de 1 à 720 ; hors bornes, la valeur d\'attente de 72 s\'applique. Se règle par une nouvelle version datée ; une demande déjà déposée suit la durée en vigueur à sa lecture.',
+    source: 'Demande d\'accès d\'un fileul (décision du 24/11/2026) ; durée proposée, à valider',
+    branche: true,
+    appliquePar: 'Mère (demandes d\'accès des postes fileuls)',
+  ),
+  DefinitionParametre(
+    cle: daCleMaxEnAttente,
+    famille: 'mere',
+    type: TypeParametre.entier,
+    defaut: 20,
+    min: 1,
+    max: 500,
+    libelle: 'Demandes d\'accès : nombre maximal en attente',
+    aide: 'Au-delà de ce nombre de demandes d\'accès en attente (tous postes confondus), la mère refuse les nouvelles demandes en le disant (TROP_DE_DEMANDES) : un envoi en masse ne remplit ni la base ni la liste de l\'administrateur. Valeur proposée, à valider par la Direction. Entier de 1 à 500 ; hors bornes, la valeur d\'attente de 20 s\'applique. Se règle par une nouvelle version datée.',
+    source: 'Demande d\'accès d\'un fileul (décision du 24/11/2026) ; plafond proposé, à valider',
+    branche: true,
+    appliquePar: 'Mère (demandes d\'accès des postes fileuls)',
   ),
 
   // --- LES LISTES DE RÉFÉRENCE QUI VIVAIENT EN CODE (lot « listes de référence » de l'inventaire des valeurs en dur, une sous-étape par module) : un réglage `texte` daté,
