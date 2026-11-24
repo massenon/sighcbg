@@ -24,7 +24,7 @@ import '../droits/gestes_reserves.dart' show DroitsGestes, gesteRhAffecterPoste,
 import '../sync/gestion_synchronisee.dart' show empreinteContenu;
 import '../validation/validation.dart' show RefusValidation, valInstant;
 import '../validation/validation_deposee.dart' show VerdictDepot, valDepotDeposee;
-import 'reprise_rh.dart' show colAffectations, colGrillesSalariales, colLignesRemuneration;
+import 'reprise_rh.dart' show colAffectations, colGrillesSalariales, colLignesRemuneration, prefixeAffectation;
 
 /// Les collections du module RH qui VOYAGENT des postes vers la mère comme de l'activité (famille A, règles de `rhAffectationDecider`).
 const List<String> rhCollectionsActivite = [colAffectations];
@@ -63,7 +63,7 @@ bool _egal(Object? a, Object? b) => jsonEncode(a) == jsonEncode(b);
 /// L'IDENTITÉ par le contenu de la PREMIÈRE version d'une affectation (a) : agent + poste + début + type. Les versions suivantes de la lignée portent `<lignée>#v<n>` (domaine,
 /// `affectation_poste.dart`). La même affectation saisie sur deux postes a donc le même identifiant partout.
 String rhIdAffectationContenu(String agentId, String posteId, Object? debut, String type) =>
-    'AFP-${empreinteContenu([agentId.trim(), posteId.trim(), _jour(debut), type.trim()])}';
+    [prefixeAffectation, empreinteContenu([agentId.trim(), posteId.trim(), _jour(debut), type.trim()])].join('-');
 
 /// Les champs qui FONT l'identité d'une version : changer l'un d'eux n'est pas une correction, c'est une autre affectation (ou une autre version).
 const List<String> rhChampsIdentiteAffectation = ['agentId', 'posteId', 'debut', 'type', 'lignee', 'version'];

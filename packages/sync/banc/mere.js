@@ -468,7 +468,7 @@ function traiterAffectationRh(op, app, f) {
   if (app.role !== 'mere') {
     const rbac = db.prepare("SELECT data FROM fiches WHERE collection='rbac' AND archive=0").all().map((r) => JSON.parse(r.data));
     const d = RHS.refusDroit(Object.assign({}, f ? f.data : {}, champs), rbac);
-    if (d) { db.prepare('INSERT INTO evenements(quand,niveau,source,message) VALUES(?,?,?,?)').run(Date.now(), 'alerte', 'rh', d[0] + ' : affectation ' + op.fiche + ' refusée'); return refus(d[0], d[1], d[2]); }
+    if (d) { db.prepare('INSERT INTO evenements(quand,niveau,source,message) VALUES(?,?,?,?)').run(Date.now(), 'alerte', 'module_rh', d[0] + ' : affectation ' + op.fiche + ' refusée'); return refus(d[0], d[1], d[2]); }
   }
   delete champs[RHS.CHAMP_ROLE];
   const maintenant = new Date().toISOString();
@@ -477,7 +477,7 @@ function traiterAffectationRh(op, app, f) {
   const actuel = f ? Object.assign({}, f.data, { id: op.fiche }) : null;
   const dec = RHS.decider({ type: op.type === 'modifier' && !f ? 'creer' : op.type, champs: Object.assign({}, champs, { id: op.fiche }), actuel, existantes, maintenant });
   const alertes = dec.alertes.map((a) => Object.assign({}, a, { le: maintenant }));
-  for (const a of dec.alertes) db.prepare('INSERT INTO evenements(quand,niveau,source,message) VALUES(?,?,?,?)').run(Date.now(), 'alerte', 'rh', a.code + ' : affectation ' + op.fiche);
+  for (const a of dec.alertes) db.prepare('INSERT INTO evenements(quand,niveau,source,message) VALUES(?,?,?,?)').run(Date.now(), 'alerte', 'module_rh', a.code + ' : affectation ' + op.fiche);
   if (dec.refus) return refus(dec.refus[0], dec.refus[1], dec.refus[2]);
   if (!f) { Object.assign(champs, dec.ecrire); if (alertes.length) champs.alertesRh = alertes; return null; }
   const ecrit = Object.assign({}, dec.ecrire);

@@ -1334,7 +1334,7 @@ const List<GesteReserve> gestesReserves = [
       module: 'M10',
       ecran: '',
       rolesDefaut: ['rh', 'da', 'direction'],
-      aide: 'Proposer une ligne de rémunération datée (ancien et nouveau montant, motif) ; elle n’entre en vigueur qu’après validation par une autre personne. Origine (Direction, 24/11/2026) : la RH, la DAF et la Direction.'),
+      aide: 'Proposer une ligne de rémunération datée (ancien et nouveau montant, motif) ; elle n’entre en vigueur qu’après validation par une autre personne. Origine : la RH, la DAF et la Direction.'),
   GesteReserve(
       id: gesteRhValiderRemuneration,
       libelle: 'Valider ou rejeter une ligne de rémunération',
@@ -1348,7 +1348,7 @@ const List<GesteReserve> gestesReserves = [
       module: 'M10',
       ecran: '',
       rolesDefaut: ['rh', 'da', 'direction'],
-      aide: 'Le SEUL droit de lire les montants (fiche, carrière, import, masse salariale et salaire moyen des statistiques). Sans lui, la mention « Information réservée » s’affiche. Origine (Direction, 24/11/2026) : la RH, la DAF et la Direction.'),
+      aide: 'Le SEUL droit de lire les montants (fiche, carrière, import, masse salariale et salaire moyen des statistiques). Sans lui, la mention « Information réservée » s’affiche. Origine : la RH, la DAF et la Direction.'),
   GesteReserve(
       id: gesteRhConsulterCarriere,
       libelle: 'Consulter la carrière d’un agent',
@@ -1369,7 +1369,7 @@ const List<GesteReserve> gestesReserves = [
       module: 'M10',
       ecran: '',
       rolesDefaut: ['rh', 'da', 'direction'],
-      aide: 'Poser une nouvelle version datée de la grille salariale (catégories, échelons, coefficients, valeur de référence, règle de passage d’échelon, motif), ou l’importer par classeur. Une version ne se réécrit jamais. Origine (Direction, 24/11/2026) : la RH, la DAF et la Direction.'),
+      aide: 'Poser une nouvelle version datée de la grille salariale (catégories, échelons, coefficients, valeur de référence, règle de passage d’échelon, motif), ou l’importer par classeur. Une version ne se réécrit jamais. Origine : la RH, la DAF et la Direction.'),
 ];
 
 GesteReserve? gesteReserve(String id) {

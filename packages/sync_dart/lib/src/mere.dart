@@ -1360,7 +1360,7 @@ class Mere {
       // Le droit porte sur la VERSION écrite : ses champs, complétés de ce que la mère détient déjà (une écriture partielle d'une version connue).
       final d = rhAffectationRefusDroit({...?f?.data, ...champsOp}, gestes: DroitsGestes(fiches: rbac));
       if (d != null) {
-        await evenement('alerte', 'rh', '${d.code} : affectation $ficheId refusée (poste ${app.uuid})');
+        await evenement('alerte', 'module_rh', '${d.code} : affectation $ficheId refusée (poste ${app.uuid})');
         return refus(d.code, d.motif, d.geste);
       }
     }
@@ -1376,7 +1376,7 @@ class Mere {
     final alertes = [for (final a in dec.alertes) {...a.versJson(), 'le': maintenant}];
     for (final a in dec.alertes) {
       // Le journal technique ne porte ni nom ni motif : le code et la fiche.
-      await evenement('alerte', 'rh', '${a.code} : affectation $ficheId');
+      await evenement('alerte', 'module_rh', '${a.code} : affectation $ficheId');
     }
     if (dec.refus != null) return refus(dec.refus!.code, dec.refus!.motif, dec.refus!.geste);
     if (f == null) {
