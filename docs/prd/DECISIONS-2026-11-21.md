@@ -412,3 +412,10 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 |---|---|---|
 | Rôle RH | Écrans de la matrice des droits | OUI : DONNER au rôle RH les écrans de son domaine RH dans la matrice des droits, AVEC la fiche du personnel (`m10-personnel`) et les écrans RH ajoutés par le poste (affectations, propositions à valider, grille salariale, statistiques RH, import de la grille), sans aucun droit comptable ni paramètre hors RH |
 | Installation d'essai | En même temps que la suite | Désinstaller, supprimer `%LOCALAPPDATA%\SIGHCBG`, construire, installer (la construction attend la correction de la matrice du RH) |
+
+## Constats du 24/11/2026 (serveur et réseau de la clinique, OCR de l'installateur ; images 162 à 164)
+
+| Sujet | Point | Constat |
+|---|---|---|
+| Matériel de la clinique | Photos du serveur et de la baie réseau (images 162 à 164) | CONSTATS : un serveur HP en tour (modèle lisible à confirmer sur l'étiquette ; gamme ProLiant ML310e probable), lecteur DVD, 4 ports USB en façade ; une baie réseau fermée avec au moins deux commutateurs TP-Link 24 ports « 10/100 Mbps » et un D-Link « 10/100 », câblage non étiqueté. Réseau local en FAST ETHERNET (100 Mbit/s) : les sauvegardes, les scans et la première synchronisation d'un poste sont à dimensionner pour ce débit. Système, mémoire et disques du serveur : À RELEVER sur place avant de fixer le poste mère |
+| Installateur | OCR | L'installateur d'essai est construit SANS moteur de lecture des scans (`SIGH_OCR=aucun`) : la lecture automatique des scans est désactivée. Livraison : à construire AVEC le moteur (Node et 7-Zip requis) si la Direction veut l'OCR |
