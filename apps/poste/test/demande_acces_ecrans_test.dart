@@ -256,17 +256,17 @@ void main() {
       ..stockage = StockageDemandeMemoire()
       ..client = client
       ..uuidPoste = (() => '0194f1a2-cccc-7bbb-8ccc-0123456789ab');
+    ConfigCliniquePoste.valeur.value = const ConfigClinique(relais: 'https://relais.exemple.bj');
+    addTearDown(() => ConfigCliniquePoste.valeur.value = const ConfigClinique());
     await _monterPoste(t, m);
     await ins.toucher(t, find.byKey(const Key('ins:rejoindre')));
     await ins.toucher(t, find.text('Demander l’accès'));
-    await ins.toucher(t, find.text('Par le relais (Internet)'));
-    expect(find.text('Adresse du relais'), findsOneWidget);
+    expect(find.byKey(const Key('dac:adresse')), findsNothing, reason: 'l’adresse vient de la configuration posée à l’installation');
     await ins.saisir(t, 'dac:nom', 'ESSAI Domicile');
     await _choisirRole(t, caissier.libelle);
     await ins.saisir(t, 'dac:identifiant', 'awa.domicile');
     await ins.saisir(t, 'dac:motdepasse', _mdp);
     await ins.saisir(t, 'dac:confirmation', _mdp);
-    await ins.saisir(t, 'dac:adresse', 'https://relais.exemple.bj');
     await ins.toucher(t, find.byKey(const Key('dac:envoyer')));
     await ins.calculer(t);
     expect(client.deposees.single['par_relais'], isTrue, reason: 'le chemin choisi part avec la demande');
