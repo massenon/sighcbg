@@ -8,6 +8,7 @@
 @font-face { font-family: 'Mono'; src: url('../../../../apps/poste/assets/polices/pdf/LiberationMono-Regular.ttf'); }
 
 @page { size: A4; margin: 18mm 18mm 24mm 18mm; }
+@page couverture { margin: 0; }
 
 /* ---------- Texte courant ---------- */
 html { font-family: 'Manuel Sans', Arial, sans-serif; font-size: 12.5pt; line-height: 1.5; color: var(--gris-800); }

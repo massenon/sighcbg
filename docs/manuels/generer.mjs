@@ -82,7 +82,7 @@ writeFileSync(page_assemblee, html);
 process.on('exit', () => rmSync(page_assemblee, { force: true }));
 const pied = (html.match(/<meta name="pied" content="([^"]*)"/) || [])[1] || 'SIGH-CBG';
 
-const piedTemplate = `<div style="width:100%;font-family:'Liberation Sans',Arial,sans-serif;font-size:14px;color:#475569;padding:0 20mm;display:flex;justify-content:space-between;">
+const piedTemplate = `<div style="width:100%;font-family:'Liberation Sans',Arial,sans-serif;font-size:16px;color:#475569;padding:0 20mm;display:flex;justify-content:space-between;">
   <span>${pied}</span><span>Page <span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`;
 
 /** Dans la page : annote les captures, pose les marqueurs de pagination. Rend la liste des erreurs. */
@@ -289,6 +289,19 @@ async function rendre(navigateur, numeros, masquer = false) {
   if (erreurs.length) {
     console.error(erreurs.join('\n'));
     process.exit(1);
+  }
+  // GARDE-FOU DE LARGEUR : un élément plus large que la page fait réduire TOUT le document (« ajuster à la page » de Chromium : texte à 2/3 de sa taille, page de garde comprise).
+  // On le nomme à la console (une fois, au premier rendu) ; la feuille commune borne tableaux, images, blocs de code.
+  if (!numeros) {
+    await page.setViewportSize({ width: 794, height: 1123 });
+    await page.emulateMedia({ media: 'print' });
+    const largeur = await page.evaluate(() => {
+      const maxi = document.querySelector('main')?.getBoundingClientRect().width ?? document.documentElement.clientWidth;
+      const gauche = document.querySelector('main')?.getBoundingClientRect().left ?? 0;
+      return [...document.querySelectorAll('main *:not(svg *)')].map((e) => ({ e, r: e.getBoundingClientRect() })).filter(({ r }) => r.width > 0 && r.right > gauche + maxi + 2).slice(0, 8)
+        .map(({ e, r }) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : '') + ' dépasse de ' + Math.round(r.right - gauche - maxi) + ' px');
+    });
+    if (largeur.length) console.warn('ATTENTION largeur : ' + largeur.join(' ; '));
   }
   if (numeros) {
     await page.evaluate((num) => {
