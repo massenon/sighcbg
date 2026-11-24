@@ -36,7 +36,7 @@ void main() {
       gesteAlertesDirection, gesteAlertesImagerie, gesteAlertesLaboratoire, gesteAlertesPrescripteur, gesteAlertesSalleSoins,
       gesteAlertesHospitalisation, gesteAlertesEcheancesFiscales, gesteAlertesCreances, gesteAlertesBesoinsAValider, gesteAlertesEcrituresBrouillon,
       gesteAlertesDoublonsSync, gesteConflitsTrancher, gesteSyncValiderFlux, gesteSystemeAdministrer, gesteInstallationConduire,
-      gesteDoubleFacteurImpose, gesteComptesReinitialiser, gesteReglageVerrouSecours, gesteReglageHorsSite, gesteGererAppairage, gesteReglageSms,
+      gesteDoubleFacteurImpose, gesteComptesReinitialiser, gesteReglageVerrouSecours, gesteReglageHorsSite, gesteGererAppairage, gesteApprouverAccesEleve, gesteReglageSms,
       gesteFiscalValiderConfiguration, gesteAibTenir, gesteFiscalConfirmer, gesteFactureTiersEmettre, gesteCorrigerFactureTiers,
       gesteClotureInventaire, gesteValidationsVueComplete, gesteConsulterTableauMobile, gesteValidationsCentreElargi, gesteValiderRefDirection,
       gesteValiderRefLabo, gesteValiderRefPathologies, gesteValiderRefImagerie, gesteValiderRefBloc, gesteValiderRefRepartition,

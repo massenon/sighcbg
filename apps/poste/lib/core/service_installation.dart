@@ -165,7 +165,9 @@ class ServiceInstallation extends ChangeNotifier {
   /// plus rien à proposer sur un poste rattaché : il est clos d'office. Rend le refus NOMMÉ (code expiré, déjà utilisé, mère injoignable…), ou `null`.
   ///
   /// [cle] non vide : appairage PAR LE RELAIS SEUL (lot F, poste hors du bâtiment) ; [adresse] est alors celle du RELAIS. En attente de la mère : rend [attenteMere].
-  Future<String?> rejoindre({required String adresse, required String code, required DateTime maintenant, String cle = ''}) async {
+  /// [parDemande] : le code vient de l'APPROBATION d'une demande d'accès (24/11/2026) ; l'utilisateur a déjà choisi son mot de passe, le code n'est donc pas gardé comme premier
+  /// secret (il a servi une fois, au rattachement, sans être saisi).
+  Future<String?> rejoindre({required String adresse, required String code, required DateTime maintenant, String cle = '', bool parDemande = false}) async {
     final parRelais = cle.trim().isNotEmpty;
     final refusAdresse = parRelais ? controlerAdresseRelais(adresse) : controlerAdresse(adresse);
     if (refusAdresse != null) return refusAdresse;
@@ -208,7 +210,7 @@ class ServiceInstallation extends ChangeNotifier {
     if (attribue.isNotEmpty) {
       final ident = ServiceIdentifiants.de(_magasin);
       ident.retirerComptesEtrangers(attribue);
-      await ident.poserCodeAppairage(attribue, code, maintenant: maintenant);
+      if (!parDemande) await ident.poserCodeAppairage(attribue, code, maintenant: maintenant);
     }
     _magasin.journaliser('Poste rattaché à la clinique', 'M14', 'Poste', a, null, null);
     surRattache?.call(a);

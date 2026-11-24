@@ -17,6 +17,7 @@ import 'commun.dart';
 import 'depot.dart';
 import 'export_portable.dart' show gardeSchemaDepot, extraireMere;
 import 'maj_mere.dart';
+import 'demande_acces.dart';
 import 'fichiers.dart';
 import 'horssite_mere.dart';
 import 'sauvegarde_horssite.dart' show ErreurSauvegarde;
@@ -428,6 +429,9 @@ class Mere {
   final Verrou verrou = Verrou();
   late final Pont pont = Pont(this);
   late final PontPair pair = PontPair(this);
+
+  /// LES DEMANDES D'ACCÈS des postes fileuls non appairés (Direction, 24/11/2026) : canal chiffré sans clé de clinique, approbation à la console.
+  late final DemandesAccesMere acces = DemandesAccesMere(this);
   HttpServer? _serveur;
   Timer? _sauvegardeur;
   Timer? _sauvegardeurScans;
@@ -482,8 +486,12 @@ class Mere {
       ('appareils', 'revoque_le', 'BIGINT'), ('appareils', 'motif_revocation', 'TEXT'), ('appareils', 'code_ref', 'TEXT'),
       // L'UTILISATEUR ATTRIBUÉ (24/11/2026) : la date de sa PREMIÈRE connexion sur l'appareil et « mot de passe défini » (oui/non), jamais le secret.
       ('appareils', 'premiere_connexion', 'BIGINT'), ('appareils', 'mdp_defini', 'INTEGER DEFAULT 0'),
+
       // LA RÉATTRIBUTION D'UN POSTE (Direction, 24/11/2026) : l'EMPREINTE Argon2id du code de première connexion émis pour le nouvel utilisateur (jamais le code), en JSON.
       ('appareils', 'code_reattribution', 'TEXT'),
+
+      // LA DEMANDE D'ACCÈS (24/11/2026) : un code émis à l'approbation ne sert qu'au poste qui a déposé la demande.
+      ('codes', 'pour_appareil', 'TEXT'),
     ]) {
       try {
         await base.exec('ALTER TABLE $t ADD COLUMN $c $ty');
@@ -1444,6 +1452,9 @@ class Mere {
         if (((c['annule'] ?? 0) as int) != 0) await echec('code_annule', 'Ce code a été annulé sur la mère.', c);
         if ((c['utilise'] as int) != 0) await echec('code_utilise', 'Ce code a déjà servi (usage unique).', c);
         if (maintenantMs() > (c['expire'] as int)) await echec('code_expire', 'Ce code a expiré.', c);
+        // Un code émis à l'APPROBATION d'une demande d'accès ne sert qu'au poste qui a déposé la demande (24/11/2026) : saisi ailleurs, il est inconnu.
+        final pour = '${c['pour_appareil'] ?? ''}';
+        if (pour.isNotEmpty && pour != '${b['uuid'] ?? ''}') await echec('code_invalide', 'Code d’appairage inconnu.', c);
         // Un fileul NEUF d'un format trop récent (la mère n'est pas encore migrée) est refusé AVANT que le code ne se consume : 426 nommé (BG 5).
         if (c['role'] == 'fileul') await controlerEcartFileul(base, '${b['uuid']}', req.headers.value('x-sigh-schema'), DateTime.fromMillisecondsSinceEpoch(maintenantMs()));
         // Un poste ne se reprend qu'UNE fois : deux codes de reprise émis pour le même poste, le second à passer est refusé AVANT de se consumer.
@@ -2481,8 +2492,12 @@ class Mere {
                 ? await changerRelais(req, b) // réseau (nouveau relais) : jamais sous le verrou de la base
             : cle == 'POST /sync/relais'
                 ? await liaisonRelaisFileul(req) // réseau (relais) : jamais sous le verrou de la base
+
             : cle == 'POST /admin/code-relais'
                 ? await codeRelaisPoste(req, b) // réseau (relais) : jamais sous le verrou de la base
+
+            : req.uri.path == '/acces' || req.uri.path.startsWith('/acces/') || req.uri.path.startsWith('/admin/acces/')
+                ? await acces.route(cle, req, b, q) // chiffrement hors verrou ; la base sous le verrou, dans la route
             : req.uri.path.startsWith('/admin/synchro/')
                 ? await routeSynchroBarre(cle, req) // réseau (relais) : jamais sous le verrou de la base
             : req.uri.path.startsWith('/admin/horssite/')

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
+import '../../core/demande_acces_poste.dart';
 import '../../core/identifiants.dart';
 import '../../core/jetons_shell.dart';
 import '../../core/service_installation.dart';
@@ -14,6 +15,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_autonome.dart';
 import 'acc_ecrans.dart';
 import 'acc_gabarit.dart';
+import 'ins_demande_acces.dart';
 
 /// PREMIÈRE INSTALLATION (PRD-POSTE-premiere-installation, PLAN étapes 3 et 4). Écrans AUTONOMES (sans coque) : un poste sans compte ne peut rien ouvrir d'autre.
 /// ÉCRANS DE LA CIBLE : la maquette n'a pas d'assistant d'installation (voir ECARTS-MAQUETTE, E2100).
@@ -27,9 +29,15 @@ class EcranIndex extends StatelessWidget with EcranAutonome {
   Widget build(BuildContext context) {
     final x = ContexteAutonome.of(context);
     final service = ServiceInstallation.de(x.magasin);
+    // LA DEMANDE D'ACCÈS (24/11/2026) : un poste qui a demandé l'accès et n'est pas encore rattaché affiche son état, jamais l'assistant ni la connexion.
+    final demande = ServiceDemandeAcces.de(x.magasin);
     return ListenableBuilder(
-        listenable: service,
-        builder: (_, __) => service.propose() ? const EcranAccueilInstallation() : const EcranConnexion());
+        listenable: Listenable.merge([service, demande]),
+        builder: (_, __) => demande.enCours && !(service.rattache && service.comptesConnectables() > 0)
+            ? const EcranAttenteRattachement()
+            : service.propose()
+                ? const EcranAccueilInstallation()
+                : const EcranConnexion());
   }
 }
 
@@ -60,7 +68,7 @@ class EcranAccueilInstallation extends StatelessWidget {
               icone: LucideIcons.link,
               onPressed: () => ContexteAutonome.of(context).aller('ins-rejoindre')),
           const SizedBox(height: 8),
-          const Text('La clinique est déjà installée sur un autre poste : vous saisissez l’adresse de ce poste et un code d’appairage. Aucune configuration à refaire.',
+          const Text('La clinique est déjà installée sur un autre poste : vous saisissez l’adresse de ce poste et un code d’appairage, ou vous demandez l’accès à l’administrateur. Aucune configuration à refaire.',
               style: TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
         ]),
       );
@@ -445,13 +453,7 @@ class _EtatRejoindre extends State<EcranRejoindre> {
         ]),
       );
     }
-    return SceneAcces(
-      icone: LucideIcons.link,
-      titre: 'Rejoindre une clinique',
-      sousTitre: _par == 'relais'
-          ? 'Poste hors du bâtiment : saisissez l’adresse du relais, le code et la clé d’appairage affichés sur la console de la mère.'
-          : 'Saisissez l’adresse du poste principal et le code d’appairage affiché sur sa console.',
-      corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    final avecCode = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Semantics(
           label: 'Chemin de l’appairage',
           child: SegmentedButton<String>(
@@ -506,6 +508,16 @@ class _EtatRejoindre extends State<EcranRejoindre> {
                 ? 'Le code et la clé ne servent qu’une fois. Ils s’émettent sur la mère, à « Appareils et appairage » (« Code de poste », puis « Clé pour un poste hors du bâtiment »). La mère valide l’appairage quand elle relève le relais : ce poste n’a jamais besoin de la joindre en réseau local.'
                 : 'Le code ne sert qu’une fois et vaut le temps que la mère annonce en l’affichant. Il s’émet sur la mère, à « Appareils et appairage ». Aucune configuration n’est à refaire sur ce poste.',
             icone: LucideIcons.shieldCheck),
+    ]);
+    return SceneAcces(
+      icone: LucideIcons.link,
+      titre: 'Rejoindre une clinique',
+
+      sousTitre: 'Avec le code d’appairage affiché sur la console de la mère (réseau de la clinique ou relais), ou en demandant l’accès à l’administrateur de la clinique.',
+      // DEUX CHEMINS (24/11/2026) : le code d'appairage (existant) ou la DEMANDE D'ACCÈS, approuvée à la mère (jamais d'inscription libre).
+      corps: OngletsSigh(onglets: [
+        OngletDef(id: 'code', libelle: 'J’ai un code d’appairage', construire: (_) => avecCode),
+        OngletDef(id: 'demande', libelle: 'Demander l’accès', construire: (_) => const PanneauDemandeAcces()),
       ]),
       pied: LienAcces('← Retour', onTap: () => ContexteAutonome.of(context).aller('index')),
     );

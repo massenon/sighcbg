@@ -269,6 +269,11 @@ const String gesteReglageSms = 'reglage_sms';
 /// et la Direction. Une fiche de rôle accorde ou retire. Sans ce geste, les boutons sont ABSENTS ; le tableau se lit avec le seul droit de l'écran.
 const String gesteGererAppairage = 'gerer_appairage';
 
+/// APPROUVER UNE DEMANDE D'ACCÈS À UN RÔLE À PRIVILÈGES ÉLEVÉS (Direction, 24/11/2026 : demande d'accès d'un fileul approuvée à la mère). Un rôle qui détient ce geste ou
+/// [gesteGererAppairage] est lui-même « à privilèges élevés » (`daRoleEleve`) : l'accorder demande ce geste ET une confirmation renforcée. Origine PROPOSÉE, à valider :
+/// l'administrateur, la Direction et la DAF.
+const String gesteApprouverAccesEleve = 'approuver_acces_eleve';
+
 /// VALIDER LA CONFIGURATION FISCALE (identité légale, obligations, paramètres ORTB datés). Origine : la Direction, la DAF et l'administrateur (`cfbRolesValidation`).
 const String gesteFiscalValiderConfiguration = 'fiscal_valider_configuration';
 
@@ -920,6 +925,13 @@ const List<GesteReserve> gestesReserves = [
       ecran: 'mere-appareils',
       rolesDefaut: ['admin', 'direction'],
       aide: 'Émettre un code d’appairage attribué à un utilisateur système, modifier un code en attente ou un appareil appairé, annuler ou régénérer un code, révoquer un appareil (motif obligatoire, jamais de suppression) ; reçoit les notifications d’appairage. Origine PROPOSÉE, à valider par la Direction : l’administrateur et la Direction.'),
+  GesteReserve(
+      id: gesteApprouverAccesEleve,
+      libelle: 'Approuver une demande d’accès à un rôle à privilèges élevés',
+      module: 'MERE',
+      ecran: 'mere-appareils',
+      rolesDefaut: ['admin', 'direction', 'da'],
+      aide: 'Écran « Demandes d’accès » de la console de la mère : accorder à un poste fileul qui l’a demandé un rôle à privilèges élevés (un rôle qui détient ce geste ou celui de la gestion de l’appairage), après une confirmation renforcée (l’identifiant du demandeur ressaisi). Origine PROPOSÉE, à valider par la Direction : l’administrateur, la Direction et la DAF.'),
   GesteReserve(
       id: gesteReglageSms,
       libelle: 'Régler la passerelle SMS et tester l’envoi',

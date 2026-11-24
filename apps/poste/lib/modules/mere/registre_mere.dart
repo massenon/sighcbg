@@ -19,6 +19,7 @@ import 'mrb_sms.dart';
 import 'mrc_cycle.dart';
 import 'mrc_exploitation.dart';
 import 'mrc_plateforme.dart';
+import 'mrd_demandes_acces.dart';
 import 'mrd_reprise_poste.dart';
 
 typedef ConstruireEcran = Widget Function(BuildContext contexte, ConfigPoste config);
@@ -32,6 +33,8 @@ final Map<String, ConstruireEcran> ecransMERE = {
   'mere-synchronisation': (c, cfg) => const EcranMrbSynchronisation(),
   'cfg-synchronisation': (c, cfg) => const EcranSynchronisationFileul(),
   'mere-appareils': (c, cfg) => const EcranMraAppareils(),
+  // La demande d'accès d'un fileul (24/11/2026) : ajoutée au manifeste par `DonneesNavigation` (réservée au geste `gerer_appairage`).
+  'mere-demandes-acces': (c, cfg) => const EcranDemandesAcces(),
   'mere-conflits': (c, cfg) => const EcranMraConflits(),
   'mere-a-traiter': (c, cfg) => const EcranMraATraiter(),
   'mere-journal-operations': (c, cfg) => const EcranMraJournalOperations(),
@@ -64,6 +67,7 @@ Map<String, ConstruireEcran> ecransMEREPour(ClientMere client) {
   return {
     'mere-supervision': (c, cfg) => EcranMraSupervision(source: source),
     'mere-appareils': (c, cfg) => EcranMraAppareils(source: source),
+    'mere-demandes-acces': (c, cfg) => EcranDemandesAcces(source: source),
     'mere-conflits': (c, cfg) => EcranMraConflits(source: source),
     'mere-a-traiter': (c, cfg) => EcranMraATraiter(source: source),
     'mere-journal-operations': (c, cfg) => EcranMraJournalOperations(source: source),

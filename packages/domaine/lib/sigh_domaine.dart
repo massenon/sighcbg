@@ -236,6 +236,7 @@ export 'src/acces/acc_secours.dart';
 export 'src/acces/acc_verrou.dart';
 export 'src/acces/acc_support.dart';
 export 'src/mere/appairage_crud.dart';
+export 'src/mere/demande_acces.dart';
 export 'src/mere/utilisateur_attribue.dart';
 export 'src/mere/indicateurs_clinique.dart';
 export 'src/mere/mere_reglages.dart';

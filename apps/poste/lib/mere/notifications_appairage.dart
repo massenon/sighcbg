@@ -101,7 +101,8 @@ class NotificationsAppairage {
             'detail': texte.detail,
             'priorite': appPrioriteNotification('${e['type']}'),
             'reference': reference,
-            'ecran': 'mere-appareils',
+            // Une demande d'accès d'un fileul (24/11/2026) mène à « Demandes d'accès » ; le reste de l'appairage, à « Appareils et appairage ».
+            'ecran': daTypesEvenements.contains('${e['type']}') ? 'mere-demandes-acces' : 'mere-appareils',
             'lue': false,
             'creeLe': _horloge().toUtc().toIso8601String(),
             'statut': 'actif',

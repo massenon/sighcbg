@@ -9,6 +9,7 @@
 library;
 
 import '../parametres/definitions.dart' show definitionDeParametre;
+import 'demande_acces.dart' show daTypesEvenements, daLibelleEvenement, daDetailNotification, daEvtRecue, daEvtBloquee;
 import 'reprise_poste_regles.dart' show cleValiditeCodeAppairage;
 
 /// Un refus nommé de l'appairage : `code`, `motif`, `geste`.
@@ -62,6 +63,7 @@ String appLibelleEvenement(String type) => switch (type) {
       appEvtAppareilRevoque => 'Appareil révoqué',
       appEvtEchec => 'Échec d’appairage',
       appEvtPremiereConnexion => 'Première connexion',
+      _ when daTypesEvenements.contains(type) => daLibelleEvenement(type),
       _ => 'Appairage',
     };
 
@@ -90,6 +92,15 @@ String appLibelleType(String? role) => switch (role) {
 ({String titre, String detail}) appNotification(Map<String, Object?> e, {String Function(String profil)? libelleProfil}) {
   final type = '${e['type'] ?? ''}';
   String s(String k) => '${e[k] ?? ''}'.trim();
+  // LA DEMANDE D'ACCÈS D'UN FILEUL (24/11/2026) : le demandeur (nom saisi) et le rôle, jamais le mot de passe ni son empreinte.
+  if (daTypesEvenements.contains(type)) {
+    final demandeur = s('utilisateur_libelle').isEmpty ? 'un demandeur' : s('utilisateur_libelle');
+    final role = s('profil').isEmpty ? 'non précisé' : (libelleProfil?.call(s('profil')) ?? s('profil'));
+    return (
+      titre: '${daLibelleEvenement(type)} : $demandeur',
+      detail: daDetailNotification(type, demandeur: demandeur, role: role, motif: s('motif'), par: s('par')),
+    );
+  }
   final nom = s('etiquette').isEmpty ? 'appareil sans nom' : '« ${s('etiquette')} »';
   final genre = appLibelleType(s('role')).toLowerCase();
   final pour = s('utilisateur_libelle').isEmpty ? '' : ', attribué à ${s('utilisateur_libelle')}';
@@ -114,7 +125,8 @@ String appLibelleType(String? role) => switch (role) {
 }
 
 /// La priorité de la notification : une révocation et un échec se voient (haute), le reste est une information (normale).
-String appPrioriteNotification(String type) => type == appEvtAppareilRevoque || type == appEvtEchec ? 'haute' : 'normale';
+String appPrioriteNotification(String type) =>
+    type == appEvtAppareilRevoque || type == appEvtEchec || type == daEvtRecue || type == daEvtBloquee ? 'haute' : 'normale';
 
 // --- L'état d'une ligne du tableau ------------------------------------------------------------------------------------------------------------
 
