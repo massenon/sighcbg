@@ -30,7 +30,7 @@
 <p>Les écrans sont rangés comme dans le menu : par <strong>domaine</strong> (onglets du ruban, de gauche à droite), puis par <strong>rangée</strong> du panneau. Chaque fiche donne le titre exact de l’écran, son chemin de navigation, son rôle, les rôles qui y ont accès (d’après la matrice des droits livrée) et une capture.</p>
 <table class="simple cat-compte">
 <tr><th>Écrans au manifeste</th><th>Écrans capturés</th><th>Écrans non capturés</th></tr>
-<tr><td><strong>419</strong></td><td><strong>419</strong></td><td><strong>0</strong></td></tr>
+<tr><td><strong>424</strong></td><td><strong>424</strong></td><td><strong>0</strong></td></tr>
 </table>
 <div class="encadre info"><span class="titre">Information</span><p>Tous les écrans du manifeste ont été capturés.</p></div>
 <div class="encadre info"><span class="titre">Information</span><p>Les captures montrent le <strong>haut de l’écran</strong> (1440 × 900 points), ouvert sous le rôle <strong>Administrateur système</strong>, qui voit tous les écrans, sur le jeu de démonstration livré. Votre écran peut montrer moins de boutons : chaque rôle ne voit que les commandes que ses droits autorisent. Les noms du personnel sont remplacés par « AGENTnn Démo ».</p></div>
@@ -166,6 +166,67 @@
 
 <figure class="cat-capture"><img src="captures/catalogue/m2-tarifs-consultation.png" alt="Capture de l’écran Tarifs de consultation" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
 <p class="cat-id">Identifiant technique : <code>m2-tarifs-consultation</code> — module M2</p>
+</section>
+<h3 id="catalogue-accueil-hospitalises-et-lits">Hospitalisés et lits <span class="cat-nb">— M3, 5 écran(s)</span></h3>
+<section class="cat-fiche" id="ecran-m3-visites-patients">
+<div class="cat-tete">
+<h4>Visites aux patients hospitalisés</h4>
+<p class="cat-chemin"><strong>Chemin :</strong> Accueil ➔ Hospitalisés et lits ➔ Visites aux hospitalisés</p>
+<p class="cat-desc"><strong>Rôle de l’écran :</strong> Enregistrement des visites du personnel traitant et des visites familiales, avec dates et heures.</p>
+<p class="cat-acces"><strong>Lecture et écriture :</strong> <span class="cat-role">Administrateur système</span> <span class="cat-role">Directeur Médical</span> <span class="cat-role">Médecin</span> <span class="cat-role">Infirmier / Sage-femme</span> <span class="cat-role">Réception / Accueil</span> <span class="cat-role">Chirurgien</span> <span class="cat-role">Anesthésiste — Réanimateur</span></p>
+<p class="cat-acces"><strong>Lecture seule :</strong> <span class="cat-role">Direction / Gérance</span></p>
+</div>
+
+<figure class="cat-capture"><img src="captures/catalogue/m3-visites-patients.png" alt="Capture de l’écran Visites aux patients hospitalisés" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
+<p class="cat-id">Identifiant technique : <code>m3-visites-patients</code> — module M3</p>
+</section>
+<section class="cat-fiche" id="ecran-m3-sorties">
+<div class="cat-tete">
+<h4>Sorties d’hospitalisation</h4>
+<p class="cat-chemin"><strong>Chemin :</strong> Accueil ➔ Hospitalisés et lits ➔ Sorties d’hospitalisation</p>
+<p class="cat-desc"><strong>Rôle de l’écran :</strong> Préparation et finalisation des sorties : vérification financière, signatures et édition du bon de sortie.</p>
+<p class="cat-acces"><strong>Lecture et écriture :</strong> <span class="cat-role">Administrateur système</span> <span class="cat-role">Directeur Médical</span> <span class="cat-role">Médecin</span> <span class="cat-role">Infirmier / Sage-femme</span> <span class="cat-role">Réception / Accueil</span> <span class="cat-role">Chirurgien</span> <span class="cat-role">Anesthésiste — Réanimateur</span></p>
+<p class="cat-acces"><strong>Lecture seule :</strong> <span class="cat-role">Direction / Gérance</span></p>
+</div>
+
+<figure class="cat-capture"><img src="captures/catalogue/m3-sorties.png" alt="Capture de l’écran Sorties d’hospitalisation" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
+<p class="cat-id">Identifiant technique : <code>m3-sorties</code> — module M3</p>
+</section>
+<section class="cat-fiche" id="ecran-m3-sortie-avis-medical">
+<div class="cat-tete">
+<h4>Sortie contre avis médical</h4>
+<p class="cat-chemin"><strong>Chemin :</strong> Accueil ➔ Hospitalisés et lits ➔ Sortie contre avis médical</p>
+<p class="cat-desc"><strong>Rôle de l’écran :</strong> Enregistrement des sorties décidées par le patient contre l’avis du médecin, avec motif et avis du Procureur le cas échéant.</p>
+<p class="cat-acces"><strong>Lecture et écriture :</strong> <span class="cat-role">Administrateur système</span> <span class="cat-role">Directeur Médical</span> <span class="cat-role">Médecin</span> <span class="cat-role">Infirmier / Sage-femme</span> <span class="cat-role">Chirurgien</span> <span class="cat-role">Anesthésiste — Réanimateur</span></p>
+<p class="cat-acces"><strong>Lecture seule :</strong> <span class="cat-role">Direction / Gérance</span> <span class="cat-role">Réception / Accueil</span></p>
+</div>
+
+<figure class="cat-capture"><img src="captures/catalogue/m3-sortie-avis-medical.png" alt="Capture de l’écran Sortie contre avis médical" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
+<p class="cat-id">Identifiant technique : <code>m3-sortie-avis-medical</code> — module M3</p>
+</section>
+<section class="cat-fiche" id="ecran-m3-plan-lits">
+<div class="cat-tete">
+<h4>Plan des lits</h4>
+<p class="cat-chemin"><strong>Chemin :</strong> Accueil ➔ Hospitalisés et lits ➔ Plan des lits</p>
+<p class="cat-desc"><strong>Rôle de l’écran :</strong> Visualisation graphique de l’occupation par aile, chambre et lit — nomenclature A1 LIT1, chambres VIP et VVIP.</p>
+<p class="cat-acces"><strong>Lecture et écriture :</strong> <span class="cat-role">Administrateur système</span> <span class="cat-role">Directeur Médical</span> <span class="cat-role">Médecin</span> <span class="cat-role">Infirmier / Sage-femme</span> <span class="cat-role">Chirurgien</span> <span class="cat-role">Anesthésiste — Réanimateur</span></p>
+<p class="cat-acces"><strong>Lecture seule :</strong> <span class="cat-role">Direction / Gérance</span> <span class="cat-role">Réception / Accueil</span> <span class="cat-role">Agent Administratif</span> <span class="cat-role">Aide-soignante</span> <span class="cat-role">Surveillant</span></p>
+</div>
+
+<figure class="cat-capture"><img src="captures/catalogue/m3-plan-lits.png" alt="Capture de l’écran Plan des lits" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
+<p class="cat-id">Identifiant technique : <code>m3-plan-lits</code> — module M3</p>
+</section>
+<section class="cat-fiche" id="ecran-m3-chambres">
+<div class="cat-tete">
+<h4>Chambres &amp; lits</h4>
+<p class="cat-chemin"><strong>Chemin :</strong> Accueil ➔ Hospitalisés et lits ➔ Chambres &amp; lits</p>
+<p class="cat-desc"><strong>Rôle de l’écran :</strong> Référentiel des chambres, nomenclature des lits et tarification journalière par catégorie.</p>
+<p class="cat-acces"><strong>Lecture et écriture :</strong> <span class="cat-role">Administrateur système</span> <span class="cat-role">Directeur Médical</span> <span class="cat-role">Médecin</span> <span class="cat-role">Infirmier / Sage-femme</span> <span class="cat-role">Chirurgien</span> <span class="cat-role">Anesthésiste — Réanimateur</span></p>
+<p class="cat-acces"><strong>Lecture seule :</strong> <span class="cat-role">Direction / Gérance</span> <span class="cat-role">Réception / Accueil</span> <span class="cat-role">Aide-soignante</span></p>
+</div>
+
+<figure class="cat-capture"><img src="captures/catalogue/m3-chambres.png" alt="Capture de l’écran Chambres &amp; lits" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
+<p class="cat-id">Identifiant technique : <code>m3-chambres</code> — module M3</p>
 </section>
 <h3 id="catalogue-accueil-ecrans-hors-ruban">Écrans hors ruban <span class="cat-nb">— 3 écran(s)</span></h3>
 <section class="cat-fiche" id="ecran-m1-patient-nouveau">
@@ -893,30 +954,6 @@
 <figure class="cat-capture"><img src="captures/catalogue/m3-observation.png" alt="Capture de l’écran Mise en observation" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
 <p class="cat-id">Identifiant technique : <code>m3-observation</code> — module M3</p>
 </section>
-<section class="cat-fiche" id="ecran-m3-plan-lits">
-<div class="cat-tete">
-<h4>Plan des lits</h4>
-<p class="cat-chemin"><strong>Chemin :</strong> Accueil ➔ Hospitalisés et lits ➔ Plan des lits</p>
-<p class="cat-desc"><strong>Rôle de l’écran :</strong> Visualisation graphique de l’occupation par aile, chambre et lit — nomenclature A1 LIT1, chambres VIP et VVIP.</p>
-<p class="cat-acces"><strong>Lecture et écriture :</strong> <span class="cat-role">Administrateur système</span> <span class="cat-role">Directeur Médical</span> <span class="cat-role">Médecin</span> <span class="cat-role">Infirmier / Sage-femme</span> <span class="cat-role">Chirurgien</span> <span class="cat-role">Anesthésiste — Réanimateur</span></p>
-<p class="cat-acces"><strong>Lecture seule :</strong> <span class="cat-role">Direction / Gérance</span> <span class="cat-role">Réception / Accueil</span> <span class="cat-role">Agent Administratif</span> <span class="cat-role">Aide-soignante</span> <span class="cat-role">Surveillant</span></p>
-</div>
-
-<figure class="cat-capture"><img src="captures/catalogue/m3-plan-lits.png" alt="Capture de l’écran Plan des lits" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
-<p class="cat-id">Identifiant technique : <code>m3-plan-lits</code> — module M3</p>
-</section>
-<section class="cat-fiche" id="ecran-m3-chambres">
-<div class="cat-tete">
-<h4>Chambres &amp; lits</h4>
-<p class="cat-chemin"><strong>Chemin :</strong> Accueil ➔ Hospitalisés et lits ➔ Chambres &amp; lits</p>
-<p class="cat-desc"><strong>Rôle de l’écran :</strong> Référentiel des chambres, nomenclature des lits et tarification journalière par catégorie.</p>
-<p class="cat-acces"><strong>Lecture et écriture :</strong> <span class="cat-role">Administrateur système</span> <span class="cat-role">Directeur Médical</span> <span class="cat-role">Médecin</span> <span class="cat-role">Infirmier / Sage-femme</span> <span class="cat-role">Chirurgien</span> <span class="cat-role">Anesthésiste — Réanimateur</span></p>
-<p class="cat-acces"><strong>Lecture seule :</strong> <span class="cat-role">Direction / Gérance</span> <span class="cat-role">Réception / Accueil</span> <span class="cat-role">Aide-soignante</span></p>
-</div>
-
-<figure class="cat-capture"><img src="captures/catalogue/m3-chambres.png" alt="Capture de l’écran Chambres &amp; lits" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
-<p class="cat-id">Identifiant technique : <code>m3-chambres</code> — module M3</p>
-</section>
 <section class="cat-fiche" id="ecran-m3-feuille-temperature">
 <div class="cat-tete">
 <h4>Feuille de température</h4>
@@ -1096,42 +1133,6 @@
 
 <figure class="cat-capture"><img src="captures/catalogue/m3-rapport.png" alt="Capture de l’écran Rapport médical" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
 <p class="cat-id">Identifiant technique : <code>m3-rapport</code> — module M3</p>
-</section>
-<section class="cat-fiche" id="ecran-m3-visites-patients">
-<div class="cat-tete">
-<h4>Visites aux patients hospitalisés</h4>
-<p class="cat-chemin"><strong>Chemin :</strong> Accueil ➔ Hospitalisés et lits ➔ Visites aux hospitalisés</p>
-<p class="cat-desc"><strong>Rôle de l’écran :</strong> Enregistrement des visites du personnel traitant et des visites familiales, avec dates et heures.</p>
-<p class="cat-acces"><strong>Lecture et écriture :</strong> <span class="cat-role">Administrateur système</span> <span class="cat-role">Directeur Médical</span> <span class="cat-role">Médecin</span> <span class="cat-role">Infirmier / Sage-femme</span> <span class="cat-role">Réception / Accueil</span> <span class="cat-role">Chirurgien</span> <span class="cat-role">Anesthésiste — Réanimateur</span></p>
-<p class="cat-acces"><strong>Lecture seule :</strong> <span class="cat-role">Direction / Gérance</span></p>
-</div>
-
-<figure class="cat-capture"><img src="captures/catalogue/m3-visites-patients.png" alt="Capture de l’écran Visites aux patients hospitalisés" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
-<p class="cat-id">Identifiant technique : <code>m3-visites-patients</code> — module M3</p>
-</section>
-<section class="cat-fiche" id="ecran-m3-sorties">
-<div class="cat-tete">
-<h4>Sorties d’hospitalisation</h4>
-<p class="cat-chemin"><strong>Chemin :</strong> Accueil ➔ Hospitalisés et lits ➔ Sorties d’hospitalisation</p>
-<p class="cat-desc"><strong>Rôle de l’écran :</strong> Préparation et finalisation des sorties : vérification financière, signatures et édition du bon de sortie.</p>
-<p class="cat-acces"><strong>Lecture et écriture :</strong> <span class="cat-role">Administrateur système</span> <span class="cat-role">Directeur Médical</span> <span class="cat-role">Médecin</span> <span class="cat-role">Infirmier / Sage-femme</span> <span class="cat-role">Réception / Accueil</span> <span class="cat-role">Chirurgien</span> <span class="cat-role">Anesthésiste — Réanimateur</span></p>
-<p class="cat-acces"><strong>Lecture seule :</strong> <span class="cat-role">Direction / Gérance</span></p>
-</div>
-
-<figure class="cat-capture"><img src="captures/catalogue/m3-sorties.png" alt="Capture de l’écran Sorties d’hospitalisation" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
-<p class="cat-id">Identifiant technique : <code>m3-sorties</code> — module M3</p>
-</section>
-<section class="cat-fiche" id="ecran-m3-sortie-avis-medical">
-<div class="cat-tete">
-<h4>Sortie contre avis médical</h4>
-<p class="cat-chemin"><strong>Chemin :</strong> Accueil ➔ Hospitalisés et lits ➔ Sortie contre avis médical</p>
-<p class="cat-desc"><strong>Rôle de l’écran :</strong> Enregistrement des sorties décidées par le patient contre l’avis du médecin, avec motif et avis du Procureur le cas échéant.</p>
-<p class="cat-acces"><strong>Lecture et écriture :</strong> <span class="cat-role">Administrateur système</span> <span class="cat-role">Directeur Médical</span> <span class="cat-role">Médecin</span> <span class="cat-role">Infirmier / Sage-femme</span> <span class="cat-role">Chirurgien</span> <span class="cat-role">Anesthésiste — Réanimateur</span></p>
-<p class="cat-acces"><strong>Lecture seule :</strong> <span class="cat-role">Direction / Gérance</span> <span class="cat-role">Réception / Accueil</span></p>
-</div>
-
-<figure class="cat-capture"><img src="captures/catalogue/m3-sortie-avis-medical.png" alt="Capture de l’écran Sortie contre avis médical" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
-<p class="cat-id">Identifiant technique : <code>m3-sortie-avis-medical</code> — module M3</p>
 </section>
 <h3 id="catalogue-hospitalisation-maternite-naissances-deces">Maternité, Naissances &amp; Décès <span class="cat-nb">— M4, 15 écran(s)</span></h3>
 <section class="cat-fiche" id="ecran-hub-m4">
@@ -2455,7 +2456,7 @@
 <figure class="cat-capture"><img src="captures/catalogue/m12-ouverture.png" alt="Capture de l’écran Bilan d’ouverture &amp; à-nouveaux" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
 <p class="cat-id">Identifiant technique : <code>m12-ouverture</code> — module M12</p>
 </section>
-<h2 id="catalogue-rh">Domaine RH <span class="cat-nb">(37 écrans)</span></h2>
+<h2 id="catalogue-rh">Domaine RH <span class="cat-nb">(42 écrans)</span></h2>
 <h3 id="catalogue-rh-ressources-humaines">Ressources humaines <span class="cat-nb">— M10, 27 écran(s)</span></h3>
 <section class="cat-fiche" id="ecran-hub-m10">
 <div class="cat-tete">
@@ -2775,6 +2776,66 @@
 
 <figure class="cat-capture"><img src="captures/catalogue/m10-securite-entretien.png" alt="Capture de l’écran Sécurité &amp; entretien" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
 <p class="cat-id">Identifiant technique : <code>m10-securite-entretien</code> — module M10</p>
+</section>
+<h3 id="catalogue-rh-affectations-et-carriere">Affectations et carrière <span class="cat-nb">— M10, 3 écran(s)</span></h3>
+<section class="cat-fiche" id="ecran-m10-affectations">
+<div class="cat-tete">
+<h4>Affectation de poste</h4>
+<p class="cat-chemin"><strong>Chemin :</strong> RH ➔ Affectations et carrière ➔ Affectation de poste</p>
+<p class="cat-desc"><strong>Rôle de l’écran :</strong> <em>aucune description déclarée.</em></p>
+<p class="cat-acces"><strong>Lecture et écriture :</strong> <span class="cat-role">Administrateur système</span> <span class="cat-role">Directrice de l’Administration et des Finances (DAF)</span></p>
+<p class="cat-acces"><strong>Lecture seule :</strong> <span class="cat-role">Direction / Gérance</span> <span class="cat-role">Surveillant</span></p>
+</div>
+
+<figure class="cat-capture"><img src="captures/catalogue/m10-affectations.png" alt="Capture de l’écran Affectation de poste" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
+<p class="cat-id">Identifiant technique : <code>m10-affectations</code> — module M10</p>
+</section>
+<section class="cat-fiche" id="ecran-m10-remunerations-a-valider">
+<div class="cat-tete">
+<h4>Propositions à valider</h4>
+<p class="cat-chemin"><strong>Chemin :</strong> RH ➔ Affectations et carrière ➔ Propositions à valider</p>
+<p class="cat-desc"><strong>Rôle de l’écran :</strong> <em>aucune description déclarée.</em></p>
+<p class="cat-acces"><strong>Lecture et écriture :</strong> <span class="cat-role">Administrateur système</span> <span class="cat-role">Directrice de l’Administration et des Finances (DAF)</span></p>
+<p class="cat-acces"><strong>Lecture seule :</strong> <span class="cat-role">Direction / Gérance</span> <span class="cat-role">Surveillant</span></p>
+</div>
+
+<figure class="cat-capture"><img src="captures/catalogue/m10-remunerations-a-valider.png" alt="Capture de l’écran Propositions à valider" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
+<p class="cat-id">Identifiant technique : <code>m10-remunerations-a-valider</code> — module M10</p>
+</section>
+<section class="cat-fiche" id="ecran-m10-grille-salariale">
+<div class="cat-tete">
+<h4>Grille salariale</h4>
+<p class="cat-chemin"><strong>Chemin :</strong> RH ➔ Affectations et carrière ➔ Grille salariale</p>
+<p class="cat-desc"><strong>Rôle de l’écran :</strong> <em>aucune description déclarée.</em></p>
+<p class="cat-acces"><strong>Lecture et écriture :</strong> <span class="cat-role">Administrateur système</span> <span class="cat-role">Directrice de l’Administration et des Finances (DAF)</span></p>
+<p class="cat-acces"><strong>Lecture seule :</strong> <span class="cat-role">Direction / Gérance</span> <span class="cat-role">Surveillant</span></p>
+</div>
+
+<figure class="cat-capture"><img src="captures/catalogue/m10-grille-salariale.png" alt="Capture de l’écran Grille salariale" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
+<p class="cat-id">Identifiant technique : <code>m10-grille-salariale</code> — module M10</p>
+</section>
+<h3 id="catalogue-rh-personnel-de-soins">Personnel de soins <span class="cat-nb">— M14, 2 écran(s)</span></h3>
+<section class="cat-fiche" id="ecran-m14-soignants">
+<div class="cat-tete">
+<h4>Prescripteurs &amp; exécutants de soins</h4>
+<p class="cat-chemin"><strong>Chemin :</strong> RH ➔ Personnel de soins ➔ Prescripteurs &amp; exécutants de soins</p>
+<p class="cat-desc"><strong>Rôle de l’écran :</strong> Qui prescrit, qui exécute les soins, et dans quels secteurs.</p>
+<p class="cat-acces"><strong>Lecture et écriture :</strong> <span class="cat-role">Administrateur système</span> <span class="cat-role">Direction / Gérance</span> <span class="cat-role">Directrice de l’Administration et des Finances (DAF)</span></p>
+</div>
+
+<figure class="cat-capture"><img src="captures/catalogue/m14-soignants.png" alt="Capture de l’écran Prescripteurs &amp; exécutants de soins" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
+<p class="cat-id">Identifiant technique : <code>m14-soignants</code> — module M14</p>
+</section>
+<section class="cat-fiche" id="ecran-m14-soignant-fiche">
+<div class="cat-tete">
+<h4>Fiche prescripteur / exécutant</h4>
+<p class="cat-chemin"><strong>Chemin :</strong> RH ➔ Personnel de soins ➔ Fiche prescripteur / exécutant</p>
+<p class="cat-desc"><strong>Rôle de l’écran :</strong> <em>aucune description déclarée.</em></p>
+<p class="cat-acces"><strong>Lecture et écriture :</strong> <span class="cat-role">Administrateur système</span> <span class="cat-role">Direction / Gérance</span> <span class="cat-role">Directrice de l’Administration et des Finances (DAF)</span></p>
+</div>
+
+<figure class="cat-capture"><img src="captures/catalogue/m14-soignant-fiche.png" alt="Capture de l’écran Fiche prescripteur / exécutant" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
+<p class="cat-id">Identifiant technique : <code>m14-soignant-fiche</code> — module M14</p>
 </section>
 <h3 id="catalogue-rh-paie-primes">Paie &amp; Primes <span class="cat-nb">— M11, 10 écran(s)</span></h3>
 <section class="cat-fiche" id="ecran-hub-m11">
@@ -3150,8 +3211,8 @@
 <figure class="cat-capture"><img src="captures/catalogue/enquete-publique.png" alt="Capture de l’écran Fiche d’enquête (lien partagé)" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
 <p class="cat-id">Identifiant technique : <code>enquete-publique</code> — module M13</p>
 </section>
-<h2 id="catalogue-systeme">Domaine Système <span class="cat-nb">(78 écrans)</span></h2>
-<h3 id="catalogue-systeme-securite-utilisateurs">Sécurité &amp; Utilisateurs <span class="cat-nb">— M14, 10 écran(s)</span></h3>
+<h2 id="catalogue-systeme">Domaine Système <span class="cat-nb">(77 écrans)</span></h2>
+<h3 id="catalogue-systeme-securite-utilisateurs">Sécurité &amp; Utilisateurs <span class="cat-nb">— M14, 8 écran(s)</span></h3>
 <section class="cat-fiche" id="ecran-hub-m14">
 <div class="cat-tete">
 <h4>Sécurité &amp; Utilisateurs</h4>
@@ -3195,28 +3256,6 @@
 
 <figure class="cat-capture"><img src="captures/catalogue/m14-roles.png" alt="Capture de l’écran Rôles &amp; permissions (RBAC)" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
 <p class="cat-id">Identifiant technique : <code>m14-roles</code> — module M14</p>
-</section>
-<section class="cat-fiche" id="ecran-m14-soignants">
-<div class="cat-tete">
-<h4>Prescripteurs &amp; exécutants de soins</h4>
-<p class="cat-chemin"><strong>Chemin :</strong> RH ➔ Personnel de soins ➔ Prescripteurs &amp; exécutants de soins</p>
-<p class="cat-desc"><strong>Rôle de l’écran :</strong> Qui prescrit, qui exécute les soins, et dans quels secteurs.</p>
-<p class="cat-acces"><strong>Lecture et écriture :</strong> <span class="cat-role">Administrateur système</span> <span class="cat-role">Direction / Gérance</span> <span class="cat-role">Directrice de l’Administration et des Finances (DAF)</span></p>
-</div>
-
-<figure class="cat-capture"><img src="captures/catalogue/m14-soignants.png" alt="Capture de l’écran Prescripteurs &amp; exécutants de soins" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
-<p class="cat-id">Identifiant technique : <code>m14-soignants</code> — module M14</p>
-</section>
-<section class="cat-fiche" id="ecran-m14-soignant-fiche">
-<div class="cat-tete">
-<h4>Fiche prescripteur / exécutant</h4>
-<p class="cat-chemin"><strong>Chemin :</strong> Système ➔ Sécurité &amp; Utilisateurs ➔ Fiche prescripteur / exécutant</p>
-<p class="cat-desc"><strong>Rôle de l’écran :</strong> <em>aucune description déclarée.</em></p>
-<p class="cat-acces"><strong>Lecture et écriture :</strong> <span class="cat-role">Administrateur système</span> <span class="cat-role">Direction / Gérance</span> <span class="cat-role">Directrice de l’Administration et des Finances (DAF)</span></p>
-</div>
-
-<figure class="cat-capture"><img src="captures/catalogue/m14-soignant-fiche.png" alt="Capture de l’écran Fiche prescripteur / exécutant" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
-<p class="cat-id">Identifiant technique : <code>m14-soignant-fiche</code> — module M14</p>
 </section>
 <section class="cat-fiche" id="ecran-m14-sessions">
 <div class="cat-tete">
@@ -3392,7 +3431,7 @@
 <section class="cat-fiche" id="ecran-cfg-certificats">
 <div class="cat-tete">
 <h4>Certificats médicaux</h4>
-<p class="cat-chemin"><strong>Chemin :</strong> Système ➔ Configuration Clinique ➔ Certificats médicaux</p>
+<p class="cat-chemin"><strong>Chemin :</strong> Système ➔ Configuration Clinique ➔ Tarifs des certificats &amp; attestations</p>
 <p class="cat-desc"><strong>Rôle de l’écran :</strong> Génération, numérotation et archivage des certificats délivrés par la clinique.</p>
 <p class="cat-acces"><strong>Lecture et écriture :</strong> <span class="cat-role">Administrateur système</span> <span class="cat-role">Direction / Gérance</span> <span class="cat-role">Directrice de l’Administration et des Finances (DAF)</span></p>
 <p class="cat-acces"><strong>Lecture seule :</strong> <span class="cat-role">Réception / Accueil</span></p>
@@ -3589,7 +3628,7 @@
 <figure class="cat-capture"><img src="captures/catalogue/cfg-base-portable.png" alt="Capture de l’écran Export, import et mise à jour" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
 <p class="cat-id">Identifiant technique : <code>cfg-base-portable</code> — module CFG</p>
 </section>
-<h3 id="catalogue-systeme-importation-de-donnees">Importation de données <span class="cat-nb">— IMP, 27 écran(s)</span></h3>
+<h3 id="catalogue-systeme-importation-de-donnees">Importation de données <span class="cat-nb">— IMP, 28 écran(s)</span></h3>
 <section class="cat-fiche" id="ecran-hub-imp">
 <div class="cat-tete">
 <h4>Importation de données</h4>
@@ -3633,6 +3672,17 @@
 
 <figure class="cat-capture"><img src="captures/catalogue/imp-personnel.png" alt="Capture de l’écran Importation du personnel" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
 <p class="cat-id">Identifiant technique : <code>imp-personnel</code> — module IMP</p>
+</section>
+<section class="cat-fiche" id="ecran-imp-grille-salariale">
+<div class="cat-tete">
+<h4>Importation de la grille salariale</h4>
+<p class="cat-chemin"><strong>Chemin :</strong> Système ➔ Importation de données ➔ Importation de la grille salariale</p>
+<p class="cat-desc"><strong>Rôle de l’écran :</strong> <em>aucune description déclarée.</em></p>
+<p class="cat-acces"><strong>Lecture et écriture :</strong> <span class="cat-role">Direction / Gérance</span> <span class="cat-role">Directrice de l’Administration et des Finances (DAF)</span></p>
+</div>
+
+<figure class="cat-capture"><img src="captures/catalogue/imp-grille-salariale.png" alt="Capture de l’écran Importation de la grille salariale" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
+<p class="cat-id">Identifiant technique : <code>imp-grille-salariale</code> — module IMP</p>
 </section>
 <section class="cat-fiche" id="ecran-imp-actes">
 <div class="cat-tete">
@@ -4482,7 +4532,7 @@
 <figure class="cat-capture"><img src="captures/catalogue/rls-opacite.png" alt="Capture de l’écran Preuve d’opacité" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
 <p class="cat-id">Identifiant technique : <code>rls-opacite</code> — module RLS</p>
 </section>
-<h2 id="catalogue-pilotage">Domaine Pilotage <span class="cat-nb">(40 écrans)</span></h2>
+<h2 id="catalogue-pilotage">Domaine Pilotage <span class="cat-nb">(41 écrans)</span></h2>
 <h3 id="catalogue-pilotage-pilotage-analyse">Pilotage &amp; analyse <span class="cat-nb">— PIL, 14 écran(s)</span></h3>
 <section class="cat-fiche" id="ecran-hub-pil">
 <div class="cat-tete">
@@ -4641,6 +4691,18 @@
 
 <figure class="cat-capture"><img src="captures/catalogue/m12-tableau-decisionnel.png" alt="Capture de l’écran Tableau de bord décisionnel" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
 <p class="cat-id">Identifiant technique : <code>m12-tableau-decisionnel</code> — module PIL</p>
+</section>
+<h3 id="catalogue-pilotage-rh">RH <span class="cat-nb">— PIL, 1 écran(s)</span></h3>
+<section class="cat-fiche" id="ecran-pil-stats-rh">
+<div class="cat-tete">
+<h4>Statistiques RH</h4>
+<p class="cat-chemin"><strong>Chemin :</strong> Pilotage ➔ RH ➔ Statistiques RH</p>
+<p class="cat-desc"><strong>Rôle de l’écran :</strong> <em>aucune description déclarée.</em></p>
+<p class="cat-acces"><strong>Lecture et écriture :</strong> <span class="cat-role">Administrateur système</span> <span class="cat-role">Direction / Gérance</span> <span class="cat-role">Directrice de l’Administration et des Finances (DAF)</span></p>
+</div>
+
+<figure class="cat-capture"><img src="captures/catalogue/pil-stats-rh.png" alt="Capture de l’écran Statistiques RH" width="1080" height="675"><figcaption>Capture sous le rôle <strong>Administrateur système</strong>, jeu de démonstration (noms du personnel remplacés).</figcaption></figure>
+<p class="cat-id">Identifiant technique : <code>pil-stats-rh</code> — module PIL</p>
 </section>
 <h3 id="catalogue-pilotage-gestion-tresorerie">Gestion &amp; trésorerie <span class="cat-nb">— M12, 2 écran(s)</span></h3>
 <section class="cat-fiche" id="ecran-m12-bfr">

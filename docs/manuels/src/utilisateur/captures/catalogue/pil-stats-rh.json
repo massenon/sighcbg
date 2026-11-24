@@ -1,0 +1,17 @@
+{
+ "id": "pil-stats-rh",
+ "titre": "Statistiques RH",
+ "libelle": "Statistiques RH",
+ "domaine": "Pilotage",
+ "module": "PIL",
+ "moduleLibelle": "RH",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "pil-stats-rh"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 739
+}

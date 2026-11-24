@@ -6,6 +6,7 @@
 <ol class="etapes">
   <li><strong>Le matin</strong> : vous lisez le tableau de bord RH et les notifications (par exemple « les choses à renseigner » sur une fiche d’agent : catégorie, CNSS, date d’embauche, salaire).</li>
   <li><strong>Le personnel</strong> : vous ouvrez ou complétez le dossier d’un agent.</li>
+  <li><strong>Les affectations et la carrière</strong> : vous affectez un agent à un poste, vous clôturez une affectation et vous proposez une augmentation que quelqu’un d’autre validera.</li>
   <li><strong>Le planning</strong> : vous composez les gardes, permanences et repos, et vous relisez les propositions.</li>
   <li><strong>Le pointage et les congés</strong> : vous rapprochez le planning du pointage et vous suivez les demandes de congé.</li>
   <li><strong>La paie</strong> : en fin de mois, vous calculez, vous faites valider et vous éditez les bulletins.</li>
@@ -16,20 +17,84 @@
 <!-- SECTION mon-espace? -->
 <!-- SECTION personnel -->
 
-<h1 id="scenario-planning">Scénario 2 : le planning et les gardes</h1>
+<h1 id="scenario-affectations">Scénario 2 : affecter un agent à un poste et suivre sa carrière</h1>
+<p class="but">Le registre des postes occupés par chaque agent, datés, et l’organigramme des postes par service : titulaires, effectif cible, places vacantes, taux d’occupation. Une affectation ne s’efface jamais : on la <strong>clôture</strong> ou on l’<strong>archive</strong>, et elle reste lisible dans l’historique.</p>
+<p class="chemin">RH ➔ Affectations et carrière ➔ Affectation de poste</p>
+<figure class="capture" data-capture="captures/@ecran-m10-affectations" data-cibles='[{"bouton":"Affecter à un poste","de":"bas","long":60},{"bouton":"Intérim","de":"bas","long":60}]'>
+  <figcaption>L’écran <strong>Affectation de poste</strong> : les indicateurs en haut, puis le <strong>Registre</strong> et l’<strong>Organigramme des postes</strong>.</figcaption>
+</figure>
+<h2 id="aff-affecter">Affecter un agent à un poste</h2>
+<ol class="etapes">
+  <li>Ouvrez <strong>Affectation de poste</strong>, onglet <strong>Registre</strong>, puis cliquez sur <strong>Affecter à un poste</strong>. Pour une suppléance, cliquez sur <strong>Intérim</strong> : la fenêtre s’intitule alors <strong>Ouvrir un intérim</strong>.</li>
+  <li>Choisissez l’<strong>Agent</strong>, le <strong>Poste</strong> et le <strong>Type</strong> (principale, intérim ou détachement).</li>
+  <li>Saisissez la <strong>Date de début</strong> ; la <strong>Date de fin (facultative)</strong> convient surtout à un intérim ou à un détachement.</li>
+  <li>Renseignez le <strong>Motif</strong> (obligatoire) et, si vous l’avez, la <strong>Pièce ou décision</strong>.</li>
+  <li>Cliquez sur <strong>Affecter</strong>. Le message « Affectation enregistrée. » confirme ; la ligne apparaît dans le registre avec son statut (En cours, À venir, Clôturée ou Archivée).</li>
+</ol>
+<p>Les postes se créent dans <strong>Organisation &amp; organigramme</strong>. Un agent peut occuper plusieurs postes, et un poste peut avoir plusieurs titulaires. Si l’effectif cible du poste est atteint, le logiciel vous le signale (« Effectif cible atteint. ») ; selon le réglage de la clinique, ce signalement peut aussi bloquer l’affectation.</p>
+<h2 id="aff-cloturer">Clôturer, muter, promouvoir ou archiver</h2>
+<ol class="etapes">
+  <li>Sur la ligne de l’affectation, utilisez le bouton voulu : <strong>Clôturer</strong>, <strong>Muter</strong>, <strong>Promouvoir</strong> ou <strong>Archiver</strong>.</li>
+  <li><strong>Clôturer</strong> : donnez la <strong>Date de fin</strong> et le <strong>Motif de clôture</strong>, puis cliquez sur <strong>Clôturer</strong>. L’agent n’occupe plus ce poste à partir de cette date.</li>
+  <li><strong>Muter</strong> ou <strong>Promouvoir</strong> : choisissez le <strong>Nouveau poste</strong> et la <strong>Date d’effet</strong> ; l’ancienne affectation est clôturée et la nouvelle ouverte, en une seule opération.</li>
+  <li><strong>Archiver</strong> : pour une affectation saisie par erreur. Elle reste lisible, ne compte plus, et l’archivage est journalisé.</li>
+</ol>
+<h2 id="aff-carriere">Consulter la carrière d’un agent</h2>
+<p>Dans le <strong>Personnel</strong>, ouvrez la fiche d’un agent : le poste actuel, l’<strong>ancienneté dans la clinique</strong> et l’<strong>ancienneté dans le poste</strong> s’y lisent, l’onglet des affectations montre la frise de tous ses postes (poste, type, du, au, statut, durée), et l’onglet <strong>Carrière</strong> en donne la chronologie sans aucun montant. Cet onglet n’apparaît que si votre profil détient le droit de consulter la carrière.</p>
+<div class="encadre info" data-titre="Qui peut le faire"><p>Affecter et clôturer sont des <strong>gestes réservés</strong> : si vous ne les détenez pas, les boutons correspondants sont absents de l’écran (ils ne sont pas grisés). La liste figure au chapitre « Vos gestes réservés ».</p></div>
+<div class="encadre attention" data-titre="Refus nommés">
+  <p><strong>DOUBLE_AFFECTATION</strong> : l’agent occupe déjà ce poste aux mêmes dates ; corrigez les dates ou clôturez d’abord l’affectation en cours.</p>
+  <p><strong>AFFECTATION_CHEVAUCHANTE</strong> : la période demandée recoupe une autre affectation de même type ; décalez la date de début ou clôturez l’autre.</p>
+  <p><strong>MOTIF_REQUIS</strong> : le motif est obligatoire pour affecter, clôturer ou archiver ; saisissez-le.</p>
+  <p><strong>AFFECTATION_DEJA_CLOTUREE</strong> : cette affectation est déjà terminée ; ouvrez-en une nouvelle si l’agent reprend le poste.</p>
+</div>
+
+<h1 id="scenario-remuneration">Scénario 3 : proposer, puis faire valider une augmentation</h1>
+<p class="but">Une augmentation de salaire se fait en deux temps et par <strong>deux personnes différentes</strong> : l’une la <strong>propose</strong>, une autre la <strong>valide</strong> (ou la refuse). Tant qu’elle n’est pas validée, elle n’entre pas en vigueur. Personne ne peut valider sa propre proposition : aucun droit ne lève cette séparation.</p>
+<h2 id="rem-proposer">Proposer une augmentation</h2>
+<ol class="etapes">
+  <li>Ouvrez la fiche de l’agent dans le <strong>Personnel</strong>, onglet de la rémunération, puis cliquez sur <strong>Proposer une augmentation</strong>.</li>
+  <li>Choisissez le <strong>Calcul du nouveau montant</strong> : saisir le nouveau montant, saisir un pourcentage d’évolution, ou changer de catégorie et d’échelon de la grille. Renseignez ensuite <strong>Nouveau salaire de base (FCFA)</strong>, <strong>Pourcentage d’évolution (%)</strong> ou <strong>Catégorie</strong> et <strong>Échelon</strong>, selon le calcul choisi.</li>
+  <li>Indiquez la <strong>Date d’effet</strong>, le <strong>Motif</strong> (avec une <strong>Précision du motif</strong> si vous choisissez « autre ») et la <strong>Pièce ou décision</strong>.</li>
+  <li>Cliquez sur <strong>Proposer</strong>. La proposition part à la file de validation ; vous gardez la trace de son auteur (vous).</li>
+</ol>
+<h2 id="rem-valider">Valider ou refuser une proposition</h2>
+<p class="chemin">RH ➔ Affectations et carrière ➔ Propositions à valider</p>
+<figure class="capture" data-capture="captures/@ecran-m10-remunerations-a-valider">
+  <figcaption>L’écran <strong>Propositions à valider</strong> : les augmentations en attente, avec ancien montant, nouveau montant, taux, motif et auteur.</figcaption>
+</figure>
+<ol class="etapes">
+  <li>Ouvrez <strong>Propositions à valider</strong>. Les indicateurs disent combien de lignes sont <strong>En attente</strong>, combien sont <strong>Dont les miennes</strong> et combien sont <strong>Rétroactives</strong> (date d’effet passée).</li>
+  <li>Lisez la ligne : agent, date d’effet, ancien montant, nouveau montant, taux, motif, <strong>Proposée par</strong>, <strong>Proposée le</strong>.</li>
+  <li>Cliquez sur <strong>Valider</strong> (la fenêtre <strong>Valider la rémunération ?</strong> demande confirmation) ou sur <strong>Refuser</strong> (<strong>Refuser la rémunération ?</strong> : le motif est communiqué à l’auteur). La ligne refusée reste dans l’historique.</li>
+</ol>
+<div class="encadre attention" data-titre="Refus nommés">
+  <p><strong>VALIDATEUR_EST_AUTEUR</strong> : vous avez proposé cette ligne, vous ne pouvez pas la valider ; demandez à une autre personne habilitée (par exemple la Direction).</p>
+  <p><strong>LIGNE_DEJA_TRAITEE</strong> : la ligne a déjà été validée ou refusée par quelqu’un d’autre ; actualisez l’écran.</p>
+  <p><strong>DATE_EFFET_ANTERIEURE_A_EMBAUCHE</strong> : la date d’effet précède l’embauche de l’agent ; corrigez la date.</p>
+</div>
+<h2 id="rem-grille">La grille salariale</h2>
+<p class="chemin">RH ➔ Affectations et carrière ➔ Grille salariale</p>
+<figure class="capture" data-capture="captures/@ecran-m10-grille-salariale">
+  <figcaption>L’écran <strong>Grille salariale</strong> : catégories, échelons, coefficients et versions datées.</figcaption>
+</figure>
+<p>La grille donne les <strong>catégories</strong>, les <strong>échelons</strong> et les coefficients ; la <strong>valeur de référence</strong> est saisie par la clinique, et la grille reste « non calculable » tant qu’elle n’est pas renseignée (le logiciel ne devine jamais un montant). Chaque modification crée une <strong>nouvelle version datée</strong> : l’ancienne reste consultable dans les <strong>Versions datées</strong>. Régler la grille est un geste réservé.</p>
+<div class="encadre info" data-titre="Les montants sont masqués sans droit"><p>Lire un montant de rémunération est un droit à part (« Consulter la rémunération du personnel »). Sans lui, chaque montant est remplacé par <strong>Masqué</strong>, ou par la mention « Information réservée — droit requis » dans les fiches, et vous ne pouvez pas proposer d’augmentation (on ne propose pas un montant que l’on ne voit pas). Les indicateurs sans montant, comme les effectifs, restent lisibles.</p></div>
+
+<h1 id="scenario-planning">Scénario 4 : le planning et les gardes</h1>
 <p class="but">Planification des gardes, permanences et repos avec contrôle des incompatibilités ; planning individuel d’un agent ; échange entre les postes.</p>
 <!-- SECTION planning -->
 <!-- SECTION planning-individuel -->
 <!-- SECTION planning-sync -->
 
-<h1 id="scenario-pointage">Scénario 3 : le pointage et les congés</h1>
+<h1 id="scenario-pointage">Scénario 5 : le pointage et les congés</h1>
 <p class="but">Le pointage quotidien, les retards et les absences ont une incidence sur l’évaluation mensuelle ; les congés se demandent, se valident et se suivent sur leur propre écran.</p>
 <!-- SECTION pointage -->
 <figure class="capture" data-capture="captures/@ecran-m10-conges">
   <figcaption>L’écran <strong>Congés</strong> : demandes, validation et suivi des congés annuels et exceptionnels.</figcaption>
 </figure>
 
-<h1 id="scenario-paie">Scénario 4 : la paie et les bulletins</h1>
+<h1 id="scenario-paie">Scénario 6 : la paie et les bulletins</h1>
 <p class="but">Le calcul consolide le salaire de base, les primes du planning, les sanctions, les cotisations et les retenues ; les bulletins sont ensuite validés par la Direction avant diffusion.</p>
 <!-- SECTION paie -->
 <!-- SECTION taux? -->
@@ -42,6 +107,19 @@
 <!-- SECTION rh-statistiques -->
 <!-- SECTION rh-sync -->
 <!-- SECTION premiere-connexion-poste -->
+<h1 id="scenario-stats-rh">Scénario 7 : lire les statistiques RH</h1>
+<p class="but">Effectifs, âges, ancienneté, mouvements et postes vacants du personnel, sur la période et à la date de votre choix.</p>
+<p class="chemin">Pilotage ➔ RH ➔ Statistiques RH</p>
+<figure class="capture" data-capture="captures/@ecran-pil-stats-rh" data-cibles='[{"bouton":"Exporter","de":"bas","long":60}]'>
+  <figcaption>L’écran <strong>Statistiques RH</strong>.</figcaption>
+</figure>
+<ol class="etapes">
+  <li>Ouvrez <strong>Statistiques RH</strong>. L’écran n’apparaît que si votre profil détient le droit d’ouvrir les statistiques RH.</li>
+  <li>Choisissez la <strong>Période du</strong>, le <strong>Service</strong> (ou « Tous les services ») et la <strong>Date de référence</strong>.</li>
+  <li>Lisez les tuiles, les barres et la pyramide des âges. Un indicateur qui ne peut pas être calculé le dit : « Donnée manquante : … » (ce n’est jamais un zéro).</li>
+  <li>Pour garder une trace, cliquez sur <strong>Exporter</strong> : le fichier reprend les filtres de l’écran et les mêmes droits.</li>
+</ol>
+<div class="encadre info" data-titre="Effectif trop faible et montants"><p>Quand moins de quelques agents composent un groupe, le chiffre est remplacé par « Effectif trop faible » : il permettrait de reconnaître une personne. La <strong>masse salariale</strong> et le <strong>salaire moyen</strong> ne s’affichent que si votre profil peut aussi consulter la rémunération ; sans ce droit, ces deux tuiles disparaissent, et l’export ne les contient pas non plus.</p></div>
 
 <!-- COMMUN recherche -->
 <!-- COMMUN synchronisation -->
@@ -53,6 +131,9 @@
   <tr><th style="width:34%">Je dois…</th><th>Où et comment</th></tr>
   <tr><td>Ouvrir ou modifier un dossier d’agent</td><td><strong>RH</strong> ➔ <strong>Personnel</strong> ➔ <strong>Nouveau</strong> ou <strong>Modifier</strong></td></tr>
   <tr><td>Une valeur est « provisoire » ou « à renseigner »</td><td>C’est une valeur d’attente : saisissez la valeur remise, ne devinez pas</td></tr>
+  <tr><td>Affecter un agent à un poste</td><td><strong>Affectation de poste</strong> ➔ <strong>Affecter à un poste</strong> (motif obligatoire) ; en fin de poste, <strong>Clôturer</strong></td></tr>
+  <tr><td>Proposer une augmentation</td><td>Fiche de l’agent ➔ <strong>Proposer une augmentation</strong> ; une autre personne la valide dans <strong>Propositions à valider</strong></td></tr>
+  <tr><td>Lire les statistiques du personnel</td><td><strong>Statistiques RH</strong> (ruban Pilotage)</td></tr>
   <tr><td>Composer le planning</td><td><strong>Planning &amp; gardes</strong> ; le logiciel contrôle les incompatibilités</td></tr>
   <tr><td>Une vacation est « À valider »</td><td>Elle attend que la mère l’applique : rien à refaire</td></tr>
   <tr><td>Suivre les congés</td><td><strong>Congés</strong></td></tr>

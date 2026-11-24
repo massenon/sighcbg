@@ -691,6 +691,18 @@
       "aide": "Destination, chiffrement et contrôle de la copie hors site. Origine : l’administrateur et la DAF."
     },
     {
+      "id": "gerer_appairage",
+      "libelle": "Gérer l’appairage des postes et des mobiles",
+      "module": "MERE",
+      "ecran": "mere-appareils",
+      "rolesDefaut": [
+        "Administrateur système",
+        "Direction / Gérance"
+      ],
+      "suitEcran": false,
+      "aide": "Émettre un code d’appairage attribué à un utilisateur système, modifier un code en attente ou un appareil appairé, annuler ou régénérer un code, révoquer un appareil (motif obligatoire, jamais de suppression) ; reçoit les notifications d’appairage. Origine PROPOSÉE, à valider par la Direction : l’administrateur et la Direction."
+    },
+    {
       "id": "reglage_sms",
       "libelle": "Régler la passerelle SMS et tester l’envoi",
       "module": "MERE",
@@ -778,7 +790,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Pendant qu’un exercice est EN CLÔTURE, les modules n’y écrivent plus ; seuls les rôles qui détiennent ce droit y passent leurs écritures d’inventaire, en saisie manuelle (la saisie des dépenses, la garde des écritures et la mise de côté des pièces d’un fileul le lisent). Remplace le réglage « liste de rôles » : une case de la fiche de rôle. Origine PROPOSÉE, à valider par la Direction : le Comptable et la DAF (liste propre à ce geste, une case de la fiche de rôle)."
+      "aide": "Pendant qu’un exercice est EN CLÔTURE, les modules n’y écrivent plus ; seuls les rôles qui détiennent ce droit y passent leurs écritures d’inventaire, en saisie manuelle (la saisie des dépenses, la garde des écritures et la mise de côté des pièces d’un fileul le lisent). Remplace le réglage « liste de rôles » : une case de la fiche de rôle. Origine PROPOSÉE, à valider par la Direction : le Comptable et la DAF (décision AG du 23/11/2026 : liste propre à ce geste, une case de la fiche de rôle)."
     },
     {
       "id": "validations_vue_complete",
@@ -1380,6 +1392,19 @@
       "aide": "Poser une nouvelle version datée (motif, auteur) du texte type d’un certificat. Une version ne se réécrit pas ; elle ne change jamais un certificat déjà délivré. Origine proposée, à valider par la Direction : le Directeur Médical et la Direction."
     },
     {
+      "id": "sync_declencher",
+      "libelle": "Déclencher la synchronisation à la main",
+      "module": "*",
+      "ecran": "",
+      "rolesDefaut": [
+        "Administrateur système",
+        "Directrice de l’Administration et des Finances (DAF)",
+        "Direction / Gérance"
+      ],
+      "suitEcran": false,
+      "aide": "Les boutons « Envoyer », « Recevoir » et « Envoi sur tous les postes fileuls » de la fenêtre « Synchronisation » de la barre supérieure. Sans lui, ils sont absents ; l’état reste lisible. Origine proposée, à valider par la Direction : l’administrateur, la DAF et la Direction."
+    },
+    {
       "id": "reglage_editeur",
       "libelle": "Régler les coordonnées de l’éditeur",
       "module": "CFG",
@@ -1389,6 +1414,108 @@
       ],
       "suitEcran": false,
       "aide": "Nom, fonction, adresses e-mail, téléphone et horaires de l’éditeur du logiciel, affichés par « Contactez l’éditeur » et « Aide & À propos ». Chaque modification est une version datée. Les horaires vides ne sont pas affichés. Origine : l’administrateur."
+    },
+    {
+      "id": "rh_affecter_poste",
+      "libelle": "Affecter un agent à un poste",
+      "module": "M10",
+      "ecran": "",
+      "rolesDefaut": [
+        "Responsable RH",
+        "Directrice de l’Administration et des Finances (DAF)",
+        "Direction / Gérance"
+      ],
+      "suitEcran": false,
+      "aide": "Ouvrir une affectation (principale, intérim, mutation, promotion, détachement) : un agent peut occuper plusieurs postes, un poste porte plusieurs titulaires jusqu’à son effectif cible. Une affectation ne se supprime jamais. Origine proposée, à valider par la Direction : la RH, la DAF et la Direction."
+    },
+    {
+      "id": "rh_cloturer_affectation",
+      "libelle": "Clôturer ou archiver une affectation",
+      "module": "M10",
+      "ecran": "",
+      "rolesDefaut": [
+        "Responsable RH",
+        "Directrice de l’Administration et des Finances (DAF)",
+        "Direction / Gérance"
+      ],
+      "suitEcran": false,
+      "aide": "Poser la date de fin et le motif d’une affectation, ou l’archiver avec motif : elle reste lisible dans l’historique, rien n’est supprimé. Origine proposée, à valider par la Direction : la RH, la DAF et la Direction."
+    },
+    {
+      "id": "rh_proposer_remuneration",
+      "libelle": "Proposer une augmentation de rémunération",
+      "module": "M10",
+      "ecran": "",
+      "rolesDefaut": [
+        "Responsable RH",
+        "Directrice de l’Administration et des Finances (DAF)"
+      ],
+      "suitEcran": false,
+      "aide": "Proposer une ligne de rémunération datée (ancien et nouveau montant, motif) ; elle n’entre en vigueur qu’après validation par une autre personne. Origine proposée, à valider par la Direction : la RH et la DAF."
+    },
+    {
+      "id": "rh_valider_remuneration",
+      "libelle": "Valider ou rejeter une ligne de rémunération",
+      "module": "M10",
+      "ecran": "",
+      "rolesDefaut": [
+        "Responsable RH",
+        "Directrice de l’Administration et des Finances (DAF)",
+        "Direction / Gérance"
+      ],
+      "suitEcran": false,
+      "aide": "Valider ou rejeter une ligne proposée, jamais celle dont on est l’auteur : aucun droit ne lève cette séparation. Origine proposée, à valider par la Direction : la RH, la DAF et la Direction."
+    },
+    {
+      "id": "rh_consulter_remuneration",
+      "libelle": "Consulter la rémunération du personnel",
+      "module": "M10",
+      "ecran": "",
+      "rolesDefaut": [
+        "Directrice de l’Administration et des Finances (DAF)",
+        "Direction / Gérance"
+      ],
+      "suitEcran": false,
+      "aide": "Le SEUL droit de lire les montants (fiche, carrière, import, masse salariale et salaire moyen des statistiques). Sans lui, la mention « Information réservée » s’affiche. Origine proposée, à valider par la Direction : la DAF et la Direction."
+    },
+    {
+      "id": "rh_consulter_carriere",
+      "libelle": "Consulter la carrière d’un agent",
+      "module": "M10",
+      "ecran": "",
+      "rolesDefaut": [
+        "Responsable RH",
+        "Directrice de l’Administration et des Finances (DAF)",
+        "Direction / Gérance"
+      ],
+      "suitEcran": false,
+      "aide": "Lire la frise chronologique des affectations d’un agent (postes, services, types, dates), sans aucun montant. Origine proposée, à valider par la Direction : la RH, la DAF et la Direction."
+    },
+    {
+      "id": "rh_statistiques",
+      "libelle": "Ouvrir les statistiques RH",
+      "module": "PIL",
+      "ecran": "",
+      "rolesDefaut": [
+        "Direction / Gérance",
+        "Directrice de l’Administration et des Finances (DAF)",
+        "Responsable RH",
+        "Administrateur système"
+      ],
+      "suitEcran": false,
+      "aide": "Ouvrir l’écran des statistiques RH du ruban Pilotage ; la masse salariale et le salaire moyen exigent en plus le droit de consulter la rémunération ; sous cinq agents, une cellule est masquée. Origine proposée, à valider par la Direction : la Direction, la DAF, la RH et l’administrateur."
+    },
+    {
+      "id": "rh_regler_grille",
+      "libelle": "Régler la grille salariale",
+      "module": "M10",
+      "ecran": "",
+      "rolesDefaut": [
+        "Directrice de l’Administration et des Finances (DAF)",
+        "Direction / Gérance"
+      ],
+      "suitEcran": false,
+      "aide": "Poser une nouvelle version datée de la grille salariale (catégories, échelons, coefficients, valeur de référence, règle de passage d’échelon, motif), ou l’importer par classeur. Une version ne se réécrit jamais. Origine proposée, à valider par la Direction : la DAF et la Direction."
     }
   ],
   "familles": {
@@ -1490,7 +1617,7 @@
       "sensible": false,
       "geste": "reglage_imprimante_caisse",
       "aide": "",
-      "source": "Largeur du papier à valider"
+      "source": "Largeur du papier à valider par la clinique"
     },
     {
       "cle": "mecef.imprimanteCaisse.modele",
@@ -1887,7 +2014,7 @@
       "branche": true,
       "sensible": false,
       "aide": "Aucune par défaut (proposition) : le volume des scans n'est pas mesuré et l'espace d'un hébergement mutualisé est borné. À choisir par la Direction : relais web ou dossier distant monté.",
-      "source": "« Aucune » tant que le volume des fichiers n'est pas mesuré"
+      "source": null
     },
     {
       "cle": "horssite.dossierMagasin",
@@ -2226,7 +2353,7 @@
       "sensible": false,
       "min": 5,
       "max": 100,
-      "aide": "Règle de petit effectif : une catégorie de moins de N réponses n'est jamais détaillée. Entier de 5 à 100 ; jamais moins de 5 (décision de la Direction, 23/11/2026).",
+      "aide": "Règle de petit effectif : une catégorie de moins de N réponses n'est jamais détaillée. Entier de 5 à 100 ; jamais moins de 5.",
       "source": "Jamais d'effectif inférieur à 5"
     },
     {
@@ -2299,7 +2426,7 @@
       "libellesChoix": {},
       "branche": true,
       "sensible": false,
-      "aide": "Les conversations avec l'assistant sont propres au poste et à l'agent, chiffrées, jamais synchronisées ; elles sont purgées après ce nombre de jours. Entier de 1 à 90 : une valeur hors bornes retombe sur 30. Décision de la Direction du 15/11/2026 (30 jours).",
+      "aide": "Les conversations avec l'assistant sont propres au poste et à l'agent, chiffrées, jamais synchronisées ; elles sont purgées après ce nombre de jours. Entier de 1 à 90 : une valeur hors bornes retombe sur 30.",
       "source": null
     },
     {
@@ -2830,7 +2957,7 @@
       "sensible": false,
       "geste": "caisse_parametres",
       "aide": "Le compte crédité quand la clinique garde un trop-perçu, débité quand le crédit s’impute sur une pièce (contre le compte clients) ou se rend en espèces. Graine 4191 du plan SYSCOHADA, « à valider » par le comptable.",
-      "source": "Écritures du crédit patient) ; compte « 4191 » à valider."
+      "source": "Compte « 4191 » à valider."
     },
     {
       "cle": "caisse.compteAttenteEcart",
@@ -2844,7 +2971,7 @@
       "sensible": false,
       "geste": "caisse_parametres",
       "aide": "Où repose l’écart de caisse tant que le comptable ne l’a pas qualifié (manquant ou excédent). Graine 471 du plan SYSCOHADA, « à valider » par le comptable.",
-      "source": null
+      "source": "Compte « 471 » à valider."
     },
     {
       "cle": "caisse.compteEcartManquant",
@@ -2858,7 +2985,7 @@
       "sensible": false,
       "geste": "caisse_parametres",
       "aide": "Le compte débité quand le comptable qualifie un écart de manquant. Graine 658 (charges diverses), « à valider » par le comptable.",
-      "source": null
+      "source": "Compte « 658 » à valider."
     },
     {
       "cle": "caisse.compteEcartExcedent",
@@ -2872,7 +2999,7 @@
       "sensible": false,
       "geste": "caisse_parametres",
       "aide": "Le compte crédité quand le comptable qualifie un écart d’excédent. Graine 758 (produits divers), « à valider » par le comptable.",
-      "source": null
+      "source": "Compte « 758 » à valider."
     },
     {
       "cle": "caisse.compteProduitAvoir",
@@ -2886,7 +3013,7 @@
       "sensible": false,
       "geste": "caisse_parametres",
       "aide": "Le compte que l’avoir ou le retour validé débite (la recette diminue) : le compte des prestations par défaut, ou un compte de rabais/avoir que le comptable arrête.",
-      "source": "Remboursement d’une facture payée) ; compte à valider."
+      "source": "Compte à valider."
     },
     {
       "cle": "caisse.plusieursSessionsParGuichet",
@@ -2900,7 +3027,7 @@
       "sensible": false,
       "geste": "caisse_parametres",
       "aide": "Non (par défaut) : une session ouverte par agent et par guichet. Oui : un guichet peut porter plusieurs sessions, SEULEMENT si chacune porte son propre identifiant de tiroir (un tiroir = une session) pour garder la traçabilité des espèces.",
-      "source": null
+      "source": "."
     },
     {
       "cle": "caisse.reserveLiquidite",
@@ -2916,7 +3043,7 @@
       "max": 100000000,
       "geste": "caisse_parametres",
       "aide": "Les espèces que la caisse doit garder en plus des remboursements en attente avant que l’alerte « fond faible » se lève. 0 : seule la couverture des remboursements en attente est contrôlée. Valeur d’attente 0, à valider par la Direction.",
-      "source": null
+      "source": "Aucun montant n’est arrêté."
     },
     {
       "cle": "caisse.compteCoffre",
@@ -2930,7 +3057,7 @@
       "sensible": false,
       "geste": "caisse_parametres",
       "aide": "Le compte comptable du coffre, crédité quand le caissier alimente sa caisse (débit de la caisse). Vide tant que le comptable ne l’a pas arrêté : l’alimentation est alors refusée en le disant. À valider par le comptable.",
-      "source": null
+      "source": "Le compte du coffre n’est pas arrêté."
     },
     {
       "cle": "caisse.seuilRemisePct",
@@ -3114,6 +3241,88 @@
       "source": "Valeur d'attente reprise du code (littéral d'avant le lot « seuils » de l'inventaire des valeurs en dur, 17/11/2026) : à confirmer par la Direction de Baguidi"
     },
     {
+      "cle": "rh.primeAnciennetePlafondAns",
+      "famille": "rh",
+      "type": "entier",
+      "defaut": 0,
+      "libelle": "Prime d'ancienneté : plafond (années comptées)",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": false,
+      "sensible": false,
+      "min": 0,
+      "max": 60,
+      "aide": "Le nombre maximal d'années d'ancienneté qui comptent dans la prime. 0 : aucun plafond (valeur d'attente, à valider par la Direction). Entier de 0 à 60. Se règle par une nouvelle version datée.",
+      "source": "Proposition à valider par la Direction de Baguidi : aucune valeur arrêtée"
+    },
+    {
+      "cle": "rh.congesAnciennete",
+      "famille": "rh",
+      "type": "texte",
+      "defaut": "",
+      "libelle": "Congés d'ancienneté : jours supplémentaires par palier",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": false,
+      "sensible": false,
+      "aide": "Des paires « années:jours » séparées par des virgules (par exemple « 5:1, 10:2 » : un jour dès 5 ans, deux jours dès 10 ans). Vide par défaut : aucun congé d'ancienneté n'est calculé tant que la Direction n'en a pas arrêté. Se règle par une nouvelle version datée.",
+      "source": "Proposition à valider par la Direction de Baguidi : aucune valeur arrêtée"
+    },
+    {
+      "cle": "rh.effectifCibleBloquant",
+      "famille": "rh",
+      "type": "booleen",
+      "defaut": false,
+      "libelle": "Affectation : l'effectif cible atteint bloque-t-il ?",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": false,
+      "sensible": false,
+      "aide": "Non (valeur d'attente, à valider par la Direction) : affecter un agent à un poste dont l'effectif cible est atteint est autorisé et signalé (sureffectif dit). Oui : l'affectation est refusée (EFFECTIF_CIBLE_ATTEINT). Se règle par une nouvelle version datée.",
+      "source": "Proposition à valider par la Direction de Baguidi : aucune valeur arrêtée"
+    },
+    {
+      "cle": "rh.statistiques.seuilPetitEffectif",
+      "famille": "rh",
+      "type": "entier",
+      "defaut": 5,
+      "libelle": "Statistiques RH : effectif en dessous duquel une cellule est masquée",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "min": 5,
+      "max": 100,
+      "aide": "Une cellule dont l'effectif est inférieur à ce nombre s'affiche « Effectif trop faible » (écran et export) : aucune statistique n'est montrée sur un petit groupe d'agents. Jamais moins de 5. Valeur d'attente, à valider par la Direction. Se règle par une nouvelle version datée.",
+      "source": "Proposition à valider par la Direction de Baguidi : aucune valeur arrêtée"
+    },
+    {
+      "cle": "rh.statistiques.tranchesAge",
+      "famille": "rh",
+      "type": "texte",
+      "defaut": "25,35,45,55",
+      "libelle": "Statistiques RH : bornes des tranches d'âge (années)",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "aide": "Les âges où commence chaque tranche, séparés par des virgules et croissants (par exemple « 25,35,45,55 » : moins de 25 ans, 25 à 34 ans, 35 à 44 ans, 45 à 54 ans, 55 ans et plus). Valeur illisible : la valeur d'attente s'applique. Valeur d'attente, à valider par la Direction. Se règle par une nouvelle version datée.",
+      "source": "Proposition à valider par la Direction de Baguidi : aucune valeur arrêtée"
+    },
+    {
+      "cle": "rh.statistiques.tranchesAnciennete",
+      "famille": "rh",
+      "type": "texte",
+      "defaut": "1,3,5,10",
+      "libelle": "Statistiques RH : bornes des tranches d'ancienneté (années)",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "aide": "Les anciennetés où commence chaque tranche, séparées par des virgules et croissantes (par exemple « 1,3,5,10 »). Valeur illisible : la valeur d'attente s'applique. Valeur d'attente, à valider par la Direction. Se règle par une nouvelle version datée.",
+      "source": "Proposition à valider par la Direction de Baguidi : aucune valeur arrêtée"
+    },
+    {
       "cle": "specialites.preavisVisiteMedecineTravailJours",
       "famille": "specialites",
       "type": "entier",
@@ -3231,6 +3440,72 @@
       "min": 1,
       "max": 120,
       "aide": "Un code d'appairage (poste, mobile, reprise d'un poste) est à usage unique et expire après cette durée ; la mère la renvoie avec chaque code émis et les écrans la lisent, ils ne l'écrivent jamais. Valeur d'attente, à valider par la Direction. Entier de 1 à 120 ; hors bornes, la valeur d'attente de 15 s'applique. Se règle par une nouvelle version datée ; un code déjà émis garde l'échéance qu'il a reçue.",
+      "source": "Valeur d'attente reprise du code (littéral d'avant le lot « seuils » de l'inventaire des valeurs en dur, 17/11/2026) : à confirmer par la Direction de Baguidi"
+    },
+    {
+      "cle": "relais.delaiReponseMs",
+      "famille": "mere",
+      "type": "entier",
+      "defaut": 15000,
+      "libelle": "Relais : délai d'attente d'une réponse (millisecondes)",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "min": 1500,
+      "max": 120000,
+      "aide": "Au-delà de ce délai sans réponse du relais, la mère et le téléphone concluent « relais injoignable » et réessaient plus tard. Un relais d'essai (serveur intégré de PHP) ou un hébergement mutualisé au premier appel répondent lentement : trop court, le téléphone ne s'appaire jamais. Valeur d'attente, à valider par la Direction. Entier de 1 500 à 120 000 ; hors bornes, la valeur d'attente de 15 000 s'applique. Se règle par une nouvelle version datée ; la mère la relit en service, le téléphone reçoit la valeur d'attente.",
+      "source": "Valeur d'attente reprise du code (littéral d'avant le lot « seuils » de l'inventaire des valeurs en dur, 17/11/2026) : à confirmer par la Direction de Baguidi"
+    },
+    {
+      "cle": "sync.cheminFileul",
+      "famille": "mere",
+      "type": "choix",
+      "defaut": "relais",
+      "libelle": "Synchronisation : chemin des postes fileuls vers la mère",
+      "choix": [
+        "relais",
+        "local",
+        "les_deux"
+      ],
+      "libellesChoix": {
+        "relais": "Par le relais",
+        "local": "Réseau local seul",
+        "les_deux": "Réseau local quand la mère répond, relais sinon"
+      },
+      "branche": true,
+      "sensible": false,
+      "aide": "Par le relais (défaut, décision du 24/11/2026) : les postes déposent leurs saisies chiffrées au relais et y relèvent ce que la mère publie pour eux ; le port 9000 de la mère n'a pas à être ouvert. Réseau local seul : l'ancien chemin. Les deux : le réseau local quand la mère répond (plus rapide), le relais sinon. Un poste appairé sans relais reste sur le réseau local. Valeur proposée, à valider par la Direction. Se règle par une nouvelle version datée ; les postes la lisent à leur prochain échange.",
+      "source": "Chemin des postes fileuls (ADR-0010) ; défaut « relais » proposé, à valider"
+    },
+    {
+      "cle": "sync.fenetreRelaisFileul",
+      "famille": "mere",
+      "type": "entier",
+      "defaut": 20,
+      "libelle": "Synchronisation par le relais : enveloppes d'avance par poste fileul",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "min": 2,
+      "max": 500,
+      "aide": "La mère ne dépose pas au relais plus de ce nombre d'enveloppes qu'un poste fileul n'a pas encore relevées : un poste éteint longtemps ne remplit pas l'espace du relais. Trop petit, le premier téléchargement d'un poste est plus lent. Valeur d'attente, à valider par la Direction. Entier de 2 à 500 ; hors bornes, la valeur d'attente de 20 s'applique. Se règle par une nouvelle version datée ; la mère la relit en service.",
+      "source": "Valeur d'attente reprise du code (littéral d'avant le lot « seuils » de l'inventaire des valeurs en dur, 17/11/2026) : à confirmer par la Direction de Baguidi"
+    },
+    {
+      "cle": "sync.trancheRelaisFileul",
+      "famille": "mere",
+      "type": "entier",
+      "defaut": 300,
+      "libelle": "Synchronisation par le relais : opérations par tranche (poste fileul)",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "min": 20,
+      "max": 500,
+      "aide": "Le premier téléchargement d'un poste fileul par le relais part en tranches de ce nombre d'opérations au plus, compressées puis chiffrées. Un hébergement mutualisé borne la taille d'une requête et la durée d'exécution de PHP : une tranche trop grosse est refusée par le relais (enveloppe trop grosse) ; trop petite, le téléchargement demande plus d'allers-retours. Valeur d'attente, à valider par la Direction après mesure. Entier de 20 à 500 ; hors bornes, la valeur d'attente de 300 s'applique. Se règle par une nouvelle version datée ; la mère la relit en service.",
       "source": "Valeur d'attente reprise du code (littéral d'avant le lot « seuils » de l'inventaire des valeurs en dur, 17/11/2026) : à confirmer par la Direction de Baguidi"
     },
     {
@@ -4473,8 +4748,8 @@
       "branche": true,
       "sensible": false,
       "geste": "reglage_editeur",
-      "aide": "Le nom affiché à l'écran « Aide et contact éditeur ». Graine remise à la livraison par l'éditeur ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l'éditeur » (administrateur d'origine).",
-      "source": "Identité de l’éditeur du logiciel remise à la livraison (24/11/2026) : donnée de livraison, modifiable par le geste réservé, jamais une donnée de la clinique"
+      "aide": "Le nom affiché à l'écran « Aide et contact éditeur ». Graine VIDE : saisi à l'installation (assistant de première installation) ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l'éditeur » (administrateur d'origine).",
+      "source": "Identité de l’éditeur du logiciel saisie à l’installation : graine vide, modifiable par le geste réservé, jamais une donnée de la clinique d’origine"
     },
     {
       "cle": "support.editeurFonction",
@@ -4488,8 +4763,8 @@
       "branche": true,
       "sensible": false,
       "geste": "reglage_editeur",
-      "aide": "La fonction affichée sous le nom de l'éditeur (« Aide et contact éditeur »). Graine remise à la livraison par l'éditeur ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l'éditeur » (administrateur d'origine).",
-      "source": "Identité de l’éditeur du logiciel remise à la livraison (24/11/2026) : donnée de livraison, modifiable par le geste réservé, jamais une donnée de la clinique"
+      "aide": "La fonction affichée sous le nom de l'éditeur (« Aide et contact éditeur »). Graine VIDE : saisi à l'installation (assistant de première installation) ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l'éditeur » (administrateur d'origine).",
+      "source": "Identité de l’éditeur du logiciel saisie à l’installation : graine vide, modifiable par le geste réservé, jamais une donnée de la clinique d’origine"
     },
     {
       "cle": "support.editeurEmails",
@@ -4503,8 +4778,8 @@
       "branche": true,
       "sensible": false,
       "geste": "reglage_editeur",
-      "aide": "Les adresses de l'éditeur, séparées par un point-virgule (la première reçoit le message d'aide). Graine remise à la livraison par l'éditeur ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l'éditeur » (administrateur d'origine).",
-      "source": "Identité de l’éditeur du logiciel remise à la livraison (24/11/2026) : donnée de livraison, modifiable par le geste réservé, jamais une donnée de la clinique"
+      "aide": "Les adresses de l'éditeur, séparées par un point-virgule (la première reçoit le message d'aide). Graine VIDE : saisi à l'installation (assistant de première installation) ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l'éditeur » (administrateur d'origine).",
+      "source": "Identité de l’éditeur du logiciel saisie à l’installation : graine vide, modifiable par le geste réservé, jamais une donnée de la clinique d’origine"
     },
     {
       "cle": "support.editeurTelephone",
@@ -4518,8 +4793,8 @@
       "branche": true,
       "sensible": false,
       "geste": "reglage_editeur",
-      "aide": "Le numéro affiché à l'écran « Aide et contact éditeur ». Graine remise à la livraison par l'éditeur ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l'éditeur » (administrateur d'origine).",
-      "source": "Identité de l’éditeur du logiciel remise à la livraison (24/11/2026) : donnée de livraison, modifiable par le geste réservé, jamais une donnée de la clinique"
+      "aide": "Le numéro affiché à l'écran « Aide et contact éditeur ». Graine VIDE : saisi à l'installation (assistant de première installation) ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l'éditeur » (administrateur d'origine).",
+      "source": "Identité de l’éditeur du logiciel saisie à l’installation : graine vide, modifiable par le geste réservé, jamais une donnée de la clinique d’origine"
     },
     {
       "cle": "support.editeurHoraires",
@@ -4533,8 +4808,8 @@
       "branche": true,
       "sensible": false,
       "geste": "reglage_editeur",
-      "aide": "Les horaires de l'éditeur affichés à l'écran « Aide et contact éditeur ». VIDE tant qu'ils ne sont pas donnés : la ligne est alors ABSENTE de l'écran (jamais « Non renseigné »). Graine remise à la livraison par l'éditeur ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l'éditeur » (administrateur d'origine).",
-      "source": "Identité de l’éditeur du logiciel remise à la livraison (24/11/2026) : donnée de livraison, modifiable par le geste réservé, jamais une donnée de la clinique"
+      "aide": "Les horaires de l'éditeur affichés à l'écran « Aide et contact éditeur ». VIDE tant qu'ils ne sont pas donnés : la ligne est alors ABSENTE de l'écran (jamais « Non renseigné »). Graine VIDE : saisi à l'installation (assistant de première installation) ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l'éditeur » (administrateur d'origine).",
+      "source": "Identité de l’éditeur du logiciel saisie à l’installation : graine vide, modifiable par le geste réservé, jamais une donnée de la clinique d’origine"
     },
     {
       "cle": "support.versionAffichee",

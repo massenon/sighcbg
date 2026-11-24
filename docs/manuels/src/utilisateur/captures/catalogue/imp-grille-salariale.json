@@ -1,0 +1,17 @@
+{
+ "id": "imp-grille-salariale",
+ "titre": "Importation de la grille salariale",
+ "libelle": "Importation de la grille salariale",
+ "domaine": "Système",
+ "module": "IMP",
+ "moduleLibelle": "Importation de données",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "dash-admin"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 523
+}

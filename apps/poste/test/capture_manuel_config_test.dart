@@ -806,4 +806,5 @@ List<Cap> _nouveautes2411() => [
       Cap('fiche-acte', 'cfg-acte-fiche', taille: Size(1440, 1000)),
       Cap('fiche-prescripteur', 'm14-soignant-fiche', taille: Size(1440, 1000)),
       Cap('fiche-analyse', 'cfg-analyse-fiche', taille: Size(1440, 1000)),
+      Cap('import-grille-salariale', 'imp-grille-salariale', role: 'direction', taille: Size(1440, 1000)),
     ];

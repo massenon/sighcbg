@@ -168,41 +168,53 @@
   "recherche-globale": [
    294.0,
    10.0,
-   323.9,
+   264.4,
    36.0
   ],
   "barre-actions": [
-   943.8,
+   824.8,
    10.0,
    99.4,
    36.0
   ],
   "barre-plein-ecran": [
-   1047.3,
+   928.2,
    10.0,
    36.0,
    36.0
   ],
+  "barre-synchro": [
+   1077.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1102.6,
+   14.0,
+   9.0,
+   9.0
+  ],
   "barre-cloche": [
-   1196.6,
+   1117.6,
    10.0,
    36.0,
    36.0
   ],
   "barre-profil": [
-   1242.6,
+   1163.6,
    0.0,
    185.4,
    56.0
   ],
   "nom-courant": [
-   1288.6,
+   1209.6,
    14.5,
    117.4,
    14.0
   ],
   "role-courant": [
-   1288.6,
+   1209.6,
    28.5,
    100.0,
    13.0
@@ -225,38 +237,32 @@
    92.2,
    36.0
   ],
-  "domaine-Hospitalisation": [
-   205.7,
-   60.0,
-   156.9,
-   36.0
-  ],
   "domaine-Logistique": [
-   362.5,
+   205.7,
    60.0,
    126.2,
    36.0
   ],
   "domaine-RH": [
-   488.7,
+   331.9,
    60.0,
    74.0,
    36.0
   ],
   "domaine-Administration": [
-   562.7,
+   405.9,
    60.0,
    156.5,
    36.0
   ],
   "domaine-Pilotage": [
-   719.2,
+   562.4,
    60.0,
    110.2,
    36.0
   ],
   "raccourci-Patients": [
-   846.4,
+   689.5,
    60.0,
    99.1,
    36.0
@@ -458,7 +464,7 @@
   {
    "message": "Actions rapides",
    "rect": [
-    943.8,
+    824.8,
     10.0,
     99.4,
     36.0
@@ -467,7 +473,16 @@
   {
    "message": "Plein écran (F11)",
    "rect": [
-    1047.3,
+    928.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1077.6,
     10.0,
     36.0,
     36.0
@@ -476,7 +491,7 @@
   {
    "message": "Notifications : aucune alerte en attente",
    "rect": [
-    1196.6,
+    1117.6,
     10.0,
     36.0,
     36.0
@@ -485,7 +500,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1242.6,
+    1163.6,
     0.0,
     185.4,
     56.0

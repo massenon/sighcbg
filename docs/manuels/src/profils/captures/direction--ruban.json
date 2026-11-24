@@ -12,7 +12,7 @@
    "libelle": "Éditer le rapport de direction",
    "rect": [
     729.1,
-    360.0,
+    401.0,
     250.2,
     36.0
    ]
@@ -21,7 +21,7 @@
    "libelle": "Statistiques de la Direction",
    "rect": [
     987.4,
-    360.0,
+    401.0,
     239.6,
     38.0
    ]
@@ -30,7 +30,7 @@
    "libelle": "Pilotage & analyse",
    "rect": [
     1235.0,
-    360.0,
+    401.0,
     181.0,
     38.0
    ]
@@ -39,7 +39,7 @@
    "libelle": "Voir les échéances",
    "rect": [
     1236.0,
-    527.0,
+    568.0,
     159.0,
     30.0
    ]
@@ -91,47 +91,59 @@
   "recherche-globale": [
    294.0,
    10.0,
-   324.2,
+   264.4,
    36.0
   ],
   "barre-actions": [
-   944.4,
+   824.8,
    10.0,
    99.4,
    36.0
   ],
   "barre-plein-ecran": [
-   1047.8,
+   928.2,
    10.0,
    36.0,
    36.0
   ],
+  "barre-synchro": [
+   1077.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1102.6,
+   14.0,
+   9.0,
+   9.0
+  ],
   "barre-cloche": [
-   1197.2,
+   1117.6,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1217.2,
+   1137.6,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1243.2,
+   1163.6,
    0.0,
    184.8,
    56.0
   ],
   "nom-courant": [
-   1289.2,
+   1209.6,
    14.5,
    116.8,
    14.0
   ],
   "role-courant": [
-   1289.2,
+   1209.6,
    28.5,
    101.1,
    13.0
@@ -236,7 +248,7 @@
    0.0,
    100.0,
    1440.0,
-   219.0
+   260.0
   ],
   "pastille-dash-direction": [
    248.0,
@@ -310,161 +322,161 @@
    240.5,
    32.0
   ],
-  "pastille-m12-bfr": [
+  "pastille-pil-stats-rh": [
    248.0,
    209.0,
+   151.3,
+   32.0
+  ],
+  "pastille-m12-bfr": [
+   248.0,
+   250.0,
    251.6,
    32.0
   ],
   "pastille-m12-cout-activite": [
    501.6,
-   209.0,
+   250.0,
    152.4,
    32.0
   ],
   "pastille-dash-pharmacien": [
    248.0,
-   250.0,
+   291.0,
    119.5,
    32.0
   ],
   "pastille-dash-chirurgien": [
    369.5,
-   250.0,
+   291.0,
    118.4,
    32.0
   ],
   "pastille-dash-anesthesiste": [
    489.9,
-   250.0,
+   291.0,
    135.3,
    32.0
   ],
   "pastille-dash-aide-comptable": [
    627.2,
-   250.0,
+   291.0,
    188.4,
    32.0
   ],
   "pastille-dash-responsable-radiologie": [
    817.5,
-   250.0,
+   291.0,
    210.5,
    32.0
   ],
   "pastille-dash-sage-femme": [
    1030.0,
-   250.0,
+   291.0,
    204.0,
    32.0
   ],
   "pastille-dash-responsable-assurance": [
    248.0,
-   282.0,
+   323.0,
    211.4,
    32.0
   ],
   "pastille-dash-maternite": [
    461.4,
-   282.0,
+   323.0,
    112.1,
    32.0
   ],
   "dash-direction|fileul": [
    0.0,
-   319.0,
+   360.0,
    1440.0,
-   552.0
+   511.0
   ],
   "fil-ariane": [
    24.0,
-   335.0,
+   376.0,
    1392.0,
    17.0
   ],
   "fil-lien:0": [
    24.0,
-   335.0,
+   376.0,
    43.6,
    17.0
   ],
   "fil-lien:2": [
    163.4,
-   335.0,
+   376.0,
    108.3,
    17.0
   ],
   "titre-page": [
    24.0,
-   360.0,
+   401.0,
    300.2,
    28.0
   ],
   "pil:rapport-direction": [
    729.1,
-   360.0,
+   401.0,
    250.2,
    36.0
   ],
   "pil:premier-regard": [
    24.0,
-   506.0,
+   547.0,
    1392.0,
    108.0
   ],
   "pil:regard-lien:m12-echeances": [
    1236.0,
-   527.0,
+   568.0,
    159.0,
    30.0
   ],
   "kit:carte-entete": [
    25.0,
-   631.0,
+   672.0,
    1390.0,
    49.0
   ],
   "kit:carte-titre": [
    45.0,
-   645.0,
+   686.0,
    1350.0,
    20.0
   ],
   "kit:carte-corps": [
    25.0,
-   680.0,
+   721.0,
    1390.0,
    112.0
   ],
   "kit:kpi": [
    24.0,
-   809.0,
+   850.0,
    339.0,
    106.0
   ],
   "kit:kpi-libelle": [
    41.0,
-   826.0,
+   867.0,
    150.3,
    16.0
   ],
   "kit:kpi-valeur": [
    41.0,
-   846.0,
+   887.0,
    157.6,
    32.0
   ],
   "kit:kpi-pastille": [
    310.0,
-   826.0,
+   867.0,
    36.0,
    36.0
-  ],
-  "kit:kpi-indice": [
-   392.0,
-   882.0,
-   100.5,
-   16.0
   ],
   "pied-legal": [
    0.0,
@@ -483,7 +495,7 @@
   {
    "message": "Actions rapides",
    "rect": [
-    944.4,
+    824.8,
     10.0,
     99.4,
     36.0
@@ -492,7 +504,16 @@
   {
    "message": "Plein écran (F11)",
    "rect": [
-    1047.8,
+    928.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1077.6,
     10.0,
     36.0,
     36.0
@@ -501,7 +522,7 @@
   {
    "message": "5 alerte(s) en attente",
    "rect": [
-    1197.2,
+    1117.6,
     10.0,
     36.0,
     36.0
@@ -510,7 +531,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1243.2,
+    1163.6,
     0.0,
     184.8,
     56.0
