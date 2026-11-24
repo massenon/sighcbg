@@ -1,0 +1,139 @@
+{
+ "nom": "m26-direction-validations",
+ "taille": [
+  412.0,
+  1300.0
+ ],
+ "echelle": 2,
+ "largeurReference": 520,
+ "boutons": [],
+ "cles": {
+  "cap-mobile": [
+   0.0,
+   0.0,
+   412.0,
+   1300.0
+  ],
+  "Tableau de bord décisionnel|Pilotage & analyse|Validations en attente": [
+   0.0,
+   0.0,
+   412.0,
+   1300.0
+  ],
+  "bandeau": [
+   0.0,
+   104.0,
+   412.0,
+   36.0
+  ],
+  "fraicheur": [
+   0.0,
+   140.0,
+   412.0,
+   32.0
+  ],
+  "validations": [
+   0.0,
+   172.0,
+   412.0,
+   1128.0
+  ],
+  "validations-total": [
+   12.0,
+   184.0,
+   388.0,
+   60.0
+  ],
+  "famille-actes": [
+   12.0,
+   252.0,
+   388.0,
+   82.0
+  ],
+  "famille-enquetes": [
+   12.0,
+   334.0,
+   388.0,
+   82.0
+  ],
+  "ouvrir-synchro": [
+   316.0,
+   4.0,
+   48.0,
+   48.0
+  ],
+  "ouvrir-reglages": [
+   364.0,
+   4.0,
+   48.0,
+   48.0
+  ],
+  "onglet-tableau-de-bord": [
+   -129.9,
+   56.0,
+   191.3,
+   46.0
+  ],
+  "onglet-pilotage": [
+   93.4,
+   56.0,
+   124.3,
+   46.0
+  ],
+  "onglet-validations": [
+   249.7,
+   56.0,
+   146.3,
+   46.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Synchronisation",
+   "rect": [
+    320.0,
+    8.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Réglages",
+   "rect": [
+    368.0,
+    8.0,
+    40.0,
+    40.0
+   ]
+  }
+ ],
+ "onglets": [
+  {
+   "libelle": "Tableau de bord décisionnel",
+   "rect": [
+    -129.9,
+    56.0,
+    191.3,
+    46.0
+   ]
+  },
+  {
+   "libelle": "Pilotage & analyse",
+   "rect": [
+    93.4,
+    56.0,
+    124.3,
+    46.0
+   ]
+  },
+  {
+   "libelle": "Validations en attente",
+   "rect": [
+    249.7,
+    56.0,
+    146.3,
+    46.0
+   ]
+  }
+ ]
+}

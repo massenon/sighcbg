@@ -199,6 +199,12 @@
    36.0,
    36.0
   ],
+  "cloche-badge": [
+   1190.0,
+   12.0,
+   16.0,
+   14.0
+  ],
   "barre-profil": [
    1216.0,
    0.0,
@@ -235,64 +241,64 @@
    92.2,
    36.0
   ],
-  "domaine-Logistique": [
+  "domaine-Hospitalisation": [
    206.5,
+   60.0,
+   156.9,
+   36.0
+  ],
+  "domaine-Logistique": [
+   363.3,
    60.0,
    126.2,
    36.0
   ],
   "domaine-Finances": [
-   332.7,
+   489.5,
    60.0,
    116.4,
    36.0
   ],
   "domaine-RH": [
-   449.1,
+   605.9,
    60.0,
    74.0,
    36.0
   ],
   "domaine-Administration": [
-   523.1,
+   679.9,
    60.0,
    154.7,
    36.0
   ],
   "domaine-Système": [
-   677.7,
+   834.6,
    60.0,
    113.9,
    36.0
   ],
   "domaine-Pilotage": [
-   791.6,
+   948.5,
    60.0,
    110.2,
    36.0
   ],
   "raccourci-Patients": [
-   918.8,
+   1075.7,
    60.0,
    99.1,
    36.0
   ],
   "raccourci-Consultations": [
-   1019.9,
+   1176.7,
    60.0,
    137.3,
    36.0
   ],
   "raccourci-Pharmacie": [
-   1159.1,
+   1316.0,
    60.0,
    115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1277.0,
-   60.0,
-   120.7,
    36.0
   ],
   "ruban-bascule": [
@@ -366,6 +372,12 @@
    354.0,
    44.8,
    32.0
+  ],
+  "kit:kpi-indice": [
+   41.0,
+   390.0,
+   125.7,
+   16.0
   ],
   "kit:kpi-pastille": [
    310.0,
@@ -538,7 +550,7 @@
    ]
   },
   {
-   "message": "Notifications : aucune alerte en attente",
+   "message": "1 alerte(s) en attente",
    "rect": [
     1170.0,
     10.0,

@@ -1,0 +1,671 @@
+{
+ "nom": "248-rapports-modeles",
+ "ecran": "rapports-generateur",
+ "role": "direction",
+ "taille": [
+  1440.0,
+  1500.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Bibliothèque des états",
+   "rect": [
+    789.2,
+    141.0,
+    208.2,
+    38.0
+   ]
+  },
+  {
+   "libelle": "États de la Direction",
+   "rect": [
+    1005.4,
+    141.0,
+    192.5,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Rapports & Impression",
+   "rect": [
+    1205.8,
+    141.0,
+    210.2,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Prévisualiser et imprimer",
+   "rect": [
+    983.7,
+    303.0,
+    411.3,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le PDF",
+   "rect": [
+    983.7,
+    347.0,
+    411.3,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Nouveau modèle",
+   "rect": [
+    983.7,
+    550.0,
+    144.6,
+    28.0
+   ]
+  },
+  {
+   "libelle": "Importer",
+   "rect": [
+    1136.2,
+    550.0,
+    97.1,
+    30.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1500.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1500.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   270.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   294.0,
+   10.0,
+   324.2,
+   36.0
+  ],
+  "barre-actions": [
+   944.4,
+   10.0,
+   99.4,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   1047.8,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-cloche": [
+   1197.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1217.2,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1243.2,
+   0.0,
+   184.8,
+   56.0
+  ],
+  "nom-courant": [
+   1289.2,
+   14.5,
+   116.8,
+   14.0
+  ],
+  "role-courant": [
+   1289.2,
+   28.5,
+   101.1,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   105.4,
+   36.0
+  ],
+  "domaine-Soins": [
+   113.4,
+   60.0,
+   92.2,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   205.7,
+   60.0,
+   156.9,
+   36.0
+  ],
+  "domaine-Logistique": [
+   362.5,
+   60.0,
+   126.2,
+   36.0
+  ],
+  "domaine-Finances": [
+   488.7,
+   60.0,
+   116.4,
+   36.0
+  ],
+  "domaine-RH": [
+   605.1,
+   60.0,
+   74.0,
+   36.0
+  ],
+  "domaine-Administration": [
+   679.1,
+   60.0,
+   156.5,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   835.6,
+   60.0,
+   110.2,
+   36.0
+  ],
+  "raccourci-Patients": [
+   962.8,
+   60.0,
+   99.1,
+   36.0
+  ],
+  "raccourci-Consultations": [
+   1063.9,
+   60.0,
+   137.3,
+   36.0
+  ],
+  "raccourci-Pharmacie": [
+   1203.2,
+   60.0,
+   115.9,
+   36.0
+  ],
+  "raccourci-Facturation": [
+   1321.0,
+   60.0,
+   120.7,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "rapports-generateur|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   1371.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   200.8,
+   116.0,
+   133.1,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   246.5,
+   28.0
+  ],
+  "kit:carte-entete": [
+   25.0,
+   234.0,
+   920.7,
+   49.0
+  ],
+  "kit:carte-titre": [
+   45.0,
+   248.0,
+   880.7,
+   20.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   283.0,
+   920.7,
+   404.0
+  ],
+  "kit:formulaire": [
+   45.0,
+   303.0,
+   880.7,
+   364.0
+  ],
+  "kit:champ:titre": [
+   45.0,
+   303.0,
+   880.7,
+   60.0
+  ],
+  "kit:champ:sousTitre": [
+   45.0,
+   379.0,
+   880.7,
+   60.0
+  ],
+  "kit:champ:destinataire": [
+   45.0,
+   455.0,
+   432.3,
+   60.0
+  ],
+  "kit:champ:periode": [
+   493.3,
+   455.0,
+   432.3,
+   60.0
+  ],
+  "kit:champ:dateDebut": [
+   45.0,
+   531.0,
+   432.3,
+   60.0
+  ],
+  "kit:champ:dateFin": [
+   493.3,
+   531.0,
+   432.3,
+   60.0
+  ],
+  "kit:champ:filigrane": [
+   45.0,
+   607.0,
+   432.3,
+   60.0
+  ],
+  "rap:section:activite": [
+   45.0,
+   774.0,
+   880.7,
+   46.0
+  ],
+  "rap:section:financier": [
+   45.0,
+   828.0,
+   880.7,
+   46.0
+  ],
+  "rap:section:stock": [
+   45.0,
+   882.0,
+   880.7,
+   46.0
+  ],
+  "rap:section:laboratoire": [
+   45.0,
+   936.0,
+   880.7,
+   46.0
+  ],
+  "rap:section:rh": [
+   45.0,
+   990.0,
+   880.7,
+   46.0
+  ],
+  "rap:section:comptable": [
+   45.0,
+   1044.0,
+   880.7,
+   46.0
+  ],
+  "rap:section:assurances": [
+   45.0,
+   1098.0,
+   880.7,
+   46.0
+  ],
+  "rap:telecharger": [
+   983.7,
+   347.0,
+   411.3,
+   38.0
+  ],
+  "kit:note": [
+   983.7,
+   393.0,
+   411.3,
+   50.0
+  ],
+  "rap:modele:nouveau": [
+   983.7,
+   550.0,
+   144.6,
+   28.0
+  ],
+  "rap:modele:importer": [
+   1136.2,
+   550.0,
+   97.1,
+   30.0
+  ],
+  "rap:modele:0": [
+   984.7,
+   591.0,
+   329.3,
+   56.0
+  ],
+  "rap:modele:telecharger:0": [
+   1314.0,
+   599.0,
+   40.0,
+   40.0
+  ],
+  "rap:modele:menu:0": [
+   1354.0,
+   599.0,
+   40.0,
+   40.0
+  ],
+  "rap:modele:1": [
+   984.7,
+   657.0,
+   329.3,
+   56.0
+  ],
+  "rap:modele:telecharger:1": [
+   1314.0,
+   665.0,
+   40.0,
+   40.0
+  ],
+  "rap:modele:menu:1": [
+   1354.0,
+   665.0,
+   40.0,
+   40.0
+  ],
+  "rap:modele:2": [
+   984.7,
+   723.0,
+   329.3,
+   56.0
+  ],
+  "rap:modele:telecharger:2": [
+   1314.0,
+   731.0,
+   40.0,
+   40.0
+  ],
+  "rap:modele:menu:2": [
+   1354.0,
+   731.0,
+   40.0,
+   40.0
+  ],
+  "rap:modele:3": [
+   984.7,
+   789.0,
+   329.3,
+   56.0
+  ],
+  "rap:modele:telecharger:3": [
+   1314.0,
+   797.0,
+   40.0,
+   40.0
+  ],
+  "rap:modele:menu:3": [
+   1354.0,
+   797.0,
+   40.0,
+   40.0
+  ],
+  "rap:modele:archives": [
+   983.7,
+   856.0,
+   411.3,
+   32.0
+  ],
+  "pied-legal": [
+   0.0,
+   1471.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   1478.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    944.4,
+    10.0,
+    99.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    1047.8,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "5 alerte(s) en attente",
+   "rect": [
+    1197.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1243.2,
+    0.0,
+    184.8,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Rapport d’activité mensuelDirection",
+   "rect": [
+    983.7,
+    590.0,
+    411.3,
+    58.0
+   ]
+  },
+  {
+   "message": "Télécharger le PDF du modèle",
+   "rect": [
+    1318.0,
+    605.0,
+    32.0,
+    28.0
+   ]
+  },
+  {
+   "message": "Autres actions",
+   "rect": [
+    1358.0,
+    605.0,
+    32.0,
+    28.0
+   ]
+  },
+  {
+   "message": "Situation des stocksGestion des stocks",
+   "rect": [
+    983.7,
+    656.0,
+    411.3,
+    58.0
+   ]
+  },
+  {
+   "message": "Télécharger le PDF du modèle",
+   "rect": [
+    1318.0,
+    671.0,
+    32.0,
+    28.0
+   ]
+  },
+  {
+   "message": "Autres actions",
+   "rect": [
+    1358.0,
+    671.0,
+    32.0,
+    28.0
+   ]
+  },
+  {
+   "message": "Rapport financier trimestrielDirection",
+   "rect": [
+    983.7,
+    722.0,
+    411.3,
+    58.0
+   ]
+  },
+  {
+   "message": "Télécharger le PDF du modèle",
+   "rect": [
+    1318.0,
+    737.0,
+    32.0,
+    28.0
+   ]
+  },
+  {
+   "message": "Autres actions",
+   "rect": [
+    1358.0,
+    737.0,
+    32.0,
+    28.0
+   ]
+  },
+  {
+   "message": "Bilan socialRessources humaines",
+   "rect": [
+    983.7,
+    788.0,
+    411.3,
+    58.0
+   ]
+  },
+  {
+   "message": "Télécharger le PDF du modèle",
+   "rect": [
+    1318.0,
+    803.0,
+    32.0,
+    28.0
+   ]
+  },
+  {
+   "message": "Autres actions",
+   "rect": [
+    1358.0,
+    803.0,
+    32.0,
+    28.0
+   ]
+  }
+ ],
+ "onglets": []
+}

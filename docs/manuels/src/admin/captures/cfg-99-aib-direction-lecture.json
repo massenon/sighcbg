@@ -148,56 +148,62 @@
    92.2,
    36.0
   ],
-  "domaine-Logistique": [
+  "domaine-Hospitalisation": [
    205.7,
+   60.0,
+   156.9,
+   36.0
+  ],
+  "domaine-Logistique": [
+   362.5,
    60.0,
    126.2,
    36.0
   ],
   "domaine-Finances": [
-   331.9,
+   488.7,
    60.0,
    116.4,
    36.0
   ],
   "domaine-RH": [
-   448.3,
+   605.1,
    60.0,
    74.0,
    36.0
   ],
   "domaine-Administration": [
-   522.3,
+   679.1,
    60.0,
    154.7,
    36.0
   ],
   "domaine-Pilotage": [
-   676.9,
+   833.8,
    60.0,
    110.2,
    36.0
   ],
   "raccourci-Patients": [
-   804.1,
+   961.0,
    60.0,
    99.1,
    36.0
   ],
   "raccourci-Consultations": [
-   905.2,
+   1062.0,
    60.0,
    137.3,
    36.0
   ],
   "raccourci-Pharmacie": [
-   1044.5,
+   1201.3,
    60.0,
    115.9,
    36.0
   ],
   "raccourci-Facturation": [
-   1162.3,
+   1319.2,
    60.0,
    120.7,
    36.0

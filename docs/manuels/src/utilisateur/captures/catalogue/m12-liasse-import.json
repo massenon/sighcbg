@@ -2,7 +2,7 @@
  "id": "m12-liasse-import",
  "titre": "Import de la liasse fiscale",
  "libelle": "Import de la liasse fiscale",
- "domaine": "Financier",
+ "domaine": "Finances",
  "module": "M12",
  "moduleLibelle": "Comptabilité SYSCOHADA",
  "role": "admin",
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 437
+ "dureeMs": 390
 }

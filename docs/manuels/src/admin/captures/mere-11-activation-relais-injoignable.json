@@ -84,7 +84,7 @@
    "libelle": "Reporter l’activation",
    "rect": [
     404.0,
-    595.0,
+    611.0,
     632.0,
     38.0
    ]
@@ -93,7 +93,7 @@
    "libelle": "Annuler",
    "rect": [
     842.5,
-    662.0,
+    678.0,
     84.1,
     38.0
    ]
@@ -102,7 +102,7 @@
    "libelle": "Activer",
    "rect": [
     934.6,
-    662.0,
+    678.0,
     101.4,
     36.0
    ]
@@ -201,6 +201,12 @@
    36.0,
    36.0
   ],
+  "cloche-badge": [
+   1211.2,
+   12.0,
+   16.0,
+   14.0
+  ],
   "barre-profil": [
    1237.2,
    0.0,
@@ -237,64 +243,64 @@
    92.2,
    36.0
   ],
-  "domaine-Logistique": [
+  "domaine-Hospitalisation": [
    205.7,
+   60.0,
+   156.9,
+   36.0
+  ],
+  "domaine-Logistique": [
+   362.5,
    60.0,
    126.2,
    36.0
   ],
   "domaine-Finances": [
-   331.9,
+   488.7,
    60.0,
    116.4,
    36.0
   ],
   "domaine-RH": [
-   448.3,
+   605.1,
    60.0,
    74.0,
    36.0
   ],
   "domaine-Administration": [
-   522.3,
+   679.1,
    60.0,
    154.7,
    36.0
   ],
   "domaine-Système": [
-   676.9,
+   833.8,
    60.0,
    113.9,
    36.0
   ],
   "domaine-Pilotage": [
-   790.8,
+   947.7,
    60.0,
    111.0,
    36.0
   ],
   "raccourci-Patients": [
-   918.8,
+   1075.7,
    60.0,
    99.1,
    36.0
   ],
   "raccourci-Consultations": [
-   1019.9,
+   1176.7,
    60.0,
    137.3,
    36.0
   ],
   "raccourci-Pharmacie": [
-   1159.2,
+   1316.0,
    60.0,
    115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1277.0,
-   60.0,
-   120.7,
    36.0
   ],
   "ruban-bascule": [
@@ -379,7 +385,7 @@
    24.0,
    536.0,
    339.0,
-   86.0
+   106.0
   ],
   "kit:kpi-libelle": [
    41.0,
@@ -398,6 +404,12 @@
    553.0,
    36.0,
    36.0
+  ],
+  "kit:kpi-indice": [
+   392.0,
+   609.0,
+   142.3,
+   16.0
   ],
   "pied-legal": [
    0.0,
@@ -529,59 +541,59 @@
    404.0,
    133.0,
    632.0,
-   388.0
+   404.0
   ],
   "kit:champ:relais": [
    404.0,
    133.0,
    632.0,
-   80.0
+   96.0
   ],
   "kit:champ:secret": [
    404.0,
-   229.0,
+   245.0,
    632.0,
    98.0
   ],
   "form:secret:oeil": [
    996.0,
-   251.0,
+   267.0,
    40.0,
    40.0
   ],
   "kit:champ:cle": [
    404.0,
-   343.0,
+   359.0,
    632.0,
    82.0
   ],
   "form:cle:oeil": [
    996.0,
-   365.0,
+   381.0,
    40.0,
    40.0
   ],
   "kit:champ:nom": [
    404.0,
-   441.0,
+   457.0,
    632.0,
    80.0
   ],
   "ins:erreur-activation": [
    404.0,
-   533.0,
+   549.0,
    632.0,
    50.0
   ],
   "ins:reporter": [
    404.0,
-   595.0,
+   611.0,
    632.0,
    38.0
   ],
   "ins:activer-valider": [
    934.6,
-   662.0,
+   678.0,
    101.4,
    36.0
   ]
@@ -615,7 +627,7 @@
    ]
   },
   {
-   "message": "Notifications : aucune alerte en attente",
+   "message": "1 alerte(s) en attente",
    "rect": [
     1191.2,
     10.0,
@@ -663,7 +675,7 @@
    "message": "Afficher le mot de passe",
    "rect": [
     1000.0,
-    255.0,
+    271.0,
     32.0,
     32.0
    ]
@@ -672,7 +684,7 @@
    "message": "Afficher le mot de passe",
    "rect": [
     1000.0,
-    369.0,
+    385.0,
     32.0,
     32.0
    ]

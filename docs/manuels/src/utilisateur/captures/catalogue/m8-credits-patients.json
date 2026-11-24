@@ -1,0 +1,17 @@
+{
+ "id": "m8-credits-patients",
+ "titre": "Crédits patients (avoirs à rendre)",
+ "libelle": "Crédits patients (avoirs à rendre)",
+ "domaine": "Finances",
+ "module": "M8",
+ "moduleLibelle": "Facturation & Caisse",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m8-credits-patients"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 497
+}

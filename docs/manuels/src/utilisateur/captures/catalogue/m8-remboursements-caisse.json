@@ -1,0 +1,17 @@
+{
+ "id": "m8-remboursements-caisse",
+ "titre": "Bons de retour et remboursements",
+ "libelle": "Bons de retour et remboursements",
+ "domaine": "Finances",
+ "module": "M8",
+ "moduleLibelle": "Facturation & Caisse",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m8-remboursements-caisse"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 502
+}

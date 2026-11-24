@@ -95,7 +95,7 @@
 <li>Le geste n’ouvre pas l’écran : l’écran se règle à part.</li>
 </ul>
 <div class="encadre astuce">
-<p>La validation des achats (RG-04) appartient d’origine à la seule Directrice Administrative. Pour l’étendre, la Direction l’accorde à un autre rôle dans <b>Gestes réservés</b> ; la décision reste tracée.</p>
+<p>La validation des achats appartient d’origine à la seule Directrice Administrative. Pour l’étendre, la Direction l’accorde à un autre rôle dans <b>Gestes réservés</b> ; la décision reste tracée.</p>
 </div>
 <h2 id="comptes-sans-role-en-dur">B.4 Aucun rôle écrit en dur</h2>
 <p>Aucune décision de droit n’est écrite sur un nom de rôle dans le code. Chaque décision passe par la matrice ou par un geste réservé. Un contrôle automatique, à chaque construction, refuse tout nouveau nom de rôle écrit dans le code.</p>
@@ -152,6 +152,24 @@
 <tr><td><code>versement_regler</code></td><td>Créer, modifier, archiver et restaurer les <b>types</b> et les <b>modalités</b> de versement (onglets de <b>Natures de facture</b>, C.19). Sans lui, les commandes sont <b>absentes</b> et les deux onglets se lisent seulement.</td><td>Administrateur système, DAF</td></tr>
 <tr><td><code>versement_annuler</code></td><td>Annuler un règlement : une <b>contre-passation</b> par versement, motif obligatoire, écriture inverse en brouillon (C.19). <b>Le caissier n’annule pas</b> : <code>M8.annuler</code> reste fermé à sa fiche ; saisir un versement suit le droit d’encaisser de l’écran.</td><td>Comptable, DAF</td></tr>
 <tr><td><code>fiches_aide_valider</code></td><td>Valider une fiche d’aide ou de définition de l’assistant (B.9). Distinct du droit de rédiger, qui est celui d’écrire l’écran. Jamais par l’auteur de la fiche.</td><td>Direction, DAF</td></tr>
+<tr><td><code>caisse_session</code></td><td>Tenir sa caisse : ouvrir (billetage), clôturer, rembourser en espèces, alimenter (3.32). Les écrans « Sessions de caisse » s’ouvrent à tout détenteur ; c’est là qu’il clôture SA session. Le pharmacien le reçoit par sa fiche pour la caisse de la pharmacie.</td><td>Caissier (et pharmacien par sa fiche de rôle)</td></tr>
+<tr><td><code>caisse_valider_cloture</code></td><td>Valider la clôture d’une session de caisse. Jamais par l’agent de la session, comptable compris (<code>CLOTURE_VALIDEE_PAR_SON_AGENT</code>). Sert aussi de validation financière d’un remboursement autre qu’un retour de médicament.</td><td>Comptable, DAF, administrateur système</td></tr>
+<tr><td><code>caisse_qualifier_ecart</code></td><td>Qualifier l’écart d’une session close (manquant au 658, excédent au 758) par une écriture de régularisation datée et motivée. Jamais par l’agent de la session.</td><td>Comptable</td></tr>
+<tr><td><code>caisse_valider_bon_retour</code></td><td>Valider un remboursement (libellé « Valider un remboursement ») : un retour de médicament avec ce seul geste, un autre motif avec en plus la validation financière (<code>BON_VALIDATION_MOTIF_FINANCIER</code>). Identifiant technique inchangé.</td><td>Pharmacien, comptable, DAF</td></tr>
+<tr><td><code>approvisionner_caisse</code></td><td>Alimenter la caisse depuis le coffre (Dr 571 / Cr coffre) ; le mouvement porte son auteur et le caissier.</td><td>DAF, comptable</td></tr>
+<tr><td><code>caisse_parametres</code></td><td>Régler les paramètres de caisse (3.32). L’écran est <b>réservé</b> à ce geste.</td><td>Administrateur système, DAF</td></tr>
+<tr><td><code>caisse_autoriser_remise</code></td><td>Autoriser une remise exceptionnelle au-delà du seuil (<code>REMISE_AU_DELA_DU_SEUIL</code>).</td><td>Administrateur système, DAF</td></tr>
+<tr><td><code>reglage_imprimante_caisse</code>, <code>regler_parametres_clinique</code></td><td>Régler l’imprimante de caisse (état « Non calculable » du boîtier MECeF) ; régler les paramètres de clinique à bornes (préavis de péremption, tranches des balances âgées), avec refus <code>hors_bornes</code>.</td><td>Administrateur système, DAF (le second aussi : comptable, Direction)</td></tr>
+<tr><td><code>bloc_programmer</code>, <code>bloc_annuler</code>, <code>bloc_signer_consentement</code>, <code>bloc_valider_texte_consentement</code></td><td>Programmer une intervention au bloc ; l’annuler ; faire signer le consentement éclairé ; valider un texte de consentement (3.36).</td><td>Chirurgien, Surveillant, administrateur ; chirurgien, Surveillant, Direction, administrateur ; chirurgien, anesthésiste, médecin, infirmier ; Directeur Médical, chirurgien</td></tr>
+<tr><td><code>consulter_service_mobile</code>, <code>executer_service_mobile</code></td><td>Voir « Mon service » sur un téléphone ; exécuter les soins du service depuis un téléphone (« Fait », « Administrer »).</td><td>Infirmier, sage-femme responsable, aide-soignante ; infirmier, sage-femme responsable</td></tr>
+<tr><td><code>consulter_tableau_mobile</code>, <code>valider_a_distance</code></td><td>Voir le tableau de bord et les validations sur le téléphone de la Direction ; valider à distance par une décision signée (auteur, rôle, date, motif, empreinte), contrôlée par la mère.</td><td>Direction, DAF, Directeur Médical, comptable ; Direction</td></tr>
+<tr><td><code>hos_deposer_soins</code>, <code>hos_deposer_ordres</code>, <code>hos_deposer_reglement</code></td><td>Déposer depuis un fileul les soins et administrations, les ordres et prescriptions, le règlement d’un ordre ou d’une prescription ; la mère relit le droit dans sa matrice (2.9).</td><td>Infirmier, sage-femme responsable, Surveillant ; médecin, chirurgien, anesthésiste, Directeur Médical ; caissier, pharmacien</td></tr>
+<tr><td><code>certificat_rediger_texte</code>, <code>certificat_modeles_regler</code></td><td>Rédiger ou corriger le texte d’un certificat médical ; régler ses modèles de texte versionnés (3.37).</td><td>Directeur Médical, médecin, chirurgien ; Direction, Directeur Médical</td></tr>
+<tr><td><code>rapports_modeles_editer</code></td><td>Éditer les modèles de rapports (3.35). Sans lui, lecture seule.</td><td>Direction, DAF</td></tr>
+<tr><td><code>rh_exporter_pointage_paie</code>, <code>ouvrir_fiche_personnel_equipe</code>, <code>rh_planning_personnalise</code></td><td>Exporter les heures supplémentaires du pointage vers la paie ; ouvrir la fiche du personnel de son équipe, sans les champs de paie (C.7) ; régler le planning personnalisé d’un agent.</td><td>Surveillant, responsable RH, DAF, administrateur ; Surveillant ; Surveillant, DAF, administrateur</td></tr>
+<tr><td><code>qualite_moderer_commentaires</code></td><td>Modérer les commentaires de satisfaction (à modérer, publié, masqué avec motif).</td><td>Direction, DAF, administrateur système</td></tr>
+<tr><td><code>lancer_mise_a_jour</code></td><td>Lancer le parcours guidé de mise à jour du logiciel (F.7). Un seul droit ; sans lui, les boutons du parcours sont absents.</td><td>Administrateur système, DAF</td></tr>
+<tr><td><code>sigles_resoudre_collisions</code></td><td>Résoudre les collisions de sigles des types de pièces (5.2).</td><td>Direction, administrateur système</td></tr>
 </tbody>
 </table>
 <div class="encadre astuce">
@@ -170,7 +188,7 @@
 </div>
 <h2 id="comptes-assistant">B.8 L’assistant : ce qu’il lit, ce qu’il refuse, ses fiches d’aide</h2>
 <p>L’assistant (<span class="ch">Système ➔ Aide &amp; assistance ➔ Assistant</span>) répond aux agents en lisant les écrans qu’ils ont le droit d’ouvrir. Il n’ouvre aucun droit : <b>ce que la matrice interdit, il le refuse en le nommant</b>.</p>
-<p>L’assistant <b>refuse toujours</b> : la dose d’un médicament (<code>AVIS_MEDICAL_REFUSE</code>), les résultats d’un patient demandés par une aide-soignante (RG-13) et toute écriture. La paie nominative reste hors de l’assistant (<code>PAIE_HORS_ASSISTANT</code>).</p>
+<p>L’assistant <b>refuse toujours</b> : la dose d’un médicament (<code>AVIS_MEDICAL_REFUSE</code>), les résultats d’un patient demandés par une aide-soignante et toute écriture. La paie nominative reste hors de l’assistant (<code>PAIE_HORS_ASSISTANT</code>).</p>
 <h3>Les ouvertures de droits en lecture</h3>
 <p>Les ouvertures décidées le 16/11/2026 sont ci-dessous. Chacune est une <b>surcharge d’écran nommée</b> dans la fiche du rôle (voir, sans éditer ni annuler), jamais un module entier. Elles se retirent comme toute surcharge (B.2).</p>
 <table class="tableau">
@@ -205,7 +223,7 @@
 <li>Les <b>Rôles autorisés</b> viennent de la matrice (rôles non archivés) ; aucun rôle choisi = la fiche est pour tous.</li>
 <li>Cliquer sur <b>Enregistrer (proposée)</b>. La fiche naît <b>proposée</b>, avec son auteur ; elle n’est pas citée.</li>
 </ol>
-<p>Le droit de rédiger est le droit d’<b>écrire</b> l’écran (matrice, B.2). <b>Modifier</b> ne s’offre que tant que la fiche est proposée ; une fiche validée ne se réécrit pas : <b>Réviser</b> crée une fiche nouvelle qui la remplace. L’ancienne reste citée jusqu’à la validation de la nouvelle, puis elle est archivée. <b>Archiver</b> exige un motif ; rien n’est supprimé (RG-14).</p>
+<p>Le droit de rédiger est le droit d’<b>écrire</b> l’écran (matrice, B.2). <b>Modifier</b> ne s’offre que tant que la fiche est proposée ; une fiche validée ne se réécrit pas : <b>Réviser</b> crée une fiche nouvelle qui la remplace. L’ancienne reste citée jusqu’à la validation de la nouvelle, puis elle est archivée. <b>Archiver</b> exige un motif ; rien n’est supprimé.</p>
 <h3>Valider</h3>
 <ol class="etapes">
 <li>En face d’une fiche proposée, cliquer sur <b>Valider</b> (repère 3), relire la fiche telle que l’assistant la citera.</li>
@@ -240,7 +258,7 @@
 <li><b>On valide ce qu’on a lu.</b> La demande porte l’<b>empreinte du contenu relu</b> : si l’auteur a réécrit la fiche entre-temps, la mère refuse <code>FICHE_MODIFIEE</code> et dit le geste pour corriger. Seul le contenu compte, pas les marques de la fiche.</li>
 <li>La mère refait les contrôles communs : compte signataire (<code>COMPTE_INCONNU</code>…, E.5), geste relu à <b>sa</b> matrice, et pour une fiche qui engage le bloc, le geste du professionnel, son nom et sa date.</li>
 <li><b>Mère coupée</b> : la demande reste « déposée », rien ne se perd, aucun doublon à la reprise (une demande identique en attente n’est pas doublée). Au-delà de <code>validations.delaiAlerteMereHeures</code> (4 h), l’alerte part vers les détenteurs de <code>fiches_aide_valider</code> et l’administrateur.</li>
-<li>Une fiche <b>remplaçante</b> validée archive la fiche remplacée (RG-14).</li>
+<li>Une fiche <b>remplaçante</b> validée archive la fiche remplacée.</li>
 </ul>
 <p>Un rôle créé en exploitation n’a pas l’écran tant qu’une surcharge ne le lui ouvre (B.2).</p>
 
@@ -321,7 +339,7 @@
 <li>Les versions sont <b>datées et immuables</b> : jamais rétroactives, jamais deux le même jour. Les vacations déjà posées gardent leur régime.</li>
 <li>Sans document d’origine, chaque champ posé est marqué <b>À valider</b> : une valeur sans document est une valeur d’attente.</li>
 <li>Un régime qui écrit ses jours refuse une vacation un autre jour (<code>JOUR_HORS_REGIME</code>). Garde de 24 h et repos de 24/48 h s’appliquent au régime effectif.</li>
-<li>L’honoraire de régime entre aux primes et au bulletin, depuis le planning validé (RG-11).</li>
+<li>L’honoraire de régime entre aux primes et au bulletin, depuis le planning validé.</li>
 </ul>
 <div class="encadre attention" data-titre="Attention : droits de l’onglet">
 <p>Écrire exige le droit d’écrire <b>Planning</b> ET le geste dédié <code>rh_planning_individuel</code> (origine : Surveillant, DAF, administrateur système). Il ne donne aucun autre réglage RH : <code>rh_regler</code> ne commande plus cet onglet. Les montants d’honoraire ne se lisent qu’avec le planning en écriture ou le droit de lire les primes. Le planning voyage entre les postes depuis cette édition : voir E.7.</p>
@@ -351,7 +369,7 @@
 <p>À la création d’un agent, <b>salaire</b>, <b>date d’embauche</b>, <b>catégorie</b>, <b>numéro CNSS</b> et <b>sexe</b> partent <b>vides</b> : rien n’est présélectionné. Le salaire et la date d’embauche sont obligatoires. La catégorie et le numéro CNSS peuvent rester vides : ils sont alors marqués <b>« à renseigner »</b>.</p>
 <ol class="etapes">
 <li>Ouvrir <span class="ch">RH ➔ Ressources humaines ➔ Personnel</span> : le badge <b>« provisoire »</b> ou <b>« à renseigner »</b> apparaît au registre, sur la fiche et sur la fiche individuelle.</li>
-<li>Saisir la vraie valeur : le marquage tombe, l’ancienne et la nouvelle valeur sont écrites au journal (RG-12).</li>
+<li>Saisir la vraie valeur : le marquage tombe, l’ancienne et la nouvelle valeur sont écrites au journal.</li>
 <li>Pour retenir une valeur d’attente <b>telle quelle</b>, cliquer sur <b>Confirmer</b> à côté d’elle sur la fiche : motif obligatoire, journalisé. Ce geste appartient à <code>rh_confirmer_valeur</code> ; une valeur vide ne se confirme pas, elle se saisit.</li>
 </ol>
 <ul>
@@ -393,7 +411,7 @@
 <ul>
 <li>Les autres seuils suivent la même règle et se trouvent par famille (caisse, assurances, hospitalisation, notifications, achats, validations, administration, fiscal, laboratoire, RH, consultation, assistant, qualité, console de la mère) : voir l’annexe M.</li>
 <li><b>Tous sont des valeurs d’attente</b> reprises du code, marquées « à valider par la Direction de Baguidi ». Les confirmer, ou les corriger, par une version datée.</li>
-<li>Le <b>téléphone ne reçoit aucun paramètre de clinique</b> (RG-13), à <b>une seule exception</b> : la liste blanche des 37 bornes de saisie de la famille <code>mobile</code> (C.16). Les règles de la mère (C.15) et les tranches de la balance âgée des assureurs (C.17) sont, elles, des réglages datés de cette édition : elles ne sont plus « non réglables ».</li>
+<li>Le <b>téléphone ne reçoit aucun paramètre de clinique</b>, à <b>une seule exception</b> : la liste blanche des 37 bornes de saisie de la famille <code>mobile</code> (C.16). Les règles de la mère (C.15) et les tranches de la balance âgée des assureurs (C.17) sont, elles, des réglages datés de cette édition : elles ne sont plus « non réglables ».</li>
 </ul>
 <h2 id="param-listes">C.11 Les listes de référence</h2>
 <p>Soixante-dix-huit listes de libellés (services de la clinique, motifs, natures, catégories…) sont des <b>réglages « texte »</b> datés, famille <b>Listes de référence</b> (une famille par module M1 à M13, MECeF, rapports, configuration et socle). Elles étaient 53 à la livraison v31 : 26 listes posées en ligne dans un formulaire ou lues par un écran ont rejoint le registre à la v32. À la v33, une liste disparaît : les pastilles de spécialités des écrans d’accès sont retirées, et <code>listes.cfg.specialitesClinique</code>, qui ne servait qu’à elles, avec. Les spécialités restent à l’écran « Spécialités » et dans les formulaires. Les valeurs sont séparées par un point-virgule ; quelques-unes portent un format propre (C.18).</p>
@@ -469,7 +487,7 @@
 
 <ul>
 <li><b>Ce ne sont pas des seuils de décision.</b> Une borne de saisie dit « au-delà, c’est une faute de frappe » ; elle ne décide d’aucune conduite clinique. Les seuils d’alerte du téléphone (par exemple la fièvre à 38 °C ou l’âge à risque d’une CPN) <b>ne sont pas convertis</b> : ils attendent la validation des professionnels.</li>
-<li><b>Une liste blanche, et rien d’autre.</b> Seules ces 37 clés sont livrées au téléphone ; elles sont déclarées « mobile », jamais sensibles, hors famille réservée. Tout autre réglage de clinique reste <b>interdit au téléphone</b> (RG-13). Un test rapproche la liste blanche de ce que le registre déclare.</li>
+<li><b>Une liste blanche, et rien d’autre.</b> Seules ces 37 clés sont livrées au téléphone ; elles sont déclarées « mobile », jamais sensibles, hors famille réservée. Tout autre réglage de clinique reste <b>interdit au téléphone</b>. Un test rapproche la liste blanche de ce que le registre déclare.</li>
 <li><b>Une enveloppe que la clinique ne franchit pas.</b> Chaque borne a un plancher et un plafond (dernière colonne) : un réglage ne peut pas désarmer le contrôle. Une paire (basse, haute) incohérente, ou hors enveloppe, retombe <b>ensemble</b> sur les deux valeurs d’attente. Hors bornes, la valeur d’attente s’applique ; la saisie d’une valeur hors enveloppe n’est pas refusée à l’écran des paramètres, elle est ignorée à la lecture.</li>
 <li><b>Livraison.</b> La mère publie ces versions par le canal ordinaire des opérations. Un téléphone <b>neuf</b> les reçoit aussi dans l’instantané de configuration qu’il reçoit une fois à l’appairage (y compris un téléphone appairé avant cette édition) : il n’attend pas qu’on règle quelque chose.</li>
 <li><b>Effet.</b> Le téléphone relit sa base <b>à chaque geste</b> : une borne réglée s’applique à la synchronisation suivante, sans redémarrage. Sans réglage reçu, base vide ou illisible : <b>les valeurs d’attente</b>, c’est-à-dire le comportement d’avant. Le refus nomme la borne en vigueur (« valeur improbable (30 à 47) »). La borne basse de l’âge (0) est structurelle.</li>
@@ -599,7 +617,7 @@
 
 
 <ul>
-<li><b>Archivage annulable</b> (RG-14) : un type ou une modalité qui n’est plus voulu s’archive ; une carte <b>Types archivés</b> ou <b>Modalités archivées</b> apparaît sous le tableau, avec la commande <b>Restaurer</b>.</li>
+<li><b>Archivage annulable</b> : un type ou une modalité qui n’est plus voulu s’archive ; une carte <b>Types archivés</b> ou <b>Modalités archivées</b> apparaît sous le tableau, avec la commande <b>Restaurer</b>.</li>
 <li><b>Poste neuf sans fiche</b> : un bouton <b>Enregistrer les valeurs d’attente</b> les inscrit pour pouvoir les régler ; sans lui, elles servent au guichet sans être modifiables.</li>
 <li>Le geste <code>versement_regler</code> (administrateur et DAF d’origine) commande les deux onglets. <b>Sans lui, toutes les commandes sont absentes</b> : les onglets se lisent seulement. Types et modalités sont des collections de <b>configuration de la mère</b> (famille R, C.4).</li>
 </ul>
@@ -612,7 +630,7 @@
 </ul>
 <h3>Comptabilité et états</h3>
 <ul>
-<li><b>Une écriture plate par versement</b>, sur le compte de trésorerie de <b>son</b> type : débit du compte du type choisi, crédit 706 ; la créance de l’assureur (411) n’entre qu’au <b>premier</b> versement. RG-10 est contrôlé avant l’écriture ; elle naît en <b>brouillon</b>, la validation reste un geste humain.</li>
+<li><b>Une écriture plate par versement</b>, sur le compte de trésorerie de <b>son</b> type : débit du compte du type choisi, crédit 706 ; la créance de l’assureur (411) n’entre qu’au <b>premier</b> versement. L’équilibre de l’écriture est contrôlé avant son enregistrement ; elle naît en <b>brouillon</b>, la validation reste un geste humain.</li>
 <li>Les états « par mode » lisent les <b>versements</b>, non plus le mode de la facture : 5 000 en Mobile Money et 3 000 en espèces comptent 5 000 d’un côté, 3 000 de l’autre. Concernés : arrêté de caisse, recettes, indicateurs de <b>Paiements</b> (cinq par mode, Mobile Money inclus), tableaux de bord de la facturation, du caissier et de la direction, opérations. Le théorique de l’inventaire de caisse est la somme des versements dont le type porte le compte de la caisse.</li>
 </ul>
 <h3>Annuler un règlement</h3>
@@ -666,6 +684,40 @@
 
 <h1 class="chap annexe" id="ann-d"><span class="no">D.</span> Numérotation, MECeF, AIB et taux fiscaux</h1>
 <p class="chapo">Le logiciel nomme le boîtier, mais l’adaptateur qui lui parle reste à fournir par l’éditeur du boîtier. Aucun numéro fiscal n’est simulé.</p>
+<h2 id="param-caisse-sessions">C.21 La caisse par sessions : ce qui se règle et où</h2>
+<p>La caisse par sessions (ouverture par billetage, clôture seul puis validation, écart au compte d’attente, brouillard par mode et par catégorie) est décrite à l’écran en 3.32 et au manuel d’utilisation. Cette section dit <b>où se règle chaque chose</b> et <b>ce qui voyage</b>.</p>
+<table class="tableau">
+<thead><tr><th style="width:30%">Ce qu’on règle</th><th style="width:34%">Où</th><th>Remarque</th></tr></thead>
+<tbody>
+<tr><td>Fond fixe, réserve de liquidité, seuil de remise, comptes, plusieurs sessions par guichet</td><td>Écran « Paramètres de caisse » (3.32), geste <code>caisse_parametres</code></td><td>Chaque valeur est datée et versionnée ; valeurs de départ « à valider »</td></tr>
+<tr><td>Coupures du franc CFA</td><td>Même écran, carte « Coupures »</td><td>Archiver, jamais supprimer</td></tr>
+<tr><td>Qui tient, valide, qualifie, rembourse, alimente</td><td><b>Rôles et permissions</b> (B.3), six gestes de B.6</td><td>Aucun rôle écrit dans le code</td></tr>
+<tr><td>Numérotation <code>SC-AAAA-nnnn</code></td><td>Numérotation des pièces (D.1)</td><td>Rang provisoire au poste, définitif donné par la mère</td></tr>
+</tbody>
+</table>
+<ul>
+<li><b>Une session par agent et par guichet</b> par défaut. Une session est tenue sur <b>un seul poste</b> ; elle se synchronise vers la mère (famille A), <b>jamais vers un téléphone</b>.</li>
+<li>La <b>mère refuse au rejeu</b> un versement ou un mouvement daté après la clôture de sa session (<code>SESSION_CLOTUREE_REJEU</code>) ; la régularisation d’écart passe.</li>
+<li>La caisse et la <b>vente de la pharmacie</b> partagent le même verrou (<code>SESSION_CAISSE_REQUISE</code>) : toutes les portes d’encaissement passent par la même fonction. L’<b>ouverture rapide</b> (fond 0, motif obligatoire) est journalisée.</li>
+<li>Le <b>pharmacien</b> (rôle rouvert le 23 novembre 2026, fiche datée de ce jour) encaisse aussi les ventes de la pharmacie ; il n’a ni la caisse générale ni les droits fiscaux. Tout cela est de la <b>configuration</b> de sa fiche de rôle (écrans de facturation et de paiement, geste <code>caisse_session</code>), jamais un nom de rôle dans le code.</li>
+<li>Catégorie <b>Consommable</b> : « Consommables et petit matériel » est une catégorie de garantie à part ; sans garantie saisie pour un assureur, la ligne n’est pas couverte et le dit. Un produit de catégorie consommable ou petit matériel n’est pas contrôlé à la délivrance contre les allergies : un consommable à base de latex n’est donc plus contrôlé (point signalé à la Direction).</li>
+</ul>
+
+<h2 id="param-pointage-satisfaction">C.22 Pointage, satisfaction, poste de soins : les réglages</h2>
+<table class="tableau">
+<thead><tr><th style="width:38%">Réglage</th><th style="width:14%">Départ</th><th>Sens</th></tr></thead>
+<tbody>
+<tr><td><code>planning.pointageToleranceRetardMinutes</code></td><td>10</td><td>0 à 240 : tolérance de retard (à valider)</td></tr>
+<tr><td><code>planning.pointageToleranceDepartMinutes</code></td><td>10</td><td>0 à 240 : tolérance de départ anticipé</td></tr>
+<tr><td><code>planning.pointageSeuilHeuresSupMinutes</code></td><td>30</td><td>0 à 480 : seuil des heures supplémentaires</td></tr>
+<tr><td><code>planning.pointageMajorationHeuresSup</code></td><td>25 %</td><td>1 à 200 : majoration proposée à la paie</td></tr>
+<tr><td><code>qualite.pointsCollecteSatisfaction</code></td><td>sept points</td><td>« identifiant:libellé » (option « :service ») : Accueil, Consultation, Laboratoire, Pharmacie, Maternité, Hospitalisation, Sortie ; lus par l’écran de collecte</td></tr>
+<tr><td><code>qualite.themesCommentaires</code></td><td>en base</td><td>Thèmes repérés dans les commentaires par mots-clés</td></tr>
+<tr><td><code>qualite.effectifMinimalAppreciation</code></td><td>5</td><td>5 à 100 : effectif minimal par catégorie du personnel avant d’afficher une appréciation</td></tr>
+<tr><td><code>soins.constantePerimeeHeures</code></td><td>4</td><td>1 à 24 : une constante est périmée après (« Mon service », à valider)</td></tr>
+</tbody>
+</table>
+<p>Le rapprochement du pointage lit le <b>planning validé</b> (régime, dérogation, planning personnalisé) et les pointages de source <code>manuel</code>, <code>badge</code> ou <code>biometrie</code> : un point d’entrée documenté existe pour un lecteur biométrique (<code>lignePointageDeLecteur</code>), mais <b>aucun lecteur n’est lu</b>. L’export vers la paie crée une déclaration d’heures supplémentaires <b>non validée</b>, sans doublon ; il relève du geste <code>rh_exporter_pointage_paie</code>. Côté relais, la satisfaction en ligne compte 10 réponses par 10 minutes et 200 liens ouverts au plus ; un lien révoqué répond « lien révoqué » pendant un jour.</p>
 <h2 id="identite-numerotation">D.1 Numérotation des pièces</h2>
 <p>Une <b>seule fabrique</b> numérote toutes les pièces du logiciel, à partir d’un référentiel administrable (<code>seriesNumerotation</code>) : aucun préfixe ni millésime n’est écrit dans le code. Ouvrir <span class="ch">Système ➔ Configuration Clinique ➔ Paramètres fiscaux (IFU / RCCM)</span> et descendre à la carte <b>Numérotation des pièces</b>.</p>
 
@@ -695,13 +747,13 @@
 <ul>
 <li>Le poste ne tire que dans une plage de l’année de la pièce. Une plage sans année, d’avant cette édition, reste tolérée tant qu’elle sert.</li>
 <li>La mère <b>refuse une plage qui en recoupe une autre</b> : réponse 409 <code>plage_chevauchement</code>, qui nomme la plage et son poste et dit où reprendre (plus grand rang attribué + 1). Rien n’est alloué ; le poste n’invente aucun numéro.</li>
-<li>Une plage de dossiers reçue avant les séries annuelles est rattachée à l’année de ses <b>codes déjà attribués</b>. Sans code attribué, ou avec des codes de plusieurs années, <b>aucune année n’est devinée</b> : la plage reste sans année et les codes sont provisoires. Aucun code n’est réécrit (RG-01).</li>
+<li>Une plage de dossiers reçue avant les séries annuelles est rattachée à l’année de ses <b>codes déjà attribués</b>. Sans code attribué, ou avec des codes de plusieurs années, <b>aucune année n’est devinée</b> : la plage reste sans année et les codes sont provisoires. Aucun code n’est réécrit.</li>
 </ul>
 <div class="encadre attention" data-titre="Attention : plage épuisée au changement d’année">
 <p>Un fileul dont la plage d’une série nommée est épuisée au changement d’année pose un numéro provisoire (<code>BEB-AAAA-PROV-…</code>) jusqu’à ce qu’il reçoive la plage de la nouvelle année, comme pour les dossiers. La mère remplace ensuite le numéro provisoire.</p>
 </div>
 <h2 id="identite-patient">D.2 Code du dossier patient : une série par année</h2>
-<p>Le code <code>CBG/[n°]/[AA]</code> n’est <b>pas</b> réglé dans cette carte : il garde sa numérotation propre (RG-01), attribuée par plages de la mère. L’<b>année est celle de la création du dossier</b> (jamais celle de la synchronisation) et chaque année a son compteur, qui repart à 1.</p>
+<p>Le code <code>CBG/[n°]/[AA]</code> n’est <b>pas</b> réglé dans cette carte : il garde sa numérotation propre, attribuée par plages de la mère. L’<b>année est celle de la création du dossier</b> (jamais celle de la synchronisation) et chaque année a son compteur, qui repart à 1.</p>
 <ul>
 <li>Une <b>plage porte son année</b> et ne code que les dossiers de cette année. Un poste ou un téléphone qui n’a plus de plage de l’année de création pose un <b>code provisoire</b>, que la mère remplace.</li>
 <li>À la première ouverture après la mise à jour, l’ancien compteur devient celui de l’année courante : aucun code n’est réattribué.</li>
@@ -889,11 +941,11 @@
 <li><b>Émettre un avoir</b> : motif obligatoire ; montant facultatif (vide : tout le reste avoirable). Le cumul des avoirs est plafonné à la facture. Numéro <code>AV-AAAA-NNNN</code>, même série que les avoirs de la caisse. La pièce émise <b>n’est jamais réécrite</b> : elle porte son avoir. Un avoir <b>total</b> libère les factures patients, qui peuvent être réclamées de nouveau.</li>
 <li><b>Transmettre à la MECeF</b> : visible si le module MECeF est en service et si la pièce est en attente, rejetée ou expirée. Aucun encaissement n’est exigé, contrairement à la vente d’un patient. Les pièces sont aussi dans la file <b>Transmission &amp; réponses</b> de MECeF. Tableau : statut en trois états (en attente de certification, certifiée avec son NIM, rejetée avec son code).</li>
 <li><b>Qui transmet</b> : le détenteur du geste <code>emettre_facture_tiers</code> transmet sa pièce tant qu’elle n’est pas normalisée ; ensuite, la règle des ventes (<code>mecef_retransmettre</code>, une fois, puis <code>mecef_retransmettre_sans_limite</code>). <b>Aucun geste nouveau</b> : le geste d’émission couvre aussi l’avoir.</li>
-<li><b>Contre-passation</b> : l’avoir passe débit 706000 / crédit 411000 (créance réduite) ou 571000 (espèces), en <b>brouillon</b> équilibré (RG-10). À <b>confirmer par le comptable</b> : si la part prise en charge est déjà en créance, la contre-passation d’un avoir total sans nouvelle facture diminue la créance <b>et</b> le produit.</li>
+<li><b>Contre-passation</b> : l’avoir passe débit 706000 / crédit 411000 (créance réduite) ou 571000 (espèces), en <b>brouillon</b> équilibré. À <b>confirmer par le comptable</b> : si la part prise en charge est déjà en créance, la contre-passation d’un avoir total sans nouvelle facture diminue la créance <b>et</b> le produit.</li>
 </ul>
 <h3>Les collections, la synchronisation et les droits</h3>
 <ul>
-<li><code>facturesTiers</code> et <code>avoirsTiers</code> se synchronisent (famille A) et sont <b>écrites par la mère seule</b> : tout autre poste reçoit <code>emission_reservee_mere</code>. Elles <b>ne vont jamais vers un téléphone</b> : elles portent l’IFU et le nom d’une entreprise (RG-13).</li>
+<li><code>facturesTiers</code> et <code>avoirsTiers</code> se synchronisent (famille A) et sont <b>écrites par la mère seule</b> : tout autre poste reçoit <code>emission_reservee_mere</code>. Elles <b>ne vont jamais vers un téléphone</b> : elles portent l’IFU et le nom d’une entreprise.</li>
 <li>L’avoir de la caisse (<code>avoirs</code>) et celui d’une facture à une entreprise (<code>avoirsTiers</code>) sont deux collections, lues ensemble dans <span class="ch">Financier ➔ MECeF — Facture normalisée ➔ Avoirs &amp; annulations</span> : un seul registre, une seule série de numéros.</li>
 <li><b>Depuis un fileul</b>, la commande dépose une demande (« Transmettre la demande à la mère », « Transmettre la demande d’avoir »). Le fileul refait les contrôles à blanc (geste, IFU de 13 chiffres, nom, situation d’AIB choisie, motif, règle de retransmission) : un refus est nommé dès le poste, rien n’est déposé.</li>
 <li>La mère applique la demande <b>sous le rôle et le nom de l’auteur</b>, avec <b>sa</b> matrice, ses numéros et son relevé. Verdicts écrits sur la même fiche, qui revient au fileul : <code>appliquee</code>, <code>sans_effet</code> (pièce déjà certifiée), <code>refusee</code> (code, motif, geste). L’auteur est notifié ; le centre des validations adresse la demande aux détenteurs du geste d’émission.</li>
@@ -918,7 +970,7 @@
 <li><b>La liasse n’est pas recalculée</b> : le document déposé porte ses propres écarts internes, les refuser reviendrait à contester ce que la clinique a déposé. Un <b>classeur</b>, lui, doit se recouper (douze mois, postes, résultat, contrôle) : sinon il est refusé.</li>
 <li><b>Refus nommés, avec l’endroit fautif</b> : <code>FICHIER_VIDE</code>, <code>JSON_ILLISIBLE</code>, <code>GENRE_INDETERMINE</code>, <code>CLE_MANQUANTE</code>, <code>CLE_INCONNUE</code>, <code>TYPE_INVALIDE</code>, <code>REFERENCE_EN_DOUBLE</code>, <code>IFU_INVALIDE</code>, <code>DATE_DEPOT_*</code>, <code>SOURCE_ABSENTE</code>, <code>TOTAL_*_INCOHERENT</code>, <code>GESTE_RESERVE</code>, <code>REGLE_SUR_LA_MERE</code>… Le message cite le chemin de la valeur, par exemple <code>BILAN_ACTIF[2].brut</code>. « Vérifier » n’écrit rien.</li>
 <li><b>Des versions, jamais un écrasement</b> : un import <b>ajoute</b> une fiche (genre, exercice, date de dépôt, source, instant d’import, auteur). La plus récente <b>fait foi</b> (« Fait foi », « Antérieure », « Archivée »). Un dépôt rectifié le même jour est une version de plus.</li>
-<li><b>Archiver</b> une version exige un <b>motif</b> ; la fiche reste lisible, la précédente reprend si elle était la plus récente (RG-14).</li>
+<li><b>Archiver</b> une version exige un <b>motif</b> ; la fiche reste lisible, la précédente reprend si elle était la plus récente.</li>
 <li><b>Le droit</b> est le geste réservé <code>documents_fiscaux_importer</code> (comptable et DAF d’origine, réglable en fiche de rôle). Sans lui l’écran est en lecture seule et les commandes d’import et d’archivage sont absentes.</li>
 <li><b>Depuis un poste rattaché</b>, le détenteur du geste <b>importe aussi</b> : voir ci-dessous. L’<b>archivage</b> d’une version reste à la mère. La collection reste de famille R (la mère seule écrit : un fileul qui l’écrirait serait refusé <code>droit_refuse</code>) et ne part <b>jamais vers un téléphone</b> (donnée financière, RG-13).</li>
 <li><b>Le journal d’audit</b> garde l’identité, la source et des <b>nombres de lignes</b> par formulaire, jamais un montant, un compte ni un libellé du document.</li>
@@ -959,7 +1011,7 @@
 <p><span class="ch">Poste mère ➔ Plateforme locale ➔ Base de données locale</span> affiche le moteur de la base et son état. <span class="ch">Poste mère ➔ Plateforme locale ➔ Réseau local</span> donne les adresses de la mère à saisir sur les fileuls.</p>
 </div>
 <h2 id="fileul-reprise">E.3 Remplacer un fileul : la reprise d’identité</h2>
-<p>Pour la mère, un poste neuf est un <b>nouvel appareil</b>. Les saisies que l’ancien poste n’avait pas encore envoyées portent des codes de dossier tirés de <b>sa</b> plage de numéros : la mère les refuserait (<code>numero_hors_plage</code>). Le <b>code de reprise</b> règle cela. Le nouveau poste reçoit les plages et les baux de l’ancien, et la mère <b>révoque</b> l’ancien (RG-14). Les saisies en file gardent leur identifiant : la mère les reconnaît, aucun doublon.</p>
+<p>Pour la mère, un poste neuf est un <b>nouvel appareil</b>. Les saisies que l’ancien poste n’avait pas encore envoyées portent des codes de dossier tirés de <b>sa</b> plage de numéros : la mère les refuserait (<code>numero_hors_plage</code>). Le <b>code de reprise</b> règle cela. Le nouveau poste reçoit les plages et les baux de l’ancien, et la mère <b>révoque</b> l’ancien. Les saisies en file gardent leur identifiant : la mère les reconnaît, aucun doublon.</p>
 <ol class="etapes">
 <li>Sur l’ancien poste, s’il fonctionne encore : cliquer sur <b>Exporter la base complète</b> (F.5). L’export d’un fileul embarque sa file de saisies non confirmées.</li>
 <li>Sur le poste neuf : installer le logiciel (chapitre 1), puis <b>Importer dans un magasin neuf</b> et <b>Programmer la mise en service</b> (F.6). La file est reprise au démarrage suivant.</li>
@@ -1075,6 +1127,11 @@
 </ol>
 
 <p>Toute sauvegarde est chiffrée par la clé de clinique avant d’être écrite. Le moteur conserve 7 sauvegardes chiffrées par défaut.</p>
+<h3>La copie horaire des scans</h3>
+<p>La mère copie aussi, <b>toutes les heures</b>, le dossier des documents numérisés (scans) vers le dossier de sauvegarde : copie <b>incrémentale et vérifiée</b> (chaque fichier est relu et comparé à son empreinte, une source altérée n’est jamais propagée, rien n’est supprimé). La période est le réglage <code>fichiers.periodeSauvegardeMinutes</code> (60 par défaut, de 15 à 1440 minutes). La copie qui accompagne la sauvegarde chiffrée quotidienne de la base est conservée.</p>
+<div class="encadre attention" data-titre="Attention : le disque de sauvegarde disparaît">
+<p>Si le dossier de sauvegarde disparaît (disque débranché : son dossier parent ne peut plus être créé), la mère lève <b>une fois</b> l’alerte <code>DESTINATION_SCANS_ABSENTE</code> au centre de notifications, suspend la copie, puis note <code>DESTINATION_SCANS_RETROUVEE</code> au retour du disque. Le contrôle ne couvre qu’un disque entier absent : un dossier effacé sur un disque présent est recréé et recopié en entier.</p>
+</div>
 <h2 id="sauv-horssite">F.2 Copie hors site</h2>
 <p>La copie hors site part, chiffrée, vers le relais ou vers un dossier distant monté. Le relais ne reçoit que des blocs opaques.</p>
 <ol class="etapes">
@@ -1207,7 +1264,7 @@
 </div>
 
 <h2 id="sauv-maj">F.7 Mettre à jour le logiciel</h2>
-<p>Une mise à jour peut changer la <b>forme des données</b>. Le logiciel porte un numéro de <b>schéma des données</b> (constante unique <code>schemaDonneesCourant</code> ; <b>schéma 1</b> dans cette édition), écrit dans la méta du magasin du poste et de la mère, et relu à chaque ouverture.</p>
+<p>Une mise à jour peut changer la <b>forme des données</b>. Le logiciel porte un numéro de <b>schéma des données</b> (constante unique <code>schemaDonneesCourant</code> ; <b>schéma 2</b> dans cette édition), écrit dans la méta du magasin du poste et de la mère, et relu à chaque ouverture.</p>
 <ul>
 <li><b>Jamais d’écrasement</b> : un magasin ou une base de mère écrits par une version <b>plus récente</b> que le logiciel sont refusés en les nommant (<code>SCHEMA_PLUS_RECENT</code>, ou <code>SCHEMA_ILLISIBLE</code> si le numéro est illisible). Rien n’est lu ni modifié ; le poste affiche le refus au démarrage au lieu de s’ouvrir.</li>
 <li><b>Un magasin peuplé dont la méta est illisible est refusé</b> : refus <code>META_ILLISIBLE</code>. La méta (fichier <code>_meta.sigh</code> du dossier <code>magasin</code>) porte le numéro de schéma ; si elle existe sans pouvoir se lire, un magasin peuplé se lirait « schéma 0 » et rejouerait la migration n° 1, dont la conversion de la diurèse (×1000) <b>n’est pas idempotente</b>. Le poste n’écrit donc <b>rien</b>, ne convertit rien et affiche, au lieu de s’ouvrir, « ne peut pas démarrer » suivi du code, du motif et du geste (octets du dossier identiques avant et après, vérifié par les tests). Une méta <b>absente</b> (magasin d’avant la chaîne) et un magasin <b>neuf</b> ne sont pas concernés.</li>
@@ -1238,7 +1295,7 @@
 </tbody>
 </table>
 <div class="encadre info">
-<p><code>maj.sauvegardeMaxHeures</code> (famille <b>Mise à jour du logiciel</b>) : ancienneté maximale de la sauvegarde et de l’export avant une mise à jour. <b>24 h par défaut</b>, de 1 à 168 — <b>valeur d’attente à valider par la Direction</b>. La durée de l’autorisation est un réglage de la même famille : <code>maj.validiteAutorisationHeures</code> (4 h par défaut, de 1 à 72, valeur d’attente à valider) ; le refus d’une autorisation expirée nomme la durée en vigueur. « Préparer » exige le geste <code>base_exporter</code>.</p>
+<p><code>maj.ageMaxCopieHeures</code> (famille <b>Mise à jour du logiciel</b>) : ancienneté maximale de la sauvegarde et de l’export avant une mise à jour. <b>24 h par défaut</b>, de 1 à 168 — <b>valeur d’attente à valider par la Direction</b>. La durée de l’autorisation est un réglage de la même famille : <code>maj.validiteAutorisationHeures</code> (4 h par défaut, de 1 à 72, valeur d’attente à valider) ; le refus d’une autorisation expirée nomme la durée en vigueur. « Préparer » exige le geste <code>base_exporter</code>.</p>
 </div>
 <h3>Cas de force majeure : lever le blocage</h3>
 <ol class="etapes">
@@ -1249,6 +1306,25 @@
 <p>Le fichier protège contre l’<b>oubli</b>, pas contre un administrateur de la machine qui voudrait le contourner : il peut l’écrire lui-même. Le geste réservé <code>maj_lever_blocage</code> (administrateur système et DAF d’origine, réglable en fiche de rôle) sert à le lever, avec trace.</p>
 </div>
 <p class="non-verifie">La logique d’autorisation est prouvée côté Dart avec les mêmes codes, et un test garde que le script cite les mêmes constantes. À recetter sur une machine Windows</p>
+<h3 id="sauv-maj-guidee">Le parcours guidé, le schéma en version 2 et l’arrêt maximal</h3>
+<p>Depuis le 23 novembre 2026, la mise à jour se fait par un <b>parcours guidé</b> : la carte <b>Mise à jour du logiciel</b> de l’écran « Export, import et mise à jour » (fileul) et de la console de la mère. Il s’ajoute à « Préparer la mise à jour » sans rien retirer. Il relève d’<b>un seul droit</b>, <code>lancer_mise_a_jour</code> (administrateur système et DAF par défaut, réglable dans <b>Rôles et permissions</b>) ; sans lui, les boutons sont absents.</p>
+<ul>
+<li><b>Schéma des données en version 2.</b> La migration n° 2 (champs nuls retirés, noms archivés ; non destructive, idempotente, aucun nom au journal) est dans la chaîne de production : un poste neuf naît en version 2 ; un poste en version 1 migre <b>explicitement</b> ; un poste d’avant la chaîne passe 0 → 1 → 2. Le <b>format du fichier d’export</b> (<code>epFormat</code>, 1) est un autre numéro, qui ne bouge pas.</li>
+<li><b>Le démarrage ne migre jamais seul.</b> Une version qui trouve un magasin de format plus ancien refuse (<code>MIGRATION_A_LANCER</code>, rien d’écrit) et ouvre l’écran « Mise à jour du format des données », gardé par le <b>secret d’administration du poste</b> (aucune session n’est encore ouverte) : il exige une copie et un export récents (<code>COPIE_TROP_ANCIENNE</code>, <code>EXPORT_TROP_ANCIEN</code> ; réglage <code>maj.ageMaxCopieHeures</code>, <b>24 h</b>, de 1 à 168, ancien <code>maj.ageMaxCopieHeures</code> renommé), migre <b>pas à pas</b> (reprise au dernier pas après une coupure), contrôle les comptes par collection (archivées comprises) et journalise (<code>maj/journal.jsonl</code>, liste fermée de clés, versé au journal d’audit au démarrage suivant).</li>
+<li><b>L’arrêt maximal toléré</b>, réglage <code>maj.arretMaxMinutes</code> (<b>60</b> par défaut, de 5 à 480, <b>à valider</b> par la Direction), est dit avant de lancer (« au plus N minutes ; fenêtre conseillée : la nuit »). La durée <b>mesurée</b> de la migration et celle du retour arrière sont comparées aux réglages (<code>maj.retourArriereMinutes</code>, 30 par défaut, de 5 à 480) : un dépassement donne <code>ARRET_TROP_LONG</code> ou <code>RETOUR_ARRIERE_TROP_LONG</code>, alertes nommées <b>non bloquantes</b>. La durée réelle sur le matériel de la clinique n’est pas encore mesurée.</li>
+<li><b>Le retour arrière</b> restaure la copie vérifiée dans un dossier neuf <b>sans migration</b> (format d’origine), puis une bascule guidée (motif obligatoire) renomme l’ancien magasin au démarrage suivant : il n’est jamais supprimé.</li>
+<li><b>Écart de version.</b> Un fileul déclare son format ; la mère le compare au sien avec la tolérance <code>maj.ecartVersionTolere</code> (1, de 0 à 5), élargie à <code>maj.ecartVersionDeploiement</code> (2, de 1 à 5) pendant un <b>déploiement</b> déclaré. Au-delà : réponse <b>426</b> nommée <code>ECART_VERSION_FILEUL_ANCIEN</code> ou <code>ECART_VERSION_FILEUL_RECENT</code>, « mère d’abord » ; la file du fileul est gardée. Le contrôle se fait aussi à l’appairage d’un fileul neuf (le code n’est pas consommé).</li>
+<li><b>Relais.</b> <code>php artisan relais:mise-a-jour --oui</code> exporte « avant migration », <b>relit</b> l’export, compare les comptes à la base, puis seulement migre (<code>EXPORT_NON_RELU</code>, <code>EXPORT_COMPTES_DIFFERENTS</code> ; simulation par défaut). <code>php artisan relais:relire-export [fichier] [--restaurer --base=&lt;sqlite neuf&gt;]</code> relit la forme et les comptes et restaure dans une base <b>neuve</b>, jamais celle en service (<code>CIBLE_EXISTE</code>, <code>RESTAURATION_ECART</code>). Le relais reste opaque.</li>
+</ul>
+<div class="encadre attention" data-titre="Ordre de la mise à jour">
+<ol class="etapes">
+<li>Dans la version actuelle, sur la <b>mère</b> : <b>Faire une copie maintenant</b>, puis <b>Exporter la base (chiffré)</b> (moins de 24 h). Garder l’export et la clé de la clinique sous scellé hors de la machine.</li>
+<li>La nuit, installer la nouvelle version sur la <b>mère d’abord</b> ; lancer la migration si le format change ; fermer et relancer.</li>
+<li>Sur la mère : <b>Déclarer un déploiement en cours</b> ; mettre à jour les fileuls un par un ; <b>Déclarer le déploiement terminé</b>.</li>
+<li>Si le contrôle signale un écart : <b>Restaurer la copie vérifiée (retour arrière)</b>, <b>Basculer sur la copie restaurée</b> (motif), réinstaller la version d’avant.</li>
+</ol>
+</div>
+<p class="non-verifie">Limites connues : le parcours dans l’application Windows réelle (installateur, redémarrage, SQLCipher), la durée du retour arrière sur le matériel de la clinique, la mère sur PostgreSQL pour le retour arrière. La mère n’enregistre pas encore la version d’<i>application</i> des appareils, seulement leur format de données.</p>
 <h2 id="sauv-retour">F.8 Revenir en arrière</h2>
 <p><b>A. La migration a eu lieu et l’on veut l’ancienne version du logiciel.</b></p>
 <ol class="etapes">
@@ -1278,7 +1354,7 @@
 </ul>
 
 <h1 class="chap annexe" id="ann-g"><span class="no">G.</span> Mise en production</h1>
-<p class="chapo">Les données livrées sont des données de démonstration. Le geste de mise en production les <b>archive</b> (RG-14) : rien n’est supprimé.</p>
+<p class="chapo">Les données livrées sont des données de démonstration. Le geste de mise en production les <b>archive</b> : rien n’est supprimé.</p>
 <h2 id="prod-poste">G.1 Archiver le jeu de démonstration sur un poste</h2>
 <ol class="etapes">
 <li>Sauvegarder : copier le dossier des données et cliquer sur <b>Sauvegarder la clé de chiffrement</b> (onglet <b>Installation et données</b>).</li>
@@ -1294,7 +1370,7 @@
 <li>Bascule fermée par défaut ; fermée, le bouton est absent et l’archivage est refusé.</li>
 <li>Ouverture de la bascule confirmée et journalisée.</li>
 <li>Motif obligatoire et confirmation qui dit que rien n’est supprimé.</li>
-<li>Les compteurs de numérotation ne reculent pas : un code archivé n’est jamais réattribué (RG-01).</li>
+<li>Les compteurs de numérotation ne reculent pas : un code archivé n’est jamais réattribué.</li>
 <li>Les factures de démonstration, et leurs numéros MECeF marqués « exemple de démonstration » (D.5), sont archivées avec le jeu : aucune facture réelle ne porte un numéro fabriqué.</li>
 </ul>
 </div>
@@ -1310,7 +1386,7 @@
 
 <p>L’archivage de la mère passe par des opérations du journal : les fileuls et les mobiles le reçoivent. Les collections que la synchronisation ne porte pas s’archivent poste par poste, par le geste du G.1.</p>
 <div class="encadre attention" data-titre="Attention : la suppression physique">
-<p><b>Suppression physique</b> est une porte distincte, hors RG-14 : elle vide l’activité, la Corbeille et le journal, sans retour possible, et remet la numérotation à zéro. Ne jamais l’utiliser pour une mise en production. <b>Régénérer le jeu de démonstration complet</b> fait l’inverse de la mise en production : ne jamais l’utiliser en production.</p>
+<p><b>Suppression physique</b> est une porte distincte, hors de la règle « jamais de suppression » : elle vide l’activité, la Corbeille et le journal, sans retour possible, et remet la numérotation à zéro. Ne jamais l’utiliser pour une mise en production. <b>Régénérer le jeu de démonstration complet</b> fait l’inverse de la mise en production : ne jamais l’utiliser en production.</p>
 </div>
 <h2 id="prod-remplacer">G.3 Remplacer les données essentielles</h2>
 <p>L’archivage ne touche pas les collections essentielles. Les remplacer écran par écran :</p>
@@ -1338,7 +1414,7 @@ node tools/baguidi/demo-liasse.mjs --verifier</pre>
 </div>
 
 <h1 class="chap annexe" id="ann-h"><span class="no">H.</span> Journal d’audit et sécurité</h1>
-<p class="chapo">Toute action est journalisée : utilisateur, date et heure, entité, ancienne et nouvelle valeur. Aucune action anonyme (RG-12).</p>
+<p class="chapo">Toute action est journalisée : utilisateur, date et heure, entité, ancienne et nouvelle valeur. Aucune action anonyme.</p>
 <h2 id="audit-lire">H.1 Lire le journal d’audit</h2>
 <ol class="etapes">
 <li>Ouvrir <span class="ch">Système ➔ Sécurité &amp; Utilisateurs ➔ Journal d’audit</span>.</li>
@@ -1556,7 +1632,7 @@ cd packages/domaine &amp;&amp; dart test test/valeurs_en_dur_cliquet_test.dart  
 <p>Aucun SMS, automatique ou composé à la main, ne part vers un patient dont le dossier ne dit pas qu’il l’accepte. Le dossier porte <b>trois états</b> : <b>accepte</b>, <b>refuse</b>, <b>non renseigné</b>. Le champ <b>Consentement aux SMS</b> se règle à la création, à la fiche et à la modification du patient (écran <b>Répertoire des patients</b>) ; il est <b>laissé vide</b> tant que le patient n’a pas été interrogé.</p>
 <ul>
 <li><b>« Non renseigné » n’est jamais présumé consentant.</b> Les dossiers existants sont « non renseignés » : tant que l’accueil ne l’a pas posé, <b>aucun envoi automatique ne part</b>. Une liste à trois états a été préférée à une case : une case non cochée aurait transformé « non renseigné » en refus à la première modification d’un dossier existant.</li>
-<li>Le changement est <b>daté, signé et journalisé</b> (RG-12). Une modification de la fiche qui n’en parle pas laisse le consentement intact. Il suit la catégorie « coordonnées » : qui voit les coordonnées voit le consentement, à la fiche comme à l’état imprimé.</li>
+<li>Le changement est <b>daté, signé et journalisé</b>. Une modification de la fiche qui n’en parle pas laisse le consentement intact. Il suit la catégorie « coordonnées » : qui voit les coordonnées voit le consentement, à la fiche comme à l’état imprimé.</li>
 <li>La composition manuelle (<b>Composer un SMS</b>) part désormais d’un <b>patient du répertoire</b> : le numéro vient du dossier, jamais d’une saisie libre, car le consentement ne vaut que pour le numéro que le patient a donné. Les patients sans consentement sont signalés « (pas de consentement) » dans la liste, et un refus nommé s’affiche : <code>SMS_CONSENTEMENT_ABSENT</code> ou <code>SMS_CONSENTEMENT_REFUSE</code> ; un dossier introuvable donne <code>SMS_PATIENT_INCONNU</code>. La mère relit le dossier à l’envoi (numéro différent : <code>SMS_NUMERO_DIFFERENT</code>). Seul le SMS d’<b>essai</b> garde un numéro saisi à la main.</li>
 <li>Une personne non enregistrée (rendez-vous sans dossier) n’a pas de consentement : <b>aucun rappel ne lui est envoyé</b>. Le jeu d’import des patients n’a pas la colonne : le consentement n’est pas importé.</li>
 </ul>
@@ -1914,7 +1990,7 @@ node tools/manuel/controle-manuel.mjs</pre>
 <table class="tableau">
 <tbody>
 <tr><td style="width:28%"><b>Appairage</b></td><td>Rattachement d’un poste ou d’un téléphone à la mère par un code à usage unique (durée de validité réglée par la mère : 15 minutes par défaut, <code>mere.validiteCodeAppairageMinutes</code>).</td></tr>
-<tr><td><b>Archivage</b></td><td>Suppression logique : la fiche quitte les listes, reste restaurable depuis la Corbeille (RG-14).</td></tr>
+<tr><td><b>Archivage</b></td><td>Suppression logique : la fiche quitte les listes, reste restaurable depuis la Corbeille.</td></tr>
 <tr><td><b>Borne de saisie</b></td><td>Valeur au-delà de laquelle le téléphone refuse une saisie comme improbable. Réglable dans une <b>enveloppe</b> (plancher, plafond) que la clinique ne franchit pas (C.16).</td></tr>
 <tr><td><b>Cliquet</b></td><td>Contrôle automatique qui échoue si une valeur écrite en dur apparaît, ou si un plafond n’est pas abaissé quand un site disparaît (H.5).</td></tr>
 <tr><td><b>Clé de clinique</b></td><td>Secret qui chiffre tout ce qui quitte la mère : relais, sauvegardes, mobiles. Jamais envoyée au relais.</td></tr>

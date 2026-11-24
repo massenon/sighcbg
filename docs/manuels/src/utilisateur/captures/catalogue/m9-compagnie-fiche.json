@@ -1,0 +1,17 @@
+{
+ "id": "m9-compagnie-fiche",
+ "titre": "Fiche compagnie d’assurance",
+ "libelle": "Fiche compagnie d’assurance",
+ "domaine": "Finances",
+ "module": "M9",
+ "moduleLibelle": "Assurances & Créances",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m9-compagnie-fiche"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 500
+}

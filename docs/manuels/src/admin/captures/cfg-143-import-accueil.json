@@ -37,42 +37,6 @@
     218.8,
     38.0
    ]
-  },
-  {
-   "libelle": "Ouvrir",
-   "rect": [
-    45.0,
-    696.0,
-    95.2,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Ouvrir",
-   "rect": [
-    417.0,
-    662.0,
-    95.2,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Ouvrir",
-   "rect": [
-    789.0,
-    662.0,
-    95.2,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Ouvrir",
-   "rect": [
-    789.0,
-    929.0,
-    95.2,
-    36.0
-   ]
   }
  ],
  "cles": {
@@ -142,6 +106,12 @@
    36.0,
    36.0
   ],
+  "cloche-badge": [
+   1190.0,
+   12.0,
+   16.0,
+   14.0
+  ],
   "barre-profil": [
    1216.0,
    0.0,
@@ -178,64 +148,64 @@
    92.2,
    36.0
   ],
-  "domaine-Logistique": [
+  "domaine-Hospitalisation": [
    205.7,
+   60.0,
+   156.9,
+   36.0
+  ],
+  "domaine-Logistique": [
+   362.5,
    60.0,
    126.2,
    36.0
   ],
   "domaine-Finances": [
-   331.9,
+   488.7,
    60.0,
    116.4,
    36.0
   ],
   "domaine-RH": [
-   448.3,
+   605.1,
    60.0,
    74.0,
    36.0
   ],
   "domaine-Administration": [
-   522.3,
+   679.1,
    60.0,
    156.5,
    36.0
   ],
   "domaine-Système": [
-   678.8,
+   835.6,
    60.0,
    113.9,
    36.0
   ],
   "domaine-Pilotage": [
-   792.7,
+   949.5,
    60.0,
    110.2,
    36.0
   ],
   "raccourci-Patients": [
-   919.9,
+   1076.7,
    60.0,
    99.1,
    36.0
   ],
   "raccourci-Consultations": [
-   1020.9,
+   1177.8,
    60.0,
    137.3,
    36.0
   ],
   "raccourci-Pharmacie": [
-   1160.2,
+   1317.1,
    60.0,
    115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1278.1,
-   60.0,
-   120.7,
    36.0
   ],
   "ruban-bascule": [
@@ -340,11 +310,107 @@
    182.6,
    42.0
   ],
-  "kit:carte-corps": [
-   25.0,
-   479.0,
-   358.0,
-   273.0
+  "imp-jeu:grand-stock": [
+   24.0,
+   478.0,
+   456.0,
+   96.0
+  ],
+  "kit:carte-acces-titre": [
+   92.0,
+   494.0,
+   170.9,
+   20.0
+  ],
+  "kit:carte-acces-description": [
+   92.0,
+   518.0,
+   344.0,
+   40.0
+  ],
+  "imp-jeu:personnel": [
+   492.0,
+   478.0,
+   456.0,
+   96.0
+  ],
+  "imp-jeu:patients": [
+   960.0,
+   478.0,
+   456.0,
+   96.0
+  ],
+  "imp-jeu:tarifs": [
+   24.0,
+   586.0,
+   456.0,
+   116.0
+  ],
+  "imp-jeu:analyses": [
+   492.0,
+   586.0,
+   456.0,
+   116.0
+  ],
+  "imp-jeu:fournisseurs": [
+   960.0,
+   586.0,
+   456.0,
+   116.0
+  ],
+  "imp-jeu:assureurs": [
+   24.0,
+   714.0,
+   456.0,
+   116.0
+  ],
+  "imp-jeu:souscripteurs": [
+   492.0,
+   714.0,
+   456.0,
+   116.0
+  ],
+  "imp-jeu:plan-comptable": [
+   960.0,
+   714.0,
+   456.0,
+   116.0
+  ],
+  "imp-jeu:soldes-ouverture": [
+   24.0,
+   842.0,
+   456.0,
+   96.0
+  ],
+  "imp-jeu:produits": [
+   492.0,
+   842.0,
+   456.0,
+   96.0
+  ],
+  "imp-jeu:stock-detail": [
+   960.0,
+   842.0,
+   456.0,
+   96.0
+  ],
+  "imp-jeu:transferts": [
+   24.0,
+   950.0,
+   456.0,
+   116.0
+  ],
+  "imp-jeu:inventaire": [
+   492.0,
+   950.0,
+   456.0,
+   116.0
+  ],
+  "imp-jeu:emplacements": [
+   960.0,
+   950.0,
+   456.0,
+   116.0
   ],
   "pied-legal": [
    0.0,
@@ -379,7 +445,7 @@
    ]
   },
   {
-   "message": "Notifications : aucune alerte en attente",
+   "message": "1 alerte(s) en attente",
    "rect": [
     1170.0,
     10.0,

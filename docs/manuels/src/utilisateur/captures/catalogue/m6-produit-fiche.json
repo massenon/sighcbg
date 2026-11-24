@@ -1,0 +1,17 @@
+{
+ "id": "m6-produit-fiche",
+ "titre": "Fiche médicament / produit",
+ "libelle": "Fiche médicament / produit",
+ "domaine": "Logistique",
+ "module": "M6",
+ "moduleLibelle": "Pharmacie & Stocks",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m6-produit-fiche"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 509
+}

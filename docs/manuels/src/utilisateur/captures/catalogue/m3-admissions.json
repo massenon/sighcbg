@@ -2,7 +2,7 @@
  "id": "m3-admissions",
  "titre": "Admissions",
  "libelle": "Admissions",
- "domaine": "Soins",
+ "domaine": "Hospitalisation",
  "module": "M3",
  "moduleLibelle": "Hospitalisation",
  "role": "admin",
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 494
+ "dureeMs": 491
 }

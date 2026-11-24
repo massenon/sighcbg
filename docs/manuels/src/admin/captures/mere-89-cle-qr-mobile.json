@@ -11,18 +11,18 @@
   {
    "libelle": "Supervision",
    "rect": [
-    766.3,
+    810.6,
     141.0,
     136.2,
     38.0
    ]
   },
   {
-   "libelle": "Appareils et appairage",
+   "libelle": "Synchronisation",
    "rect": [
-    910.5,
+    954.9,
     141.0,
-    210.3,
+    166.0,
     38.0
    ]
   },
@@ -176,6 +176,12 @@
    36.0,
    36.0
   ],
+  "cloche-badge": [
+   1190.0,
+   12.0,
+   16.0,
+   14.0
+  ],
   "barre-profil": [
    1216.0,
    0.0,
@@ -212,64 +218,64 @@
    92.2,
    36.0
   ],
-  "domaine-Logistique": [
+  "domaine-Hospitalisation": [
    205.7,
+   60.0,
+   156.9,
+   36.0
+  ],
+  "domaine-Logistique": [
+   362.5,
    60.0,
    126.2,
    36.0
   ],
   "domaine-Finances": [
-   331.9,
+   488.7,
    60.0,
    116.4,
    36.0
   ],
   "domaine-RH": [
-   448.3,
+   605.1,
    60.0,
    74.0,
    36.0
   ],
   "domaine-Administration": [
-   522.3,
+   679.1,
    60.0,
    154.7,
    36.0
   ],
   "domaine-Système": [
-   676.9,
+   833.8,
    60.0,
    113.9,
    36.0
   ],
   "domaine-Poste mère": [
-   790.8,
+   947.7,
    60.0,
    132.7,
    36.0
   ],
   "domaine-Pilotage": [
-   923.5,
+   1080.4,
    60.0,
    110.2,
    36.0
   ],
   "raccourci-Patients": [
-   1050.7,
+   1207.5,
    60.0,
    99.1,
    36.0
   ],
   "raccourci-Consultations": [
-   1151.7,
+   1308.6,
    60.0,
    137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1291.0,
-   60.0,
-   115.9,
    36.0
   ],
   "ruban-bascule": [
@@ -343,6 +349,12 @@
    384.0,
    162.5,
    32.0
+  ],
+  "kit:kpi-indice": [
+   41.0,
+   420.0,
+   338.9,
+   16.0
   ],
   "kit:kpi-pastille": [
    427.0,
@@ -503,7 +515,7 @@
    ]
   },
   {
-   "message": "Notifications : aucune alerte en attente",
+   "message": "1 alerte(s) en attente",
    "rect": [
     1170.0,
     10.0,

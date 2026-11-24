@@ -1,0 +1,17 @@
+{
+ "id": "m7-fournisseur-fiche",
+ "titre": "Fiche fournisseur",
+ "libelle": "Fiche fournisseur",
+ "domaine": "Logistique",
+ "module": "M7",
+ "moduleLibelle": "Achats & Fournisseurs",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m7-fournisseur-fiche"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 479
+}

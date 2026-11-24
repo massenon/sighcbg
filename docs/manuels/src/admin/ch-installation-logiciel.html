@@ -48,3 +48,38 @@ build_windows.bat</pre>
 <div class="encadre attention">
 <p>La désinstallation supprime aussi <b>toutes les données du poste</b>. L’installateur propose d’abord une sauvegarde, puis demande une confirmation explicite. Les saisies non encore synchronisées sont perdues. Sur la mère, la base est la copie de référence de la clinique : les fileuls ne la reconstituent pas entièrement.</p>
 </div>
+
+<h2 id="installer-contenu">1.5 Choisir ce que contient l’installateur : jeu de démonstration et lecture des scans</h2>
+<p>Deux variables d’environnement, lues par <code>build_windows.bat</code>, décident de ce qui entre dans l’installateur. Aucune n’est obligatoire.</p>
+<table class="tableau">
+<thead><tr><th style="width:22%">Variable</th><th style="width:20%">Valeur de départ</th><th>Effet</th></tr></thead>
+<tbody>
+<tr><td><code>SIGH_JEU</code></td><td><code>aucun</code></td><td><b>Livraison sans jeu</b> : l’installateur ne contient <b>aucune</b> donnée de démonstration (patients, factures, stocks) ; seules la configuration et les données essentielles sont livrées. Le script vide <b>physiquement</b> les fichiers du jeu du programme construit (étape 6b), et l’onglet « Jeux de test » ainsi que l’écran « Réinitialisation de production » sont absents de la navigation. <code>complet</code> embarque le jeu de démonstration, pour une formation ou un essai. Toute autre valeur arrête le script.</td></tr>
+<tr><td><code>SIGH_OCR</code></td><td><em>moteur embarqué</em></td><td><b>Lecture des scans</b> : le moteur Tesseract (version 5.4.0, licence Apache 2.0, langues française et anglaise) est copié dans <code>{app}\ocr</code>. Le script appelle <code>node tools\ocr\telecharger-tesseract.mjs</code>, qui vérifie l’empreinte SHA-256 de chaque fichier (refus <code>EMPREINTE_DIFFERENTE</code>) et exige Node et 7-Zip. <code>SIGH_OCR=aucun</code> construit un installateur <b>sans moteur</b>.</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Avec le moteur, la lecture est <b>active d’office</b> ; la mère peut la désactiver par un réglage daté. Sans moteur, elle est désactivée et la carte « Lecture des scans » en dit la raison. Le texte lu est conservé sans limite.</li>
+<li>Un <b>PDF scanné</b> n’est pas encore lu : Tesseract ne lit que des images (PNG, JPEG, WebP) ; le refus <code>RENDU_PAGES_ABSENT</code> demande de déposer le scan en image.</li>
+<li>Les binaires ne sont <b>pas dans le dépôt</b> (dossiers ignorés par <code>.gitignore</code>). Le téléchargement et les empreintes sont vérifiés ; l’extraction par 7-Zip et la qualité de lecture sur de vrais scans restent à contrôler au premier build.</li>
+</ul>
+
+<h2 id="installer-relais">1.6 Choisir où mettre le relais : sur le réseau local ou sur cPanel</h2>
+<p>Le <b>relais</b> est le site qui stocke les enveloppes chiffrées et les agrégats non nominatifs, envoie les SMS et reçoit les enquêtes. Il ne contient aucune règle métier. Deux emplacements sont possibles ; la mère n’en voit qu’une adresse.</p>
+<table class="tableau">
+<thead><tr><th style="width:24%">Emplacement</th><th>Quand le choisir</th><th>Où la procédure est écrite</th></tr></thead>
+<tbody>
+<tr><td><b>Local</b> (une machine de la clinique, PostgreSQL)</td><td>Essais, recette, formation : tout reste dans la clinique ; les téléphones ne joignent le relais que sur le réseau local.</td><td>Annexe K.2 (« Relais web en local »)</td></tr>
+<tr><td><b>cPanel</b> (hébergement mutualisé, sans accès SSH)</td><td>Production : le relais est joignable depuis Internet, par les téléphones en tournée et par les liens d’enquête.</td><td>Annexe K.3 (« Relais web (cPanel) ») et <code>docs/guides/DEPLOIEMENT-CPANEL.md</code></td></tr>
+</tbody>
+</table>
+<p>Dans les deux cas, l’adresse du relais se saisit à l’activation de la mère (2.5). Le champ « Adresse du relais web » attend <b>le site du relais</b> (hébergé sur Internet, ou un relais local d’essai), <b>pas l’adresse de l’ordinateur ni celle de la mère</b> : saisir l’adresse de ce poste avec le port 9000 est refusé avant toute requête, avec le refus nommé <code>relais_adresse_de_la_mere</code> (geste : saisir l’adresse du site du relais web). Un relais local d’essai sur un autre port n’est pas touché.</p>
+
+<h2 id="installer-ordre">1.7 L’ordre à suivre pour une clinique neuve</h2>
+<ol class="etapes">
+<li>Construire <b>un seul installateur</b> (1.2), avec le secret d’administration d’au moins 16 caractères (jamais <code>admin-local</code>), et contrôler son empreinte (1.3).</li>
+<li>L’installer sur la machine qui sera la <b>mère</b> (1.4), puis choisir « Première installation de la clinique » et <b>activer la mère</b> (2.2 à 2.5).</li>
+<li>Sur la mère, ouvrir le port 9000 du pare-feu Windows (2.9) : <code>netsh advfirewall firewall add rule name="SIGH mère" dir=in action=allow protocol=TCP localport=9000</code>, à lancer dans une invite de commandes ouverte en administrateur.</li>
+<li>Installer le <b>même installateur</b> sur chaque autre poste et choisir <b>Rejoindre une clinique existante</b> (2.9) avec le code émis par la mère. Le mode (mère ou fileul) se choisit après l’installation, jamais à la construction.</li>
+<li>Pour chaque téléphone, émettre un code d’appairage qui nomme son service (2.8) ; un téléphone déjà appairé sans service se réapparie (2.9).</li>
+</ol>

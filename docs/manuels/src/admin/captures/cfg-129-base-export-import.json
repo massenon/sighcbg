@@ -87,7 +87,7 @@
    "libelle": "Préparer la mise à jour",
    "rect": [
     45.0,
-    1117.0,
+    1101.0,
     207.5,
     36.0
    ]
@@ -96,7 +96,7 @@
    "libelle": "Lever le blocage (force majeure)",
    "rect": [
     45.0,
-    1232.0,
+    1216.0,
     278.6,
     38.0
    ]
@@ -169,6 +169,12 @@
    36.0,
    36.0
   ],
+  "cloche-badge": [
+   1190.0,
+   12.0,
+   16.0,
+   14.0
+  ],
   "barre-profil": [
    1216.0,
    0.0,
@@ -205,64 +211,64 @@
    92.2,
    36.0
   ],
-  "domaine-Logistique": [
+  "domaine-Hospitalisation": [
    205.7,
+   60.0,
+   156.9,
+   36.0
+  ],
+  "domaine-Logistique": [
+   362.5,
    60.0,
    126.2,
    36.0
   ],
   "domaine-Finances": [
-   331.9,
+   488.7,
    60.0,
    116.4,
    36.0
   ],
   "domaine-RH": [
-   448.3,
+   605.1,
    60.0,
    74.0,
    36.0
   ],
   "domaine-Administration": [
-   522.3,
+   679.1,
    60.0,
    154.7,
    36.0
   ],
   "domaine-Système": [
-   676.9,
+   833.8,
    60.0,
    114.8,
    36.0
   ],
   "domaine-Pilotage": [
-   791.7,
+   948.5,
    60.0,
    110.2,
    36.0
   ],
   "raccourci-Patients": [
-   918.9,
+   1075.7,
    60.0,
    99.1,
    36.0
   ],
   "raccourci-Consultations": [
-   1019.9,
+   1176.8,
    60.0,
    137.3,
    36.0
   ],
   "raccourci-Pharmacie": [
-   1159.2,
+   1316.1,
    60.0,
    115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1277.1,
-   60.0,
-   120.7,
    36.0
   ],
   "ruban-bascule": [
@@ -377,23 +383,23 @@
    45.0,
    1055.0,
    1350.0,
-   50.0
+   34.0
   ],
   "maj:preparer": [
    45.0,
-   1117.0,
+   1101.0,
    207.5,
    36.0
   ],
   "maj:motif": [
    45.0,
-   1186.0,
+   1170.0,
    1350.0,
    38.0
   ],
   "maj:lever": [
    45.0,
-   1232.0,
+   1216.0,
    278.6,
    38.0
   ],
@@ -430,7 +436,7 @@
    ]
   },
   {
-   "message": "Notifications : aucune alerte en attente",
+   "message": "1 alerte(s) en attente",
    "rect": [
     1170.0,
     10.0,

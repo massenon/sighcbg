@@ -112,12 +112,6 @@
    36.0,
    36.0
   ],
-  "cloche-badge": [
-   1269.3,
-   12.0,
-   16.0,
-   14.0
-  ],
   "barre-profil": [
    1295.3,
    0.0,
@@ -142,32 +136,32 @@
    1392.0,
    40.0
   ],
-  "domaine-Soins": [
+  "domaine-Hospitalisation": [
    8.0,
    60.0,
-   92.2,
+   156.9,
    36.0
   ],
   "domaine-Logistique": [
-   100.2,
+   164.9,
    60.0,
    126.2,
    36.0
   ],
   "domaine-RH": [
-   226.4,
+   291.1,
    60.0,
    74.1,
    36.0
   ],
   "domaine-Administration": [
-   300.5,
+   365.1,
    60.0,
    154.7,
    36.0
   ],
   "domaine-Pilotage": [
-   455.2,
+   519.8,
    60.0,
    110.2,
    36.0
@@ -313,7 +307,7 @@
    ]
   },
   {
-   "message": "1 alerte(s) en attente",
+   "message": "Notifications : aucune alerte en attente",
    "rect": [
     1249.3,
     10.0,

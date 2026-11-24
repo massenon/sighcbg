@@ -2,7 +2,7 @@
  "id": "hub-m9",
  "titre": "Assurances & Créances",
  "libelle": "Assurances & Créances",
- "domaine": "Financier",
+ "domaine": "Finances",
  "module": "M9",
  "moduleLibelle": "Assurances & Créances",
  "role": "admin",
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 528
+ "dureeMs": 433
 }

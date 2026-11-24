@@ -530,6 +530,19 @@
 <figure class="capture" data-capture="captures/mere-65-renvoyer-confirmer" data-recadrage="386,0,668,312" data-cibles='[]'>
   <figcaption>La confirmation de « Renvoyer vers tous ».</figcaption>
 </figure>
+<h3 id="proc-reappairer-mobile">Réapparier un téléphone</h3>
+<p><b>Quand.</b> Un téléphone appairé <b>avant que le service existe</b> (« sans service ») affiche à l’ouverture : « Cet appareil doit être réapparié : demandez un nouveau code qui nomme votre service. » Son écran « Mon service » est absent ; ses autres fonctions marchent. Il se réappaire sans perdre ses données.</p>
+<p><b>Qui peut le faire :</b> le détenteur du droit d’appairage de la mère (administrateur système, Directrice de l’Administration et des Finances par défaut ; réglable dans <b>Rôles et permissions</b>).</p>
+<ol class="etapes">
+<li>Sur la mère, ouvrir <b>Appareils et appairage</b> (2.11) et <b>émettre un nouveau code</b> pour un téléphone : choisir le champ <b>Service du soignant (aile) pour « Mon service »</b> (l’option « Aucun service » retire « Mon service » du téléphone). Le code nomme ce service.</li>
+<li>Sur le téléphone, appuyer sur le bouton de saisie du nouveau code : la fenêtre <b>Réapparier ce téléphone</b> propose le nom d’appairage de l’agent (il sert à retrouver l’exécutant à la mère). Saisir le <b>code</b> et la <b>clé de clinique</b>, puis valider.</li>
+<li>Le message disparaît, l’identité du téléphone est renouvelée et « Mon service » revient.</li>
+</ol>
+<div class="encadre attention" data-titre="Refus">
+<p>Un code refusé (expiré, déjà utilisé, inconnu) <b>ne change rien</b> : le téléphone garde son ancienne identité. Un exécutant que le poste ne retrouve pas reçoit le refus <code>EXECUTANT_INCONNU</code>, rédigé sans jargon : vérifier que le nom d’appairage est celui de la fiche de l’agent. Le téléphone suit l’<b>interrupteur de publication</b> de la mère : tant que la publication est suspendue, il n’y reçoit plus « Mon service » et ses dépôts sont refusés (<code>PUBLICATION_SUSPENDUE</code>).</p>
+</div>
+<p>Le service d’un patient hospitalisé est l’<b>aile de la chambre d’admission</b> ; la vue d’un service est établie par la mère et livrée par le canal chiffré au seul téléphone de ce service (schéma fermé, date de fraîcheur). Les soins, ordres, prescriptions et administrations saisis sur un <b>fileul</b> voyagent vers la mère avec des règles de fusion : un même soin ou ordre saisi deux fois ne donne qu’une fiche ; un acte fait n’est jamais défait (le second, en conflit, est nommé <code>ACTE_IRREVERSIBLE</code>) ; une double administration est nommée et alertée sans rien perdre ; un ordre déjà exécuté refuse la nouvelle version (<code>ORDRE_DEJA_EXECUTE</code>) ; une annulation l’emporte sur une exécution postérieure, avec alerte. Trois gestes réservés règlent qui dépose : <code>hos_deposer_soins</code>, <code>hos_deposer_ordres</code> et <code>hos_deposer_reglement</code>.</p>
+
 <h3 id="proc-reprise">Remplacer un fileul : la reprise d’un poste</h3>
 <p>Pour la mère, un poste neuf est un <b>nouvel appareil</b>. Les saisies que l’ancien poste n’avait pas encore envoyées portent des numéros de dossier tirés de <b>sa</b> plage : la mère les refuserait (<code>numero_hors_plage</code>). Le <b>code de reprise</b> règle cela : le poste neuf reçoit les plages de numéros et les baux de stock de l’ancien, et la mère <b>révoque</b> l’ancien (il reste au registre, rien n’est effacé). Les saisies en file gardent leur identifiant : la mère les reconnaît, aucun doublon.</p>
 <ol class="etapes">
@@ -672,6 +685,32 @@
   <li>Ne pas révoquer un appareil par réflexe : un poste révoqué doit être rattaché de nouveau avec un nouveau code.</li>
 </ul></div>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Un appareil « Horloge à vérifier » ➔ corriger la date et l’heure de Windows sur ce poste.</li><li>Un appareil au « Retard » qui grandit ➔ il n’est plus joint ; vérifier qu’il est allumé et sur le réseau.</li><li>Le bouton <b>Révoquer</b> est absent ➔ l’appareil est déjà révoqué, ou votre rôle n’a pas le droit.</li></ul></div>
+<h3 id="ecran-synchronisation">Synchronisation</h3>
+<p><b>But.</b> Répondre en un coup d’œil à : les fileuls, les téléphones et la mère sont-ils à jour, et sinon pourquoi ? Chaque état est jugé par des seuils <b>réglés en base</b>, jamais par des constantes du programme.</p>
+<p><b>Qui y a accès par défaut :</b> les rôles de la rangée « Supervision » (administrateur système et Directrice de l’Administration et des Finances) ; réglable dans <b>Rôles et permissions</b> (annexe B).</p>
+<p class="ch">Poste mère ➔ Exploitation de la synchronisation ➔ Synchronisation</p>
+<figure class="capture" data-capture="captures/mere-120-synchronisation" data-recadrage="0,120,1440,1100">
+<figcaption>L’écran <b>Synchronisation</b> de la mère. Le service de la capture ne fournit aucun état : l’écran le <b>dit</b> (« non disponible », « Postes non lus : le service ne répond pas ») au lieu d’afficher un voyant vert sans mesure. Sur une mère en marche, les quatre cartes du haut (santé, battement de la mère, postes à jour, version du protocole) et les tableaux des fileuls et des téléphones sont remplis.</figcaption>
+</figure>
+<ul>
+<li><b>Fileuls et téléphones appairés</b> : chacun avec son jugement (à jour, en retard, silencieux, jamais vu), son dernier contact, son retard de journal, ses conflits et la boîte de son canal au relais (enveloppes déposées moins enveloppes relevées ; « non mesurée » si le relais ne répond pas).</li>
+<li><b>La mère</b> : dernier battement, retard de réplication vers le relais, <b>publication</b> (nombre de fileuls publiés) et <b>version du protocole</b> publiée (1 aujourd’hui).</li>
+<li>Chaque <b>changement d’état</b> est inscrit au journal technique (source « synchro ») ; l’historique est purgé au-delà de sa durée de conservation.</li>
+</ul>
+<table class="simple">
+<tr><th style="width:44%">Réglage (famille « mere »)</th><th style="width:16%">Départ</th><th>Bornes et sens</th></tr>
+<tr><td><code>mere.synchroHistoriqueJours</code></td><td>90</td><td>30 à 365 : conservation de l’historique</td></tr>
+<tr><td><code>mere.synchroIntervalleReleveMinutes</code></td><td>10</td><td>1 à 60 : intervalle entre deux relevés</td></tr>
+<tr><td><code>mere.synchroMereEnRetardMinutes</code> / <code>…SilencieuseMinutes</code></td><td>2 / 5</td><td>1 à 120 / 2 à 1440 : battement de la mère « en retard » puis « silencieuse »</td></tr>
+<tr><td><code>mere.synchroMobileEnRetardHeures</code> / <code>…SilencieuxHeures</code></td><td>12 / 48</td><td>1 à 168 / 2 à 720 : téléphone « en retard » puis « silencieux »</td></tr>
+<tr><td><code>mere.synchroBoiteEnveloppesMax</code></td><td>200</td><td>10 à 100 000 : boîte du relais qui grossit</td></tr>
+<tr><td><code>mere.synchroFileulJamaisVuJours</code></td><td>1</td><td>1 à 30 : poste appairé « jamais vu » passe en alerte après ce délai</td></tr>
+</table>
+<p>Un fileul est jugé « en retard » à 30 minutes, « silencieux » à 240 minutes, avec un retard de journal de 500 opérations (réglages de supervision existants). Une paire « en retard / silencieux » saisie à l’envers retombe sur ses valeurs d’attente ensemble. Le relais reste <b>opaque</b> : il ne reçoit que des compteurs et des horodatages, jamais un nom ni une valeur métier ; l’alerte de battement du relais lit le même réglage « mère silencieuse » (5 minutes par défaut).</p>
+<div class="encadre info" data-titre="Information : un état non mesuré se dit">
+<p>« Non publié », « jamais vu », niveau « inconnu » : un état qu’on n’a pas pu mesurer ne s’affiche <b>jamais comme zéro ni comme vert</b>. La mère publie aussi chaque soir un <b>instantané daté du stock</b> que l’assistant lit, et l’heure de création de chaque facture est écrite une fois et comparée à l’instant du lot d’import.</p>
+</div>
+
 <h3 id="ecran-reprise">Reprise d’un poste</h3>
 <p class="chemin">Menu : Poste mère ➔ Exploitation de la synchronisation ➔ Reprise d’un poste</p>
 <p><b>À quoi sert cet écran.</b> Remplacer un poste fileul tombé en panne ou changé de machine : choisir l’ancien poste, générer un <b>code de reprise</b>. La procédure pas à pas est décrite plus haut (« Remplacer un fileul »).</p>
@@ -982,7 +1021,7 @@
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>« Aucun appareil bloqué » ➔ tout va bien. « Appareils bloqués non lus : le service ne répond pas » ➔ voir « Service et démarrage ».</li></ul></div>
 <h3 id="ecran-reinit">Réinitialisation de production</h3>
 <p class="chemin">Menu : Poste mère ➔ Sécurité et continuité ➔ Réinitialisation de production</p>
-<p><b>À quoi sert cet écran.</b> Mettre la clinique en production : archiver l’activité de démonstration (patients, factures, stocks mouvementés, écritures, brouillons) en gardant les essentiels (paramétrage, comptes et droits, modules, catalogues, tarifs). <b>Rien n’est supprimé</b> (RG-14) et les fileuls reçoivent l’archivage. Une sauvegarde chiffrée est toujours faite avant, sans possibilité de la désactiver.</p>
+<p><b>À quoi sert cet écran.</b> Mettre la clinique en production : archiver l’activité de démonstration (patients, factures, stocks mouvementés, écritures, brouillons) en gardant les essentiels (paramétrage, comptes et droits, modules, catalogues, tarifs). <b>Rien n’est supprimé</b> et les fileuls reçoivent l’archivage. Une sauvegarde chiffrée est toujours faite avant, sans possibilité de la désactiver.</p>
 <figure class="capture" data-capture="captures/mere-95-reinit" data-cibles='[]'>
   <figcaption>La réinitialisation, fenêtre fermée.</figcaption>
 </figure>
@@ -1011,7 +1050,7 @@
 <ul>
   <li><b>Ouvrir la fenêtre (30 min)</b> : ouvre la fenêtre pendant la durée réglée (30 minutes par défaut, de 1 à 120).</li>
   <li><b>Archiver le jeu de démonstration</b> : archive après une confirmation.</li>
-  <li><b>Suppression physique</b> : porte distincte, hors RG-14 : vide l’activité, la Corbeille et le journal, sans retour, et remet la numérotation à zéro.</li>
+  <li><b>Suppression physique</b> : porte distincte, hors de la règle « jamais de suppression » : vide l’activité, la Corbeille et le journal, sans retour, et remet la numérotation à zéro.</li>
   <li><b>Fermer la fenêtre</b> : referme la fenêtre avant son échéance.</li>
 </ul>
 <p><b>Après un clic.</b> Archiver demande de saisir le mot de confirmation à l’identique, le nom d’un second profil (une autre personne que vous) et un motif, puis une « Dernière confirmation ». Sans le bon mot, l’écran refuse : « Saisir le nom de la clinique, à l’identique, pour confirmer. »</p>
@@ -1475,7 +1514,7 @@
   <li>Sur un poste neuf : ouvrir <b>Restaurer la clé de la clinique</b>, choisir la source, saisir l’empreinte du scellé, puis cliquer sur <b>Contrôler l’empreinte et restaurer la clé</b>.</li>
 </ol>
 <h3 id="proc-maj">Mettre à jour le logiciel</h3>
-<p>Une mise à jour peut changer la forme des données. Le logiciel porte un numéro de <b>schéma des données</b> (schéma 1 dans cette édition), relu à chaque ouverture : une version ne lit jamais des données écrites par une version plus récente (refus <code>SCHEMA_PLUS_RECENT</code>, rien n’est modifié). Une migration n’est jamais seulement destructive : la forme d’origine de chaque collection modifiée est rangée à côté, chiffrée, dans <code>migrations/avant-&lt;n&gt;/</code>.</p>
+<p>Une mise à jour peut changer la forme des données. Le logiciel porte un numéro de <b>schéma des données</b> (schéma 2 dans cette édition), relu à chaque ouverture : une version ne lit jamais des données écrites par une version plus récente (refus <code>SCHEMA_PLUS_RECENT</code>, rien n’est modifié). Une migration n’est jamais seulement destructive : la forme d’origine de chaque collection modifiée est rangée à côté, chiffrée, dans <code>migrations/avant-&lt;n&gt;/</code>.</p>
 <ol class="etapes">
   <li><b>Préparer</b>, sur le poste à mettre à jour, avant d’installer : sur la mère, <b>Poste mère ➔ Cycle de vie ➔ Mises à jour et compatibilité</b> (ou, sur un fileul, <b>Système ➔ Configuration Clinique ➔ Export, import et mise à jour</b>) ; cliquer sur <b>Préparer la mise à jour</b>.</li>
   <li><b>Lire le verdict.</b> Sur la mère, le bouton fait la sauvegarde chiffrée de la base, la relit, puis fait l’export portable et le relit. Sur un fileul, l’export portable tient lieu de sauvegarde.</li>
@@ -1490,7 +1529,8 @@
 <tr><td><code>EXPORT_ABSENT</code>, <code>EXPORT_TROP_ANCIEN</code>, <code>EXPORT_NON_VERIFIE</code></td><td>Aucun export portable, trop ancien, ou non relu.</td></tr>
 </tbody>
 </table>
-<p>N est le réglage <code>maj.sauvegardeMaxHeures</code> : <b>24 heures par défaut</b>, de 1 à 168 ; c’est une valeur d’attente que la Direction doit confirmer. « Préparer » exige le geste réservé <code>base_exporter</code>.</p>
+<p>N est le réglage <code>maj.ageMaxCopieHeures</code> : <b>24 heures par défaut</b>, de 1 à 168 ; c’est une valeur d’attente que la Direction doit confirmer. « Préparer » exige le geste réservé <code>base_exporter</code>.</p>
+<p>Depuis le 23 novembre 2026, un <b>parcours guidé</b> (carte « Mise à jour du logiciel ») complète « Préparer » : migration explicite et reprenable, contrôle, retour arrière mesuré, arrêt maximal toléré et écart de version entre la mère et les fileuls. Il est décrit en F.7 ; la mère se met à jour <b>la première</b>.</p>
 <div class="encadre attention"><span class="titre">Cas de force majeure : lever le blocage</span><p>Dans la carte <b>Préparer la mise à jour</b>, saisir le <b>Motif de la levée (force majeure, au journal)</b> (10 caractères au moins), puis cliquer sur <b>Lever le blocage (force majeure)</b>. L’auteur, la date et le motif sont écrits au journal d’audit. Ce geste est réservé (<code>maj_lever_blocage</code> : administrateur système et DAF).</p></div>
 <div class="encadre info"><span class="titre">Revenir en arrière</span><ul>
   <li>Si la migration a eu lieu et que l’on veut l’ancienne version : fermer le poste, ne pas lancer l’ancienne version sur le magasin migré (elle le refuse, c’est voulu), réinstaller l’ancienne version, puis rétablir les données d’avant par l’export fait avant la mise à jour (<b>Importer dans un magasin neuf</b>, puis <b>Programmer la mise en service</b>).</li>

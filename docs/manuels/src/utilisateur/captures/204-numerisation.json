@@ -39,7 +39,7 @@
    "libelle": "Éditer l’état d’avancement",
    "rect": [
     1196.5,
-    434.0,
+    418.0,
     198.5,
     28.0
    ]
@@ -154,56 +154,62 @@
    92.8,
    36.0
   ],
-  "domaine-Logistique": [
+  "domaine-Hospitalisation": [
    206.2,
+   60.0,
+   156.9,
+   36.0
+  ],
+  "domaine-Logistique": [
+   363.1,
    60.0,
    126.2,
    36.0
   ],
-  "domaine-Financier": [
-   332.4,
+  "domaine-Finances": [
+   489.3,
    60.0,
-   118.1,
+   116.4,
    36.0
   ],
   "domaine-RH": [
-   450.5,
+   605.7,
    60.0,
    74.0,
    36.0
   ],
   "domaine-Administration": [
-   524.5,
+   679.7,
    60.0,
    154.7,
    36.0
   ],
   "domaine-Pilotage": [
-   679.2,
+   834.4,
    60.0,
    110.2,
    36.0
   ],
   "raccourci-Patients": [
-   806.3,
+   961.5,
    60.0,
    99.1,
    36.0
   ],
   "raccourci-Consultations": [
-   907.4,
+   1062.6,
    60.0,
    137.3,
    36.0
   ],
   "raccourci-Pharmacie": [
-   1046.7,
+   1201.9,
    60.0,
    115.9,
    36.0
   ],
   "raccourci-Facturation": [
-   1164.5,
+   1319.7,
    60.0,
    120.7,
    36.0
@@ -266,7 +272,7 @@
    24.0,
    281.0,
    339.0,
-   122.0
+   106.0
   ],
   "kit:kpi-libelle": [
    41.0,
@@ -280,6 +286,12 @@
    78.0,
    32.0
   ],
+  "kit:kpi-indice": [
+   41.0,
+   354.0,
+   257.0,
+   16.0
+  ],
   "kit:kpi-pastille": [
    310.0,
    298.0,
@@ -288,31 +300,31 @@
   ],
   "kit:carte-entete": [
    25.0,
-   420.0,
+   404.0,
    1390.0,
    57.0
   ],
   "kit:carte-titre": [
    45.0,
-   438.0,
+   422.0,
    1151.5,
    20.0
   ],
   "kit:carte-corps": [
    25.0,
-   477.0,
+   461.0,
    1390.0,
    348.0
   ],
   "graphique:en barres": [
    45.0,
-   912.0,
+   896.0,
    646.0,
    218.8
   ],
   "graphique:anneau": [
    749.0,
-   912.0,
+   896.0,
    509.6,
    260.0
   ],
@@ -349,7 +361,7 @@
    ]
   },
   {
-   "message": "4 alerte(s) en attente",
+   "message": "5 alerte(s) en attente",
    "rect": [
     1197.2,
     10.0,

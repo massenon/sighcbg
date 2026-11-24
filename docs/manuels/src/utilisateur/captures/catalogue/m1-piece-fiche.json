@@ -1,0 +1,17 @@
+{
+ "id": "m1-piece-fiche",
+ "titre": "Fiche certificat / attestation",
+ "libelle": "Fiche certificat / attestation",
+ "domaine": "Soins",
+ "module": "M1",
+ "moduleLibelle": "Patients & Dossier médical",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m1-piece-fiche"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 515
+}

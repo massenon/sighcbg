@@ -106,6 +106,12 @@
    36.0,
    36.0
   ],
+  "cloche-badge": [
+   1190.0,
+   12.0,
+   16.0,
+   14.0
+  ],
   "barre-profil": [
    1216.0,
    0.0,
@@ -142,64 +148,64 @@
    92.2,
    36.0
   ],
-  "domaine-Logistique": [
+  "domaine-Hospitalisation": [
    205.7,
+   60.0,
+   156.9,
+   36.0
+  ],
+  "domaine-Logistique": [
+   362.5,
    60.0,
    126.2,
    36.0
   ],
   "domaine-Finances": [
-   331.9,
+   488.7,
    60.0,
    116.4,
    36.0
   ],
   "domaine-RH": [
-   448.3,
+   605.1,
    60.0,
    74.0,
    36.0
   ],
   "domaine-Administration": [
-   522.3,
+   679.1,
    60.0,
    154.7,
    36.0
   ],
   "domaine-Système": [
-   676.9,
+   833.8,
    60.0,
    113.9,
    36.0
   ],
   "domaine-Pilotage": [
-   790.8,
+   947.7,
    60.0,
    110.2,
    36.0
   ],
   "raccourci-Patients": [
-   918.0,
+   1074.9,
    60.0,
    99.1,
    36.0
   ],
   "raccourci-Consultations": [
-   1019.1,
+   1175.9,
    60.0,
    137.3,
    36.0
   ],
   "raccourci-Pharmacie": [
-   1158.4,
+   1315.2,
    60.0,
    115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1276.2,
-   60.0,
-   120.7,
    36.0
   ],
   "ruban-bascule": [
@@ -248,13 +254,25 @@
    24.0,
    233.0,
    1392.0,
-   1146.0
+   1114.0
   ],
   "hub-carte:cfg-organisation": [
    24.0,
    233.0,
    456.0,
    96.0
+  ],
+  "kit:carte-acces-titre": [
+   92.0,
+   249.0,
+   208.1,
+   20.0
+  ],
+  "kit:carte-acces-description": [
+   92.0,
+   273.0,
+   344.0,
+   40.0
   ],
   "hub-carte:cfg-branding": [
    492.0,
@@ -266,155 +284,173 @@
    960.0,
    233.0,
    456.0,
-   116.0
+   96.0
+  ],
+  "hub-carte:cfg-analyse-fiche": [
+   24.0,
+   341.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:cfg-acte-fiche": [
+   492.0,
+   341.0,
+   456.0,
+   96.0
   ],
   "hub-carte:cfg-catalogue": [
-   24.0,
-   361.0,
+   960.0,
+   341.0,
    456.0,
-   116.0
+   96.0
   ],
   "hub-carte:cfg-imagerie-catalogue": [
-   492.0,
-   361.0,
+   24.0,
+   449.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-entetes": [
-   960.0,
-   361.0,
+   492.0,
+   449.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-types-piece": [
-   24.0,
-   489.0,
+   960.0,
+   449.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-rappels": [
-   492.0,
-   489.0,
+   24.0,
+   557.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-certificats": [
-   960.0,
-   489.0,
+   492.0,
+   557.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-natures-facture": [
-   24.0,
-   597.0,
+   960.0,
+   557.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-operateurs-gsm": [
-   492.0,
-   597.0,
+   24.0,
+   665.0,
    456.0,
-   76.0
+   96.0
   ],
   "hub-carte:cfg-centres-couts": [
-   960.0,
-   597.0,
+   492.0,
+   665.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-regles": [
-   24.0,
-   705.0,
+   960.0,
+   665.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-fiscalite": [
-   492.0,
-   705.0,
+   24.0,
+   773.0,
    456.0,
-   116.0
+   96.0
   ],
   "hub-carte:cfg-comptabilite": [
-   960.0,
-   705.0,
+   492.0,
+   773.0,
    456.0,
-   136.0
+   96.0
   ],
   "hub-carte:cfg-validations-aib": [
-   24.0,
-   853.0,
+   960.0,
+   773.0,
    456.0,
-   116.0
+   96.0
   ],
   "hub-carte:cfg-notifications": [
-   492.0,
-   853.0,
+   24.0,
+   881.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-fiches-aide": [
-   960.0,
-   853.0,
+   492.0,
+   881.0,
    456.0,
-   116.0
+   96.0
   ],
   "hub-carte:cfg-compte": [
-   24.0,
-   981.0,
+   960.0,
+   881.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-modules": [
-   492.0,
-   981.0,
+   24.0,
+   989.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-systeme": [
-   960.0,
-   981.0,
+   492.0,
+   989.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-poste": [
-   24.0,
-   1089.0,
+   960.0,
+   989.0,
    456.0,
-   116.0
+   96.0
+  ],
+  "hub-carte:cfg-synchronisation": [
+   24.0,
+   1097.0,
+   456.0,
+   96.0
   ],
   "hub-carte:cfg-pair": [
    492.0,
-   1089.0,
+   1097.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-smtp": [
    960.0,
-   1089.0,
+   1097.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-base-portable": [
    24.0,
-   1217.0,
+   1205.0,
    456.0,
-   116.0
+   96.0
   ],
   "hub-carte:m2-tarifs-consultation": [
    492.0,
-   1217.0,
+   1205.0,
    456.0,
-   116.0
+   96.0
   ],
   "hub-voisin:hub-m14:Sécurité & Utilisateurs": [
    258.7,
-   1349.0,
+   1317.0,
    174.4,
    30.0
   ],
   "hub-voisin:hub-imp:Importation de données": [
    441.2,
-   1349.0,
+   1317.0,
    184.0,
    30.0
   ],
@@ -451,7 +487,7 @@
    ]
   },
   {
-   "message": "Notifications : aucune alerte en attente",
+   "message": "1 alerte(s) en attente",
    "rect": [
     1170.0,
     10.0,

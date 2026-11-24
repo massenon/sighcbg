@@ -87,6 +87,12 @@
    380.0,
    64.0
   ],
+  "ouvrir-synchro": [
+   316.0,
+   4.0,
+   48.0,
+   48.0
+  ],
   "ouvrir-reglages": [
    364.0,
    4.0,
@@ -95,6 +101,15 @@
   ]
  },
  "infobulles": [
+  {
+   "message": "Synchronisation",
+   "rect": [
+    320.0,
+    8.0,
+    40.0,
+    40.0
+   ]
+  },
   {
    "message": "Réglages",
    "rect": [

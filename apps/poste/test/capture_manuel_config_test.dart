@@ -20,7 +20,7 @@ import 'package:sigh_poste/modules/auth/acc_session.dart';
 import 'package:sigh_poste/donnees/base_portable_poste.dart';
 import 'package:sigh_poste/donnees/cle_clinique_poste.dart';
 import 'package:sigh_poste/donnees/maj_poste.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show AccCompte, Agent, DroitsGestes, epRoleFileul, colFichesAide;
+import 'package:sigh_domaine/sigh_domaine.dart' show AccCompte, Agent, agentDemonstration, DroitsGestes, epRoleFileul, colFichesAide;
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
@@ -33,8 +33,9 @@ import 'package:sigh_poste/shell/coque.dart';
 import 'activation_test.dart' show FauxService;
 import 'aide_polices.dart';
 import 'aide_prix.dart' show semerPrix;
+import 'aide_session_caisse.dart' show ouvrirSessionDeTest;
 import 'capture_manuel_test.dart'
-    show anonymiser, attendre, choisir, defilerVers, saisir, toucherBouton, toucherCle, toucherClePrefixe, toucherIcone, toucherIconeN, factureAVersements;
+    show anonymiser, attendre, choisir, defilerVers, saisir, toucherBouton, toucherCle, toucherClePrefixe, toucherIcone, toucherIconeN, toucherTexte, factureAVersements;
 import 'controle_noms_manuel_test.dart' show nomsReels, trouves;
 import 'm14_aide.dart' as a show saisir, choisirM14, toucherM14, cocher;
 
@@ -207,6 +208,7 @@ List<Cap> _brutes() => [
       ..._sys(),
       ..._validationEtEnvois(),
       ..._caisseEtVerrou(),
+      ..._nouveautes2411(),
     ];
 
 
@@ -359,13 +361,20 @@ Geste _verrouEtEchecs(int n) => (t) async {
       }
     };
 
+/// La facture à régler ET la session de caisse ouverte au nom de l'agent que la coque posera pour le caissier (sans elle, la caisse est verrouillée).
+void _factureEtSession(Magasin m) {
+  factureAVersements(m);
+  m.poserActeur(agentDemonstration('caissier', nom: 'Caissier'));
+  ouvrirSessionDeTest(m);
+}
+
 List<Cap> _caisseEtVerrou() => [
       Cap('etat-caisse-modalite', 'm8-etat-caisse-modalite', role: 'comptable', taille: Size(1440, 1300), preparer: _versementsDuJour),
       Cap('rapprochement-liste', 'm8-rapprochement-mm', role: 'comptable', taille: Size(1440, 1300), preparer: _versementsDuJour),
       Cap('rapprochement-releve', 'm8-rapprochement-mm', role: 'comptable', taille: Size(1440, 1500), preparer: _versementsDuJour, gestes: [champ('releve', _releve)]),
       Cap('rapprochement-resultat', 'm8-rapprochement-mm', role: 'comptable', taille: Size(1440, 1900), preparer: _versementsDuJour, gestes: [champ('releve', _releve), clique('rapprochement:lancer'), attendre(4)]),
       Cap('rapprochement-lecture-seule', 'm8-rapprochement-mm', role: 'caissier', taille: Size(1440, 1100), preparer: _versementsDuJour),
-      Cap('versement-superieur-au-du', 'm8-caisse', role: 'caissier', taille: Size(1440, 1400), preparer: factureAVersements, gestes: [toucherIconeN('Encaisser', 0), choisir('versement_type', 'Espèces'), champ('versement_montant', '9000'), toucherBouton('Ajouter un versement')]),
+      Cap('versement-superieur-au-du', 'm8-caisse', role: 'caissier', taille: Size(1440, 1400), preparer: _factureEtSession, gestes: [toucherIconeN('Encaisser', 0), choisir('versement_type', 'Espèces'), champ('versement_montant', '9000'), toucherBouton('Ajouter un versement')]),
       Cap('verrou-mot-de-passe-faux', 'aide-apropos', taille: Size(1440, 900), preparer: _comptePourVerrou, sessionPour: (m) => _sessionVerrou!, gestes: [_verrouEtEchecs(1)]),
       Cap('verrou-dix-echecs', 'aide-apropos', taille: Size(1440, 900), preparer: _comptePourVerrou, sessionPour: (m) => _sessionVerrou!, gestes: [_verrouEtEchecs(10)]),
       Cap('parametre-verrou', 'cfg-systeme', mere: true, taille: Size(1440, 3800), gestes: [onglet('parametres'), vers('Mots de passe erronés au verrou avant déconnexion complète')]),
@@ -782,3 +791,19 @@ List<Cap> _acces() => [
       Cap('aide-assistant', 'sup-assistant'),
     ];
 // @@FIN _sys
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Captures ajoutées le 24/11/2026 (en fin de liste : les numéros des captures précédentes ne bougent pas) : synchronisation du poste, paramètres de caisse, modèles de rapports,
+// textes de consentement du bloc.
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+List<Cap> _nouveautes2411() => [
+      Cap('poste-synchronisation', 'cfg-synchronisation', taille: Size(1440, 1300)),
+      Cap('caisse-parametres', 'm8-parametres-caisse', taille: Size(1440, 2000)),
+      Cap('caisse-parametres-coupure', 'm8-parametres-caisse', taille: Size(1440, 1300), gestes: [toucherBouton('Nouvelle coupure')]),
+      Cap('rapports-modeles', 'rapports-bibliotheque', role: 'direction', taille: Size(1440, 1400)),
+      Cap('bloc-textes-consentement', 'm3-bloc-programmation', role: 'direction', taille: Size(1440, 1300), gestes: [toucherTexte('Textes de consentement')]),
+      Cap('fiche-acte', 'cfg-acte-fiche', taille: Size(1440, 1000)),
+      Cap('fiche-prescripteur', 'm14-soignant-fiche', taille: Size(1440, 1000)),
+      Cap('fiche-analyse', 'cfg-analyse-fiche', taille: Size(1440, 1000)),
+    ];
