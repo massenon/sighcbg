@@ -108,6 +108,14 @@ void main() {
           if (j.id == 'analyses') {
             lignes = [for (final l in lignes) [for (final x in l) x.startsWith('Statut du jeu : PROPOSITION') ? 'Statut du jeu : supporté.' : x]];
           }
+          // Écart voulu (décisions du 21/11/2026, appliquées le 24/11/2026) : le mot SAGE quitte tout texte visible ; la source du Grand Stock ne cite plus l'inventaire daté
+          // et ses totaux. Et la source du personnel ne dit plus l'effectif en dur (« 44 agents », 24/11/2026). La maquette garde ses anciens textes.
+          if (j.id == 'grand-stock' || j.id == 'personnel') {
+            lignes = [
+              for (final l in lignes)
+                [for (final x in l) x.startsWith('Source : ') ? 'Source : ${j.source}' : x.replaceAll('Référence SAGE de', 'Référence de')]
+            ];
+          }
           if (j.id != 'patients') return lignes;
           if (feuille == 0) {
             final garde = [for (var i = 0; i < lignes.first.length; i++) if (!_retiresPatients.contains(lignes.first[i])) i];

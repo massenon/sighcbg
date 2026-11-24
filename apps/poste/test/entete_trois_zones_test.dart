@@ -14,8 +14,9 @@ import 'aide_polices.dart';
 /// P0-13 : le papier à en-tête en TROIS ZONES, le même modèle à l'écran (A4, aperçu de cfg-branding) et sur le PDF.
 IdentiteImprimee identite({Map<String, Object?> fiche = const {}}) => IdentiteImprimee.depuisFiche(fiche);
 
+// Les polices se chargent UNE fois (setUpAll) : chargées dans le corps d'un testWidgets, leur avis « polices système changées » arrive après le démontage de l'arbre
+// (« An animation is still running even after the widget tree was disposed »).
 Future<void> monter(WidgetTester t, Widget w) async {
-  await chargerPolices();
   t.view.physicalSize = const Size(1200, 1600);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -24,6 +25,7 @@ Future<void> monter(WidgetTester t, Widget w) async {
 }
 
 void main() {
+  setUpAll(chargerPolices);
   tearDown(IdentiteClinique.reinitialiser);
 
   test('modèle : zone droite dans l’ordre, date d’IFU, ONMB ; autorisation vide non imprimée ; aucune ligne vide', () {

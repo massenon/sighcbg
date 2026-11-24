@@ -12,6 +12,10 @@ import 'logo_clinique.dart';
 import 'menus_barre.dart' show initialesDe;
 import 'modal_synchronisation.dart' show iconeVoyant;
 
+/// Sous ces largeurs (pixels logiques), la recherche ne montre que sa loupe et le profil que son avatar : loupe + texte + « Ctrl K », avatar + nom + chevron n'y tiennent pas.
+const double _largeurRechercheComplete = 80;
+const double _largeurProfilComplet = 72;
+
 /// Barre supérieure de la maquette (`#app-topbar`, 56 px, fond navy-950) : marque, recherche globale (Ctrl K), Actions, plein écran, pastille d'état,
 /// cloche, profil. Même ordre, mêmes gabarits. Chaque bouton AGIT : la barre ne décide de rien, elle appelle ce que la coque lui donne (recherche,
 /// actions rapides, plein écran, centre de notifications, menu du profil). Un bouton sans geste branché est ABSENT de l'arbre de gestes, jamais un décor.
@@ -136,18 +140,23 @@ class BarreSuperieure extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
                       color: const Color(0x1AFFFFFF), border: Border.all(color: const Color(0x26FFFFFF)), borderRadius: BorderRadius.circular(8)),
-                  child: Row(children: [
-                    const Icon(LucideIcons.search, size: 16, color: JetonsShell.navy200),
-                    const SizedBox(width: 8),
-                    const Expanded(
-                        child: Text('Rechercher un patient, un produit, un employé, un écran…',
-                            overflow: TextOverflow.ellipsis, style: TextStyle(color: JetonsShell.navy200, fontSize: 14))),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                      decoration: BoxDecoration(border: Border.all(color: const Color(0x33FFFFFF)), borderRadius: BorderRadius.circular(4)),
-                      child: const Text('Ctrl K', style: TextStyle(color: JetonsShell.navy200, fontSize: 10, fontWeight: FontWeight.w500)),
-                    ),
-                  ]),
+                  // À la largeur d'un téléphone (barre chargée : synchronisation, demandes d'accès), la place manque : la loupe seule reste, la recherche s'ouvre toujours d'un geste.
+                  child: LayoutBuilder(
+                    builder: (_, cs) => cs.maxWidth < _largeurRechercheComplete
+                        ? const Align(alignment: Alignment.centerLeft, child: Icon(LucideIcons.search, size: 16, color: JetonsShell.navy200))
+                        : Row(children: [
+                            const Icon(LucideIcons.search, size: 16, color: JetonsShell.navy200),
+                            const SizedBox(width: 8),
+                            const Expanded(
+                                child: Text('Rechercher un patient, un produit, un employé, un écran…',
+                                    overflow: TextOverflow.ellipsis, style: TextStyle(color: JetonsShell.navy200, fontSize: 14))),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                              decoration: BoxDecoration(border: Border.all(color: const Color(0x33FFFFFF)), borderRadius: BorderRadius.circular(4)),
+                              child: const Text('Ctrl K', style: TextStyle(color: JetonsShell.navy200, fontSize: 10, fontWeight: FontWeight.w500)),
+                            ),
+                          ]),
+                  ),
                 ),
               ),
             ),
@@ -193,24 +202,31 @@ class BarreSuperieure extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                CircleAvatar(
-                    radius: 17,
-                    backgroundColor: JetonsShell.navy700,
-                    child: Text(initialesDe(nom), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700))),
-                const SizedBox(width: 8),
-                Flexible(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 160),
-                      child: Text(nom,
-                          key: const Key('nom-courant'),
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600, height: 1.2))),
-                  Text(nomRole, key: const Key('role-courant'), overflow: TextOverflow.ellipsis, style: const TextStyle(color: JetonsShell.navy300, fontSize: 10.5, height: 1.2)),
-                ])),
-                const SizedBox(width: 4),
-                const Icon(LucideIcons.chevronDown, size: 14, color: JetonsShell.navy300),
-              ]),
+              // Trop étroit pour le nom, le rôle et le chevron (téléphone) : l'avatar seul, le menu du profil s'ouvre toujours.
+              child: LayoutBuilder(
+                  builder: (_, cs) => cs.maxWidth < _largeurProfilComplet
+                      ? CircleAvatar(
+                        radius: 17,
+                        backgroundColor: JetonsShell.navy700,
+                        child: Text(initialesDe(nom), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)))
+                      : Row(mainAxisSize: MainAxisSize.min, children: [
+                    CircleAvatar(
+                        radius: 17,
+                        backgroundColor: JetonsShell.navy700,
+                        child: Text(initialesDe(nom), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700))),
+                    const SizedBox(width: 8),
+                    Flexible(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 160),
+                          child: Text(nom,
+                              key: const Key('nom-courant'),
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600, height: 1.2))),
+                      Text(nomRole, key: const Key('role-courant'), overflow: TextOverflow.ellipsis, style: const TextStyle(color: JetonsShell.navy300, fontSize: 10.5, height: 1.2)),
+                    ])),
+                    const SizedBox(width: 4),
+                    const Icon(LucideIcons.chevronDown, size: 14, color: JetonsShell.navy300),
+                  ])),
             ),
           ),
         )),

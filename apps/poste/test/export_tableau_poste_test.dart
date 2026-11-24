@@ -72,6 +72,9 @@ Map<String, Uint8List> lireZip(List<int> o) {
 }
 
 void main() {
+  // Les polices se chargent UNE fois (setUpAll) : chargées dans le corps d'un testWidgets, leur avis « polices système changées » arrive après le
+  // démontage de l'arbre (« An animation is still running even after the widget tree was disposed »).
+  setUpAll(chargerPolices);
   final ecrits = <String, List<int>>{};
   late Future<String> Function(List<int>, String) avant;
   setUp(() {
@@ -207,7 +210,6 @@ void main() {
   });
 
   testWidgets('AK : l\'impression de la sélection suit le FILTRE appliqué et le porte sur la pièce', (t) async {
-    await chargerPolices();
     final m = magasin();
     await monter(t, tableau(), m: m);
     await t.tap(find.byType(PopupMenuButton<String>));
@@ -273,7 +275,6 @@ void main() {
   });
 
   testWidgets('Imprimer la sélection : un seul tableau par défaut au gabarit, un état par ligne quand le document existe', (t) async {
-    await chargerPolices();
     PieceA4 doc(BuildContext c, Ligne l) =>
         PieceA4(titre: 'Bon ${l['nom']}', reference: 'REF-${l['id']}', utilisateur: 'Agent', edite: DateTime(2026, 11, 15), blocs: const [BlocTexte('x')]);
     final m = magasin();

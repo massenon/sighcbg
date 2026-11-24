@@ -37,6 +37,12 @@ Future<void> ouvrir(WidgetTester t, Magasin m, String ecran, {String role = 'adm
 
 Future<void> toucher(WidgetTester t, Finder f) async {
   await t.ensureVisible(f);
+  // Un défilement ANIMÉ en cours (la page se ramène vers le champ qui a gardé le focus, plus d'une seconde) fait IGNORER les pointeurs au Scrollable : on le laisse finir avant de toucher.
+  bool defile() => find.byType(Scrollable).evaluate().any((e) => ((e as StatefulElement).state as ScrollableState).position.isScrollingNotifier.value);
+  for (var i = 0; i < 30 && defile(); i++) {
+    await t.pump(const Duration(milliseconds: 100));
+  }
+  await t.ensureVisible(f);
   await t.pump();
   await t.tap(f);
   for (var i = 0; i < 4; i++) {

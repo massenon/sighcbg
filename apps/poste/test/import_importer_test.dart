@@ -222,7 +222,10 @@ void main() {
     test('l\'administrateur et la DAF importent tout ; l\'assistant comptable n\'importe QUE les garanties (décision de la Direction du 15/11/2026)', () {
       for (final role in ['admin', 'da']) {
         for (final j in jeuxImport) {
-          expect(importe(role, j), isTrue, reason: '$role / ${j.id}');
+          // Module RH, lot 4 (24/11/2026) : un jeu dont l'écran est RÉSERVÉ à un geste (la grille salariale, `rh_regler_grille`) ne s'ouvre qu'aux détenteurs d'origine du geste.
+          final geste = DonneesNavigation.ecransReservesAGeste[j.ecran];
+          final attendu = geste == null || gesteReserve(geste)!.rolesDefaut.contains(role);
+          expect(importe(role, j), attendu, reason: '$role / ${j.id}${geste == null ? '' : ' (écran réservé au geste $geste)'}');
         }
       }
       for (final j in jeuxImport) {

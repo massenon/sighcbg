@@ -212,7 +212,9 @@ void main() {
       final r = s.affecter(peut: true, agentId: 'E1', posteId: 'PST01', type: TypeAffectation.principale, debut: DateTime(2021, 2, 1), motif: 'embauche', auteur: 'RH Test');
       expect(r.ok, isTrue, reason: '${r.refus}');
       final lignee = r.ecrites.single.lignee;
-      expect(lignee, startsWith('F1-$prefixeAffectation'), reason: 'identifiant préfixé par l’étiquette du poste');
+      // Module RH, lot 6 (24/11/2026) : une NOUVELLE lignée prend l'identité de son contenu (la même sur tous les postes) ; le préfixe du poste ne sert plus qu'en cas de collision.
+      expect(lignee, rhIdAffectationContenu('E1', 'PST01', '2021-02-01', TypeAffectation.principale.name), reason: 'identifiant tiré du contenu, le même sur tous les postes');
+      expect(lignee, startsWith(prefixeAffectation));
       expect(textePosteAffiche(m, m.collection('personnel').parId('E1')!, maintenant), 'Infirmier');
       final c = s.cloturer(peut: true, lignee: lignee, fin: DateTime(2025, 12, 31), motif: 'fin de contrat', auteur: 'RH Test');
       expect(c.ok, isTrue);

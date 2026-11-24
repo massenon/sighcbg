@@ -113,7 +113,8 @@ void main() {
       final rap = m.migrationConstantes!;
       expect([rap.tensionsScindees, rap.tensionsIllisibles, rap.diuresesConverties], [3, 1, 1]);
       expect(p.meta['formeConstantes'], Magasin.formeConstantes);
-      expect((p.meta['migrations'] as List).length, 2, reason: 'M001 (constantes) puis M002 (champs nuls) : schéma 0 → 2');
+      // Toute la chaîne est jouée sur un poste de schéma 0 : M001 (constantes), M002 (champs nuls), puis M003 (reprise RH, lot RH 3 du 24/11/2026) ; le nombre se lit de la chaîne.
+      expect((p.meta['migrations'] as List).length, migrationsDonnees.length, reason: 'schéma 0 → $schemaDonneesCourant : toute la chaîne, une fois');
       final trace = (p.meta['migrations'] as List).first as Map;
       expect(trace['nom'], 'constantes-lot-b');
       expect(trace['tensionsIllisibles'], 1);
@@ -132,7 +133,7 @@ void main() {
       final m3 = poste();
       await m3.brancherPersistance(p, delai: Duration.zero);
       expect(m3.collection('constantes').toutes[0]['diurese'], 1500);
-      expect((p.meta['migrations'] as List).length, 2, reason: 'rejouer au redémarrage n’ajoute rien');
+      expect((p.meta['migrations'] as List).length, migrationsDonnees.length, reason: 'rejouer au redémarrage n’ajoute rien');
     });
 
     test('un poste NEUF (rien d’écrit) n’a rien à convertir : la marque est posée, aucune migration consignée', () async {

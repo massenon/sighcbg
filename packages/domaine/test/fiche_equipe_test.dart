@@ -80,10 +80,12 @@ void main() {
     });
 
     test('les trois listes sont disjointes et chaque champ a une seule classe', () {
-      final tous = [...champsPersonnelVisiblesEquipeRh, ...champsPersonnelPaieRh, ...champsPersonnelTechniquesRh];
+      final tous = [...champsPersonnelVisiblesEquipeRh, ...champsPersonnelPaieRh, ...champsPersonnelReservesRh, ...champsPersonnelTechniquesRh];
       expect(tous.toSet().length, tous.length, reason: 'un champ ne peut être classé deux fois');
       expect(classeChampPersonnelRh('salaireBase'), 'paie');
       expect(classeChampPersonnelRh('nomComplet'), 'visible');
+      expect(classeChampPersonnelRh('dateNaissance'), 'reserve');
+      expect(masquerFichePersonnelEquipeRh({...a1, 'dateNaissance': '1990-01-01', 'motifSortie': 'x'}).keys, isNot(anyOf(contains('dateNaissance'), contains('motifSortie'))));
       expect(classeChampPersonnelRh('inconnu'), isNull);
     });
 
