@@ -475,7 +475,8 @@ void main() {
       expect(kpi(t, 'Appareils actifs'), '3');
       expect(kpi(t, 'Postes fileuls'), '2');
       expect(kpi(t, 'Mobiles'), '1');
-      expect(kpi(t, 'Horloge à vérifier'), '1');
+      // Le compteur « Horloge à vérifier » est RETIRÉ de cet écran (Direction, 24/11/2026, image 167) ; la colonne Horloge reste.
+      expect(find.byWidgetPredicate((w) => w is KpiSigh && w.libelle == 'Horloge à vérifier'), findsNothing);
       expect(find.text('il y a 4 min'), findsOneWidget);
       expect(find.text('À vérifier (écart 12 min)'), findsOneWidget);
       expect(find.text('Conforme'), findsNWidgets(2), reason: 'Caisse et Ancien ont été mesurés (écart sous 2 min)');
