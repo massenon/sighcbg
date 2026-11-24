@@ -651,7 +651,7 @@
 </table>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Le poste neuf refuse le code de reprise ➔ voir le tableau ci-dessus ; un code ne sert qu’une fois et expire après la durée annoncée (15 minutes par défaut, réglable de 1 à 120).</li><li>Après la reprise, des saisies sont refusées en nommant une plage (<code>numero_hors_plage</code>) ➔ la reprise n’a pas été faite : le poste neuf s’est appairé avec un code d’appairage ordinaire. Générer un code de reprise et recommencer.</li><li>Je n’ai plus l’ancien poste ni son export ➔ la reprise fonctionne quand même (plages et baux repris) ; seules les saisies jamais envoyées par l’ancien poste sont perdues.</li></ul></div>
 <h2 id="mere-ecrans">2.10 Les écrans du domaine « Poste mère »</h2>
-<p>Le domaine <b>Poste mère</b> du ruban regroupe 27 écrans, rangés en cinq rangées. Il n’existe que sur le poste mère et il est réservé à l’administrateur système et à la DAF. Le bandeau bleu du haut rappelle que ces écrans n’affichent que ce que le moteur de synchronisation annonce : ce qu’il ne fournit pas est écrit « non disponible », jamais remplacé par une valeur supposée. « non disponible » n’est donc pas un zéro : la mère ne le dit pas.</p>
+<p>Le domaine <b>Poste mère</b> du ruban regroupe 27 écrans, rangés en cinq rangées. Il n’existe que sur le poste mère et il est réservé à l’administrateur système et à la DAF. Ces écrans n’affichent que ce que le moteur de synchronisation annonce : ce qu’il ne fournit pas est écrit « non disponible », jamais remplacé par une valeur supposée. « non disponible » n’est donc pas un zéro : la mère ne le dit pas. Quand le service de la mère refuse une lecture ou ne répond pas, une bannière rouge le nomme (par exemple « admin_requis », « mere_sans_reponse ») avec le geste à faire ; « Actualiser » le redit au lieu d’annoncer « actualisé ».</p>
 <h3 id="ecran-ruban">Le ruban « Poste mère »</h3>
 <p><b>À quoi sert cet écran.</b> En cliquant sur <b>Poste mère</b> dans la barre des domaines, un méga-menu s’ouvre et montre toutes les rangées. Cliquer sur un écran l’ouvre. Un autre clic sur <b>Poste mère</b> (ou sur la flèche à droite de la barre) referme le menu.</p>
 <figure class="capture" data-capture="captures/mere-54-ruban-poste-mere" data-cibles='[{"cle": "domaine-Poste mère", "de": "bas", "long": 60, "num": 1}]'>
@@ -719,7 +719,7 @@
 </ul>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
-  <li>Quatre indicateurs : <b>Appareils actifs</b>, <b>Postes fileuls</b>, <b>Mobiles</b> et <b>Horloge à vérifier</b> (le nombre d’appareils dont l’horloge dérive de plus de 2 minutes par défaut).</li>
+  <li>Quatre indicateurs : <b>Appareils actifs</b>, <b>Postes fileuls</b>, <b>Mobiles</b> et <b>Codes en attente</b>. Un appareil dont l’horloge dérive se lit dans la colonne <b>Horloge</b> et dans la note qui le nomme (le compteur « Horloge à vérifier » a été retiré de cet écran le 24/11/2026).</li>
   <li>Le tableau : <b>Appareil</b> (le nom choisi à l’appairage), <b>Type</b> (Poste fileul ou Mobile), <b>Fonction</b> (celle du soignant pour un téléphone), <b>Agent</b> et <b>Version</b> (« non disponible » : la mère ne tient ni l’agent connecté ni la version de l’application de chaque appareil), <b>Dernier contact</b> (« il y a 4 min »), <b>Retard</b> (le nombre d’opérations de la mère que l’appareil n’a pas encore reçues), <b>Horloge</b> (« Conforme » ou « Horloge à vérifier ») et <b>État</b> (Actif, Révoqué, Bloqué).</li>
   <li>Un encadré <b>Gestes</b> qui rappelle ce que fait chaque bouton.</li>
 </ul>
