@@ -1,0 +1,14 @@
+{
+  "note": "Écart C9 (24/11/2026) : un agent sans sexe renseigné n'est pas compté Masculin dans le cube du Pilotage (source Personnel, axe Sexe). Le jeu de la maquette n'a aucun agent sans sexe : ces cas fictifs le prouvent. Ancienne valeur : Masculin 3, Féminin 1. Valeur correcte : Masculin 1, Féminin 1, Non renseigné 2.",
+  "personnel": [
+    {"id": "P1", "sexe": "F", "service": "Soins", "fonction": "infirmier", "dateEmbauche": "2020-01-15", "salaireBase": 100000},
+    {"id": "P2", "sexe": "M", "service": "Soins", "fonction": "infirmier", "dateEmbauche": "2021-02-01", "salaireBase": 120000},
+    {"id": "P3", "service": "Soins", "fonction": "infirmier", "dateEmbauche": "2022-03-01", "salaireBase": 90000},
+    {"id": "P4", "sexe": "", "service": "Soins", "fonction": "infirmier", "dateEmbauche": "2023-04-01", "salaireBase": 80000}
+  ],
+  "attendu": {
+    "lignes": ["Féminin", "Masculin", "Non renseigné"],
+    "effectif": {"Féminin": 1, "Masculin": 1, "Non renseigné": 2},
+    "masse": {"Féminin": 100000, "Masculin": 120000, "Non renseigné": 170000}
+  }
+}

@@ -3754,7 +3754,7 @@
       {
        "label": "Effectif total",
        "valeur": "44",
-       "indice": "Organigramme : 44 agents"
+       "indice": "Organigramme de la clinique"
       },
       {
        "label": "Masse salariale (base)",
@@ -3768,8 +3768,8 @@
       },
       {
        "label": "Évaluations du mois",
-       "valeur": "44",
-       "indice": "Barème NS 131"
+       "valeur": "0",
+       "indice": "Août 2026 · barème NS 131"
       }
      ]
     },
