@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class ExigerDoubleAuthentification
 {
-    private const PERMISES = ['panneau.totp', 'panneau.totp.envoi', 'panneau.securite', 'panneau.deconnexion'];
+    private const ROUTES_PERMISES = ['panneau.totp', 'panneau.totp.envoi', 'panneau.securite', 'panneau.deconnexion'];
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -40,7 +40,7 @@ class ExigerDoubleAuthentification
             return redirect()->route('panneau.totp');
         }
         if (! $u->totp_actif && config('relais.totp_obligatoire')) {
-            if (in_array($route, self::PERMISES, true) || $livewire) {
+            if (in_array($route, self::ROUTES_PERMISES, true) || $livewire) {
                 return $next($request);
             }
 

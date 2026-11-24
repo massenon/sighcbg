@@ -3,6 +3,7 @@
 namespace App\Relais\Synchro;
 
 use App\Relais\Format;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -31,8 +32,8 @@ final class Boites
             return;
         }
         $maintenant = Format::maintenant();
-        $jour = gmdate('Y-m-d', intdiv($maintenant, 1000));
-        $cle = ['appareil' => mb_substr($appareil, 0, 64), 'dir' => $dir, 'code' => $code, 'jour' => $jour];
+        $jour = self::jour($maintenant);
+        $cle = ['appareil' => $appareil, 'dir' => $dir, 'code' => $code, 'jour' => $jour];
         try {
             $n = DB::table('relais_echecs_depot')->where($cle)->increment('nombre', 1, ['dernier' => $maintenant]);
             if ($n === 0) {
@@ -46,7 +47,14 @@ final class Boites
     /**
      * @return list<array<string, mixed>>
      */
-    public static function parAppareil(?int $maintenant = null, int $joursEchecs = 7): array
+    /** Le jour (UTC, AAAA-MM-JJ) d'un instant en millisecondes : la clé du compteur d'échecs. */
+    public static function jour(int $ms): string
+    {
+        return Carbon::createFromTimestampMs($ms, 'UTC')->format('Y-m-d');
+    }
+
+    /** Fenêtre (jours) des échecs et renvois montrés : réglage `relais.echecs_jours` (.env), jamais une constante ici. */
+    public static function parAppareil(?int $maintenant = null, ?int $joursEchecs = null): array
     {
         $maintenant ??= Format::maintenant();
         $r = Reglages::toutes();
@@ -54,7 +62,8 @@ final class Boites
             ->selectRaw('appareil, dir, COUNT(*) as nb, MAX(n) as max_n, SUM(taille) as octets, MAX(recu) as dernier, MIN(recu) as ancienne')
             ->groupBy('appareil', 'dir')->get()->groupBy('appareil');
         $acc = DB::table('relais_accuses')->get()->groupBy('appareil');
-        $depuisJour = gmdate('Y-m-d', intdiv($maintenant - $joursEchecs * 86400000, 1000));
+        $joursEchecs ??= (int) config('relais.echecs_jours');
+        $depuisJour = Carbon::createFromTimestampMs($maintenant, 'UTC')->subDays($joursEchecs)->format('Y-m-d');
         $echecs = DB::table('relais_echecs_depot')->where('jour', '>=', $depuisJour)
             ->selectRaw('appareil, code, SUM(nombre) as nombre, MAX(dernier) as dernier')->groupBy('appareil', 'code')->get()->groupBy('appareil');
         $appareils = DB::table('relais_appareils')->orderBy('uuid')->get()->keyBy('uuid');

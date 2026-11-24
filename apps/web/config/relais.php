@@ -26,6 +26,8 @@ return [
     'enveloppe_octets_max' => (int) env('RELAIS_ENVELOPPE_OCTETS_MAX', 4194304),
     'quota_boite_octets' => (int) env('RELAIS_QUOTA_BOITE_OCTETS', 67108864),
     'retention_boites_jours' => (int) env('RELAIS_RETENTION_BOITES_JOURS', 7),
+    // Lot I : fenêtre (jours) des échecs de dépôt et des renvois montrés au panneau (Boîtes, Synchronisation).
+    'echecs_jours' => (int) env('RELAIS_ECHECS_JOURS', 7),
 
     // CONSIGNES DE SÉCURITÉ DU RELAIS EN PRODUCTION (Direction, 24/11/2026 ; ADR-0010 ; liste de contrôle dans docs/guides/DEPLOIEMENT-CPANEL.md). Tout se règle dans le .env (sans SSH).
     // (a) Adresses autorisées pour le PANNEAU (IP ou CIDR, séparées par des virgules) ; vide : aucune restriction (essai seulement). Jamais appliqué aux routes des appareils.

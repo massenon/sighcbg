@@ -29,7 +29,7 @@ class Tableau extends Component
         // Lot I (ADR-0010) : postes fileuls et téléphones par le relais. « À réappairer » n'est connu que de la mère (après un changement de relais) : il n'est pas compté ici.
         $boites = Boites::parAppareil();
         $actifsB = array_filter($boites, fn ($b) => $b['actif']);
-        $jour = gmdate('Y-m-d', intdiv(Format::maintenant(), 1000));
+        $jour = Boites::jour(Format::maintenant());
 
         return view('livewire.panneau.tableau', [
             'postes' => count(array_filter($actifsB, fn ($b) => $b['type'] === 'poste')),
