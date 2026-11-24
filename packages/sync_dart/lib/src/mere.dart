@@ -487,14 +487,20 @@ class Mere {
     final m = Mere._(cfg, base);
     if (cfg.dossierFichiers.isNotEmpty) m.stockFichiers = StockFichiers(cfg.dossierFichiers);
     await m.relireDelaiRelais();
+    // ADR-0010 (déplacement du relais) : l'adresse et le secret posés par « Changer de relais » l'emportent sur ceux du lancement.
+    final adr = await base.meta('relais_adresse') ?? '';
+    if (adr.isNotEmpty) {
+      m.adresseRelais = adr;
+      m.secretRelais = await base.meta('relais_secret') ?? cfg.secretRelais;
+    }
     await m.pont.initialiser();
     await m.pair.initialiser();
     m.horsSite = HorsSiteMere(
         base: base,
         verrou: m.verrou,
         cle: () => base64.decode(m.pont.cleBase64),
-        relais: cfg.relais,
-        secretRelais: cfg.secretRelais,
+        relais: m.adresseRelais,
+        secretRelais: m.secretRelais,
         dossierSauvegardes: cfg.dossierSauvegardes,
         evenement: m.evenementAsync,
         stockage: () => m.stockFichiers);
@@ -1396,6 +1402,25 @@ class Mere {
         if ((int.tryParse(q['epoch'] ?? '') ?? -1) != epoch) throw Err(409, 'epoch_inconnue', 'Époque inconnue de la mère.', {'epoch_mere': epoch, 'epoch_suppression': await base.metaInt('epoch_suppression')});
         final depuis = int.tryParse(q['depuis'] ?? '') ?? 0;
         final limite = min(int.tryParse(q['limite'] ?? '') ?? 500, 500);
+        final page = await tirerPour(app, depuis, limite, q: q);
+        await base.exec('UPDATE appareils SET dernier_seq = CASE WHEN dernier_seq > ? THEN dernier_seq ELSE ? END WHERE uuid=?', [depuis, depuis, app.uuid]);
+        // ADR-0010 : le relais EN VIGUEUR et, après un changement de relais, l'ordre de s'y relier (le poste garde toutes ses données ; il redemande ses lettres de créance).
+        final annonce = app.role == 'fileul' && pont.actif ? {'adresse': adresseRelais, 'a_relier': await base.meta('a_reappairer:${app.uuid}') == '1'} : null;
+        return {...page, 'epoch': epoch, 'relais': ?annonce};
+      case 'POST /sync/plage':
+        final app2 = await auth(req);
+        final taille = max(1, min(nb(b['taille']).toInt() == 0 ? 50 : nb(b['taille']).toInt(), 1000));
+        return allouerPlage(app2.uuid, b['nom'] ?? 'patients', taille, nb(b['minimum']).toInt(), annee: b['annee']);
+      default:
+        return routeSuite(cle, req, b, q);
+    }
+  }
+
+  /// CE QU'UN APPAREIL REÇOIT DU JOURNAL (ADR-0010) : une seule fonction pour les deux chemins d'un fileul (réseau local `GET /sync/pull`, relais `Pont.diffuserFileuls`) et pour le
+  /// mobile ; tout filtrage (RG-13 : profil, utilisateur attribué, rémunération) se place ICI, une fois, et vaut pour les deux chemins. Sans réseau ; sous le verrou de l'appelant.
+  Future<Map<String, Object?>> tirerPour(Appareil app, int depuis, int limite, {Map<String, String> q = const {}, bool viaRelais = false}) async {
+    {
+      {
         // Un mobile ne reçoit pas la configuration de la clinique (comptes, hachés, droits…) : le filtre est dans la requête, de sorte que chaque page soit pleine
         // d'opérations visibles et que le curseur du téléphone avance toujours.
         // L0 : les paramètres ne passent JAMAIS par ce chemin pour un mobile ; la liste blanche lui est publiée par le pont (`Pont.diffuser`), qui la contrôle fiche par fiche.
@@ -1408,7 +1433,8 @@ class Mere {
         // `comptes`) le reçoit filtré pour lui (`comptesDuPoste`) ; un poste attribué d'une version antérieure ne reçoit, par le flux, que les fiches de SON utilisateur. Le filtre est
         // dans la requête : jamais une empreinte d'un autre compte ne quitte la mère vers un poste attribué.
         final attribue = app.role == 'fileul' ? (app.utilisateur ?? '') : '';
-        final instantane = app.role == 'fileul' && q.containsKey('comptes');
+        // Par le RELAIS, le poste est toujours d'une version qui lit l'instantané de comptes : la version déjà envoyée est tenue ici (pas de paramètre de requête).
+        final instantane = app.role == 'fileul' && (viaRelais || q.containsKey('comptes'));
         final comptesSql = instantane
             ? " AND collection NOT IN ('$uaCollectionComptes','$uaCollectionEmpreintes')"
             : attribue.isNotEmpty
@@ -1418,7 +1444,6 @@ class Mere {
                 [depuis, ...exclues, if (app.role != 'mere') app.uuid, if (!instantane && attribue.isNotEmpty) attribue, limite]))
             .map((o) => {...o, 'champs': jsonDecode(o['champs'] as String)})
             .toList();
-        await base.exec('UPDATE appareils SET dernier_seq = CASE WHEN dernier_seq > ? THEN dernier_seq ELSE ? END WHERE uuid=?', [depuis, depuis, app.uuid]);
         final marque = await base.meta('resync');
         // L'ATTRIBUTION DU POSTE (24/11/2026) : à chaque tirage, un fileul reçoit son profil et son utilisateur système EN VIGUEUR (avec la version datée du profil) ; une
         // modification faite à la console de la mère lui parvient ainsi à son prochain échange, sans nouvel appairage.
@@ -1428,14 +1453,20 @@ class Mere {
           poste = {'profil': p['profil'], 'utilisateur': p['utilisateur'], 'profil_version': p['profil_version']};
           if (instantane) {
             final cp = await comptesDuPoste(app);
-            if (cp['v'] != q['comptes']) poste['comptes'] = cp;
+            final connue = viaRelais ? await base.meta('comptes_v:${app.uuid}') : q['comptes'];
+            if (cp['v'] != connue) {
+              poste['comptes'] = cp;
+              if (viaRelais) await base.poserMeta('comptes_v:${app.uuid}', '${cp['v']}');
+            }
           }
         }
-        return {'ops': ops, 'fin': ops.length < limite, 'epoch': epoch, 'resync': (marque == null || marque.isEmpty) ? null : marque, if (poste != null) 'poste': poste};
-      case 'POST /sync/plage':
-        final app2 = await auth(req);
-        final taille = max(1, min(nb(b['taille']).toInt() == 0 ? 50 : nb(b['taille']).toInt(), 1000));
-        return allouerPlage(app2.uuid, b['nom'] ?? 'patients', taille, nb(b['minimum']).toInt(), annee: b['annee']);
+        return {'ops': ops, 'fin': ops.length < limite, 'resync': (marque == null || marque.isEmpty) ? null : marque, if (poste != null) 'poste': poste};
+      }
+    }
+  }
+
+  Future<Object?> routeSuite(String cle, HttpRequest req, Map<String, Object?> b, Map<String, String> q) async {
+    switch (cle) {
       case 'POST /admin/plage':
         // La MÈRE, poste qui crée aussi des dossiers, prend ses numéros dans le même carnet que les fileuls : jamais deux plages qui se chevauchent.
         adminOk(req);
@@ -1463,6 +1494,12 @@ class Mere {
         pont.revoquerAuRelais('${b['uuid']}');
         return {'ok': true};
       // --- LE CRUD DE L'APPAIRAGE (Direction, 24/11/2026). Aucune suppression (RG-14) : un code s'ANNULE, un appareil se RÉVOQUE ; la ligne reste au registre. ---
+      case 'POST /admin/appareil/tourner-cle':
+        // ADR-0010 : une clé d'appareil neuve pour un poste relié au relais (soupçon de fuite, rotation périodique). Rien ne se perd : la bascule se fait à un rang annoncé.
+        adminOk(req);
+        final tc = await pont.tournerCle('${b['uuid'] ?? ''}');
+        await journalAppairage(appEvtAppareilModifie, appareil: '${b['uuid']}', par: b['par'], motif: 'clé du relais tournée');
+        return tc;
       case 'POST /admin/appareil/revoquer':
         adminOk(req);
         final refusMotif = appRefusMotif('${b['motif'] ?? ''}');
@@ -1604,6 +1641,9 @@ class Mere {
           'appareils': (await base.select(
                   'SELECT uuid,etiquette,role,etat,dernier_contact,dernier_seq,derive_ms,profil,fonction,appaire_le,service,utilisateur,utilisateur_libelle,version,profil_version,revoque_le,motif_revocation,premiere_connexion,mdp_defini FROM appareils'))
               .toList(),
+          // ADR-0010 : les appareils « À réappairer » après un changement de relais, et le relais en vigueur.
+          'a_reappairer': [for (final r in await base.select("SELECT k FROM meta WHERE k LIKE 'a_reappairer:%' AND v='1'")) '${r['k']}'.substring('a_reappairer:'.length)],
+          'relais_adresse': adresseRelais,
           // Les codes ÉMIS et pas encore saisis (jamais le code lui-même, seulement sa RÉFÉRENCE) : le tableau des appareils montre « Code émis » dès l'émission.
           'codes': (await base.select(
                   'SELECT ref,etiquette,role,profil,fonction,service,expire,cree_le,utilisateur,utilisateur_libelle FROM codes WHERE utilise=0 AND COALESCE(annule,0)=0 AND expire>? ORDER BY expire DESC',
@@ -2130,6 +2170,107 @@ class Mere {
     delaiRelaisMs = seuilEntierA(fiches, cleDelaiReponseRelais, jour);
   }
 
+  /// LES LETTRES DE CRÉANCE DU RELAIS D'UN FILEUL (ADR-0010). Un fileul appairé (jeton de la mère) les demande en réseau local : la mère tire une CLÉ D'APPAREIL (256 bits, jamais
+  /// transmise au relais) et un code relais à usage unique dont elle déclare l'EMPREINTE au relais ; le fileul échange ce code contre un jeton d'appareil au relais, puis chiffre ses
+  /// dépôts avec sa clé. La base d'abord (sous verrou), le relais ensuite (hors verrou). Refus nommés : relais non configuré, relais injoignable, appareil qui n'est pas un poste.
+  Future<Object?> liaisonRelaisFileul(HttpRequest req) async {
+    if (!pont.actif) throw Err(409, 'relais_non_configure', 'La mère n’a pas de relais configuré : ce poste reste sur le réseau local.', {'geste': 'Renseigner l’adresse du relais web à l’activation de la mère'});
+    final code = codeAppairage();
+    final cle = base64.encode(List<int>.generate(32, (_) => _hasard.nextInt(256)));
+    final validite = await verrou.executer(() async {
+      final app = await auth(req);
+      if (app.role != 'fileul') throw Err(403, 'poste_requis', 'Seul un poste fileul reçoit des lettres de créance du relais.', {'geste': 'Appairer ce poste comme poste fileul'});
+      await base.poserMeta('cle_relais:${app.uuid}', cle);
+      await base.poserMeta('cle_relais_prec:${app.uuid}', '');
+      await base.poserMeta('cle_bascule_n:${app.uuid}', 0);
+      await base.poserMeta('a_reappairer:${app.uuid}', 0);
+      return validiteChoisieMs(const {});
+    });
+    try {
+      await pont.declarerCode(sha256hex(code), profil: 'poste', expireLe: maintenantMs() + validite);
+    } on Err catch (e) {
+      throw Err(503, 'relais_refuse_code', 'Le relais a refusé le code de liaison (${e.code}).', {'geste': 'Vérifier le secret de la mère et l’adresse du relais'});
+    } catch (_) {
+      throw Err(503, 'relais_injoignable', 'Le relais ne répond pas : ce poste reste sur le réseau local pour l’instant.', {'geste': 'Vérifier la connexion Internet de la mère ; le poste réessaiera seul'});
+    }
+    return {'adresse': adresseRelais, 'code': code, 'cle': cle};
+  }
+
+  static final Random _hasard = Random.secure();
+
+  /// L'ADRESSE DU RELAIS EN VIGUEUR : celle du lancement, sauf si « Changer de relais » en a posé une autre (ADR-0010). Le secret de la mère auprès de ce relais va avec.
+  late String adresseRelais = cfg.relais;
+  late String secretRelais = cfg.secretRelais;
+
+  /// CHANGER DE RELAIS (ADR-0010 : déplacement vers un autre hébergement cPanel ou un VPS, sans désinstaller aucun poste). Le nouveau relais est d'abord ÉPROUVÉ (battement, puis
+  /// activation de la mère avec le secret donné) : rien ne change s'il refuse. Puis, sous le verrou : l'adresse et le secret sont posés (ils survivent au redémarrage), la RÉPLICATION
+  /// repart de zéro (le journal chiffré est republié au nouveau relais, clé de clinique inchangée), les curseurs et les clés des boîtes de l'ancien relais sont oubliés, et chaque
+  /// appareil qui passait par le relais est marqué « À réappairer » (ses données locales sont gardées : un poste qui joint la mère en réseau local se relie seul au nouveau relais ;
+  /// un téléphone, ou un poste hors du bâtiment, reçoit un nouveau code). Aucune donnée de la clinique n'est touchée. Le réseau, hors verrou.
+  Future<Object?> changerRelais(HttpRequest req, Map<String, Object?> b) async {
+    adminOk(req);
+    final adresse = normaliserAdresseRelais('${b['adresse'] ?? ''}');
+    final secret = '${b['secret'] ?? ''}';
+    if (!adresseRelaisValide(adresse)) {
+      throw Err(422, 'adresse_relais_invalide', 'L’adresse « $adresse » n’est pas celle d’un relais.', {'geste': 'Saisir l’adresse complète du nouveau relais, en https://'});
+    }
+    if (secret.isEmpty) throw Err(422, 'secret_requis', 'Le secret de la mère du NOUVEAU relais est obligatoire.', {'geste': 'Recopier RELAIS_SECRET_MERE du fichier .env du nouveau relais'});
+    if (adresse == adresseRelais) throw Err(409, 'meme_relais', 'C’est déjà le relais de la clinique.', {'geste': 'Saisir l’adresse du nouveau relais'});
+    final delai = Duration(milliseconds: delaiRelaisMs);
+    final c = HttpClient()..connectionTimeout = delai;
+    try {
+      for (final (chemin, corps) in [
+        ('/mere/battement', <String, Object?>{}),
+        ('/mere/activer', <String, Object?>{'uuid': '${b['uuid'] ?? 'mere'}', 'etiquette': '${b['etiquette'] ?? 'Poste mère'}'}),
+      ]) {
+        final r = await c.postUrl(Uri.parse('$adresse$chemin')).timeout(delai);
+        r.headers.contentType = ContentType.json;
+        r.headers.set('x-mere', secret);
+        r.add(utf8.encode(enJson(corps)));
+        final rep = await r.close().timeout(delai);
+        final t = await utf8.decoder.bind(rep).join().timeout(delai);
+        if (rep.statusCode >= 400) {
+          final j = t.trim().startsWith('{') ? (jsonDecode(t) as Map) : const {};
+          throw Err(409, '${j['code'] ?? 'relais_refuse'}', 'Le nouveau relais refuse la mère (${j['code'] ?? rep.statusCode}) : rien n’a changé.', {'geste': 'Vérifier le secret de la mère du nouveau relais (RELAIS_SECRET_MERE), puis recommencer'});
+        }
+      }
+    } on Err {
+      rethrow;
+    } catch (_) {
+      throw Err(503, 'relais_injoignable', 'Le nouveau relais ne répond pas à $adresse : rien n’a changé.', {'geste': 'Vérifier l’adresse (https, certificat valide) et que le relais est installé, puis recommencer'});
+    } finally {
+      c.close(force: true);
+    }
+    final ancienne = adresseRelais;
+    final marques = await verrou.executer(() async {
+      await base.poserMeta('relais_adresse', adresse);
+      await base.poserMeta('relais_secret', secret);
+      adresseRelais = adresse;
+      secretRelais = secret;
+      await base.poserMeta('rep_n', 0);
+      await base.poserMeta('rep_seq', 0);
+      // La file de sortie est celle des boîtes de l'ANCIEN relais (rangs 1, 2, … par appareil) : les boîtes du nouveau repartent au rang 1 ; ce qui n'était pas relevé est republié
+      // (abonnement neuf du poste, bienvenue du téléphone réappairé). Une file de transport, pas une donnée de la clinique.
+      await base.exec('DELETE FROM sortie');
+      var n = 0;
+      for (final a in await base.select("SELECT uuid, role FROM appareils WHERE etat='actif'")) {
+        final uuid = '${a['uuid']}';
+        final parRelais = a['role'] == 'mobile' || (await base.meta('cle_relais:$uuid') ?? '').isNotEmpty;
+        for (final k in const ['recu_n', 'bloque', 'sortie_n', 'sortie_seq', 'droits_ok', 'parametres_ok', 'fr_seq', 'fr_abo', 'fr_ack', 'fr_poste', 'fr_resync', 'cle_relais', 'cle_relais_prec', 'cle_bascule_n', 'accuse_vers_mere', 'accuse_vers_mobile']) {
+          await base.exec('DELETE FROM meta WHERE k=?', ['$k:$uuid']);
+        }
+        if (parRelais) {
+          await base.poserMeta('a_reappairer:$uuid', 1);
+          n++;
+        }
+      }
+      await base.exec("DELETE FROM meta WHERE k LIKE 'cle_code:%'");
+      await evenement('info', 'relais', 'Relais changé : $ancienne → $adresse ; $n appareil(s) à réappairer');
+      return n;
+    });
+    return {'ok': true, 'adresse': adresse, 'a_reappairer': marques};
+  }
+
   /// Le code d'un mobile : la base d'abord (sous verrou), puis le relais (réseau, hors verrou — une panne d'Internet
   /// ne doit jamais bloquer les postes de la clinique).
   Future<Object?> codeMobile(HttpRequest req, Map<String, Object?> b) async {
@@ -2188,6 +2329,10 @@ class Mere {
         final cle = '${req.method} ${req.uri.path}';
         out = cle == 'POST /admin/code-mobile'
             ? await codeMobile(req, b)
+            : cle == 'POST /admin/relais/changer'
+                ? await changerRelais(req, b) // réseau (nouveau relais) : jamais sous le verrou de la base
+            : cle == 'POST /sync/relais'
+                ? await liaisonRelaisFileul(req) // réseau (relais) : jamais sous le verrou de la base
             : req.uri.path.startsWith('/admin/synchro/')
                 ? await routeSynchroBarre(cle, req) // réseau (relais) : jamais sous le verrou de la base
             : req.uri.path.startsWith('/admin/horssite/')

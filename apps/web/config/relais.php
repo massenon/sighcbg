@@ -20,7 +20,31 @@ return [
     // Lot BAK (ADR-0008) : le dossier des blocs opaques de la sauvegarde hors site (sur disque, jamais en base). Les limites (quota, etc.) sont EN BASE, réglables au panneau.
     'sauvegardes_dir' => env('RELAIS_SAUVEGARDES_DIR', storage_path('app/sauvegardes')),
 
-    // Conservation du journal d'audit (jours). Les enveloppes ne sont JAMAIS purgées par le relais.
+    // ADR-0010 (postes fileuls par le relais) : les BOÎTES d'appareil (`vers_mere`, `vers_mobile`) ont une taille maximale d'enveloppe et un quota d'octets en attente (non accusés) ;
+    // le nettoyage planifié `relais:nettoyer` retire ce que la mère a ACCUSÉ et qui est plus vieux que la rétention. Le journal de la mère, les journaux pair et les copies ne sont jamais
+    // bornés ni nettoyés. Valeurs d'attente, à ajuster à l'hébergement (taille maximale d'une requête : `post_max_size` de PHP).
+    'enveloppe_octets_max' => (int) env('RELAIS_ENVELOPPE_OCTETS_MAX', 4194304),
+    'quota_boite_octets' => (int) env('RELAIS_QUOTA_BOITE_OCTETS', 67108864),
+    'retention_boites_jours' => (int) env('RELAIS_RETENTION_BOITES_JOURS', 7),
+
+    // CONSIGNES DE SÉCURITÉ DU RELAIS EN PRODUCTION (Direction, 24/11/2026 ; ADR-0010 ; liste de contrôle dans docs/guides/DEPLOIEMENT-CPANEL.md). Tout se règle dans le .env (sans SSH).
+    // (a) Adresses autorisées pour le PANNEAU (IP ou CIDR, séparées par des virgules) ; vide : aucune restriction (essai seulement). Jamais appliqué aux routes des appareils.
+    'panneau_adresses' => env('RELAIS_PANNEAU_ADRESSES', ''),
+    // (b) HTTPS obligatoire (redirection des pages, refus nommé des appels d'API en HTTP) et durée HSTS (secondes ; 0 : pas d'en-tête).
+    'https_obligatoire' => (bool) env('RELAIS_HTTPS_OBLIGATOIRE', false),
+    'hsts_secondes' => (int) env('RELAIS_HSTS_SECONDES', 31536000),
+    // (c) En-têtes : politique de référent et CSP des pages HTML. Livewire 3 et Alpine (version standard) demandent 'unsafe-inline' et 'unsafe-eval' pour leurs scripts :
+    // à durcir avec la version CSP d'Alpine (plan, lot K). Aucune ressource externe : 'self' seulement.
+    'referrer_policy' => env('RELAIS_REFERRER_POLICY', 'same-origin'),
+    'csp' => env('RELAIS_CSP', "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self' data:; form-action 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'"),
+    // (d) Limitation des tentatives par minute (blocage temporaire journalisé) : connexion au panneau, codes d'appairage, dépôts et relèves d'un appareil (la mère n'est pas limitée).
+    'debit_connexion_par_minute' => (int) env('RELAIS_DEBIT_CONNEXION_PAR_MINUTE', 6),
+    'debit_appairage_par_minute' => (int) env('RELAIS_DEBIT_APPAIRAGE_PAR_MINUTE', 10),
+    'debit_appareil_par_minute' => (int) env('RELAIS_DEBIT_APPAREIL_PAR_MINUTE', 600),
+    // (f) Journal d'accès du panneau (qui, quand, adresse, méthode et chemin ; jamais un corps).
+    'journal_acces_panneau' => (bool) env('RELAIS_JOURNAL_ACCES_PANNEAU', true),
+
+    // Conservation du journal d'audit (jours). Le journal chiffré de la mère n'est JAMAIS purgé par le relais (seules les boîtes accusées le sont, ADR-0010).
     'retention_audit_jours' => (int) env('RELAIS_RETENTION_AUDIT_JOURS', 365),
 
     // Conservation MINIMALE de l'audit (jours) : en deçà, la purge refuse (RG-12, un journal trop court ne prouve plus rien). Réglable ; jamais écrite dans la commande.

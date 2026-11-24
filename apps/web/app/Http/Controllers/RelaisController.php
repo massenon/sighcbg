@@ -75,8 +75,10 @@ class RelaisController extends Controller
             ->where('dir', $dir)->where('appareil', $appareil)->where('n', '>', $depuisN)
             ->orderBy('n')->limit($limite)
             ->get(['rid', 'id', 'appareil', 'dir', 'n', 'nonce', 'ct']);
+        /* ADR-0010 : le PLANCHER d'une boîte nettoyée (dernier rang retiré, déjà accusé) : un lecteur qui part d'avant sait que ce n'est pas un trou. */
+        $plancher = (int) DB::table('relais_accuses')->where('appareil', $appareil)->where('dir', $dir)->value('plancher_n');
 
-        return ['env' => $rows, 'fin' => $rows->count() < $limite];
+        return ['env' => $rows, 'fin' => $rows->count() < $limite, 'plancher_n' => $plancher];
     }
 
     // --- la mère déclare un code d'appairage (par son hachage) ------------------------------
@@ -168,6 +170,18 @@ class RelaisController extends Controller
         if ($deja) {
             return response()->json(['rid' => $deja->rid, 'rejeu' => true]);
         }
+        /* ADR-0010 : une enveloppe a une TAILLE MAXIMALE et une boîte un QUOTA (octets en attente, non accusés). Refus nommés, rien d'écrit : l'émetteur garde son enveloppe et
+           redéposera quand la boîte se videra (un hébergement mutualisé a un espace borné). Le jugement porte sur la taille, jamais sur le contenu. */
+        $taille = strlen($e['ct']);
+        $boite = in_array($e['dir'], ['vers_mere', 'vers_mobile'], true); // le journal de la mère, les journaux pair et les copies ne sont pas des boîtes : jamais bornés ici
+        if ($boite && $taille > (int) config('relais.enveloppe_octets_max')) {
+            $this->refus(413, 'enveloppe_trop_grosse', 'Cette enveloppe dépasse la taille maximale acceptée par le relais.', ['geste' => 'Réduire la taille des tranches (réglage sync.trancheRelaisFileul de la mère)']);
+        }
+        $accuse = $boite ? (int) DB::table('relais_accuses')->where('appareil', $e['appareil'])->where('dir', $e['dir'])->value('n') : 0;
+        $enAttente = $boite ? (int) DB::table('relais_enveloppes')->where('appareil', $e['appareil'])->where('dir', $e['dir'])->where('n', '>', $accuse)->sum('taille') : 0;
+        if ($boite && $enAttente + $taille > (int) config('relais.quota_boite_octets')) {
+            $this->refus(413, 'quota_depasse', 'La boîte de cet appareil au relais est pleine : ce qui est en attente n\'a pas encore été relevé.', ['geste' => 'Laisser l\'appareil (ou la mère) relever sa boîte ; le dépôt repartira seul']);
+        }
         try {
             $rid = DB::table('relais_enveloppes')->insertGetId([
                 'id' => $e['id'], 'appareil' => $e['appareil'], 'dir' => $e['dir'], 'n' => $e['n'],
@@ -240,6 +254,30 @@ class RelaisController extends Controller
         $max = DB::table('relais_enveloppes')->where('dir', 'vers_mobile')->where('appareil', $a->uuid)->max('n');
 
         return response()->json(['max_n' => (int) $max]);
+    }
+
+    /**
+     * ADR-0010 : la mère ANNONCE jusqu'à quel rang une boîte a été relevée et appliquée (`vers_mere` : par elle ; `vers_mobile` : par l'appareil). Schéma fermé : un appareil, un sens
+     * parmi deux, un rang entier ; le rang ne recule jamais. Le nettoyage planifié (`relais:nettoyer`) ne retire que ce qui est accusé.
+     */
+    public function accuse(Request $r): JsonResponse
+    {
+        $this->exigerMere($r);
+        $appareil = $r->input('appareil');
+        $dir = $r->input('dir');
+        $n = $r->input('n');
+        if (! is_string($appareil) || $appareil === '' || strlen($appareil) > 64 || ! in_array($dir, ['vers_mere', 'vers_mobile'], true) || ! is_int($n) || $n < 0
+            || array_diff(array_keys($r->all()), ['appareil', 'dir', 'n']) !== []) {
+            $this->refus(422, 'accuse_invalide', 'Un accusé porte un appareil, un sens (vers_mere ou vers_mobile) et un rang entier, rien d\'autre.');
+        }
+        $actuel = DB::table('relais_accuses')->where('appareil', $appareil)->where('dir', $dir)->first();
+        if (! $actuel) {
+            DB::table('relais_accuses')->insert(['appareil' => $appareil, 'dir' => $dir, 'n' => $n, 'plancher_n' => 0, 'maj' => (int) (microtime(true) * 1000)]);
+        } elseif ($n > (int) $actuel->n) {
+            DB::table('relais_accuses')->where('appareil', $appareil)->where('dir', $dir)->update(['n' => $n, 'maj' => (int) (microtime(true) * 1000)]);
+        }
+
+        return response()->json(['ok' => true]);
     }
 
     public function revoquer(Request $r): JsonResponse

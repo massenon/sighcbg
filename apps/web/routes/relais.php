@@ -10,13 +10,14 @@ use Illuminate\Support\Facades\Route;
 | d'appareil (Bearer uuid.secret) ou le secret de la mère (en-tête x-mere). Chemins identiques à ceux du banc.
 */
 Route::post('/mere/code', [RelaisController::class, 'code']);
-Route::post('/appairage', [RelaisController::class, 'appairage']);
-Route::post('/depot', [RelaisController::class, 'depot']);
-Route::get('/releve', [RelaisController::class, 'releve']);
+Route::post('/appairage', [RelaisController::class, 'appairage'])->middleware('throttle:relais-appairage');
+Route::post('/depot', [RelaisController::class, 'depot'])->middleware('throttle:relais-appareil');
+Route::get('/releve', [RelaisController::class, 'releve'])->middleware('throttle:relais-appareil');
 Route::get('/mere/appareils', [RelaisController::class, 'appareilsMere']);
 Route::get('/pair/appareils', [RelaisController::class, 'appareilsPair']);
 Route::get('/compteur', [RelaisController::class, 'compteur']);
 Route::post('/mere/revoquer', [RelaisController::class, 'revoquer']);
+Route::post('/mere/accuse', [RelaisController::class, 'accuse']);
 Route::post('/mere/activer', [RelaisController::class, 'activerMere']);
 Route::post('/mere/desactiver', [RelaisController::class, 'desactiverMere']);
 Route::post('/mere/battement', [RelaisController::class, 'battement']);

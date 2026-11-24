@@ -9,15 +9,24 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:sigh_domaine/sigh_domaine.dart' show DocErreur, anneeCreationDossier, codePatient, docSha256, majStatutEcartVersion, schemaDonneesCourant, uaCollectionsComptes, uaFicheEtrangere;
+import 'package:sigh_domaine/sigh_domaine.dart'
+    show DocErreur, anneeCreationDossier, codePatient, docSha256, majStatutEcartVersion, schemaDonneesCourant, uaCollectionsComptes, uaFicheEtrangere, cleCheminFileul, cleDelaiReponseRelais, cheminFileulDe, cheminFileulLesDeux, cheminFileulLocal, cheminFileulRelais, reglageTexteA, seuilEntierA;
 
 import 'commun.dart';
 import 'depot.dart' show Verrou;
 import 'fichiers.dart';
-import 'pont.dart' show Enveloppes;
+import 'pont.dart' show Enveloppes, decompresserCharge;
+
+part 'fileul_relais.dart';
 
 class ConfigFileul {
-  ConfigFileul({required this.port, required this.mere, required this.dbChemin, this.nom = 'poste', this.decalageMs = 0, this.intervalleMs = 150, this.cleStockage = '', this.cleClinique = ''});
+  ConfigFileul({required this.port, required this.mere, required this.dbChemin, this.nom = 'poste', this.decalageMs = 0, this.intervalleMs = 150, this.cleStockage = '', this.cleClinique = '', this.chemin, this.sondageMereMs = 60000});
+
+  /// Cadence (ms) à laquelle un poste qui passe par le relais demande à la mère, en réseau local, si le relais a changé (ADR-0010). Cadence interne du moteur.
+  final int sondageMereMs;
+
+  /// SURCHARGE du chemin vers la mère (ADR-0010 : `relais`, `local`, `les_deux`) ; `null` : le réglage daté `sync.cheminFileul` reçu de la mère.
+  final String? chemin;
 
   /// La clé de clinique (hexadécimale, 256 bits) qui scelle les blocs de scans échangés avec la mère. Vide : le poste ne dépose ni ne lit de scan (refus nommé `CLE_ABSENTE`).
   final String cleClinique;
@@ -53,6 +62,12 @@ class Etat {
   String? derniereErreur;
   final List<String> exports = [];
 
+  /// Le chemin pris au dernier tour (ADR-0010) : `relais` ou `local` ; `null` avant le premier tour.
+  String? chemin;
+
+  /// La raison du dernier échec de la liaison au relais (le poste reste alors sur le réseau local) ; `null` : aucune.
+  String? relaisErreur;
+
   /// L'ÉCART DE VERSION que la mère a refusé (erreur 426 nommée : `code`, `motif`, `geste`, sens, formats) ; `null` : aucun. La file des saisies n'est JAMAIS touchée par ce refus.
   Map<String, Object?>? ecartVersion;
 }
@@ -73,6 +88,8 @@ class Fileul {
       CREATE TABLE IF NOT EXISTS file (ordre INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE, op TEXT, etat TEXT, resultat TEXT);
       CREATE TABLE IF NOT EXISTS plage (nom TEXT PRIMARY KEY, prochain INTEGER, fin INTEGER);
       CREATE TABLE IF NOT EXISTS baux (article TEXT PRIMARY KEY, reste INTEGER);
+      CREATE TABLE IF NOT EXISTS relais_envois (n INTEGER PRIMARY KEY, enveloppe TEXT, depose INTEGER DEFAULT 0);
+      CREATE TABLE IF NOT EXISTS relais_ops (id TEXT PRIMARY KEY, n INTEGER);
     ''');
     // Séries annuelles (E3830) : la plage de dossiers porte son année. Une plage d'avant le lot 0 n'en a pas : elle n'est plus utilisée (code provisoire,
     // que la mère remplace en lisant la date de création) plutôt que de deviner son année.
@@ -93,7 +110,7 @@ class Fileul {
   /// Redirige le fileul vers une autre mère (« rejoindre une clinique » : l'adresse n'est connue qu'à l'exécution). Les requêtes suivantes partent vers
   /// la nouvelle adresse ; l'état de synchronisation déjà tenu (jetons, curseur) n'est pas touché, l'appairage qui suit le renouvelle.
   void rediriger(String mere) => cfg = ConfigFileul(
-      port: cfg.port, mere: mere, dbChemin: cfg.dbChemin, nom: cfg.nom, decalageMs: cfg.decalageMs, intervalleMs: cfg.intervalleMs, cleStockage: cfg.cleStockage, cleClinique: cfg.cleClinique);
+      port: cfg.port, mere: mere, dbChemin: cfg.dbChemin, nom: cfg.nom, decalageMs: cfg.decalageMs, intervalleMs: cfg.intervalleMs, cleStockage: cfg.cleStockage, cleClinique: cfg.cleClinique, chemin: cfg.chemin, sondageMereMs: cfg.sondageMereMs);
 
   final Etat etat = Etat();
   final HttpClient _client = HttpClient();
@@ -305,6 +322,12 @@ class Fileul {
       base.poserMeta('comptes_v', '');
       base.poserMeta('epoch', epochMere);
       base.poserMeta('resync_ack', '');
+      // ADR-0010 : les dépôts NON DÉPOSÉS d'une époque révolue sont abandonnés (leurs rangs sont rendus : la boîte reste contiguë) ; l'abonnement repart du curseur neuf.
+      base.exec('DELETE FROM relais_ops');
+      base.exec('DELETE FROM relais_envois WHERE depose=0');
+      base.poserMeta('relais_n', (base.select('SELECT MAX(n) AS n FROM relais_envois').first['n'] as int?) ?? 0);
+      base.poserMeta('relais_abonne', '');
+      base.poserMeta('relais_resync', '');
     });
     // La mère a changé d'époque PAR UNE SUPPRESSION PHYSIQUE que ce poste n'a pas encore connue : l'application du poste en est avertie (elle purge l'activité de son magasin). Une époque
     // changée autrement (restauration de la mère) n'avertit personne.
@@ -348,6 +371,7 @@ class Fileul {
       // `comptes` : la version de l'instantané de comptes que ce poste détient (24/11/2026) ; la mère ne le renvoie que s'il a changé.
       final j = await http1('GET', '/sync/pull?depuis=${base.meta('curseur')}&limite=500&epoch=${base.meta('epoch')}&comptes=${Uri.encodeQueryComponent(base.meta('comptes_v') ?? '')}');
       final resync = j['resync'] as String?;
+      lireAnnonceRelais(j['relais']);
       // L'ATTRIBUTION EN VIGUEUR (profil, utilisateur, version datée du profil) que la mère rend à chaque tirage : une modification faite à la console arrive sans nouvel appairage.
       final poste = j['poste'];
       if (poste is Map) {
@@ -418,6 +442,17 @@ class Fileul {
   Future<void> echangerMaintenant({bool pousser = false, bool tirerAussi = false}) => _verrouEchange.executer(() async {
         if (etat.suspendu) throw Err(423, 'poste_suspendu', 'Ce poste est suspendu par la mère : aucune saisie ne part.', {'geste': 'Demander à l’administrateur de réactiver ce poste'});
         try {
+          if (chemin == cheminFileulRelais) {
+            await cycleRelais();
+            await _accuserResync();
+            etat.horsLigne = false;
+            etat.tentatives = 0;
+            etat.derniereErreur = null;
+            final t0 = maintenant();
+            _dernierOkEcrit = t0;
+            base.poserMeta('dernier_ok', t0);
+            return;
+          }
           if (tirerAussi) await tirer();
           // Rien à pousser : on éprouve quand même la liaison (une lecture d'une opération, rien d'appliqué), pour qu'un « Envoyer » vers une mère éteinte ne réponde jamais « envoyé ».
           if (pousser && !tirerAussi) await http1('GET', '/sync/pull?depuis=${base.meta('curseur')}&limite=1&epoch=${base.meta('epoch')}');
@@ -444,13 +479,108 @@ class Fileul {
         }
       });
 
+  /// Le chemin local : tirer, envoyer, tirer.
+  Future<void> _tourLocal() async {
+    await tirer();
+    await envoyer();
+    await tirer();
+  }
+
+  /// Un tour selon le chemin EN VIGUEUR (ADR-0010) : `local`, `relais`, ou `les_deux` (le réseau local d'abord ; s'il ne répond pas, le relais, dans le même tour ; le relais est
+  /// toujours relevé pour ses accusés). Une même opération partie par les deux chemins n'est appliquée qu'une fois (rejeu par id à la mère, curseur au poste).
+  Future<void> _tourSelonChemin() async {
+    final c = chemin;
+    if (c == cheminFileulRelais) {
+      try {
+        await cycleRelais();
+        await _accuserResync();
+      } on _Suspendu {
+        rethrow;
+      } catch (_) {
+        // Le relais ne répond pas ou ne connaît plus ce poste (relais déplacé) : la mère, si elle est joignable en réseau local, dit où se relier.
+        await _sonderMere(force: true);
+        rethrow;
+      }
+      etat.chemin = cheminFileulRelais;
+      await _sonderMere();
+      return;
+    }
+    if (c == cheminFileulLesDeux) {
+      try {
+        await _tourLocal();
+        etat.chemin = cheminFileulLocal;
+      } on _Suspendu {
+        rethrow;
+      } on _Epoque {
+        rethrow;
+      } catch (_) {
+        etat.chemin = cheminFileulRelais;
+      }
+      await cycleRelais();
+      await _accuserResync();
+      return;
+    }
+    await _tourLocal();
+    etat.chemin = cheminFileulLocal;
+    await _peutEtreLier();
+  }
+
+  int _dernierEssaiLien = 0;
+  int _dernierSondage = 0;
+
+  /// Un poste qui passe par le relais demande à la mère, en réseau local et au plus une fois par minute (ou tout de suite si le relais échoue), si le relais a changé (ADR-0010,
+  /// déplacement du relais). Rien n'est appliqué de ce sondage (une seule opération lue, curseur inchangé) ; une mère injoignable ne coûte qu'un délai court.
+  Future<void> _sonderMere({bool force = false}) async {
+    if (!force && maintenantMs() - _dernierSondage < cfg.sondageMereMs) return;
+    _dernierSondage = maintenantMs();
+    try {
+      final j = await http1('GET', '/sync/pull?depuis=${base.meta('curseur')}&limite=1&epoch=${base.meta('epoch')}');
+      lireAnnonceRelais(j['relais']);
+    } on _Suspendu {
+      rethrow;
+    } catch (_) {/* la mère n'est pas joignable en réseau local : rien à apprendre */}
+  }
+
+  /// L'ANNONCE DU RELAIS par la mère : après un changement de relais, le poste OUBLIE ses lettres de créance de l'ancien relais (jamais ses données : la file, l'état confirmé, les
+  /// plages restent) ; il se relie au nouveau dès qu'il joint la mère et redépose ce qui n'a pas été accusé (la mère reconnaît une opération déjà reçue).
+  void lireAnnonceRelais(Object? annonce) {
+    if (annonce is! Map || annonce['a_relier'] != true || !relie) return;
+    oublierRelais();
+    etat.relaisErreur = 'a_reappairer';
+    _dernierEssaiLien = 0;
+  }
+
+  /// Oublie le relais (déplacé) : jeton, clés, rangs, enveloppes non accusées. Les opérations de la file restent `en_attente` et repartiront.
+  void oublierRelais() => base.tx(() {
+        for (final k in const ['relais_jeton', 'relais_cle', 'relais_cle_prec', 'relais_abonne', 'relais_resync']) {
+          base.poserMeta(k, '');
+        }
+        for (final k in const ['relais_n', 'relais_recu_n', 'relais_recu_annonce']) {
+          base.poserMeta(k, 0);
+        }
+        base.exec('DELETE FROM relais_envois');
+        base.exec('DELETE FROM relais_ops');
+        base.poserMeta('relais_a_reappairer', 1);
+      });
+
+  /// Un poste sur le réseau local qui n'a pas encore de lettres de créance du relais les demande (au plus une fois par minute) quand la clinique a réglé un chemin qui passe par le
+  /// relais. Un échec ne coûte rien : le poste reste sur le réseau local.
+  Future<void> _peutEtreLier() async {
+    if (relie || cheminRegle == cheminFileulLocal || maintenantMs() - _dernierEssaiLien < 60000) return;
+    _dernierEssaiLien = maintenantMs();
+    try {
+      await lierRelais();
+      etat.relaisErreur = null;
+    } catch (e) {
+      etat.relaisErreur = e is _ErrHttp ? (e.code ?? 'http_${e.statut}') : 'relais_injoignable';
+    }
+  }
+
   Future<void> _cycleBrut() async {
     if (etat.suspendu) return;
     etat.cycles++;
     try {
-      await tirer();
-      await envoyer();
-      await tirer();
+      await _tourSelonChemin();
       etat.horsLigne = false;
       etat.tentatives = 0;
       etat.derniereErreur = null;
@@ -554,6 +684,15 @@ class Fileul {
         // Un nouvel appairage redemande l'instantané de comptes entier (l'attribution a pu changer).
         base.poserMeta('comptes_v', '');
         etat.suspendu = false;
+        // ADR-0010 : le poste se relie au relais dans la foulée (lettres de créance de la mère, jeton du relais) ; un échec le laisse sur le réseau local, il réessaiera.
+        if (cheminRegle != cheminFileulLocal) {
+          _dernierEssaiLien = maintenantMs();
+          try {
+            await lierRelais();
+          } catch (e) {
+            etat.relaisErreur = e is _ErrHttp ? (e.code ?? 'http_${e.statut}') : 'relais_injoignable';
+          }
+        }
         // Une REPRISE d'identité est dite telle que la mère la rapporte (le poste remplacé, le nombre de plages et de baux repris) : le poste neuf n'a pas à la deviner.
         return (200, {
           'uuid': uuid,
@@ -566,6 +705,8 @@ class Fileul {
       case 'POST /reprendre-etat':
         final rr = reprendreEtat((b['etat'] as Map).cast<String, Object?>());
         return (rr['refus'] == null ? 200 : 422, rr);
+      case 'POST /plage' when chemin == cheminFileulRelais:
+        return plageParRelais(b);
       case 'POST /plage':
         final nomPlage = '${b['nom'] ?? 'patients'}';
         // Une plage de dossiers est demandée POUR UNE ANNÉE (celle des dossiers à coder ; l'année en cours à défaut) et garde l'année que la mère a retenue.
@@ -624,7 +765,11 @@ class Fileul {
         return (200, {
           'hors_ligne': etat.horsLigne, 'tentatives': etat.tentatives, 'suspendu': etat.suspendu, 'cycles': etat.cycles,
           'derniere_erreur': etat.derniereErreur, 'exports': etat.exports,
+
           'comptes_refuses': comptesRefuses, 'utilisateur': utilisateurPoste,
+
+          'chemin': etat.chemin, 'relie': relie, 'relais_erreur': etat.relaisErreur, 'a_reappairer': base.meta('relais_a_reappairer') == '1', 'relais_recu_n': base.metaInt('relais_recu_n'),
+          'relais_a_deposer': base.select('SELECT COUNT(*) AS n FROM relais_envois WHERE depose=0').first['n'],
           'uuid': uuid, 'epoch': base.metaInt('epoch'), 'curseur': base.metaInt('curseur'),
           'en_attente': base.select("SELECT COUNT(*) AS n FROM file WHERE etat='en_attente'").first['n'],
           'a_traiter': base.select("SELECT resultat FROM file WHERE etat='refusee'").map((r) => jsonDecode(r['resultat'] as String)).toList(),

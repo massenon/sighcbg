@@ -226,7 +226,7 @@ class SatisfactionEnLigne {
         continue;
       }
       await _meta('$prefixePublie${f.id}', empreinte);
-      await _corriger(f.id, j, {'lienPublic': '${mere.cfg.relais}/satisfaction/$code', 'erreurRelais': '', 'publieLe': _jour()});
+      await _corriger(f.id, j, {'lienPublic': '${mere.adresseRelais}/satisfaction/$code', 'erreurRelais': '', 'publieLe': _jour()});
       publies++;
     }
     return {'publies': publies, 'revoques': revoques, 'refuses': refuses};
