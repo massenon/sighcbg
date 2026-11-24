@@ -127,8 +127,9 @@ const ecartsAssumes = <String, List<String>>{
   'auth-reset': ['maquette : cette page ne modifie aucun mot de passe'],
   'auth-2fa': ['maquette non branchée'],
   // Écart voulu (21/11/2026) : le plan du site compte les écrans du manifeste ; le poste en compte deux de plus que la maquette (« Opérateurs GSM », « Tarifs de consultation »).
+  // Écart voulu (23/11/2026) : l'écran des tarifs « Certificats médicaux » s'appelle « Tarifs des certificats & attestations » (nom commun avec l'écran des pièces, décision de la Direction).
   // Écart voulu (21/11/2026) : « Validation Direction » s'appelle « Validation de la paie » au ruban, au plan du site et à l'écran.
-  'plan-du-site': ['écrans métier recensés au manifeste, plus', 'validation direction'],
+  'plan-du-site': ['écrans métier recensés au manifeste, plus', 'validation direction', 'certificats médicaux'],
 };
 
 const ecrans = ['index', 'auth-forgot', 'auth-reset', 'auth-2fa', 'auth-lock', 'error-404', 'error-403', 'plan-du-site', 'enquete-publique'];
