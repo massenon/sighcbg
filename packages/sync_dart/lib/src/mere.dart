@@ -1634,14 +1634,15 @@ class Mere {
           }
         }
         await base.exec('UPDATE appareils SET etiquette=?, utilisateur=?, utilisateur_libelle=?, profil=?, profil_version=? WHERE uuid=?', [etiq, util, utilLib, profil, versionProfil, b['uuid']]);
-        await journalAppairage(appEvtAppareilModifie, appareil: '${b['uuid']}', etiquette: etiq, role: a1['role'], utilisateur: util, utilisateurLibelle: utilLib, profil: profil, par: b['par']);
         // RÉATTRIBUTION D'UN POSTE FILEUL (Direction, 24/11/2026) : un NOUVEL utilisateur reçoit un code à usage unique, rendu une seule fois ; l'ancien n'est plus reconnu au prochain échange du poste.
+        // Le code est émis AVANT la ligne « appareil modifié » du journal (qui reste la dernière du geste).
         ({String code, int expire})? reattrib;
         if (a1['role'] == 'fileul' && util != null && util.isNotEmpty && util != a1['utilisateur']) {
           reattrib = await emettreCodeReattribution('${b['uuid']}', utilisateur: util, libelle: utilLib, etiquette: etiq, profil: profil, par: b['par']);
         } else if (a1['role'] == 'fileul' && util != a1['utilisateur']) {
           await base.exec('UPDATE appareils SET code_reattribution=NULL WHERE uuid=?', [b['uuid']]);
         }
+        await journalAppairage(appEvtAppareilModifie, appareil: '${b['uuid']}', etiquette: etiq, role: a1['role'], utilisateur: util, utilisateurLibelle: utilLib, profil: profil, par: b['par']);
         // Un TÉLÉPHONE dont l'utilisateur attribué change reçoit sa nouvelle identité (nom, rôle, agent) par un message chiffré : il la signe et l'affiche sans nouvel appairage.
         if (a1['role'] == 'mobile' && util != a1['utilisateur']) await pont.publier('${b['uuid']}', {'type': 'attribution', 'utilisateur': await identiteAttribuee(util, utilLib)});
         return {'ok': true, 'profil_version': versionProfil, if (reattrib != null) 'code': reattrib.code, if (reattrib != null) 'expire': reattrib.expire};
