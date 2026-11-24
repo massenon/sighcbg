@@ -707,6 +707,8 @@ class Magasin {
     'situationsAib': 'M12',
     'baremeAib': 'M12',
     'parametresAib': 'CFG',
+    // Le référentiel e-MCF (types de facture, groupes de taxe, modes de paiement) : versions datées, lu par les adaptateurs MECeF (24/11/2026).
+    'referentielsEmcf': 'CFG',
     'confirmationsFiscales': 'CFG',
     'fichesDocumentaires': 'CFG',
     'comptes': 'M12',
@@ -1124,6 +1126,7 @@ class Magasin {
     'situationsAib',
     'baremeAib',
     'parametresAib',
+    'referentielsEmcf',
     'fichesDocumentaires',
     'comptes',
     'banques',

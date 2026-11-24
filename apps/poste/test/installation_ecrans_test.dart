@@ -60,6 +60,27 @@ Future<void> saisir(WidgetTester t, String cle, String texte) async {
   await t.pump();
 }
 
+/// Saisit (réglages datés, valeurs d'essai fictives) les coordonnées de l'éditeur : le nom, et un moyen de contact.
+void _saisirEditeur({required bool nom, required bool contact}) {
+  final valeurs = {if (nom) 'support.editeurAuteur': 'Éditeur d’essai', if (contact) 'support.editeurEmails': 'editeur@exemple.test'};
+  ListesReference.brancher(() => [
+        for (final e in valeurs.entries)
+          Parametre(
+                  cle: e.key,
+                  famille: definitionDeParametre(e.key)!.famille,
+                  type: definitionDeParametre(e.key)!.type,
+                  valeur: e.value,
+                  defaut: definitionDeParametre(e.key)!.defaut,
+                  dateEffet: '2000-01-01',
+                  version: 1,
+                  auteur: 'Test',
+                  motif: 'essai',
+                  creeLe: '2000-01-01T00:00:00.000')
+              .toJson()
+      ]);
+  addTearDown(ListesReference.debrancher);
+}
+
 Future<void> toucher(WidgetTester t, Finder f) async {
   await t.ensureVisible(f);
   await t.pump();
@@ -283,8 +304,24 @@ void mainModale() {
       service.compterAppareils = () async => 2;
       for (final (id, _) in ecransConfigurationsInstallation) {
         if (id == 'cfg-fiscalite' || id == 'cfg-comptabilite') continue; // ces deux lignes ne se « vérifient » pas : elles se VALIDENT
+        if (id == 'cfg-systeme') continue; // les coordonnées de l'éditeur se SAISISSENT : « Rien à changer » n'existe pas pour elles
         await toucher(t, find.byKey(Key('ins:verifier-$id')));
       }
+      // Tant que le nom et un moyen de contact de l'éditeur ne sont pas saisis, la ligne dit « À saisir » et l'étape ne se termine pas.
+      expect(find.byKey(const Key('ins:a-saisir-cfg-systeme')), findsOneWidget);
+      expect(find.byKey(const Key('ins:verifier-cfg-systeme')), findsNothing);
+      for (final nom in ['identiteLegale', 'obligationsFiscales']) {
+        if (m.collection(nom).actives.isEmpty) m.collection(nom).inserer({'valideLe': '2026-11-06', 'validePar': 'test'}, prefixe: nom == 'identiteLegale' ? 'IDL' : 'OBF');
+        for (final f in m.collection(nom).actives) {
+          m.collection(nom).mettreAJour(f['id'], {'valideLe': '2026-11-06', 'validePar': 'test'}, journaliser: false);
+        }
+      }
+      await t.runAsync(() => service.detecter());
+      expect(service.etat.etat('configurations'), EtapeEtat.aFaire, reason: 'les coordonnées de l’éditeur ne sont pas saisies');
+      _saisirEditeur(nom: true, contact: false);
+      await t.runAsync(() => service.detecter());
+      expect(service.etat.etat('configurations'), EtapeEtat.aFaire, reason: 'le nom seul ne suffit pas');
+      _saisirEditeur(nom: true, contact: true);
       for (final nom in ['identiteLegale', 'obligationsFiscales']) {
         if (m.collection(nom).actives.isEmpty) m.collection(nom).inserer({'valideLe': '2026-11-06', 'validePar': 'test'}, prefixe: nom == 'identiteLegale' ? 'IDL' : 'OBF');
         for (final f in m.collection(nom).actives) {

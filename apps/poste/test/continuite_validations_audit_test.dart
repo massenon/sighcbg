@@ -31,7 +31,7 @@ void main() {
       // tarifs, droits, lots d'import : déjà portés par un dépôt appliqué par la mère (lots T6, droits, IMP-C)
       'versionsTarif': 'R', 'propositionsTarif': 'A', 'rbac': 'R', 'decisionsDroits': 'A', 'demandesImport': 'A',
       // configuration fiscale et décisions de l'AIB : écrites par la mère seule, aucun dépôt (reste à décider)
-      'identiteLegale': 'R', 'obligationsFiscales': 'R', 'parametresAib': 'R',
+      'identiteLegale': 'R', 'obligationsFiscales': 'R', 'parametresAib': 'R', 'referentielsEmcf': 'R',
       // activité synchronisée : le validateur écrit depuis n'importe quel poste
       'ecritures': 'A', 'presences': 'A', 'avoirs': 'A', 'factures': 'A', 'lecturesOcr': 'A',
       // LE PLANNING (17/11/2026, décision 12) : vacations, propositions, congés, missions ont rejoint le pont ; la validation se dépose (genre `planning_rh`) — preuve : `planning_sync_test.dart`

@@ -7,6 +7,7 @@ import '../../core/jetons_shell.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_autonome.dart';
 import '../../shell/contexte_ecran.dart';
+import '../../shell/gestes_ecran.dart';
 import '../../sync/config_smtp.dart';
 import '../../sync/file_courriels.dart';
 import '../../sync/service_smtp.dart';
@@ -82,7 +83,7 @@ class EcranAide extends StatelessWidget with EcranMaquette {
           child: Column(children: [
             for (final l in [
               ('Version', '${accEditeur['version']}'),
-              ('Éditeur', '${accEditeur['auteur']}'),
+              ('Éditeur', '${accEditeur['auteur']}'.isEmpty ? accEditeurAttendu : '${accEditeur['auteur']}'),
               ('Établissement', IdentiteClinique.nom),
               ('IFU', IdentiteClinique.ifu),
               ('RCCM', IdentiteClinique.rccm),
@@ -479,7 +480,9 @@ class _EtatContact extends State<EcranContactEditeur> {
     final lateral = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       CarteSigh(
           titre: 'Coordonnées de l’éditeur',
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child: accEditeurVide
+              ? _EditeurAttendu(c: c)
+              : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Container(
                   width: 44,
@@ -541,6 +544,25 @@ class _EtatContact extends State<EcranContactEditeur> {
 }
 
 /// Initiales (`C.initials`).
+/// Rien n'est saisi : l'écran le dit (jamais « Non renseigné ») ; l'administrateur (geste `reglage_editeur`) a le bouton de saisie, les autres profils ne l'ont pas (commande absente, pas grisée).
+class _EditeurAttendu extends StatelessWidget {
+  const _EditeurAttendu({required this.c});
+  final ContexteEcran c;
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text(accEditeurAttendu, key: Key('acces:editeur-attendu'), style: TextStyle(color: JetonsShell.slate600, fontSize: 14, height: 20 / 14)),
+        if (gestePeutEcran(c, gesteReglageEditeur)) ...[
+          const SizedBox(height: 12),
+          BoutonSigh(
+              key: const Key('acces:editeur-saisir'),
+              libelle: 'Saisir les coordonnées de l’éditeur',
+              variante: VarianteBouton.secondaire,
+              icone: LucideIcons.pencil,
+              onPressed: () => c.aller('cfg-systeme')),
+        ],
+      ]);
+}
+
 String initialesPoste(String nom) => nom.trim().split(RegExp(r'\s+')).take(2).map((w) => w.isEmpty ? '' : w[0]).join().toUpperCase();
 
 // ------------------------------------------------------------------------------------------------------------------------------------------------

@@ -228,6 +228,10 @@ class ServiceInstallation extends ChangeNotifier {
     'm14-roles': {'rbac'},
   };
 
+  /// L'écran où se saisissent les COORDONNÉES DE L'ÉDITEUR du logiciel (Direction, 24/11/2026 : « saisir à l'installation », jamais dans le dépôt public) : réglages datés de la famille `support`
+  /// sous le geste `reglage_editeur`. Sa ligne n'est faite que quand le NOM et un moyen de contact (courriel ou téléphone) sont saisis ([accEditeurRenseigne]) ; « Rien à changer » ne la coche pas.
+  static const String ecranEditeur = 'cfg-systeme';
+
   /// Les écrans dont la ligne se coche PAR VALIDATION seulement : ni une écriture au journal, ni la case « vérifié » ne comptent.
   static const Set<String> configurationsAValider = {'cfg-fiscalite', 'cfg-comptabilite'};
 
@@ -259,6 +263,7 @@ class ServiceInstallation extends ChangeNotifier {
         e.key: configurationsAValider.contains(e.key)
             ? (ecrit: configurationValidee(e.key), verifie: false)
             : (ecrit: e.value.any(ecrites.contains), verifie: _etat.lignesVerifiees.contains(e.key)),
+      ecranEditeur: (ecrit: accEditeurRenseigne, verifie: false),
     };
   }
 

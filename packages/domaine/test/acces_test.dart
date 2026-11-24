@@ -175,19 +175,56 @@ void main() {
       expect([for (final l in a['apropos'] as List) (l as List)[1]],
           ['Prototype v1.0 — août 2026', 'Non renseigné', 'CLINIQUE BAGUIDI « L’AS DU CŒUR »', '3201001996110', 'RB/PKO/17 A 4240']);
       expect(accEditeur['version'], 'Prototype v1.0 — août 2026');
-      // 24/11/2026 : l'identité de l'éditeur est une GRAINE de livraison (réglage daté, geste `reglage_editeur`) ; les horaires ne sont pas donnés : ligne ABSENTE, jamais « Non renseigné ».
-      expect(accEditeur['auteur'], 'Dr MASSENON Rhodes');
-      expect(accEditeur['fonction'], 'Éditeur du logiciel SIGH-CBG');
-      expect(accEditeur['telephone'], '+229 01 51 33 50 40');
-      expect(accEditeur['emails'], ['rarhodes06@gmail.com', 'contact@massenonrhodes.com']);
-      expect(accEditeurAdressesAffichees, 'rarhodes06@gmail.com   ·   contact@massenonrhodes.com');
-      expect(accEditeurAdresseMessage, 'rarhodes06@gmail.com');
-      expect(accEditeurHorairesSemence, isEmpty);
-      expect(accEditeur['horaires'], isEmpty);
-      expect([for (final l in accEditeurLignes) l.icone], ['mail', 'phone'], reason: 'aucune ligne d’horaires');
-      expect(accEditeurLignes.map((l) => l.texte).join(' '), isNot(contains(accEditeurNonRenseigne)));
+      // 24/11/2026 (Direction : « saisir à l'installation », pas dans le dépôt public) : la GRAINE de l'identité de l'éditeur est VIDE ; rien n'est dit « Non renseigné », l'écran dit « seront saisies à l'installation ».
+      for (final s in [accEditeurAuteurSemence, accEditeurFonctionSemence, accEditeurEmailsSemence, accEditeurTelephoneSemence, accEditeurHorairesSemence]) {
+        expect(s, isEmpty);
+      }
+      ListesReference.debrancher();
+      expect(accEditeur['auteur'], isEmpty);
+      expect(accEditeur['emails'], isEmpty);
+      expect(accEditeurAdresseMessage, isNull);
+      expect(accEditeurLignes, isEmpty);
+      expect(accEditeurVide, isTrue);
+      expect(accEditeurRenseigne, isFalse);
+      expect(accEditeurAttendu, 'Les coordonnées de l’éditeur seront saisies à l’installation');
       expect(definitionDeParametre('support.editeurAuteur')!.geste, gesteReglageEditeur);
       expect(gesteReserve(gesteReglageEditeur)!.rolesDefaut, ['admin']);
+    });
+
+    test('coordonnées de l’éditeur saisies (valeurs d’essai fictives) : lignes, adresse du message, étape « renseignée » = nom ET un moyen de contact', () {
+      void saisir(Map<String, String> v) => ListesReference.brancher(() => [
+            for (final e in v.entries)
+              Parametre(
+                      cle: e.key,
+                      famille: definitionDeParametre(e.key)!.famille,
+                      type: definitionDeParametre(e.key)!.type,
+                      valeur: e.value,
+                      defaut: definitionDeParametre(e.key)!.defaut,
+                      dateEffet: '2000-01-01',
+                      version: 1,
+                      auteur: 'Test',
+                      motif: 'essai',
+                      creeLe: '2000-01-01T00:00:00.000')
+                  .toJson()
+          ]);
+      addTearDown(ListesReference.debrancher);
+
+      saisir({'support.editeurAuteur': 'Éditeur d’essai'});
+      expect(accEditeurRenseigne, isFalse, reason: 'le nom seul ne suffit pas : il faut un moyen de contact');
+      expect(accEditeurVide, isFalse);
+
+      saisir({'support.editeurAuteur': 'Éditeur d’essai', 'support.editeurEmails': 'a@exemple.test;b@exemple.test', 'support.editeurTelephone': '+000 00 00 00 00'});
+      expect(accEditeurRenseigne, isTrue);
+      expect(accEditeurAdressesAffichees, 'a@exemple.test   ·   b@exemple.test');
+      expect(accEditeurAdresseMessage, 'a@exemple.test');
+      expect([for (final l in accEditeurLignes) l.icone], ['mail', 'phone'], reason: 'aucune ligne d’horaires');
+
+      saisir({'support.editeurTelephone': '+000 00 00 00 00', 'support.editeurAuteur': 'Éditeur d’essai', 'support.editeurHoraires': 'Lundi au vendredi'});
+      expect(accEditeurRenseigne, isTrue, reason: 'un téléphone suffit');
+      expect([for (final l in accEditeurLignes) l.icone], ['phone', 'clock']);
+
+      saisir({'support.editeurEmails': 'a@exemple.test'});
+      expect(accEditeurRenseigne, isFalse, reason: 'un contact sans nom ne suffit pas');
     });
 
     final c = obj(v['contact']);

@@ -275,17 +275,16 @@ void main() {
     expect(find.text('Message envoyé par courriel à l’éditeur.'), findsOneWidget);
   });
 
-  casM14('« Contactez l’éditeur » : l’adresse de l’éditeur est la graine de livraison (24/11/2026), jamais « Non renseigné » ; les horaires, non donnés, n’ont aucune ligne', (t) async {
+  casM14('« Contactez l’éditeur » : rien n’est saisi (graine vide, 24/11/2026) : l’écran dit que les coordonnées seront saisies à l’installation, jamais « Non renseigné », aucune adresse de message', (t) async {
     t.view.physicalSize = const Size(1600, 3000);
     final m = magasinM14();
     await ouvrirM14(t, m, 'contact-editeur');
     t.view.physicalSize = const Size(1600, 3000);
     await t.pump();
     expect(find.text('Non renseigné'), findsNothing);
-    expect(find.textContaining('rarhodes06@gmail.com'), findsWidgets);
-    expect(find.text('+229 01 51 33 50 40'), findsOneWidget);
+    expect(find.text('Les coordonnées de l’éditeur seront saisies à l’installation'), findsOneWidget);
     expect(find.byIcon(LucideIcons.clock), findsNothing);
-    expect(accEditeurAdresseMessage, 'rarhodes06@gmail.com');
+    expect(accEditeurAdresseMessage, isNull);
   });
 
   casM14('« Contactez l’éditeur » : un serveur absent met le courriel EN FILE (heure du prochain essai dite, rien de perdu) ; un échec définitif propose « Renvoyer »', (t) async {

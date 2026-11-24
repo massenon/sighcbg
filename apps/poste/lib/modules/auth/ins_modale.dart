@@ -23,6 +23,7 @@ const List<(String id, String libelle)> ecransConfigurationsInstallation = [
   ('cfg-comptabilite', 'Paramètres comptables & obligations'),
   ('mecef-config', 'Configuration fiscale (MECeF)'),
   ('m14-roles', 'Rôles & permissions'),
+  (ServiceInstallation.ecranEditeur, 'Coordonnées de l’éditeur du logiciel'),
 ];
 
 /// L'écran du poste pour les appairages (la console de la mère). Absent en mode fileul.
@@ -136,10 +137,16 @@ class _EtatCorps extends State<_Corps> {
   Widget _ligneConfiguration(String id, String libelle, ({bool ecrit, bool verifie}) l) {
     final fait = l.ecrit || l.verifie;
     final parValidation = ServiceInstallation.configurationsAValider.contains(id);
+    // Les coordonnées de l'éditeur se SAISISSENT (nom et un moyen de contact) : ni validation, ni « Rien à changer ».
+    final parSaisie = id == ServiceInstallation.ecranEditeur;
     return Row(mainAxisSize: MainAxisSize.min, children: [
       _lien(id, libelle),
       const SizedBox(width: 6),
-      if (fait)
+      if (parSaisie)
+        fait
+            ? const BadgeSigh('Saisies', ton: TonSigh.succes)
+            : Text('À saisir', key: Key('ins:a-saisir-$id'), style: const TextStyle(color: JetonsShell.warning700, fontSize: 12, fontWeight: FontWeight.w500))
+      else if (fait)
         BadgeSigh(parValidation ? 'Validée' : (l.ecrit ? 'Configurée' : 'Vérifiée'), ton: TonSigh.succes)
       else if (parValidation)
         Text('À valider', key: Key('ins:a-valider-$id'), style: const TextStyle(color: JetonsShell.warning700, fontSize: 12, fontWeight: FontWeight.w500))

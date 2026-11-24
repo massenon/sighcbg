@@ -289,7 +289,7 @@ void main() {
   test('CLIQUET : un build sans jeu ne livre que de la configuration structurelle (liste fermée ; toute autre collection non vide casse ce test)', () {
     const structurelles = {
       'naturesFacture', 'unitesLabo', 'regimesTravail', 'pathologies', 'ptaAxes', 'ptaEtats', 'ptaFinancements', 'secteurs', 'postes', 'typesPiece', 'modelesMessage', 'enquetes',
-      'specialites', 'situationsAib', 'baremeAib', 'parametresAib', 'fichesDocumentaires', 'comptes', 'banques', 'centresCouts', 'rbac', 'rolesBase', 'modulesManifeste', 'modelesBadge',
+      'specialites', 'situationsAib', 'baremeAib', 'parametresAib', 'referentielsEmcf', 'fichesDocumentaires', 'comptes', 'banques', 'centresCouts', 'rbac', 'rolesBase', 'modulesManifeste', 'modelesBadge',
       'identiteLegale', 'obligationsFiscales', 'typesVersement', 'modalitesVersement',
       // GARDÉS sur décision de la Direction du 24/11/2026 (« on les garde, on peut les modifier ») : modifiables à leur écran.
       'grillePrimes', 'baremeNS131', 'objectifsPilotage',
