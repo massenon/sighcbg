@@ -10,7 +10,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:sigh_domaine/sigh_domaine.dart'
-    show hosCollectionsFusion, appEvtPremiereConnexion, uaCollectionComptes, uaCollectionEmpreintes, UaFicheCompte, uaComptesDuPoste, uaRefusEmpreinteDuPoste, appEvtCodeEmis, appEvtCodeModifie, appEvtCodeAnnule, appEvtCodeExpire, appEvtAppareilAppaire, appEvtAppareilModifie, appEvtAppareilRevoque, appEvtEchec, appRefusValidite, appRefusMotif, appLibelleEvenement, hosDecider, hosRefusDroit, champRoleAuteur, DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, collectionsIdentiteContenu, gestionReferenceProvisoire, gestionReferenceDefinitiveDe, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, cleDelaiReponseRelais, seuilEntierA, DroitsGestes, gesteValiderADistance, gesteConsulterTableauMobile, decisionSigneeDeposeeControler, decisionSigneeNormaliserDepot, decisionRefusPublicationSuspendue, refusRejeuSessionCloturee, mereCleSauvegardeScansMinutes, mobGenresService, mobRefusPublicationSuspendue, mobRefusServiceNonAffecte, mobDepotServiceControler, mobPeutExecuterService, mobDepotServiceNormaliser;
+    show rhCollectionsActivite, rhAffectationRefusDroit, rhAffectationDecider, rhChampRoleAuteur, hosCollectionsFusion, appEvtPremiereConnexion, uaCollectionComptes, uaCollectionEmpreintes, UaFicheCompte, uaComptesDuPoste, uaRefusEmpreinteDuPoste, appEvtCodeEmis, appEvtCodeModifie, appEvtCodeAnnule, appEvtCodeExpire, appEvtAppareilAppaire, appEvtAppareilModifie, appEvtAppareilRevoque, appEvtEchec, appRefusValidite, appRefusMotif, appLibelleEvenement, hosDecider, hosRefusDroit, champRoleAuteur, DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, collectionsIdentiteContenu, gestionReferenceProvisoire, gestionReferenceDefinitiveDe, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, cleDelaiReponseRelais, seuilEntierA, DroitsGestes, gesteValiderADistance, gesteConsulterTableauMobile, decisionSigneeDeposeeControler, decisionSigneeNormaliserDepot, decisionRefusPublicationSuspendue, refusRejeuSessionCloturee, mereCleSauvegardeScansMinutes, mobGenresService, mobRefusPublicationSuspendue, mobRefusServiceNonAffecte, mobDepotServiceControler, mobPeutExecuterService, mobDepotServiceNormaliser;
 
 import 'commun.dart';
 import 'depot.dart';
@@ -151,6 +151,11 @@ const familleDeBase = <String, String>{
   // plus récente d'un ordre avec historique, annulation qui l'emporte, droit relu dans sa matrice). `prescriptions` (famille C) reçoit aussi celles des postes (`origine` différente de `mobile`).
   // Jamais vers un téléphone brut (`collectionsHospitalisationJamaisMobile`) : le téléphone ne reçoit que la vue « Mon service » établie par la mère.
   'soins': 'A', 'taches': 'A', 'administrations': 'A',
+  // LE MODULE RH À TRAVERS LES POSTES (lot 6, Direction, 24/11/2026) : les AFFECTATIONS suivent le dossier du personnel vers la mère (une fiche par VERSION de lignée, identité par le contenu, jamais
+  // réécrite). Elles quittent la configuration (famille R) : un poste fileul qui détient le geste les écrit ; la MÈRE applique les règles du domaine (`rhAffectationDecider` : clôture jamais défaite,
+  // version la plus récente avec historique, chevauchement né hors ligne nommé) après avoir relu le droit dans SA matrice. Lignes de rémunération et grille restent R : un fileul les DÉPOSE
+  // (`validationsDeposees`, genre `rh_remuneration`). Jamais vers un téléphone (`collectionsCarriereRhJamaisMobile`).
+  'affectations': 'A',
 };
 const essentielles = {'tarifs', 'versionsTarif', 'chambres'};
 
@@ -778,6 +783,13 @@ class Mere {
       }
     }
 
+    // LES AFFECTATIONS DU MODULE RH (lot 6, 24/11/2026) : un téléphone n'en écrit jamais ; d'un poste, la mère relit le droit puis applique les règles du domaine (jamais recopiées ici).
+    if (rhCollectionsActivite.contains(collection)) {
+      if (app.role == 'mobile') return refus('droit_refuse', 'Un téléphone n’écrit pas d’affectation de poste.', 'Faire le geste depuis un poste');
+      final r = await traiterAffectationRh(op, app, collection, ficheId, '$type', champsOp, f);
+      if (r != null) return r;
+    }
+
     // L'HOSPITALISATION (23/11/2026) : soins, ordres, prescriptions et administrations d'un poste. La mère applique les règles du domaine (droit relu, acte fait jamais défait, double administration,
     // version d'un ordre, annulation) ; elle ne les recopie pas.
     if (hosCollectionsFusion.contains(collection) && app.role != 'mobile' && (type == 'creer' || type == 'modifier' || type == 'archiver') &&
@@ -1304,6 +1316,54 @@ class Mere {
     }
     if (dec.refus != null) return refus(dec.refus!.code, dec.refus!.motif, dec.refus!.geste);
     return {'id': id, 'statut': 'acceptee', 'seq': seq ?? await seqMax(), if (seq == null) 'rejeu': true, if (fusion) 'fusion': true};
+  }
+
+  /// LES AFFECTATIONS D'UN POSTE (module RH, lot 6, 24/11/2026) : le droit relu dans la matrice de la mère (`rhAffectationRefusDroit`), puis la décision du domaine (`rhAffectationDecider`).
+  /// `null` : la suite ordinaire de `traiter` s'applique (création d'une version nouvelle, avec les marques que la règle ajoute). Sinon le résultat nommé de l'opération.
+  Future<Map<String, Object?>?> traiterAffectationRh(Map op, Appareil app, String collection, String ficheId, String type, Map<String, Object?> champsOp, Fiche? f) async {
+    final id = op['id'];
+    Map<String, Object?> refus(String code, String motif, String geste) => {'id': id, 'statut': 'refusee', 'code': code, 'motif': motif, 'geste': geste};
+    if (app.role != 'mere') {
+      final rbac = [for (final r in await base.select("SELECT data FROM fiches WHERE collection='rbac' AND archive=0")) (jsonDecode(r['data'] as String) as Map).cast<String, Object?>()];
+      // Le droit porte sur la VERSION écrite : ses champs, complétés de ce que la mère détient déjà (une écriture partielle d'une version connue).
+      final d = rhAffectationRefusDroit({...?f?.data, ...champsOp}, gestes: DroitsGestes(fiches: rbac));
+      if (d != null) {
+        await evenement('alerte', 'rh', '${d.code} : affectation $ficheId refusée (poste ${app.uuid})');
+        return refus(d.code, d.motif, d.geste);
+      }
+    }
+    champsOp.remove(rhChampRoleAuteur);
+    final maintenant = DateTime.fromMillisecondsSinceEpoch(maintenantMs(), isUtc: true).toIso8601String();
+    final agent = '${champsOp['agentId'] ?? f?.data['agentId'] ?? ''}';
+    final existantes = [
+      for (final r in await base.select("SELECT id, data FROM fiches WHERE collection=? AND ${base.champJson('data', 'agentId')}=?", [collection, agent]))
+        <String, Object?>{...(jsonDecode(r['data'] as String) as Map).cast<String, Object?>(), 'id': r['id']}
+    ];
+    final actuel = f == null ? null : <String, Object?>{...f.data, 'id': ficheId};
+    final dec = rhAffectationDecider(type: type == 'modifier' && f == null ? 'creer' : type, champs: {...champsOp, 'id': ficheId}, actuel: actuel, existantes: existantes, maintenant: maintenant);
+    final alertes = [for (final a in dec.alertes) {...a.versJson(), 'le': maintenant}];
+    for (final a in dec.alertes) {
+      // Le journal technique ne porte ni nom ni motif : le code et la fiche.
+      await evenement('alerte', 'rh', '${a.code} : affectation $ficheId');
+    }
+    if (dec.refus != null) return refus(dec.refus!.code, dec.refus!.motif, dec.refus!.geste);
+    if (f == null) {
+      champsOp.addAll(dec.ecrire);
+      if (alertes.isNotEmpty) champsOp['alertesRh'] = alertes;
+      return null;
+    }
+    final ecrit = <String, Object?>{...dec.ecrire};
+    if (alertes.isNotEmpty) ecrit['alertesRh'] = [...((f.data['alertesRh'] as List?) ?? const []), ...alertes];
+    int? seq;
+    if (ecrit.isNotEmpty) {
+      seq = await journaliser(op, ecrit, app.uuid);
+      for (final e in ecrit.entries) {
+        f.data[e.key] = e.value;
+        f.fieldseq[e.key] = seq;
+      }
+      await ecrire(collection, ficheId, f);
+    }
+    return {'id': id, 'statut': 'acceptee', 'seq': seq ?? await seqMax(), if (seq == null) 'rejeu': true, 'fusion': true};
   }
 
   /// Un poste ne se reprend qu'UNE fois : une fois ses plages et ses baux passés à un nouveau poste, il est révoqué ET plus rien ne lui appartient. Refus nommé (409) avant tout effet.

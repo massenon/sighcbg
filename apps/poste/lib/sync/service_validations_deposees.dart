@@ -7,6 +7,7 @@ import '../donnees/execution_service_poste.dart';
 import '../donnees/facture_tiers_poste.dart';
 import '../donnees/magasin.dart';
 import '../donnees/planning_rh_poste.dart';
+import '../donnees/remunerations_poste.dart';
 import '../core/service_parametres.dart';
 import '../donnees/reglages_clinique_poste.dart';
 import '../kit/validation_poste.dart' show LigneRefusMasse;
@@ -751,6 +752,126 @@ class ServiceValidationsDeposees {
         return {'ok': true, 'depot': r.fiche, 'dejaDepose': false};
       };
 
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // LA RÉMUNÉRATION ET LA GRILLE SALARIALE (module RH, lot 6, Direction, 24/11/2026) : proposer, décider, régler la grille depuis un fileul
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+
+  /// Le rappel que `RemunerationsPoste` appelle sur un poste RATTACHÉ : il écrit le dépôt (signé du compte, journalisé RG-12, sans montant) ou rend le refus nommé. Les contrôles du domaine ont
+  /// été faits à blanc par l'appelant ; la mère relit le droit paie et le geste de l'auteur dans SA matrice et les REFAIT sur ses fiches.
+  DeposeurRemuneration deposeurRemuneration({required String role, required String acteur}) => (demande) {
+        final r = rhRemunerationDeposer(
+            action: '${demande['action']}',
+            cible: '${demande['cible']}',
+            libelle: '${demande['libelle'] ?? demande['cible']}',
+            role: role,
+            acteur: acteur,
+            poste: etiquette,
+            maintenant: _maintenant,
+            depots: depots.toutes,
+            nouvelId: _nouvelId,
+            valeurs: (demande['valeurs'] as Map?)?.cast<String, Object?>() ?? const {});
+        if (!r.ok) return {'ok': false, 'code': r.refus!.code, 'motif': r.refus!.motif, 'geste': r.refus!.geste};
+        if (r.dejaDepose) return {'ok': true, 'depot': r.fiche, 'dejaDepose': true};
+        _signer(r.fiche!);
+        try {
+          depots.ajouterSansJournal(r.fiche!, enTete: true);
+        } on EcritureRefusee catch (e) {
+          return {'ok': false, 'code': 'ECRITURE_REFUSEE', 'motif': e.motif, 'geste': 'Refaire le geste depuis l’écran de la rémunération.'};
+        }
+        for (final c in rhCollectionsDeposees) {
+          magasin.collection(c).signaler();
+        }
+        // RG-12 et RG-13 : qui, quoi, quand ; jamais un montant.
+        magasin.journaliser('Rémunération transmise à la mère', 'M10', '${r.fiche!['collection']}', '${demande['cible']}', null,
+            {'action': demande['action'], 'déposée par': acteur, 'rôle': role, 'dépôt': r.fiche!['id']});
+        return {'ok': true, 'depot': r.fiche, 'dejaDepose': false};
+      };
+
+  /// Le dépôt de rémunération de CE poste qui attend encore la mère pour [cible] (`null` : aucun).
+  Fiche? depotRemunerationEnAttente(String action, String cible) {
+    final d = rhDepotEnAttente(depots.toutes, action, cible);
+    return d == null ? null : depots.parId(d['id']);
+  }
+
+  /// Le DROIT PAIE d'un rôle, relu dans la matrice EN FORCE de la mère (voir et écrire l'écran de calcul de la paie, comme pour le personnel déposé par une demande d'import).
+  bool _droitPaie(String role) {
+    final mat = matrice?.call();
+    if (mat == null) return false;
+    return mat.peutVoir(role, ecranDroitPaieImport) && mat.peutEditer(role, ecranDroitPaieImport);
+  }
+
+  /// Applique UN dépôt de rémunération sur la mère : sous le rôle et le nom de l'auteur, à la date du geste, après avoir relu le DROIT PAIE et le geste dans SA matrice ; les contrôles sont ceux
+  /// du geste direct (`RemunerationsPoste`), jamais recopiés : une validation par l'auteur de la proposition est refusée (`VALIDATEUR_EST_AUTEUR`). Une ligne visée qui n'est pas encore arrivée
+  /// attend [delaiPieceAbsente]. Rend vrai quand le dépôt a reçu un verdict.
+  bool _appliquerRemunerationRh(Fiche d) {
+    final quand = DateTime.tryParse('${d['demandeLe'] ?? ''}') ?? _maintenant;
+    final role = '${d['demandeRole'] ?? ''}', acteur = '${d['demandePar'] ?? ''}', action = '${d['action']}';
+    final v = (d['valeurs'] as Map?)?.cast<String, Object?>() ?? const <String, Object?>{};
+    final service = RemunerationsPoste(magasin);
+    final g = gestes;
+    var etat = valDepotAppliquee;
+    String? code, motif, geste;
+    void refuser(String c, String m, String gs) {
+      etat = c == 'LIGNE_DEJA_TRAITEE' || c == 'VERSION_DEJA_TENUE' ? valDepotSansEffet : valDepotRefusee;
+      code = c;
+      motif = m;
+      geste = gs;
+    }
+
+    final paie = rhRefusDroitPaie(aLeDroitPaie: _droitPaie(role), role: role);
+    if (paie != null) {
+      refuser(paie.code, paie.motif, paie.geste);
+    } else {
+      switch (action) {
+        case rhActionProposer:
+          final r = service.proposer(
+              peut: g.peut(role, gesteRhProposerRemuneration) && g.peut(role, gesteRhConsulterRemuneration),
+              agentId: '${v['agentId'] ?? ''}',
+              nouveauMontant: v['nouveauMontant'] as num?,
+              motif: v['motif'] as String?,
+              dateEffet: v['dateEffet'] as String?,
+              auteur: acteur,
+              roleAuteur: role,
+              aujourdhui: quand,
+              precision: v['precision'] as String?,
+              categorie: v['categorie'] as String?,
+              echelon: (v['echelon'] as num?)?.toInt(),
+              piece: v['piece'] as String?,
+              id: '${d['cible']}');
+          if (!r.ok) refuser(r.refus!.code, r.refus!.motif, r.refus!.geste);
+        case rhActionDecider:
+          if (magasin.collection(colLignesRemuneration).parId(d['cible']) == null && _maintenant.difference(quand) < delaiPieceAbsente) return false;
+          final r = service.decider(
+              peut: g.peut(role, gesteRhValiderRemuneration), ligneId: '${d['cible']}', valider: v['valider'] == true, valideur: acteur, aujourdhui: quand, motif: v['motif'] as String?);
+          if (!r.ok) refuser(r.refus!.code, r.refus!.motif, r.refus!.geste);
+        case rhActionGrille:
+          final fiche = (v['grille'] as Map?)?.cast<String, Object?>() ?? const <String, Object?>{};
+          final refus = service.enregistrerVersionGrille(peut: g.peut(role, gesteRhReglerGrille), grille: GrilleSalariale.depuisFiche(fiche), motif: '${v['motif'] ?? ''}', auteur: acteur);
+          if (refus.isNotEmpty) refuser(refus.first.code, refus.first.motif, refus.first.geste);
+        default:
+          refuser('ACTION_INCONNUE', 'Geste de rémunération inconnu de la mère : $action.', 'Refaire le geste depuis l’écran de la rémunération');
+      }
+    }
+    if (etat == valDepotAppliquee) {
+      magasin.journaliser('Rémunération appliquée par la mère', 'M10', '${d['collection']}', '${d['cible']}', null,
+          {'action': action, 'déposée par': acteur, 'rôle': role, 'appliquée par': auteurMere(), 'dépôt': d['id']});
+    }
+    depots.mettreAJour(d['id'], {
+      'etat': etat,
+      'traiteLe': _maintenant.toUtc().toIso8601String(),
+      'traitePar': auteurMere(),
+      'signeLe': d['demandeInstant'] ?? d['demandeLe'],
+      if (etat == valDepotAppliquee) 'appliqueLe': _maintenant.toUtc().toIso8601String(),
+      if (code != null) 'resultatCode': code,
+      if (motif != null) 'resultatMotif': motif,
+      if (geste != null) 'resultatGeste': geste,
+    }, journaliser: false);
+    for (final c in rhCollectionsDeposees) {
+      magasin.collection(c).signaler();
+    }
+    return true;
+  }
+
   /// Le dépôt du planning qui attend encore la mère pour cette pièce (`null` : aucun) : l'écran dit « transmise à la mère, en attente ».
   Fiche? depotPlanningEnAttente(String collection, Object? cible) {
     for (final d in depots.toutes) {
@@ -1108,6 +1229,10 @@ class ServiceValidationsDeposees {
         }
         if (d['genre'] == valGenrePlanningRh) {
           if (_appliquerPlanning(d)) n++;
+          continue;
+        }
+        if (d['genre'] == valGenreRhRemuneration) {
+          if (_appliquerRemunerationRh(d)) n++;
           continue;
         }
         if (d['genre'] == valGenreFactureTiers) {

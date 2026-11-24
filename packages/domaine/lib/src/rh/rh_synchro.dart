@@ -250,7 +250,8 @@ VerdictDepot rhRemunerationDeposer({
     return const VerdictDepot.refus(RefusValidation('ACTION_INCONNUE', 'Ce geste de rémunération ne se dépose pas.', 'Choisir proposer, décider ou régler la grille'));
   }
   for (final d in depots) {
-    if (d['statut'] != 'archive' && d['etat'] == valDepotDeposee && d['genre'] == valGenreRhRemuneration && d['action'] == action && d['cible'] == cible && _egal(d['valeurs'], valeurs)) {
+    if (d['statut'] != 'archive' && d['etat'] == valDepotDeposee && d['genre'] == valGenreRhRemuneration && d['action'] == action && d['cible'] == cible &&
+        d['demandePar'] == acteur && d['demandePoste'] == poste && _egal(d['valeurs'], valeurs)) {
       return VerdictDepot.ok(d, dejaDepose: true);
     }
   }

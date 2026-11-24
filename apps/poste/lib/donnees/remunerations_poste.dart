@@ -39,16 +39,32 @@ String _iso(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toStr
 
 /// Le résultat d'un geste : refusé (nommé) ou écrit.
 class ResultatRemunerationPoste {
-  const ResultatRemunerationPoste({this.refus, this.ligne});
+  const ResultatRemunerationPoste({this.refus, this.ligne, this.depose = false});
   final RefusRh? refus;
   final LigneRemuneration? ligne;
+
+  /// Vrai sur un poste FILEUL : le geste est transmis à la mère (dépôt), il n'est pas encore appliqué ; l'écran dit « transmis à la mère, en attente ».
+  final bool depose;
   bool get ok => refus == null;
 }
 
+/// Le rappel qui DÉPOSE un geste de rémunération à la mère (fileul rattaché, module RH lot 6) : il rend `{ok, code, motif, geste}`.
+typedef DeposeurRemuneration = Map<String, Object?> Function(Map<String, Object?> demande);
+
+RefusRh? _refusDepot(Map<String, Object?> r) =>
+    r['ok'] == true ? null : RefusRh('${r['code'] ?? 'DEPOT_REFUSE'}', '${r['motif'] ?? ''}', '${r['geste'] ?? 'Refaire le geste.'}');
+
 /// Le service des rémunérations d'UN magasin.
+///
+/// SYNCHRONISATION (module RH, lot 6, Direction, 24/11/2026) : lignes et grille sont écrites par la MÈRE SEULE (famille R). Sur un poste FILEUL rattaché, [deposer] est branché : le geste est
+/// contrôlé ici à blanc (mêmes règles du domaine), puis DÉPOSÉ à la mère (`validationsDeposees`, genre `rh_remuneration`) qui relit le droit paie et le geste de l'auteur dans SA matrice, refait
+/// les contrôles (jamais la validation par l'auteur) et écrit sous le nom de l'auteur. Rien n'est écrit sur le fileul ; la ligne lui revient par la configuration.
 class RemunerationsPoste {
-  RemunerationsPoste(this.m);
+  RemunerationsPoste(this.m, {this.deposer});
   final Magasin m;
+
+  /// Le dépôt à la mère (fileul rattaché) ; `null` : ce poste écrit lui-même (la mère, un poste autonome).
+  final DeposeurRemuneration? deposer;
 
   CollectionMagasin get _col => m.collection(colLignesRemuneration);
 
@@ -98,10 +114,11 @@ class RemunerationsPoste {
     String? categorie,
     int? echelon,
     String? piece,
+    String? id,
   }) {
     final agent = m.collection('personnel').parId(agentId);
     final r = proposerRemuneration(
-      id: nouvelId(),
+      id: id != null && id.isNotEmpty && _col.parId(id) == null ? id : nouvelId(),
       agentId: agentId,
       lignes: lignesRemunerationDuMagasin(m),
       nouveauMontant: nouveauMontant,
@@ -120,6 +137,26 @@ class RemunerationsPoste {
     );
     if (!r.ok) return ResultatRemunerationPoste(refus: r.refus);
     final l = r.ligne!;
+    final dep = deposer;
+    if (dep != null) {
+      final refus = _refusDepot(dep({
+        'action': rhActionProposer,
+        'cible': l.id,
+        'libelle': 'Proposition de rémunération : ${_nomAgent(agentId)}',
+        'valeurs': {
+          'id': l.id,
+          'agentId': agentId,
+          'nouveauMontant': nouveauMontant,
+          'motif': motif,
+          'dateEffet': dateEffet,
+          if (precision != null) 'precision': precision,
+          if (categorie != null) 'categorie': categorie,
+          if (echelon != null) 'echelon': echelon,
+          if (piece != null) 'piece': piece,
+        },
+      }));
+      return refus == null ? ResultatRemunerationPoste(ligne: l, depose: true) : ResultatRemunerationPoste(refus: refus);
+    }
     try {
       _col.inserer({...l.toFiche(), 'roleAuteur': roleAuteur}, prefixe: prefixeLigneRemuneration);
     } on EcritureRefusee catch (e) {
@@ -145,6 +182,16 @@ class RemunerationsPoste {
         ligne: ligne, valider: valider, valideur: valideur, peutValider: peut, aujourdhui: _iso(aujourdhui), motif: motif, dernierePeriodeValidee: dernierePeriodeValideeAgent(m, ligne.agentId));
     if (!r.ok) return ResultatRemunerationPoste(refus: r.refus);
     final d = r.ligne!;
+    final dep = deposer;
+    if (dep != null) {
+      final refus = _refusDepot(dep({
+        'action': rhActionDecider,
+        'cible': ligneId,
+        'libelle': '${valider ? 'Validation' : 'Refus'} de la rémunération : ${_nomAgent(ligne.agentId)}',
+        'valeurs': {'valider': valider, if (motif != null) 'motif': motif},
+      }));
+      return refus == null ? ResultatRemunerationPoste(ligne: d, depose: true) : ResultatRemunerationPoste(refus: refus);
+    }
     try {
       _col.mettreAJour(ligneId, {
         'statut': d.statut,
@@ -196,6 +243,16 @@ class RemunerationsPoste {
     }
     final anomalies = controlerGrille(grille);
     if (anomalies.isNotEmpty) return anomalies;
+    final dep = deposer;
+    if (dep != null) {
+      final refus = _refusDepot(dep({
+        'action': rhActionGrille,
+        'cible': d,
+        'libelle': 'Nouvelle version de la grille salariale (effet au ${dateFR(DateTime.parse(d))})',
+        'valeurs': {'grille': grille.toFiche(), 'motif': motif.trim()},
+      }));
+      return refus == null ? const [] : [refus];
+    }
     try {
       m.collection(colGrillesSalariales).inserer({...grille.toFiche(), 'motif': motif.trim(), 'auteur': auteur, 'statut': 'actif'}, prefixe: prefixeGrilleSalariale);
     } on EcritureRefusee catch (e) {

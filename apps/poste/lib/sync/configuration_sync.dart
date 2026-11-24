@@ -27,8 +27,12 @@ import 'transcription_mobile.dart' show PieceSync;
 /// Les PARAMÈTRES (lot L0) en font partie : une fiche par version datée, famille R. Ils partent de la mère par le même canal, chiffrés de bout en bout vers le relais
 /// (qui n'en lit rien), et un fileul les reçoit sans pouvoir les écrire (garde « réglé sur la mère »). La liste blanche du téléphone est tenue par la mère
 /// (`Pont.diffuser`), pas ici.
+///
+/// MODULE RH, lot 6 (24/11/2026) : les AFFECTATIONS quittent la configuration (`rhCollectionsActivite`) : elles suivent le dossier du personnel vers la mère par le pont d'activité, et un fileul
+/// qui détient le geste les écrit. Lignes de rémunération et grille restent ici (la mère seule les écrit ; un fileul les dépose).
 Set<String> collectionsConfiguration() =>
-    {...cfbEssentielles, 'utilisateurs', valCollectionValidations, parCollectionParametres, 'reglagesOcr', colSeriesNumerotation, colDocumentsFiscaux, ...tarCollectionsReferentiel}.difference({'rolesBase', 'modulesManifeste', 'reglages', 'audit'});
+    {...cfbEssentielles, 'utilisateurs', valCollectionValidations, parCollectionParametres, 'reglagesOcr', colSeriesNumerotation, colDocumentsFiscaux, ...tarCollectionsReferentiel}
+        .difference({'rolesBase', 'modulesManifeste', 'reglages', 'audit', ...rhCollectionsActivite});
 
 /// Les collections qu'un fileul continue d'ÉCRIRE lui-même : un agent s'y connecte, change son mot de passe, voit son compteur d'échecs monter. Elles ne sont
 /// pas protégées par la garde « réglé sur la mère ».
