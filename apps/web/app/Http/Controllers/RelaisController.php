@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Relais\Synchro\Boites;
 use App\Relais\Synchro\Historique;
 use App\Relais\Synchro\ListeBlanche;
 use App\Relais\Synchro\Reglages;
@@ -117,6 +118,9 @@ class RelaisController extends Controller
         if ($c->utilise) {
             $this->refus(403, 'code_utilise', 'Code déjà utilisé.');
         }
+        if (($c->coupe_le ?? null) !== null) {
+            $this->refus(403, 'code_coupe', 'Ce code a été coupé au panneau du relais.', ['geste' => 'Demander un nouveau code à la console de la mère']);
+        }
         if ($c->expire_le !== null && (int) (microtime(true) * 1000) > (int) $c->expire_le) {
             $this->refus(403, 'code_expire', 'Ce code a expiré : demander un nouveau code à la console de la mère.');
         }
@@ -168,6 +172,9 @@ class RelaisController extends Controller
         }
         $deja = DB::table('relais_enveloppes')->where('id', $e['id'])->first(['rid']);
         if ($deja) {
+            // Lot I : un RENVOI (même id) est compté pour le panneau, sans rien écrire d'autre.
+            Boites::noter($e['appareil'], $e['dir'], Boites::RENVOI);
+
             return response()->json(['rid' => $deja->rid, 'rejeu' => true]);
         }
         /* ADR-0010 : une enveloppe a une TAILLE MAXIMALE et une boîte un QUOTA (octets en attente, non accusés). Refus nommés, rien d'écrit : l'émetteur garde son enveloppe et
@@ -175,11 +182,13 @@ class RelaisController extends Controller
         $taille = strlen($e['ct']);
         $boite = in_array($e['dir'], ['vers_mere', 'vers_mobile'], true); // le journal de la mère, les journaux pair et les copies ne sont pas des boîtes : jamais bornés ici
         if ($boite && $taille > (int) config('relais.enveloppe_octets_max')) {
+            Boites::noter($e['appareil'], $e['dir'], 'enveloppe_trop_grosse');
             $this->refus(413, 'enveloppe_trop_grosse', 'Cette enveloppe dépasse la taille maximale acceptée par le relais.', ['geste' => 'Réduire la taille des tranches (réglage sync.trancheRelaisFileul de la mère)']);
         }
         $accuse = $boite ? (int) DB::table('relais_accuses')->where('appareil', $e['appareil'])->where('dir', $e['dir'])->value('n') : 0;
         $enAttente = $boite ? (int) DB::table('relais_enveloppes')->where('appareil', $e['appareil'])->where('dir', $e['dir'])->where('n', '>', $accuse)->sum('taille') : 0;
         if ($boite && $enAttente + $taille > (int) config('relais.quota_boite_octets')) {
+            Boites::noter($e['appareil'], $e['dir'], 'quota_depasse');
             $this->refus(413, 'quota_depasse', 'La boîte de cet appareil au relais est pleine : ce qui est en attente n\'a pas encore été relevé.', ['geste' => 'Laisser l\'appareil (ou la mère) relever sa boîte ; le dépôt repartira seul']);
         }
         try {
@@ -189,6 +198,7 @@ class RelaisController extends Controller
                 'recu' => (int) (microtime(true) * 1000),
             ], 'rid');
         } catch (UniqueConstraintViolationException) {
+            Boites::noter($e['appareil'], $e['dir'], 'rang_deja_pris');
             $this->refus(409, 'rang_deja_pris', 'Ce rang est déjà occupé par une autre enveloppe.');
         }
 
