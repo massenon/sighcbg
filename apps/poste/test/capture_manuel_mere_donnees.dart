@@ -222,8 +222,8 @@ class RepriseDemo implements SourceReprise {
       CodeReprise(code: 'ZQ7K3M9P', expireMs: maintenantDemo.add(const Duration(seconds: 900)).millisecondsSinceEpoch, validiteSecondes: 900);
 }
 
-/// Une source de la console de la mère (lot a) qui PORTE des lectures que le moteur actuel n'expose pas encore (opérations, plages, baux, lots, refus). Elle
-/// sert à montrer la mise en page de ces cinq écrans ; avec le vrai service, ils s'affichent « non disponible ».
+/// Une source de la console de la mère (lot a) qui porte des lectures de démonstration (opérations, plages, baux, lots, et les refus que le moteur n'expose pas). Elle
+/// sert à montrer la mise en page de ces écrans ; avec le vrai service, plages, baux, journal et lots viennent des routes de la mère (24/11/2026), les refus restent « non disponible ».
 class SourceMraSimulee extends a.SourceFauxMra {
   SourceMraSimulee() {
     etatMere = EtatMere.depuis(etatJson());
@@ -256,15 +256,15 @@ class SourceMraSimulee extends a.SourceFauxMra {
       OperationMra(seq: 1237, quand: _il(const Duration(minutes: 6)), appareil: 'Pharmacie', type: 'création', collection: 'mouvementsStock', fiche: 'MVT-004501'),
     ];
     plagesBaux = PlagesBauxMra(plages: [
-      PlageMra(appareil: 'Caisse principale', debut: 1000, fin: 1199, restants: 143),
-      PlageMra(appareil: 'Réception', debut: 1200, fin: 1399, restants: 12),
-      PlageMra(appareil: 'Laboratoire', debut: 1400, fin: 1599, restants: 0),
+      PlageMra(appareil: 'Caisse principale', debut: 1000, fin: 1199, annee: 2026, utilises: 57),
+      PlageMra(appareil: 'Réception', debut: 1200, fin: 1399, annee: 2026, utilises: 188),
+      PlageMra(appareil: 'Laboratoire', debut: 1400, fin: 1599, annee: 2026, utilises: 200),
     ], baux: [
-      BailMra(appareil: 'Pharmacie', article: 'Paracétamol 500 mg', restant: 120, alloue: 200, consomme: 80),
-      BailMra(appareil: 'Pharmacie', article: 'Amoxicilline 500 mg', restant: 35, alloue: 100, consomme: 65),
-    ], provisoires: 2);
+      BailMra(appareil: 'Pharmacie', article: 'Paracétamol 500 mg', restant: 120, stock: 900, reserve: 155, disponible: 745),
+      BailMra(appareil: 'Pharmacie', article: 'Amoxicilline 500 mg', restant: 35, stock: 240, reserve: 35, disponible: 205),
+    ]);
     lotsListe = [
-      LotMra(appareil: 'Téléphone de garde', tournee: 'Tournée du matin', dossiers: 8, depose: _il(const Duration(hours: 3)), expire: maintenantDemo.add(const Duration(hours: 45)), saisiesNonParties: 0),
+      LotMra(appareil: 'Téléphone de garde', n: 4, dossiers: 8, depose: _il(const Duration(hours: 3)), expire: maintenantDemo.add(const Duration(hours: 45)), remis: true, saisiesRemontees: 5),
     ];
   }
 }

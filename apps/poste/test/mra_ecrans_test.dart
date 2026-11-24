@@ -77,6 +77,8 @@ class SourceFauxMra implements SourceMra {
   ];
   List<RefusMra>? refusListe;
   List<OperationMra>? ops;
+  final List<FiltreOperationsMra> filtresLus = [];
+  int limiteFaux = 100;
   PlagesBauxMra? plagesBaux;
   List<LotMra>? lotsListe;
   int retenus = 1;
@@ -157,7 +159,16 @@ class SourceFauxMra implements SourceMra {
   @override
   Future<List<RefusMra>?> refus() async => refusListe;
   @override
-  Future<List<OperationMra>?> operations() async => ops;
+  Future<PageOperationsMra?> operations({FiltreOperationsMra filtre = const FiltreOperationsMra()}) async {
+    filtresLus.add(filtre);
+    final o = ops;
+    if (o == null) return null;
+    // Comme la mère : filtre (appareil), ordre de séquence décroissant, page de [limiteFaux] lignes sous `avant`, total du filtre.
+    final filtrees = [for (final x in o) if ((filtre.appareil ?? '').isEmpty || x.appareil == filtre.appareil) x]..sort((a, b) => b.seq.compareTo(a.seq));
+    final retenues = [for (final x in filtrees) if (filtre.avant == null || x.seq < filtre.avant!) x];
+    final page = retenues.take(limiteFaux).toList();
+    return PageOperationsMra(operations: page, total: filtrees.length, suivant: retenues.length > limiteFaux ? page.last.seq : null, collections: {for (final x in o) x.collection}.toList(), familles: const ['A', 'B']);
+  }
   @override
   Future<PlagesBauxMra?> plagesEtBaux() async => plagesBaux;
   @override
@@ -776,27 +787,72 @@ void main() {
 
   // ============================================================================================================================ JOURNAL
   group('mere-journal-operations', () {
-    OperationMra op(int s, String a, {DateTime? q}) => OperationMra(seq: s, appareil: a, type: 'modifier', collection: 'patients', fiche: 'p$s', quand: q);
+    OperationMra op(int s, String a, {DateTime? q, String famille = 'A'}) => OperationMra(seq: s, appareil: a, type: 'modifier', collection: 'patients', famille: famille, fiche: 'p$s', quand: q);
 
-    testWidgets('séquence, époque, appareils à jour et curseurs viennent de l\'état ; le journal est dit non disponible', (t) async {
+    testWidgets('séquence, époque, appareils à jour et curseurs viennent de l\'état ; un journal vide se dit « Aucune opération au journal. »', (t) async {
+      src.ops = const [];
       await monter(t, EcranMraJournalOperations(source: src));
       expect(kpi(t, 'Séquence courante'), '120');
       expect(kpi(t, 'Époque'), '3');
       expect(kpi(t, 'Appareils à jour'), '0 / 3', reason: '3 appareils non révoqués, aucun n\'a le curseur 120');
-      expect(find.textContaining('aucune route pour la lire'), findsOneWidget);
+      expect(kpi(t, 'Opérations au journal'), '0');
+      expect(find.text('Aucune opération au journal.'), findsOneWidget);
+      expect(find.textContaining('aucune route pour la lire'), findsNothing, reason: 'la mère expose le journal depuis le 24/11/2026');
       expect(find.text('118'), findsOneWidget, reason: 'curseur de la Caisse');
-      expect(find.text('2'), findsWidgets, reason: 'retard de la Caisse : 120 - 118');
       expect(find.text('Ancien (révoqué)'), findsOneWidget);
       await fin(t);
     });
 
-    testWidgets('opérations : ordre de séquence décroissant, date non disponible quand le moteur ne date pas', (t) async {
-      src.ops = [op(1, 'u-1'), op(3, 'u-2', q: DateTime(2026, 10, 30, 9, 5)), op(2, 'u-1')];
+    testWidgets('opérations : ordre de séquence décroissant, famille nommée, date de l\'appareil ou « non disponible »', (t) async {
+      src.ops = [op(1, 'u-1'), op(3, 'u-2', q: DateTime(2026, 10, 30, 9, 5), famille: 'D'), op(2, 'u-1')];
       await monter(t, EcranMraJournalOperations(source: src));
-      final seqs = t.widgetList<Text>(find.byKey(const Key('kit:tableau-table')).evaluate().isEmpty ? find.text('3') : find.descendant(of: find.byKey(const Key('kit:tableau-table')).first, matching: find.byType(Text))).map((w) => w.data).toList();
+      final seqs = t.widgetList<Text>(find.descendant(of: find.byType(TableauSigh), matching: find.byType(Text))).map((w) => w.data).toList();
       expect(seqs.indexOf('3') < seqs.indexOf('2') && seqs.indexOf('2') < seqs.indexOf('1'), isTrue, reason: '$seqs');
       expect(find.text('30/10/2026 09:05'), findsOneWidget);
-      expect(find.text('non disponible'), findsNWidgets(2));
+      expect(find.text('D · agrégat à invariant'), findsOneWidget);
+      expect(find.text('non disponible'), findsNWidgets(2), reason: 'deux opérations sans horloge');
+      expect(kpi(t, 'Opérations au journal'), '3');
+      await fin(t);
+    });
+
+    testWidgets('filtre par appareil : la mère reçoit le filtre, la page et le total suivent ; aucune opération : état vide franc', (t) async {
+      src.ops = [op(1, 'u-1'), op(2, 'u-2'), op(3, 'u-1')];
+      await monter(t, EcranMraJournalOperations(source: src));
+      for (final cle in ['appareil', 'collection', 'famille', 'periode']) {
+        expect(find.byKey(Key('mra-filtre-$cle')), findsOneWidget, reason: 'filtre $cle');
+      }
+      await toucher(t, find.descendant(of: find.byKey(const Key('mra-filtre-appareil')), matching: find.byType(InkWell)).first);
+      await toucher(t, find.text('Dr Yoro').last);
+      await t.pump(const Duration(milliseconds: 200));
+      expect(src.filtresLus.last.appareil, 'u-2');
+      expect(kpi(t, 'Opérations (filtre)'), '1');
+      src.ops = [op(1, 'u-1')];
+      await t.pump(const Duration(seconds: 6));
+      expect(find.text('Aucune opération pour ces filtres.'), findsOneWidget);
+      await fin(t);
+    });
+
+    testWidgets('période : le filtre part avec une date de début (horloge de l\'appareil)', (t) async {
+      src.ops = [op(1, 'u-1')];
+      await monter(t, EcranMraJournalOperations(source: src, maintenant: () => _t0));
+      await toucher(t, find.descendant(of: find.byKey(const Key('mra-filtre-periode')), matching: find.byType(InkWell)).first);
+      await toucher(t, find.text('7 derniers jours').last);
+      await t.pump(const Duration(milliseconds: 200));
+      expect(src.filtresLus.last.du, _t0.subtract(const Duration(days: 7)));
+      await fin(t);
+    });
+
+    testWidgets('pagination : « Opérations plus anciennes » demande la page sous la dernière séquence, sans doublon', (t) async {
+      src.limiteFaux = 2;
+      src.ops = [for (var i = 1; i <= 5; i++) op(i, 'u-1')];
+      await monter(t, EcranMraJournalOperations(source: src));
+      expect(find.text('2 opération(s) affichée(s) sur 5.'), findsOneWidget);
+      await toucher(t, find.byKey(const Key('mra-journal-plus')));
+      expect(src.filtresLus.last.avant, 4);
+      expect(find.text('4 opération(s) affichée(s) sur 5.'), findsOneWidget);
+      await toucher(t, find.byKey(const Key('mra-journal-plus')));
+      expect(find.text('5 opération(s) affichée(s) sur 5.'), findsOneWidget);
+      expect(find.byKey(const Key('mra-journal-plus')), findsNothing, reason: 'fin du journal');
       await fin(t);
     });
 
@@ -819,82 +875,106 @@ void main() {
       expect(bouton('Renvoyer vers tous'), findsNothing);
       await fin(t);
     });
+
+    testWidgets('un refus de la mère se dit dans la bannière (code et motif), jamais un zéro', (t) async {
+      src.panne = ErreurMere(403, 'admin_requis', 'Accès administrateur requis.', 'Reconstruire l’installateur avec le même SIGH_ADMIN');
+      await monter(t, EcranMraJournalOperations(source: src));
+      expect(kpi(t, 'Opérations au journal'), 'non disponible');
+      expect(find.textContaining('Accès administrateur requis.'), findsWidgets);
+      await fin(t);
+    });
   });
 
   // ============================================================================================================================ PLAGES ET BAUX
   group('mere-plages-baux', () {
-    testWidgets('rien n\'est exposé : tout « non disponible », les gestes absents sont expliqués', (t) async {
+    testWidgets('sans plage ni bail : états vides francs ; les gestes absents restent nommés, sans commande', (t) async {
+      src.plagesBaux = const PlagesBauxMra(plages: [], baux: []);
       await monter(t, EcranMraPlagesBaux(source: src));
-      for (final k in ['Plages actives', 'Numéros PROV- à réconcilier', 'Baux ouverts']) {
-        expect(kpi(t, k), 'non disponible', reason: k);
-      }
+      expect(kpi(t, 'Plages actives'), '0');
+      expect(kpi(t, 'Baux ouverts'), '0');
+      expect(kpi(t, 'Numéros PROV- à réconcilier'), 'non disponible', reason: 'la mère ne garde aucun numéro provisoire en attente');
+      expect(find.text('Aucune plage allouée.'), findsOneWidget);
+      expect(find.text('Aucun bail de stock.'), findsOneWidget);
       expect(bouton('Allouer une plage'), findsNothing);
       expect(bouton('Accorder un bail'), findsNothing);
       expect(find.textContaining('Allouer une plage'), findsOneWidget);
       expect(find.textContaining('Accorder un bail'), findsOneWidget);
+      expect(find.textContaining('aucune route pour la lire'), findsNothing);
       await fin(t);
     });
 
-    testWidgets('restants inconnus : « non calculable », jamais un compte supposé', (t) async {
+    testWidgets('plages par poste : codes reçus, restants « au plus », états ; une autre série n\'est pas comptée et le dit', (t) async {
       src.plagesBaux = const PlagesBauxMra(plages: [
-        PlageMra(appareil: 'u-1', debut: 101, fin: 150, restants: 12),
-        PlageMra(appareil: 'u-2', debut: 151, fin: 200),
+        PlageMra(appareil: 'u-1', debut: 101, fin: 150, annee: 2026, utilises: 38),
+        PlageMra(appareil: 'u-1', debut: 151, fin: 160, annee: 2026, utilises: 10),
+        PlageMra(appareil: 'u-4', debut: 161, fin: 170, annee: 2026, utilises: 0),
+        PlageMra(appareil: 'u-2', nom: 'commandes', debut: 1, fin: 50, annee: 2026),
       ], baux: [
-        BailMra(appareil: 'u-1', article: 'ART-1', restant: 4),
-        BailMra(appareil: 'u-2', article: 'ART-2', restant: 0),
+        BailMra(appareil: 'u-1', article: 'ART-1', restant: 4, stock: 20, reserve: 4, disponible: 16),
+        BailMra(appareil: 'u-2', article: 'ART-2', restant: 0, stock: 3, reserve: 0, disponible: 3),
       ]);
       await monter(t, EcranMraPlagesBaux(source: src));
-      expect(kpi(t, 'Plages actives'), 'non calculable');
-      expect(kpi(t, 'Numéros PROV- à réconcilier'), 'non disponible');
+      expect(kpi(t, 'Plages actives'), '2', reason: 'la plage épuisée et celle d\'une autre série ne comptent pas');
+      expect(find.textContaining('1 plage(s) d’une autre série'), findsOneWidget);
       expect(kpi(t, 'Baux ouverts'), '1');
-      expect(find.text('101 à 150 (50 numéros)'), findsOneWidget);
+      expect(find.text('101 à 150 (50 numéros), 2026'), findsOneWidget);
+      expect(find.text('au plus 12'), findsOneWidget);
       expect(find.text('Active'), findsOneWidget);
+      expect(find.text('Épuisée'), findsOneWidget);
+      expect(find.text('Non entamée'), findsOneWidget);
+      expect(find.text('Dossiers patients'), findsNWidgets(3));
+      expect(find.text('commandes'), findsOneWidget);
+      expect(find.text('Caisse'), findsWidgets, reason: 'appareil nommé par son étiquette');
+      expect(find.text('16'), findsOneWidget, reason: 'disponible hors baux');
+      expect(find.text('Ouvert'), findsOneWidget);
+      expect(find.text('Épuisé'), findsOneWidget);
       await fin(t);
     });
 
-    testWidgets('données complètes : plages actives, épuisées, PROV- comptés', (t) async {
-      src.plagesBaux = const PlagesBauxMra(provisoires: 3, plages: [
-        PlageMra(appareil: 'u-1', debut: 101, fin: 150, restants: 12),
-        PlageMra(appareil: 'u-2', debut: 151, fin: 200, restants: 0),
-      ], baux: [
-        BailMra(appareil: 'u-1', article: 'ART-1', restant: 4, alloue: 10, consomme: 6),
-      ]);
+    testWidgets('service muet : « non disponible » et bannière, jamais un zéro', (t) async {
+      src.panne = ErreurMere(503, 'mere_sans_reponse', 'Le service de la mère n’a pas répondu.');
       await monter(t, EcranMraPlagesBaux(source: src));
-      expect(kpi(t, 'Plages actives'), '1');
-      expect(kpi(t, 'Numéros PROV- à réconcilier'), '3');
-      expect(find.text('Épuisée'), findsOneWidget);
-      expect(find.text('10'), findsOneWidget);
+      for (final k in ['Plages actives', 'Baux ouverts']) {
+        expect(kpi(t, k), 'non disponible', reason: k);
+      }
+      expect(find.textContaining('Le service de la mère ne répond pas'), findsWidgets);
       await fin(t);
     });
   });
 
   // ============================================================================================================================ LOTS
   group('mere-lots-tournee', () {
-    LotMra lot(String a, int n, DateTime expire, {int? saisies}) => LotMra(appareil: a, dossiers: n, depose: _t0.subtract(const Duration(hours: 6)), expire: expire, saisiesNonParties: saisies, tournee: null);
+    LotMra lot(String a, int n, DateTime expire, {int? retour, bool? remis = true}) =>
+        LotMra(appareil: a, dossiers: n, depose: _t0.subtract(const Duration(hours: 6)), expire: expire, remis: remis, saisiesRemontees: retour);
 
-    testWidgets('la liste des lots n\'est pas exposée : « non disponible »', (t) async {
+    testWidgets('aucun lot : état vide franc ; « Saisies à remonter » reste non disponible (le téléphone les garde)', (t) async {
+      src.lotsListe = const [];
       await monter(t, EcranMraLotsTournee(source: src));
-      for (final k in ['Lots actifs', 'Dossiers sur le terrain', 'Saisies à remonter']) {
-        expect(kpi(t, k), 'non disponible', reason: k);
-      }
-      expect(const EcranMraLotsTournee().regle, contains('remonte par le relais'), reason: 'règle de la fiche');
+      expect(kpi(t, 'Lots actifs'), '0');
+      expect(kpi(t, 'Dossiers sur le terrain'), '0');
+      expect(kpi(t, 'Saisies à remonter'), 'non disponible');
+      expect(find.text('Aucun lot déposé.'), findsOneWidget);
+      expect(find.textContaining('remonte par le relais'), findsNothing, reason: 'bandeau explicatif retiré (Direction, 24/11/2026)');
       await fin(t);
     });
 
-    testWidgets('lots actifs et expirés ; saisies inconnues : « non calculable »', (t) async {
+    testWidgets('lots actifs et expirés, remise au relais et RETOUR ; un retour inconnu rend le total « non calculable »', (t) async {
       src.lotsListe = [
-        lot('u-2', 8, _t0.add(const Duration(hours: 20)), saisies: 2),
-        lot('u-2', 5, _t0.subtract(const Duration(hours: 1)), saisies: 1),
-        lot('u-2', 4, _t0.add(const Duration(hours: 5)), saisies: 3),
+        lot('u-2', 8, _t0.add(const Duration(hours: 20)), retour: 2),
+        lot('u-2', 5, _t0.subtract(const Duration(hours: 1)), retour: 1),
+        lot('u-2', 4, _t0.add(const Duration(hours: 5)), retour: 3, remis: false),
       ];
       await monter(t, EcranMraLotsTournee(source: src, maintenant: () => _t0));
       expect(kpi(t, 'Lots actifs'), '2');
       expect(kpi(t, 'Dossiers sur le terrain'), '12', reason: 'le lot expiré ne compte pas');
-      expect(kpi(t, 'Saisies à remonter'), '5');
+      expect(kpi(t, 'Saisies remontées'), '5');
       expect(find.text('Expiré'), findsOneWidget);
+      expect(find.text('En attente'), findsOneWidget);
+      expect(find.text('Oui'), findsNWidgets(2));
+      expect(find.text('Dr Yoro'), findsWidgets);
       src.lotsListe = [lot('u-2', 8, _t0.add(const Duration(hours: 20)))];
       await t.pump(const Duration(seconds: 6));
-      expect(kpi(t, 'Saisies à remonter'), 'non calculable');
+      expect(kpi(t, 'Saisies remontées'), 'non calculable');
       await fin(t);
     });
 
@@ -974,6 +1054,14 @@ void main() {
               return http.Response(jsonEncode([]), 200);
             case '/admin/lot':
               return http.Response(jsonEncode({'fiches': 2}), 200);
+            case '/admin/operations':
+              appels.removeLast();
+              appels.add('GET /admin/operations?${req.url.query}');
+              return http.Response(jsonEncode({'operations': [{'seq': 8, 'appareil': 'u-1', 'type': 'creer', 'collection': 'patients', 'famille': 'A', 'fiche': 'p8', 'quand': null}], 'total': 1, 'suivant': null, 'collections': ['patients'], 'familles': ['A']}), 200);
+            case '/admin/plages-baux':
+              return http.Response(jsonEncode({'plages': [{'appareil': 'u-1', 'nom': 'patients', 'debut': 1, 'fin': 10, 'annee': 2026, 'taille': 10, 'utilises': 3}], 'baux': [{'appareil': 'u-1', 'article': 'A1', 'reste': 4, 'stock': 20, 'reserve': 4, 'disponible': 16}]}), 200);
+            case '/admin/lots':
+              return http.Response(jsonEncode({'lots': [{'appareil': 'u-2', 'n': 1, 'le': 1, 'expire': 2, 'dossiers': 3, 'catalogue': 0, 'remis': true, 'saisies_remontees': 2}]}), 200);
           }
           return http.Response('{}', 404);
         }));
@@ -1015,12 +1103,21 @@ void main() {
       await fin(t);
     });
 
-    test('l\'adaptateur rend null (« non disponible ») pour ce que le moteur n\'expose pas, pas une liste vide', () async {
+    test('l\'adaptateur rend null (« non disponible ») pour les refus, que le moteur n\'expose pas ; journal, plages et baux, lots passent par leurs routes', () async {
+      appels.clear();
       final s = SourceMraClient(client());
       expect(await s.refus(), isNull);
-      expect(await s.operations(), isNull);
-      expect(await s.plagesEtBaux(), isNull);
-      expect(await s.lots(), isNull);
+      final p = await s.operations(filtre: const FiltreOperationsMra(appareil: 'u-1', collection: 'patients', avant: 9));
+      expect(p!.operations.single.seq, 8);
+      expect(p.operations.single.famille, 'A');
+      expect(p.total, 1);
+      expect(appels, contains('GET /admin/operations?appareil=u-1&collection=patients&avant=9'));
+      final pb = await s.plagesEtBaux();
+      expect(pb!.plages.single.restants, 7);
+      expect(pb.baux.single.disponible, 16);
+      final l = await s.lots();
+      expect(l!.single.saisiesRemontees, 2);
+      expect(l.single.depose, isNotNull);
     });
 
     test('le dépôt d\'un lot appelle POST /admin/lot et rend le nombre de fiches retenues', () async {
