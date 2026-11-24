@@ -14,6 +14,8 @@ Route::post('/appairage', [RelaisController::class, 'appairage'])->middleware('t
 Route::post('/depot', [RelaisController::class, 'depot'])->middleware('throttle:relais-appareil');
 Route::get('/releve', [RelaisController::class, 'releve'])->middleware('throttle:relais-appareil');
 Route::get('/mere/appareils', [RelaisController::class, 'appareilsMere']);
+// Lot G (24/11/2026) : les silences ouverts par appareil (identifiants, dates, seuils), relevés par la mère pour sa cloche.
+Route::get('/mere/silences', [RelaisController::class, 'silencesMere']);
 Route::get('/pair/appareils', [RelaisController::class, 'appareilsPair']);
 Route::get('/compteur', [RelaisController::class, 'compteur']);
 Route::post('/mere/revoquer', [RelaisController::class, 'revoquer']);

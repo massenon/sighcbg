@@ -14,6 +14,10 @@ return [
     // (Reglages::seuilBattementMs, 5 minutes par défaut, borné) : jamais cette constante.
     'seuil_battement_ms' => (int) env('RELAIS_SEUIL_BATTEMENT_MS', 300000),
 
+    // Crochet du BANC (alerte de silence par poste, 24/11/2026) : honoré seulement quand les crochets du banc sont ouverts (RELAIS_BANC). En production, les délais sont les
+    // réglages DATÉS par type d'appareil (App\Relais\Synchro\Silences, page Alertes du panneau), jamais cette valeur.
+    'silence_ms_banc' => (int) env('RELAIS_SILENCE_MS_BANC', 0),
+
     // Crochets réservés au banc d'essai (altérer / retirer une enveloppe). JAMAIS en production.
     'banc' => (bool) env('RELAIS_BANC', false),
 

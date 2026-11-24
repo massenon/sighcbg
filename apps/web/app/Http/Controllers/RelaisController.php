@@ -6,6 +6,7 @@ use App\Relais\Synchro\Boites;
 use App\Relais\Synchro\Historique;
 use App\Relais\Synchro\ListeBlanche;
 use App\Relais\Synchro\Reglages;
+use App\Relais\Synchro\Silences;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
@@ -256,6 +257,18 @@ class RelaisController extends Controller
             ->selectRaw('appareil as uuid, MAX(n) as max_n')->groupBy('appareil')->get();
 
         return response()->json(['appareils' => $rows]);
+    }
+
+    /** Lot G (24/11/2026) : les SILENCES OUVERTS par appareil (calculés par la tâche planifiée) et les délais en vigueur. Identifiants et dates seulement ; la mère seule. */
+    public function silencesMere(Request $r): JsonResponse
+    {
+        $this->exigerMere($r);
+        $seuils = [];
+        foreach (array_keys(Silences::DEFAUTS) as $type) {
+            $seuils[$type] = Silences::seuilMinutes($type);
+        }
+
+        return response()->json(['silences' => Silences::ouverts(), 'seuils_min' => $seuils]);
     }
 
     public function compteur(Request $r): JsonResponse
