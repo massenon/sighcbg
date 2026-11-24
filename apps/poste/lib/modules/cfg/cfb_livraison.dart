@@ -46,11 +46,20 @@ class LivraisonJeu {
       final champs = cfbChampsDeTestConserves[nom];
       if (champs != null) l = [for (final f in l) {...f, for (final c in champs) c: null}];
       if (nom == 'audit') l = const [];
+      // Données chiffrées de clinique (24/11/2026) : tarifs, catalogues, grilles, assureurs… vidés ; le jeu complet les garde, `docs/donnees-livrees/` en tient les classeurs.
+      if (cfbCollectionsLivreesVides.contains(nom)) l = const [];
       if (nom == 'utilisateurs') l = [for (final u in l) if ('${u['source']}' == 'installation' || avecMotDePasse.contains('${u['id']}')) u];
       sortie[nom] = l;
     });
     return sortie;
   }
+
+  /// Épure le fichier `referentiels.json` : les listes statiques qui amorcent des écrans (analyses, barème de garanties) sont vidées, comme les collections ([cfbReferentielsLivresVides]).
+  /// Pure et idempotente.
+  static Map<String, Object?> epurerReferentiels(Map<String, Object?> brut) => {
+        for (final e in brut.entries)
+          if (cfbReferentielsLivresVides.contains(e.key)) ...(e.value is List ? {e.key: const <Object?>[]} : const <String, Object?>{}) else e.key: e.value
+      };
 
   /// Épure un magasin déjà chargé (les assets d'un build sans jeu sont déjà épurés : sans effet ; garde-fou si un build embarquait trop).
   static void epurerMagasin(Magasin m) {
@@ -58,5 +67,11 @@ class LivraisonJeu {
     final noms = [for (final n in collectionsLivrees()) if (n != 'audit') n];
     // Sur les jeux de DÉPART, sans ouvrir de collection : la persistance se branche ensuite et exige un magasin encore vierge (sinon le poste reste blanc au démarrage).
     m.epurerJeuxDeDepart(epurer, noms);
+    if (m.referentiels.isNotEmpty) {
+      final ref = epurerReferentiels(m.referentiels);
+      m.referentiels
+        ..clear()
+        ..addAll(ref);
+    }
   }
 }

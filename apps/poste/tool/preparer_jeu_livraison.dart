@@ -28,7 +28,7 @@ Map<String, String> fichiersLivraisonSansJeu(String dossierJeu) {
   Fiche sansNuls(Fiche f) => {for (final e in f.entries) if (e.value != null) e.key: e.value};
   return {
     for (final e in epure.entries) '${e.key}.json': e.value.isEmpty ? '[]\n' : '[\n${[for (final f in e.value) jsonEncode(sansNuls(f))].join(',\n')}\n]\n',
-    'referentiels.json': File('$dossierJeu/referentiels.json').readAsStringSync(),
+    'referentiels.json': '${const JsonEncoder.withIndent('  ').convert(LivraisonJeu.epurerReferentiels((jsonDecode(File('$dossierJeu/referentiels.json').readAsStringSync()) as Map).cast<String, Object?>()))}\n',
   };
 }
 

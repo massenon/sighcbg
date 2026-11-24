@@ -34,6 +34,8 @@ class EcranCatalogueTarifaire extends StatelessWidget with EcranMaquette {
   List<Widget> actionsEntete(BuildContext context) {
     final c = ContexteEcran.of(context);
     return [
+      // Le catalogue se lit des prix : son import est celui des tarifs (commande absente sans le droit).
+      ...actionsImporter(context, 'tarifs'),
       BoutonSigh(
           libelle: 'Imprimer le catalogue',
           icone: LucideIcons.printer,
@@ -76,6 +78,20 @@ class EcranCatalogueTarifaire extends StatelessWidget with EcranMaquette {
                   ton: sansPrix > 0 ? TonSigh.danger : TonSigh.succes,
                   indice: 'ligne non facturable'),
             ]),
+            // ÉTAT VIDE (Direction, 24/11/2026) : la livraison sans jeu ne porte ni tarif, ni produit, ni analyse.
+            if (toutes.isEmpty) ...[
+              const SizedBox(height: 12),
+              CarteSigh(
+                  titre: 'Catalogue vide',
+                  child: VideSigh('Le catalogue tarifaire est vide : aucune prestation n’est tarifée sur ce poste.',
+                      key: const Key('cfg-catalogue:vide'),
+                      indice: 'Cette installation est livrée sans grille de prix. Chargez les tarifs par « Importer » (ou à « Tarifs et prix »), puis les produits à « Référentiel produits » : le catalogue se remplit de lui-même. Un prix absent se dit « à valider », jamais zéro.',
+                      icone: LucideIcons.bookMarked,
+                      action: Wrap(spacing: 8, children: [
+                        ...actionsImporter(ctx, 'tarifs'),
+                        if (_peutVoirTarifs(c)) BoutonSigh(libelle: 'Ouvrir « Tarifs et prix »', icone: LucideIcons.tag, variante: VarianteBouton.secondaire, onPressed: () => c.aller('cfg-tarifs')),
+                      ]))),
+            ],
             const SizedBox(height: 16),
             OngletsSigh(onglets: [
               for (final k in _composantes)

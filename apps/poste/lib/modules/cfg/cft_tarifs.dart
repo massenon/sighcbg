@@ -39,6 +39,8 @@ class EcranTarifsEtPrix extends StatefulWidget with EcranMaquette {
     return [
       // La commande d'écriture est ABSENTE sans le droit d'éditer (jamais grisée).
       if (c.droit.editer) BoutonSigh(libelle: 'Nouvelle prestation', icone: LucideIcons.plus, onPressed: () => _modaleProposition(context, c, null)),
+      // L'import des tarifs : commande ABSENTE sans le droit d'importer ce jeu (réservé au poste principal).
+      ...actionsImporter(context, 'tarifs'),
       BoutonSigh(
           libelle: 'Imprimer la grille',
           icone: LucideIcons.printer,
@@ -222,6 +224,18 @@ class _EtatTarifs extends State<EcranTarifsEtPrix> {
                   ton: sansPrix > 0 ? TonSigh.danger : TonSigh.succes,
                   indice: 'ligne non facturable'),
             ]),
+            // ÉTAT VIDE (Direction, 24/11/2026) : la livraison sans jeu ne porte aucun tarif. Le dire, et mener à l'import (quand le profil l'a) ou à la saisie.
+            if (tous.isEmpty) ...[
+              const SizedBox(height: 12),
+              CarteSigh(
+                  titre: 'Aucune prestation tarifée',
+                  child: VideSigh('Aucun tarif n’est chargé sur ce poste.',
+                      key: const Key('cft:vide-referentiel'),
+                      indice: 'Cette installation est livrée sans grille de prix. Chargez vos classeurs de tarifs par « Importer » (modèle : un classeur par famille, prix non assuré, prix assuré et date d’effet obligatoires), '
+                          '${c.droit.editer ? 'ou saisissez la première prestation par « Nouvelle prestation ». ' : ''}Un prix absent se dit « à valider », jamais zéro.',
+                      icone: LucideIcons.tags,
+                      action: Wrap(spacing: 8, children: actionsImporter(ctx, 'tarifs')))),
+            ],
             // VALIDATION EN LOT (Direction, 21/11/2026) : absente sans le geste « décider un prix », absente quand aucun prix n'est provisoire.
             if (peutDecider && tarPrixProvisoires(h, _jour(c)).isNotEmpty) ...[
               const SizedBox(height: 12),

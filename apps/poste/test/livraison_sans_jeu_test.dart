@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/shell/recherche_globale.dart' show ecranOuvertAuRole;
@@ -67,7 +68,17 @@ void main() {
     }
     expect(jsonDecode(fichiers['audit.json']!), isEmpty);
     expect(jsonDecode(fichiers['utilisateurs.json']!), isEmpty, reason: 'les comptes sans mot de passe du jeu partent');
-    expect(fichiers['referentiels.json'], File('$jeu/referentiels.json').readAsStringSync());
+    // 24/11/2026 (Direction) : le référentiel statique livré ne porte plus la liste des analyses ni le barème de garanties (exportés dans docs/donnees-livrees), mais garde `typesChambre` et `paramFiscal`.
+    final ref = (jsonDecode(fichiers['referentiels.json']!) as Map).cast<String, Object?>();
+    final refComplet = (jsonDecode(File('$jeu/referentiels.json').readAsStringSync()) as Map).cast<String, Object?>();
+    expect(ref['analyses'], isEmpty);
+    expect(ref.containsKey('garanties'), isFalse);
+    expect(ref['typesChambre'], refComplet['typesChambre']);
+    expect(ref['paramFiscal'], refComplet['paramFiscal']);
+    // Les collections de données chiffrées : des fichiers `[]` (le nombre de fichiers livrés ne change pas).
+    for (final n in cfbCollectionsLivreesVides) {
+      if (fichiers.containsKey('$n.json')) expect(jsonDecode(fichiers['$n.json']!), isEmpty, reason: n);
+    }
   });
 
   test('un build sans jeu démarre à ZÉRO patient, facture et lot de stock, avec la configuration intacte', () {
@@ -77,7 +88,7 @@ void main() {
     }
     final ref = complet();
     // Services, spécialités, tarifs, plan comptable, rôles et droits : les mêmes fiches que le jeu complet (rien de perdu).
-    for (final n in ['secteurs', 'specialites', 'catalogueTarifs', 'tarifs', 'versionsTarif', 'comptes', 'rbac', 'rolesBase', 'modulesManifeste', 'modulesActifs', 'actes', 'analyses', 'assureurs', 'postes', 'naturesFacture', 'chambres', 'lits']) {
+    for (final n in ['secteurs', 'specialites', 'comptes', 'rbac', 'rolesBase', 'modulesManifeste', 'modulesActifs', 'postes', 'naturesFacture', 'typesPiece', 'typesVersement', 'modalitesVersement', 'chambres', 'lits']) {
       expect(m.collection(n).toutes.length, ref.collection(n).toutes.length, reason: n);
       expect(jsonEncode(m.collection(n).toutes), jsonEncode(ref.collection(n).toutes), reason: n);
     }
@@ -85,9 +96,14 @@ void main() {
     expect(m.collection('specialites').actives.length, 14);
     expect(m.collection('comptes').actives.length, greaterThan(1000));
     expect(m.collection('rolesBase').actives, isNotEmpty);
-    expect(m.collection('catalogueTarifs').actives, isNotEmpty);
-    // « Tarifs sans prix » : la livraison ne porte aucun prix que le jeu complet ne porte pas (même contenu, octet pour octet).
-    expect(jsonEncode(m.collection('tarifs').toutes), jsonEncode(ref.collection('tarifs').toutes));
+    // ÉCART VOULU du 24/11/2026 (Direction : « tout exporter en xlsx puis tout vider ») : tarifs, catalogues, analyses, imagerie, assureurs, garanties, grilles… sont VIDES,
+    // alors que le jeu complet les porte ; leurs classeurs sont dans `docs/donnees-livrees/`.
+    for (final n in cfbCollectionsLivreesVides) {
+      expect(m.collection(n).toutes, isEmpty, reason: '$n est vidé en livraison sans jeu');
+    }
+    expect(ref.collection('tarifs').toutes, isNotEmpty, reason: 'le jeu complet (tests, démonstration) les garde');
+    expect(m.referentiel('analyses'), isEmpty);
+    expect(m.referentiels.containsKey('garanties'), isFalse);
   });
 
   Object? sansNuls(Object? v) => v is Map ? {for (final e in v.entries) if (e.value != null) e.key: sansNuls(e.value)} : (v is List ? [for (final x in v) sansNuls(x)] : v);
@@ -98,6 +114,7 @@ void main() {
     cfbViderActivite(vide, 'parité livraison sans jeu');
     for (final n in LivraisonJeu.collectionsLivrees()) {
       if (n == 'audit') continue; // le vidage y écrit sa ligne de trace
+      if (cfbCollectionsLivreesVides.contains(n)) continue; // écart voulu du 24/11/2026 : le vidage du jeu GARDE ces données de configuration, la livraison les retire
       expect(jsonEncode(sansNuls(m.collection(n).toutes)), jsonEncode(sansNuls(vide.collection(n).toutes)), reason: n);
     }
   });
@@ -169,5 +186,51 @@ void main() {
     LivraisonJeu.sansJeu = true;
     c = await s.constats(const ConfigPoste(mode: ModePoste.fileul), null);
     expect(c['jeu_depart'], isTrue);
+  });
+
+  // --- ÉCRANS DE TARIFICATION DU BUILD SANS JEU (Direction, 24/11/2026) : état vide clair, aucune exception sur des collections vides. ---
+  const ecransTarification = [
+    'cfg-tarifs', 'cfg-catalogue', 'cfg-certificats', 'cfg-types-piece', 'cfg-imagerie-catalogue', 'm1-pieces', 'm2-tarifs-consultation', 'm5-catalogue',
+    'm9-compagnies', 'm9-conventions', 'm10-primes', 'm10-sanctions', 'm13-repertoire-ambulances', 'm6-etiquetage', 'm3-chambres',
+  ];
+  for (final e in ecransTarification) {
+    casM14("build sans jeu : « $e » s’ouvre sans exception sur des données vidées", (t) async {
+      LivraisonJeu.sansJeu = true;
+      await ouvrirM14(t, sansJeu(), e, role: 'admin');
+      expect(t.takeException(), isNull, reason: e);
+      expect(find.byType(Scaffold).evaluate().isNotEmpty || find.byType(Text).evaluate().isNotEmpty, isTrue);
+    });
+  }
+
+  casM14("build sans jeu : « Tarifs et prix » dit qu’aucun tarif n’est chargé et propose l’import", (t) async {
+    LivraisonJeu.sansJeu = true;
+    await ouvrirM14(t, sansJeu(), 'cfg-tarifs', role: 'admin');
+    expect(find.byKey(const Key('cft:vide-referentiel')), findsOneWidget);
+    expect(find.text('Aucun tarif n’est chargé sur ce poste.'), findsOneWidget);
+    expect(find.byKey(const Key('importer-tarifs')), findsWidgets, reason: 'bouton Importer (en-tête et état vide)');
+    expect(find.text('Prestations tarifées'), findsOneWidget);
+  });
+
+  casM14("build sans jeu : « Catalogue tarifaire » dit qu’il est vide et propose l’import", (t) async {
+    LivraisonJeu.sansJeu = true;
+    await ouvrirM14(t, sansJeu(), 'cfg-catalogue', role: 'admin');
+    expect(find.byKey(const Key('cfg-catalogue:vide')), findsOneWidget);
+    expect(find.byKey(const Key('importer-tarifs')), findsWidgets);
+  });
+
+  casM14("build AVEC jeu : « Tarifs et prix » ne montre PAS l’état vide (le jeu garde ses tarifs)", (t) async {
+    await ouvrirM14(t, magasinM14(), 'cfg-tarifs', role: 'admin');
+    expect(find.byKey(const Key('cft:vide-referentiel')), findsNothing);
+  });
+
+  test('CLIQUET : un build sans jeu ne livre que de la configuration structurelle (liste fermée ; toute autre collection non vide casse ce test)', () {
+    const structurelles = {
+      'naturesFacture', 'unitesLabo', 'regimesTravail', 'pathologies', 'ptaAxes', 'ptaEtats', 'ptaFinancements', 'secteurs', 'postes', 'typesPiece', 'modelesMessage', 'enquetes',
+      'specialites', 'situationsAib', 'baremeAib', 'parametresAib', 'fichesDocumentaires', 'comptes', 'banques', 'centresCouts', 'rbac', 'rolesBase', 'modulesManifeste', 'modelesBadge',
+      'identiteLegale', 'obligationsFiscales', 'typesVersement', 'modalitesVersement',
+    };
+    final m = sansJeu();
+    final nonVides = {for (final n in LivraisonJeu.collectionsLivrees()) if (m.collection(n).toutes.isNotEmpty) n};
+    expect(nonVides.difference(structurelles), isEmpty, reason: 'données de clinique restantes : à vider (cfbCollectionsLivreesVides) et à exporter (tool/exporter_jeu_xlsx.dart)');
   });
 }
