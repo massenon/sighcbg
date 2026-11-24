@@ -136,7 +136,8 @@ Uint8List ecrireClasseur(List<FeuilleXlsx> feuilles) {
         '${chaines.map((s) => '<si><t xml:space="preserve">${_echappe(s)}</t></si>').join()}</sst>',
   };
   final archive = Archive();
-  void ajouter(String nom, String contenu) => archive.addFile(ArchiveFile.bytes(nom, utf8.encode(contenu)));
+  // Horodatage FIXE des entrées de l'archive : deux écritures du même contenu donnent les mêmes octets (exports déterministes, `tool/exporter_jeu_xlsx.dart`).
+  void ajouter(String nom, String contenu) => archive.addFile(ArchiveFile.bytes(nom, utf8.encode(contenu))..lastModTime = 1795478400..creationTime = 1795478400);
   partie.forEach(ajouter);
   for (var i = 0; i < xmlFeuilles.length; i++) {
     ajouter('xl/worksheets/sheet${i + 1}.xml', xmlFeuilles[i]);
