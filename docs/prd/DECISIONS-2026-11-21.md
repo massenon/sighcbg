@@ -392,3 +392,9 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Manuels | Agent Radiologie et Agent Assurance | AJOUTER le manuel d'utilisation de l'Agent Radiologie et celui de l'Agent Assurance, en PDF, à plat dans `docs/manuels` |
 | Suite de tests | 28 échecs du poste | À CORRIGER tous (échecs réels, reproduits fichier par fichier) avant le build final |
 | Installation d'essai | Ordre | Après la fusion de tous les lots : désinstaller, supprimer `%LOCALAPPDATA%\SIGHCBG`, reconstruire et installer |
+
+## Décision du 24/11/2026 (création des rôles Agent Radiologie et Agent Assurance)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Rôles | Agent Radiologie et Agent Assurance | CRÉER les deux rôles `agent_radiologie` et `agent_assurance` (agents placés sous le Responsable Radiologie et le Responsable Assurance, comme l'Agent Administratif sous son responsable), avec leurs fiches de droits, leur accueil, leur poste dans l'organigramme et leurs manuels PDF à plat dans `docs/manuels` |
