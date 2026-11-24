@@ -398,3 +398,10 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Sujet | Point | Décision |
 |---|---|---|
 | Rôles | Agent Radiologie et Agent Assurance | CRÉER les deux rôles `agent_radiologie` et `agent_assurance` (agents placés sous le Responsable Radiologie et le Responsable Assurance, comme l'Agent Administratif sous son responsable), avec leurs fiches de droits, leur accueil, leur poste dans l'organigramme et leurs manuels PDF à plat dans `docs/manuels` |
+
+## Correction du 24/11/2026 (manuels des Responsables Radiologie et Assurance ; pas de rôles Agent)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Rôles | Correction : pas de rôles « Agent » | ANNULE la création des rôles `agent_radiologie` et `agent_assurance` (demande mal comprise) : la Direction parlait du RESPONSABLE RADIOLOGIE et du RESPONSABLE ASSURANCE, qui existent déjà. AUCUN rôle « Agent Radiologie » ni « Agent Assurance » n'est créé, pour éviter la confusion |
+| Manuels | Responsable Radiologie et Responsable Assurance | ÉCRIRE le manuel d'utilisation du Responsable Radiologie (`responsable_radiologie`) et celui du Responsable Assurance (`responsable_assurance`), en PDF à plat dans `docs/manuels` |
