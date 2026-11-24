@@ -208,3 +208,17 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Modèles de rapports | Téléchargeables et éditables ? Éditeur de texte riche type Quill | Constat : 4 modèles FIXES (nom, destinataire, sections), téléchargeables en PDF, NON éditables ; aucun éditeur de texte riche dans le logiciel. DEMANDE : modèles éditables + éditeur de texte riche (type Quill) |
 
 | Installation d'essai | Ordre | La Direction : ne construire l'installateur et ne réinstaller (désinstaller, supprimer les données `%LOCALAPPDATA%\SIGHCBG`, réinstaller) QU'APRÈS la fin de tous les agents et la fusion complète du travail ; le « go » est donné pour cette étape (23/11/2026) |
+
+## Demandes du 24/11/2026 (suites de l'installation d'essai)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Validation en masse | Paramètres fiscaux (IFU / RCCM) : numérotation des pièces | UN SEUL bouton valide toutes les numérotations et met à jour leur statut ; plus de validation ligne par ligne ; chercher d'autres écrans où la validation en masse accélère |
+| Textes retirés | Relais et caisse | Retirer « dans le fichier .env du relais » (aide du secret de la mère) ; supprimer les bandeaux ELTRADE CC300 (4 : Boîtier physique…, « une machine, deux fonctions » ×2, « Ce réglage DÉCRIT… »), « L'assurance ne couvre pas les certificats… » et « Chaque pièce reçoit un numéro d'ordre… » (images 127 à 133) |
+| Adaptateur ELTRADE CC300 | Recherche | À FAIRE : recherche sur le protocole du boîtier et l'adaptateur |
+| Jeux de données | Export xlsx et vidage complet | TOUT exporter en xlsx (prix des prestations, analyses, imageries, catalogue tarifaire…) puis VIDER : on voyait encore des données dans « Tarifs et prix » et « Catalogue tarifaire » du build sans jeu |
+| Types de pièces certifiantes | Édition et création | Créer et éditer une pièce avec l'ÉDITEUR DE TEXTE RICHE, texte en vigueur avec VARIABLES ; aussi dans « Tarifs certificats et attestations » et « Certificats et attestations » |
+| Boutons d'accès rapide (héros) | Trois boutons par écran | Le bouton « Types de pièces certifiantes » manque ; revoir les boutons selon l'écran, et prévoir un bouton d'IMPORTATION parmi les trois quand l'écran gère l'import |
+| Barre supérieure | Synchronisation | Icône de synchronisation avec une modale du statut : Envoi, Échec, À jour ; boutons Actualiser, Envoyer, Recevoir, Envoi sur tous les postes fileuls (chez la mère) et Détails |
+| Corrections demandées | Constats du pilotage | Pastille « Hors ligne » alors que la mère est activée ; compteur « Comptes utilisateurs » du tableau de bord à 0 ; double facteur de l'administrateur « Non requis » ; avatar du compte de secours |
+| Pilotage | Étape 2 puis code d'appairage | Valider l'étape 2 de l'assistant, puis générer le code d'appairage du second PC |
