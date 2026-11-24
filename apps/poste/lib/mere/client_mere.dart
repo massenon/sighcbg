@@ -4,10 +4,13 @@ import 'package:http/http.dart' as http;
 
 /// Erreur nommée renvoyée par le service de la mère (`code` + `motif`) — affichée telle quelle, jamais reformulée.
 class ErreurMere implements Exception {
-  ErreurMere(this.statut, this.code, this.motif);
+  ErreurMere(this.statut, this.code, this.motif, [this.geste = '']);
   final int statut;
   final String code;
   final String motif;
+
+  /// Le geste de correction que la mère a nommé avec son refus ; vide quand elle n'en a pas donné.
+  final String geste;
   @override
   String toString() => motif.isEmpty ? code : '$code — $motif';
 }
@@ -244,7 +247,7 @@ class ClientMere {
     if (rep.statusCode >= 400) {
       final m = decode is Map ? decode : const {};
       throw ErreurMere(rep.statusCode,
-          '${m['code'] ?? 'http_${rep.statusCode}'}', '${m['motif'] ?? ''}');
+          '${m['code'] ?? 'http_${rep.statusCode}'}', '${m['motif'] ?? ''}', '${m['geste'] ?? ''}');
     }
     return decode is Map ? decode.cast<String, Object?>() : {'liste': decode};
   }

@@ -58,6 +58,8 @@ import 'modules/registre.dart';
 import 'shell/coque.dart';
 import 'shell/fenetre_poste.dart';
 import 'sync/etat_sync.dart';
+import 'sync/liaison_sync.dart';
+import 'sync/source_sync.dart';
 import 'sync/synchro_fileul.dart';
 import 'sync/configuration_sync.dart';
 import 'core/plages_codes.dart';
@@ -663,7 +665,26 @@ Future<void> main() async {
           ? null
           : (context) => ouvrirModaleTrancher(context, magasin: magasin, moteur: moteurPair!, role: session?.role ?? roleDev),
       fenetre: fenetre,
-      etatSync: moteur.source()));
+      liaisonSync: liaisonSyncDuPoste(moteur)));
+}
+
+/// LA LIAISON QUE LA BARRE SUPÉRIEURE JUGE (24/11/2026), choisie selon ce que le poste EST :
+///  - la MÈRE : sa liaison au relais, lue à son propre service local (pas de moteur de fileul : elle n'est appairée à personne, il disait « Hors ligne » à tort) ;
+///  - un FILEUL appairé : sa liaison à la mère ; un poste jamais appairé : « Autonome ».
+/// Chaque liaison naît à la demande (une seule fois) : un poste mère ne sonde pas un moteur de fileul, et inversement.
+LiaisonSynchro Function(bool estMere) liaisonSyncDuPoste(MoteurFileul moteur) {
+  LiaisonSynchro? fileul, mere;
+  return (estMere) {
+    if (estMere) {
+      if (mere != null) return mere!;
+      final client = ClientMere(base: Uri.parse(adresseMere), secretAdmin: secretAdminMere);
+      final source = SourceSyncPeriodique(lire: () => lireLiaisonMere(client), intervalle: const Duration(seconds: 3));
+      return mere = LiaisonSynchro(etat: source, actions: ActionsSynchroMere(client, source));
+    }
+    if (fileul != null) return fileul!;
+    final source = moteur.source();
+    return fileul = LiaisonSynchro(etat: source, actions: moteur.actions(source));
+  };
 }
 
 class SighPoste extends StatelessWidget {
@@ -674,6 +695,7 @@ class SighPoste extends StatelessWidget {
       this.controleur,
       this.client,
       this.etatSync,
+      this.liaisonSync,
       this.ouvrirTrancher,
       this.magasin,
       this.horloge,
@@ -699,6 +721,9 @@ class SighPoste extends StatelessWidget {
   final ControleurPoste? controleur;
   final ClientMere? client;
   final SourceEtatSync? etatSync;
+
+  /// La liaison du poste (état et gestes de la barre supérieure) selon son rôle : mère (relais), fileul (mère) ou autonome. `etatSync` (essais) l'emporte quand il est donné.
+  final LiaisonSynchro Function(bool estMere)? liaisonSync;
 
   /// Ouvre la modale « Conflits à trancher » (présente seulement si le mode pair est actif).
   final Future<void> Function(BuildContext)? ouvrirTrancher;
@@ -734,7 +759,8 @@ class SighPoste extends StatelessWidget {
         ? (client ??
             ClientMere(base: Uri.parse(adresseMere), secretAdmin: secretAdminMere))
         : null;
-    final SourceEtatSync source = etatSync ?? ValueNotifier(const EtatSync(niveau: NiveauSync.horsLigne));
+    final liaison = etatSync == null ? liaisonSync?.call(cfg.estMere) : null;
+    final SourceEtatSync source = etatSync ?? liaison?.etat ?? ValueNotifier(const EtatSync(niveau: NiveauSync.horsLigne));
     return CoquePoste(
       key: ValueKey(cfg.mode),
       config: cfg,
@@ -748,6 +774,7 @@ class SighPoste extends StatelessWidget {
       magasin: magasin,
       horloge: horloge,
       etatSync: source,
+      actionsSync: liaison?.actions,
     );
   }
 }

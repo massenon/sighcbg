@@ -12,6 +12,7 @@ import 'dart:math';
 import 'package:sigh_domaine/sigh_domaine.dart' show DocErreur, anneeCreationDossier, codePatient, docSha256, majStatutEcartVersion, schemaDonneesCourant;
 
 import 'commun.dart';
+import 'depot.dart' show Verrou;
 import 'fichiers.dart';
 import 'pont.dart' show Enveloppes;
 
@@ -356,7 +357,43 @@ class Fileul {
   /// Le format des données que ce poste déclare à la mère (en-tête `X-Sigh-Schema`) : par défaut celui du logiciel ; le poste y branche celui de SON magasin (explicitement migré).
   int Function()? schemaDonnees;
 
-  Future<void> cycle() async {
+  /// Un seul échange avec la mère à la fois : la boucle permanente et les gestes manuels de la barre supérieure (« Envoyer », « Recevoir ») passent par la même file, jamais deux lectures du journal entremêlées.
+  final Verrou _verrouEchange = Verrou();
+
+  Future<void> cycle() => _verrouEchange.executer(_cycleBrut);
+
+  /// « Envoyer » et « Recevoir » de la barre supérieure (24/11/2026) : pousse la file et/ou tire le journal de la mère MAINTENANT, sans attendre la boucle. Un refus se nomme (`Err` : code, motif en
+  /// français courant, geste) : poste suspendu, mère injoignable, mère qui refuse. Un échange réussi date la dernière synchronisation.
+  Future<void> echangerMaintenant({bool pousser = false, bool tirerAussi = false}) => _verrouEchange.executer(() async {
+        if (etat.suspendu) throw Err(423, 'poste_suspendu', 'Ce poste est suspendu par la mère : aucune saisie ne part.', {'geste': 'Demander à l’administrateur de réactiver ce poste'});
+        try {
+          if (tirerAussi) await tirer();
+          // Rien à pousser : on éprouve quand même la liaison (une lecture d'une opération, rien d'appliqué), pour qu'un « Envoyer » vers une mère éteinte ne réponde jamais « envoyé ».
+          if (pousser && !tirerAussi) await http1('GET', '/sync/pull?depuis=${base.meta('curseur')}&limite=1&epoch=${base.meta('epoch')}');
+          if (pousser) await envoyer();
+          etat.horsLigne = false;
+          etat.tentatives = 0;
+          etat.derniereErreur = null;
+          final t = maintenant();
+          _dernierOkEcrit = t;
+          base.poserMeta('dernier_ok', t);
+        } on _Suspendu {
+          etat.derniereErreur = 'suspendu';
+          throw Err(423, 'poste_suspendu', 'Ce poste vient d’être suspendu par la mère : aucune saisie ne part.', {'geste': 'Demander à l’administrateur de réactiver ce poste'});
+        } on _Epoque {
+          throw Err(409, 'epoque_inconnue', 'La mère a changé d’époque : ce poste doit reprendre son état depuis elle.', {'geste': 'Laisser le poste se resynchroniser, puis réessayer'});
+        } on _ErrHttp catch (e) {
+          throw Err(e.statut, e.code ?? 'http_${e.statut}', '${e.corps['motif'] ?? 'La mère a refusé la demande (${e.statut}).'}', {'geste': '${e.corps['geste'] ?? 'Lire le motif et corriger, puis réessayer'}'});
+        } on Err {
+          rethrow;
+        } on TimeoutException {
+          throw Err(503, 'mere_ne_repond_pas', 'La mère n’a pas répondu à temps.', {'geste': 'Vérifier que le poste mère est allumé et relié au réseau, puis réessayer'});
+        } catch (_) {
+          throw Err(503, 'mere_injoignable', 'La mère est injoignable depuis ce poste.', {'geste': 'Vérifier le réseau et l’adresse de la mère, puis réessayer'});
+        }
+      });
+
+  Future<void> _cycleBrut() async {
     if (etat.suspendu) return;
     etat.cycles++;
     try {

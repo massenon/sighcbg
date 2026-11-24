@@ -920,6 +920,23 @@ class Mere {
     return Appareil(a['uuid'] as String, a['role'] as String, a['profil'] as String?, a['fonction'] as String?, a['service'] as String?);
   }
 
+  /// L'icône de synchronisation de la barre supérieure (24/11/2026) : l'état RÉEL de la liaison au relais, et les trois gestes (envoyer, recevoir, demander aux fileuls). Droit d'administration ;
+  /// un refus se nomme (`code`, `motif`, `geste`).
+  Future<Map<String, Object?>> routeSynchroBarre(String cle, HttpRequest req) async {
+    adminOk(req);
+    switch (cle) {
+      case 'GET /admin/synchro/liaison':
+        return liaisonRelaisMere(this);
+      case 'POST /admin/synchro/envoyer':
+        return pont.envoyerMaintenant();
+      case 'POST /admin/synchro/recevoir':
+        return pont.recevoirMaintenant();
+      case 'POST /admin/synchro/fileuls':
+        return demanderSynchroFileuls(this);
+    }
+    throw Err(404, 'commande_inconnue', 'Cette commande de synchronisation n’existe pas.');
+  }
+
   void adminOk(HttpRequest req) {
     if (req.headers.value('x-admin') != cfg.admin) throw Err(403, 'admin_requis', 'Accès administrateur requis.');
   }
@@ -1842,6 +1859,8 @@ class Mere {
         final cle = '${req.method} ${req.uri.path}';
         out = cle == 'POST /admin/code-mobile'
             ? await codeMobile(req, b)
+            : req.uri.path.startsWith('/admin/synchro/')
+                ? await routeSynchroBarre(cle, req) // réseau (relais) : jamais sous le verrou de la base
             : req.uri.path.startsWith('/admin/horssite/')
                 ? await routeHorsSite(cle, req, b, q) // réseau et disque : jamais sous le verrou de la base
                 : req.uri.path.startsWith('/admin/satisfaction/')

@@ -4,15 +4,41 @@ import 'package:flutter/material.dart';
 import '../core/theme.dart';
 
 /// Ce que l'agent doit pouvoir lire à tout instant (spec §5.8, EF-SYNC-14) : jamais un voyant muet.
-enum NiveauSync { synchronise, enCours, enRetard, horsLigne, suspendu }
+enum NiveauSync { synchronise, enCours, enRetard, horsLigne, suspendu, autonome }
+
+/// À QUOI CE POSTE EST RELIÉ (24/11/2026) : la mère se juge sur sa liaison au RELAIS, un fileul sur sa liaison à la MÈRE, un poste autonome n'a aucune liaison à juger.
+enum LiaisonPoste { autonome, fileul, mere }
+
+/// Un échec récent de la liaison, NOMMÉ : un code stable, un motif en français courant, le geste qui le corrige. Jamais un message technique brut.
+class EchecSync {
+  const EchecSync({required this.code, required this.motif, this.geste = '', this.quand});
+  final String code, motif, geste;
+  final DateTime? quand;
+}
 
 class EtatSync {
   const EtatSync(
       {required this.niveau,
       this.enAttente = 0,
       this.aTraiter = 0,
-      this.depuis});
+      this.depuis,
+      this.liaison,
+      this.dernierSucces,
+      this.echecs = const [],
+      this.detail = ''});
   final NiveauSync niveau;
+
+  /// Ce que ce poste juge ; `null` : source sans notion de liaison (essais, ancien câblage).
+  final LiaisonPoste? liaison;
+
+  /// L'instant du dernier échange RÉUSSI (battement vers le relais pour la mère, cycle vers la mère pour un fileul) ; `null` : aucun connu.
+  final DateTime? dernierSucces;
+
+  /// Les échecs récents nommés (refus de la mère, relais qui ne répond pas, poste suspendu…).
+  final List<EchecSync> echecs;
+
+  /// Une phrase de français courant qui dit la situation (le jugement du domaine), pour la fenêtre « Synchronisation ».
+  final String detail;
 
   /// Opérations saisies localement qui n'ont pas encore été acceptées par la mère.
   final int enAttente;
@@ -35,9 +61,34 @@ class EtatSync {
         return 'Hors ligne';
       case NiveauSync.suspendu:
         return 'Poste suspendu';
+      case NiveauSync.autonome:
+        return 'Autonome';
     }
   }
 }
+
+/// Les quatre états que la barre supérieure dit en un coup d'œil (plus « En retard » et « Autonome » quand ils sont vrais).
+enum VoyantSync { aJour, envoi, echec, retard, horsLigne, autonome }
+
+/// L'état global lu pour l'icône et pour la fenêtre : [enAction] vaut vrai pendant un « Envoyer » ou un « Recevoir » demandé à la main.
+/// Ordre : autonome > hors ligne (la liaison est coupée, c'est la cause) > envoi en cours > échec (refus nommé, poste suspendu) > en retard > à jour.
+VoyantSync voyantDe(EtatSync e, {bool enAction = false}) {
+  if (e.niveau == NiveauSync.autonome) return VoyantSync.autonome;
+  if (e.niveau == NiveauSync.horsLigne) return VoyantSync.horsLigne;
+  if (enAction || e.niveau == NiveauSync.enCours) return VoyantSync.envoi;
+  if (e.niveau == NiveauSync.suspendu || e.echecs.isNotEmpty || e.aTraiter > 0) return VoyantSync.echec;
+  if (e.niveau == NiveauSync.enRetard) return VoyantSync.retard;
+  return VoyantSync.aJour;
+}
+
+String libelleVoyant(VoyantSync v) => switch (v) {
+      VoyantSync.aJour => 'À jour',
+      VoyantSync.envoi => 'Envoi en cours',
+      VoyantSync.echec => 'Échec',
+      VoyantSync.retard => 'En retard',
+      VoyantSync.horsLigne => 'Hors ligne',
+      VoyantSync.autonome => 'Autonome',
+    };
 
 /// Source d'état : l'interface ne connaît pas le moteur (`sigh_sync`), elle écoute une valeur.
 typedef SourceEtatSync = ValueListenable<EtatSync>;
@@ -55,6 +106,7 @@ class PastilleSync extends StatelessWidget {
         NiveauSync.enRetard => (ThemeSigh.attention, ThemeSigh.attentionFond),
         NiveauSync.horsLigne => (ThemeSigh.attention, ThemeSigh.attentionFond),
         NiveauSync.suspendu => (ThemeSigh.danger, ThemeSigh.dangerFond),
+        NiveauSync.autonome => (ThemeSigh.navy, ThemeSigh.navyDoux),
       };
 
   String _duree(Duration d) {

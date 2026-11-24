@@ -13,9 +13,25 @@ class InstantaneSync {
       this.enAttente = 0,
       this.aTraiter = 0,
       this.tentatives = 0,
-      this.derniereErreur});
+      this.derniereErreur,
+      this.autonome = false,
+      this.enRetard = false,
+      this.liaison,
+      this.dernierSucces,
+      this.echecs = const [],
+      this.detail = ''});
+
+  /// Ce poste n'a aucune liaison à juger (aucune mère rejointe, ou mère sans relais) : « Autonome », jamais « Hors ligne ».
+  final bool autonome;
+  final LiaisonPoste? liaison;
+  final DateTime? dernierSucces;
+  final List<EchecSync> echecs;
+  final String detail;
   final bool horsLigne;
   final bool suspendu;
+
+  /// Le jugement du domaine dit « en retard » (battement tardif vers le relais, dernier échange ancien).
+  final bool enRetard;
   final int enAttente;
   final int aTraiter;
   final int tentatives;
@@ -36,25 +52,22 @@ typedef LireInstantane = Future<InstantaneSync> Function();
 /// Règle de lecture, dans l'ordre : suspendu > hors ligne > en retard (des opérations attendent) > synchronisé.
 /// Une panne du moteur lui-même se lit « hors ligne » : jamais un voyant resté vert faute de réponse.
 EtatSync lireEtat(InstantaneSync i, {DateTime? depuis}) {
-  if (i.suspendu)
-    return EtatSync(
-        niveau: NiveauSync.suspendu,
-        enAttente: i.enAttente,
-        aTraiter: i.aTraiter,
-        depuis: depuis);
-  if (i.horsLigne)
-    return EtatSync(
-        niveau: NiveauSync.horsLigne,
-        enAttente: i.enAttente,
-        aTraiter: i.aTraiter,
-        depuis: depuis);
-  if (i.enAttente > 0)
-    return EtatSync(
-        niveau: NiveauSync.enCours,
-        enAttente: i.enAttente,
-        aTraiter: i.aTraiter,
-        depuis: depuis);
-  return EtatSync(niveau: NiveauSync.synchronise, aTraiter: i.aTraiter);
+  EtatSync fait(NiveauSync n, {bool avecDepuis = true}) => EtatSync(
+      niveau: n,
+      enAttente: i.enAttente,
+      aTraiter: i.aTraiter,
+      depuis: avecDepuis ? depuis : null,
+      liaison: i.liaison,
+      dernierSucces: i.dernierSucces,
+      echecs: i.echecs,
+      detail: i.detail);
+  if (i.autonome) return fait(NiveauSync.autonome, avecDepuis: false);
+  if (i.suspendu) return fait(NiveauSync.suspendu);
+  if (i.horsLigne) return fait(NiveauSync.horsLigne);
+  // La mère se juge au relais : « en retard » vient du jugement du domaine (battement tardif), pas d'un compte d'opérations.
+  if (i.enRetard) return fait(NiveauSync.enRetard);
+  if (i.enAttente > 0) return fait(NiveauSync.enCours);
+  return fait(NiveauSync.synchronise, avecDepuis: false);
 }
 
 /// Source d'état alimentée par l'interrogation périodique du moteur. `depuis` ne change que lorsque le NIVEAU change :
@@ -85,14 +98,20 @@ class SourceSyncPeriodique extends ValueNotifier<EtatSync> {
     }
     if (_fini) return;
     var e = lireEtat(i);
-    final depuis = e.niveau == value.niveau && value.depuis != null
-        ? value.depuis
-        : (e.niveau == NiveauSync.synchronise ? null : _maintenant());
+    // Hors ligne : la coupure date du DERNIER échange réussi quand il est connu (le moteur vient de démarrer, mais la liaison, elle, est coupée depuis).
+    final debut = e.niveau == NiveauSync.horsLigne && i.dernierSucces != null ? i.dernierSucces : null;
+    final depuis = e.niveau == NiveauSync.synchronise || e.niveau == NiveauSync.autonome
+        ? null
+        : (e.niveau == value.niveau && value.depuis != null ? value.depuis : (debut ?? _maintenant()));
     e = EtatSync(
         niveau: e.niveau,
         enAttente: e.enAttente,
         aTraiter: e.aTraiter,
-        depuis: depuis);
+        depuis: depuis,
+        liaison: e.liaison,
+        dernierSucces: e.dernierSucces,
+        echecs: e.echecs,
+        detail: e.detail);
     value = e;
   }
 

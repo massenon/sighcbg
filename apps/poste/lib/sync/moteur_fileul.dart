@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:sigh_sync/sigh_sync.dart';
 
+import 'etat_sync.dart';
+import 'liaison_sync.dart';
 import 'source_pieces_fileul.dart';
 import 'synchro_fileul.dart';
 import 'source_sync.dart';
@@ -135,10 +137,86 @@ class MoteurFileul {
 
   Future<InstantaneSync> instantane() async {
     final (_, corps) = await _fileul.commande('GET /etat', const {}, const {});
-    return InstantaneSync.depuisEtat((corps! as Map).cast<String, Object?>());
+    final j = (corps! as Map).cast<String, Object?>();
+    final base = InstantaneSync.depuisEtat(j);
+    // Un poste jamais appairé à une mère n'a aucune liaison à juger : « Autonome » (ce n'est pas une panne). La mère elle-même passe ici sans être appairée à quiconque : elle se juge
+    // sur sa liaison au relais, par `lireLiaisonMere`, jamais par ce moteur de fileul.
+    if (!appaire) return const InstantaneSync(autonome: true, liaison: LiaisonPoste.autonome, detail: 'Ce poste n’est rattaché à aucune mère : il travaille seul. Ce n’est pas une panne.');
+    final refus = [for (final r in (j['a_traiter'] as List? ?? const [])) RefusDeLaMere.depuis((r as Map).cast<String, Object?>())];
+    final erreur = base.derniereErreur;
+    return InstantaneSync(
+        horsLigne: base.horsLigne,
+        suspendu: base.suspendu,
+        enAttente: base.enAttente,
+        aTraiter: base.aTraiter,
+        tentatives: base.tentatives,
+        derniereErreur: erreur,
+        liaison: LiaisonPoste.fileul,
+        dernierSucces: dernierSynchro,
+        echecs: [
+          if (erreur != null && erreur.isNotEmpty) echecDepuisErreurFileul(erreur),
+          for (final r in refus) EchecSync(code: r.code, motif: r.motif.isEmpty ? 'La mère a refusé cette saisie.' : r.motif, geste: r.geste),
+        ],
+        detail: base.suspendu
+            ? 'Ce poste est suspendu par la mère : aucune saisie ne part.'
+            : base.horsLigne
+                ? 'La liaison avec la mère est coupée ; les saisies restent ici et partiront au retour.'
+                : 'La liaison avec la mère fonctionne.');
+  }
+
+  /// Ce poste a-t-il déjà été appairé à une mère ? (Un jeton existe, même révoqué depuis : la liaison existe donc, elle est seulement coupée.)
+  bool get appaire => (_fileul.base.meta('jeton') ?? '').isNotEmpty;
+
+  /// « Envoyer » / « Recevoir » de la barre supérieure : un échange MAINTENANT. Refus nommé ([RefusSync]) : poste suspendu, mère injoignable, mère qui refuse.
+  Future<void> echangerMaintenant({bool pousser = false, bool tirer = false}) async {
+    if (!appaire) {
+      throw const RefusSync(code: 'poste_non_appaire', motif: 'Ce poste n’est rattaché à aucune mère : il n’a rien à envoyer ni à recevoir.', geste: 'Rejoindre une clinique avec l’assistant d’installation');
+    }
+    try {
+      await _fileul.echangerMaintenant(pousser: pousser, tirerAussi: tirer);
+    } on Err catch (e) {
+      throw RefusSync(code: e.code, motif: e.motif, geste: '${e.corps['geste'] ?? ''}');
+    }
   }
 
   SourceSyncPeriodique source(
           {Duration intervalle = const Duration(seconds: 2)}) =>
       SourceSyncPeriodique(lire: instantane, intervalle: intervalle);
+
+  /// Les gestes de la fenêtre « Synchronisation » d'un fileul (aucun « envoi sur tous les postes » : c'est le geste de la mère).
+  ActionsSynchro actions(SourceSyncPeriodique source) => ActionsSynchroFileul(this, source);
+}
+
+class ActionsSynchroFileul implements ActionsSynchro {
+  ActionsSynchroFileul(this._moteur, this._source);
+  final MoteurFileul _moteur;
+  final SourceSyncPeriodique _source;
+
+  @override
+  bool get peutDemanderAuxFileuls => false;
+
+  @override
+  Future<void> actualiser() => _source.actualiser();
+
+  @override
+  Future<void> envoyer() async {
+    try {
+      await _moteur.echangerMaintenant(pousser: true);
+    } finally {
+      unawaited(_source.actualiser());
+    }
+  }
+
+  @override
+  Future<void> recevoir() async {
+    try {
+      await _moteur.echangerMaintenant(tirer: true);
+    } finally {
+      unawaited(_source.actualiser());
+    }
+  }
+
+  @override
+  Future<List<ResultatPosteSync>> demanderAuxFileuls() async => throw const RefusSync(
+      code: 'geste_de_la_mere', motif: 'Seule la mère peut demander l’envoi à tous les postes fileuls.', geste: 'Le demander depuis le poste mère');
 }
