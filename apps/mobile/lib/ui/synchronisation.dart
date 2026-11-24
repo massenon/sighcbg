@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:sigh_domaine/sigh_domaine.dart'
     show
         mobLibelleEcran,
+        mobErrAReappairer,
+        mobErrCleTournee,
+        mobGesteErreurSync,
         mobMessageReappairage,
         mobGesteReappairage,
         mobPhraseCanal,
@@ -31,6 +34,12 @@ class _EtatSynchronisation extends State<EcranSynchronisation> {
   bool _enCours = false;
 
   DateTime _now() => (widget.maintenant ?? DateTime.now)().toUtc();
+
+  static String _date(DateTime d) {
+    final l = d.toLocal();
+    String d2(int n) => n.toString().padLeft(2, '0');
+    return '${d2(l.day)}/${d2(l.month)}/${l.year} à ${d2(l.hour)}h${d2(l.minute)}';
+  }
 
   Future<void> _synchroniser(ExtensionsSynchro ext) async {
     setState(() => _enCours = true);
@@ -72,12 +81,40 @@ class _EtatSynchronisation extends State<EcranSynchronisation> {
               ],
             ]),
             CarteTitre(titre: 'Erreur', enfants: [
-              Text(erreur.isEmpty ? 'Aucune erreur à signaler.' : erreur, key: const Key('synchro-erreur'), style: t.bodyMedium?.copyWith(color: erreur.isEmpty ? null : ThemeSigh.danger)),
+              Semantics(
+                liveRegion: true,
+                child: Text(erreur.isEmpty ? 'Aucune erreur à signaler.' : erreur, key: const Key('synchro-erreur'), style: t.bodyMedium?.copyWith(color: erreur.isEmpty ? null : ThemeSigh.danger)),
+              ),
+              // MESSAGE DÉDIÉ (24/11/2026) : chaque cas (relais injoignable, mère coupée, clé tournée, révoqué, à réappairer) dit AUSSI le geste à faire.
+              if (erreur.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text('À faire : ${mobGesteErreurSync(e.derniereErreur)}', key: const Key('synchro-geste'), style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+              ],
+              if ((e.derniereErreur == mobErrAReappairer || e.derniereErreur == 'jeton_invalide') && (e.nouveauRelais ?? '').isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text('Adresse du nouveau relais : ${e.nouveauRelais}', key: const Key('synchro-nouveau-relais')),
+              ],
+              if (e.derniereErreur == mobErrAReappairer || e.derniereErreur == 'jeton_invalide' || e.derniereErreur == mobErrCleTournee) ...[
+                const SizedBox(height: 8),
+                SizedBox(
+                  height: 48,
+                  child: OutlinedButton(
+                    key: const Key('synchro-saisir-nouveau-code'),
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (c) => EcranAppairage(moteur: m, reappairage: true, apres: () => Navigator.of(c).maybePop()))),
+                    child: const Text('Saisir le nouveau code'),
+                  ),
+                ),
+              ],
             ]),
             CarteTitre(titre: 'Canal', enfants: [
               Text(mobPhraseCanal(horsLigne: e.horsLigne, suspendu: e.suspendu), key: const Key('synchro-canal')),
               const SizedBox(height: 4),
               Text(mobPhrasePublication(e.suspendueLe), key: const Key('synchro-publication')),
+              if (e.cleTourneeLe != null) ...[
+                const SizedBox(height: 4),
+                Text('Clé de ce téléphone renouvelée par la clinique le ${_date(e.cleTourneeLe!)} : le téléphone a suivi seul, rien à faire.', key: const Key('synchro-cle-tournee')),
+              ],
               const SizedBox(height: 4),
               Text(e.protocole == null ? 'Version du protocole : pas encore connue (aucune réponse de la clinique).' : 'Version du protocole : ${e.protocole}', key: const Key('synchro-protocole')),
             ]),

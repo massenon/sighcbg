@@ -92,6 +92,34 @@ void main() {
       expect(find.text('Version du protocole : 1'), findsOneWidget);
     });
 
+    testWidgets('MESSAGE DÉDIÉ (24/11/2026) : relais injoignable, mère coupée, clé tournée, révoqué, à réappairer : un texte et un geste DISTINCTS à l’écran, jamais un code brut', (t) async {
+      final vus = <String>{};
+      for (final code in [mobErrRelaisInjoignable, mobErrMereSilencieuse, mobErrCleTournee, mobErrRevoque, mobErrAReappairer]) {
+        final m = await ouvrir(t, service: svc, etat: EtatMobile(appaire: true, horsLigne: code == mobErrRelaisInjoignable, derniereErreur: code, protocole: 1, nouveauRelais: code == mobErrAReappairer ? 'https://nouveau.exemple.bj' : null));
+        await ouvrirSynchro(t);
+        final texte = t.widget<Text>(find.byKey(const Key('synchro-erreur'))).data!;
+        final geste = t.widget<Text>(find.byKey(const Key('synchro-geste'))).data!;
+        expect(texte, mobTexteErreurSync(code));
+        expect(geste, 'À faire : ${mobGesteErreurSync(code)}');
+        expect('$texte $geste', isNot(contains(code)), reason: 'jamais un code brut ($code)');
+        vus.add(texte);
+        final saisir = find.byKey(const Key('synchro-saisir-nouveau-code'));
+        expect(saisir, code == mobErrAReappairer || code == mobErrCleTournee ? findsOneWidget : findsNothing, reason: 'le bouton de réappairage n’apparaît que là où il sert ($code)');
+        if (code == mobErrAReappairer) expect(find.text('Adresse du nouveau relais : https://nouveau.exemple.bj'), findsOneWidget);
+        expect(m.etat.value.derniereErreur, code);
+        await t.pumpWidget(const SizedBox());
+      }
+      expect(vus.length, 5, reason: 'cinq cas, cinq messages');
+    });
+
+    testWidgets('une rotation de clé SUIVIE se dit sans alarme (rien à faire)', (t) async {
+      await ouvrir(t, service: svc, etat: EtatMobile(appaire: true, horsLigne: false, protocole: 1, cleTourneeLe: instant));
+      await ouvrirSynchro(t);
+      expect(find.byKey(const Key('synchro-cle-tournee')), findsOneWidget);
+      expect(find.textContaining('rien à faire'), findsOneWidget);
+      expect(find.text('Aucune erreur à signaler.'), findsOneWidget);
+    });
+
     testWidgets('sans synchronisation réussie, sans attente ni erreur : il le dit ; « Synchroniser maintenant » lance un tour et la date apparaît', (t) async {
       final m = await ouvrir(t, service: svc, etat: const EtatMobile(appaire: true, horsLigne: true));
       await ouvrirSynchro(t);

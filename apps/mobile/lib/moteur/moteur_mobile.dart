@@ -59,8 +59,14 @@ class EtatMobile {
       this.derniereSyncLe,
       this.derniereErreur,
       this.protocole,
-      this.suspendueLe});
+      this.suspendueLe,
+      this.nouveauRelais,
+      this.cleTourneeLe});
   final bool appaire;
+
+  /// MESSAGE DÉDIÉ (24/11/2026) : l'adresse du nouveau relais annoncée par la mère (« à réappairer »), et la date de la dernière rotation de clé suivie par le téléphone.
+  final String? nouveauRelais;
+  final DateTime? cleTourneeLe;
 
   /// Appairé au relais, mais la mère n'a pas encore répondu : le profil et la fonction viennent d'elle (code d'appairage), le téléphone ne les devine pas.
   final bool enAttenteClinique;
@@ -367,6 +373,8 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDire
         derniereErreur: j['derniere_erreur'] as String?,
         protocole: (j['protocole'] as num?)?.toInt(),
         suspendueLe: (j['suspendue_le'] as num?) == null ? null : DateTime.fromMillisecondsSinceEpoch((j['suspendue_le'] as num).toInt()),
+        nouveauRelais: j['nouveau_relais'] as String?,
+        cleTourneeLe: (j['cle_tournee_le'] as num?) == null ? null : DateTime.fromMillisecondsSinceEpoch((j['cle_tournee_le'] as num).toInt()),
       );
     } catch (_) {
       _etat.value = EtatMobile(appaire: _profil != null, horsLigne: true, enAttenteClinique: _profil == null && (_m.base.meta('jeton') ?? '').isNotEmpty);

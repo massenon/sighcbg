@@ -83,6 +83,12 @@ class Mobile {
   String get uuid => base.meta('uuid')!;
   Enveloppes get _env => Enveloppes(base64.decode(base.meta('cle')!));
 
+  /// Les clés qui ouvrent la boîte : la clé en vigueur puis la précédente (après une rotation, les enveloppes déjà en route restent lisibles).
+  List<Enveloppes> _cles() => [
+        for (final k in const ['cle', 'cle_prec'])
+          if ((base.meta(k) ?? '').isNotEmpty) Enveloppes(base64.decode(base.meta(k)!))
+      ];
+
   // --- état local --------------------------------------------------------------------------------------------
   void appliquer(_S s, Map op, int seq) {
     bool garde(String k) => seq == 0 || nb(s.fieldseq[k]) < seq; // jamais de régression : un op plus ancien que l'état ne s'applique pas
@@ -217,6 +223,8 @@ class Mobile {
     for (final t in ['confirme', 'file', 'envois']) {
       base.exec('DELETE FROM $t');
     }
+    // Message dédié (24/11/2026) : le téléphone dit qu'il est RÉVOQUÉ, pas « hors ligne ».
+    derniereErreur = 'appareil_revoque';
     // Le tableau de bord de la Direction s'efface avec l'appairage révoqué (donnée de la clinique).
     for (final k in ['tableau_direction', 'tableau_direction_avant', 'mon_service']) {
       base.poserMeta(k, '');
@@ -349,6 +357,17 @@ class Mobile {
         }
         base.poserMeta('tableau_direction_recu_le', maintenantMs());
         base.poserMeta('mon_service_recu_le', maintenantMs());
+      case 'cle':
+        // ROTATION DE LA CLÉ du téléphone (« Tourner la clé » à la mère, 24/11/2026) : la clé neuve, reçue chiffrée sous l'ancienne, chiffre tout ce qui suit ; l'ancienne reste lisible
+        // pour les enveloppes déjà en route. Le téléphone suit SEUL : rien à faire pour la personne (l'écran le dit, sans alarme).
+        base.poserMeta('cle_prec', base.meta('cle') ?? '');
+        base.poserMeta('cle', '${p['cle']}');
+        base.poserMeta('cle_tournee_le', maintenantMs());
+      case 'a_reappairer':
+        // « Changer de relais » à la mère (24/11/2026) : la mère l'annonce dans la boîte de l'ANCIEN relais avant de partir ; le téléphone le dit (message dédié) et garde l'adresse
+        // du nouveau relais pour la saisie du nouveau code. Rien n'est effacé.
+        base.poserMeta('a_reappairer', 1);
+        base.poserMeta('nouveau_relais', '${p['adresse'] ?? ''}');
       case 'accuse':
         if (p['erreur'] == 'epoch_inconnue') {
           revoque();
@@ -375,7 +394,10 @@ class Mobile {
     try {
       purgerLotExpire();
       // 1. ma boîte
-      final maxN = (await rel('GET', '/compteur'))['max_n'] as int;
+      final compteur = await rel('GET', '/compteur');
+      final maxN = compteur['max_n'] as int;
+      // Le relais dit, sans rien d'autre, si la MÈRE ne donne plus signe au-delà de SON seuil réglé (24/11/2026) : message dédié « mère coupée ».
+      final mereSilencieuse = compteur['mere_silencieuse'] == true;
       var dernier = base.metaInt('curseur_n');
       while (maxN > dernier) {
         final envs = (await rel('GET', '/releve?dir=vers_mobile&appareil=$uuid&depuis_n=$dernier&limite=50'))['env'] as List;
@@ -388,16 +410,22 @@ class Mobile {
             derniereErreur = 'trou';
             return;
           }
-          Map<String, Object?> p;
-          try {
-            p = await _env.dechiffrer(enveloppe);
-          } catch (_) {
+          Map<String, Object?>? p;
+          for (final c in _cles()) {
+            try {
+              p = await c.dechiffrer(enveloppe);
+              break;
+            } catch (_) {/* clé suivante */}
+          }
+          if (p == null) {
+            // Aucune des clés du téléphone n'ouvre l'enveloppe : clé changée sans qu'il la reçoive, ou message altéré. Message dédié, le téléphone s'arrête sur ce rang.
             alertes.add({'type': 'authentification', 'n': n});
-            derniereErreur = 'authentification';
+            derniereErreur = 'cle_tournee';
             return;
           }
+          final charge = p;
           base.tx(() {
-            recevoir(p);
+            recevoir(charge);
             base.poserMeta('curseur_n', n);
           });
           dernier = n;
@@ -423,14 +451,16 @@ class Mobile {
       }
       horsLigne = false;
       tentatives = 0;
-      derniereErreur = null;
+      // Le relais répond : restent deux cas DÉDIÉS (24/11/2026) que l'écran dit avec leur geste : la mère annonce un changement de relais, ou elle ne donne plus signe.
+      derniereErreur = base.meta('a_reappairer') == '1' ? 'a_reappairer' : (mereSilencieuse ? 'mere_silencieuse' : null);
       base.poserMeta('sync_ok_le', maintenantMs());
     } on _Suspendu {
       return;
     } catch (e) {
       horsLigne = true;
       tentatives++;
-      derniereErreur = e is _ErrRelais ? (e.code ?? 'http_${e.statut}') : 'reseau';
+      // Le relais ne répond pas (réseau du téléphone, relais en panne) : `relais_injoignable`, distinct d'un refus nommé du relais.
+      derniereErreur = e is _ErrRelais ? (e.code ?? 'http_${e.statut}') : 'relais_injoignable';
     }
   }
 
@@ -536,6 +566,9 @@ class Mobile {
           'lot_expire': base.metaInt('lot_expire'), 'droits_maj_le': base.metaInt('droits_maj_le'),
           'derniere_sync_le': base.metaInt('sync_ok_le') == 0 ? null : base.metaInt('sync_ok_le'), 'derniere_erreur': derniereErreur, 'protocole': versionProtocole,
           'suspendue_le': base.metaInt('publication_suspendue_le') == 0 ? null : base.metaInt('publication_suspendue_le'),
+          // 24/11/2026 : l'annonce d'un changement de relais (et la nouvelle adresse, pour la saisie du nouveau code) et la date de la dernière rotation de clé suivie.
+          'a_reappairer': base.meta('a_reappairer') == '1', 'nouveau_relais': (base.meta('nouveau_relais') ?? '').isEmpty ? null : base.meta('nouveau_relais'),
+          'cle_tournee_le': base.metaInt('cle_tournee_le') == 0 ? null : base.metaInt('cle_tournee_le'),
           'en_attente': base.select("SELECT COUNT(*) AS n FROM file WHERE etat IN ('en_attente','envoyee')").first['n'],
           'a_traiter': base.select("SELECT resultat FROM file WHERE etat='refusee'").map((r) => jsonDecode(r['resultat'] as String)).toList(),
           'resultats': base.select('SELECT id,etat,resultat FROM file ORDER BY ordre').map((r) => {
@@ -552,6 +585,8 @@ class Mobile {
   static const List<String> _metaSession = [
     'uuid', 'cle', 'jeton', 'epoch', 'suspendu', 'sortie_n', 'curseur_n', 'profil', 'fonction', 'service', 'utilisateur', 'premiere_connexion_signalee', 'bienvenu', 'plage_prochain', 'plage_fin', 'plage_annee', 'droits_maj_le', 'lot_expire',
     'mon_service', 'mon_service_recu_le', 'tableau_direction', 'tableau_direction_avant', 'tableau_direction_recu_le', 'publication_suspendue_le', 'sync_ok_le',
+    // 24/11/2026 : la clé précédente (rotation) et l'annonce d'un changement de relais appartiennent à la session : un réappairage réussi les efface.
+    'cle_prec', 'cle_tournee_le', 'a_reappairer', 'nouveau_relais',
   ];
 
   /// RÉAPPAIRAGE (Direction, 23/11/2026) : un téléphone déjà appairé sans service reprend un NOUVEAU code qui nomme son service. Le relais refuse qu'un appareil déjà appairé reprenne un code (il faut un

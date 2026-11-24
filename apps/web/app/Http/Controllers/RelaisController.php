@@ -262,8 +262,11 @@ class RelaisController extends Controller
     {
         $a = $this->appareil($r);
         $max = DB::table('relais_enveloppes')->where('dir', 'vers_mobile')->where('appareil', $a->uuid)->max('n');
+        // 24/11/2026 (message dédié du téléphone « mère coupée ») : un BOOLÉEN, le silence de la mère jugé sur le seuil réglé en base (le même que l'alerte « battement ») ; rien d'autre.
+        $bt = DB::table('relais_meta')->where('k', 'battement')->value('v');
+        $silencieuse = $bt === null || Format::maintenant() - (int) $bt > Reglages::seuilBattementMs();
 
-        return response()->json(['max_n' => (int) $max]);
+        return response()->json(['max_n' => (int) $max, 'mere_silencieuse' => $silencieuse]);
     }
 
     /**

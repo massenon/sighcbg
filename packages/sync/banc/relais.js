@@ -94,7 +94,8 @@ const routes = {
   },
   /* ADR-0006 : les journaux pair existants (appareil, dernier rang), pour que chaque appareil sache quoi relever. Aucun contenu. */
   'GET /pair/appareils': (req) => { if (!mereOk(req)) appareil(req); return { appareils: db.prepare("SELECT appareil AS uuid, MAX(n) AS max_n FROM env WHERE dir='pair' GROUP BY appareil").all() }; },
-  'GET /compteur': (req, b, q) => { const a = appareil(req); return { max_n: db.prepare("SELECT COALESCE(MAX(n),0) AS m FROM env WHERE dir='vers_mobile' AND appareil=?").get(a.uuid).m }; },
+  /* 24/11/2026 : le relais dit aussi à l'appareil si la MÈRE ne donne plus signe au-delà de son seuil (message dédié « mère coupée » du téléphone) ; un booléen, rien d'autre. */
+  'GET /compteur': (req, b, q) => { const a = appareil(req); const bt = getMeta('battement'); return { max_n: db.prepare("SELECT COALESCE(MAX(n),0) AS m FROM env WHERE dir='vers_mobile' AND appareil=?").get(a.uuid).m, mere_silencieuse: bt ? Date.now() - +bt > SEUIL_BATTEMENT : true }; },
   /* ADR-0010 : la mère ANNONCE jusqu'à quel rang une boîte d'appareil est relevée et appliquée (schéma fermé ; le rang ne recule jamais). */
   'POST /mere/accuse': (req, b) => {
     if (!mereOk(req)) throw new Err(403, 'mere_requise');
