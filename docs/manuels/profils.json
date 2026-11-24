@@ -132,6 +132,28 @@
       "domaineRuban": "Administration"
     },
     {
+      "id": "radiologie",
+      "titre": "Responsable Radiologie",
+      "fichier": "Manuel-Responsable-Radiologie-SIGH-CBG.pdf",
+      "roles": [
+        "responsable_radiologie"
+      ],
+      "resume": "Poste d’imagerie, demandes payées à exécuter, comptes rendus, tableaux par modalité, galerie des clichés.",
+      "accueil": "dash-responsable-radiologie",
+      "domaineRuban": "Soins"
+    },
+    {
+      "id": "assurance",
+      "titre": "Responsable Assurance",
+      "fichier": "Manuel-Responsable-Assurance-SIGH-CBG.pdf",
+      "roles": [
+        "responsable_assurance"
+      ],
+      "resume": "Cartes des assurés, prises en charge, factures aux assureurs, créances et relances.",
+      "accueil": "dash-responsable-assurance",
+      "domaineRuban": "Finances"
+    },
+    {
       "id": "general",
       "general": true,
       "titre": "Accueil",

@@ -1,0 +1,167 @@
+<!-- COMMUN bienvenue -->
+<!-- COMMUN connexion -->
+
+<h1 id="journee">Votre journée type aux assurances</h1>
+<p>Le Responsable Assurance tient la relation avec les <strong>compagnies d’assurance</strong> : il contrôle les cartes des assurés, suit les prises en charge, établit les factures aux assureurs, suit les créances et relance les compagnies. Il <strong>n’encaisse pas</strong> et n’a ni la caisse, ni la comptabilité, ni le dossier médical. Une journée type :</p>
+<ol class="etapes">
+  <li><strong>Vous lisez votre tableau de bord</strong> : créances des assureurs, cartes à renouveler, relances à faire.</li>
+  <li><strong>Vous contrôlez les cartes</strong> des assurés : une carte non valide à la date entraîne la facturation intégrale au patient.</li>
+  <li><strong>Vous suivez les prises en charge</strong> : la part de l’assureur et la part du patient de chaque facture.</li>
+  <li><strong>Chaque mois, vous éditez le relevé et la facture mensuelle</strong> de chaque assureur, puis la <strong>facture mère</strong> de la compagnie.</li>
+  <li><strong>Vous suivez les créances par ancienneté</strong>, vous relancez les compagnies en retard et vous notez le règlement quand il arrive.</li>
+</ol>
+
+<h1 id="scenario-tableau">Scénario 1 : lire le tableau de bord des assurances</h1>
+<p class="but">Le point de départ de la journée : cartes valides et expirées, taux moyen de prise en charge, créances et relances.</p>
+<p class="chemin">Finances ➔ Assurances &amp; Créances ➔ Tableau de bord assurances</p>
+<figure class="capture" data-capture="captures/@ecran-m9-dashboard">
+  <figcaption>Le <strong>Tableau de bord assurances</strong> : <strong>Patients assurés</strong>, <strong>Cartes valides</strong>, <strong>Cartes expirées</strong>, <strong>Créances assureurs</strong>, <strong>Relances</strong>, répartition des assurés par compagnie et accès rapides.</figcaption>
+</figure>
+<ol class="etapes">
+  <li>Ouvrez <strong>Tableau de bord assurances</strong>.</li>
+  <li>Regardez les cartes expirées : ce sont les assurés à recontacter avant leur prochaine facture.</li>
+  <li>Utilisez les <strong>Accès rapides</strong> pour aller aux créances ou aux relances.</li>
+</ol>
+<div class="encadre info"><span class="titre">Information</span><p>Le geste réservé <strong>Recevoir l’alerte « créance assureur en souffrance »</strong> vous est accordé par défaut : vous êtes prévenu quand une créance dépasse le seuil fixé par la clinique dans ses objectifs de pilotage. Le seuil se règle à la clinique, pas à votre poste.</p></div>
+
+<h1 id="scenario-cartes">Scénario 2 : contrôler la carte d’un assuré</h1>
+<p class="but">Avant de facturer, vous vérifiez que la carte est valide à la date du jour.</p>
+<!-- SECTION verifier-carte -->
+<h2 id="assures-fiches">Les fiches des assurés et la couverture</h2>
+<ul>
+  <li>L’écran <strong>Assurés &amp; cartes</strong> compte les <strong>Assurés enregistrés</strong>, les <strong>Cartes valides</strong> et les <strong>Cartes expirées</strong> ; chaque ligne porte la compagnie, le souscripteur, le numéro de police, l’expiration et le taux de prise en charge.</li>
+  <li>Pour changer la couverture d’un assuré (nouvelle carte, nouveau taux), cliquez sur <strong>Mettre à jour la couverture</strong> : indiquez la <strong>Date d’effet du changement</strong>, la nouvelle expiration, le <strong>Motif du changement</strong>, puis <strong>Enregistrer le changement</strong>.</li>
+  <li>La couverture actuelle n’est <strong>pas écrasée</strong> : elle est close à la veille de la date d’effet et reste lisible sur les factures déjà émises. L’<strong>Historique des couvertures</strong> garde les versions successives.</li>
+  <li>L’action <strong>Attestation de prise en charge</strong> imprime l’attestation de l’assuré.</li>
+</ul>
+
+<h1 id="scenario-conventions">Scénario 3 : compagnies, conventions et garanties</h1>
+<p class="but">Tenir la fiche de chaque compagnie et la grille de garanties de chaque souscripteur.</p>
+<p class="chemin">Finances ➔ Assurances &amp; Créances ➔ Compagnies partenaires, puis Conventions &amp; garanties</p>
+<figure class="capture" data-capture="captures/@ecran-m9-compagnies">
+  <figcaption>Les <strong>Compagnies partenaires</strong> : conventions actives, assurés couverts, créances, ancienneté de la dette.</figcaption>
+</figure>
+<figure class="capture" data-capture="captures/@ecran-m9-conventions">
+  <figcaption>L’écran <strong>Conventions &amp; garanties</strong> : les conventions saisies, les grilles de garanties, le simulateur de répartition.</figcaption>
+</figure>
+<ol class="etapes">
+  <li>Dans <strong>Compagnies partenaires</strong>, ouvrez la fiche d’une compagnie : raison sociale, personne de contact, téléphones, adresse électronique, convention, taux.</li>
+  <li>Dans <strong>Conventions &amp; garanties</strong>, enregistrez la convention (<strong>Début de validité</strong>, <strong>Fin de validité</strong>, <strong>N° de police</strong>) puis la grille de garanties d’un souscripteur, ligne à ligne : garantie, taux, plafond, accord préalable, actes ou produits exclus.</li>
+  <li>Pour changer une grille, posez une <strong>Nouvelle version de la grille</strong> avec sa <strong>Date d’effet de la nouvelle grille</strong> : l’ancienne reste lisible sur ce qui a été facturé sous elle.</li>
+  <li>Le <strong>Simulateur de répartition</strong> montre la part de l’assureur et la part du patient pour un montant donné, sans rien enregistrer.</li>
+</ol>
+<div class="encadre attention"><span class="titre">Attention</span><p>Le barème de référence est un référentiel daté du logiciel : il donne la structure d’un régime, pas les taux de votre convention. <strong>Ajustez avant d’enregistrer.</strong> Si le poste ne porte aucun barème, le logiciel le dit : la grille se saisit alors ligne à ligne ; aucune grille n’est inventée. Une valeur sans source est marquée « à valider ».</p></div>
+
+<h1 id="scenario-pec">Scénario 4 : suivre les prises en charge</h1>
+<p class="but">Pour chaque facture comportant une part d’assurance : la part de l’assureur, la part du patient et le règlement du patient.</p>
+<p class="chemin">Finances ➔ Assurances &amp; Créances ➔ Prises en charge</p>
+<figure class="capture" data-capture="captures/@ecran-m9-prises-en-charge">
+  <figcaption>Les <strong>Prises en charge</strong> : factures avec prise en charge, taux, part assureur et part patient.</figcaption>
+</figure>
+<ol class="etapes">
+  <li>Ouvrez <strong>Prises en charge</strong>. Filtrez par <strong>Compagnie</strong>, par date ou par taux.</li>
+  <li>Lisez, pour chaque facture : le <strong>N° facture</strong>, l’<strong>Assuré</strong>, le <strong>Montant total facturé</strong>, la <strong>Part assurance</strong>, la <strong>Part patient</strong> et le <strong>Règlement patient</strong>.</li>
+  <li>Utilisez <strong>Historique par assureur</strong> pour retrouver, compagnie par compagnie, les pièces, les prestations et les règlements.</li>
+</ol>
+
+<h1 id="scenario-mensuel">Scénario 5 : le relevé, la facture mensuelle et la facture mère</h1>
+<p class="but">Chaque mois : détail patient par patient, récapitulatif par souscripteur, puis une pièce unique par compagnie.</p>
+<!-- SECTION pec -->
+<figure class="capture" data-capture="captures/@ecran-m9-facture-mere">
+  <figcaption>La <strong>Facture mère assurance</strong> : choix de la compagnie et de la périodicité, rapprochement, émission.</figcaption>
+</figure>
+<ol class="etapes">
+  <li>Choisissez la <strong>Compagnie</strong> et la <strong>Périodicité</strong>.</li>
+  <li>Lisez le <strong>Rapprochement</strong> : <strong>Concordant</strong> signifie que les souscripteurs, les factures patients et le détail ligne à ligne se recoupent. Cliquez sur <strong>Aperçu de la facture mère</strong> pour voir la pièce.</li>
+  <li>Cliquez sur <strong>Émettre la facture mère</strong>, puis confirmez avec <strong>Émettre et transmettre</strong>. Le bouton n’est offert que si le rapprochement est bon.</li>
+  <li>Quand la compagnie paie, cliquez sur <strong>Enregistrer le règlement</strong> : date du règlement, montant réglé, référence du virement ou du chèque. La pièce affiche ce qui est réclamé, réglé et ce qui reste dû. <strong>Réimprimer la facture mère</strong> édite de nouveau la pièce.</li>
+</ol>
+<div class="encadre attention"><span class="titre">Attention</span><p>Une facture mère <strong>émise ne se modifie plus</strong> : une correction passe par un avoir. Le règlement d’une compagnie génère des écritures <strong>en brouillon</strong> pour la comptabilité : leur validation appartient au comptable.</p></div>
+
+<h1 id="scenario-creances">Scénario 6 : suivre les créances par ancienneté</h1>
+<p class="but">Savoir ce que chaque compagnie doit encore, et depuis quand.</p>
+<p class="chemin">Finances ➔ Assurances &amp; Créances ➔ Créances</p>
+<figure class="capture" data-capture="captures/@ecran-m9-creances">
+  <figcaption>L’écran <strong>Créances</strong> : <strong>Balance âgée des créances par compagnie</strong> et <strong>Répartition par ancienneté</strong>.</figcaption>
+</figure>
+<ol class="etapes">
+  <li>Ouvrez <strong>Créances</strong>. Filtrez par période, par <strong>Compagnie</strong> et par <strong>Ancienneté retenue</strong>.</li>
+  <li>Lisez le <strong>Total dû</strong> de chaque compagnie et sa répartition par tranche d’ancienneté.</li>
+  <li>Cliquez sur <strong>Éditer l’état des créances</strong> pour imprimer l’état.</li>
+</ol>
+<div class="encadre info"><span class="titre">Information</span><p>L’écran est en <strong>lecture seule</strong> : les créances sont le reliquat des factures prises en charge ; elles baissent avec les règlements des compagnies, jamais par saisie directe. Les deux bornes des tranches sont des réglages de la clinique.</p></div>
+
+<h1 id="scenario-relances">Scénario 7 : relancer une compagnie</h1>
+<p class="but">Écrire à une compagnie en retard, garder la trace de la lettre et de la réponse.</p>
+<p class="chemin">Finances ➔ Assurances &amp; Créances ➔ Relances</p>
+<figure class="capture" data-capture="captures/@ecran-m9-relances">
+  <figcaption>Le <strong>Registre des relances</strong> : relances émises, en attente de réponse, régularisées.</figcaption>
+</figure>
+<ol class="etapes">
+  <li>Cliquez sur <strong>Nouvelle relance</strong>.</li>
+  <li>Choisissez la <strong>Compagnie</strong> (le montant de sa créance est rappelé dans la liste), la <strong>Date de la relance</strong> et la <strong>Période concernée</strong> ; indiquez le <strong>Montant réclamé</strong>, le <strong>Niveau de relance</strong>, le <strong>Canal de transmission</strong> et les <strong>Observations</strong>. Les champs marqués d’un astérisque sont obligatoires.</li>
+  <li>Cliquez sur <strong>Enregistrer et éditer</strong> : la relance est enregistrée et la lettre s’ouvre. <strong>Imprimer la lettre</strong> la réimprime plus tard.</li>
+  <li>Quand la compagnie répond, ouvrez <strong>Modifier la relance</strong> et notez la <strong>Suite donnée</strong>. Une relance sans objet s’<strong>archive</strong> (rien n’est effacé).</li>
+</ol>
+
+<h1 id="scenario-patients">Scénario 8 : retrouver un patient assuré</h1>
+<p class="but">Retrouver le dossier d’un assuré pour vérifier son identité et sa couverture.</p>
+<p class="chemin">Soins ➔ Patients &amp; Dossier médical ➔ Répertoire des patients</p>
+<figure class="capture" data-capture="captures/@ecran-m1-patients">
+  <figcaption>Le <strong>Répertoire des patients</strong>, en lecture.</figcaption>
+</figure>
+<p>Le répertoire et la fiche patient se <strong>lisent</strong> depuis votre poste, <strong>sans le dossier médical</strong> : vous n’y voyez que l’identité et la couverture.</p>
+
+<h1 id="scenario-lecture-factures">Scénario 9 : consulter les factures</h1>
+<p class="but">Retrouver une facture ou un paiement pour répondre à une compagnie.</p>
+<p class="chemin">Finances ➔ Facturation &amp; Caisse ➔ Factures</p>
+<figure class="capture" data-capture="captures/@ecran-m8-factures">
+  <figcaption>L’écran <strong>Factures</strong>, en lecture.</figcaption>
+</figure>
+<p>La facturation se <strong>lit</strong> sans se modifier : <strong>Factures</strong>, <strong>Factures pro-forma</strong>, <strong>Paiements</strong>, <strong>Reliquats</strong>, <strong>Remboursements &amp; annulations</strong>, <strong>Factures d’avoir</strong>. Aucune commande de caisse n’apparaît à votre poste.</p>
+
+<h1 id="scenario-besoins">Scénario 10 : demander du matériel pour le service</h1>
+<p class="but">Papier, consommables, fournitures : vous exprimez votre besoin.</p>
+<!-- SECTION besoins -->
+
+<h1 id="ne-peut-pas">Ce que votre profil ne peut pas faire</h1>
+<p>Une commande interdite est <strong>absente</strong> de l’écran, jamais grisée. Pour le Responsable Assurance :</p>
+<table class="simple">
+  <tr><th style="width:36%">Vous ne trouvez pas…</th><th>Pourquoi, et qui le fait</th></tr>
+  <tr><td>La <strong>caisse</strong>, l’encaissement, la nouvelle facture</td><td>Les écrans de facturation se lisent seulement ; l’encaissement se fait à la caisse.</td></tr>
+  <tr><td>L’écran <strong>Factures à un tiers</strong> (tiers payeur : entreprise, assureur ou convention, avec règlement et lettrage)</td><td>Il est réservé au geste <strong>Émettre une facture à un tiers payeur</strong>, que votre rôle n’a pas par défaut (caissier, comptable, Directrice de l’Administration et des Finances). Pour votre métier, la facturation à l’assureur passe par la <strong>facture mensuelle</strong> et la <strong>facture mère</strong>.</td></tr>
+  <tr><td>La commande <strong>Émettre la facture à l’entreprise</strong> (onglet <strong>Factures à une entreprise</strong>, facture mère)</td><td>Même geste réservé : l’onglet se consulte, la commande est absente. L’AIB (situation de l’acheteur) est décidée par le comptable.</td></tr>
+  <tr><td>La <strong>comptabilité</strong> (écritures, journaux, clôture)</td><td>Réservée au comptable ; vos règlements de compagnies y arrivent en brouillon.</td></tr>
+  <tr><td>Le <strong>dossier médical</strong>, les consultations, les analyses, l’imagerie</td><td>Réservés aux soignants ; le répertoire des patients ne montre que l’identité et la couverture.</td></tr>
+  <tr><td>La modification d’une <strong>facture mère émise</strong> ou d’une facture patient</td><td>Une pièce émise ne se réécrit pas : une correction passe par un avoir.</td></tr>
+</table>
+
+<!-- COMMUN recherche -->
+<!-- COMMUN synchronisation -->
+<!-- COMMUN refus -->
+<h2 id="refus-assurance">Les messages que vous rencontrerez aux assurances</h2>
+<table class="simple">
+  <tr><th style="width:36%">Le logiciel affiche</th><th>Ce que cela veut dire, et que faire</th></tr>
+  <tr><td>« Carte expirée — prise en charge refusée »</td><td>La carte de l’assuré n’est pas valide à la date de la facture : le patient paie l’intégralité. Faites mettre à jour la couverture (<strong>Mettre à jour la couverture</strong>) si une nouvelle carte existe.</td></tr>
+  <tr><td>« Émission refusée — le rapprochement ne concorde plus. »</td><td>Entre l’aperçu et l’émission, une pièce a changé et la facture mère ne se recoupe plus avec ses factures filles. Relisez le <strong>Rapprochement</strong> et recommencez quand il est <strong>Concordant</strong>.</td></tr>
+  <tr><td>« Règlement refusé. » (avec un motif)</td><td>Le règlement saisi ne passe pas : par exemple, la facture mère est déjà soldée, ou le montant dépasserait ce qui reste dû. Lisez le motif écrit en toutes lettres et corrigez la saisie.</td></tr>
+  <tr><td><code>GESTE_RESERVE</code></td><td>Le geste est réservé à d’autres rôles. Passez la main à la personne qui le détient.</td></tr>
+  <tr><td>« Information réservée — droit requis »</td><td>Votre rôle ne donne pas accès à cette donnée (par exemple le dossier médical).</td></tr>
+</table>
+<!-- COMMUN jamais -->
+
+<h1 id="memo">Aide-mémoire du Responsable Assurance</h1>
+<table class="simple">
+  <tr><th style="width:34%">Je dois…</th><th>Où et comment</th></tr>
+  <tr><td>Contrôler une carte</td><td><strong>Assurés &amp; cartes</strong> ➔ <strong>Vérifier la carte</strong></td></tr>
+  <tr><td>Changer la couverture d’un assuré</td><td><strong>Assurés &amp; cartes</strong> ➔ <strong>Mettre à jour la couverture</strong> (date d’effet, motif)</td></tr>
+  <tr><td>Saisir une convention ou une grille</td><td><strong>Conventions &amp; garanties</strong> ; ajuster le barème avant d’enregistrer</td></tr>
+  <tr><td>Éditer le mois d’un assureur</td><td><strong>Factures mensuelles assureur</strong> ➔ <strong>Éditer le relevé</strong> et <strong>Éditer la facture mensuelle</strong></td></tr>
+  <tr><td>Émettre la facture mère</td><td><strong>Facture mère assurance</strong> ➔ rapprochement <strong>Concordant</strong> ➔ <strong>Émettre la facture mère</strong></td></tr>
+  <tr><td>Noter le règlement d’une compagnie</td><td><strong>Facture mère assurance</strong> ➔ <strong>Enregistrer le règlement</strong></td></tr>
+  <tr><td>Savoir ce qu’une compagnie doit</td><td><strong>Créances</strong> ➔ <strong>Éditer l’état des créances</strong></td></tr>
+  <tr><td>Relancer une compagnie</td><td><strong>Relances</strong> ➔ <strong>Nouvelle relance</strong> ➔ <strong>Enregistrer et éditer</strong></td></tr>
+  <tr><td>Corriger une pièce émise</td><td>Jamais en la réécrivant : un avoir</td></tr>
+  <tr><td>Retrouver un patient</td><td><span class="touche">Ctrl</span> + <span class="touche">K</span></td></tr>
+</table>
+<!-- COMMUN memo-general -->
