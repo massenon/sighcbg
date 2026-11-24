@@ -117,7 +117,7 @@ void main() {
       expect(find.byKey(Key('kit:champ:$k')), findsNothing, reason: k);
     }
     expect(find.textContaining('AIB au '), findsNothing);
-    expect(find.text(mecefMentionFacturePatient), findsOneWidget);
+    expect(find.text(mecefMentionFacturePatient), findsNothing);
     await toucher(t, find.text('Valider l’encaissement'));
     expect(find.textContaining('IFU_INVALIDE'), findsNothing);
     expect(find.textContaining('AIB_SANS_BAREME'), findsNothing);

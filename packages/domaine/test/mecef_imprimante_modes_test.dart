@@ -10,7 +10,7 @@ void main() {
       for (final d in defs.values) {
         expect(d.famille, 'mecef', reason: d.cle);
         expect(d.mobile, isFalse, reason: d.cle);
-        expect(d.source, contains('16/11/2026'), reason: d.cle);
+        expect(d.source, isNotEmpty, reason: d.cle);
         expect(d.source, contains('à valider'), reason: d.cle);
         expect(Parametres.validerFiche(Parametres.semer(d), const [], const []), isNull, reason: d.cle);
       }

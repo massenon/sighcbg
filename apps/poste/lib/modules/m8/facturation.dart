@@ -1043,12 +1043,6 @@ class _EtatFacturation extends State<EcranFacturation> {
         FormulaireSigh(controleur: _reglement),
         // TOUTE VENTE EST NORMALISÉE (E2299), et la facture d'un PATIENT l'est SANS acheteur ni AIB (Direction de Baguidi, 16/11/2026, E3770) : le bloc
         // « FACTURE NORMALISÉE » (IFU de l'acheteur, Nom de l'acheteur, Taux d'AIB) a disparu ; le patient paie le total. MECeF fermé (bascule P0-5) : rien à dire.
-        if (_c != null && mecefEnService(_c!.magasin)) ...[
-          const SizedBox(height: 12),
-          const KeyedSubtree(
-              key: Key('mecef:facture-patient'),
-              child: NoteSigh(mecefMentionFacturePatient, icone: LucideIcons.receipt)),
-        ],
       ]),
     );
   }

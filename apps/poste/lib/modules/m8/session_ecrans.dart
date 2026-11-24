@@ -289,10 +289,6 @@ class EcranSessionsCaisse extends StatelessWidget with EcranMaquette {
   String get description => 'Ouvrir et clôturer sa caisse par billetage, voir le brouillard par mode et par catégorie, valider les clôtures.';
 
   @override
-  String get regle =>
-      'Le caissier ouvre sa session en déclarant le fond de caisse reporté par coupure ; le système le compare au montant compté à la dernière clôture du poste (ou au fond fixe réglé) et signale l’écart ; si la clôture précédente n’est pas encore validée, le fond attendu est « à confirmer » (l’ouverture n’est jamais bloquée). Une seule session ouverte par agent et par guichet (plusieurs par guichet seulement si le réglage de clinique le permet, chaque session avec son tiroir) ; sans session, la facturation, l’encaissement et la vente de la pharmacie sont verrouillés ; l’ouverture rapide (fond 0, motif) ne bloque jamais un encaissement urgent. À la clôture, le caissier clôture SEUL : le théorique est le fond plus les encaissements espèces plus les trop-perçus conservés moins les remboursements plus les alimentations ; un écart se motive et repose au compte d’attente. La validation par la DAF ou le comptable vient après, jamais par l’agent de la session ; le comptable qualifie l’écart (manquant en charge, excédent en produit) par une écriture de régularisation datée et motivée, sans réécrire la session.';
-
-  @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     final col = c.magasin.collection(colSessionsCaisse);

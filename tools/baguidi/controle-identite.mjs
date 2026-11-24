@@ -54,6 +54,9 @@ function pseudonyme(ligne) {
 const RACINES_NOMS = ['apps', 'packages', 'docs', 'tools'];
 // Le seul fichier qui porte les noms d'origine en clair, et le fichier d'empreintes.
 const BLANCHE_NOMS = new Set(['tools/baguidi/pseudonymiser.mjs', 'tools/baguidi/noms-origine.json']);
+// L'IDENTITÉ DE L'ÉDITEUR du logiciel (Direction, 24/11/2026) : donnée de LIVRAISON, pas une personne de la clinique d'origine. Son nom de famille coïncide avec une empreinte de la liste des noms d'origine :
+// seule la forme COMPLÈTE « Dr MASSENON Rhodes » est écartée de la détection (le nom seul, ailleurs, reste signalé).
+const IDENTITE_EDITEUR = ['Dr MASSENON Rhodes'];
 // Le jeu LIVRÉ ne porte aucun pseudonyme de test.
 const JEU_LIVRE = 'apps/poste/assets/donnees/jeu';
 // CLIQUET « aucune personne en dur dans le code » (17/11/2026) : ces fichiers portent encore un NOM D'EXEMPLE (aide à la saisie, profils de démonstration du mobile,
@@ -93,7 +96,7 @@ function passeNoms(p) {
   if (st.isDirectory()) { for (const f of readdirSync(p)) passeNoms(join(p, f).replaceAll("\\", "/")); return; }
   if (!EXT.test(p) || st.size > 16e6 || BLANCHE_NOMS.has(p)) return;
   lignesDe(p).forEach((l, i) => {
-    const nom = nomDOrigine(l);
+    const nom = nomDOrigine(IDENTITE_EDITEUR.reduce((t, x) => t.replaceAll(x, ''), l));
     if (nom) { nomsTrouves++; console.log(`${p}:${i + 1}: nom d'origine « ${nom} »`); return; }
     if (p.startsWith(JEU_LIVRE) || (/^(apps|packages)\/[^\/]+\/lib\//.test(p) && !EXEMPLES_TOLERES.has(p))) {   // aucune PERSONNE en dur dans le code (jeu livré ou lib) : l'agent vient de la session, du personnel ou du rôle
       const ps = pseudonyme(l);

@@ -273,7 +273,7 @@ class _EtatConnexion extends State<EcranConnexion> {
                   icone: LucideIcons.lifeBuoy,
                   // La page « Contactez l'éditeur » est un écran de la coque, qui exige une session : avant la connexion, la modale donne les coordonnées.
                   onPressed: () => ToastsSigh.afficher(context, 'Écrire à l’éditeur : $accEditeurAdressesAffichees',
-                      detail: '${accEditeur['telephone']} — ${accEditeur['horaires']}')),
+                      detail: [for (final x in accEditeurLignes) if (x.icone != 'mail') x.texte].join(' — '))),
               BoutonSigh(libelle: 'Fermer', onPressed: fermer),
             ]);
   }

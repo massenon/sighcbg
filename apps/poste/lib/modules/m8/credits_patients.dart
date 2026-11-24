@@ -26,10 +26,6 @@ class EcranCreditsPatients extends StatelessWidget with EcranMaquette {
   String get description => 'Ce que la clinique doit aux patients (trop-perçu, avoir utilisable plus tard) : solde, historique, remboursement, imputation sur une pièce.';
 
   @override
-  String get regle =>
-      'Le crédit d’un patient naît d’un avoir qui n’a pas été remboursé en espèces, ou d’un trop-perçu que le caissier a choisi de laisser au crédit (débit de la caisse, crédit « clients, avances et acomptes reçus » : jamais un produit). Il reste attaché au dossier du patient, jamais au caissier, et ne périme pas. Il se rembourse (un bon validé, puis payé en espèces dans la session ouverte : débit du crédit, crédit de la caisse) ou il s’impute sur une pièce du patient, y compris la sortie d’hospitalisation (seul le solde change : les signatures et le constat du gardien restent exigés) : aucune espèce ne bouge, débit du crédit, crédit de la créance sur le patient, jamais le chiffre d’affaires. Refus nommés : CREDIT_INSUFFISANT, CREDIT_AUTRE_PATIENT. À ne pas confondre avec « Reliquats », le reste dû d’une facture, ni avec l’acompte non affecté, lié à sa pièce.';
-
-  @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     final mg = c.magasin;

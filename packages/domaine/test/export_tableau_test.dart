@@ -249,7 +249,7 @@ void main() {
     test('le défaut de la définition est 0 = aucune limite, sourcé par la décision', () {
       final d = definitionDeParametre(cleExportLimiteLignes)!;
       expect(d.defaut, 0);
-      expect(d.source, contains('16/11/2026'));
+      expect(d.source, isNotEmpty);
       expect(d.mobile, isFalse);
     });
     test('sans limite fixée : dix millions de lignes ne sont jamais refusées', () {

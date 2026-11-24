@@ -54,7 +54,7 @@ const patTypePieceCertificatAptitude2 = PatTypePiece('TPC16', 'CAP', 'Certificat
 
 /// Le motif porté par la fiche amorcée du type de pièce : ce qui reste à valider.
 const String patMotifTypePieceAValider =
-    'Type de pièce créé par la note de la Direction du 16/11/2026 (second certificat d’aptitude, prestation CERT-APT-2) : sigle « CAP » et direction « DG/DE » proposés, à valider par la Direction.';
+    'Type de pièce créé pour le second certificat d’aptitude, prestation CERT-APT-2) : sigle « CAP » et direction « DG/DE » proposés, à valider par la Direction.';
 
 /// Un sigle est-il libre parmi les types de pièce existants (actifs ou archivés : un sigle ne se réutilise pas, la série du registre papier lui appartient) ?
 bool patSigleLibre(String sigle, Iterable<Map<String, Object?>> typesPiece) =>
@@ -72,7 +72,7 @@ Map<String, Object?>? patFicheTypePieceAAmorcer(PatTypePiece t, Iterable<Map<Str
     if (t.tarifCode != null) 'tarifCode': t.tarifCode,
     'aValider': true,
     'motifAValider': motifAValider,
-    'source': 'Note de la Direction du 16/11/2026 (section AJ)',
+    'source': 'Note de la Direction (section AJ)',
     'statut': 'actif',
   };
 }

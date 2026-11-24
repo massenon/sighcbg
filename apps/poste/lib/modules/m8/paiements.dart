@@ -273,9 +273,7 @@ class _EcranPaiementsState extends State<EcranPaiements> {
                         key: const Key('caisse:part-tiers'), icone: LucideIcons.building2)),
               const SizedBox(height: 12),
               sv.construire(),
-              const SizedBox(height: 12),
-              // Facture d'un PATIENT : normalisée sans acheteur ni AIB (Direction de Baguidi, 16/11/2026, E3770) — plus de fenêtre « Facture normalisée ».
-              if (mecefEnService(cx.magasin)) const NoteSigh(mecefMentionFacturePatient, icone: LucideIcons.receipt),
+              // Facture d'un PATIENT : normalisée sans acheteur ni AIB (E3770) ; aucun bandeau à l'écran (retiré le 24/11/2026).
             ]),
         pied: (fermer) => [
               BoutonSigh(

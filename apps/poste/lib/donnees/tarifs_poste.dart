@@ -492,7 +492,7 @@ class TarifsPoste {
         'prestations': [for (final t in a.tarifs) t['code']].join(', '),
         'lignesRattachées': [for (final r in a.rattachements) r.id].join(', '),
         if (fiche != null) 'typeDePièce': '${fiche['id']} (${fiche['sigle']}, à valider)',
-        'source': 'Note de la Direction du 16/11/2026',
+        'source': 'Note de la Direction (section AJ)',
       });
       projeter(m, (horloge ?? m.horloge)());
     }

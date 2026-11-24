@@ -50,13 +50,22 @@ const _supprimesLe24112026 = <String>[
   'dans le fichier .env du relais',
 ];
 
+/// Demandes de la Direction du 24/11/2026 (suite, images 134, 138 et 139) : le bandeau de la facture d'un patient et toute mention visible de « la décision de la Direction du 16/11/2026 »,
+/// puis les bandeaux de la session de caisse et des crédits patients. Texte seul : les règles restent (au code et en commentaire).
+const _supprimesLe24112026Suite = <String>[
+  'le patient paie le total, décision de la Direction',
+  'Direction du 16/11/2026',
+  'Le caissier ouvre sa session en déclarant le fond de caisse reporté par coupure',
+  'Le crédit d’un patient naît d’un avoir qui n’a pas été remboursé en espèces',
+];
+
 void main() {
   test('les messages supprimés le 23/11/2026 ne reviennent pas dans les littéraux de lib/ et du domaine', () {
     final fautes = <String>[];
     for (final racine in ['lib', '../../packages/domaine/lib']) {
       for (final f in Directory(racine).listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
         for (final t in litteraux(f.readAsStringSync())) {
-          for (final x in [..._supprimesLe23112026, ..._supprimesLe24112026]) {
+          for (final x in [..._supprimesLe23112026, ..._supprimesLe24112026, ..._supprimesLe24112026Suite]) {
             if (t.contains(x)) fautes.add('${f.path} : $x');
           }
         }

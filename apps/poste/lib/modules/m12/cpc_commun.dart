@@ -58,7 +58,7 @@ String? definirMoisOuvertureSuivant(Magasin m, Object? valeur, {required String 
       'id': cpcCleMoisOuvertureSuivant,
       'statut': 'actif',
       'valeur': mois,
-      'source': 'Décision de la Direction du 16/11/2026 (Q29) : l\u2019exercice suivant s\u2019ouvre en décembre par défaut, réglable.',
+      'source': 'Q29 : l\u2019exercice suivant s\u2019ouvre en décembre par défaut, réglable.',
     });
   } else {
     col.mettreAJour(cpcCleMoisOuvertureSuivant, {'valeur': mois}, journaliser: false);

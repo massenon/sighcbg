@@ -108,9 +108,8 @@ void main() {
     expect(find.textContaining('Toute vente est normalisée : l’IFU'), findsNothing);
     expect(find.textContaining('AIB au '), findsNothing);
     expect(find.textContaining('Le taux d’AIB vient du barème'), findsNothing);
-    // À la place : la mention de la facture patient, normalisée sans acheteur ni AIB.
-    expect(find.byKey(const Key('mecef:facture-patient')), findsOneWidget);
-    expect(find.text(mecefMentionFacturePatient), findsOneWidget);
+    // Aucun bandeau à l’écran (retiré le 24/11/2026) : la mention reste sur la pièce imprimée.
+    expect(find.text(mecefMentionFacturePatient), findsNothing);
   });
 
   // E5250 : la facture d'un PATIENT ne porte ni acheteur ni AIB sur AUCUNE de ses portes d'encaissement (émission, caisse, paiements,

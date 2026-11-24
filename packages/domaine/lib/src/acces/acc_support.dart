@@ -8,12 +8,14 @@ import '../navigation/manifeste.dart';
 import '../parametres/listes_reference.dart' show ListesReference;
 import '../numerotation/numerotation.dart';
 
-/// LES VALEURS D'ATTENTE du contact de l'éditeur, semées dans les réglages `support.*` (`definitions.dart`) : les seules à écrire ces coordonnées ; l'écran lit le réglage en vigueur,
-/// jamais ces constantes. LES COORDONNÉES DE PERSONNES NE SONT JAMAIS UNE VALEUR D'ATTENTE (E4704) : nom, adresses, téléphone et horaires sont VIDES tant que la clinique ne les a pas
-/// renseignés (réglage daté) ; l'écran dit alors [accEditeurNonRenseigne], et l'annexe du manuel écrit « à renseigner par la clinique ».
-const String accEditeurAuteurSemence = '';
-const String accEditeurEmailsSemence = '';
-const String accEditeurTelephoneSemence = '';
+/// LA GRAINE de l'identité de l'ÉDITEUR du logiciel, semée dans les réglages `support.*` (`definitions.dart`) : les seules à écrire ces coordonnées ; l'écran lit le réglage en vigueur,
+/// jamais ces constantes. Ce sont des DONNÉES DE LIVRAISON remises par l'éditeur (Direction, 24/11/2026), pas des données de la clinique : le réglage est daté, réservé au geste
+/// `reglage_editeur` (administrateur d'origine) et synchronisé du poste vers le relais. Les HORAIRES ne sont pas donnés : la graine est vide et la ligne est ABSENTE de l'écran
+/// (jamais « Non renseigné »). Une coordonnée vidée par la clinique reste dite [accEditeurNonRenseigne] (nom, téléphone, adresses).
+const String accEditeurAuteurSemence = 'Dr MASSENON Rhodes';
+const String accEditeurFonctionSemence = 'Éditeur du logiciel SIGH-CBG';
+const String accEditeurEmailsSemence = 'rarhodes06@gmail.com;contact@massenonrhodes.com';
+const String accEditeurTelephoneSemence = '+229 01 51 33 50 40';
 const String accEditeurHorairesSemence = '';
 const String accEditeurVersionSemence = 'Prototype v1.0 — août 2026';
 
@@ -29,9 +31,11 @@ String _texteOuNonRenseigne(String cle) {
 /// la liste `emails` est VIDE (jamais « Non renseigné » dedans : on n'écrit pas à une adresse qui n'existe pas, voir [accEditeurAdresseMessage]).
 Map<String, Object> get accEditeur => {
       'auteur': _texteOuNonRenseigne('support.editeurAuteur'),
+      'fonction': ListesReference.texte('support.editeurFonction'),
       'emails': ListesReference.decouper(ListesReference.texte('support.editeurEmails')),
       'telephone': _texteOuNonRenseigne('support.editeurTelephone'),
-      'horaires': _texteOuNonRenseigne('support.editeurHoraires'),
+      // Les horaires ne sont pas dits quand ils ne sont pas renseignés : la ligne est ABSENTE (chaîne vide), jamais « Non renseigné ».
+      'horaires': ListesReference.texte('support.editeurHoraires'),
       'version': ListesReference.texte('support.versionAffichee'),
     };
 
@@ -39,6 +43,18 @@ Map<String, Object> get accEditeur => {
 String get accEditeurAdressesAffichees {
   final l = accEditeur['emails'] as List;
   return l.isEmpty ? accEditeurNonRenseigne : l.join('   ·   ');
+}
+
+/// Les lignes de coordonnées de l'éditeur à afficher (icône : `mail`, `phone`, `clock`) : les HORAIRES absents ne donnent AUCUNE ligne. Une source unique pour « Contactez l'éditeur »
+/// et pour « Aide & À propos ».
+List<({String icone, String texte})> get accEditeurLignes {
+  final e = accEditeur;
+  final h = '${e['horaires']}'.trim();
+  return [
+    (icone: 'mail', texte: accEditeurAdressesAffichees),
+    (icone: 'phone', texte: '${e['telephone']}'),
+    if (h.isNotEmpty) (icone: 'clock', texte: h),
+  ];
 }
 
 /// L'adresse qui reçoit le message d'aide, ou `null` quand aucune n'est renseignée (l'envoi est alors refusé en le disant).
