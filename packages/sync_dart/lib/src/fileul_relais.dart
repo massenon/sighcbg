@@ -362,6 +362,76 @@ extension CanalRelaisFileul on Fileul {
         // ROTATION : la clé neuve chiffre tout ce qui suit ; l'ancienne reste lisible pour les enveloppes déjà en route.
         base.poserMeta('relais_cle_prec', base.meta('relais_cle') ?? '');
         base.poserMeta('relais_cle', '${p['cle']}');
+      case 'bail_rep':
+        // BAIL DE STOCK par le relais (24/11/2026) : la part accordée est rangée À LA RÉCEPTION, une seule fois par demande, même si l'écran a cessé d'attendre (rien n'est perdu).
+        final req = '${p['req']}';
+        if (p['erreur'] == null && base.meta('relais_bail:$req') == null) {
+          base.exec('INSERT INTO baux(article,reste) VALUES(?,?) ON CONFLICT(article) DO UPDATE SET reste=reste+excluded.reste', [p['article'], nb(p['accorde'])]);
+          base.poserMeta('relais_bail:$req', '1');
+        }
+        if (base.meta('relais_attend:$req') == '1') {
+          base.poserMeta('relais_rep:$req', enJson(p['erreur'] == null
+              ? {'statut': 200, 'corps': {'accorde': p['accorde'], 'reste': p['reste']}}
+              : {'statut': 409, 'corps': {'code': p['erreur'], 'motif': p['motif'], 'geste': p['geste'] ?? 'Lire le motif et corriger, puis réessayer'}}));
+        }
+      case 'fichier_rep':
+        // SCANS par le relais : la réponse n'est gardée que si une demande l'attend encore (un bloc arrivé trop tard est oublié : la reprise le redemandera).
+        final req = '${p['req']}';
+        if (base.meta('relais_attend:$req') == '1') base.poserMeta('relais_rep:$req', enJson({'statut': p['statut'], 'corps': p['corps']}));
+    }
+  }
+
+  /// UNE DEMANDE À LA MÈRE PAR LE RELAIS (scans, baux de stock ; 24/11/2026) : déposée chiffrée par la clé d'appareil à rang réservé (redéposée à l'identique après une
+  /// coupure), la réponse arrive dans la boîte du poste. Attend au plus [tours] tours ; sinon refus nommé `relais_reponse_en_attente` (la demande reste partie).
+  Future<(int, Map<String, Object?>)> demandeParRelais(Map<String, Object?> charge, {int tours = 60}) async {
+    final req = uuid7();
+    base.poserMeta('relais_attend:$req', '1');
+    try {
+      await _verrouEchange.executer(() => _reserver({...charge, 'req': req}));
+      for (var i = 0; i < tours; i++) {
+        try {
+          await _verrouEchange.executer(() async {
+            await _deposerRelais();
+            await _releverRelais();
+          });
+        } on _Suspendu {
+          return (423, {'code': 'poste_suspendu', 'motif': 'Ce poste est suspendu : rien ne part.', 'geste': 'Demander à l’administrateur de réactiver ce poste'});
+        } catch (_) {/* relais lent ou coupé : on réessaie au tour suivant */}
+        final r = base.meta('relais_rep:$req');
+        if (r != null) {
+          final j = (jsonDecode(r) as Map).cast<String, Object?>();
+          return ((j['statut'] as num).toInt(), ((j['corps'] ?? const {}) as Map).cast<String, Object?>());
+        }
+        await Future<void>.delayed(Duration(milliseconds: cfg.intervalleMs));
+      }
+      return (503, {
+        'code': 'relais_reponse_en_attente', 'motif': 'La mère n’a pas encore répondu par le relais (mère éteinte ou relais lent).',
+        'geste': 'Réessayer dans un instant : la demande est partie, rien n’est perdu'
+      });
+    } finally {
+      base.exec('DELETE FROM meta WHERE k=? OR k=?', ['relais_attend:$req', 'relais_rep:$req']);
+    }
+  }
+
+  /// BAIL DE STOCK par le relais : la part accordée est déjà rangée à la réception de la réponse ([_recevoirRelais]).
+  Future<(int, Object?)> bailParRelais(Map<String, Object?> b) => demandeParRelais({'type': 'bail', 'article': '${b['article']}', 'qte': b['qte']});
+
+  /// Le transport des SCANS selon le chemin en vigueur : `relais` : par le relais ; `les_deux` : le réseau local d'abord, le relais si la mère n'y répond pas ; `local` : le réseau
+  /// local seul (refus nommé `mere_injoignable`).
+  Future<(int, Map<String, Object?>)> appelFichiers(String methode, String chemin, Object? corps) async {
+    final c = this.chemin;
+    final b = corps is Map<String, Object?> ? corps : <String, Object?>{};
+    Future<(int, Map<String, Object?>)> parRelais() => demandeParRelais({'type': 'fichier', 'methode': methode, 'chemin': chemin, 'corps': b});
+    if (c == cheminFileulRelais) return parRelais();
+    try {
+      return (200, await http1(methode, chemin, corps is Map<String, Object?> ? corps : null));
+    } on _ErrHttp catch (e) {
+      return (e.statut, e.corps);
+    } on _Suspendu {
+      return (423, {'code': 'poste_suspendu', 'motif': 'Ce poste est suspendu : rien ne part.', 'geste': 'Demander à l’administrateur de réactiver ce poste'});
+    } catch (e) {
+      if (c == cheminFileulLesDeux) return parRelais();
+      return (503, {'code': 'mere_injoignable', 'motif': 'La mère ne répond pas sur le réseau de la clinique ($e).', 'geste': 'Réessayer quand la mère est joignable (un dépôt est refusé, jamais gardé à moitié).'});
     }
   }
 

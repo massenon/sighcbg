@@ -46,11 +46,39 @@ class RelaisPhp {
     return r.exitCode == 0 ? null : 'php introuvable';
   }
 
+  /// OPcache chargé pour le serveur de PHP s'il est livré (une requête passe de ~250 ms à ~30 ms sous Windows) ; sinon rien.
+  static List<String>? _opcache;
+  static List<String> opcache() => _opcache ??= Process.runSync(
+              'php', ['-d', 'zend_extension=opcache', '-d', 'opcache.enable_cli=1', '-r', 'exit(function_exists("opcache_get_status") ? 0 : 1);'],
+              runInShell: true)
+          .exitCode ==
+      0
+      ? const ['-d', 'zend_extension=opcache', '-d', 'opcache.enable_cli=1']
+      : const [];
+
+  /// Chemin d'un cache PROPRE à l'instance, relatif à `apps/web` (Laravel ne tient pour absolu qu'un chemin commençant par « / »).
+  static String _cache(Directory web, Directory dossier, String nom) {
+    final abs = '${dossier.path}${Platform.pathSeparator}caches${Platform.pathSeparator}$nom'.replaceAll('\\', '/');
+    final w = web.resolveSymbolicLinksSync().replaceAll('\\', '/').replaceAll(RegExp(r'/+$'), '');
+    final a = abs.split('/'), b = w.split('/');
+    if (a.isEmpty || b.isEmpty || a.first.toLowerCase() != b.first.toLowerCase()) return abs; // autre lecteur : absolu
+    var i = 0;
+    while (i < a.length && i < b.length && a[i].toLowerCase() == b[i].toLowerCase()) {
+      i++;
+    }
+    return [for (var k = i; k < b.length; k++) '..', ...a.sublist(i)].join('/');
+  }
+
+  /// STABILITÉ EN PARALLÈLE (24/11/2026) : aucun état partagé entre deux relais d'essai (caches de Laravel, vues
+  /// compilées, fichier de secours TOTP dans le dossier jetable de l'instance : jamais `apps/web/bootstrap/cache`, dont
+  /// les `rename()` simultanés échouaient sous Windows) ; port tiré du système au dernier moment, et un autre si PHP
+  /// meurt (port pris entre-temps) ; le port rendu est celui où CE serveur, toujours vivant, répond.
   static Future<RelaisPhp> lancer() async {
     final web = Directory('../../apps/web').absolute;
     final dossier = Directory.systemTemp.createTempSync('relais-appairage-');
     final base = '${dossier.path}${Platform.pathSeparator}relais.sqlite';
     File(base).createSync();
+    Directory('${dossier.path}${Platform.pathSeparator}caches${Platform.pathSeparator}vues').createSync(recursive: true);
     final env = {
       ...Platform.environment,
       'APP_KEY': 'base64:${base64.encode(List.generate(32, (i) => i + 1))}',
@@ -63,24 +91,45 @@ class RelaisPhp {
       'QUEUE_CONNECTION': 'sync',
       'LOG_CHANNEL': 'stderr',
       'RELAIS_SECRET_MERE': secretMere,
+      'RELAIS_SAUVEGARDES_DIR': '${dossier.path}${Platform.pathSeparator}sauvegardes',
+      'RELAIS_TOTP_FICHIER_SECOURS': '${dossier.path}${Platform.pathSeparator}totp-reinitialiser.txt',
+      'APP_PACKAGES_CACHE': _cache(web, dossier, 'packages.php'),
+      'APP_SERVICES_CACHE': _cache(web, dossier, 'services.php'),
+      'APP_CONFIG_CACHE': _cache(web, dossier, 'config.php'),
+      'APP_ROUTES_CACHE': _cache(web, dossier, 'routes.php'),
+      'APP_EVENTS_CACHE': _cache(web, dossier, 'events.php'),
+      'VIEW_COMPILED_PATH': '${dossier.path}${Platform.pathSeparator}caches${Platform.pathSeparator}vues',
     };
     final m = await Process.run('php', ['artisan', 'migrate', '--force', '--no-interaction'], workingDirectory: web.path, environment: env, runInShell: true);
     if (m.exitCode != 0) throw StateError('migration du relais impossible : ${m.stderr}${m.stdout}');
-    final s = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
-    final port = s.port;
-    await s.close();
-    final proc = await Process.start(
-        'php', ['-S', '127.0.0.1:$port', '-t', '.', '${web.path}/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php'],
-        workingDirectory: '${web.path}/public', environment: env, runInShell: false);
     final journal = StringBuffer();
-    proc.stdout.transform(utf8.decoder).listen(journal.write);
-    proc.stderr.transform(utf8.decoder).listen(journal.write);
-    final r = RelaisPhp(port, proc, dossier);
-    for (var i = 0; i < 100; i++) {
-      try {
-        if ((await appeler('GET', '${r.url}/up'))['statut'] == 200) return r;
-      } catch (_) {/* pas encore */}
-      await Future<void>.delayed(const Duration(milliseconds: 150));
+    for (var tentative = 0; tentative < 8; tentative++) {
+      final s = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      final port = s.port;
+      await s.close();
+      final proc = await Process.start(
+          'php', [...opcache(), '-S', '127.0.0.1:$port', '-t', '.', '${web.path}/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php'],
+          workingDirectory: '${web.path}/public', environment: env, runInShell: false);
+      var mort = false;
+      unawaited(proc.exitCode.then((_) => mort = true));
+      proc.stdout.transform(utf8.decoder).listen(journal.write);
+      proc.stderr.transform(utf8.decoder).listen(journal.write);
+      final r = RelaisPhp(port, proc, dossier);
+      for (var i = 0; i < 100 && !mort; i++) {
+        try {
+          if ((await appeler('GET', '${r.url}/up'))['statut'] == 200) {
+            await Future<void>.delayed(const Duration(milliseconds: 100));
+            if (!mort) return r; // répondu ET vivant : c'est bien CE serveur qui tient le port
+            break;
+          }
+        } catch (_) {/* pas encore */}
+        await Future<void>.delayed(const Duration(milliseconds: 150));
+      }
+      if (!mort) {
+        proc.kill();
+        break; // vivant mais muet : inutile d'essayer un autre port
+      }
+      // PHP est sorti (port pris entre le tirage et le lancement) : on tire un autre port.
     }
     throw StateError('le relais PHP ne démarre pas : $journal');
   }

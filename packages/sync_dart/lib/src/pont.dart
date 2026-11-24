@@ -541,6 +541,20 @@ class Pont {
           await publier(uuid, {'type': 'plage_rep', 'req': p['req'], 'erreur': e.code, 'motif': e.motif});
         }
         return true;
+      case 'bail':
+        // BAIL DE STOCK par le relais (24/11/2026) : le même calcul que `POST /sync/bail` (RG-03) ; la réponse porte l'identifiant de la demande, le poste l'applique UNE fois.
+        try {
+          final r = await mere.accorderBail(uuid, '${p['article']}', p['qte']);
+          await publier(uuid, {'type': 'bail_rep', 'req': p['req'], 'article': p['article'], ...r});
+        } on Err catch (e) {
+          await publier(uuid, {'type': 'bail_rep', 'req': p['req'], 'article': p['article'], 'erreur': e.code, 'motif': e.motif, 'geste': e.corps['geste']});
+        }
+        return true;
+      case 'fichier':
+        // SCANS par le relais (24/11/2026) : une demande de la liste fermée de `/sync/fichier/*`, servie par les mêmes fonctions qu'en réseau local ; réponse nommée.
+        final (st, corps) = await mere.fichierParRelais(app, '${p['methode']}', '${p['chemin']}', ((p['corps'] ?? const {}) as Map).cast<String, Object?>());
+        await publier(uuid, {'type': 'fichier_rep', 'req': p['req'], 'statut': st, 'corps': corps});
+        return true;
       case 'ack_resync':
         await base.exec('INSERT INTO acks(marque,appareil) VALUES(?,?) ON CONFLICT DO NOTHING', ['${p['marque']}', uuid]);
         return true;
@@ -593,7 +607,10 @@ class Pont {
     final r = await base.select('SELECT role,etat FROM appareils WHERE uuid=?', [uuid]);
     if (r.isEmpty) throw Err(404, 'appareil_inconnu', 'Appareil inconnu de la mère.', {'geste': 'Actualiser le tableau'});
     if (r.first['etat'] == 'revoque') throw Err(409, 'appareil_revoque', 'Un appareil révoqué ne reçoit plus de clé.', {'geste': 'Émettre un nouveau code'});
-    final cur = await base.meta('cle_relais:$uuid') ?? '';
+    var cur = await base.meta('cle_relais:$uuid') ?? '';
+    // UN TÉLÉPHONE (24/11/2026) : il chiffre avec la clé de clinique reçue à l'appairage ; sa première rotation lui donne SA clé (la clé de clinique devient la précédente, lisible
+    // pour ce qui est déjà en route). Il suit seul (message `cle`) et l'écran du téléphone le dit.
+    if (cur.isEmpty && r.first['role'] == 'mobile') cur = cleBase64;
     if (cur.isEmpty) throw Err(409, 'sans_cle_relais', 'Ce poste n’a pas de clé propre au relais (il n’est pas relié au relais).', {'geste': 'Laisser le poste se relier au relais, puis recommencer'});
     final neuve = base64.encode(List<int>.generate(32, (_) => _hasard.nextInt(256)));
     await publier(uuid, {'type': 'cle', 'cle': neuve});
