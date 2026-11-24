@@ -269,3 +269,12 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Module Affectation de poste (RH) | Affecter un employé à un poste | IMPLÉMENTER : historique et traçabilité de chaque affectation ; PRD et plan rédigés avec l'existant, puis réalisation |
 | Rémunération | Augmentation de salaire | Possible, avec TRACE et HISTORIQUE du salaire, de l'ancienneté, des postes occupés et de l'évolution de carrière |
 | Pilotage | Statistiques RH | AJOUTER « Statistiques RH » dans le ruban Pilotage |
+
+## Demandes du 24/11/2026 (suite, images 151 et 152)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Reprise de stock par fichier | Mécanisme générique | OUI, ON LE GARDE avec des noms neutres (confirmé le 24/11/2026) |
+| Écrans « Fiche … » vides | Design (image 151 : Fiche certificat / attestation, « Aucun élément enregistré ») | REPRENDRE le design de TOUS les écrans « Fiche … » ouverts sans sélection (même refonte que la fiche prescripteur : sélecteur, états vides utiles) |
+| Assistant (fiches d'aide) | Les 9 fiches attendues (Q4, Q29, Q58, Q64, Q68, Q80, Q84, Q94, Q99 ; image 152) | ÉCRIRE puis VALIDER les 9 fiches : tant qu'aucune n'est validée, l'assistant répond « pas de fiche validée » ; Q94 (check-list du bloc) se valide par un professionnel nommé, les huit autres par la Direction ; validation possible en masse |
+| Module RH (affectation de poste) | Questions ouvertes | La Direction attend le retour de l'agent de cadrage, puis tranche les questions une à une |
