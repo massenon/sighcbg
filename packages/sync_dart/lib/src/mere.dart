@@ -176,9 +176,11 @@ const Set<String> collectionsPrixJamaisMobile = {'tarifs', 'versionsTarif', 'pro
 /// Les PRESTATAIRES externes (tarif par acte = rémunération, IFU) voyagent de la mère aux postes fileuls (décision du 14/11/2026, jeu d'import « direct et demande ») mais ne partent
 /// JAMAIS vers un téléphone : aucun écran du mobile ne les lit, et la rémunération n'est publiée à aucun appareil qui n'en a pas l'usage (RG-13). Même exclusion que le prix.
 /// PLANNING INDIVIDUEL (16/11/2026) : le régime individuel d'un agent porte son honoraire propre : même exclusion.
+const Set<String> collectionsRemunerationJamaisMobile = {'prestataires', 'regimesIndividuels'};
+
 /// MODULE RH, lot 3 (24/11/2026) : les lignes de rémunération et les versions de la grille salariale (de la configuration, famille R : la mère seule écrit) ne partent JAMAIS vers un téléphone ;
 /// les affectations non plus (aucun écran du mobile ne les lit). Vers le relais, elles ne voyagent que chiffrées, comme toute la configuration.
-const Set<String> collectionsRemunerationJamaisMobile = {'prestataires', 'regimesIndividuels', 'lignesRemuneration', 'grillesSalariales', 'affectations'};
+const Set<String> collectionsCarriereRhJamaisMobile = {'affectations', 'lignesRemuneration', 'grillesSalariales'};
 
 /// T13 : ce qu'un téléphone ne reçoit JAMAIS de l'assurance : les GARANTIES (taux et plafonds conventionnés avec chaque compagnie) et les COUVERTURES (quelle compagnie couvre quel patient, sous quelle
 /// police : donnée nominative, RG-13). Aucun écran du mobile ne les lit ; l'exclusion est posée ici, au chemin de lecture du mobile, comme celle des prix.
@@ -1226,7 +1228,7 @@ class Mere {
         // d'opérations visibles et que le curseur du téléphone avance toujours.
         // L0 : les paramètres ne passent JAMAIS par ce chemin pour un mobile ; la liste blanche lui est publiée par le pont (`Pont.diffuser`), qui la contrôle fiche par fiche.
 
-        final exclues = app.role == 'mobile' ? [...collectionsPosteSeulement, ...collectionsPrixJamaisMobile, ...collectionsRemunerationJamaisMobile, ...collectionsAssuranceJamaisMobile, ...collectionsFinanceJamaisMobile, ...collectionsPlanTravailJamaisMobile, ...collectionsPlanningJamaisMobile, ...collectionsPlanningPersoJamaisMobile, ...collectionsInstantanesJamaisMobile, ...collectionsBlocJamaisMobile, ...collectionsRapportsModelesJamaisMobile, ...collectionsFacturesTiersJamaisMobile, ...collectionsDocumentsJamaisMobile, ...collectionsHospitalisationJamaisMobile, parCollectionParametres] : const <String>[];
+        final exclues = app.role == 'mobile' ? [...collectionsPosteSeulement, ...collectionsPrixJamaisMobile, ...collectionsRemunerationJamaisMobile, ...collectionsCarriereRhJamaisMobile, ...collectionsAssuranceJamaisMobile, ...collectionsFinanceJamaisMobile, ...collectionsPlanTravailJamaisMobile, ...collectionsPlanningJamaisMobile, ...collectionsPlanningPersoJamaisMobile, ...collectionsInstantanesJamaisMobile, ...collectionsBlocJamaisMobile, ...collectionsRapportsModelesJamaisMobile, ...collectionsFacturesTiersJamaisMobile, ...collectionsDocumentsJamaisMobile, ...collectionsHospitalisationJamaisMobile, parCollectionParametres] : const <String>[];
         final filtre = exclues.isEmpty ? '' : ' AND collection NOT IN (${List.filled(exclues.length, '?').join(',')})';
         // Un fileul ne reçoit que les demandes d'import qu'il a créées (la mère, jamais appelée ici par un fileul, garde tout) : le filtre est dans la requête.
         final reserve = (app.role == 'mere' ? '' : _sqlDemandesDuPoste) + (app.role == 'mobile' ? sqlPrescriptionsDesMobilesSeules : '');
