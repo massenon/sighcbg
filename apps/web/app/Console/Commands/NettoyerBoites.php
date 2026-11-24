@@ -43,7 +43,7 @@ class NettoyerBoites extends Command
                 });
             }
         }
-        // Demande d'accès par le relais (24/11/2026) : une demande ÉCHUE (ou close : son échéance a été repoussée d'une validité pour que le poste lise la décision) depuis plus que la
+        // Demande d'accès par le relais : une demande ÉCHUE (ou close : son échéance a été repoussée d'une validité pour que le poste lise la décision) depuis plus que la
         // rétention n'est plus que du transport périmé ; elle est retirée (enveloppes chiffrées, identifiants opaques, dates). La mère garde sa propre trace de la demande.
         $acces = DB::table('relais_demandes_acces')->where('expire_le', '<', $limite);
         $nAcces = (clone $acces)->count();

@@ -38,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
         };
         RateLimiter::for('panneau-connexion', fn (Request $r) => Limit::perMinute(max(1, (int) config('relais.debit_connexion_par_minute')))->by('cx|'.$r->ip())->response($bloque('connexion au panneau')));
         RateLimiter::for('relais-appairage', fn (Request $r) => Limit::perMinute(max(1, (int) config('relais.debit_appairage_par_minute')))->by('ap|'.$r->ip())->response($bloque('code d\'appairage')));
-        // Demande d'accès par le relais (24/11/2026) : cadence par ADRESSE, la valeur est le réglage daté `mere.demandesAccesParMinute` publié par la mère avec sa clé ; avant toute
+        // Demande d'accès par le relais : cadence par ADRESSE, la valeur est le réglage daté `mere.demandesAccesParMinute` publié par la mère avec sa clé ; avant toute
         // publication (canal fermé), celle des codes d'appairage.
         RateLimiter::for('relais-acces', function (Request $r) use ($bloque) {
             $publie = (int) (\App\Http\Controllers\DemandeAccesController::publication()['reglages']['par_minute'] ?? 0);
