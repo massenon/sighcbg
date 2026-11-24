@@ -5,6 +5,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../../core/jetons_shell.dart';
 import '../../kit/kit.dart';
 import '../../mere/client_mere.dart';
+import '../../shell/contexte_ecran.dart';
 import 'mra_affectation.dart';
 import 'mra_commun.dart';
 
@@ -214,6 +215,8 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
     String profil = '';
     String? fonction;
     String? service;
+    String? profilPoste;
+    final matrice = ContexteEcran.of(context).donnees?.matrice;
     if (mobile) {
       // E1600 : le profil et la fonction sont affectés ICI, par le code ; le téléphone ne les déclare plus.
       final a = await demanderAffectationMobile(context);
@@ -223,24 +226,15 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
       fonction = a.fonction;
       service = a.service;
     } else {
-      final ctl = ControleurFormulaire(const [
-        ChampDef(nom: 'etiquette', libelle: 'Nom de l’appareil (ex. Réception, Dr Yoro)', requis: true, col: ColChamp.plein),
-      ]);
-      final saisie = await afficherModale<Map<String, Object?>>(context,
-          titre: 'Appairer un poste',
-          taille: TailleModale.sm,
-          corps: FormulaireSigh(controleur: ctl),
-          pied: (fermer) => [
-                BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
-                BoutonSigh(
-                    libelle: 'Générer le code',
-                    onPressed: () {
-                      final v = ctl.valider();
-                      if (v != null) Navigator.of(context, rootNavigator: true).pop(v);
-                    }),
-              ]);
-      if (saisie == null || !mounted) return;
-      etiquette = '${saisie['etiquette']}'.trim();
+      final a = await demanderAffectationPoste(context, matrice: matrice);
+      if (a == null || !mounted) return;
+      etiquette = a.etiquette;
+      profilPoste = a.profil;
+      final archive = refusProfilArchive(matrice, profilPoste);
+      if (archive != null) {
+        ToastsSigh.afficher(context, archive, type: TypeToast.erreur);
+        return;
+      }
     }
     try {
       final String code;
@@ -252,7 +246,7 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
         cle = r.cle;
         validite = r.validiteSecondes;
       } else {
-        final r = await s.codeAppareilEmis(etiquette);
+        final r = await s.codeAppareilEmis(etiquette, profil: profilPoste);
         code = r.code;
         validite = r.validiteSecondes;
       }
@@ -264,6 +258,8 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
           corps: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SelectableText(code, key: const Key('mra-code'), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700, letterSpacing: 4)),
             Text(repPhraseValiditeCode(validite), key: const Key('mra-validite'), style: styleMraPetit),
+            if (cle == null && profilPoste != null)
+              Text('Ce code appaire un poste au profil : ${libelleProfilPoste(matrice, profilPoste)}.', key: const Key('mra-affectation-poste'), style: styleMraPetit),
             if (cle != null) ...[
               Text('Ce code appaire : ${profil == 'reception' ? libelleProfilMobile(profil) : '${libelleProfilMobile(profil)}, ${mobLibelleFonction(fonction ?? '')}'}.',
                   key: const Key('mra-affectation'), style: styleMraPetit),
@@ -277,12 +273,13 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
           pied: (fermer) => [BoutonSigh(libelle: 'Fermer', onPressed: fermer)]);
       await actualiser();
     } catch (e) {
-      if (mounted) ToastsSigh.afficher(context, '$e', type: TypeToast.erreur);
+      if (mounted) ToastsSigh.afficher(context, phraseRefusAppairage(e), type: TypeToast.erreur);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final matrice = ContexteEcran.of(context).donnees?.matrice;
     final e = _etat.valeur;
     final actifs = e?.appareils.where((a) => !a.revoque).toList();
     final noms = [for (final a in e?.appareils ?? const <Appareil>[]) (uuid: a.uuid, etiquette: a.etiquette)];
@@ -304,6 +301,18 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
           BoutonSigh(libelle: 'Appairer un mobile', icone: LucideIcons.smartphone, variante: VarianteBouton.secondaire, onPressed: () => _appairer(mobile: true)),
           BoutonSigh(libelle: 'Renvoyer vers tous', icone: LucideIcons.refreshCw, variante: VarianteBouton.secondaire, onPressed: _renvoyer),
         ]),
+      Align(
+          alignment: Alignment.centerLeft,
+          child: BoutonSigh(
+              key: const Key('mra-actualiser'),
+              libelle: 'Actualiser',
+              icone: LucideIcons.refreshCw,
+              taille: TailleBouton.sm,
+              variante: VarianteBouton.secondaire,
+              onPressed: () async {
+                await actualiser();
+                if (mounted) ToastsSigh.afficher(context, 'Tableau des appareils actualisé.', type: TypeToast.succes);
+              })),
       if (accuses != null)
         NoteSigh(
             'Dernier renvoi vers tous : ${accuses.recus.length} accusé(s) sur ${accuses.recus.length + accuses.attendus.length}'
@@ -313,8 +322,9 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
         colonnes: [
           const ColonneTableau(cle: 'appareil', libelle: 'Appareil'),
           const ColonneTableau(cle: 'type', libelle: 'Type'),
-          const ColonneTableau(cle: 'fonction', libelle: 'Fonction', triable: false),
+          const ColonneTableau(cle: 'fonction', libelle: 'Profil et fonction', triable: false),
           const ColonneTableau(cle: 'agent', libelle: 'Agent', triable: false),
+          const ColonneTableau(cle: 'appaire', libelle: 'Appairé le', triable: false),
           const ColonneTableau(cle: 'contact', libelle: 'Dernier contact', triable: false),
           const ColonneTableau(cle: 'retard', libelle: 'Retard', droite: true),
           const ColonneTableau(cle: 'horloge', libelle: 'Horloge', triable: false),
@@ -322,14 +332,32 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
           ColonneTableau(cle: 'etat', libelle: 'État', triable: false, rendu: (_, l) => BadgeSigh('${l['etat']}', ton: l['ton'] as TonSigh), texte: (l) => '${l['etat']}'),
         ],
         lignes: [
+          // Les codes ÉMIS et pas encore saisis : la ligne existe dès l'émission, « En attente d'appairage » (jamais le code).
+          for (final (i, c) in (e?.codes ?? const <CodeEnAttente>[]).indexed)
+            {
+              'id': 'code:$i',
+              'brut': c,
+              'appareil': c.etiquette.isEmpty ? 'Appareil sans nom' : c.etiquette,
+              'type': _type(c.role),
+              'fonction': c.role == 'mobile' ? libelleFonctionMobile(c.profil, c.fonction) : libelleProfilPoste(matrice, c.profil),
+              'agent': nonDisponible,
+              'appaire': 'pas encore',
+              'contact': 'jamais',
+              'retard': '—',
+              'horloge': 'inconnue',
+              'version': nonDisponible,
+              'etat': 'En attente d’appairage (expire ${dateHeureMra(c.expire)})',
+              'ton': TonSigh.info,
+            },
           for (final a in e?.appareils ?? const <Appareil>[])
             {
               'id': a.uuid,
               'brut': a,
               'appareil': a.etiquette.isEmpty ? a.uuid : a.etiquette,
               'type': _type(a.role),
-              'fonction': a.role == 'mobile' ? libelleFonctionMobile(a.profil, a.fonction) : 'Aucune',
+              'fonction': a.role == 'mobile' ? libelleFonctionMobile(a.profil, a.fonction) : libelleProfilPoste(matrice, a.profil),
               'agent': nonDisponible,
+              'appaire': a.appaireLe == null ? 'date inconnue' : dateHeureMra(a.appaireLe!),
               'contact': ageDepuis(a.dernierContact, maintenant()),
               'retard': mraRetard(e!.seqMax, a.derniereSeq),
               'horloge': a.dernierContact == null
@@ -338,7 +366,7 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
                       ? 'À vérifier (écart ${(a.deriveMs / 60000).round()} min)'
                       : 'Conforme',
               'version': nonDisponible,
-              'etat': a.revoque ? 'Révoqué' : (e.bloques.contains(a.uuid) ? 'Bloqué' : 'Actif'),
+              'etat': a.revoque ? 'Révoqué' : (e.bloques.contains(a.uuid) ? 'Bloqué' : 'Appairé'),
               'ton': a.revoque ? TonSigh.danger : (e.bloques.contains(a.uuid) ? TonSigh.attention : TonSigh.succes),
             }
         ],
@@ -348,7 +376,8 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
         triInitial: 'appareil',
         actionsLigne: ecriture
             ? (ctx, l) {
-                final a = l['brut'] as Appareil;
+                final a = l['brut'];
+                if (a is! Appareil) return const <Widget>[];
                 return [
                   if (!a.revoque && e!.bloques.contains(a.uuid))
                     BoutonSigh(libelle: 'Débloquer', taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => geste((x) => x.debloquer(a.uuid), ok: 'Appareil débloqué.')),

@@ -88,8 +88,14 @@ class RelaisController extends Controller
         $profil = $r->input('profil');
         $fonction = $r->input('fonction');
         $expire = $r->input('expire_le');
+        /* 24/11/2026 : un corps sans empreinte (`{}`) répondait {ok:true} et ne posait AUCUN code utilisable : la mère croyait avoir déclaré un code que personne ne pouvait appairer. L'empreinte
+           (SHA-256 du code, 64 caractères hexadécimaux) est exigée ; sinon refus nommé, rien n'est écrit. */
+        $hash = $r->input('hash');
+        if (! is_string($hash) || ! preg_match('/^[0-9a-f]{64}$/', $hash)) {
+            $this->refus(422, 'hash_invalide', 'Le code d\'appairage doit être déclaré par son empreinte SHA-256 (64 caractères hexadécimaux).', ['geste' => 'Générer un nouveau code à la console de la mère']);
+        }
         DB::table('relais_codes')->insertOrIgnore([
-            'hash' => (string) $r->input('hash'), 'utilise' => false, 'cree' => (int) (microtime(true) * 1000),
+            'hash' => $hash, 'utilise' => false, 'cree' => (int) (microtime(true) * 1000),
             'expire_le' => is_numeric($expire) && (int) $expire > 0 ? (int) $expire : null,
             'profil' => is_string($profil) && $profil !== '' ? mb_substr($profil, 0, 32) : null,
             'fonction' => is_string($fonction) && $fonction !== '' ? mb_substr($fonction, 0, 32) : null,

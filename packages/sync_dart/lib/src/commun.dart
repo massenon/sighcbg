@@ -170,6 +170,20 @@ Future<void> repondre(HttpRequest req, int statut, Object? corps) async {
   await req.response.close();
 }
 
+/// DÉLAI D'UNE RÉPONSE du relais (millisecondes). 1,5 s ne laissait aucune marge à un relais d'essai (serveur intégré de PHP : une requête à la fois, ~0,7 s chacune) ni à un
+/// hébergement mutualisé au premier appel : le téléphone et la mère concluaient « réseau » alors que le relais répondait. La connexion garde son délai court (relais éteint : refus immédiat).
+const int delaiReponseRelaisMs = 15000;
+
+/// L'adresse du relais telle qu'on la tape : « relais.exemple.bj » suffit (https:// ajouté) ; `http://hôte:port` est gardée telle quelle (essai en réseau local). Vide : vide.
+String normaliserAdresseRelais(String saisie) {
+  final s = saisie.trim().replaceAll(RegExp(r'/+$'), '');
+  if (s.isEmpty) return '';
+  return RegExp(r'^[a-zA-Z][a-zA-Z0-9+.-]*://').hasMatch(s) ? s : 'https://$s';
+}
+
+/// L'adresse d'un relais est-elle utilisable (http ou https, un hôte) ?
+bool adresseRelaisValide(String adresse) => RegExp(r'^https?://[^\s/:]+(:\d{1,5})?(/[^\s]*)?$').hasMatch(adresse);
+
 /// Annonce au processus parent (le banc) que le serveur écoute : une ligne `PRET <port>` sur la sortie standard.
 void annoncerPret(int port) {
   stdout.writeln('PRET $port');

@@ -7,6 +7,7 @@ import '../mere/activation.dart' show ActivationRefusee;
 import 'etat_installation.dart';
 import 'identifiants.dart';
 import 'parametres_poste.dart';
+import 'profil_poste.dart';
 
 /// L'ASSISTANT DE PREMIÈRE INSTALLATION (PRD-POSTE-premiere-installation, PLAN étapes 2 à 8). Tient l'état d'installation du poste, le range dans ses
 /// paramètres persistants, et fait les deux gestes qui touchent aux comptes : créer le premier administrateur, clore l'assistant.
@@ -89,6 +90,9 @@ class ServiceInstallation extends ChangeNotifier {
   /// Rend ce que la mère rapporte d'une REPRISE d'identité (`{de, plages, baux}`) ou `null` (appairage ordinaire).
   Future<Object?> Function({required String adresse, required String code})? rattacherMoteur;
 
+  /// Le profil du poste que la mère a fixé à l'appairage (posé par `main`, qui détient le moteur) ; `null` : aucun, le poste n'est pas borné.
+  String? Function()? lireProfilPoste;
+
   /// Ce que la mère a repris au dernier rattachement, si le code était un code de REPRISE (le poste remplacé, les plages et les baux passés) ; `null` sinon.
   RepRepriseFaite? derniereReprise;
 
@@ -126,9 +130,11 @@ class ServiceInstallation extends ChangeNotifier {
     if (st != null) {
       final courant = (await st.lire()) ?? _parametres!;
       final clos = EtatInstallation.vide.creer(maintenant: maintenant, par: 'Rattachement').cloturer(maintenant: maintenant, par: 'Rattachement');
-      _parametres = courant.avec(adresseMere: a, rejoint: true, installation: clos);
+      final profil = lireProfilPoste?.call() ?? '';
+      _parametres = courant.avec(adresseMere: a, rejoint: true, installation: clos, profilPoste: profil);
       await st.ecrire(_parametres!);
       _etat = clos;
+      ProfilPosteCourant.valeur.value = profil.isEmpty ? null : profil;
     }
     _magasin.journaliser('Poste rattaché à la clinique', 'M14', 'Poste', a, null, null);
     surRattache?.call(a);
@@ -143,12 +149,16 @@ class ServiceInstallation extends ChangeNotifier {
       // La durée de validité est celle de la mère : ce poste ne la connaît pas et ne la cite jamais.
       'code_expire' => 'Ce code d’appairage a expiré. Demandez-en un nouveau sur la mère (un code de reprise : écran « Reprise d’un poste »).',
       'code_utilise' => 'Ce code d’appairage a déjà servi. Demandez-en un nouveau sur la mère.',
+      'appareil_deja_appaire' => 'Cet appareil est déjà appairé : demandez à la mère de le révoquer, puis de générer un nouveau code.',
       'code_invalide' || 'code_inconnu' => 'Code d’appairage inconnu. Vérifiez-le ou demandez-en un nouveau sur la mère.',
       // Un code de REPRISE refusé : le poste à remplacer est inconnu de la mère, ou a déjà été repris (règles du domaine, mêmes mots que la console de la mère).
       'appareil_inconnu' || 'deja_repris' => '${repRefus(code, motifMere: motifMere).motif} ${repRefus(code, motifMere: motifMere).geste}',
       _ => 'La mère a refusé l’appairage : $brut',
     };
   }
+
+  /// Le profil (rôle de la matrice) fixé par le code d'appairage de la mère ; `null` : aucun, le poste n'est pas borné.
+  String? get profilPoste => (_parametres?.profilPoste ?? '').isEmpty ? null : _parametres!.profilPoste;
 
   /// Ce poste a-t-il rejoint une clinique ? (fileul rattaché : ses configurations sont reprises de la mère, en lecture seule.)
   bool get rattache => _parametres?.rejoint ?? false;

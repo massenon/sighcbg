@@ -160,6 +160,25 @@ class MatriceDroits {
     return MatriceDroits._(parRole, _archives, _libelles, _accueils, rolesBruts, fermetures);
   }
 
+  /// La matrice BORNÉE au profil d'un poste (24/11/2026) : un poste appairé à un profil n'ouvre que les écrans que la matrice accorde à ce rôle, quel que soit l'agent connecté. Chaque rôle
+  /// garde l'INTERSECTION de ses droits et de ceux du profil (voir, éditer, annuler). Un profil inconnu ou sans aucun écran (rôle archivé) ne borne rien : un poste ne devient jamais inutilisable
+  /// par un profil que la matrice a vidé ; l'appairage à un rôle archivé est refusé en amont.
+  MatriceDroits borneeAuProfil(String profil) {
+    final p = _parRole[profil];
+    if (p == null || p.values.every((d) => !d.voir)) return this;
+    final parRole = <String, Map<String, Droit>>{};
+    _parRole.forEach((role, ecrans) {
+      final nouveau = <String, Droit>{};
+      ecrans.forEach((ecran, d) {
+        final lim = p[ecran];
+        if (lim == null || !lim.voir) return;
+        nouveau[ecran] = Droit(voir: d.voir, editer: d.editer && lim.editer, annuler: d.annuler && lim.annuler);
+      });
+      parRole[role] = nouveau;
+    });
+    return MatriceDroits._(parRole, _archives, _libelles, _accueils, rolesBruts, fermetures);
+  }
+
   /// Les identifiants des rôles que la matrice connaît (archivés compris).
   Iterable<String> get roles => _parRole.keys;
 

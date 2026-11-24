@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../core/config_poste.dart';
+import '../core/profil_poste.dart';
 import '../core/donnees_navigation.dart';
 import '../core/identite_poste.dart';
 import '../modules/registre.dart';
@@ -148,7 +149,10 @@ class _CoquePosteState extends State<CoquePoste> {
 
   DonneesNavigation _calculerNav() {
     final m = widget.magasin;
-    return m == null ? widget.donnees : widget.donnees.aChaud(m);
+    final nav = m == null ? widget.donnees : widget.donnees.aChaud(m);
+    // Un poste appairé à un PROFIL (24/11/2026) n'ouvre que les écrans de ce rôle : la matrice est bornée avant tout calcul de navigation.
+    final profil = ProfilPosteCourant.valeur.value;
+    return profil == null ? nav : nav.avecMatrice(nav.matrice.borneeAuProfil(profil));
   }
 
   void _brancherDroits() {
@@ -157,7 +161,7 @@ class _CoquePosteState extends State<CoquePoste> {
     _nav = _calculerNav();
     final m = widget.magasin;
     if (m != null) {
-      _ecouteDroits = Listenable.merge([m.collection('rbac'), m.collection('modulesActifs'), m.collection('specialites')])..addListener(_surDroits);
+      _ecouteDroits = Listenable.merge([m.collection('rbac'), m.collection('modulesActifs'), m.collection('specialites'), ProfilPosteCourant.valeur])..addListener(_surDroits);
     }
   }
 

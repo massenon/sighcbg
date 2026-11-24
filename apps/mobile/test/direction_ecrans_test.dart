@@ -50,7 +50,7 @@ class FauxMoteurDirection implements MoteurMobile, ExtensionsDirection {
   @override
   final ValueNotifier<EtatMobile> etat = ValueNotifier(const EtatMobile(horsLigne: true));
   @override
-  Future<void> appairer({required String code, required String cleClinique, String agent = ''}) async {}
+  Future<void> appairer({required String code, required String cleClinique, String agent = '', String relais = ''}) async {}
   @override
   Future<List<RefusAffiche>> aTraiter() async => const [];
   @override

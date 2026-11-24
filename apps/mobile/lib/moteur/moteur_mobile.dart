@@ -95,7 +95,9 @@ abstract class MoteurMobile {
   /// Appaire le téléphone. Le PROFIL et la FONCTION du soignant ne sont plus déclarés ici (E1600) : ils sont portés par le code d'appairage émis par la
   /// console de la mère, que le téléphone reçoit d'elle (réponse chiffrée) ; ils n'arrivent donc qu'avec la réponse de la mère (`profil` reste `null`
   /// en attendant). L'agent est demandé à tous : aucune action anonyme (RG-12).
-  Future<void> appairer({required String code, required String cleClinique, String agent = ''});
+  ///
+  /// [relais] : l'adresse du relais saisie sur le téléphone (`relais.exemple.bj`, ou `http://10.0.2.2:8100` en essai local) ; vide, celle de la construction.
+  Future<void> appairer({required String code, required String cleClinique, String agent = '', String relais = ''});
 
   /// Le service du profil soignant (agenda, dossier, constantes, notes, prescription) ; `null` pour la réception de secours.
   ServiceSoignant? get soignant;
@@ -239,12 +241,13 @@ class MoteurMobileSync implements MoteurMobile, ExtensionsMobile, ExtensionsDire
   ValueListenable<EtatMobile> get etat => _etat;
 
   @override
-  Future<void> appairer({required String code, required String cleClinique, String agent = ''}) async {
+  Future<void> appairer({required String code, required String cleClinique, String agent = '', String relais = ''}) async {
     if (agent.trim().isEmpty) throw StateError('agent_requis');
-    final (statut, corps) = await _m.commande('POST /appairer', {'code': code, 'cle': cleClinique}, const {});
+    final (statut, corps) = await _m.commande('POST /appairer', {'code': code, 'cle': cleClinique, if (relais.trim().isNotEmpty) 'relais': relais.trim()}, const {});
     if (statut >= 400) {
       final c = corps is Map ? corps : const {};
-      throw StateError('${c['code'] ?? 'appairage_refuse'}');
+      // Refus NOMMÉ : `code|motif|geste` (l'écran le dit en français ; le code seul reste lisible pour les essais).
+      throw StateError('${c['code'] ?? 'appairage_refuse'}|${c['motif'] ?? ''}|${c['geste'] ?? ''}');
     }
     _m.base.poserMeta('agent', agent.trim());
     unawaited(_m.boucle());

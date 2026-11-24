@@ -91,9 +91,18 @@ class Pont {
   }
 
   /// `signer` : joint l'en-tête `x-signature` (HMAC-SHA256 du corps exact, clé = secret de la mère) ; réservé aux dépôts en clair (indicateurs agrégés).
+  /// Les appels au relais passent UN PAR UN. La mère a cinq tours de relève (250 ms chacun) : lancés ensemble, ils occupaient tout un relais à une requête à la fois (serveur d'essai de PHP)
+  /// et les appels des téléphones, derrière eux, dépassaient leur délai : « on n'arrive pas à appairer un mobile » (24/11/2026). Un seul appel de la mère en vol laisse toujours sa place aux autres.
+  Future<void> _fileRelais = Future<void>.value();
+
   Future<Map<String, Object?>> rel(String methode, String chemin, [Map<String, Object?>? corps, bool signer = false]) async {
+
+    final precedent = _fileRelais;
+    final fini = Completer<void>();
+    _fileRelais = fini.future;
     try {
-      final j = await _relBrut(methode, chemin, corps, signer);
+      await precedent;
+      final j = await _relReel(methode, chemin, corps, signer);
       dernierEchecRelais = null;
       return j;
     } on Err catch (e) {
@@ -105,6 +114,8 @@ class Pont {
     } catch (e) {
       dernierEchecRelais = {'quand': maintenantMs(), 'code': 'relais_injoignable', 'motif': 'Le relais est injoignable depuis ce poste.'};
       rethrow;
+    } finally {
+      fini.complete();
     }
   }
 
@@ -152,16 +163,16 @@ class Pont {
     }
   }
 
-  Future<Map<String, Object?>> _relBrut(String methode, String chemin, Map<String, Object?>? corps, bool signer) async {
-    final req = await _http.openUrl(methode, Uri.parse('${mere.cfg.relais}$chemin')).timeout(const Duration(milliseconds: 1500));
+  Future<Map<String, Object?>> _relReel(String methode, String chemin, Map<String, Object?>? corps, bool signer) async {
+    final req = await _http.openUrl(methode, Uri.parse('${mere.cfg.relais}$chemin')).timeout(const Duration(milliseconds: delaiReponseRelaisMs));
     req.headers.contentType = ContentType.json;
     req.headers.set('x-mere', mere.cfg.secretRelais);
     final octets = corps == null ? null : utf8.encode(enJson(corps));
     if (signer && octets != null) req.headers.set('x-signature', 'sha256=${PublicationIndicateurs.signer(mere.cfg.secretRelais, octets)}');
     if (octets != null) req.add(octets);
-    final rep = await req.close().timeout(const Duration(milliseconds: 1500));
-    final texte = await utf8.decoder.bind(rep).join().timeout(const Duration(milliseconds: 1500));
-    final j = texte.isEmpty ? <String, Object?>{} : (jsonDecode(texte) as Map).cast<String, Object?>();
+    final rep = await req.close().timeout(const Duration(milliseconds: delaiReponseRelaisMs));
+    final texte = await utf8.decoder.bind(rep).join().timeout(const Duration(milliseconds: delaiReponseRelaisMs));
+    final j = texte.isEmpty || !texte.trimLeft().startsWith('{') ? <String, Object?>{} : (jsonDecode(texte) as Map).cast<String, Object?>();
     if (rep.statusCode >= 400) throw Err(rep.statusCode, '${j['code'] ?? 'http_${rep.statusCode}'}', '${j['motif'] ?? ''}');
     _dernierOk = maintenantMs();
     return j;

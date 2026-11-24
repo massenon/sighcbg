@@ -10,6 +10,7 @@ import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/core/etat_installation.dart';
 import 'package:sigh_poste/core/identifiants.dart';
 import 'package:sigh_poste/core/parametres_poste.dart';
+import 'package:sigh_poste/core/profil_poste.dart';
 import 'package:sigh_poste/core/service_installation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
@@ -454,6 +455,28 @@ void mainRejoindre() {
       expect(service.derniereReprise?.de, 'uuid-ancien-poste-0042');
       final note = t.widget<NoteSigh>(find.byKey(const Key('rej:reprise-faite'))).texte;
       expect(note, allOf(contains('uuid-ancien-poste-0042'), contains('2 plages de numéros'), contains('1 bail de stock'), contains('révoqué')));
+      await fin(t);
+    });
+
+    testWidgets('24/11/2026 : le PROFIL fixé par le code est rangé avec le poste et borne ses écrans (un administrateur y voit moins) ; sans profil, le poste n’est pas borné', (t) async {
+      final m = await posteNeuf(t);
+      final service = ServiceInstallation.de(m);
+      service.rattacherMoteur = ({required adresse, required code}) async => null;
+      service.lireProfilPoste = () => 'caissier';
+      final s = SessionPoste(exigeConnexion: true, horloge: () => auj);
+      await monter(t, m, s);
+      await toucher(t, find.byKey(const Key('ins:rejoindre')));
+      await saisir(t, 'rej:adresse', 'http://192.168.1.10:9000');
+      await saisir(t, 'rej:code', 'PROFIL23');
+      await toucher(t, find.byKey(const Key('rej:valider')));
+      await calculer(t);
+      expect(service.profilPoste, 'caissier');
+      expect(ProfilPosteCourant.valeur.value, 'caissier');
+      final nav = donnees.matrice;
+      final borne = nav.borneeAuProfil('caissier');
+      expect(borne.ecransVisibles('admin').length, lessThan(nav.ecransVisibles('admin').length));
+      expect(nav.ecransVisibles('caissier').containsAll(borne.ecransVisibles('admin')), isTrue);
+      ProfilPosteCourant.valeur.value = null;
       await fin(t);
     });
 

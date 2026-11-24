@@ -18,7 +18,7 @@ abstract class SourceMra {
   Future<({String code, String cle})> codeMobile(String etiquette, {required String profil, String? fonction, String? service});
 
   /// Les mêmes codes AVEC la durée de validité que la mère annonce. Par défaut (une source qui ne la connaît pas) : aucune durée, et l'écran dit que la mère n'annonce rien.
-  Future<CodeEmis> codeAppareilEmis(String etiquette) async => CodeEmis(code: await codeAppareil(etiquette));
+  Future<CodeEmis> codeAppareilEmis(String etiquette, {String? profil}) async => CodeEmis(code: await codeAppareil(etiquette));
   Future<CodeMobileEmis> codeMobileEmis(String etiquette, {required String profil, String? fonction, String? service}) async {
     final r = await codeMobile(etiquette, profil: profil, fonction: fonction, service: service);
     return CodeMobileEmis(code: r.code, cle: r.cle);
@@ -155,7 +155,7 @@ class SourceMraClient implements SourceMra {
   Future<({String code, String cle})> codeMobile(String etiquette, {required String profil, String? fonction, String? service}) =>
       client.codeMobile(etiquette, profil: profil, fonction: fonction, service: service);
   @override
-  Future<CodeEmis> codeAppareilEmis(String etiquette) => client.emettreCodeAppareil(etiquette);
+  Future<CodeEmis> codeAppareilEmis(String etiquette, {String? profil}) => client.emettreCodeAppareil(etiquette, profil: profil);
   @override
   Future<CodeMobileEmis> codeMobileEmis(String etiquette, {required String profil, String? fonction, String? service}) =>
       client.codeMobileEmis(etiquette, profil: profil, fonction: fonction, service: service);

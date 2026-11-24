@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -11,6 +12,8 @@ import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
 import 'package:sigh_poste/mere/client_mere.dart';
+import 'package:sigh_poste/modules/mere/mra_affectation.dart' show phraseRefusAppairage, profilsDePoste;
+import 'package:sigh_poste/modules/mere/mra_commun.dart' show dateHeureMra;
 import 'package:sigh_poste/modules/mere/mra_exploitation.dart';
 import 'package:sigh_poste/modules/mere/mra_source.dart';
 import 'package:sigh_poste/modules/mere/mra_supervision.dart';
@@ -29,6 +32,7 @@ Appareil app(String uuid, String nom, String role,
 
 class SourceFauxMra implements SourceMra {
   final List<String> appels = [];
+  String? dernierProfilPoste;
   Object? panne;
   ErreurMere? refus_;
   EtatMere etatMere = EtatMere(
@@ -97,7 +101,10 @@ class SourceFauxMra implements SourceMra {
   /// La durée de validité QUE LA MÈRE ANNONCE avec le code (réglage de la mère) ; `null` : elle n'annonce rien.
   int? validiteSecondes = 1200;
   @override
-  Future<CodeEmis> codeAppareilEmis(String etiquette) async => CodeEmis(code: await codeAppareil(etiquette), validiteSecondes: validiteSecondes);
+  Future<CodeEmis> codeAppareilEmis(String etiquette, {String? profil}) async {
+    dernierProfilPoste = profil;
+    return CodeEmis(code: await codeAppareil(etiquette), validiteSecondes: validiteSecondes);
+  }
   @override
   Future<CodeMobileEmis> codeMobileEmis(String etiquette, {required String profil, String? fonction, String? service}) async {
     final r = await codeMobile(etiquette, profil: profil, fonction: fonction);
@@ -122,7 +129,7 @@ class SourceFauxMra implements SourceMra {
   Future<List<LotMra>?> lots() async => lotsListe;
 }
 
-Future<void> monter(WidgetTester t, Widget ecran, {Droit droit = const Droit(voir: true, editer: true, annuler: false), Magasin? magasin}) async {
+Future<void> monter(WidgetTester t, Widget ecran, {Droit droit = const Droit(voir: true, editer: true, annuler: false), Magasin? magasin, DonneesNavigation? donnees}) async {
   t.view.physicalSize = const Size(1600, 1200);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.resetPhysicalSize);
@@ -135,6 +142,7 @@ Future<void> monter(WidgetTester t, Widget ecran, {Droit droit = const Droit(voi
               role: 'admin',
               droit: droit,
               magasin: magasin ?? Magasin(const {}, 'POSTE'),
+              donnees: donnees,
               aller: naviguees.add,
               child: SingleChildScrollView(child: ecran)))));
   for (var i = 0; i < 4; i++) {
@@ -277,6 +285,63 @@ void main() {
       await toucher(t, bouton('Générer le code'));
       expect(src.appels.last, 'code-mobile Accueil de secours reception');
       expect(find.textContaining('Ce code appaire : Réception de secours.'), findsOneWidget);
+      await fin(t);
+    });
+
+    testWidgets('24/11/2026 : un code émis figure AU TABLEAU dès l\'émission (« En attente d\'appairage », sans le code) ; un appareil appairé est « Appairé » avec sa date et son profil ; Actualiser relit la mère', (t) async {
+      final s = SourceFauxMra()
+        ..etatMere = EtatMere(
+            epoch: 1, seqMax: 5, repSeq: 5, conflitsOuverts: 0, alertes: const [], derives: const [], bloques: const [], reinitOuverte: false, restauration: null,
+            codes: [CodeEnAttente(etiquette: 'Caisse 2', role: 'fileul', profil: 'caissier', expire: _t0.add(const Duration(minutes: 20)))],
+            appareils: [
+              Appareil(uuid: 'u-1', etiquette: 'Compta', role: 'fileul', etat: 'actif', dernierContact: null, derniereSeq: 0, deriveMs: 0, profil: 'comptable', appaireLe: _t0.subtract(const Duration(hours: 1))),
+            ]);
+      await monter(t, EcranMraAppareils(source: s, maintenant: () => _t0), donnees: DonneesNavigation.depuisDossier());
+      expect(find.text('Caisse 2'), findsOneWidget, reason: 'la ligne du code émis existe avant tout appairage');
+      expect(find.textContaining('En attente d’appairage'), findsOneWidget);
+      expect(find.text('ABCD2345'), findsNothing);
+      expect(find.text('Appairé'), findsOneWidget);
+      expect(find.text('Comptable'), findsOneWidget, reason: 'le profil du poste est le libellé du rôle de la matrice');
+      expect(find.textContaining('Caissier'), findsWidgets, reason: 'le profil du code en attente aussi');
+      expect(find.text(dateHeureMra(_t0.subtract(const Duration(hours: 1)))), findsOneWidget, reason: 'la date d\'appairage est dans la ligne de l\'appareil');
+      s.etatMere = EtatMere(
+          epoch: 1, seqMax: 5, repSeq: 5, conflitsOuverts: 0, alertes: const [], derives: const [], bloques: const [], reinitOuverte: false, restauration: null, codes: const [],
+          appareils: [app('u-1', 'Compta', 'fileul'), app('u-9', 'Caisse 2', 'fileul', profil: 'caissier')]);
+      await toucher(t, find.byKey(const Key('mra-actualiser')));
+      expect(find.textContaining('En attente d’appairage'), findsNothing, reason: 'le code saisi n\'est plus en attente');
+      expect(find.text('Appairé'), findsNWidgets(2));
+      await fin(t);
+    });
+
+    testWidgets('24/11/2026 : « Appairer un poste » propose les rôles de la matrice (les dix profils demandés), jamais une liste écrite ; le profil choisi part avec le code', (t) async {
+      await monter(t, EcranMraAppareils(source: src, maintenant: () => _t0), donnees: DonneesNavigation.depuisDossier());
+      await toucher(t, bouton('Appairer un poste'));
+      // La liste proposée = les rôles de la matrice en force (les dix profils demandés y sont) : lue de la matrice, jamais écrite dans l'écran.
+      final proposes = {for (final p in profilsDePoste(DonneesNavigation.depuisDossier().matrice)) p.id: p.libelle};
+      for (final id in ['comptable', 'stock', 'rh', 'direction', 'reception', 'caissier', 'laborantin', 'medecin', 'sage_femme', 'infirmier']) {
+        expect(proposes.containsKey(id), isTrue, reason: 'profil « $id » absent de la liste proposée à l\'appairage');
+      }
+      await toucher(t, find.descendant(of: find.byKey(const Key('kit:champ:profil')), matching: find.byType(InkWell)).first);
+      await toucher(t, find.text('Médecin').last);
+      await t.enterText(find.byType(TextField).last, 'Cabinet 3');
+      await toucher(t, bouton('Générer le code'));
+      expect(src.dernierProfilPoste, 'medecin');
+      expect(find.textContaining('Ce code appaire un poste au profil : Médecin'), findsOneWidget);
+      await fin(t);
+    });
+
+    testWidgets('24/11/2026 : les refus de l\'appairage sont DITS en français (code déjà utilisé, relais injoignable) avec le geste, à la mère', (t) async {
+      await monter(t, EcranMraAppareils(source: src, maintenant: () => _t0));
+      src.refus_ = ErreurMere(503, 'relais_injoignable', 'Le relais ne répond pas : le code n’a pas été émis.', 'Vérifier l’adresse du relais');
+      await toucher(t, bouton('Appairer un mobile'));
+      await t.enterText(find.byType(TextField).last, 'Tel 1');
+      await toucher(t, bouton('Générer le code'));
+      expect(find.textContaining('Le relais ne répond pas : le code n’a pas été émis. Vérifier l’adresse du relais.'), findsOneWidget);
+      expect(phraseRefusAppairage(ErreurMere(403, 'code_expire', 'Ce code a expiré.')), contains('a expiré'));
+      expect(phraseRefusAppairage(ErreurMere(403, 'code_utilise', '')), contains('déjà servi'));
+      expect(phraseRefusAppairage(ErreurMere(409, 'appareil_deja_appaire', '')), contains('déjà appairé'));
+      expect(phraseRefusAppairage(TimeoutException('x')), contains('ne répond pas'));
+      await t.pump(const Duration(seconds: 10));
       await fin(t);
     });
 
