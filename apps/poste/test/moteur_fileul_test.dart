@@ -4,7 +4,7 @@ import 'package:sigh_poste/sync/moteur_fileul.dart';
 
 void main() {
   test(
-      'le moteur fileul réel (sigh_sync) s\'instancie dans l\'application et se lit « hors ligne » sans mère',
+      'le moteur fileul réel (sigh_sync) s\'instancie dans l\'application et se lit « Autonome » sans mère rejointe',
       () async {
     final m =
         MoteurFileul.creer(dbChemin: ':memory:', mere: 'http://127.0.0.1:1');
@@ -14,7 +14,8 @@ void main() {
     expect(i.enAttente, 0);
     final s = m.source(intervalle: const Duration(hours: 1));
     await s.actualiser();
-    expect(s.value.niveau, anyOf(NiveauSync.synchronise, NiveauSync.horsLigne));
+    expect(m.appaire, isFalse);
+    expect(s.value.niveau, NiveauSync.autonome, reason: 'jamais appairé : aucune liaison à juger');
     s.dispose();
   });
 }

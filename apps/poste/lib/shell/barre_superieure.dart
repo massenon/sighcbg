@@ -10,6 +10,7 @@ import '../sync/etat_sync.dart';
 import 'centre_notifications.dart';
 import 'logo_clinique.dart';
 import 'menus_barre.dart' show initialesDe;
+import 'modal_synchronisation.dart' show iconeVoyant;
 
 /// Barre supérieure de la maquette (`#app-topbar`, 56 px, fond navy-950) : marque, recherche globale (Ctrl K), Actions, plein écran, pastille d'état,
 /// cloche, profil. Même ordre, mêmes gabarits. Chaque bouton AGIT : la barre ne décide de rien, elle appelle ce que la coque lui donne (recherche,
@@ -30,6 +31,7 @@ class BarreSuperieure extends StatelessWidget {
       this.pleinEcran,
       this.surNotifications,
       this.surProfil,
+      this.surSynchro,
       this.installation,
       this.surInstallation,
       this.selecteurExercice,
@@ -48,6 +50,9 @@ class BarreSuperieure extends StatelessWidget {
   /// Le moteur de notifications : le badge de la cloche en est le compte RÉEL des alertes non acquittées, routées pour ce rôle.
   final CentreNotifications? centre;
   final VoidCallback? surRecherche, surActions, surPleinEcran, surNotifications, surProfil;
+
+  /// L'icône de synchronisation, à côté de la cloche : ouvre la fenêtre « Synchronisation ». Absente : l'icône n'est pas posée.
+  final VoidCallback? surSynchro;
 
   /// L'assistant de première installation : tant qu'il est en cours, une pastille « Configurations à faire » rouvre sa modale (administrateur seulement).
   final ValueListenable<bool>? installation;
@@ -166,6 +171,7 @@ class BarreSuperieure extends StatelessWidget {
         if (decisionsMere != null) decisionsMere!,
         PastilleSync(source: etatSync),
         const SizedBox(width: 6),
+        if (surSynchro != null) _IconeSynchro(source: etatSync, surTap: surSynchro),
         _Cloche(centre: centre, repli: nombreAlertes, surTap: surNotifications),
         const SizedBox(width: 8),
         Tooltip(
@@ -200,6 +206,68 @@ class BarreSuperieure extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// L'ICÔNE DE SYNCHRONISATION (Direction, 24/11/2026) : sa couleur et son point disent l'état en un coup d'œil (à jour, envoi en cours, échec, hors ligne), son libellé l'énonce aux lecteurs d'écran ;
+/// un clic (ou Entrée, ou Espace) ouvre la fenêtre « Synchronisation ». Elle lit l'état de la liaison, elle n'en décide pas.
+class _IconeSynchro extends StatelessWidget {
+  const _IconeSynchro({required this.source, required this.surTap});
+  final SourceEtatSync source;
+  final VoidCallback? surTap;
+
+  Color _couleur(VoyantSync v) => switch (v) {
+        VoyantSync.aJour => JetonsShell.success400,
+        VoyantSync.envoi => JetonsShell.info400,
+        VoyantSync.echec => JetonsShell.danger400,
+        VoyantSync.retard => JetonsShell.warning400,
+        VoyantSync.horsLigne => JetonsShell.warning400,
+        VoyantSync.autonome => JetonsShell.navy200,
+      };
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<EtatSync>(
+        valueListenable: source,
+        builder: (_, e, __) {
+          final v = voyantDe(e);
+          final info = 'Synchronisation : ${libelleVoyant(v)}';
+          return Stack(clipBehavior: Clip.none, children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Tooltip(
+                message: info,
+                child: Semantics(
+                  button: true,
+                  label: info,
+                  excludeSemantics: true,
+                  onTap: surTap,
+                  child: InkWell(
+                    key: const Key('barre-synchro'),
+                    onTap: surTap,
+                    borderRadius: BorderRadius.circular(8),
+                    hoverColor: const Color(0x1AFFFFFF),
+                    child: Container(
+                        height: 36,
+                        constraints: const BoxConstraints(minWidth: 36),
+                        alignment: Alignment.center,
+                        child: Icon(v == VoyantSync.aJour || v == VoyantSync.autonome ? LucideIcons.refreshCw : iconeVoyant(v), size: 20, color: _couleur(v))),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              right: 4,
+              top: 4,
+              child: IgnorePointer(
+                child: Container(
+                    key: Key('synchro-point-${v.name}'),
+                    width: 9,
+                    height: 9,
+                    decoration: BoxDecoration(color: _couleur(v), shape: BoxShape.circle, border: Border.all(color: JetonsShell.navy950, width: 1.5))),
+              ),
+            ),
+          ]);
+        },
+      );
 }
 
 /// La cloche : le badge est le compte RÉEL des alertes non acquittées routées pour le rôle (jamais un chiffre écrit en dur : un badge qui compte ce qu'on ne

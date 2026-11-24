@@ -472,6 +472,10 @@ const String gesteCertificatRediger = 'certificat_rediger_texte';
 /// jamais un certificat déjà délivré. Origine PROPOSÉE (à valider par la Direction) : le Directeur Médical et la Direction.
 const String gesteCertificatModelesRegler = 'certificat_modeles_regler';
 
+/// DÉCLENCHER LA SYNCHRONISATION à la main depuis l'icône de la barre supérieure (Direction, 24/11/2026) : « Envoyer », « Recevoir » et, à la mère seule, « Envoi sur tous les postes fileuls ». Sans ce geste,
+/// les boutons sont ABSENTS de la modale (l'état et « Actualiser » restent lisibles). Origine PROPOSÉE (à valider par la Direction) : l'administrateur, la DAF et la Direction.
+const String gesteSyncDeclencher = 'sync_declencher';
+
 /// Le référentiel des gestes réservés. Une donnée du domaine : le code l'interroge, il ne recopie jamais ses identifiants ni ses rôles d'origine.
 const List<GesteReserve> gestesReserves = [
   GesteReserve(
@@ -1247,6 +1251,13 @@ const List<GesteReserve> gestesReserves = [
       ecran: 'cfg-types-piece',
       rolesDefaut: ['dm', 'direction'],
       aide: 'Poser une nouvelle version datée (motif, auteur) du texte type d’un certificat. Une version ne se réécrit pas ; elle ne change jamais un certificat déjà délivré. Origine proposée, à valider par la Direction : le Directeur Médical et la Direction.'),
+  GesteReserve(
+      id: gesteSyncDeclencher,
+      libelle: 'Déclencher la synchronisation à la main',
+      module: '*',
+      ecran: '',
+      rolesDefaut: ['admin', 'da', 'direction'],
+      aide: 'Les boutons « Envoyer », « Recevoir » et « Envoi sur tous les postes fileuls » de la fenêtre « Synchronisation » de la barre supérieure. Sans lui, ils sont absents ; l’état reste lisible. Origine proposée, à valider par la Direction : l’administrateur, la DAF et la Direction.'),
 ];
 
 GesteReserve? gesteReserve(String id) {

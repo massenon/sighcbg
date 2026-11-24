@@ -8,6 +8,7 @@ library;
 import 'dart:convert';
 
 import 'commun.dart';
+import 'depot.dart' show Ligne;
 import 'mere.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'reglages_mere.dart';
@@ -172,4 +173,77 @@ Future<int?> releverSynchronisation(Mere m, {int? maintenant}) async {
     await base.exec("DELETE FROM evenements WHERE source='synchro' AND quand<?", [now - seuils.historiqueJours * 86400000]);
   });
   return inscrits;
+}
+
+/// LA LIAISON RÉELLE DE LA MÈRE AU RELAIS (barre supérieure, 24/11/2026) : ce que la pastille « Synchronisé / Hors ligne » et la modale « Synchronisation » du poste mère affichent.
+///
+/// Une seule lecture, sans appel réseau (la barre l'interroge toutes les quelques secondes) : le dernier échange RÉUSSI avec le relais (le battement part toutes les 300 ms, un dépôt ou une relève
+/// comptent aussi), jugé avec les seuils réglés (`synchroJugerMere`), ce qui reste à répliquer vers le relais, et le dernier échec NOMMÉ. Sans relais configuré, la mère le dit (`actif: false`) :
+/// ce n'est pas une panne, c'est une mère qui travaille seule.
+Future<Map<String, Object?>> liaisonRelaisMere(Mere m, {int? maintenant}) async {
+  final base = m.base;
+  final now = maintenant ?? maintenantMs();
+  final seuils = await seuilsSynchroMere(base, DateTime.fromMillisecondsSinceEpoch(now));
+  final actif = m.pont.actif;
+  final meta = await base.metaInt('relais_dernier_ok');
+  final vif = m.pont.dernierEchangeRelaisMs;
+  final dernier = vif > meta ? vif : meta;
+  final j = actif
+      ? synchroJugerMere(battementMs: dernier == 0 ? null : dernier, maintenantMs: now, seuils: seuils)
+      : const JugementSynchro(synchroNonPublie, 'inconnu', 'Aucun relais configuré : la mère travaille seule.');
+  final reste = await m.seqMax() - await base.metaInt('rep_seq');
+  return {
+    'maintenant': now,
+    'actif': actif,
+    'dernierEchange': dernier == 0 ? null : dernier,
+    'etat': j.etat,
+    'niveau': j.niveau,
+    'detail': j.detail,
+    'enAttente': reste < 0 ? 0 : reste,
+    'echec': actif ? m.pont.dernierEchecRelais : null,
+    'protocole': versionProtocole,
+  };
+}
+
+/// « ENVOI SUR TOUS LES POSTES FILEULS » (mère seule) : la mère inscrit la demande (date, journal technique) puis attend, au plus [attenteMs], que CHAQUE fileul actif se manifeste après elle.
+/// Un fileul ne reçoit pas d'ordre : il tient une boucle permanente (un passage par seconde au plus, envoi puis réception) ; la demande mesure donc sa réponse, poste par poste. Un poste qui ne
+/// se manifeste pas dans le délai est nommé avec son code et son geste ; jamais « tout va bien » par défaut.
+Future<Map<String, Object?>> demanderSynchroFileuls(Mere m, {int attenteMs = 4000}) async {
+  final base = m.base;
+  final debut = maintenantMs();
+  await m.verrou.executer(() async {
+    await base.poserMeta('synchro_demandee_le', debut);
+    await m.evenement('info', 'synchro', 'Envoi demandé à tous les postes fileuls.');
+  });
+  Future<List<Ligne>> postes() => m.verrou.executer(() => base.select("SELECT uuid,etiquette,dernier_contact,dernier_seq,appaire_le FROM appareils WHERE etat='actif' AND role<>'mobile' ORDER BY etiquette, uuid"));
+  var lus = await postes();
+  final fin = debut + attenteMs;
+  bool tousRepondus(List<Ligne> l) => l.every((p) => ((p['dernier_contact'] as num?)?.toInt() ?? 0) >= debut);
+  while (!tousRepondus(lus) && maintenantMs() < fin) {
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    lus = await postes();
+  }
+  final seq = await m.seqMax();
+  final resultats = <Map<String, Object?>>[];
+  for (final p in lus) {
+    final contact = (p['dernier_contact'] as num?)?.toInt();
+    final repondu = contact != null && contact >= debut;
+    final retard = seq - ((p['dernier_seq'] as num?)?.toInt() ?? 0);
+    final nom = synchroNomPoste('${p['etiquette'] ?? ''}', '${p['uuid']}');
+    resultats.add({
+      'uuid': '${p['uuid']}',
+      'poste': nom,
+      'repondu': repondu,
+      'dernierContact': contact,
+      'retardJournal': contact == null ? null : (retard < 0 ? 0 : retard),
+      if (!repondu) ...{
+        'code': contact == null ? 'poste_jamais_vu' : 'poste_ne_repond_pas',
+        'motif': contact == null
+            ? 'Ce poste n’a encore jamais pris contact avec la mère.'
+            : 'Ce poste n’a pas répondu dans les ${(attenteMs / 1000).round()} secondes : il est éteint, coupé du réseau ou suspendu.',
+        'geste': 'Vérifier que le poste est allumé et relié au réseau de la clinique, puis demander de nouveau',
+      },
+    });
+  }
+  return {'demandeLe': debut, 'postes': resultats, 'tousRepondus': resultats.every((r) => r['repondu'] == true)};
 }

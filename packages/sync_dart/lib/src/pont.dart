@@ -92,6 +92,67 @@ class Pont {
 
   /// `signer` : joint l'en-tête `x-signature` (HMAC-SHA256 du corps exact, clé = secret de la mère) ; réservé aux dépôts en clair (indicateurs agrégés).
   Future<Map<String, Object?>> rel(String methode, String chemin, [Map<String, Object?>? corps, bool signer = false]) async {
+    try {
+      final j = await _relBrut(methode, chemin, corps, signer);
+      dernierEchecRelais = null;
+      return j;
+    } on Err catch (e) {
+      dernierEchecRelais = {'quand': maintenantMs(), 'code': e.code, 'motif': e.motif.isEmpty ? 'Le relais a refusé la demande (${e.statut}).' : e.motif};
+      rethrow;
+    } on TimeoutException {
+      dernierEchecRelais = {'quand': maintenantMs(), 'code': 'relais_ne_repond_pas', 'motif': 'Le relais n’a pas répondu à temps.'};
+      rethrow;
+    } catch (e) {
+      dernierEchecRelais = {'quand': maintenantMs(), 'code': 'relais_injoignable', 'motif': 'Le relais est injoignable depuis ce poste.'};
+      rethrow;
+    }
+  }
+
+  /// Le dernier échec d'un échange avec le relais (code nommé et motif en français courant), ou `null` : le dernier échange a abouti. Lu par la barre supérieure du poste mère.
+  Map<String, Object?>? dernierEchecRelais;
+
+  /// L'instant (ms) du dernier échange RÉUSSI avec le relais (battement, dépôt, relève) ; 0 : aucun depuis le démarrage.
+  int get dernierEchangeRelaisMs => _dernierOk;
+
+  bool _manuelEnCours = false;
+
+  /// « Envoyer » de la barre supérieure : pousse maintenant ce qui attend vers le relais (diffusion, dépôts pour les téléphones, journal). Refus nommé si le relais n'est pas configuré,
+  /// s'il ne répond pas, ou si un envoi manuel est déjà en cours. Rend ce qui reste à répliquer.
+  Future<Map<String, Object?>> envoyerMaintenant() => _manuel(() async {
+        await rel('POST', '/mere/battement', {}); // éprouve la liaison même quand rien n'attend : un relais muet ne doit jamais répondre « envoyé »
+        await diffuser();
+        await expedier();
+        await repliquer();
+        final reste = await _sous(() async => await mere.seqMax() - await base.metaInt('rep_seq'));
+        return {'ok': true, 'reste': reste < 0 ? 0 : reste};
+      });
+
+  /// « Recevoir » : relève maintenant ce que les téléphones ont déposé au relais.
+  Future<Map<String, Object?>> recevoirMaintenant() => _manuel(() async {
+        await relever(); // interroge toujours le relais (liste des appareils) : un relais muet lève
+        return {'ok': true};
+      });
+
+  Future<Map<String, Object?>> _manuel(Future<Map<String, Object?>> Function() f) async {
+    if (!actif) {
+      throw Err(409, 'relais_non_configure', 'Aucun relais n’est configuré sur ce poste : rien ne part ni ne vient.', {'geste': 'Renseigner l’adresse du relais à l’activation de la mère'});
+    }
+    if (_manuelEnCours) throw Err(409, 'deja_en_cours', 'Un échange demandé à la main est déjà en cours.', {'geste': 'Attendre quelques secondes puis actualiser'});
+    _manuelEnCours = true;
+    try {
+      return await f();
+    } on Err {
+      rethrow;
+    } on TimeoutException {
+      throw Err(503, 'relais_ne_repond_pas', 'Le relais n’a pas répondu à temps.', {'geste': 'Vérifier que le relais est démarré et joignable, puis réessayer'});
+    } catch (_) {
+      throw Err(503, 'relais_injoignable', 'Le relais est injoignable depuis ce poste.', {'geste': 'Vérifier la connexion et l’adresse du relais, puis réessayer'});
+    } finally {
+      _manuelEnCours = false;
+    }
+  }
+
+  Future<Map<String, Object?>> _relBrut(String methode, String chemin, Map<String, Object?>? corps, bool signer) async {
     final req = await _http.openUrl(methode, Uri.parse('${mere.cfg.relais}$chemin')).timeout(const Duration(milliseconds: 1500));
     req.headers.contentType = ContentType.json;
     req.headers.set('x-mere', mere.cfg.secretRelais);

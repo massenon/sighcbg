@@ -10,6 +10,7 @@ import '../core/identite_poste.dart';
 import '../modules/registre.dart';
 import '../modules/m2/sp_registre.dart' show ecranSpecialitePour;
 import '../sync/etat_sync.dart';
+import '../sync/liaison_sync.dart';
 import 'barre_superieure.dart';
 import 'pastille_decisions_mere.dart';
 import 'ecran_a_porter.dart';
@@ -32,6 +33,7 @@ import 'choix_exercice.dart';
 import 'fenetre_poste.dart';
 import 'menus_barre.dart';
 import 'modal_notifications.dart';
+import 'modal_synchronisation.dart';
 import 'file_modale_alertes.dart';
 import 'son_alertes.dart';
 import '../core/service_installation.dart';
@@ -53,6 +55,7 @@ class CoquePoste extends StatefulWidget {
       required this.donnees,
       required this.ecrans,
       required this.etatSync,
+      this.actionsSync,
       this.magasin,
       this.horloge,
       this.ecranInitial,
@@ -64,6 +67,9 @@ class CoquePoste extends StatefulWidget {
   final DonneesNavigation donnees;
   final Map<String, ConstruireEcran> ecrans;
   final SourceEtatSync etatSync;
+
+  /// Les gestes de la fenêtre « Synchronisation » (envoyer, recevoir, envoi sur les fileuls) ; absents : la fenêtre ne montre que l'état.
+  final ActionsSynchro? actionsSync;
 
   /// Données des écrans portés (vide si absent).
   final Magasin? magasin;
@@ -433,6 +439,16 @@ class _CoquePosteState extends State<CoquePoste> {
   Future<void> _ouvrirNotifications({bool ouverture = false}) =>
       ouvrirCentreNotifications(context, centre: _centre, ouverture: ouverture, aller: (e) => _allerDepuisBarre(e));
 
+  /// La fenêtre « Synchronisation » (icône de la barre). Les boutons d'action exigent le geste réservé `sync_declencher` (lu à chaque ouverture) ; « Détails » mène à l'écran complet, s'il est ouvert au rôle.
+  Future<void> _ouvrirSynchro() {
+    final detail = widget.config.estMere ? DonneesNavigation.ecranSynchronisationMere : DonneesNavigation.ecranSynchronisationFileul;
+    return ouvrirModaleSynchronisation(context,
+        liaison: LiaisonSynchro(etat: widget.etatSync, actions: widget.actionsSync),
+        peutDeclencher: _gestes.peut(_role, gesteSyncDeclencher),
+        maintenant: _maintenant,
+        ouvrirDetails: ecranOuvertAuRole(_nav, _role, detail) ? () => _allerDepuisBarre(detail) : null);
+  }
+
   Future<void> _ouvrirProfil() => ouvrirMenuProfil(context,
       gestes: _gestes,
       nav: _nav,
@@ -793,6 +809,7 @@ class _CoquePosteState extends State<CoquePoste> {
       pleinEcran: _fenetre.pleinEcran,
       surNotifications: _ouvrirNotifications,
       surProfil: _ouvrirProfil,
+      surSynchro: _ouvrirSynchro,
       installation: _installationEnCours,
       surInstallation: _ouvrirInstallation,
       selecteurExercice: _aExercice(_courantAffiche)
