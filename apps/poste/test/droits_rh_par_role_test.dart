@@ -102,7 +102,8 @@ void main() {
   });
 
   test('chaque écran AJOUTÉ par le poste a un droit DÉRIVÉ de son modèle, pour chaque rôle', () {
-    final parGeste = {...DonneesNavigation.ecransReservesAGeste.keys, ...DonneesNavigation.ecransOuvertsParGeste.keys};
+    final reserves = {...DonneesNavigation.ecransReservesAGeste, ...DonneesNavigation.ecransReservesAppairage};
+    final parGeste = {...reserves.keys, ...DonneesNavigation.ecransOuvertsParGeste.keys};
     var mesures = 0;
     for (final e in DonneesNavigation.ecransAjoutes.entries) {
       if (dn.manifeste.ecran(e.key) == null) continue;
@@ -110,7 +111,7 @@ void main() {
         final ajoute = mat.droit(role, e.key), modele = mat.droit(role, e.value);
         if (parGeste.contains(e.key)) {
           // l'écran réservé suit SON geste, jamais le modèle seul
-          final geste = DonneesNavigation.ecransReservesAGeste[e.key];
+          final geste = reserves[e.key];
           if (geste != null && !mat.estArchive(role)) expect(ajoute.voir, g.peut(role, geste), reason: '$role · ${e.key} (réservé à $geste)');
           continue;
         }
