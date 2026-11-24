@@ -9,7 +9,7 @@
 | Manuel | Fichier (à plat et dans `profils/`) | Pages |
 |---|---|---|
 | Responsable Radiologie | `Manuel-Responsable-Radiologie-SIGH-CBG.pdf` | 37 |
-| Responsable Assurance | `Manuel-Responsable-Assurance-SIGH-CBG.pdf` | 42 |
+| Responsable Assurance | `Manuel-Responsable-Assurance-SIGH-CBG.pdf` | 45 (42 avant le 24/11/2026, section « Factures à un tiers » ajoutée) |
 
 - Les deux profils sont ajoutés à `docs/manuels/profils.json` (ids `radiologie` et `assurance`) ; le texte propre est dans `docs/manuels/src/profils/radiologie/profil.html` et `docs/manuels/src/profils/assurance/profil.html`. Aucun identifiant de rôle n'est écrit dans le générateur.
 - Les droits, écrans et gestes sont **lus** de `packages/rbac/data/rbac.json`, du manifeste et de `references.json` : le tableau « Vos écrans » (61 écrans pour la radiologie dont 17 en saisie ; 34 pour l'assurance dont 18 en saisie) et le tableau des gestes réservés sont engendrés.
@@ -25,7 +25,7 @@
 
 ## Manques constatés (non décrits dans les manuels)
 
-- **Assurance : pas d'écran « Factures à un tiers »** (tiers payeur, règlements reçus, lettrage). Il est réservé au geste `emettre_facture_tiers` (défaut : administrateur, caissier, DAF, comptable), que le Responsable Assurance n'a pas. De même la commande « Émettre la facture à l'entreprise » (onglet Factures à une entreprise de la facture mère) est absente pour lui, l'onglet se consulte. Si la Direction veut que le Responsable Assurance émette les factures à un tiers payeur, c'est une décision de droits (matrice et gestes), pas de documentation.
+- **Assurance : écran « Factures à un tiers »** : manque levé le 24/11/2026 (le Responsable Assurance détient désormais le geste `emettre_facture_tiers`, voir `assurance-facture-tiers-24-11.md`).
 - **Assurance : aucun accès à la caisse ni à la comptabilité** : les règlements de compagnies qu'il enregistre sur la facture mère produisent des écritures en brouillon, validées par le comptable.
 - **Radiologie : l'écran de saisie du compte rendu (`m2-imagerie-cr`) n'a pas de capture dédiée** : ouvert à froid il renvoie au tableau (l'en-tête est tenu en mémoire) ; la saisie est illustrée par la capture des demandes d'imagerie.
 - **Radiologie : tarifs de l'imagerie** : les examens sans tarif sont refusés en les nommant (voir `ECARTS-MAQUETTE.md`, E109) ; les manuels le disent sans donner de prix.

@@ -170,12 +170,12 @@ void main() {
     });
   });
 
-  test('BE 1 : émettre = administrateur, caissier, DAF, comptable ; corriger = administrateur, comptable, DAF ; le module M9 porte les deux', () {
+  test('BE 1 : émettre = administrateur, caissier, DAF, comptable, Responsable Assurance (24/11/2026) ; corriger = administrateur, comptable, DAF ; le module M9 porte les deux', () {
     final g = gesteReserve(gesteEmettreFactureTiers)!;
     expect(g.id, 'emettre_facture_tiers');
     expect(g.module, 'M9');
-    const tous = ['admin', 'da', 'direction', 'comptable', 'caissier', 'stock'];
-    expect(DroitsGestes(fiches: const []).rolesAvec(gesteEmettreFactureTiers, tous), ['admin', 'da', 'comptable', 'caissier']);
+    const tous = ['admin', 'da', 'direction', 'comptable', 'caissier', 'stock', 'responsable_assurance'];
+    expect(DroitsGestes(fiches: const []).rolesAvec(gesteEmettreFactureTiers, tous), ['admin', 'da', 'comptable', 'caissier', 'responsable_assurance']);
     expect(gesteReserve(gesteCorrigerFactureTiers)!.id, 'corriger_facture_tiers');
     expect(DroitsGestes(fiches: const []).rolesAvec(gesteCorrigerFactureTiers, tous), ['admin', 'da', 'comptable']);
     expect(DroitsGestes(fiches: const []).peut('caissier', gesteAibTenir), isFalse, reason: 'le caissier ne décide jamais de l’AIB');
