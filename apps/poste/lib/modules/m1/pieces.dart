@@ -10,6 +10,7 @@ import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../cfg/cfa_texte_vigueur.dart' show cleTexteType, variablesInsertables;
 import 'commun_m1.dart';
 
 String _t(Object? v, [String vide = '—']) => patVrai(v) ? '$v' : vide;
@@ -180,12 +181,65 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
   @override
   String get description => 'Délivrance, numérotation et impression des pièces certifiantes de la clinique.';
 
+  // Le bandeau d'aide de cet écran (« Chaque pièce reçoit un numéro d'ordre dans l'année… ») est SUPPRIMÉ (Direction, 24/11/2026) : le texte seul, les règles restent.
+
+  /// La commande « Nouvelle pièce » du héros : ouvre le formulaire de délivrance du registre affiché ; ABSENTE (`null`) sans le droit d'écrire l'écran.
   @override
-  String get regle =>
-      'Chaque pièce reçoit un numéro d’ordre dans l’année et la direction émettrice. Le registre porte les pièces des patients de la clinique ET adressés de l’extérieur — une seule numérotation, un seul registre. Toute pièce tarifée passe par la caisse : son état de règlement se LIT sur la pièce de caisse, il n’est jamais ressaisi. Les certificats ne sont couverts par aucune assurance à l’exception de SOS, et le prénuptial se remplit depuis les résultats validés biologiquement, jamais à la main.';
+  VoidCallback? commandeNouveau(BuildContext context) {
+    final c = ContexteEcran.maybeOf(context);
+    if (c == null || !c.droit.editer) return null;
+    return () => _controleurNouveau.ouvrir();
+  }
+
+  static final ControleurNouveauM1 _controleurNouveau = ControleurNouveauM1();
+
+  /// Les types dont le texte en vigueur est un texte RICHE à la date [jour], et leur texte : seuls ceux-ci proposent l'éditeur riche à la délivrance.
+  static Map<String, String> _textesRiches(Magasin m, String jour) {
+    final versions = m.collection(colModelesCertificat).actives;
+    return {
+      for (final t in typesPiece(m))
+        if (patCorpsRicheEnVigueur(cleTexteType(m, t.id), versions, jour) case final r?) t.id: r
+    };
+  }
+
+  /// Le contexte du rendu du texte riche d'une pièce en cours de délivrance : le texte à employer (celui du modèle en vigueur à la date de délivrance, ou celui que le praticien a modifié s'il a le
+  /// geste de rédaction), les valeurs des variables et le rendu. `null` : le type n'a pas de texte riche en vigueur (l'ancien chemin s'applique). Aucune écriture.
+  static ({String? riche, String? brut, PatRefusTexte? refus})? _rendreRiche(ContexteEcran c, Map<String, Object?> s, {Fiche? patient, String? reference, Map<String, Object?> jetons = const {}}) {
+    final m = c.magasin;
+    final typeId = '${s['typeId'] ?? ''}';
+    final jour = '${s['dateDelivrance'] ?? iso(c.aujourdhui)}';
+    final modele = patCorpsRicheEnVigueur(cleTexteType(m, typeId), m.collection(colModelesCertificat).actives, jour);
+    if (modele == null) return null;
+    final propose = '${s['texteRiche'] ?? ''}';
+    // Sans le geste de rédaction, le texte du modèle s'applique tel quel : une valeur postée par une autre voie est ignorée.
+    final corps = peutRedigerTexteCertificat(c) && !texteRicheVide(propose) ? propose : modele;
+    final lisible = texteRicheRefus(corps);
+    if (lisible != null) return (riche: null, brut: null, refus: (code: lisible.code, motif: lisible.motif, geste: lisible.geste));
+    final externe = {'nom': s['extNom'], 'prenom': s['extPrenom'], 'sexe': s['extSexe'], 'adresse': s['extResidence']};
+    Fiche? dossier = patient;
+    if (dossier == null && patVrai(s['patientCode'])) dossier = m.collection('patients').actives.where((x) => x['code'] == s['patientCode']).firstOrNull;
+    final t = typesPiece(m).where((x) => x.id == typeId).firstOrNull;
+    final ref = reference ?? (t == null ? '' : patNumeroter(t, m.collection('pieces').toutes, c.aujourdhui.year).reference);
+    final nomMedecin = '${s['medecin'] ?? ''}';
+    String? chiffre(Object? v) => v is num ? (v == v.truncate() ? '${v.truncate()}' : '$v') : (v == null ? null : '$v');
+    final valeurs = patValeursVariables(
+        patient: dossier ?? externe,
+        medecin: m.collection('personnel').actives.where((a) => '${a['nomComplet']}' == nomMedecin).firstOrNull,
+        nomMedecin: nomMedecin,
+        reference: ref,
+        dateDelivrance: jour,
+        clinique: (nom: IdentiteClinique.nom, adresse: IdentiteClinique.adresse, ville: IdentiteClinique.ville),
+        saisies: {'date_examen': chiffre(s['var_date_examen']), 'motif': chiffre(s['var_motif']), 'duree_arret': chiffre(s['var_duree_arret'])});
+    return patRendreContenuRiche(corps, valeurs, jetons: jetons);
+  }
 
   static List<ChampDef> champs(ContexteEcran c, Fiche? e) {
     final edition = e != null;
+    final riches = _textesRiches(c.magasin, iso(c.aujourdhui));
+    final types = c.magasin.collection('typesPiece');
+    final sansSignataire = [for (final t in typesPiece(c.magasin)) if (!patExigeSignataire(types.parId(t.id))) t.id];
+    final nonRiches = [for (final t in typesPiece(c.magasin)) if (!riches.containsKey(t.id)) t.id];
+    final peutRediger = peutRedigerTexteCertificat(c);
     final medecins = [
       for (final a in c.magasin.collection('personnel').actives)
         if (a['fonction'] == 'medecin') OptionChamp('${a['nomComplet']}', '${a['nomComplet']} — ${a['poste']}')
@@ -230,11 +284,47 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
         ChampDef(nom: 'extResidence', libelle: 'Résidence', col: ColChamp.tiers, condition: vide),
       ],
       const ChampDef.section('Délivrance'),
-      ChampDef(nom: 'medecin', libelle: 'Médecin signataire', type: TypeChamp.select, requis: true, options: medecins),
+      // Un type qui n'exige pas de signataire rend le médecin facultatif ; tant que tous en exigent un, la liste présélectionne le premier comme avant.
+      ChampDef(
+          nom: 'medecin',
+          libelle: 'Médecin signataire',
+          type: TypeChamp.select,
+          requis: sansSignataire.isEmpty,
+          requisSi: sansSignataire.isEmpty ? null : (v) => !sansSignataire.contains('${v['typeId']}'),
+          options: medecins),
       const ChampDef(nom: 'dateDelivrance', libelle: 'Date de délivrance', type: TypeChamp.date, requis: true),
+      // LE TEXTE EN VIGUEUR (24/11/2026) : pour un type qui en porte un en éditeur riche, le texte du modèle est PROPOSÉ ; le rôle qui a le geste `certificat_rediger_texte` le modifie, les autres le lisent
+      // (lecture seule, jamais de champ grisé caché : l'éditeur n'a ni barre d'outils ni curseur). Les variables sont rendues à la délivrance, le texte obtenu est copié sur la pièce.
+      if (!edition && riches.isNotEmpty) ...[
+        ChampDef(
+            nom: 'texteRiche',
+            libelle: 'Texte du certificat',
+            type: TypeChamp.texteRiche,
+            lignes: 8,
+            col: ColChamp.plein,
+            lectureSeule: !peutRediger,
+            variables: peutRediger ? variablesInsertables() : const [],
+            condition: (controle: 'typeId', quand: riches.keys.toList()),
+            propositionDepend: 'typeId',
+            proposition: (v) => riches['${v['typeId']}'] ?? '',
+            aide: peutRediger
+                ? 'Le texte en vigueur du type, modifiable pour cette pièce. Les variables {{…}} sont remplacées par les valeurs réelles à la délivrance.'
+                : 'Le texte en vigueur du type, en lecture seule : le droit de rédiger le texte d’un certificat est réservé.'),
+        for (final v in patVariablesCertificat)
+          if (v.saisie != null)
+            ChampDef(
+                nom: 'var_${v.cle}',
+                libelle: v.libelle,
+                type: switch (v.saisie) { 'nombre' => TypeChamp.nombre, 'date' => TypeChamp.date, _ => TypeChamp.texte },
+                col: ColChamp.tiers,
+                condition: (controle: 'typeId', quand: riches.keys.toList()),
+                requisSi: (vals) => patVariablesDuTexteRiche(
+                        peutRediger && !texteRicheVide('${vals['texteRiche'] ?? ''}') ? '${vals['texteRiche']}' : riches['${vals['typeId']}']).contains(v.cle),
+                aide: 'Facultatif sauf si le texte emploie la variable {{${v.cle}}}.'),
+      ],
       // Le corps d'un certificat est un renseignement médical (catégorie « notes et dossier de consultation ») : on ne le saisit ni ne le réécrit sans le droit de le lire.
       // (23/11/2026) Le texte se RÉDIGE avec le geste réservé `certificat_rediger_texte` : sans lui, ces champs sont ABSENTS. Une pièce délivrée ne se modifie plus (`modifiable: false`, garde du moteur).
-      if (peutRedigerTexteCertificat(c)) ...[
+      if (peutRediger) ...[
         if (!edition) ..._champsTrames(c),
         ChampDef(
             nom: 'contenu',
@@ -242,6 +332,8 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
             type: TypeChamp.textarea,
             lignes: 5,
             col: ColChamp.plein,
+            // Un type à texte riche porte son texte dans l'éditeur ci-dessus : ce champ libre ne sert qu'aux autres types.
+            condition: (!edition && riches.isNotEmpty) ? (controle: 'typeId', quand: nonRiches) : null,
             aide: edition
                 ? 'Le corps du certificat, tel qu’il sera imprimé.'
                 : 'Le corps du certificat, tel qu’il sera imprimé. Pour un type à modèle de trame, la trame est composée des mentions ci-dessus ; ce texte libre s’ajoute après.'),
@@ -301,6 +393,12 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
     if (!patVrai(s['patientCode']) && ('${s['extNom'] ?? ''}'.trim().isEmpty || '${s['extPrenom'] ?? ''}'.trim().isEmpty)) {
       return 'Choisir un dossier du répertoire, ou saisir le nom et les prénoms du patient adressé de l’extérieur.';
     }
+    // Le signataire quand le type en exige un (seconde porte : la liste du formulaire peut être vide pour un type qui n'en exige pas).
+    final signataire = patRefusSignataire(c.magasin.collection('typesPiece').parId('${s['typeId'] ?? ''}'), '${s['medecin'] ?? ''}');
+    if (signataire != null) return '${signataire.code} — ${signataire.motif} ${signataire.geste}';
+    // Le texte riche et ses variables : une donnée qui manque REFUSE la délivrance (rien n'est inventé), avant toute écriture (pièce, dossier externe, caisse).
+    final riche = _rendreRiche(c, s, jetons: tr == null ? const {} : {for (final k in patChampsTrame(tr)) k: s['trame_$k'], 'praticien': s['medecin'], 'patient': ''});
+    if (riche?.refus != null) return '${riche!.refus!.code} — ${riche.refus!.motif} ${riche.refus!.geste}';
     return null;
   }
 
@@ -370,8 +468,25 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
         out['modeleVersion'] = patVersionModele(trame, versions, jour);
       }
     }
+    // LE TEXTE RICHE (24/11/2026) : les variables sont rendues avec les valeurs RÉELLES de la délivrance et le résultat est COPIÉ sur la pièce, figé (`contenuRiche`, et `contenu` en texte brut pour la
+    // recherche et l'impression simple). `_refuser` a déjà refusé (VARIABLE_SANS_VALEUR) tout ce qui manquait : ici le rendu est complet.
+    final jour = '${s['dateDelivrance'] ?? iso(c.aujourdhui)}';
+    final riche = _rendreRiche(c, s,
+        patient: pt, reference: nu.reference, jetons: trame == null ? const {} : {...valeursTrame, 'praticien': '${s['medecin'] ?? ''}', 'patient': '${pt['nom']} ${pt['prenom']}'});
+    for (final k in ['texteRiche', 'var_date_examen', 'var_motif', 'var_duree_arret']) {
+      out.remove(k);
+    }
+    if (riche != null && riche.riche != null) {
+      out['contenu'] = riche.brut;
+      out['contenuRiche'] = riche.riche;
+      out['modeleVersion'] = patVersionModele(cleTexteType(m, t.id), m.collection(colModelesCertificat).actives, jour);
+    }
+    final typeFiche = m.collection('typesPiece').parId(t.id);
+    final fin = patFinValidite(jour, patDelaiValiditeJours(typeFiche));
     return {
       ...out,
+      if (fin != null) 'valableJusquau': fin,
+      if (!patExigeSignataire(typeFiche)) 'exigeSignataire': false,
       if (trame != null && valeursTrame.values.any((v) => '${v ?? ''}'.trim().isNotEmpty)) ...{'trame': trame, 'valeursTrame': valeursTrame},
       // Prestation de grille ouverte SANS prix : la pièce le DIT (« prix à valider »), elle n'invente aucun montant et ne passe pas par la caisse.
       if (t.tarifCode != null && tarif != null && tarif['prixNonAssure'] == null) 'prixAValider': true,
@@ -394,7 +509,11 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
 
   /// Le corps de la pièce imprimée : ce que le profil ne peut pas lire n'y figure pas, il y est DIT (la pièce remise au patient ne fuit rien).
   static List<BlocPiece> blocsPiece(Fiche r, AccesSensible acces) => [
-        BlocTexte(acces.texteSi('notes_consultation', _t(r['contenu'], 'En foi de quoi la présente pièce est établie pour servir et valoir ce que de droit.'))),
+        // Le texte riche figé à la délivrance (mise en forme comprise) ; sans le droit de lire les renseignements médicaux, la mention réservée remplace le texte, comme avant.
+        if (patVrai(r['contenuRiche']) && acces.peut('notes_consultation'))
+          BlocRiche(texteRicheLignes('${r['contenuRiche']}'))
+        else
+          BlocTexte(acces.texteSi('notes_consultation', _t(r['contenu'], 'En foi de quoi la présente pièce est établie pour servir et valoir ce que de droit.'))),
         BlocTexte(acces.texteSi('couverture_assurance', _t(r['couverture'], '')), italique: true),
       ];
 
@@ -411,9 +530,11 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
           ('Dossier', '${r['patientCode']}'),
           ('Délivrée le', dateFrM1(r['dateDelivrance'])),
           ('Remise à', _t(r['remisA'], 'L’intéressé(e)')),
+          if (patVrai(r['valableJusquau'])) ('Valable jusqu’au', dateFrM1(r['valableJusquau'])),
         ],
         blocs: blocsPiece(r, acces),
-        signatures: [Signature('Le Médecin', nom: '${r['medecin']}', mention: 'Signature et cachet')]);
+        // Un type qui n'exige pas de signataire s'imprime sans bloc de signature.
+        signatures: r['exigeSignataire'] == false ? const [] : [Signature('Le Médecin', nom: '${r['medecin']}', mention: 'Signature et cachet')]);
   }
 
   @override
@@ -436,6 +557,7 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
                 archive: archive,
                 entite: 'Pièce',
                 lignes: (_, __) => trierPar(l, (r) => r['dateDelivrance']).reversed.toList(),
+                controleurNouveau: archive ? null : _controleurNouveau,
                 libelleNouveau: 'Délivrer une pièce',
                 titreNouveau: 'Délivrer un certificat ou une attestation',
                 messageVide: archive ? 'Aucune pièce archivée.' : 'Aucune pièce délivrée.',
@@ -474,7 +596,8 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
                       ('Pièce', x['libelle']),
                       ('Patient', '${x['patient']} — ${x['patientCode']}'),
                       ('Délivrée le', dateFrM1(x['dateDelivrance'])),
-                      ('Signataire', x['medecin']),
+                      ('Signataire', x['exigeSignataire'] == false ? 'Aucun signataire exigé' : x['medecin']),
+                      if (patVrai(x['valableJusquau'])) ('Valable jusqu’au', dateFrM1(x['valableJusquau'])),
                       ('Remise à', _t(x['remisA'], 'L’intéressé(e)')),
                       ('Montant', x['montant'] == null ? (x['prixAValider'] == true ? 'prix à valider' : 'non tarifé') : money(x['montant'])),
                       ('Couverture', acces.masquerSi('couverture_assurance', _t(x['couverture']))),
@@ -493,6 +616,8 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
                         icone: LucideIcons.lock),
                     if (!acces.peut('notes_consultation'))
                       sectionM1('Mentions portées', const MentionReservee('notes_consultation'))
+                    else if (patVrai(x['contenuRiche']))
+                      sectionM1('Texte du certificat', EditeurTexteRiche(key: Key('piece-texte:${x['id']}'), valeur: '${x['contenuRiche']}', lectureSeule: true, hauteur: 260, libelle: 'Texte du certificat'))
                     else if (patVrai(x['contenu']))
                       sectionM1('Mentions portées', paragrapheM1('${x['contenu']}')),
                   ]);
@@ -550,10 +675,7 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
                   indice: k.sansPiece > 0 ? '${nombre(k.sansPiece)} pièce(s) sans pièce de caisse liée' : null),
             ]),
             const SizedBox(height: 16),
-            const NoteSigh(
-                'L’assurance ne couvre pas les certificats, à l’exception de SOS. La mention figure en toutes lettres sur la grille tarifaire de la clinique. Un assuré d’une autre compagnie règle donc intégralement, et la pièce de caisse en porte le motif.',
-                ton: TonSigh.attention,
-                icone: LucideIcons.shieldOff),
+            // Le bandeau « L'assurance ne couvre pas les certificats… » est SUPPRIMÉ (Direction, 24/11/2026) : le texte seul, la règle (aucune couverture hors SOS, motif porté par la pièce de caisse) reste.
             if (k.sansPiece > 0) ...[
               const SizedBox(height: 16),
               NoteSigh(

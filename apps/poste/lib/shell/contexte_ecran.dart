@@ -110,6 +110,10 @@ mixin EcranMaquette on Widget {
   /// Texte brut (les balises de mise en forme de la maquette sont retirées).
   String? get regle => null;
   List<Widget> actionsEntete(BuildContext context) => const [];
+
+  /// La commande de CRÉATION de l'écran (« Nouvelle pièce »), que le héros peut proposer parmi ses trois boutons (table `boutonsHerosParEcran`, sorte `nouveau`) ; `null` : l'écran n'en propose
+  /// pas, ou le profil n'a pas le droit d'écrire (le bouton est alors ABSENT, jamais grisé).
+  VoidCallback? commandeNouveau(BuildContext context) => null;
 }
 
 /// `<strong>…</strong>` et consorts de la maquette → texte brut.

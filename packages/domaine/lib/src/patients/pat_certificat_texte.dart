@@ -16,6 +16,9 @@ library;
 import 'dart:convert';
 
 import '../configuration/cfa_regles.dart';
+import '../format/format_fr.dart';
+import '../rapports/texte_riche.dart';
+import 'pat_certificat_variables.dart';
 
 /// La collection des versions de modèles de texte.
 const String colModelesCertificat = 'modelesCertificat';
@@ -56,6 +59,9 @@ const List<String> patChampsPieceFiges = [
   'trame',
   'valeursTrame',
   'modeleVersion',
+  'contenuRiche',
+  'valableJusquau',
+  'exigeSignataire',
   'corrige',
   'corrigeReference',
   'motifCorrection',
@@ -221,4 +227,98 @@ String? patGardeModele(String operation, Map<String, Object?> apres, Map<String,
     }
   }
   return null;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Le TEXTE EN VIGUEUR RICHE d'un type de pièce (24/11/2026) : même collection, mêmes versions datées, même garde ; le corps est un document Delta à variables `{{cle}}`
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+/// La CLÉ sous laquelle les versions du texte en vigueur d'un type sont rangées dans [colModelesCertificat] (champ `trame`) : l'identifiant de sa trame quand il en porte une (les versions
+/// d'avant restent valides), sinon l'identifiant du type lui-même.
+String patCleModele(String typeId, String? trameId) => trameId ?? typeId;
+
+/// Le refus d'une nouvelle version du texte en vigueur RICHE d'un type (`null` : recevable). Le motif est obligatoire, la date d'effet n'est pas dans le passé, le texte est un document
+/// lisible et non vide, ne porte que des variables du jeu fermé (`VARIABLE_INCONNUE` sinon) ; pour un type à trame, les jetons `{...}` de la trame sont ceux de la trame et les mentions saisies
+/// au cabinet y figurent toutes.
+PatRefusTexte? patRefusModeleRiche({required String? trameId, required String corps, required String motif, required String dateEffet, required String aujourdhui}) {
+  final lisible = texteRicheRefus(corps);
+  if (lisible != null) return (code: lisible.code, motif: lisible.motif, geste: lisible.geste);
+  if (texteRicheVide(corps)) return (code: codeModeleVide, motif: 'Le texte en vigueur est vide.', geste: 'Saisir le texte du certificat.');
+  if (motif.trim().isEmpty) return (code: codeModeleMotifRequis, motif: 'Une nouvelle version du texte se justifie.', geste: 'Saisir le motif de la modification.');
+  if (dateEffet.compareTo(aujourdhui) < 0) {
+    return (code: codeModeleDatePassee, motif: 'La date d’effet ($dateEffet) est passée : une version ne s’applique qu’aux certificats à venir.', geste: 'Choisir la date du jour ou une date future.');
+  }
+  final v = patRefusVariablesInconnues(corps);
+  if (v != null) return (code: v.code, motif: v.motif, geste: v.geste);
+  if (trameId != null) {
+    final t = cfaTypeCertificat(trameId);
+    final plat = _sansVariables(patTexteBrutRiche(corps));
+    final permis = patJetonsModele(trameId);
+    final presents = patJetonsDuCorps(plat);
+    final inconnus = {for (final j in presents) if (!permis.contains(j)) j};
+    if (inconnus.isNotEmpty) {
+      return (code: codeModeleJetonInconnu, motif: 'Jeton(s) inconnu(s) : ${inconnus.map((j) => '{$j}').join(', ')}.', geste: 'Employer seulement : ${permis.map((j) => '{$j}').join(', ')}, ou une variable du sélecteur.');
+    }
+    final manquants = [for (final c in t?.champs ?? const <String>[]) if (!presents.contains(c)) c];
+    if (manquants.isNotEmpty) {
+      return (code: codeModeleJetonManquant, motif: 'Mention(s) saisie(s) au cabinet absente(s) du texte : ${manquants.map((j) => '{$j}').join(', ')}.', geste: 'Replacer ${manquants.map((j) => '{$j}').join(', ')} dans le texte.');
+    }
+  }
+  return null;
+}
+
+String _sansVariables(String s) => s.replaceAll(RegExp(r'\{\{\s*\w+\s*\}\}'), '');
+
+/// Le texte brut (insertions bout à bout) d'un document Delta, sans mise en forme : pour chercher des jetons.
+String patTexteBrutRiche(String? json) {
+  if (json == null || json.trim().isEmpty || texteRicheRefus(json) != null) return '';
+  final d = jsonDecode(json);
+  final ops = d is Map ? d['ops'] as List : d as List;
+  return [for (final o in ops) if (o is Map && o['insert'] is String) o['insert'] as String].join();
+}
+
+/// Le texte en vigueur riche à [date] pour la clé [cle] : la version en base si son corps est un document riche ; `null` sinon (texte simple d'avant, ou graine du code).
+String? patCorpsRicheEnVigueur(String cle, Iterable<Map<String, Object?>> versions, String date) {
+  final v = patModeleEnVigueur(cle, versions, date);
+  if (v == null) return null;
+  final corps = '${v['corps']}';
+  return patCorpsEstRiche(corps) ? corps : null;
+}
+
+/// Le texte de départ de l'éditeur pour [cle] à [date] : la version riche en vigueur ; sinon le texte simple en vigueur (version ou graine) converti en document riche sans perte ; vide : aucun.
+String patCorpsPourEditeur(String cle, Iterable<Map<String, Object?>> versions, String date) {
+  final riche = patCorpsRicheEnVigueur(cle, versions, date);
+  if (riche != null) return riche;
+  final simple = patCorpsModele(cle, versions, date);
+  return simple == null || simple.trim().isEmpty ? '' : texteRicheDepuisTexte(simple);
+}
+
+/// Le contenu d'une pièce à la DÉLIVRANCE depuis un texte riche : les variables sont rendues avec [valeurs] (donnée lue ou saisie), puis, pour un type à trame, les jetons `{champ}` avec
+/// [jetons] (mentions saisies, praticien, patient). Rend le document riche FIGÉ et son texte brut. Le refus `VARIABLE_SANS_VALEUR` ([PatRefusTexte]) est rendu à la place quand une donnée
+/// manque : rien n'est inventé.
+({String? riche, String? brut, PatRefusTexte? refus}) patRendreContenuRiche(String corps, Map<String, String?> valeurs, {Map<String, Object?> jetons = const {}}) {
+  final manque = patVariablesManquantes(corps, valeurs);
+  final refus = patRefusVariablesSansValeur(manque);
+  if (refus != null) return (riche: null, brut: null, refus: refus);
+  final inconnues = patRefusVariablesInconnues(corps);
+  if (inconnues != null) return (riche: null, brut: null, refus: (code: inconnues.code, motif: inconnues.motif, geste: inconnues.geste));
+  final r = patRendreVariables(corps, valeurs);
+  var json = r.json;
+  if (jetons.isNotEmpty) {
+    final iso = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+    final d = jsonDecode(json) as List;
+    json = jsonEncode([
+      for (final o in d)
+        {
+          ...(o as Map).cast<String, Object?>(),
+          'insert': ('${o['insert']}').replaceAllMapped(RegExp(r'\{(\w+)\}'), (m) {
+            final v = jetons[m.group(1)];
+            if (v == null || '$v'.trim().isEmpty) return m.group(0)!;
+            final s = '$v'.trim();
+            return iso.hasMatch(s) ? dateFR(DateTime.parse(s)) : s;
+          })
+        }
+    ]);
+  }
+  return (riche: json, brut: texteRicheEnTexte(json).trim(), refus: null);
 }

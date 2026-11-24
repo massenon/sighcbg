@@ -37,6 +37,7 @@ import 'modal_synchronisation.dart';
 import 'file_modale_alertes.dart';
 import 'son_alertes.dart';
 import '../core/service_installation.dart';
+import '../import/droits_import.dart';
 import '../modules/auth/ins_modale.dart';
 import 'recherche_globale.dart';
 import 'ruban.dart';
@@ -888,7 +889,23 @@ class _CoquePosteState extends State<CoquePoste> {
       ...declarees,
       if (w is EcranMaquette)
         ...accesRapides(
-            ecran: e, ruban: ruban, declarees: declarees, aller: _ouvrir),
+            ecran: e,
+            ruban: ruban,
+            declarees: declarees,
+            aller: _ouvrir,
+            ecranVisible: (id) => _nav.matrice.peutVoir(_role, id) ? _nav.manifeste.ecran(id) : null,
+            ecranImport: (jeuId) => jeuImportParId(jeuId)?.ecran,
+            peutImporter: (jeuId) {
+              final c = ContexteEcran.maybeOf(context);
+              final j = jeuImportParId(jeuId);
+              return c != null && j != null && _nav.matrice.peutVoir(_role, j.ecran) && DroitsImport(c).peutImporter(j);
+            },
+            peutGeste: (g) {
+              final c = ContexteEcran.maybeOf(context);
+              if (c == null) return false;
+              return DroitsGestes(fiches: c.magasin.collection('rbac').actives, estArchive: _nav.matrice.estArchive, ecranActif: _nav.matrice.ecranActif).peut(_role, g);
+            },
+            commandeNouveau: () => w.commandeNouveau(context)),
     ];
   }
 
