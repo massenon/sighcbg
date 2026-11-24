@@ -53,5 +53,5 @@ Poste fileul et mère réels sous Windows (installateur), PostgreSQL pour la mè
 
 ## 5. Ce qui reste
 
-- **Chemin par le relais** : le client et la mère sont prêts (même enveloppe, même traitement `traiterEnveloppe`), mais le relais Laravel n'a pas encore les routes `GET /acces/cle` (clé publiée par la mère), `POST /acces` (dépôt anonyme borné), relève et réponse de la mère ; et un poste qui ne joint **jamais** la mère en réseau local ne peut pas encore s'appairer par le relais seul (lot F d'ADR-0010). D'ici là, la demande passe par l'adresse de la mère en réseau local.
+- **Chemin par le relais** : ~~à écrire~~ fait le 24/11/2026 (`docs/modifications/demande-acces-par-le-relais-24-11.md`). Constat d'origine : le client et la mère sont prêts (même enveloppe, même traitement `traiterEnveloppe`), mais le relais Laravel n'a pas encore les routes `GET /acces/cle` (clé publiée par la mère), `POST /acces` (dépôt anonyme borné), relève et réponse de la mère ; et un poste qui ne joint **jamais** la mère en réseau local ne peut pas encore s'appairer par le relais seul (lot F d'ADR-0010). D'ici là, la demande passe par l'adresse de la mère en réseau local.
 - Fermeture d'un compte créé par erreur : par l'écran des utilisateurs (archivage, RG-14), comme tout compte.
