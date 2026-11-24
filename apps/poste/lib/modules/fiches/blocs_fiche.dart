@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import 'ecran_fiche.dart' show DefFiche;
 
 // LES BLOCS COMMUNS DES FICHES (Direction, 23/11/2026) : carte titrée, barre d'actions (commande ABSENTE sans le droit), journal d'audit filtré sur l'élément, ouverture d'une autre fiche par identifiant.
 
@@ -76,3 +78,10 @@ Future<void> annulerAvecMotif(BuildContext ctx, CollectionMagasin col, Fiche f, 
   col.mettreAJour(f['id'], {'_motifArchivage': motif});
   ToastsSigh.afficher(ctx, 'Annulation enregistrée.', type: TypeToast.succes, annuler: annuler, messageAnnulation: 'Annulation retirée.');
 }
+
+/// Les commandes de l'état vide d'une fiche sans élément ([FicheSansSelectionSigh]) : la liste dont la fiche est issue et l'import du jeu, chacune ABSENTE sans le droit.
+List<Widget> actionsVideFiche(BuildContext context, ContexteEcran c, DefFiche d) => [
+      if (c.ouvre?.call(d.retour) ?? true)
+        BoutonSigh(key: const Key('fiche-selecteur-vide-liste'), libelle: d.libelleRetour.replaceFirst('Retour', 'Ouvrir'), icone: LucideIcons.list, onPressed: () => c.aller(d.retour)),
+      if (d.jeuImport != null) ...actionsImporter(context, d.jeuImport!),
+    ];

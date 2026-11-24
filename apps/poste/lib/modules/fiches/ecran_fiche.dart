@@ -5,6 +5,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import 'blocs_fiche.dart';
 
 /// Ce qu'il faut pour faire une FICHE ouvrable PAR IDENTIFIANT (Direction, 23/11/2026) : le type, l'écran, la collection des éléments, le libellé du sélecteur et le corps de la fiche.
 class DefFiche {
@@ -20,6 +21,9 @@ class DefFiche {
     required this.libelle,
     required this.corps,
     this.etiquetteSelecteur = 'Élément',
+    this.colonnes,
+    this.jeuImport,
+    this.videIndice,
   });
   final TypeFiche type;
 
@@ -37,6 +41,15 @@ class DefFiche {
   final List<Fiche> Function(ContexteEcran) elements;
   final String Function(Fiche) libelle;
   final String etiquetteSelecteur;
+
+  /// Les colonnes du SÉLECTEUR affiché sans élément choisi ([FicheSansSelectionSigh]) ; absentes : le libellé de l'élément et son statut.
+  final List<ColonneTableau>? colonnes;
+
+  /// Le jeu d'import des éléments de la fiche (`jeuxImport`), proposé à l'état vide sous le droit d'importer ; absent : pas de commande d'import.
+  final String? jeuImport;
+
+  /// D'où viennent les éléments (état vide) ; absent : la phrase générique qui renvoie à la liste.
+  final String? videIndice;
 
   /// Le corps de la fiche : identité, historiques, actions autorisées par les droits.
   final Widget Function(BuildContext, ContexteEcran, Fiche) corps;
@@ -91,13 +104,27 @@ class _EtatFiche extends State<EcranFicheParId> {
         listenable: Listenable.merge([for (final n in d.collections) c.magasin.collection(n)]),
         builder: (context, _) {
           final tous = d.elements(c);
-          if (tous.isEmpty) return VideSigh('Aucun élément enregistré.', icone: LucideIcons.fileSearch);
+          // Sans élément demandé (ouverture depuis le ruban) : le sélecteur, ou l'état vide utile. Une fiche ouverte depuis une liste ou la recherche porte son identifiant.
+          if (_ctl == null && !tous.any((f) => '${f['id']}' == _demande)) {
+            return FicheSansSelectionSigh(
+                titre: 'Choisir : ${d.etiquetteSelecteur.toLowerCase()}',
+                lignes: [for (final f in tous) {...f, 'libelleFiche': '${d.libelle(f)}'}],
+                colonnes: d.colonnes ??
+                    [
+                      ColonneTableau(cle: 'libelleFiche', libelle: d.etiquetteSelecteur, texte: (r) => '${r['libelleFiche']}'),
+                      ColonneTableau(cle: 'statut', libelle: 'Statut', texte: (r) => r['statut'] == 'archive' ? 'Archivé' : 'Actif', rendu: (_, r) => statutBadge(r['statut'] == 'archive' ? 'archive' : 'actif')),
+                    ],
+                triInitial: d.colonnes?.first.cle ?? 'libelleFiche',
+                alChoisir: (id) => setState(() => _demande = id),
+                videMessage: 'Aucun élément enregistré pour cette fiche.',
+                videIndice: d.videIndice ?? 'Les éléments de cette fiche viennent de sa liste : ouvrez-la pour en créer ou en importer.',
+                videActions: actionsVideFiche(context, c, d));
+          }
           final options = [for (final f in tous) OptionChamp('${f['id']}', '${d.libelle(f)}${f['statut'] == 'archive' ? ' (archivé)' : ''}')];
           if (_ctl == null) {
-            final voulu = tous.any((f) => '${f['id']}' == _demande) ? _demande! : '${tous.first['id']}';
             _ctl = ControleurFormulaire([
               ChampDef(nom: 'element', libelle: d.etiquetteSelecteur, type: TypeChamp.select, recherche: true, options: options),
-            ], {'element': voulu});
+            ], {'element': _demande!});
             _ctl!.addListener(() => setState(() {}));
           }
           final courant = tous.where((f) => '${f['id']}' == '${_ctl!['element']}').firstOrNull ?? tous.first;

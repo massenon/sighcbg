@@ -84,6 +84,12 @@ Future<void> monter(WidgetTester t, Magasin m, {String role = 'admin', String ec
   }
 }
 
+/// Une fiche ouverte depuis le ruban commence par son sélecteur (24/11/2026) : on y choisit l'élément.
+Future<void> choisirElement(WidgetTester t, String texte) async {
+  await t.tap(find.textContaining(texte).first);
+  await attendre(t);
+}
+
 Future<void> attendre(WidgetTester t) async {
   for (var i = 0; i < 6; i++) {
     await t.pump(const Duration(milliseconds: 150));
@@ -122,6 +128,11 @@ void main() {
         await monter(t, magasin());
         await chercherEtOuvrir(t, c.$2, c.$4);
         expect(ecranCourant(), c.$3);
+        // La fiche du prescripteur est à onglets (24/11/2026) : les ordonnances sont dans leur onglet.
+        if (c.$3 == 'm14-soignant-fiche') {
+          await t.tap(find.descendant(of: find.byKey(const Key('kit:onglets-barre')), matching: find.textContaining('Ordonnances')));
+          await attendre(t);
+        }
         expect(find.textContaining(c.$5), findsWidgets);
       });
     }
@@ -162,6 +173,7 @@ void main() {
 
     cas('sans le droit de modifier le référentiel des produits, la commande est ABSENTE', (t) async {
       await monter(t, magasin(), role: 'medecin', ecran: 'm6-produit-fiche');
+      await choisirElement(t, 'Amoxicilline');
       expect(find.byKey(const Key('fiche-produit-allergenes')), findsOneWidget);
       expect(find.byKey(const Key('fiche-produit-modifier-allergenes')), findsNothing);
     });
@@ -186,6 +198,7 @@ void main() {
     cas('« Rattacher un document » rattache un document de la bibliothèque au fournisseur', (t) async {
       final m = magasin();
       await monter(t, m, ecran: 'm7-fournisseur-fiche');
+      await choisirElement(t, 'Alpha Pharma');
       // le premier fournisseur (Alpha) est ouvert d'office ; on rattache DOC1 (celui de Zeta)
       await t.ensureVisible(find.byKey(const Key('fiche-doc-rattacher')));
       await t.tap(find.byKey(const Key('fiche-doc-rattacher')));
@@ -203,12 +216,14 @@ void main() {
 
     cas('lecture seule : pas de commande de rattachement ; sans accès à la bibliothèque : pas d\'onglet', (t) async {
       await monter(t, magasin(), role: 'direction', ecran: 'm7-fournisseur-fiche');
+      await choisirElement(t, 'Alpha Pharma');
       expect(find.textContaining('Documents ('), findsOneWidget);
       expect(find.byKey(const Key('fiche-doc-rattacher')), findsNothing);
     });
 
     cas('un rôle sans accès à la bibliothèque documentaire ne voit pas l\'onglet', (t) async {
       await monter(t, magasin(), role: 'stock', ecran: 'm7-fournisseur-fiche');
+      await choisirElement(t, 'Alpha Pharma');
       expect(find.textContaining('Documents ('), findsNothing);
     });
   });
