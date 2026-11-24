@@ -321,3 +321,11 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 |---|---|---|
 | Module RH : ordre des lots | Lots 4 et 5b | On NE LES LANCE PAS en parallèle maintenant : attendre la fusion du lot 3 (magasin, schéma 3, écrans d'affectation) |
 | Relais web de production | Adresse | https://sighcbg.digitonpro.com (hébergement mutualisé : pas de processus permanent, pas de WebSocket) ; saisie à l'activation de la mère, jamais écrite en dur dans le code |
+
+## Réponses de la Direction du 24/11/2026 (relais : déploiement, sécurité, interface)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Relais : paquet de déploiement | Quand le préparer | APRÈS la fin du transport par le relais (une seule fois) ; le dépôt sur le serveur est fait par la Direction |
+| Relais : sécurité de production | Accès au panneau d'administration | OUI : consignes de sécurité du relais en production, dont la restriction de l'accès au panneau d'administration (adresses autorisées), HTTPS obligatoire, en-têtes de sécurité, limitation des tentatives |
+| Relais : interface | Synchronisation et appairage | Panneau du relais étendu aux postes fileuls et à la mère (réception, envoi, renvoi, échecs et statuts, relances, retard, dernier échange, file) ; codes créés à la mère, le relais lit et coupe ; relais OPAQUE (métadonnées seulement) |
