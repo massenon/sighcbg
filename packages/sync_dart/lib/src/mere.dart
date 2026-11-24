@@ -478,14 +478,20 @@ class Mere {
     final m = Mere._(cfg, base);
     if (cfg.dossierFichiers.isNotEmpty) m.stockFichiers = StockFichiers(cfg.dossierFichiers);
     await m.relireDelaiRelais();
+    // ADR-0010 (déplacement du relais) : l'adresse et le secret posés par « Changer de relais » l'emportent sur ceux du lancement.
+    final adr = await base.meta('relais_adresse') ?? '';
+    if (adr.isNotEmpty) {
+      m.adresseRelais = adr;
+      m.secretRelais = await base.meta('relais_secret') ?? cfg.secretRelais;
+    }
     await m.pont.initialiser();
     await m.pair.initialiser();
     m.horsSite = HorsSiteMere(
         base: base,
         verrou: m.verrou,
         cle: () => base64.decode(m.pont.cleBase64),
-        relais: cfg.relais,
-        secretRelais: cfg.secretRelais,
+        relais: m.adresseRelais,
+        secretRelais: m.secretRelais,
         dossierSauvegardes: cfg.dossierSauvegardes,
         evenement: m.evenementAsync,
         stockage: () => m.stockFichiers);
@@ -1321,7 +1327,9 @@ class Mere {
         final limite = min(int.tryParse(q['limite'] ?? '') ?? 500, 500);
         final page = await tirerPour(app, depuis, limite);
         await base.exec('UPDATE appareils SET dernier_seq = CASE WHEN dernier_seq > ? THEN dernier_seq ELSE ? END WHERE uuid=?', [depuis, depuis, app.uuid]);
-        return {...page, 'epoch': epoch};
+        // ADR-0010 : le relais EN VIGUEUR et, après un changement de relais, l'ordre de s'y relier (le poste garde toutes ses données ; il redemande ses lettres de créance).
+        final annonce = app.role == 'fileul' && pont.actif ? {'adresse': adresseRelais, 'a_relier': await base.meta('a_reappairer:${app.uuid}') == '1'} : null;
+        return {...page, 'epoch': epoch, 'relais': ?annonce};
       case 'POST /sync/plage':
         final app2 = await auth(req);
         final taille = max(1, min(nb(b['taille']).toInt() == 0 ? 50 : nb(b['taille']).toInt(), 1000));
@@ -1534,6 +1542,9 @@ class Mere {
           'appareils': (await base.select(
                   'SELECT uuid,etiquette,role,etat,dernier_contact,dernier_seq,derive_ms,profil,fonction,appaire_le,service,utilisateur,utilisateur_libelle,version,profil_version,revoque_le,motif_revocation FROM appareils'))
               .toList(),
+          // ADR-0010 : les appareils « À réappairer » après un changement de relais, et le relais en vigueur.
+          'a_reappairer': [for (final r in await base.select("SELECT k FROM meta WHERE k LIKE 'a_reappairer:%' AND v='1'")) '${r['k']}'.substring('a_reappairer:'.length)],
+          'relais_adresse': adresseRelais,
           // Les codes ÉMIS et pas encore saisis (jamais le code lui-même, seulement sa RÉFÉRENCE) : le tableau des appareils montre « Code émis » dès l'émission.
           'codes': (await base.select(
                   'SELECT ref,etiquette,role,profil,fonction,service,expire,cree_le,utilisateur,utilisateur_libelle FROM codes WHERE utilise=0 AND COALESCE(annule,0)=0 AND expire>? ORDER BY expire DESC',
@@ -2073,6 +2084,7 @@ class Mere {
       await base.poserMeta('cle_relais:${app.uuid}', cle);
       await base.poserMeta('cle_relais_prec:${app.uuid}', '');
       await base.poserMeta('cle_bascule_n:${app.uuid}', 0);
+      await base.poserMeta('a_reappairer:${app.uuid}', 0);
       return validiteChoisieMs(const {});
     });
     try {
@@ -2082,10 +2094,83 @@ class Mere {
     } catch (_) {
       throw Err(503, 'relais_injoignable', 'Le relais ne répond pas : ce poste reste sur le réseau local pour l’instant.', {'geste': 'Vérifier la connexion Internet de la mère ; le poste réessaiera seul'});
     }
-    return {'adresse': cfg.relais, 'code': code, 'cle': cle};
+    return {'adresse': adresseRelais, 'code': code, 'cle': cle};
   }
 
   static final Random _hasard = Random.secure();
+
+  /// L'ADRESSE DU RELAIS EN VIGUEUR : celle du lancement, sauf si « Changer de relais » en a posé une autre (ADR-0010). Le secret de la mère auprès de ce relais va avec.
+  late String adresseRelais = cfg.relais;
+  late String secretRelais = cfg.secretRelais;
+
+  /// CHANGER DE RELAIS (ADR-0010 : déplacement vers un autre hébergement cPanel ou un VPS, sans désinstaller aucun poste). Le nouveau relais est d'abord ÉPROUVÉ (battement, puis
+  /// activation de la mère avec le secret donné) : rien ne change s'il refuse. Puis, sous le verrou : l'adresse et le secret sont posés (ils survivent au redémarrage), la RÉPLICATION
+  /// repart de zéro (le journal chiffré est republié au nouveau relais, clé de clinique inchangée), les curseurs et les clés des boîtes de l'ancien relais sont oubliés, et chaque
+  /// appareil qui passait par le relais est marqué « À réappairer » (ses données locales sont gardées : un poste qui joint la mère en réseau local se relie seul au nouveau relais ;
+  /// un téléphone, ou un poste hors du bâtiment, reçoit un nouveau code). Aucune donnée de la clinique n'est touchée. Le réseau, hors verrou.
+  Future<Object?> changerRelais(HttpRequest req, Map<String, Object?> b) async {
+    adminOk(req);
+    final adresse = normaliserAdresseRelais('${b['adresse'] ?? ''}');
+    final secret = '${b['secret'] ?? ''}';
+    if (!adresseRelaisValide(adresse)) {
+      throw Err(422, 'adresse_relais_invalide', 'L’adresse « $adresse » n’est pas celle d’un relais.', {'geste': 'Saisir l’adresse complète du nouveau relais, en https://'});
+    }
+    if (secret.isEmpty) throw Err(422, 'secret_requis', 'Le secret de la mère du NOUVEAU relais est obligatoire.', {'geste': 'Recopier RELAIS_SECRET_MERE du fichier .env du nouveau relais'});
+    if (adresse == adresseRelais) throw Err(409, 'meme_relais', 'C’est déjà le relais de la clinique.', {'geste': 'Saisir l’adresse du nouveau relais'});
+    final delai = Duration(milliseconds: delaiRelaisMs);
+    final c = HttpClient()..connectionTimeout = delai;
+    try {
+      for (final (chemin, corps) in [
+        ('/mere/battement', <String, Object?>{}),
+        ('/mere/activer', <String, Object?>{'uuid': '${b['uuid'] ?? 'mere'}', 'etiquette': '${b['etiquette'] ?? 'Poste mère'}'}),
+      ]) {
+        final r = await c.postUrl(Uri.parse('$adresse$chemin')).timeout(delai);
+        r.headers.contentType = ContentType.json;
+        r.headers.set('x-mere', secret);
+        r.add(utf8.encode(enJson(corps)));
+        final rep = await r.close().timeout(delai);
+        final t = await utf8.decoder.bind(rep).join().timeout(delai);
+        if (rep.statusCode >= 400) {
+          final j = t.trim().startsWith('{') ? (jsonDecode(t) as Map) : const {};
+          throw Err(409, '${j['code'] ?? 'relais_refuse'}', 'Le nouveau relais refuse la mère (${j['code'] ?? rep.statusCode}) : rien n’a changé.', {'geste': 'Vérifier le secret de la mère du nouveau relais (RELAIS_SECRET_MERE), puis recommencer'});
+        }
+      }
+    } on Err {
+      rethrow;
+    } catch (_) {
+      throw Err(503, 'relais_injoignable', 'Le nouveau relais ne répond pas à $adresse : rien n’a changé.', {'geste': 'Vérifier l’adresse (https, certificat valide) et que le relais est installé, puis recommencer'});
+    } finally {
+      c.close(force: true);
+    }
+    final ancienne = adresseRelais;
+    final marques = await verrou.executer(() async {
+      await base.poserMeta('relais_adresse', adresse);
+      await base.poserMeta('relais_secret', secret);
+      adresseRelais = adresse;
+      secretRelais = secret;
+      await base.poserMeta('rep_n', 0);
+      await base.poserMeta('rep_seq', 0);
+      // La file de sortie est celle des boîtes de l'ANCIEN relais (rangs 1, 2, … par appareil) : les boîtes du nouveau repartent au rang 1 ; ce qui n'était pas relevé est republié
+      // (abonnement neuf du poste, bienvenue du téléphone réappairé). Une file de transport, pas une donnée de la clinique.
+      await base.exec('DELETE FROM sortie');
+      var n = 0;
+      for (final a in await base.select("SELECT uuid, role FROM appareils WHERE etat='actif'")) {
+        final uuid = '${a['uuid']}';
+        final parRelais = a['role'] == 'mobile' || (await base.meta('cle_relais:$uuid') ?? '').isNotEmpty;
+        for (final k in const ['recu_n', 'bloque', 'sortie_n', 'sortie_seq', 'droits_ok', 'parametres_ok', 'fr_seq', 'fr_abo', 'fr_ack', 'fr_poste', 'fr_resync', 'cle_relais', 'cle_relais_prec', 'cle_bascule_n', 'accuse_vers_mere', 'accuse_vers_mobile']) {
+          await base.exec('DELETE FROM meta WHERE k=?', ['$k:$uuid']);
+        }
+        if (parRelais) {
+          await base.poserMeta('a_reappairer:$uuid', 1);
+          n++;
+        }
+      }
+      await base.exec("DELETE FROM meta WHERE k LIKE 'cle_code:%'");
+      await evenement('info', 'relais', 'Relais changé : $ancienne → $adresse ; $n appareil(s) à réappairer');
+      return n;
+    });
+    return {'ok': true, 'adresse': adresse, 'a_reappairer': marques};
+  }
 
   /// Le code d'un mobile : la base d'abord (sous verrou), puis le relais (réseau, hors verrou — une panne d'Internet
   /// ne doit jamais bloquer les postes de la clinique).
@@ -2145,6 +2230,8 @@ class Mere {
         final cle = '${req.method} ${req.uri.path}';
         out = cle == 'POST /admin/code-mobile'
             ? await codeMobile(req, b)
+            : cle == 'POST /admin/relais/changer'
+                ? await changerRelais(req, b) // réseau (nouveau relais) : jamais sous le verrou de la base
             : cle == 'POST /sync/relais'
                 ? await liaisonRelaisFileul(req) // réseau (relais) : jamais sous le verrou de la base
             : req.uri.path.startsWith('/admin/synchro/')

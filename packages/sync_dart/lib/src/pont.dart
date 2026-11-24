@@ -80,7 +80,7 @@ class Pont {
   late final PasserelleSms sms = PasserelleSms(mere);
 
   String get cleBase64 => base64.encode(_cleOctets);
-  bool get actif => mere.cfg.relais.isNotEmpty;
+  bool get actif => mere.adresseRelais.isNotEmpty;
   Depot get base => mere.base;
 
   /// Lit ou fabrique la clé de clinique. Elle est conservée dans la base de la mère DANS CE BANC ; en production :
@@ -172,11 +172,11 @@ class Pont {
   }
 
   Future<Map<String, Object?>> _relReel(String methode, String chemin, Map<String, Object?>? corps, bool signer) async {
-    final req = await _http.openUrl(methode, Uri.parse('${mere.cfg.relais}$chemin')).timeout(Duration(milliseconds: mere.delaiRelaisMs));
+    final req = await _http.openUrl(methode, Uri.parse('${mere.adresseRelais}$chemin')).timeout(Duration(milliseconds: mere.delaiRelaisMs));
     req.headers.contentType = ContentType.json;
-    req.headers.set('x-mere', mere.cfg.secretRelais);
+    req.headers.set('x-mere', mere.secretRelais);
     final octets = corps == null ? null : utf8.encode(enJson(corps));
-    if (signer && octets != null) req.headers.set('x-signature', 'sha256=${PublicationIndicateurs.signer(mere.cfg.secretRelais, octets)}');
+    if (signer && octets != null) req.headers.set('x-signature', 'sha256=${PublicationIndicateurs.signer(mere.secretRelais, octets)}');
     if (octets != null) req.add(octets);
     final rep = await req.close().timeout(Duration(milliseconds: mere.delaiRelaisMs));
     final texte = await utf8.decoder.bind(rep).join().timeout(Duration(milliseconds: mere.delaiRelaisMs));

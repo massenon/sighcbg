@@ -99,10 +99,10 @@ void main() {
     }
   }
 
-  Future<Fileul> appairerPoste(String etiquette, {String chemin = cheminFileulRelais}) async {
+  Future<Fileul> appairerPoste(String etiquette, {String chemin = cheminFileulRelais, int sondageMereMs = 60000}) async {
     final code = await chez('POST', '/admin/code', {'etiquette': etiquette, 'role': 'fileul', 'profil': 'caissier'});
     expect(code['statut'], 200, reason: '$code');
-    final f = Fileul(ConfigFileul(port: 0, mere: versMere.url, dbChemin: ':memory:', nom: etiquette, chemin: chemin));
+    final f = Fileul(ConfigFileul(port: 0, mere: versMere.url, dbChemin: ':memory:', nom: etiquette, chemin: chemin, sondageMereMs: sondageMereMs));
     final (st, j) = await f.commande('POST /appairer', {'code': code['code']}, const {});
     expect(st, 200, reason: '$j');
     expect(f.relie, isTrue, reason: 'le poste se relie au relais dans la foulée de l’appairage (erreur : ${f.etat.relaisErreur})');
@@ -196,6 +196,51 @@ void main() {
       final r = await chez('POST', '/admin/appareil/revoquer', {'uuid': f.uuid, 'motif': 'poste volé (essai)', 'par': 'admin'});
       expect(r['statut'], 200, reason: '$r');
       await attendre(() => f.etat.suspendu, [f], 'le relais coupe l’appareil révoqué : 401 appareil_revoque, le poste se suspend');
+    });
+
+    test('DÉPLACEMENT DU RELAIS : « Changer de relais » à la mère (ancien relais toujours en ligne), le poste garde ses données, se relie seul au nouveau, redépose ce qui attendait ; aucun doublon, aucune perte', () async {
+      final relaisB = await RelaisPhp.lancer();
+      addTearDown(relaisB.arreter);
+      final versB = await Mandataire.lancer(relaisB.url);
+      addTearDown(versB.arreter);
+      await mere.journaliser({'id': 'cfg-dep', 'collection': 'specialites', 'fiche': 'SD', 'type': 'creer', 'hlc': 1}, {'nom': 'Avant déplacement'}, 'mere');
+      final f = await appairerPoste('Poste déplacé', sondageMereMs: 400);
+      final w1 = f.ecrire({'type': 'creer', 'collection': 'patients', 'fiche': 'p-dep-1', 'champs': {'nom': 'AVANT', 'dateCreation': '2026-11-24'}});
+      String etatDe(Object? id) => '${f.base.select('SELECT etat FROM file WHERE id=?', [id]).first['etat']}';
+      await attendre(() => etatDe(w1['id']) == 'acceptee' && f.base.select("SELECT 1 FROM confirme WHERE id='SD'").isNotEmpty, [f], 'avant le déplacement, tout passe par le relais A');
+      final ancienRelais = f.base.meta('relais');
+      // Un refus nommé si le nouveau relais refuse le secret : rien ne change.
+      final refus = await chez('POST', '/admin/relais/changer', {'adresse': versB.url, 'secret': 'faux-secret'});
+      expect(refus['statut'], 409, reason: '$refus');
+      expect((await chez('GET', '/admin/etat'))['relais_adresse'], versRelais.url);
+      // Le changement : nouveau relais vide, même clé de clinique.
+      final ch = await chez('POST', '/admin/relais/changer', {'adresse': versB.url, 'secret': secretMere, 'uuid': 'mere-essai'});
+      expect(ch['statut'], 200, reason: '$ch');
+      expect(ch['a_reappairer'], greaterThanOrEqualTo(1));
+      expect((await chez('GET', '/admin/etat'))['a_reappairer'], contains(f.uuid), reason: 'la mère montre le poste « À réappairer »');
+      // Une saisie faite pendant la bascule : elle part d'abord vers l'ANCIEN relais (que plus personne ne lit), puis repart par le nouveau.
+      final w2 = f.ecrire({'type': 'creer', 'collection': 'patients', 'fiche': 'p-dep-2', 'champs': {'nom': 'PENDANT', 'dateCreation': '2026-11-24'}});
+      await attendre(() => f.relie && f.base.meta('relais') != ancienRelais, [f], 'le poste se relie seul au nouveau relais (erreur=${f.etat.relaisErreur})');
+      expect(f.base.meta('relais'), versB.url);
+      await mere.journaliser({'id': 'cfg-dep2', 'collection': 'specialites', 'fiche': 'SD2', 'type': 'creer', 'hlc': 1}, {'nom': 'Après déplacement'}, 'mere');
+      await attendre(() => etatDe(w2['id']) == 'acceptee' && f.base.select("SELECT 1 FROM confirme WHERE id='SD2'").isNotEmpty, [f], 'après le déplacement, la saisie et le journal passent par le relais B (alertes=${mere.pont.alertes})');
+      expect(f.base.select("SELECT 1 FROM confirme WHERE id='SD'"), isNotEmpty, reason: 'les données locales du poste sont gardées');
+      for (final id in [w1['id'], w2['id']]) {
+        expect((await mere.base.select('SELECT COUNT(*) AS n FROM operations WHERE id=?', [id])).first['n'], 1, reason: 'aucun doublon');
+      }
+      expect((await chez('GET', '/admin/etat'))['a_reappairer'], isNot(contains(f.uuid)), reason: 'relié de nouveau : plus « À réappairer »');
+      // La mère republie son journal chiffré au nouveau relais (la clé de clinique ne change pas).
+      final fin = DateTime.now().add(const Duration(seconds: 60));
+      while (true) {
+        final e = await chez('GET', '/admin/etat');
+        if (e['rep_seq'] == e['seq_max']) break;
+        if (DateTime.now().isAfter(fin)) fail('la réplication au nouveau relais n’a pas rattrapé le journal (${e['rep_seq']} / ${e['seq_max']})');
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      }
+      // Redémarrée, la mère garde le nouveau relais.
+      await mere.arreter();
+      mere = await lancerMere();
+      expect(mere.adresseRelais, versB.url);
     });
 
     test('FILEUL-RELAIS : deux fileuls par le relais seul (relais LENT), relais coupé puis revenu, mère coupée puis revenue : zéro perte, zéro doublon, convergence', () async {

@@ -20,7 +20,10 @@ import 'pont.dart' show Enveloppes, decompresserCharge;
 part 'fileul_relais.dart';
 
 class ConfigFileul {
-  ConfigFileul({required this.port, required this.mere, required this.dbChemin, this.nom = 'poste', this.decalageMs = 0, this.intervalleMs = 150, this.cleStockage = '', this.cleClinique = '', this.chemin});
+  ConfigFileul({required this.port, required this.mere, required this.dbChemin, this.nom = 'poste', this.decalageMs = 0, this.intervalleMs = 150, this.cleStockage = '', this.cleClinique = '', this.chemin, this.sondageMereMs = 60000});
+
+  /// Cadence (ms) à laquelle un poste qui passe par le relais demande à la mère, en réseau local, si le relais a changé (ADR-0010). Cadence interne du moteur.
+  final int sondageMereMs;
 
   /// SURCHARGE du chemin vers la mère (ADR-0010 : `relais`, `local`, `les_deux`) ; `null` : le réglage daté `sync.cheminFileul` reçu de la mère.
   final String? chemin;
@@ -107,7 +110,7 @@ class Fileul {
   /// Redirige le fileul vers une autre mère (« rejoindre une clinique » : l'adresse n'est connue qu'à l'exécution). Les requêtes suivantes partent vers
   /// la nouvelle adresse ; l'état de synchronisation déjà tenu (jetons, curseur) n'est pas touché, l'appairage qui suit le renouvelle.
   void rediriger(String mere) => cfg = ConfigFileul(
-      port: cfg.port, mere: mere, dbChemin: cfg.dbChemin, nom: cfg.nom, decalageMs: cfg.decalageMs, intervalleMs: cfg.intervalleMs, cleStockage: cfg.cleStockage, cleClinique: cfg.cleClinique, chemin: cfg.chemin);
+      port: cfg.port, mere: mere, dbChemin: cfg.dbChemin, nom: cfg.nom, decalageMs: cfg.decalageMs, intervalleMs: cfg.intervalleMs, cleStockage: cfg.cleStockage, cleClinique: cfg.cleClinique, chemin: cfg.chemin, sondageMereMs: cfg.sondageMereMs);
 
   final Etat etat = Etat();
   final HttpClient _client = HttpClient();
@@ -338,6 +341,7 @@ class Fileul {
     for (;;) {
       final j = await http1('GET', '/sync/pull?depuis=${base.meta('curseur')}&limite=500&epoch=${base.meta('epoch')}');
       final resync = j['resync'] as String?;
+      lireAnnonceRelais(j['relais']);
       // L'ATTRIBUTION EN VIGUEUR (profil, utilisateur, version datée du profil) que la mère rend à chaque tirage : une modification faite à la console arrive sans nouvel appairage.
       final poste = j['poste'];
       if (poste is Map) {
@@ -449,9 +453,18 @@ class Fileul {
   Future<void> _tourSelonChemin() async {
     final c = chemin;
     if (c == cheminFileulRelais) {
-      await cycleRelais();
-      await _accuserResync();
+      try {
+        await cycleRelais();
+        await _accuserResync();
+      } on _Suspendu {
+        rethrow;
+      } catch (_) {
+        // Le relais ne répond pas ou ne connaît plus ce poste (relais déplacé) : la mère, si elle est joignable en réseau local, dit où se relier.
+        await _sonderMere(force: true);
+        rethrow;
+      }
       etat.chemin = cheminFileulRelais;
+      await _sonderMere();
       return;
     }
     if (c == cheminFileulLesDeux) {
@@ -475,6 +488,42 @@ class Fileul {
   }
 
   int _dernierEssaiLien = 0;
+  int _dernierSondage = 0;
+
+  /// Un poste qui passe par le relais demande à la mère, en réseau local et au plus une fois par minute (ou tout de suite si le relais échoue), si le relais a changé (ADR-0010,
+  /// déplacement du relais). Rien n'est appliqué de ce sondage (une seule opération lue, curseur inchangé) ; une mère injoignable ne coûte qu'un délai court.
+  Future<void> _sonderMere({bool force = false}) async {
+    if (!force && maintenantMs() - _dernierSondage < cfg.sondageMereMs) return;
+    _dernierSondage = maintenantMs();
+    try {
+      final j = await http1('GET', '/sync/pull?depuis=${base.meta('curseur')}&limite=1&epoch=${base.meta('epoch')}');
+      lireAnnonceRelais(j['relais']);
+    } on _Suspendu {
+      rethrow;
+    } catch (_) {/* la mère n'est pas joignable en réseau local : rien à apprendre */}
+  }
+
+  /// L'ANNONCE DU RELAIS par la mère : après un changement de relais, le poste OUBLIE ses lettres de créance de l'ancien relais (jamais ses données : la file, l'état confirmé, les
+  /// plages restent) ; il se relie au nouveau dès qu'il joint la mère et redépose ce qui n'a pas été accusé (la mère reconnaît une opération déjà reçue).
+  void lireAnnonceRelais(Object? annonce) {
+    if (annonce is! Map || annonce['a_relier'] != true || !relie) return;
+    oublierRelais();
+    etat.relaisErreur = 'a_reappairer';
+    _dernierEssaiLien = 0;
+  }
+
+  /// Oublie le relais (déplacé) : jeton, clés, rangs, enveloppes non accusées. Les opérations de la file restent `en_attente` et repartiront.
+  void oublierRelais() => base.tx(() {
+        for (final k in const ['relais_jeton', 'relais_cle', 'relais_cle_prec', 'relais_abonne', 'relais_resync']) {
+          base.poserMeta(k, '');
+        }
+        for (final k in const ['relais_n', 'relais_recu_n', 'relais_recu_annonce']) {
+          base.poserMeta(k, 0);
+        }
+        base.exec('DELETE FROM relais_envois');
+        base.exec('DELETE FROM relais_ops');
+        base.poserMeta('relais_a_reappairer', 1);
+      });
 
   /// Un poste sur le réseau local qui n'a pas encore de lettres de créance du relais les demande (au plus une fois par minute) quand la clinique a réglé un chemin qui passe par le
   /// relais. Un échec ne coûte rien : le poste reste sur le réseau local.
@@ -675,7 +724,7 @@ class Fileul {
         return (200, {
           'hors_ligne': etat.horsLigne, 'tentatives': etat.tentatives, 'suspendu': etat.suspendu, 'cycles': etat.cycles,
           'derniere_erreur': etat.derniereErreur, 'exports': etat.exports,
-          'chemin': etat.chemin, 'relie': relie, 'relais_erreur': etat.relaisErreur, 'relais_recu_n': base.metaInt('relais_recu_n'),
+          'chemin': etat.chemin, 'relie': relie, 'relais_erreur': etat.relaisErreur, 'a_reappairer': base.meta('relais_a_reappairer') == '1', 'relais_recu_n': base.metaInt('relais_recu_n'),
           'relais_a_deposer': base.select('SELECT COUNT(*) AS n FROM relais_envois WHERE depose=0').first['n'],
           'uuid': uuid, 'epoch': base.metaInt('epoch'), 'curseur': base.metaInt('curseur'),
           'en_attente': base.select("SELECT COUNT(*) AS n FROM file WHERE etat='en_attente'").first['n'],

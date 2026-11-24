@@ -161,6 +161,12 @@ class MoteurFileul {
         dernierSucces: dernierSynchro,
         echecs: [
           if (erreur != null && erreur.isNotEmpty) echecDepuisErreurFileul(erreur),
+          // ADR-0010 : le relais de la clinique a changé ; les données de ce poste sont gardées.
+          if (j['a_reappairer'] == true)
+            const EchecSync(
+                code: 'a_reappairer',
+                motif: 'Le relais de la clinique a changé : ce poste est à réappairer. Ses données sont gardées et ses saisies repartiront.',
+                geste: 'Il se relie seul dès qu’il joint la mère en réseau local ; sinon, demander un nouveau code à l’administrateur'),
           for (final r in refus) EchecSync(code: r.code, motif: r.motif.isEmpty ? 'La mère a refusé cette saisie.' : r.motif, geste: r.geste),
         ],
         detail: base.suspendu

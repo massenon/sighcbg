@@ -74,6 +74,7 @@ extension CanalRelaisFileul on Fileul {
       base.poserMeta('relais_cle', j['cle']);
       base.poserMeta('relais_cle_prec', '');
       base.poserMeta('relais_abonne', '');
+      base.poserMeta('relais_a_reappairer', 0);
     });
   }
 
