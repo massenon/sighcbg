@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:sigh_domaine/sigh_domaine.dart' show CoffrePin, IdentiteClinique, mobLibelleProfil, mobProfilDe, mobProfilDirection;
 
 import 'core/coffre_pin_securise.dart';
@@ -19,9 +22,12 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Les droits d'origine du logiciel (hors ligne, avant la première synchronisation) : embarqués, lus une fois au démarrage.
   final graine = await chargerGraineDroits();
+  // 24/11/2026 : `sigh-mobile.db` (chemin relatif) ne s'ouvre pas sur Android (dossier courant en lecture seule : « unable to open database file ») et l'application restait sur son
+  // écran d'attente, donc aucun appairage possible. La base vit dans le dossier privé de l'application.
+  final cheminComplet = cheminBase == ':memory:' || cheminBase.contains(RegExp(r'[\\/]')) ? cheminBase : '${(await getApplicationSupportDirectory()).path}${Platform.pathSeparator}$cheminBase';
   runApp(Demarrage(
     stockage: StockageFlutterSecure(),
-    creerMoteur: () => MoteurMobileSync.creer(dbChemin: cheminBase, relais: adresseRelais, graine: graine),
+    creerMoteur: () => MoteurMobileSync.creer(dbChemin: cheminComplet, relais: adresseRelais, graine: graine),
   ));
 }
 

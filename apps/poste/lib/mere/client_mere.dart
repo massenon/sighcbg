@@ -4,12 +4,15 @@ import 'package:http/http.dart' as http;
 
 /// Erreur nommée renvoyée par le service de la mère (`code` + `motif`) — affichée telle quelle, jamais reformulée.
 class ErreurMere implements Exception {
-  ErreurMere(this.statut, this.code, this.motif);
+  ErreurMere(this.statut, this.code, this.motif, [this.geste = '']);
   final int statut;
   final String code;
   final String motif;
+
+  /// Le geste qui corrige, quand la mère le nomme (refus nommé : code, motif, geste).
+  final String geste;
   @override
-  String toString() => motif.isEmpty ? code : '$code — $motif';
+  String toString() => motif.isEmpty ? code : '$code — $motif${geste.isEmpty ? '' : ' ($geste)'}';
 }
 
 class Appareil {
@@ -22,7 +25,9 @@ class Appareil {
       required this.derniereSeq,
       required this.deriveMs,
       this.profil,
-      this.fonction});
+      this.fonction,
+      this.service,
+      this.appaireLe});
   final String uuid;
   final String etiquette;
   final String role;
@@ -35,6 +40,10 @@ class Appareil {
   /// mobile appairé avant la fixation de la fonction.
   final String? profil;
   final String? fonction;
+
+  /// Service (aile) fixé par le code d'un mobile soignant, et date de l'appairage (24/11/2026 : le tableau montre quand l'appareil est entré).
+  final String? service;
+  final DateTime? appaireLe;
 
   bool get revoque => etat == 'revoque';
 
@@ -51,6 +60,28 @@ class Appareil {
         deriveMs: ((j['derive_ms'] ?? 0) as num).toInt(),
         profil: j['profil'] as String?,
         fonction: j['fonction'] as String?,
+        service: j['service'] as String?,
+        appaireLe: j['appaire_le'] is num ? DateTime.fromMillisecondsSinceEpoch((j['appaire_le']! as num).toInt()) : null,
+      );
+}
+
+/// Un code ÉMIS et pas encore saisi (jamais le code lui-même) : le tableau des appareils le montre « En attente d'appairage » dès l'émission.
+class CodeEnAttente {
+  CodeEnAttente({required this.etiquette, required this.role, required this.expire, this.profil, this.fonction, this.service});
+  final String etiquette;
+  final String role;
+  final DateTime expire;
+  final String? profil;
+  final String? fonction;
+  final String? service;
+
+  factory CodeEnAttente.depuis(Map<String, Object?> j) => CodeEnAttente(
+        etiquette: '${j['etiquette'] ?? ''}',
+        role: '${j['role'] ?? ''}',
+        expire: DateTime.fromMillisecondsSinceEpoch(((j['expire'] ?? 0) as num).toInt()),
+        profil: j['profil'] as String?,
+        fonction: j['fonction'] as String?,
+        service: j['service'] as String?,
       );
 }
 
@@ -106,7 +137,8 @@ class EtatMere {
       required this.reinitOuverte,
       required this.restauration,
       this.marqueResync,
-      this.acksResync = const []});
+      this.acksResync = const [],
+      this.codes = const []});
   final int epoch;
   final int seqMax;
   final int repSeq;
@@ -121,6 +153,9 @@ class EtatMere {
   /// Dernier « Renvoyer vers tous » (marque posée par la mère) et les appareils qui l'ont acquitté. `null` : aucun renvoi en cours.
   final String? marqueResync;
   final List<String> acksResync;
+
+  /// Les codes d'appairage émis, pas encore saisis et pas expirés.
+  final List<CodeEnAttente> codes;
 
   /// Opérations de la mère pas encore répliquées (chiffrées) vers le relais.
   int get retardRelais => seqMax - repSeq;
@@ -144,6 +179,7 @@ class EtatMere {
         acksResync: (((j['resync'] as Map?)?['acks'] ?? const []) as List)
             .map((x) => '$x')
             .toList(),
+        codes: ((j['codes'] ?? const []) as List).map((x) => CodeEnAttente.depuis((x as Map).cast<String, Object?>())).toList(),
       );
 }
 
@@ -244,7 +280,7 @@ class ClientMere {
     if (rep.statusCode >= 400) {
       final m = decode is Map ? decode : const {};
       throw ErreurMere(rep.statusCode,
-          '${m['code'] ?? 'http_${rep.statusCode}'}', '${m['motif'] ?? ''}');
+          '${m['code'] ?? 'http_${rep.statusCode}'}', '${m['motif'] ?? ''}', '${m['geste'] ?? ''}');
     }
     return decode is Map ? decode.cast<String, Object?>() : {'liste': decode};
   }
@@ -278,8 +314,8 @@ class ClientMere {
       _appel('POST', '/admin/trancher', {'id': id, 'decision': decision});
 
   /// Le code d'un poste ordinaire AVEC la durée de validité que la mère annonce (réglage de la mère, daté et borné).
-  Future<CodeEmis> emettreCodeAppareil(String etiquette) async {
-    final r = await _appel('POST', '/admin/code', {'etiquette': etiquette, 'role': 'fileul'});
+  Future<CodeEmis> emettreCodeAppareil(String etiquette, {String? profil}) async {
+    final r = await _appel('POST', '/admin/code', {'etiquette': etiquette, 'role': 'fileul', if (profil != null && profil.isNotEmpty) 'profil': profil});
     return CodeEmis(code: '${r['code']}', expireMs: _entierOuNul(r['expire']), validiteSecondes: _entierOuNul(r['validite_s']));
   }
 

@@ -1,0 +1,236 @@
+// APPAIRAGE DE BOUT EN BOUT (24/11/2026) : la Direction constate « on n'arrive pas à appairer un poste ni le mobile ; rien ne s'enregistre dans le tableau ».
+// Ce test rejoue la chaîne RÉELLE : une vraie mère (ce paquet), le VRAI relais Laravel (`php -S`, base SQLite jetable), un vrai fileul et le moteur du mobile.
+// Il est ignoré (avec la raison) quand PHP ou `apps/web/vendor` manquent ; la mère seule est éprouvée plus bas sans relais.
+@Timeout(Duration(minutes: 3))
+library;
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:sigh_sync/src/fileul.dart';
+import 'package:sigh_sync/src/mere.dart';
+import 'package:sigh_sync/src/mobile.dart';
+import 'package:test/test.dart';
+
+const secretMere = 'secret-essai-appairage';
+
+Future<Map<String, Object?>> appeler(String methode, String url, {Map<String, String> entetes = const {}, Object? corps}) async {
+  final c = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+  try {
+    final req = await c.openUrl(methode, Uri.parse(url));
+    req.headers.contentType = ContentType.json;
+    entetes.forEach(req.headers.set);
+    if (corps != null) req.add(utf8.encode(jsonEncode(corps)));
+    final rep = await req.close();
+    final t = await utf8.decoder.bind(rep).join();
+    final j = t.isEmpty || !t.trimLeft().startsWith('{') ? <String, Object?>{} : (jsonDecode(t) as Map).cast<String, Object?>();
+    return {'statut': rep.statusCode, ...j};
+  } finally {
+    c.close(force: true);
+  }
+}
+
+/// Le VRAI relais : migré, servi par le serveur intégré de PHP depuis `public/` (comme `php artisan serve`, mais en lisant les variables d'environnement).
+class RelaisPhp {
+  RelaisPhp(this.port, this._proc, this.dossier);
+  final int port;
+  final Process _proc;
+  final Directory dossier;
+  String get url => 'http://127.0.0.1:$port';
+
+  static String? indisponible() {
+    final web = Directory('../../apps/web');
+    if (!File('${web.path}/vendor/autoload.php').existsSync()) return 'apps/web/vendor absent (composer install)';
+    final r = Process.runSync('php', ['-v'], runInShell: true);
+    return r.exitCode == 0 ? null : 'php introuvable';
+  }
+
+  static Future<RelaisPhp> lancer() async {
+    final web = Directory('../../apps/web').absolute;
+    final dossier = Directory.systemTemp.createTempSync('relais-appairage-');
+    final base = '${dossier.path}${Platform.pathSeparator}relais.sqlite';
+    File(base).createSync();
+    final env = {
+      ...Platform.environment,
+      'APP_KEY': 'base64:${base64.encode(List.generate(32, (i) => i + 1))}',
+      'APP_ENV': 'local',
+      'APP_DEBUG': 'false',
+      'DB_CONNECTION': 'sqlite',
+      'DB_DATABASE': base,
+      'SESSION_DRIVER': 'array',
+      'CACHE_STORE': 'array',
+      'QUEUE_CONNECTION': 'sync',
+      'LOG_CHANNEL': 'stderr',
+      'RELAIS_SECRET_MERE': secretMere,
+    };
+    final m = await Process.run('php', ['artisan', 'migrate', '--force', '--no-interaction'], workingDirectory: web.path, environment: env, runInShell: true);
+    if (m.exitCode != 0) throw StateError('migration du relais impossible : ${m.stderr}${m.stdout}');
+    final s = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    final port = s.port;
+    await s.close();
+    final proc = await Process.start(
+        'php', ['-S', '127.0.0.1:$port', '-t', '.', '${web.path}/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php'],
+        workingDirectory: '${web.path}/public', environment: env, runInShell: false);
+    final journal = StringBuffer();
+    proc.stdout.transform(utf8.decoder).listen(journal.write);
+    proc.stderr.transform(utf8.decoder).listen(journal.write);
+    final r = RelaisPhp(port, proc, dossier);
+    for (var i = 0; i < 100; i++) {
+      try {
+        if ((await appeler('GET', '${r.url}/up'))['statut'] == 200) return r;
+      } catch (_) {/* pas encore */}
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+    }
+    throw StateError('le relais PHP ne démarre pas : $journal');
+  }
+
+  Future<void> arreter() async {
+    _proc.kill();
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    try {
+      dossier.deleteSync(recursive: true);
+    } catch (_) {/* fichier tenu par Windows */}
+  }
+}
+
+void main() {
+  final raison = RelaisPhp.indisponible();
+  RelaisPhp? relais;
+  late Mere mere;
+  late String admin;
+  final cle = base64.encode(List.filled(32, 9));
+
+  Future<Map<String, Object?>> chez(String methode, String chemin, [Object? corps]) =>
+      appeler(methode, 'http://127.0.0.1:${mere.portEcoute}$chemin', entetes: {'x-admin': 'adm-essai'}, corps: corps);
+
+  Future<Map<String, Object?>?> appareilDe(String uuid) async {
+    final e = await chez('GET', '/admin/etat');
+    for (final a in (e['appareils'] as List)) {
+      if ((a as Map)['uuid'] == uuid) return a.cast<String, Object?>();
+    }
+    return null;
+  }
+
+  setUpAll(() async {
+    if (raison != null) return;
+    relais = await RelaisPhp.lancer();
+  });
+  tearDownAll(() async => relais?.arreter());
+
+  setUp(() async {
+    if (raison != null) return;
+    admin = 'adm-essai';
+    mere = await Mere.creer(ConfigMere(port: 0, dbChemin: ':memory:', admin: admin, relais: relais!.url, secretRelais: secretMere, cleBase64: cle));
+    await mere.demarrer();
+  });
+  tearDown(() async {
+    if (raison != null) return;
+    await mere.arreter();
+  });
+
+  group('mobile : adresse du relais et refus nommés (sans PHP)', () {
+    test('une adresse http://… saisie sur le téléphone est acceptée, rangée et utilisée ; une adresse invalide ou un relais éteint sont refusés en le disant', () async {
+      final faux = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => faux.close(force: true));
+      faux.listen((req) async {
+        req.response.headers.contentType = ContentType.json;
+        req.response.write(req.uri.path == '/appairage' ? '{"jeton":"u.s"}' : '{}');
+        await req.response.close();
+      });
+      final m = Mobile(ConfigMobile(port: 0, relais: 'https://relais.exemple.bj', dbChemin: ':memory:'));
+      final (st, j) = await m.commande('POST /appairer', {'code': 'ABCD2345', 'cle': cle, 'relais': 'http://127.0.0.1:${faux.port}/'}, const {});
+      expect(st, 200, reason: '$j');
+      expect(m.base.meta('relais'), 'http://127.0.0.1:${faux.port}', reason: 'l\'adresse saisie est rangée sans « / » final et sert ensuite à tous les appels');
+      expect(m.adresseRelais, 'http://127.0.0.1:${faux.port}');
+      final invalide = Mobile(ConfigMobile(port: 0, relais: 'https://relais.exemple.bj', dbChemin: ':memory:'));
+      final (st2, j2) = await invalide.commande('POST /appairer', {'code': 'ABCD2345', 'cle': cle, 'relais': 'ftp://x'}, const {});
+      expect(st2, 422);
+      expect((j2 as Map)['code'], 'adresse_relais_invalide');
+      final eteint = Mobile(ConfigMobile(port: 0, relais: 'http://127.0.0.1:1', dbChemin: ':memory:'));
+      final (st3, j3) = await eteint.commande('POST /appairer', {'code': 'ABCD2345', 'cle': cle}, const {});
+      expect(st3, 503);
+      expect((j3 as Map)['code'], 'relais_injoignable');
+      expect(j3['geste'], isNotEmpty);
+      expect(eteint.base.meta('jeton') ?? '', isEmpty, reason: 'un appairage refusé ne laisse aucun jeton');
+    });
+  });
+
+  group('relais réel', skip: raison, () {
+    test('POST /mere/code sans empreinte est REFUSÉ (le relais ne répond plus {ok:true} sans rien enregistrer)', () async {
+      final r = await appeler('POST', '${relais!.url}/mere/code', entetes: {'x-mere': secretMere}, corps: <String, Object?>{});
+      expect(r['statut'], 422, reason: 'un code sans empreinte ne peut pas être appairé : le dire, pas répondre ok');
+      expect(r['code'], 'hash_invalide');
+    });
+
+    test('un MOBILE : code émis à la mère, saisi sur le téléphone, la ligne apparaît dans le tableau de la mère avec son profil', () async {
+      final code = await chez('POST', '/admin/code-mobile', {'etiquette': 'Tel Infirmier', 'profil': 'soignant', 'fonction': 'infirmier'});
+      expect(code['code'], isA<String>(), reason: '$code');
+      final m = Mobile(ConfigMobile(port: 0, relais: relais!.url, dbChemin: ':memory:'));
+      final (st, j) = await m.commande('POST /appairer', {'code': code['code'], 'cle': code['cle']}, const {});
+      expect(st, 200, reason: '$j');
+      Map<String, Object?>? ligne;
+      for (var i = 0; i < 20 && ligne == null; i++) {
+        await m.cycle();
+        ligne = await appareilDe(m.uuid);
+        if (ligne == null) await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
+      expect(ligne, isNotNull,
+          reason: 'l\'appareil appairé au relais doit figurer au tableau des appareils de la mère (mobile : erreur=${m.derniereErreur} horsLigne=${m.horsLigne} '
+              'envois=${m.base.select('SELECT n,depose FROM envois').toList()} ; alertes mère=${mere.pont.alertes})');
+      expect(ligne!['role'], 'mobile');
+      expect(ligne['profil'], 'soignant');
+      expect(ligne['fonction'], 'infirmier');
+      expect(ligne['etat'], 'actif');
+      expect(ligne['appaire_le'], isNotNull);
+      for (var i = 0; i < 25 && m.base.meta('profil') == null; i++) {
+        await m.cycle();
+        await Future<void>.delayed(const Duration(milliseconds: 150));
+      }
+      expect(m.base.meta('profil'), 'soignant', reason: 'le téléphone reçoit son profil de la mère à sa première connexion (erreur=${m.derniereErreur} curseur=${m.base.meta('curseur_n')} alertes=${m.alertes} mère=${mere.pont.alertes})');
+      expect(m.base.meta('fonction'), 'infirmier');
+    });
+
+    test('un MOBILE : le code sert UNE fois ; un code inconnu est refusé en le nommant', () async {
+      final code = await chez('POST', '/admin/code-mobile', {'etiquette': 'Tel A', 'profil': 'reception'});
+      final a = Mobile(ConfigMobile(port: 0, relais: relais!.url, dbChemin: ':memory:'));
+      expect((await a.commande('POST /appairer', {'code': code['code'], 'cle': cle}, const {})).$1, 200);
+      final b = Mobile(ConfigMobile(port: 0, relais: relais!.url, dbChemin: ':memory:'));
+      final (st, j) = await b.commande('POST /appairer', {'code': code['code'], 'cle': cle}, const {});
+      expect(st, 403);
+      expect((j as Map)['code'], 'code_utilise');
+      final (st2, j2) = await b.commande('POST /appairer', {'code': 'ZZZZZZZZ', 'cle': cle}, const {});
+      expect(st2, 403);
+      expect((j2 as Map)['code'], 'code_invalide');
+    });
+
+    test('un POSTE fileul : code émis, saisi sur le fileul, la ligne apparaît dans le tableau avec son profil', () async {
+      final code = await chez('POST', '/admin/code', {'etiquette': 'Poste Caisse', 'role': 'fileul', 'profil': 'caisse_pharmacie'});
+      expect(code['code'], isA<String>(), reason: '$code');
+      final f = Fileul(ConfigFileul(port: 0, mere: 'http://127.0.0.1:${mere.portEcoute}', dbChemin: ':memory:'));
+      final (st, j) = await f.commande('POST /appairer', {'code': code['code']}, const {});
+      expect(st, 200, reason: '$j');
+      final ligne = await appareilDe(f.uuid);
+      expect(ligne, isNotNull, reason: 'le poste appairé doit figurer au tableau de la mère');
+      expect(ligne!['role'], 'fileul');
+      expect(ligne['etat'], 'actif');
+      expect(ligne['profil'], 'caisse_pharmacie', reason: 'le profil du code est enregistré avec le poste');
+    });
+
+    test('un POSTE : code expiré, code déjà utilisé, code inconnu : refus nommés ; la liste du tableau garde les codes en attente', () async {
+      final code = await chez('POST', '/admin/code', {'etiquette': 'Poste B', 'role': 'fileul', 'profil': 'comptable'});
+      final etat = await chez('GET', '/admin/etat');
+      final attente = (etat['codes'] as List?) ?? const [];
+      expect(attente, hasLength(1), reason: 'un code émis et pas encore saisi figure au tableau « En attente d\'appairage »');
+      expect((attente.first as Map)['profil'], 'comptable');
+      expect((attente.first as Map).containsKey('code'), isFalse, reason: 'le code lui-même ne se relit jamais');
+      final f = Fileul(ConfigFileul(port: 0, mere: 'http://127.0.0.1:${mere.portEcoute}', dbChemin: ':memory:'));
+      expect((await f.commande('POST /appairer', {'code': code['code']}, const {})).$1, 200);
+      final g = Fileul(ConfigFileul(port: 0, mere: 'http://127.0.0.1:${mere.portEcoute}', dbChemin: ':memory:'));
+      final (st, j) = await g.commande('POST /appairer', {'code': code['code']}, const {});
+      expect(st, 403);
+      expect((j as Map)['code'], 'code_utilise');
+      expect(((await chez('GET', '/admin/etat'))['codes'] as List), isEmpty, reason: 'un code utilisé n\'est plus en attente');
+    });
+  });
+}

@@ -98,6 +98,9 @@ class Fileul {
   final HttpClient _client = HttpClient();
   HttpServer? _serveur;
   String get uuid => base.meta('uuid')!;
+
+  /// Le profil du poste fixé par la mère à l'appairage (identifiant de rôle) ; `null` : aucun, le poste n'est pas borné.
+  String? get profilPoste => (base.meta('profil') ?? '').isEmpty ? null : base.meta('profil');
   int maintenant() => maintenantMs() + cfg.decalageMs;
 
   // --- application d'une opération sur un état ------------------------------------------------------
@@ -458,9 +461,11 @@ class Fileul {
         base.poserMeta('renouvellement', j['renouvellement']);
         base.poserMeta('epoch', j['epoch']);
         base.poserMeta('suspendu', 0);
+        // Le PROFIL du poste (rôle de la matrice) que la mère a fixé par le code (24/11/2026) : rangé ici, lu par le poste pour borner ses écrans. Un appairage sans profil l'efface.
+        base.poserMeta('profil', '${j['profil'] ?? ''}');
         etat.suspendu = false;
         // Une REPRISE d'identité est dite telle que la mère la rapporte (le poste remplacé, le nombre de plages et de baux repris) : le poste neuf n'a pas à la deviner.
-        return (200, {'uuid': uuid, if (j['reprise'] is Map) 'reprise': j['reprise']});
+        return (200, {'uuid': uuid, if ((j['profil'] ?? '') != '') 'profil': j['profil'], if (j['reprise'] is Map) 'reprise': j['reprise']});
       case 'GET /etat-portable':
         return (200, etatPortable());
       case 'POST /reprendre-etat':

@@ -4,4 +4,6 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Essai local (24/11/2026) : le build de DÉBOGAGE joint un relais d'essai en http://… (émulateur : http://10.0.2.2:8100). Le build release garde le refus du clair d'Android. -->
+    <application android:usesCleartextTraffic="true" />
 </manifest>

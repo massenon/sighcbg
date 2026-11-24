@@ -19,7 +19,8 @@ class ParametresPoste {
       this.installation = EtatInstallation.vide,
       this.adresseMere = '',
       this.rejoint = false,
-      this.posteSecours = false});
+      this.posteSecours = false,
+      this.profilPoste = ''});
   final String uuidPoste;
   final ModePoste mode;
   final String nomPoste;
@@ -37,6 +38,9 @@ class ParametresPoste {
   /// verrou de la session y suit le délai de secours (5 minutes par défaut, à valider) au lieu du délai ordinaire (lot ORG2, P3).
   final bool posteSecours;
 
+  /// Le PROFIL du poste fileul (identifiant d'un rôle de la matrice) fixé par le code d'appairage de la mère (24/11/2026) ; vide : aucun, le poste n'est pas borné.
+  final String profilPoste;
+
   ParametresPoste avec(
           {ModePoste? mode,
           String? nomPoste,
@@ -46,6 +50,7 @@ class ParametresPoste {
           String? adresseMere,
           bool? rejoint,
           bool? posteSecours,
+          String? profilPoste,
           bool effacerActivation = false}) =>
       ParametresPoste(
         uuidPoste: uuidPoste,
@@ -58,6 +63,7 @@ class ParametresPoste {
         adresseMere: adresseMere ?? this.adresseMere,
         rejoint: rejoint ?? this.rejoint,
         posteSecours: posteSecours ?? this.posteSecours,
+        profilPoste: profilPoste ?? this.profilPoste,
       );
 
   Map<String, Object?> toJson() => {
@@ -70,6 +76,7 @@ class ParametresPoste {
         'adresse_mere': adresseMere,
         'rejoint': rejoint,
         'poste_secours': posteSecours,
+        'profil_poste': profilPoste,
       };
 
   factory ParametresPoste.depuisJson(Map<String, Object?> j) => ParametresPoste(
@@ -84,6 +91,7 @@ class ParametresPoste {
         adresseMere: '${j['adresse_mere'] ?? ''}',
         rejoint: j['rejoint'] == true,
         posteSecours: j['poste_secours'] == true,
+        profilPoste: '${j['profil_poste'] ?? ''}',
       );
 }
 

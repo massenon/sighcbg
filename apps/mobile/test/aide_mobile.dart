@@ -101,7 +101,7 @@ class FauxMoteur implements MoteurMobile {
       : null;
 
   @override
-  Future<void> appairer({required String code, required String cleClinique, String agent = ''}) async {
+  Future<void> appairer({required String code, required String cleClinique, String agent = '', String relais = ''}) async {
     if (refus != null) throw StateError(refus!);
     codeAppairage = code;
     agentAppairage = agent;

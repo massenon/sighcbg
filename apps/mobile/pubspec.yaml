@@ -15,6 +15,7 @@ dependencies:
   drift: any
   sqlcipher_flutter_libs: any
   http: any
+  path_provider: any            # dossier privé de l'application : la base du téléphone n'est jamais ouvrable par un chemin relatif sur Android
   cryptography: any
   flutter_secure_storage: any   # clé de base et clé de clinique dans le coffre du système
   local_auth: any               # PIN / biométrie

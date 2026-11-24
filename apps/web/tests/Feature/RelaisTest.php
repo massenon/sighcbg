@@ -50,6 +50,15 @@ class RelaisTest extends TestCase
         $this->assertDatabaseHas('relais_codes', ['hash' => hash('sha256', $a['code']), 'utilise' => true]);
     }
 
+    /** 24/11/2026 : un code déclaré sans empreinte était accepté (`{ok:true}`) sans rien enregistrer : la mère croyait le code posé. Refus nommé, rien d'écrit. */
+    public function test_un_code_declare_sans_empreinte_valable_est_refuse_et_rien_n_est_ecrit(): void
+    {
+        $avant = \DB::table('relais_codes')->count();
+        $this->postJson('/mere/code', [], $this->mere())->assertStatus(422)->assertJson(['code' => 'hash_invalide']);
+        $this->postJson('/mere/code', ['hash' => 'pas-une-empreinte'], $this->mere())->assertStatus(422)->assertJson(['code' => 'hash_invalide']);
+        $this->assertSame($avant, \DB::table('relais_codes')->count());
+    }
+
     /** E1600 : la mère déclare le profil et la fonction avec le code ; le relais les range comme ÉTIQUETTE, sans en tirer aucun droit. */
     public function test_le_profil_et_la_fonction_du_code_sont_une_etiquette_recopiee_a_l_appairage(): void
     {

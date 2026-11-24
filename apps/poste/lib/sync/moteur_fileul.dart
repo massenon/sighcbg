@@ -98,6 +98,9 @@ class MoteurFileul {
     return ((corps['debut'] as num).toInt(), (corps['fin'] as num).toInt());
   }
 
+  /// Le profil du poste que la mère a fixé par le code d'appairage (identifiant d'un rôle de la matrice) ; `null` : aucun.
+  String? get profilPoste => _fileul.profilPoste;
+
   Future<Map<String, Object?>?> appairer(String code) async {
     final (statut, corps) =
         await _fileul.commande('POST /appairer', {'code': code}, const {});

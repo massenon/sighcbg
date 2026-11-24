@@ -177,14 +177,20 @@ class Mobile {
   }
 
   // --- relais ---------------------------------------------------------------------------------------------------------
+  /// L'adresse du relais en service : celle que l'utilisateur a saisie à l'appairage (rangée dans la base du téléphone), sinon celle de la construction.
+  String get adresseRelais {
+    final saisie = base.meta('relais') ?? '';
+    return saisie.isNotEmpty ? saisie : cfg.relais;
+  }
+
   Future<Map<String, Object?>> rel(String methode, String chemin, [Map<String, Object?>? corps]) async {
-    final req = await _http.openUrl(methode, Uri.parse('${cfg.relais}$chemin')).timeout(const Duration(milliseconds: 1500));
+    final req = await _http.openUrl(methode, Uri.parse('$adresseRelais$chemin')).timeout(const Duration(milliseconds: delaiReponseRelaisMs));
     req.headers.contentType = ContentType.json;
     final jeton = base.meta('jeton');
     if (jeton != null && jeton.isNotEmpty) req.headers.set('Authorization', 'Bearer $jeton');
     if (corps != null) req.add(utf8.encode(enJson(corps)));
-    final rep = await req.close().timeout(const Duration(milliseconds: 1500));
-    final texte = await utf8.decoder.bind(rep).join().timeout(const Duration(milliseconds: 1500));
+    final rep = await req.close().timeout(const Duration(milliseconds: delaiReponseRelaisMs));
+    final texte = await utf8.decoder.bind(rep).join().timeout(const Duration(milliseconds: delaiReponseRelaisMs));
     final j = texte.isEmpty ? <String, Object?>{} : (jsonDecode(texte) as Map).cast<String, Object?>();
     if (rep.statusCode == 401 && j['code'] == 'appareil_revoque') {
       revoque();
@@ -429,13 +435,32 @@ class Mobile {
     switch (cle) {
       case 'POST /appairer':
         // E1600 : le profil et la fonction ne sont PAS déclarés ici, ils arrivent par la bienvenue de la mère (ils viennent du code qu'elle a émis).
+        // L'adresse du relais peut être saisie sur le téléphone (essai en réseau local : `http://10.0.2.2:8100`) ; sinon celle de la construction.
+        final saisie = normaliserAdresseRelais('${b['relais'] ?? ''}');
+        final adresse = saisie.isNotEmpty ? saisie : adresseRelais;
+        if (!adresseRelaisValide(adresse)) {
+          return (422, {'code': 'adresse_relais_invalide', 'motif': 'L’adresse du relais « $adresse » n’est pas valide.', 'geste': 'Saisir l’adresse du relais, par exemple https://relais.exemple.bj ou http://192.168.1.10:8100'});
+        }
         base.poserMeta('cle', b['cle']);
-        final req = await _http.postUrl(Uri.parse('${cfg.relais}/appairage'));
-        req.headers.contentType = ContentType.json;
-        req.add(utf8.encode(enJson({'code': b['code'], 'uuid': uuid})));
-        final rep = await req.close();
-        final j = (jsonDecode(await utf8.decoder.bind(rep).join()) as Map).cast<String, Object?>();
-        if (rep.statusCode >= 400) return (rep.statusCode, j);
+        final Map<String, Object?> j;
+        final int statut;
+        try {
+          final req = await _http.postUrl(Uri.parse('$adresse/appairage')).timeout(const Duration(milliseconds: delaiReponseRelaisMs));
+          req.headers.contentType = ContentType.json;
+          req.add(utf8.encode(enJson({'code': b['code'], 'uuid': uuid})));
+          final rep = await req.close().timeout(const Duration(milliseconds: delaiReponseRelaisMs));
+          final texte = await utf8.decoder.bind(rep).join().timeout(const Duration(milliseconds: delaiReponseRelaisMs));
+          statut = rep.statusCode;
+          try {
+            j = texte.trim().startsWith('{') ? (jsonDecode(texte) as Map).cast<String, Object?>() : <String, Object?>{};
+          } catch (_) {
+            return (502, {'code': 'relais_reponse_invalide', 'motif': 'Le relais à $adresse a répondu autre chose qu’un relais SIGH.', 'geste': 'Vérifier l’adresse du relais'});
+          }
+        } catch (_) {
+          return (503, {'code': 'relais_injoignable', 'motif': 'Le relais à $adresse ne répond pas.', 'geste': 'Vérifier l’adresse du relais et la connexion Internet du téléphone'});
+        }
+        if (statut >= 400) return (statut, j.isEmpty ? {'code': 'relais_reponse_invalide', 'motif': 'Le relais à $adresse a répondu une erreur $statut sans la nommer.', 'geste': 'Vérifier l’adresse du relais'} : j);
+        base.poserMeta('relais', adresse);
         base.poserMeta('jeton', j['jeton']);
         base.poserMeta('epoch', 1);
         base.poserMeta('suspendu', 0);

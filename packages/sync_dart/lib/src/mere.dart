@@ -942,6 +942,14 @@ class Mere {
     return (profil: profil, fonction: profil == 'reception' ? null : fonction, service: service.isEmpty ? null : service);
   }
 
+  /// Le profil d'un POSTE fileul (24/11/2026) : l'identifiant d'un rôle de la matrice, fixé par le code ; facultatif (sans profil, le poste n'est pas borné). Forme contrôlée ici, existence et archivage par la console.
+  String? profilPoste(Map<String, Object?> b) {
+    final p = '${b['profil'] ?? ''}'.trim();
+    if (p.isEmpty) return null;
+    if (!RegExp(r'^[a-z0-9_]{1,40}$').hasMatch(p)) throw Err(422, 'profil_invalide', 'Profil « $p » invalide : un identifiant de rôle de la matrice est attendu.', {'geste': 'Choisir le profil dans la liste'});
+    return p;
+  }
+
   String codeAppairage() {
     const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
     final r = Random.secure();
@@ -1135,7 +1143,7 @@ class Mere {
         adminOk(req);
         final code = codeAppairage();
         final roleCode = '${b['role'] ?? 'fileul'}';
-        final aff = roleCode == 'mobile' ? affectationMobile(b) : (profil: null, fonction: null, service: null);
+        final aff = roleCode == 'mobile' ? affectationMobile(b) : (profil: profilPoste(b), fonction: null, service: null);
         // REPRISE D'IDENTITÉ (export portable d'un fileul, 17/11/2026) : le code désigne le poste qu'un nouveau poste REMPLACE. Le poste remplacé doit exister et être un fileul.
         final reprise = b['reprise'] == null || '${b['reprise']}'.isEmpty ? null : '${b['reprise']}';
         if (reprise != null) {
@@ -1160,8 +1168,9 @@ class Mere {
         final aReprendre = c['reprise'] as String?;
         if (aReprendre != null && aReprendre.isNotEmpty) await refuserSiDejaRepris(aReprendre);
         await base.exec('UPDATE codes SET utilise=1 WHERE code=?', [c['code']]);
-        await base.exec('INSERT INTO appareils(uuid,etiquette,role,etat,appaire_le) VALUES(?,?,?,?,?)', [b['uuid'], c['etiquette'], c['role'], 'actif', maintenantMs()]);
-        await evenement('info', 'appairage', 'Appareil appairé : ${c['etiquette']} (${c['role']})');
+        // 24/11/2026 : le PROFIL du poste (rôle de la matrice) est fixé par le code et enregistré avec l'appareil : le tableau le montre, le poste le reçoit à son appairage.
+        await base.exec('INSERT INTO appareils(uuid,etiquette,role,etat,appaire_le,profil) VALUES(?,?,?,?,?,?)', [b['uuid'], c['etiquette'], c['role'], 'actif', maintenantMs(), c['profil']]);
+        await evenement('info', 'appairage', 'Appareil appairé : ${c['etiquette']} (${c['role']}${c['profil'] == null ? '' : ', profil ${c['profil']}'})');
         // REPRISE D'IDENTITÉ : les plages de numéros et les baux du poste remplacé passent au nouveau (c'est ce qui rend ses saisies en file REJOUABLES : un code de dossier ne
         // s'accepte que dans la plage de son poste) ; l'ancien est RÉVOQUÉ (RG-14 : il reste au registre). Les opérations déjà confirmées ne bougent pas.
         final repriseDe = c['reprise'] as String?;
@@ -1175,7 +1184,7 @@ class Mere {
           await base.exec("UPDATE appareils SET etat='revoque' WHERE uuid=?", [repriseDe]);
           await evenement('info', 'appairage', 'Reprise d’identité : le poste $repriseDe est remplacé par ${b['uuid']} (plages et baux repris, ancien poste révoqué)');
         }
-        return {'epoch': await base.metaInt('epoch'), ...await emettreJetons(b['uuid'] as String), if (reprisePassee != null) 'reprise': reprisePassee};
+        return {'epoch': await base.metaInt('epoch'), ...await emettreJetons(b['uuid'] as String), if (c['profil'] != null) 'profil': c['profil'], if (reprisePassee != null) 'reprise': reprisePassee};
       case 'POST /renouveler':
         final m = RegExp(r'^([^.]+)\.(.+)$').firstMatch('${b['renouvellement'] ?? ''}');
         final rr = m == null ? null : await base.select('SELECT * FROM appareils WHERE uuid=?', [m.group(1)]);
@@ -1296,7 +1305,9 @@ class Mere {
         return {
           'epoch': await base.metaInt('epoch'),
           'seq_max': await seqMax(),
-          'appareils': (await base.select('SELECT uuid,etiquette,role,etat,dernier_contact,dernier_seq,derive_ms,profil,fonction,appaire_le FROM appareils')).toList(),
+          'appareils': (await base.select('SELECT uuid,etiquette,role,etat,dernier_contact,dernier_seq,derive_ms,profil,fonction,appaire_le,service FROM appareils')).toList(),
+          // Les codes ÉMIS et pas encore saisis (jamais le code lui-même) : le tableau des appareils montre « En attente d'appairage » dès l'émission.
+          'codes': (await base.select('SELECT etiquette,role,profil,fonction,service,expire FROM codes WHERE utilise=0 AND expire>? ORDER BY expire DESC', [maintenantMs()])).toList(),
           'derives': (await base.select('SELECT uuid FROM appareils WHERE derive_ms>?', [_deriveMaxMs])).map((x) => x['uuid']).toList(),
           'conflits_ouverts': (await base.select("SELECT COUNT(*) AS n FROM conflits WHERE etat='ouvert'")).first['n'],
           'resync': {
@@ -1812,7 +1823,16 @@ class Mere {
     final expire = maintenantMs() + ttl;
     await verrou.executer(() => base.exec('INSERT INTO codes(code,etiquette,role,expire,profil,fonction,service) VALUES(?,?,?,?,?,?,?)', [code, b['etiquette'] ?? '', 'mobile', expire, aff.profil, aff.fonction, aff.service]));
     // Le relais ne reçoit que l'empreinte ET, comme étiquette d'affichage (jamais une autorité), le profil et la fonction du code.
-    await pont.declarerCode(sha256hex(code), profil: aff.profil, fonction: aff.fonction, expireLe: expire);
+    try {
+      await pont.declarerCode(sha256hex(code), profil: aff.profil, fonction: aff.fonction, expireLe: expire);
+    } catch (e) {
+      // Un code que le relais ne connaît pas ne peut appairer personne : il est RETIRÉ et le refus est nommé (avant, l'erreur remontait brute et le code restait émis, jamais appairable).
+      await verrou.executer(() => base.exec('DELETE FROM codes WHERE code=?', [code]));
+      if (e is Err && e.statut != 0) {
+        throw Err(503, 'relais_refuse_code', 'Le relais a refusé le code d’appairage (${e.code}${e.corps['motif'] == null || '${e.corps['motif']}'.isEmpty ? '' : ' : ${e.corps['motif']}'}).', {'geste': 'Vérifier le secret de la mère et l’adresse du relais (écran Relais), puis générer un nouveau code'});
+      }
+      throw Err(503, 'relais_injoignable', 'Le relais ne répond pas : le code n’a pas été émis, aucun téléphone ne pourrait l’utiliser.', {'geste': 'Vérifier l’adresse du relais et la connexion Internet de ce poste, puis générer un nouveau code'});
+    }
     // Comme pour un poste : la durée de validité est celle de la mère, rendue avec le code (l'écran ne l'écrit jamais).
     return {'code': code, 'cle': pont.cleBase64, 'profil': aff.profil, 'fonction': aff.fonction, 'service': aff.service, 'expire': expire, 'validite_s': ttl ~/ 1000};
   }
