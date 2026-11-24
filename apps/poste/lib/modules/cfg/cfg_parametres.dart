@@ -72,7 +72,8 @@ class PanneauParametres extends StatelessWidget {
                               peutRegler: peutRegler && _geste(e.key) && _gesteDuParametre(p.definition),
                               refusGeste: peutRegler && _geste(e.key) && !_gesteDuParametre(p.definition) ? p.definition.geste : null)
                   ], espace: 12)),
-            cfaSource('Défauts : décisions de la Direction du 09/11/2026 (DECISIONS-A-VALIDER, section D). Rien n’est codé dans l’écran : valeurs et versions sont en base.'),
+            // Retiré (24/11/2026) : « Défauts : décisions de la Direction du 09/11/2026 (DECISIONS-A-VALIDER, section D)… » (chemin de document affiché).
+            cfaSource('Rien n’est codé dans l’écran : valeurs et versions sont en base.'),
           ]);
         });
   }
@@ -122,7 +123,7 @@ class _Carte extends StatelessWidget {
           if (d.aide.isNotEmpty) cfaDiscret(d.aide),
           if (!d.branche)
             BadgeSigh('Enregistré, pas encore appliqué par l’écran concerné (${d.appliquePar ?? 'lot à venir'})', ton: TonSigh.attention),
-          if (d.source != null) cfaDiscret('Source : ${d.source}'),
+          if (d.sourceAffichee != null) cfaDiscret('Source : ${d.sourceAffichee}'),
           if (sousGeste) cfaDiscret('Se règle sous le geste réservé « ${gesteReserve(gesteDuReglage(d.cle)!)?.libelle ?? gesteDuReglage(d.cle)} », depuis n’importe quel poste : un poste rattaché transmet la demande à la mère, qui l’applique.'),
           if (sousGeste && ServiceValidationsDeposees.de(c.magasin).depotReglageEnAttente(d.cle) != null)
             const BadgeSigh('Réglage transmis à la mère, en attente de confirmation', ton: TonSigh.info),

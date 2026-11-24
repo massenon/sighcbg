@@ -53,13 +53,24 @@ const _supprimesLe24112026 = <String>[
   'dans le fichier .env du relais',
 ];
 
+/// Demandes de la Direction du 24/11/2026 (images 140 à 144) : seuils de variation brutale, bornes du réactif, familles du Grand Stock, prototype hors ligne, aide de l'imprimante de caisse,
+/// citation de documents du dépôt dans « Défauts : décisions… ». Texte seul : les règles restent.
+const _supprimesLe24112026Suite = <String>[
+  'Seuils de variation brutale. Aucun seuil n’est proposé',
+  'Les bornes dépendent du réactif et de l’automate',
+  'Les familles viennent du document',
+  'Ce prototype fonctionne intégralement hors ligne',
+  'est AUSSI l’imprimante de caisse (ticket 80 mm)',
+  'DECISIONS-A-VALIDER',
+];
+
 void main() {
   test('les messages supprimés le 23/11/2026 ne reviennent pas dans les littéraux de lib/ et du domaine', () {
     final fautes = <String>[];
     for (final racine in ['lib', '../../packages/domaine/lib']) {
       for (final f in Directory(racine).listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
         for (final t in litteraux(f.readAsStringSync())) {
-          for (final x in [..._supprimesLe23112026, ..._supprimesLe24112026]) {
+          for (final x in [..._supprimesLe23112026, ..._supprimesLe24112026, ..._supprimesLe24112026Suite]) {
             if (t.contains(x)) fautes.add('${f.path} : $x');
           }
         }

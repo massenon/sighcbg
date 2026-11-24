@@ -32,9 +32,9 @@ class EcranValeursReference extends StatefulWidget with EcranMaquette {
   String get description =>
       'Bornes de normalité, unités et type de chaque variable de résultat. Modifiables : elles dépendent du réactif.';
 
+  // Retiré (Direction, 24/11/2026, image 141) : « Les bornes dépendent du réactif et de l’automate… » ; la règle (bornes modifiables, documentées / validées, arrêt par le biologiste) reste appliquée.
   @override
-  String get regle =>
-      'Les bornes dépendent du réactif et de l’automate : elles se modifient ici, sans toucher au code. Celles reprises de la fiche de résultats du 21/08/2026 sont marquées documentées ; les valeurs usuelles suppléées ont reçu la validation écrite du biologiste médical le 01/09/2026 et le portent — les deux provenances ne se confondent jamais. Enregistrée par le biologiste médical, une variable est arrêtée du même geste (le motif est demandé quand une borne change) ; créée ou modifiée par un autre profil, elle attend sa relecture.';
+  String get regle => '';
 
   @override
   State<EcranValeursReference> createState() => _EtatValeurs();

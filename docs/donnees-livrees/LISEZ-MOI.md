@@ -33,25 +33,28 @@ l'écran (« Importation de données »). Les prix ne sont pas dans le jeu : les
 | `imageries-variables-resultats.xlsx` | Variables de compte rendu d’imagerie | 280 | propre | Écran « Catalogue d’imagerie » (rubriques et variables d’un examen), fiche par fiche, après l’import du catalogue. Colonnes = champs de la fiche. |
 | `assureurs.xlsx` | Compagnies d’assurance et état des conventions | 13 | import imp-assureurs | Importation de données › « Importation des compagnies d’assurance » (écran imp-assureurs) : choisir ce classeur, la feuille « Données » est lue. |
 | `souscripteurs.xlsx` | Souscripteurs (entreprises assurées) | 6 | import imp-souscripteurs | Importation de données › « Importation des souscripteurs » (écran imp-souscripteurs) : choisir ce classeur, la feuille « Données » est lue. |
-| `garanties.xlsx` | Garanties (taux et plafonds) par souscripteur | 54 | import imp-garanties | Importation de données › « Importation des garanties des souscripteurs » (écran imp-garanties) : choisir ce classeur, la feuille « Données » est lue. |
+| `garanties.xlsx` | Garanties (taux et plafonds) par souscripteur | 54 | import imp-garanties | Importation de données › « Importation des garanties des souscripteurs » (écran imp-garanties) : choisir ce classeur, la feuille « Données » est lue. Date d’effet (obligatoire) à renseigner. 12 lignes (catégories « medecine_travail » et « fiche_aptitude ») sont refusées par l’import, ligne par ligne : les retirer du fichier et les saisir à l’écran « Conventions & garanties ». |
 | `bareme-garanties-referentiel.xlsx` | Barème de remboursement (référentiel des garanties : 20 lignes) | 20 | propre | Pas d’import : le barème se recharge garantie par garantie par l’import des garanties (classeur garanties) ou à l’écran « Conventions & garanties ». |
 | `catalogue-produits.xlsx` | Catalogue des produits (prix d’achat et de vente) | 150 | import imp-produits | Importation de données › « Importation du référentiel produits » (écran imp-produits) : choisir ce classeur, la feuille « Données » est lue. |
 | `fournisseurs.xlsx` | Fournisseurs | 5 | import imp-fournisseurs | Importation de données › « Importation des fournisseurs » (écran imp-fournisseurs) : choisir ce classeur, la feuille « Données » est lue. |
 | `emplacements-stock.xlsx` | Emplacements de rangement du stock | 15 | import imp-emplacements | Importation de données › « Importation des emplacements » (écran imp-emplacements) : choisir ce classeur, la feuille « Données » est lue. |
+| `parc-technique.xlsx` | Parc technique et maintenance (équipements proposés, à compléter) | 18 | propre | Écran « Parc technique & maintenance » (m13-maintenance) : pas d’import, à saisir fiche par fiche (« Ajouter » : équipement, catégorie, localisation, état, périodicité). Marque, n° de série et mise en service ne sont pas relevés. |
 | `ambulances.xlsx` | Répertoire des ambulances et structures partenaires | 9 | propre | Écran « Répertoire des ambulances » (m13-repertoire-ambulances) : pas d’import, à saisir fiche par fiche. Les numéros du jeu sont fictifs (non composables). |
-| `primes-grille.xlsx` | Grille des primes (montants par fonction) et historique | 11 | propre | Écran « Primes » (m10-primes) : pas d’import, à saisir à l’écran. Les montants sont ceux de la note de service citée en « source ». |
-| `bareme-sanctions-ns131.xlsx` | Barème des points de sanction (note de service 131) et historique | 4 | propre | Écran « Sanctions » (m10-sanctions) : pas d’import, à saisir à l’écran. |
-| `objectifs-pilotage.xlsx` | Objectifs chiffrés du pilotage (cibles et seuils d’alerte, à valider) | 8 | propre | Écrans de pilotage (Direction, gestion) : les cibles se saisissent à l’écran « Objectifs » ; pas d’import. |
+| `primes-grille.xlsx` | Grille des primes (montants par fonction) et historique | 11 | propre | SAUVEGARDE : la grille est GARDÉE par le build sans jeu (Direction, 24/11/2026). Écran « Primes » (m10-primes) : « Modifier cette prime » (version datée), « Nouvelle prime », « Retirer » avec motif. Pas d’import. |
+| `bareme-sanctions-ns131.xlsx` | Barème des points de sanction (note de service 131) et historique | 4 | propre | SAUVEGARDE : le barème est GARDÉ par le build sans jeu (Direction, 24/11/2026). Il se modifie à l’écran des évaluations NS 131 (m10-evaluations : critères, version datée, motif). Pas d’import. |
+| `objectifs-pilotage.xlsx` | Objectifs chiffrés du pilotage (cibles et seuils d’alerte, à valider) | 8 | propre | SAUVEGARDE : les objectifs sont GARDÉS par le build sans jeu (Direction, 24/11/2026). Les cibles et seuils se modifient à l’écran des objectifs de pilotage (arrêt par un rôle habilité, motif si le chiffre change). Pas d’import. |
 
-Total : 27 classeurs, 1522 lignes.
+Total : 28 classeurs, 1540 lignes.
 
 ## Ce que le build sans jeu VIDE (`cfbCollectionsLivreesVides`)
 
-`actes`, `analyses`, `tarifs`, `versionsTarif`, `catalogueTarifs`, `examensLabo`, `variablesLabo`, `plagesReactif`, `examensImagerie`, `variablesImagerie`, `assureurs`, `garanties`, `ambulances`, `emplacements`, `grillePrimes`, `historiquePrimes`, `baremeNS131`, `historiqueBareme`, `objectifsPilotage` ; et, dans `referentiels.json`, `analyses`, `garanties`.
+`actes`, `analyses`, `tarifs`, `versionsTarif`, `catalogueTarifs`, `examensLabo`, `variablesLabo`, `plagesReactif`, `examensImagerie`, `variablesImagerie`, `assureurs`, `garanties`, `ambulances`, `materiel`, `emplacements` ; et, dans `referentiels.json`, `analyses`, `garanties`.
 
 ## Ce qu'il GARDE (configuration structurelle sans valeur chiffrée de clinique)
 
 Rôles et droits (`rbac`, `rolesBase`), modules (`modulesManifeste`, `modulesActifs`), plan comptable SYSCOHADA (`comptes`), taxes et paramètres fiscaux officiels (`paramFiscal`, `baremeAib`, `situationsAib`, `parametresAib`, `obligationsFiscales`), 
 modèles de documents (`modelesBadge`, `modelesMessage`, `modelesCertificat`, `fichesDocumentaires`), types de pièces (`typesPiece`), natures de facture, types et modalités de versement, 
 coupures, banques et caisse, centres de coûts, secteurs, spécialités, postes de l'organigramme, régimes de travail, unités de laboratoire, pathologies, axes et états du plan d'action (`pta*`), 
-enquêtes, identité légale, types de chambre (libellés sans prix). Le détail et les raisons : `docs/modifications/export-xlsx-et-vidage-tarifs-24-11.md`.
+enquêtes, identité légale, types de chambre (libellés sans prix), et, GARDÉS sur décision de la Direction du 24/11/2026 (modifiables à leur écran), la grille des primes (`grillePrimes`), le barème des sanctions NS 131 (`baremeNS131`) et les objectifs de pilotage (`objectifsPilotage`) : leurs classeurs servent de sauvegarde. 
+
+Le détail, les raisons et la mesure du build sans jeu : `docs/modifications/export-xlsx-et-vidage-tarifs-24-11.md` et `docs/modifications/jeux-gardes-vides-rechargement-24-11.md`.

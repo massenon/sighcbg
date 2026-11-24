@@ -89,8 +89,10 @@ final List<DefinitionParametre> definitionsParametres = [
     type: TypeParametre.booleen,
     defaut: true,
     libelle: 'Imprimante de caisse — intégrée au boîtier MECeF',
-    aide: 'Oui : le boîtier MECeF est AUSSI l\'imprimante de caisse (ticket 80 mm) — une machine, deux fonctions. Le modèle et l\'interface de l\'imprimante sont alors ceux du boîtier (réglage « Modèle du boîtier MECeF »), sans ressaisie. Non : la clinique renseigne une imprimante distincte ci-dessous.',
-    source: 'Décision de la Direction de Baguidi du 17/11/2026 (docs/prd/DECISIONS-16-11-ASSISTANT-AI-AK.md, §11) : le boîtier ELTRADE CC300 est à la fois le MECeF et l\'imprimante de caisse (ticket 80 mm) ; largeur du papier à valider',
+    // Aide retirée (Direction, 24/11/2026, image 144) : « Oui : le boîtier MECeF est AUSSI l'imprimante de caisse (ticket 80 mm)… ». Oui : modèle et interface sont ceux du boîtier ; Non : imprimante distincte.
+    aide: '',
+    // Source d'origine retirée de l'affichage le 24/11/2026 (image 144) : Décision de la Direction de Baguidi du 17/11/2026 (docs/prd/DECISIONS-16-11-ASSISTANT-AI-AK.md, §11) : le boîtier ELTRADE CC300 est à la fois le MECeF et l\imprimante de caisse (ticket 80 mm) ; largeur du papier à valider.
+    source: 'Décision de la Direction de Baguidi du 17/11/2026 : largeur du papier à valider',
     branche: true,
     geste: gesteReglageImprimanteCaisse,
     appliquePar: 'Configuration fiscale (affiché) et ticket de caisse',

@@ -31,7 +31,9 @@ const importJournaux = <List<String>>[
 ];
 
 /// Secteurs du catalogue des actes (`D.ACTES`).
-const importSecteursActes = <String>['Médecine générale', 'Chirurgie', 'Maternité', 'Imagerie médicale', 'Soins et observation'];
+/// Complétés le 24/11/2026 (build sans jeu : les tarifs sont vides, la liste ne peut plus se déduire d'eux) des trois secteurs que portent les prestations des classeurs de `docs/donnees-livrees/` :
+/// Hospitalisation, Gynéco-obstétrique, Médecine du travail. Un secteur d'une prestation déjà au référentiel s'y ajoute encore (contexte du jeu « tarifs »).
+const importSecteursActes = <String>['Médecine générale', 'Chirurgie', 'Maternité', 'Imagerie médicale', 'Soins et observation', 'Hospitalisation', 'Gynéco-obstétrique', 'Médecine du travail'];
 
 /// Sections du laboratoire (`SIGH.labo.SECTIONS`) : [identifiant, libellé].
 const importSectionsLabo = <List<String>>[

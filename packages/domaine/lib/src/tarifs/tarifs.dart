@@ -927,7 +927,8 @@ ResultatTarif<PropositionTarif> tarProposer(ContexteTarif cx, DemandeProposition
   }
   if (o.valider && cx.fileul) return non(tarRefusFileul());
   final h = cx.referentiel;
-  if (h.vide) return non(const RefusTarif('REFERENTIEL_ABSENT', 'Le référentiel de prix n’est pas chargé.', 'Recharger la page.'));
+  // Un référentiel vide n'est pas un référentiel absent (build sans jeu, 24/11/2026) : la CRÉATION de la première prestation est permise, sinon aucun classeur ne se rechargerait.
+  if (h.vide && o.creation == null) return non(const RefusTarif('REFERENTIEL_ABSENT', 'Le référentiel de prix n’est pas chargé.', 'Recharger la page.'));
   final p = h.parCode[o.code];
   if (o.creation != null) {
     if (p != null) {

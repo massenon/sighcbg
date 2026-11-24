@@ -311,7 +311,7 @@ const cfbActiviteHorsJeu = <String>[
 ];
 
 /// LA LIVRAISON SANS JEU VIDE AUSSI LES DONNÉES CHIFFRÉES DE CLINIQUE (Direction, 24/11/2026) : tarifs, catalogues, grilles, barèmes, plages, assureurs et garanties, emplacements.
-/// Ces collections sont de la configuration, mais leur CONTENU est celui de la clinique d'origine (prestations, analyses, imageries, garanties, grilles de primes, objectifs chiffrés) :
+/// Ces collections sont de la configuration, mais leur CONTENU est celui de la clinique d'origine (prestations, analyses, imageries, garanties, parc technique) :
 /// une clinique en service le recharge par l'écran d'import (ou le saisit). Le jeu complet les porte toujours (tests, démonstration) et `docs/donnees-livrees/` les garde en classeurs xlsx
 /// (`apps/poste/tool/exporter_jeu_xlsx.dart`). Une seule table : `LivraisonJeu.epurer` (poste) la lit ; la structure (plan comptable, rôles, modules, taxes, modèles, types, natures, coupures)
 /// reste livrée. Les référentiels statiques `analyses` et `garanties` (fichier `referentiels.json`) suivent ([cfbReferentielsLivresVides]).
@@ -329,12 +329,10 @@ const cfbCollectionsLivreesVides = <String>[
   'assureurs',
   'garanties',
   'ambulances',
+  'materiel',
   'emplacements',
-  'grillePrimes',
-  'historiquePrimes',
-  'baremeNS131',
-  'historiqueBareme',
-  'objectifsPilotage',
+  // GARDÉS (Direction, 24/11/2026, « on les garde, on peut les modifier ») : `grillePrimes` et `historiquePrimes`, `baremeNS131` et `historiqueBareme`, `objectifsPilotage`
+  // restent livrés ; ils se modifient à leur écran (versionné daté, motif, geste réservé). Ils ne sont plus dans cette table.
 ];
 
 /// Les référentiels statiques de `referentiels.json` que la livraison sans jeu vide : `analyses` (liste) et `garanties` (barème de remboursement). `typesChambre` (standard, VIP, VVIP : libellés sans prix) et `paramFiscal` restent.

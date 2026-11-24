@@ -223,11 +223,76 @@ void main() {
     expect(find.byKey(const Key('cft:vide-referentiel')), findsNothing);
   });
 
+  // --- GARDÉS ET VIDÉS (Direction, 24/11/2026, suite) ---
+  test('la grille des primes, le barème NS 131 et les objectifs de pilotage sont GARDÉS (les mêmes fiches que le jeu complet) ; le parc technique et le répertoire des ambulances sont VIDÉS', () {
+    final m = sansJeu(), ref = complet();
+    for (final n in ['grillePrimes', 'baremeNS131', 'objectifsPilotage']) {
+      expect(cfbCollectionsLivreesVides, isNot(contains(n)), reason: n);
+      expect(m.collection(n).toutes, isNotEmpty, reason: '$n est gardé');
+      expect(jsonEncode(m.collection(n).toutes), jsonEncode(ref.collection(n).toutes), reason: n);
+    }
+    for (final n in ['materiel', 'ambulances', 'analyses', 'examensLabo', 'variablesLabo']) {
+      expect(m.collection(n).toutes, isEmpty, reason: n);
+    }
+  });
+
+  casM14("build sans jeu : ouvrir le parc technique, le répertoire des ambulances et le catalogue des analyses NE SÈME RIEN (écrans vides, aucune semence du code)", (t) async {
+    LivraisonJeu.sansJeu = true;
+    final m = sansJeu();
+    for (final e in ['m13-maintenance', 'm13-repertoire-ambulances', 'm5-catalogue', 'm13-evenements']) {
+      await ouvrirM14(t, m, e, role: 'admin');
+      expect(t.takeException(), isNull, reason: e);
+    }
+    for (final n in ['materiel', 'ambulances', 'analyses', 'evenementsEtablissement']) {
+      expect(m.collection(n).toutes, isEmpty, reason: '$n : aucune semence dans un build sans jeu');
+    }
+  });
+
+  casM14("build AVEC jeu : le parc technique et le répertoire des ambulances gardent leur semence de démonstration à l'ouverture", (t) async {
+    final m = magasinM14();
+    await ouvrirM14(t, m, 'm13-maintenance', role: 'admin');
+    await ouvrirM14(t, m, 'm13-repertoire-ambulances', role: 'admin');
+    expect(m.collection('materiel').toutes, isNotEmpty);
+    expect(m.collection('ambulances').toutes, isNotEmpty);
+  });
+
+  // Les trois écrans des jeux GARDÉS les AFFICHENT et permettent de les MODIFIER ; la commande est ABSENTE sans le droit d'éditer.
+  casM14("build sans jeu : « Primes » affiche la grille gardée et propose « Modifier cette prime » (absent en lecture seule)", (t) async {
+    LivraisonJeu.sansJeu = true;
+    final m = sansJeu();
+    await ouvrirM14(t, m, 'm10-primes', role: 'admin');
+    expect(t.takeException(), isNull);
+    expect(find.byTooltip('Modifier cette prime'), findsWidgets);
+    await ouvrirM14(t, m, 'm10-primes', role: 'direction', donnees: donneesLectureSeule('direction', 'm10-primes'));
+    expect(find.byTooltip('Modifier cette prime'), findsNothing, reason: 'commande absente sans le droit d’éditer');
+  });
+
+  casM14("build sans jeu : le barème NS 131 gardé s’affiche à l’écran des évaluations (critères du barème)", (t) async {
+    LivraisonJeu.sansJeu = true;
+    await ouvrirM14(t, sansJeu(), 'm10-evaluations', role: 'admin');
+    expect(t.takeException(), isNull);
+    expect(find.textContaining('Barème d’évaluation'), findsWidgets);
+  });
+
+  casM14("build sans jeu : « Objectifs & seuils » affiche les objectifs gardés et propose « Modifier » (absent en lecture seule)", (t) async {
+    LivraisonJeu.sansJeu = true;
+    final m = sansJeu();
+    await ouvrirM14(t, m, 'm12-tableau-decisionnel', role: 'admin');
+    await toucherM14(t, find.text('Objectifs & seuils'));
+    expect(t.takeException(), isNull);
+    expect(find.byTooltip('Modifier'), findsWidgets);
+    await ouvrirM14(t, m, 'm12-tableau-decisionnel', role: 'direction', donnees: donneesLectureSeule('direction', 'm12-tableau-decisionnel'));
+    await toucherM14(t, find.text('Objectifs & seuils'));
+    expect(find.byTooltip('Modifier'), findsNothing, reason: 'commande absente sans le droit d’éditer');
+  });
+
   test('CLIQUET : un build sans jeu ne livre que de la configuration structurelle (liste fermée ; toute autre collection non vide casse ce test)', () {
     const structurelles = {
       'naturesFacture', 'unitesLabo', 'regimesTravail', 'pathologies', 'ptaAxes', 'ptaEtats', 'ptaFinancements', 'secteurs', 'postes', 'typesPiece', 'modelesMessage', 'enquetes',
       'specialites', 'situationsAib', 'baremeAib', 'parametresAib', 'fichesDocumentaires', 'comptes', 'banques', 'centresCouts', 'rbac', 'rolesBase', 'modulesManifeste', 'modelesBadge',
       'identiteLegale', 'obligationsFiscales', 'typesVersement', 'modalitesVersement',
+      // GARDÉS sur décision de la Direction du 24/11/2026 (« on les garde, on peut les modifier ») : modifiables à leur écran.
+      'grillePrimes', 'baremeNS131', 'objectifsPilotage',
     };
     final m = sansJeu();
     final nonVides = {for (final n in LivraisonJeu.collectionsLivrees()) if (m.collection(n).toutes.isNotEmpty) n};

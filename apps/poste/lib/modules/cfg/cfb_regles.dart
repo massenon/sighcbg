@@ -44,10 +44,7 @@ class EcranRegles extends StatelessWidget with EcranMaquette {
       builder: (ctx, _) => CarteSigh(
           titre: 'Groupes et familles d’articles',
           child: cfaPile([
-            cfbNote(
-                'Les familles viennent du document : l’inventaire SAGE « Grand Stock » classe ses articles en sept catégories. Les groupes, eux, ne figurent dans aucun document — ce regroupement en quatre ensembles est une proposition soumise à la Direction, et non une donnée reprise d’une source.',
-                ton: 'warning',
-                icone: LucideIcons.circleQuestionMark),
+            // Retiré (Direction, 24/11/2026, image 142) : note « Les familles viennent du document… » (groupes = proposition soumise à la Direction).
             MiniTableauSigh(colonnes: [
               ColonneMini('Groupe', (r) => '${r['groupe']}'),
               ColonneMini('Famille', (r) => '${r['famille']}'),
