@@ -68,6 +68,8 @@ const Map<String, List<BoutonHeroDef>> boutonsHerosParEcran = {
   // Personnel de soins (ruban RH, 24/11/2026) : le dossier du personnel, les comptes utilisateurs, les habilitations (rôles).
   'm14-soignants': [BoutonHeroDef.ecran('m10-personnel'), BoutonHeroDef.ecran('m14-utilisateurs'), BoutonHeroDef.ecran('m14-roles', libelle: 'Habilitations')],
   'm14-soignant-fiche': [BoutonHeroDef.ecran('m10-personnel'), BoutonHeroDef.ecran('m14-utilisateurs'), BoutonHeroDef.ecran('m14-roles', libelle: 'Habilitations')],
+  // Dossier opératoire (24/11/2026) : l'accueil du patient, le service qui le suit, la programmation du bloc.
+  'm3-bloc-dossier': [BoutonHeroDef.ecran('m3-admissions'), BoutonHeroDef.ecran('m3-poste-soins'), BoutonHeroDef.ecran('m3-bloc-programmation')],
   'm12-plan-comptable': [BoutonHeroDef.importer('plan-comptable')],
   'm12-budgets': [BoutonHeroDef.importer('budgets')],
   'm12-immobilisations': [BoutonHeroDef.importer('immobilisations')],

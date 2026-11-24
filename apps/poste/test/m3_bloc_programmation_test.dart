@@ -263,54 +263,7 @@ void main() {
       expect(find.text('25,0 %'), findsOneWidget, reason: '120 min sur 480');
       expect(find.text('non calculable'), findsOneWidget, reason: 'Bloc 2 n’a pas de plage d’ouverture');
     });
-
-    testWidgets('le dossier opératoire réunit pré, per et post ; sans texte, il le dit ; avec texte et geste, il offre la signature', (t) async {
-      final m = magasin();
-      final i = programmer(m);
-      await ouvrir(t, m, 'm3-bloc-dossier', role: 'chirurgien');
-      expect(find.text('Consentement éclairé signé'), findsOneWidget);
-      expect(find.text('Consultation pré-anesthésique'), findsWidgets);
-      expect(find.text('Compte rendu opératoire'), findsWidgets);
-      expect(find.byKey(const Key('dossier:ouvrir:cpa')), findsOneWidget);
-      expect(find.byKey(const Key('dossier:ouvrir:cro')), findsOneWidget);
-      expect(find.byKey(const Key('dossier:manquantes')), findsOneWidget);
-      expect(find.byKey(const Key('consentement:sans-texte')), findsOneWidget);
-      expect(find.byKey(const Key('consentement:signer')), findsNothing);
-
-      m.collection(d.colTextesConsentementBloc).inserer({'statut': 'actif', 'code': 'CONS-GEN', 'version': 1, 'dateEffet': '2026-11-01', 'texte': 'Texte d’essai.', 'validation': 'valide'}, prefixe: 'TCB');
-      await t.pump(const Duration(milliseconds: 300));
-      expect(find.byKey(const Key('consentement:signer')), findsOneWidget);
-      // Le consentement signé apparaît au dossier, et la révocation est offerte.
-      BlocProgrammationPoste.signer(m, i, role: 'chirurgien', signataire: 'Awa TIAMOU', qualite: d.blocQualitePatient);
-      await t.pump(const Duration(milliseconds: 300));
-      expect(find.byKey(const Key('consentement:signer')), findsNothing);
-      expect(find.byKey(const Key('consentement:revoquer')), findsOneWidget);
-      expect(find.text('Awa TIAMOU (le patient)'), findsOneWidget);
-    });
-
-    testWidgets('sans le geste « faire signer », le dossier le dit au lieu d’offrir la commande', (t) async {
-      final m = magasin({
-        d.colTextesConsentementBloc: [
-          {'id': 'TCB1', 'statut': 'actif', 'code': 'C', 'version': 1, 'dateEffet': '2026-11-01', 'texte': 'Texte.', 'validation': 'valide'}
-        ]
-      });
-      programmer(m);
-      await ouvrir(t, m, 'm3-bloc-dossier', role: 'infirmier');
-      // L'infirmier détient le geste d'origine : la commande est là.
-      expect(find.byKey(const Key('consentement:signer')), findsOneWidget);
-      final m2 = magasin({
-        d.colTextesConsentementBloc: [
-          {'id': 'TCB1', 'statut': 'actif', 'code': 'C', 'version': 1, 'dateEffet': '2026-11-01', 'texte': 'Texte.', 'validation': 'valide'}
-        ],
-        'rbac': [
-          {'id': 'R9', 'role': 'infirmier', 'statut': 'actif', 'droitsGestes': {d.gesteBlocSignerConsentement: false}},
-        ]
-      });
-      programmer(m2);
-      await ouvrir(t, m2, 'm3-bloc-dossier', role: 'infirmier');
-      expect(find.byKey(const Key('consentement:signer')), findsNothing);
-      expect(find.byKey(const Key('consentement:sans-droit')), findsOneWidget);
-    });
+    // Le dossier opératoire (sélecteur, onglets, consentement, urgence, droits) est testé dans m3_bloc_dossier_test.dart.
   });
 
   group('écran « Mon service » (poste de soins)', () {
