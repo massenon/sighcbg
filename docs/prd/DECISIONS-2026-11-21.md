@@ -254,3 +254,10 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Coordonnées de l'éditeur | Dépôt public | SAISIES À L'INSTALLATION (pas dans le dépôt) : graine vide dans le code, saisie dans l'assistant de première installation |
 | Valeurs en dur | Énumérations du protocole e-MCF | RIEN NE DOIT RESTER EN DUR : types de facture, groupes de taxe et modes de paiement se lisent d'un référentiel/paramètre daté, plus de plafond toléré |
 | Installation | Ordre | Reconstruire l'installateur et réinstaller QUAND LES AGENTS ONT FINI ET LES MANUELS SONT FAITS |
+
+## Demande du 24/11/2026 (image 150)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Fiche prescripteur / exécutant | Design ergonomique (image 150) | REPRENDRE le design de l'écran (aujourd'hui un simple « Aucun élément enregistré ») |
+| Ruban RH | Prescripteurs, Exécutants de soins, Fiche prescripteur | DÉPLACER du ruban SYSTÈME vers le ruban RH (Ressources humaines) |
