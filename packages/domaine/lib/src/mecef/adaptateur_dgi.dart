@@ -16,19 +16,10 @@
 library;
 
 import 'montants.dart' show RefusMecef;
+import 'referentiel_emcf.dart';
 
-/// Types de facture (énumération `InvoiceTypeEnum` de la DGI) : FV vente, FA avoir, EV vente export, EA avoir export.
-const List<String> mecefTypesFacture = ['FV', 'FA', 'EV', 'EA'];
-
-/// Les types d'avoir : ils exigent la référence (uid de la facture d'origine) d'après le SDK de la DGI.
-const List<String> mecefTypesAvoir = ['FA', 'EA'];
-
-/// Groupes de taxes (`TaxGroupTypeEnum`) et groupes d'AIB (`AibGroupTypeEnum`).
-const List<String> mecefGroupesTaxe = ['A', 'B', 'C', 'D', 'E', 'F'];
-const List<String> mecefGroupesAib = ['A', 'B'];
-
-/// Modes de paiement (`PaymentTypeEnum`).
-const List<String> mecefModesPaiement = ['ESPECES', 'VIREMENT', 'CARTEBANCAIRE', 'MOBILEMONEY', 'CHEQUES', 'CREDIT', 'AUTRE'];
+// Les énumérations du protocole (types de facture, groupes de taxe et d'AIB, modes de paiement) ne sont PLUS des constantes : elles se lisent du référentiel e-MCF en base
+// (`referentiel_emcf.dart`), injecté dans les adaptateurs (Direction, 24/11/2026).
 
 /// Préfixe de toute valeur produite par l'adaptateur simulé.
 const String mecefPrefixeSimulation = 'SIMULATION-';
@@ -106,21 +97,27 @@ class DemandeFacture {
   /// L'uid de la facture d'origine, exigé pour un avoir.
   final String? reference;
 
-  /// Le refus nommé de la demande, ou `null` si elle est recevable (contrôles locaux seuls : la DGI reste juge).
-  RefusMecef? get refusLocal {
+  /// Le refus nommé de la demande selon le référentiel e-MCF [ref], ou `null` si elle est recevable (contrôles locaux seuls : la DGI reste juge).
+  RefusMecef? refusLocalSelon(ReferentielEmcf ref) {
     RefusMecef r(String motif, String geste) => RefusMecef(mecefCodeDemande, motif, geste);
     if (ifuEmetteur.trim().isEmpty) return r('IFU de l’émetteur absent.', 'Renseigner l’IFU dans les paramètres fiscaux.');
-    if (!mecefTypesFacture.contains(type)) return r('Type de facture inconnu : $type.', 'Choisir FV, FA, EV ou EA.');
+    final rt = ref.refuserType(type);
+    if (rt != null) return rt;
     if (lignes.isEmpty) return r('Une facture doit contenir au moins une ligne.', 'Ajouter une ligne.');
     for (final l in lignes) {
-      if (!mecefGroupesTaxe.contains(l.groupeTaxe)) return r('Groupe de taxe inconnu : ${l.groupeTaxe}.', 'Choisir un groupe de A à F.');
+      final rg = ref.refuserGroupeTaxe(l.groupeTaxe);
+      if (rg != null) return rg;
       if (l.prix < 0 || !(l.quantite > 0)) return r('Ligne « ${l.nom} » : prix négatif ou quantité nulle.', 'Corriger la ligne.');
     }
-    if (groupeAib != null && !mecefGroupesAib.contains(groupeAib)) return r('Groupe d’AIB inconnu : $groupeAib.', 'Choisir A ou B, ou aucun.');
-    for (final p in paiements) {
-      if (!mecefModesPaiement.contains(p.mode)) return r('Mode de paiement inconnu : ${p.mode}.', 'Choisir un mode de la liste de la DGI.');
+    if (groupeAib != null) {
+      final ra = ref.refuserGroupeAib(groupeAib!);
+      if (ra != null) return ra;
     }
-    if (mecefTypesAvoir.contains(type) && (reference == null || reference!.trim().isEmpty)) {
+    for (final p in paiements) {
+      final rm = ref.refuserMode(p.mode);
+      if (rm != null) return rm;
+    }
+    if (ref.estAvoir(type) && (reference == null || reference!.trim().isEmpty)) {
       return r('Un avoir exige la référence de la facture d’origine.', 'Indiquer l’uid de la facture d’origine.');
     }
     return null;
@@ -225,7 +222,10 @@ const ErreurMecef _factureInconnue = ErreurMecef(RefusMecef(mecefCodeRefusDgi, '
 
 /// L'adaptateur SIMULÉ des essais : déterministe, sans réseau, ses valeurs portent [mecefPrefixeSimulation].
 class AdaptateurMecefSimule implements AdaptateurMecefDgi {
-  AdaptateurMecefSimule({this.nim = '${mecefPrefixeSimulation}NIM'});
+  AdaptateurMecefSimule({required this.referentiel, this.nim = '${mecefPrefixeSimulation}NIM'});
+
+  /// Le référentiel e-MCF en vigueur, lu de la base et injecté.
+  final ReferentielEmcf referentiel;
   final String nim;
   final Map<String, _Ouverte> _ouvertes = {};
   int _suite = 0;
@@ -241,17 +241,17 @@ class AdaptateurMecefSimule implements AdaptateurMecefDgi {
 
   @override
   Future<FactureOuverte> ouvrirFacture(DemandeFacture demande) async {
-    final refus = demande.refusLocal;
+    final refus = demande.refusLocalSelon(referentiel);
     if (refus != null) throw ErreurMecef(refus);
-    if (mecefTypesAvoir.contains(demande.type)) throw _avoirParAvoir;
+    if (referentiel.estAvoir(demande.type)) throw _avoirParAvoir;
     return _ouvrir(demande);
   }
 
   @override
   Future<FactureOuverte> avoir(DemandeFacture demande) async {
-    final refus = demande.refusLocal;
+    final refus = demande.refusLocalSelon(referentiel);
     if (refus != null) throw ErreurMecef(refus);
-    if (!mecefTypesAvoir.contains(demande.type)) throw _avoirTypeFaux;
+    if (!referentiel.estAvoir(demande.type)) throw _avoirTypeFaux;
     final origine = _ouvertes[demande.reference];
     if (origine == null || origine.etat != 'finalisee') {
       throw const ErreurMecef(RefusMecef(mecefCodeRefusDgi, 'Facture d’origine inconnue ou non finalisée.', 'Finaliser la facture d’origine avant l’avoir.'));
@@ -313,14 +313,33 @@ typedef TransportMecef = Future<ReponseHttpMecef> Function(String methode, Strin
 /// refuse en nommant, sans appeler le transport. Le jeton Bearer, l'adresse (test ou production) et l'IFU sont des RÉGLAGES, jamais des constantes ici.
 /// Non vérifié contre le service de la DGI (aucun accès de test obtenu au 24/11/2026) : il n'a servi qu'à des vecteurs tirés de la spécification.
 class AdaptateurMecefEmcfRest implements AdaptateurMecefDgi {
-  AdaptateurMecefEmcfRest({required this.transport, this.actif = false});
+  AdaptateurMecefEmcfRest({required this.transport, required this.referentiel, this.actif = false});
   final TransportMecef transport;
+
+  /// Le référentiel e-MCF en vigueur, lu de la base et injecté.
+  final ReferentielEmcf referentiel;
   final bool actif;
 
   @override
   bool get simulation => false;
 
   Future<Map<String, Object?>> _appel(String methode, String chemin, [Object? corps]) async {
+    final c = await _transmettre(methode, chemin, corps);
+    if (c is! Map) {
+      throw const ErreurMecef(RefusMecef(mecefCodeReponse, 'Réponse inattendue de la DGI (forme illisible).', 'Réessayer ; si cela persiste, joindre la DGI.'));
+    }
+    final j = Map<String, Object?>.from(c);
+    final code = j['errorCode'];
+    if (code != null && '$code'.isNotEmpty) {
+      final desc = '${j['errorDesc'] ?? ''}';
+      throw ErreurMecef(RefusMecef(mecefCodeRefusDgi, 'La DGI refuse : $code${desc.isEmpty ? '' : ' ($desc)'}', 'Corriger selon le message de la DGI.'),
+          codeDgi: '$code', descriptionDgi: desc);
+    }
+    return j;
+  }
+
+  /// L'appel au transport : désactivé, injoignable, jeton refusé et statut inattendu se nomment ; rend le corps (objet ou liste).
+  Future<Object> _transmettre(String methode, String chemin, [Object? corps]) async {
     if (!actif) {
       throw const ErreurMecef(RefusMecef(mecefCodeDesactive, 'L’adaptateur e-MCF est désactivé (réglage de clinique).',
           'Activer l’adaptateur après avoir obtenu le jeton et l’accès de test de la DGI. La vente reste en attente de certification.'));
@@ -335,17 +354,24 @@ class AdaptateurMecefEmcfRest implements AdaptateurMecefDgi {
       throw const ErreurMecef(RefusMecef(mecefCodeJeton, 'Le jeton de la DGI est refusé.', 'Renouveler le jeton dans les paramètres fiscaux.'));
     }
     final c = r.corps;
-    if (r.statut != 200 || c is! Map) {
+    if (r.statut != 200 || c == null) {
       throw ErreurMecef(RefusMecef(mecefCodeReponse, 'Réponse inattendue de la DGI (HTTP ${r.statut}).', 'Réessayer ; si cela persiste, joindre la DGI.'));
     }
-    final j = Map<String, Object?>.from(c);
-    final code = j['errorCode'];
-    if (code != null && '$code'.isNotEmpty) {
-      final desc = '${j['errorDesc'] ?? ''}';
-      throw ErreurMecef(RefusMecef(mecefCodeRefusDgi, 'La DGI refuse : $code${desc.isEmpty ? '' : ' ($desc)'}', 'Corriger selon le message de la DGI.'),
-          codeDgi: '$code', descriptionDgi: desc);
+    return c;
+  }
+
+  /// MISE À JOUR du référentiel e-MCF depuis les points d'accès `taxGroups`, `invoiceTypes` et `paymentTypes` : rend la version PROPOSÉE à la date [dateEffet] (à écrire par la mère dans la
+  /// collection `referentielsEmcf`, à valider). Fonction du contrat, NON BRANCHÉE tant que le jeton de la DGI n'est pas fourni : désactivée, elle refuse en nommant (`MECEF_ADAPTATEUR_DESACTIVE`).
+  /// La forme exacte des réponses n'est pas fixée par la spécification : une réponse illisible ou vide refuse (`MECEF_REPONSE_ILLISIBLE`) et rien n'est écrit.
+  Future<ReferentielEmcf> lireReferentiel({required String dateEffet}) async {
+    final taxes = await _transmettre('GET', '/api/info/taxGroups');
+    final types = await _transmettre('GET', '/api/info/invoiceTypes');
+    final modes = await _transmettre('GET', '/api/info/paymentTypes');
+    final r = ReferentielEmcf.depuisReponsesApi(taxGroups: taxes, invoiceTypes: types, paymentTypes: modes, dateEffet: dateEffet, base: referentiel);
+    if (r == null) {
+      throw const ErreurMecef(RefusMecef(mecefCodeReponse, 'Le référentiel rendu par la DGI est illisible ou vide.', 'Ne rien écrire ; réessayer ou joindre la DGI.'));
     }
-    return j;
+    return r;
   }
 
   StatutMecef _statut(Map<String, Object?> j) => StatutMecef(
@@ -363,17 +389,17 @@ class AdaptateurMecefEmcfRest implements AdaptateurMecefDgi {
 
   @override
   Future<FactureOuverte> ouvrirFacture(DemandeFacture demande) async {
-    final refus = demande.refusLocal;
+    final refus = demande.refusLocalSelon(referentiel);
     if (refus != null) throw ErreurMecef(refus);
-    if (mecefTypesAvoir.contains(demande.type)) throw _avoirParAvoir;
+    if (referentiel.estAvoir(demande.type)) throw _avoirParAvoir;
     return _ouverte(await _appel('POST', '/api/invoice', demande.toJson()));
   }
 
   @override
   Future<FactureOuverte> avoir(DemandeFacture demande) async {
-    final refus = demande.refusLocal;
+    final refus = demande.refusLocalSelon(referentiel);
     if (refus != null) throw ErreurMecef(refus);
-    if (!mecefTypesAvoir.contains(demande.type)) throw _avoirTypeFaux;
+    if (!referentiel.estAvoir(demande.type)) throw _avoirTypeFaux;
     return _ouverte(await _appel('POST', '/api/invoice', demande.toJson()));
   }
 

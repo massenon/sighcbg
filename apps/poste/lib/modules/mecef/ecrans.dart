@@ -1298,6 +1298,48 @@ class _EtatConfig extends State<EcranMecefConfig> {
         ]),
       );
 
+  /// LE RÉFÉRENTIEL e-MCF (Direction, 24/11/2026, « rien ne doit rester en dur ») : types de facture, groupes de taxe et d'AIB, modes de paiement lus de la collection `referentielsEmcf`
+  /// (versions datées, graine livrée en données, écrite par la mère et diffusée), jamais de constantes du code. LECTURE SEULE : la mise à jour depuis l'API (`taxGroups`, `invoiceTypes`,
+  /// `paymentTypes`) est une fonction du contrat (`AdaptateurMecefEmcfRest.lireReferentiel`), non branchée tant que le jeton de la DGI n'est pas fourni ; aucune commande ne la propose d'ici là.
+  Widget _carteReferentielEmcf(ContexteEcran c) {
+    final col = c.magasin.collection(mecefCollectionReferentiel);
+    return ListenableBuilder(
+        listenable: col,
+        builder: (ctx, _) {
+          final jour = parametreDateIso(c.aujourdhui);
+          final r = ReferentielEmcf.enVigueur(col.actives, jour);
+          final versions = [for (final f in col.actives) ReferentielEmcf.depuisFiche(f)].whereType<ReferentielEmcf>().toList()..sort((a, b) => b.dateEffet.compareTo(a.dateEffet));
+          String liste(List<EntreeEmcf> l) => l.map((e) => e.libelle.isEmpty ? e.code : '${e.code} (${e.libelle})').join(' · ');
+          return CarteSigh(
+              key: const Key('mecef:referentiel-emcf'),
+              titre: 'Référentiel e-MCF de la DGI',
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                if (r == null)
+                  const NoteSigh('Aucune version du référentiel e-MCF n’est en vigueur : les demandes e-MCF sont refusées tant qu’il n’est pas importé.',
+                      key: Key('mecef:referentiel-absent'), ton: TonSigh.attention, icone: LucideIcons.triangleAlert)
+                else ...[
+                  DescListeSigh([
+                    ('En vigueur depuis', dateFR(DateTime.parse(r.dateEffet))),
+                    ('Types de facture', liste(r.typesFacture)),
+                    ('Groupes de taxe', liste(r.groupesTaxe)),
+                    ('Groupes d’AIB', liste(r.groupesAib)),
+                    ('Modes de paiement', liste(r.modesPaiement)),
+                    ('Source', r.source),
+                  ]),
+                  const SizedBox(height: 8),
+                  Wrap(spacing: 8, runSpacing: 4, children: [
+                    if (r.aValider) const BadgeSigh('À valider', ton: TonSigh.attention),
+                    BadgeSigh('${versions.length} version(s) datée(s)', ton: TonSigh.neutre),
+                  ]),
+                ],
+                const SizedBox(height: 8),
+                const NoteSigh(
+                    'Ce référentiel est une donnée de la clinique, versionnée par date et diffusée par la mère. Sa mise à jour depuis les points d’accès taxGroups, invoiceTypes et paymentTypes de l’e-MCF sera proposée dès que le jeton de la DGI sera fourni.',
+                    icone: LucideIcons.info),
+              ]));
+        });
+  }
+
   /// L'IMPRIMANTE DE CAISSE (Direction de Baguidi, 16/11/2026, E3761) : trois réglages de clinique, réglés sous le même droit que le mode. Aucun modèle n'est
   /// fourni pour Baguidi : modèle et interface « à renseigner », marqués à valider. Seule la largeur sert : l'aperçu et le PDF du ticket la prennent. Aucun
   /// pilote d'impression n'est branché.
@@ -1629,6 +1671,8 @@ class _EtatConfig extends State<EcranMecefConfig> {
         _carteMode(c),
         const SizedBox(height: 16),
         _carteImprimante(c),
+        const SizedBox(height: 16),
+        _carteReferentielEmcf(c),
         const SizedBox(height: 16),
         carteConfig,
       ]);

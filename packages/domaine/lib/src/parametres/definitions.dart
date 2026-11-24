@@ -48,7 +48,7 @@ import '../validation/decisions_en_attente.dart' show cleDelaiAlerteMere;
 import '../mere/sms.dart' show cleSmsRappelRdvActif, cleSmsVoeuxAnniversaireActif, cleSmsHeureExecution, cleSmsDelaiRappelHeures;
 
 const String _reprise = 'Valeur de la graine du code (calendrier du comptable, réunion du 19/08/2026) : à confirmer par la Direction de Baguidi';
-const String _sourceEditeur = 'Identité de l’éditeur du logiciel remise à la livraison (24/11/2026) : donnée de livraison, modifiable par le geste réservé, jamais une donnée de la clinique';
+const String _sourceEditeur = 'Identité de l’éditeur du logiciel saisie à l’installation (Direction, 24/11/2026) : graine vide, modifiable par le geste réservé, jamais une donnée de la clinique d’origine';
 const String _attente = 'Valeur d\'attente reprise du code (littéral d\'avant le lot « seuils » de l\'inventaire des valeurs en dur, 17/11/2026) : à confirmer par la Direction de Baguidi';
 const String _decisions = 'Valeur d\'attente reprise de la réplique d\'origine : à confirmer par la Direction de Baguidi';
 
@@ -2672,7 +2672,7 @@ final List<DefinitionParametre> definitionsParametres = [
     type: TypeParametre.texte,
     defaut: accEditeurAuteurSemence,
     libelle: 'Contact de l\'éditeur : nom',
-    aide: 'Le nom affiché à l\'écran « Aide et contact éditeur ». Graine remise à la livraison par l\'éditeur ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l\'éditeur » (administrateur d\'origine).',
+    aide: 'Le nom affiché à l\'écran « Aide et contact éditeur ». Graine VIDE : saisi à l\'installation (assistant de première installation) ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l\'éditeur » (administrateur d\'origine).',
     source: _sourceEditeur,
     branche: true,
     geste: gesteReglageEditeur,
@@ -2684,7 +2684,7 @@ final List<DefinitionParametre> definitionsParametres = [
     type: TypeParametre.texte,
     defaut: accEditeurFonctionSemence,
     libelle: 'Contact de l\'éditeur : fonction',
-    aide: 'La fonction affichée sous le nom de l\'éditeur (« Aide et contact éditeur »). Graine remise à la livraison par l\'éditeur ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l\'éditeur » (administrateur d\'origine).',
+    aide: 'La fonction affichée sous le nom de l\'éditeur (« Aide et contact éditeur »). Graine VIDE : saisi à l\'installation (assistant de première installation) ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l\'éditeur » (administrateur d\'origine).',
     source: _sourceEditeur,
     branche: true,
     geste: gesteReglageEditeur,
@@ -2696,7 +2696,7 @@ final List<DefinitionParametre> definitionsParametres = [
     type: TypeParametre.texte,
     defaut: accEditeurEmailsSemence,
     libelle: 'Contact de l\'éditeur : adresses e-mail',
-    aide: 'Les adresses de l\'éditeur, séparées par un point-virgule (la première reçoit le message d\'aide). Graine remise à la livraison par l\'éditeur ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l\'éditeur » (administrateur d\'origine).',
+    aide: 'Les adresses de l\'éditeur, séparées par un point-virgule (la première reçoit le message d\'aide). Graine VIDE : saisi à l\'installation (assistant de première installation) ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l\'éditeur » (administrateur d\'origine).',
     source: _sourceEditeur,
     branche: true,
     geste: gesteReglageEditeur,
@@ -2708,7 +2708,7 @@ final List<DefinitionParametre> definitionsParametres = [
     type: TypeParametre.texte,
     defaut: accEditeurTelephoneSemence,
     libelle: 'Contact de l\'éditeur : téléphone',
-    aide: 'Le numéro affiché à l\'écran « Aide et contact éditeur ». Graine remise à la livraison par l\'éditeur ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l\'éditeur » (administrateur d\'origine).',
+    aide: 'Le numéro affiché à l\'écran « Aide et contact éditeur ». Graine VIDE : saisi à l\'installation (assistant de première installation) ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l\'éditeur » (administrateur d\'origine).',
     source: _sourceEditeur,
     branche: true,
     geste: gesteReglageEditeur,
@@ -2720,7 +2720,7 @@ final List<DefinitionParametre> definitionsParametres = [
     type: TypeParametre.texte,
     defaut: accEditeurHorairesSemence,
     libelle: 'Contact de l\'éditeur : horaires',
-    aide: 'Les horaires de l\'éditeur affichés à l\'écran « Aide et contact éditeur ». VIDE tant qu\'ils ne sont pas donnés : la ligne est alors ABSENTE de l\'écran (jamais « Non renseigné »). Graine remise à la livraison par l\'éditeur ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l\'éditeur » (administrateur d\'origine).',
+    aide: 'Les horaires de l\'éditeur affichés à l\'écran « Aide et contact éditeur ». VIDE tant qu\'ils ne sont pas donnés : la ligne est alors ABSENTE de l\'écran (jamais « Non renseigné »). Graine VIDE : saisi à l\'installation (assistant de première installation) ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l\'éditeur » (administrateur d\'origine).',
     source: _sourceEditeur,
     branche: true,
     geste: gesteReglageEditeur,

@@ -823,8 +823,8 @@ void main() {
         expect(find.text('${q['q']}'), findsOneWidget);
       }
       for (final l in a['apropos'] as List) {
-        // L'éditeur n'est plus « Non renseigné » (graine de livraison du 24/11/2026) : la ligne « Éditeur » lit le réglage.
-        final v1 = (l as List)[1] == accEditeurNonRenseigne ? 'Dr MASSENON Rhodes' : '${l[1]}';
+        // L'éditeur n'est jamais « Non renseigné » (24/11/2026) : tant que rien n'est saisi, la ligne « Éditeur » dit que les coordonnées seront saisies à l'installation.
+        final v1 = (l as List)[1] == 'Non renseigné' ? accEditeurAttendu : '${l[1]}';
         expect(find.text(baguidi(v1)), findsWidgets);
       }
       expect(find.text('Vous ne trouvez pas de réponse ?'), findsOneWidget);
@@ -921,15 +921,21 @@ void main() {
       await fin(t);
     });
 
+    cas('rien de saisi : l’administrateur (geste reglage_editeur) a le bouton de saisie', (t) async {
+      await monter(t, poste(), ecran: 'contact-editeur', role: 'admin', taille: const Size(1600, 3000));
+      expect(find.text('Les coordonnées de l’éditeur seront saisies à l’installation'), findsOneWidget);
+      expect(find.text('Non renseigné'), findsNothing);
+      expect(find.byKey(const Key('acces:editeur-saisir')), findsOneWidget);
+      await fin(t);
+    });
+
     cas('coordonnées et renvoi vers l’aide', (t) async {
       await monter(t, poste(), ecran: 'contact-editeur', taille: const Size(1600, 3000));
-      // 24/11/2026 : l'éditeur est renseigné (graine de livraison, réglage daté) ; les horaires, non donnés, n'ont AUCUNE ligne (jamais « Non renseigné »).
-      expect(find.text('Dr MASSENON Rhodes'), findsOneWidget);
-      expect(find.text('DM'), findsOneWidget);
-      expect(find.text('Éditeur du logiciel SIGH-CBG'), findsOneWidget);
-      expect(find.text('rarhodes06@gmail.com   ·   contact@massenonrhodes.com'), findsOneWidget);
-      expect(find.text('+229 01 51 33 50 40'), findsOneWidget);
-      expect(find.byWidgetPredicate((w) => w is Text && sp(w.data) == accEditeurNonRenseigne), findsNothing);
+      // 24/11/2026 : rien n'est saisi (graine VIDE, « saisir à l'installation ») : l'écran le dit, jamais « Non renseigné » ; le profil sans le geste n'a PAS le bouton de saisie.
+      expect(find.byKey(const Key('acces:editeur-attendu')), findsOneWidget);
+      expect(find.text('Les coordonnées de l’éditeur seront saisies à l’installation'), findsOneWidget);
+      expect(find.text('Non renseigné'), findsNothing);
+      expect(find.byKey(const Key('acces:editeur-saisir')), findsNothing, reason: 'commande absente sans le geste reglage_editeur');
       expect(find.byIcon(LucideIcons.clock), findsNothing);
       await bouton(t, 'Consulter l’aide & la FAQ', ms: 600);
       expect(find.text('Vous ne trouvez pas de réponse ?'), findsOneWidget);

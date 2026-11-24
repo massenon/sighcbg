@@ -29,12 +29,12 @@
   }
  },
  "refusLocaux": [
-  {"modif": {"type": "XX"}, "code": "MECEF_DEMANDE_INVALIDE"},
+  {"modif": {"type": "XX"}, "code": "TYPE_FACTURE_INCONNU"},
   {"modif": {"type": "FA"}, "code": "MECEF_DEMANDE_INVALIDE", "note": "avoir sans référence"},
-  {"modif": {"groupeAib": "C"}, "code": "MECEF_DEMANDE_INVALIDE"},
+  {"modif": {"groupeAib": "C"}, "code": "GROUPE_AIB_INCONNU"},
   {"modif": {"ifu": ""}, "code": "MECEF_DEMANDE_INVALIDE"},
-  {"modif": {"paiements": [{"mode": "TROC", "montant": 1}]}, "code": "MECEF_DEMANDE_INVALIDE"},
-  {"modif": {"groupeTaxe0": "G"}, "code": "MECEF_DEMANDE_INVALIDE"}
+  {"modif": {"paiements": [{"mode": "TROC", "montant": 1}]}, "code": "MODE_PAIEMENT_INCONNU"},
+  {"modif": {"groupeTaxe0": "G"}, "code": "GROUPE_TAXE_INCONNU"}
  ],
  "reponses": {
   "ouverture": {

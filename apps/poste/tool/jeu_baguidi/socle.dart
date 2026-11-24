@@ -31,6 +31,8 @@ const List<String> collectionsGeneriques = [
   // les PARAMÈTRES de l'AIB (base de la retenue, branchement IFU, taux de repli, longueur de l'IFU) : la graine, une version 1 par rubrique, à valider aux
   // Paramètres ; les validations ajoutent des versions datées, elles n'écrasent rien
   'parametresAib',
+  // le référentiel e-MCF de la DGI (types de facture, groupes de taxe et d'AIB, modes de paiement) : une version datée, « source : API e-MCF de la DGI, à valider »
+  'referentielsEmcf',
 ];
 
 /// Les sous-comptes à SIX chiffres que les moteurs de `packages/domaine` et les vecteurs emploient (571000 caisse, 706000 prestations, 411000 clients…)

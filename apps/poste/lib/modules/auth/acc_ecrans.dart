@@ -272,8 +272,10 @@ class _EtatConnexion extends State<EcranConnexion> {
                   variante: VarianteBouton.secondaire,
                   icone: LucideIcons.lifeBuoy,
                   // La page « Contactez l'éditeur » est un écran de la coque, qui exige une session : avant la connexion, la modale donne les coordonnées.
-                  onPressed: () => ToastsSigh.afficher(context, 'Écrire à l’éditeur : $accEditeurAdressesAffichees',
-                      detail: [for (final x in accEditeurLignes) if (x.icone != 'mail') x.texte].join(' — '))),
+                  onPressed: () => accEditeurVide
+                      ? ToastsSigh.afficher(context, accEditeurAttendu)
+                      : ToastsSigh.afficher(context, 'Écrire à l’éditeur : ${accEditeurAdressesAffichees.isEmpty ? accEditeur['auteur'] : accEditeurAdressesAffichees}',
+                          detail: [for (final x in accEditeurLignes) if (x.icone != 'mail') x.texte].join(' — '))),
               BoutonSigh(libelle: 'Fermer', onPressed: fermer),
             ]);
   }

@@ -235,6 +235,8 @@ const cfbEssentielles = <String>[
   'situationsAib',
   'baremeAib',
   'parametresAib',
+  // Le référentiel e-MCF de la DGI (24/11/2026) : versions datées, graine livrée en données, écrit par la mère, diffusé aux fileuls et au relais, conservé au vidage du jeu.
+  'referentielsEmcf',
   // Les confirmations des taux fiscaux (CNSS, barème de l'AIB), compléments du 16/11/2026 : du paramétrage, diffusé par la mère, conservé au vidage du jeu.
   'confirmationsFiscales',
   'fichesDocumentaires',
@@ -373,6 +375,7 @@ const cfbLibellesCollections = <String, (String, String)>{
   'conventionsVisites': ('M2', 'Conventions de visites de médecine du travail'),
   'baremeAib': ('M12', 'Barème de l’AIB (versions)'),
   'parametresAib': ('CFG', 'Paramètres de l’AIB (base, branchement IFU, validations)'),
+  'referentielsEmcf': ('CFG', 'Référentiel e-MCF de la DGI (types de facture, groupes de taxe, modes de paiement)'),
   'fichesDocumentaires': ('CFG', 'Fiches documentaires (cartouche et grille de l’organigramme)'),
   'fichesAide': ('CFG', 'Fiches d’aide de l’assistant'),
   'documentsFiscaux': ('M12', 'Documents fiscaux déposés (liasse, classeur)'),
