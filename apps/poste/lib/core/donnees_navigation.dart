@@ -482,8 +482,39 @@ class DonneesNavigation {
         if (ordre[p]) modules[p] = cibles[k++];
       }
     }
+    // 5. « Personnel de soins » (Direction, 24/11/2026, image 150) : « Prescripteurs & exécutants de soins » quitte le ruban Système (module M14, « Sécurité & Utilisateurs ») pour le ruban RH, dans une
+    //    rangée secondaire du même module M14 (hub, droits et identifiants inchangés ; la fiche `m14-soignant-fiche` suit son écran modèle). Seuls le rattachement et le fil d'Ariane changent. Idempotent.
+    final source = modules.indexWhere((m) => m['code'] == moduleSoignants && m['domaine'] != domaineRubanRh && m['alias'] != true && m['secondaire'] != true && ((m['ecrans'] as List?) ?? const []).contains(ecranSoignants));
+    final dejaLa = modules.any((m) => m['code'] == moduleSoignants && m['domaine'] == domaineRubanRh && m['label'] == libelleRangeePersonnelSoins);
+    if (source >= 0 && !dejaLa && domaines.any((d) => d['nom'] == domaineRubanRh)) {
+      final m14 = modules[source];
+      modules[source] = {...m14, 'ecrans': [for (final id in (m14['ecrans'] as List)) if (id != ecranSoignants) id]};
+      final dernierRh = modules.lastIndexWhere((m) => m['domaine'] == domaineRubanRh && m['code'] == 'M10');
+      modules.insert(dernierRh >= 0 ? dernierRh + 1 : modules.length, {
+        'domaine': domaineRubanRh,
+        'code': moduleSoignants,
+        'label': libelleRangeePersonnelSoins,
+        'icone': 'user-round-cog',
+        'alias': false,
+        'secondaire': true,
+        'roles': m14['roles'],
+        'ecrans': [ecranSoignants],
+      });
+      for (final e in ecrans) {
+        if (e['id'] == ecranSoignants) {
+          e['domaine'] = domaineRubanRh;
+          e['moduleLabel'] = libelleRangeePersonnelSoins;
+        }
+      }
+    }
     return {...j, 'domaines': domaines, 'modules': modules, 'ecrans': ecrans};
   }
+
+  /// « Personnel de soins » (Direction, 24/11/2026) : la rangée du ruban RH qui porte « Prescripteurs & exécutants de soins » et sa fiche ; un SEUL réglage de libellé et de ruban, lu ici.
+  static const ecranSoignants = 'm14-soignants';
+  static const moduleSoignants = 'M14';
+  static const domaineRubanRh = 'RH';
+  static const libelleRangeePersonnelSoins = 'Personnel de soins';
 
   /// LE NOM DU NOUVEAU RUBAN (Direction, 23/11/2026) : UN SEUL réglage, lu ICI et nulle part ailleurs (les tests, le plan du site, le fil d'Ariane et la matrice des droits le relisent du manifeste adapté).
   /// Pour renommer le ruban, changer cette valeur : rien d'autre n'écrit le nom. Valeur retenue par la Direction le 23/11/2026 (proposition initiale : « Services cliniques »), modifiable.

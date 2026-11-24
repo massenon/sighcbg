@@ -22,6 +22,7 @@ import '../m1/elements_medicaux.dart' show enrichirElementsMedicaux;
 import 'blocs_fiche.dart';
 import 'documents_fournisseur.dart';
 import 'ecran_fiche.dart';
+import 'fiche_prescripteur.dart' show corpsPrescripteur;
 
 // LES FICHES REPRÉSENTATIVES OUVERTES PAR LA RECHERCHE GLOBALE (Direction, 23/11/2026). Le patient (`m1-patient-profil`) et l'agent (`m10-employe-profil`) ont déjà la leur et ne sont pas
 // dupliqués : la recherche les ouvre par identifiant. Les sept autres sont ajoutées ici ; leurs droits sont DÉRIVÉS d'un écran voisin du même module (`DonneesNavigation.ecransAjoutes`),
@@ -515,56 +516,6 @@ Widget corpsResultat(BuildContext ctx, ContexteEcran c, Fiche r) {
 // Prescripteur / exécutant, analyse du catalogue, compte comptable
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
-Widget corpsPrescripteur(BuildContext ctx, ContexteEcran c, Fiche x) {
-  final nom = '${x['nomComplet']}';
-  final ordonnances = trierPar<Fiche>([for (final o in c.magasin.collection('ordonnances').actives) if ('${o['medecin']}' == nom) o], (o) => o['date'], descendant: true);
-  final demandes = trierPar<Fiche>([for (final d in c.magasin.collection('demandesAnalyses').actives) if ('${d['prescripteur']}' == nom) d], (d) => d['dateHeure'], descendant: true);
-  final secteurs = ((x['secteurs'] as List?) ?? const []).join(', ');
-  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    barreActions(c, [
-      (libelle: 'Prescripteurs & exécutants', icone: LucideIcons.userRoundCog, ecran: 'm14-soignants', action: null),
-      if (x['personnelId'] != null) (libelle: 'Fiche de l’agent', icone: LucideIcons.idCard, ecran: 'm10-employe-profil', action: () => ouvrirFiche(c, TypeFiche.agent, x['personnelId'], 'm10-employe-profil')),
-    ]),
-    carteFiche(
-        'Identité et habilitations',
-        DescListeSigh([
-          ('Nom', x['nomComplet']),
-          ('Poste', texteFiche(x['poste'])),
-          ('Qualité', texteFiche(x['qualite'])),
-          ('Prescrit', x['prescrit'] == true ? 'oui' : 'non'),
-          ('Exécute', x['execute'] == true ? 'oui' : 'non'),
-          ('Supervise', x['supervise'] == true ? 'oui' : 'non'),
-          ('Réalise l’imagerie', x['realiseImagerie'] == true ? 'oui' : 'non'),
-          ('Secteurs', texteFiche(secteurs)),
-          ('Statut', statutBadge(x['statut'] == 'archive' ? 'archive' : 'actif')),
-        ])),
-    carteFiche(
-        'Ordonnances signées (${ordonnances.length})',
-        MiniTableauSigh(
-            colonnes: [
-              ColonneMini('N°', (o) => texteFiche(o['numero']), rendu: (o) => monoTexte(o['numero'])),
-              ColonneMini('Date', (o) => dateDe(o['date'])),
-              ColonneMini('Patient', (o) => texteFiche(o['patient'])),
-            ],
-            lignes: ordonnances.take(25).toList(),
-            vide: 'Aucune ordonnance.'),
-        tableau: true),
-    carteFiche(
-        'Analyses prescrites (${demandes.length})',
-        MiniTableauSigh(
-            colonnes: [
-              ColonneMini('Référence', (d) => texteFiche(d['reference'])),
-              ColonneMini('Analyse', (d) => texteFiche(d['analyse'])),
-              ColonneMini('Patient', (d) => texteFiche(d['patient'])),
-              ColonneMini('État', (d) => '', rendu: (d) => statutBadge(d['etatAnalyse'])),
-            ],
-            lignes: demandes.take(25).toList(),
-            vide: 'Aucune analyse prescrite.'),
-        tableau: true),
-    journalFiche(c, [x['id'], x['nomComplet']]),
-  ]);
-}
-
 Widget corpsAnalyse(BuildContext ctx, ContexteEcran c, Fiche a) {
   final code = '${a['code']}';
   final h = TarifsPoste.lire(c.magasin);
@@ -668,6 +619,8 @@ final DefFiche defFactureFiche = DefFiche(
     libelleRetour: 'Retour au registre',
     collections: const ['factures', 'avoirs', 'pieces', 'audit'],
     etiquetteSelecteur: 'Facture',
+    videIndice: 'Les fournisseurs se créent dans le répertoire des fournisseurs, ou s’importent par fichier.',
+    jeuImport: 'fournisseurs',
     elements: (c) => trierPar<Fiche>([for (final f in _tous(c, 'factures')) if (f['numero'] != null) f], (f) => f['numero'], descendant: true),
     libelle: (f) => '${f['numero']} — ${texteFiche(f['patient'])} — ${m(f['montantTTC'])}',
     corps: corpsFacture);
@@ -707,6 +660,8 @@ final DefFiche defCompagnieFiche = DefFiche(
     libelleRetour: 'Retour aux compagnies',
     collections: const ['assureurs', 'souscripteurs', 'garanties', 'facturesMere', 'patients', 'factures', 'audit'],
     etiquetteSelecteur: 'Compagnie',
+    videIndice: 'Les compagnies d’assurance se créent dans leur registre, ou s’importent par fichier.',
+    jeuImport: 'assureurs',
     elements: (c) => trierPar<Fiche>(_tous(c, 'assureurs'), (f) => f['nom']),
     libelle: (f) => '${f['nom']} (${f['code']})',
     corps: corpsCompagnie);
@@ -720,6 +675,8 @@ final DefFiche defProduitFiche = DefFiche(
     libelleRetour: 'Retour au référentiel',
     collections: const ['produits', 'lots', 'mouvements', 'commandes', 'audit'],
     etiquetteSelecteur: 'Produit',
+    videIndice: 'Les médicaments et produits viennent du référentiel des produits, ou de son import.',
+    jeuImport: 'produits',
     elements: (c) => trierPar<Fiche>(_tous(c, 'produits'), (f) => f['designation']),
     libelle: (f) => '${f['designation']} (${f['code']})',
     corps: corpsProduit);
@@ -746,6 +703,14 @@ final DefFiche defPieceFiche = DefFiche(
     libelleRetour: 'Retour au registre',
     collections: const ['pieces', 'audit'],
     etiquetteSelecteur: 'Pièce',
+    videIndice: 'Les certificats et attestations sont délivrés depuis le dossier d’un patient ; ils apparaissent ici dès leur délivrance.',
+    colonnes: [
+      ColonneTableau(cle: 'reference', libelle: 'Référence', texte: (r) => '${r['reference']}'),
+      ColonneTableau(cle: 'libelle', libelle: 'Type', texte: (r) => texteFiche(r['libelle'])),
+      ColonneTableau(cle: 'patient', libelle: 'Patient', texte: (r) => texteFiche(r['patient'])),
+      ColonneTableau(cle: 'dateDelivrance', libelle: 'Délivrée le', texte: (r) => dateDe(r['dateDelivrance'])),
+      ColonneTableau(cle: 'statut', libelle: 'Statut', texte: (r) => r['statut'] == 'archive' ? 'Archivé' : 'Actif', rendu: (_, r) => statutBadge(r['statut'] == 'archive' ? 'archive' : 'actif')),
+    ],
     elements: (c) => trierPar<Fiche>(_tous(c, 'pieces'), (f) => f['reference'], descendant: true),
     libelle: (f) => '${f['reference']} — ${texteFiche(f['patient'])}',
     corps: corpsPiece);
@@ -799,6 +764,8 @@ final DefFiche defCompteFiche = DefFiche(
     libelleRetour: 'Retour au plan comptable',
     collections: const ['comptes', 'ecritures', 'audit'],
     etiquetteSelecteur: 'Compte',
+    videIndice: 'Les comptes viennent du plan comptable, ou de son import.',
+    jeuImport: 'plan-comptable',
     elements: (c) => trierPar<Fiche>(_tous(c, 'comptes'), (f) => f['num'] ?? f['numero']),
     libelle: (f) => '${f['num'] ?? f['numero']} : ${f['libelle'] ?? f['intitule']}',
     corps: corpsCompte);
