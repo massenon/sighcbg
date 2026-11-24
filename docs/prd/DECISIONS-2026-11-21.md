@@ -368,3 +368,10 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Rôle RH | Étapes du circuit | DONNER AUSSI au RH les étapes du circuit (`rh_etape_surveillant`, `rh_etape_daf`) : tous les gestes `rh_*` (la séparation des tâches avec le Surveillant et la DAF est à la charge de la fiche de rôle : réglable) |
 | Relais : limites à corriger | Banc, scans et baux, téléphone, silence, TOTP | À CORRIGER : scénario FILEUL-RELAIS stable (ports libres, plus de collision) ; scans et baux de stock par le relais ; message dédié sur le téléphone ; alerte de silence par poste ; QR de la clé TOTP ; essai sur un vrai cPanel et dans un navigateur à faire à l'installation |
 | Manuels | PDF | CONVERTIR TOUS les manuels en PDF et les placer dans `docs/manuels` (à plat) ; polices des pages de garde AU MOINS 12 pt (10,5 pt jugé petit) ; guide général simplifié : MAXIMUM 100 pages |
+
+## Décisions du 24/11/2026 (routes de la demande d'accès, build avant la suite complète)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Demande d'accès par le relais | Routes Laravel du dépôt | À CRÉER : routes opaques du relais pour le dépôt, l'interrogation et l'annulation d'une demande d'accès par un poste qui ne joint jamais la mère en réseau local |
+| Ordre de livraison | Build Windows avant la suite complète | OUI : construire l'installateur Windows maintenant (état courant), puis refaire une version finale après la suite complète, les manuels à jour et le paquet de déploiement du relais |
