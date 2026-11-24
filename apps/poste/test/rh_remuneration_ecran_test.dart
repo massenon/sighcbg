@@ -195,9 +195,9 @@ void main() {
     expect(find.text('Proposition'), findsOneWidget);
     expect(find.text('Non saisie'), findsOneWidget);
     expect(find.text('Non calculable'), findsWidgets);
-    expect(find.byKey(const Key('grille:nouvelle')), findsOneWidget);
+    expect(find.byKey(const Key('heros:m10-grille-salariale:nouveau')), findsOneWidget);
     await capturer(t, 'rh-lot4-grille-salariale');
-    await t.tap(find.byKey(const Key('grille:nouvelle')));
+    await t.tap(find.byKey(const Key('heros:m10-grille-salariale:nouveau')));
     await attendre(t);
     expect(find.byKey(const Key('grille:enregistrer')), findsOneWidget);
     await capturer(t, 'rh-lot4-modal-grille');
@@ -207,7 +207,7 @@ void main() {
     final m = magasin();
     final role = roleSansConsultation(m);
     await monter(t, m, role: role, ecran: DonneesNavigation.ecranGrilleSalariale);
-    expect(find.byKey(const Key('grille:nouvelle')), findsNothing);
+    expect(find.byKey(const Key('heros:m10-grille-salariale:nouveau')), findsNothing);
     expect(find.text('Masqué'), findsWidgets);
   });
 }

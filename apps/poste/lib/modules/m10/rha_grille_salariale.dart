@@ -61,15 +61,7 @@ class EcranGrilleSalariale extends StatelessWidget with EcranMaquette {
                   icone: LucideIcons.trendingUp),
             ]),
             const SizedBox(height: 16),
-            if (d.reglerGrille)
-              Align(
-                  alignment: Alignment.centerRight,
-                  child: BoutonSigh(
-                      key: const Key('grille:nouvelle'),
-                      libelle: 'Nouvelle version',
-                      icone: LucideIcons.filePlus,
-                      taille: TailleBouton.sm,
-                      onPressed: () => ouvrirNouvelleVersionGrille(context, c))),
+            // « Nouvelle version » : la commande de création de l'écran, proposée par le héros sous `rh_regler_grille` (absente sans lui).
             OngletsSigh(onglets: [
               OngletDef(
                   id: 'feuille',
@@ -90,8 +82,8 @@ class EcranGrilleSalariale extends StatelessWidget with EcranMaquette {
                             'categorie': x['categorie'],
                             'libelle': x['libelleCategorie'],
                             'echelon': x['echelon'],
-                            'coefficient': nombre(x['coefficient'], 2),
-                            'formule': x['formule'],
+                            'coefficient': '${x['coefficient']}'.replaceAll('.', ','),
+                            'formule': '${x['formule']}'.replaceAll('.', ','),
                             'montant': !voit ? montantMasque : (x['calculable'] == true ? money(x['montant']) : 'Non calculable'),
                           }
                       ]))),

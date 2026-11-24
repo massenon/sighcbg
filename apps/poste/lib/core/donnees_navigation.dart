@@ -178,8 +178,8 @@ class DonneesNavigation {
     'm12-compte-fiche': (label: 'Fiche compte comptable', icone: 'book-open', apres: null),
     ecranAffectations: (label: 'Affectation de poste', icone: 'briefcase', apres: null),
     ecranRemunerationsAValider: (label: 'Propositions à valider', icone: 'badge-check', apres: ecranAffectations),
-    ecranGrilleSalariale: (label: 'Grille salariale', icone: 'table-2', apres: ecranRemunerationsAValider),
-    ecranImportGrilleSalariale: (label: 'Importation de la grille salariale', icone: 'upload', apres: null),
+    ecranGrilleSalariale: (label: 'Grille salariale', icone: 'layers', apres: ecranRemunerationsAValider),
+    ecranImportGrilleSalariale: (label: 'Importation de la grille salariale', icone: 'file-up', apres: null),
   };
 
   /// Les écrans qui N'EXISTENT PAS dans un build sans jeu ([LivraisonJeu.sansJeu]) : la réinitialisation de production (archiver ou supprimer l'activité de démonstration de la mère).
