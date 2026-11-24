@@ -375,3 +375,12 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 |---|---|---|
 | Demande d'accès par le relais | Routes Laravel du dépôt | À CRÉER : routes opaques du relais pour le dépôt, l'interrogation et l'annulation d'une demande d'accès par un poste qui ne joint jamais la mère en réseau local |
 | Ordre de livraison | Build Windows avant la suite complète | OUI : construire l'installateur Windows maintenant (état courant), puis refaire une version finale après la suite complète, les manuels à jour et le paquet de déploiement du relais |
+
+## Demandes du 24/11/2026 (demande d'accès : formulaire, relance, notes retirées ; images 159 à 161)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Rejoindre une clinique | Notes (images 159 et 160) | SUPPRIMER les deux notes « Le code ne sert qu'une fois et vaut le temps que la mère annonce… » et « Le code et la clé ne servent qu'une fois… » |
+| Demande d'accès : formulaire (image 161) | Champs à enlever | ENLEVER l'adresse de la clinique et l'empreinte de la clinique (et leurs aides) : l'adresse du relais vient de la configuration posée à l'INSTALLATION ; ENLEVER l'option « Administrateur système » de la liste des rôles proposés |
+| Demande d'accès : relance | Alerte et bouton de la barre supérieure | Le poste fileul peut s'inscrire et accéder au logiciel (après approbation) ; ALERTE MODALE DE RELANCE et BOUTON dans la barre supérieure pour les demandes d'accès en attente (à la mère : pastille avec le nombre ; au poste demandeur : état de sa demande) |
+| Priorité | Ordre | PRIORITÉ sur ces changements de la demande d'accès |
