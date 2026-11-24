@@ -178,7 +178,7 @@ ResultatTarif<PropositionTarif> tarProposerProduit(ContexteTarif cx, DemandeProd
   }
   if (o.valider && cx.fileul) return non(tarRefusFileul());
   final h = cx.referentiel;
-  if (h.vide) return non(const RefusTarif('REFERENTIEL_ABSENT', 'Le référentiel de prix n’est pas chargé.', 'Recharger la page.'));
+  if (h.vide && !o.creation) return non(const RefusTarif('REFERENTIEL_ABSENT', 'Le référentiel de prix n’est pas chargé.', 'Recharger la page.'));
   final creation = o.creation, code = creation ? o.code.trim() : o.code;
   final p = h.parCode[code];
   if (creation) {

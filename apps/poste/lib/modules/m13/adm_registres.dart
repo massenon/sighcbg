@@ -6,6 +6,7 @@ import '../../core/jetons_shell.dart';
 import '../../documents/panneau_scan.dart';
 import '../../documents/service_fichiers.dart';
 import '../../donnees/magasin.dart';
+import '../cfg/cfb_livraison.dart' show LivraisonJeu;
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
@@ -454,7 +455,8 @@ class _EcranMaintenanceState extends State<EcranMaintenance> {
     // Amorçage à l'ouverture, comme la maquette : le parc que les documents laissent DÉDUIRE (rien de plus), jamais sur un jeu vidé.
     if (!_amorce) {
       _amorce = true;
-      if (col.toutes.isEmpty) {
+      // Jamais dans un build sans jeu (Direction, 24/11/2026) : le parc proposé est exporté (`docs/donnees-livrees/parc-technique.xlsx`), l'écran démarre vide.
+      if (col.toutes.isEmpty && LivraisonJeu.avecJeu) {
         for (final f in admAmorcerMateriel(c.aujourdhui).reversed) {
           col.inserer(f);
         }

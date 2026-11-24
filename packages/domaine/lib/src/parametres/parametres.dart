@@ -86,6 +86,19 @@ class DefinitionParametre {
   /// D'où vient la valeur par défaut (document ou décision). `null` : à dire à l'écran comme « proposition à valider ».
   final String? source;
 
+  /// La source TELLE QU'ELLE S'AFFICHE (Direction, 24/11/2026) : une citation de décision de la Direction ou un chemin de fichier du dépôt (`docs/...`) ne s'affiche pas
+  /// (elle reste dans [source], donnée du domaine). S'il y a un propos après « : », seul ce propos s'affiche ; sinon rien (`null`).
+  String? get sourceAffichee {
+    final s = source;
+    if (s == null) return null;
+    if (!RegExp(r'docs/|[Dd]écisions? de la Direction|DECISIONS-').hasMatch(s)) return s;
+    final i = s.indexOf(' : ');
+    if (i < 0) return null;
+    var reste = s.substring(i + 3).replaceAll(RegExp(r'\s*\((voir )?docs/[^)]*\)'), '').trim();
+    if (reste.isEmpty || RegExp(r'docs/|DECISIONS-').hasMatch(reste)) return null;
+    return reste[0].toUpperCase() + reste.substring(1);
+  }
+
   /// Faux : le réglage s'enregistre mais l'écran qu'il commande ne le lit pas encore (lot à venir). L'écran des paramètres le dit.
   final bool branche;
   final String? appliquePar;

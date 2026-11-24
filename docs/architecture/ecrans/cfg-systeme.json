@@ -17,9 +17,7 @@
   "Identité & papier à en-tête",
   "Configuration Clinique"
  ],
- "regle": [
-  "Ce prototype fonctionne intégralement hors ligne : la feuille de style, les polices, la bibliothèque de graphiques et les icônes sont hébergées dans le dossier du projet. Aucune requête réseau n’est émise."
- ],
+ "regle": [],
  "onglets": [
   "Installation et données",
   "Corbeille",

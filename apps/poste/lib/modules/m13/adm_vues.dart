@@ -5,6 +5,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../../core/jetons_shell.dart';
 import '../../core/service_parametres.dart';
 import '../../donnees/magasin.dart';
+import '../cfg/cfb_livraison.dart' show LivraisonJeu;
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m4/mat_commun.dart';
@@ -125,7 +126,7 @@ class _EcranEvenementsState extends State<EcranEvenements> {
     final col = c.magasin.collection('evenementsEtablissement');
     if (!_amorce) {
       _amorce = true;
-      if (col.toutes.isEmpty) {
+      if (col.toutes.isEmpty && LivraisonJeu.avecJeu) {
         final noms = [for (final p in c.magasin.collection('personnel').actives) '${p['nomComplet']}'];
         if (noms.isNotEmpty) {
           for (final f in admAmorcerEvenements(c.aujourdhui, noms).reversed) {
@@ -460,7 +461,8 @@ class _EcranRepertoireState extends State<EcranRepertoireAmbulances> {
     final col = c.magasin.collection('ambulances');
     if (!_amorce) {
       _amorce = true;
-      if (col.toutes.isEmpty) {
+      // Jamais dans un build sans jeu (Direction, 24/11/2026) : le répertoire est exporté (`docs/donnees-livrees/ambulances.xlsx`), l'écran démarre vide.
+      if (col.toutes.isEmpty && LivraisonJeu.avecJeu) {
         final chauffeur = c.magasin.collection('personnel').actives.where((a) => a['fonction'] == 'chauffeur').firstOrNull;
         for (final f in admAmorcerRepertoire(c.aujourdhui, chauffeur == null ? 'Chauffeur de garde' : '${chauffeur['nomComplet']}')) {
           col.inserer(f, prefixe: 'AMB');

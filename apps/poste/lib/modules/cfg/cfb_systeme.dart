@@ -622,10 +622,6 @@ class _Installation extends StatelessWidget {
             if (cfbPlanDuSiteActif(c.magasin)) BoutonSigh(libelle: 'Plan du site', icone: LucideIcons.map, variante: VarianteBouton.secondaire, onPressed: () => c.aller('plan-du-site')),
             BoutonSigh(libelle: 'Sauvegardes', icone: LucideIcons.databaseBackup, variante: VarianteBouton.secondaire, onPressed: () => c.aller('m14-sauvegardes')),
           ])),
-      cfbNote(
-          'Ce prototype fonctionne intégralement hors ligne : la feuille de style, les polices, la bibliothèque de graphiques et les icônes sont hébergées dans le dossier du projet. Aucune requête réseau n’est émise.',
-          ton: 'success',
-          icone: LucideIcons.wifiOff),
     ]);
   }
 }

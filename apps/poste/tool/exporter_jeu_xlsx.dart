@@ -177,6 +177,11 @@ List<ClasseurJeu> classeursDuJeu(String dossierJeu) {
         'source' => f['source'],
         _ => null,
       }));
+  // Mesuré par `test/classeurs_rechargement_test.dart` : les garanties des catégories « medecine_travail » et « fiche_aptitude » (12 lignes) ne figurent pas dans la liste des catégories du moteur d'import :
+  // l'import les refuse ligne par ligne (« Catégorie »). La date d'effet est vide : à renseigner avant l'import.
+  final g = out.removeLast();
+  out.add(ClasseurJeu(g.fichier, g.domaine, g.sources, g.entetes, g.lignes, g.format,
+      '${g.rechargement} Date d’effet (obligatoire) à renseigner. 12 lignes (catégories « medecine_travail » et « fiche_aptitude ») sont refusées par l’import, ligne par ligne : les retirer du fichier et les saisir à l’écran « Conventions & garanties ».'));
   final ref = (jsonDecode(File('$dossierJeu/referentiels.json').readAsStringSync()) as Map).cast<String, Object?>();
   final bareme = ref['garanties'];
   if (bareme is Map) {
@@ -221,14 +226,18 @@ List<ClasseurJeu> classeursDuJeu(String dossierJeu) {
       }));
 
   // --- Logistique, RH, pilotage ---
+  // Parc technique (24/11/2026) : la collection `materiel` du jeu est vide, le parc que l'écran proposait venait d'une semence du domaine (`admAmorcerMateriel`, 18 équipements déduits des documents,
+  // marque, n° de série et mise en service NON relevés) : c'est cette semence qui est exportée (date fixe : export déterministe) ; l'écran ne la sème plus dans un build sans jeu.
+  out.add(_propre('parc-technique', 'Parc technique et maintenance (équipements proposés, à compléter)', 'materiel (semence admAmorcerMateriel)', [for (final f in admAmorcerMateriel(DateTime(2026, 11, 24))) f],
+      'Écran « Parc technique & maintenance » (m13-maintenance) : pas d’import, à saisir fiche par fiche (« Ajouter » : équipement, catégorie, localisation, état, périodicité). Marque, n° de série et mise en service ne sont pas relevés.'));
   out.add(_propre('ambulances', 'Répertoire des ambulances et structures partenaires', 'ambulances', l('ambulances'),
       'Écran « Répertoire des ambulances » (m13-repertoire-ambulances) : pas d’import, à saisir fiche par fiche. Les numéros du jeu sont fictifs (non composables).'));
   out.add(_propre('primes-grille', 'Grille des primes (montants par fonction) et historique', 'grillePrimes, historiquePrimes', [...l('grillePrimes'), ...l('historiquePrimes')],
-      'Écran « Primes » (m10-primes) : pas d’import, à saisir à l’écran. Les montants sont ceux de la note de service citée en « source ».'));
+      'SAUVEGARDE : la grille est GARDÉE par le build sans jeu (Direction, 24/11/2026). Écran « Primes » (m10-primes) : « Modifier cette prime » (version datée), « Nouvelle prime », « Retirer » avec motif. Pas d’import.'));
   out.add(_propre('bareme-sanctions-ns131', 'Barème des points de sanction (note de service 131) et historique', 'baremeNS131, historiqueBareme', [...l('baremeNS131'), ...l('historiqueBareme')],
-      'Écran « Sanctions » (m10-sanctions) : pas d’import, à saisir à l’écran.'));
+      'SAUVEGARDE : le barème est GARDÉ par le build sans jeu (Direction, 24/11/2026). Il se modifie à l’écran des évaluations NS 131 (m10-evaluations : critères, version datée, motif). Pas d’import.'));
   out.add(_propre('objectifs-pilotage', 'Objectifs chiffrés du pilotage (cibles et seuils d’alerte, à valider)', 'objectifsPilotage', l('objectifsPilotage'),
-      'Écrans de pilotage (Direction, gestion) : les cibles se saisissent à l’écran « Objectifs » ; pas d’import.'));
+      'SAUVEGARDE : les objectifs sont GARDÉS par le build sans jeu (Direction, 24/11/2026). Les cibles et seuils se modifient à l’écran des objectifs de pilotage (arrêt par un rôle habilité, motif si le chiffre change). Pas d’import.'));
   return out;
 }
 
@@ -288,7 +297,9 @@ String lisezMoi(List<ClasseurJeu> classeurs) {
     ..writeln('Rôles et droits (`rbac`, `rolesBase`), modules (`modulesManifeste`, `modulesActifs`), plan comptable SYSCOHADA (`comptes`), taxes et paramètres fiscaux officiels (`paramFiscal`, `baremeAib`, `situationsAib`, `parametresAib`, `obligationsFiscales`), ')
     ..writeln('modèles de documents (`modelesBadge`, `modelesMessage`, `modelesCertificat`, `fichesDocumentaires`), types de pièces (`typesPiece`), natures de facture, types et modalités de versement, ')
     ..writeln('coupures, banques et caisse, centres de coûts, secteurs, spécialités, postes de l\'organigramme, régimes de travail, unités de laboratoire, pathologies, axes et états du plan d\'action (`pta*`), ')
-    ..writeln('enquêtes, identité légale, types de chambre (libellés sans prix). Le détail et les raisons : `docs/modifications/export-xlsx-et-vidage-tarifs-24-11.md`.');
+    ..writeln('enquêtes, identité légale, types de chambre (libellés sans prix), et, GARDÉS sur décision de la Direction du 24/11/2026 (modifiables à leur écran), la grille des primes (`grillePrimes`), le barème des sanctions NS 131 (`baremeNS131`) et les objectifs de pilotage (`objectifsPilotage`) : leurs classeurs servent de sauvegarde. ')
+    ..writeln()
+    ..writeln('Le détail, les raisons et la mesure du build sans jeu : `docs/modifications/export-xlsx-et-vidage-tarifs-24-11.md` et `docs/modifications/jeux-gardes-vides-rechargement-24-11.md`.');
   return b.toString();
 }
 
