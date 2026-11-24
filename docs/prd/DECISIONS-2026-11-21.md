@@ -483,3 +483,10 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Mentions « (NS xxxx) » (image 181) | Tous les écrans et manuels | SUPPRIMER toute mention du type « (NS 131) », « NS 131/07/… » : écrans, intitulés, tableaux, manuels, aides ; la donnée de base peut rester |
 | KPI (image 182) | Alignement, marges, proportions | CONTRÔLER sur tous les écrans à rangée de KPI : même HAUTEUR pour toutes les cartes d'une rangée (une carte avec sous-texte n'allonge pas ses voisines), marges et espacement réguliers entre le message d'état et la rangée, alignements et proportions du kit ; test de cohérence |
 | Manuels administrateur et utilisateur | Mise à jour et mise en page | METTRE À JOUR `docs/manuels/Manuel-administrateur-SIGH-CBG.pdf` et `Manuel-utilisateur-SIGH-CBG.pdf` à l'état final ; REVOIR les légendes de figure (« Figure 2.1 · L'écran Installation du poste d'un poste neuf » est coupée mot à mot sur plusieurs lignes) ; aucun « (NS xxxx) » |
+
+## Constats de l'essai piloté du 25/11/2026
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Console de la mère : émission d'un code d'appairage | Le code n'est pas affiché à l'écran | À CORRIGER (bloquant, constaté à l'essai piloté du 25/11/2026) : après « Générer le code », la fenêtre de saisie se ferme, la ligne passe à « Code émis (expire …) » et le compteur « Codes en attente » augmente, la cloche dit « Le code n'est affiché qu'une fois, à l'émission », mais AUCUN code n'est montré : la fenêtre d'affichage du code (code, clé, QR, Copier, Imprimer) ne s'ouvre pas. Le service de la mère émet pourtant bien le code (`POST /admin/code-mobile`) |
+| Essai piloté du 25/11/2026 | Remplacement de la mère, pont vers le relais | VALIDÉS à l'essai : « Remplacer la mère » (confirmation par le nom de l'ancienne mère), pont de la mère vers le relais (synchronisation 1647 → 0 en attente, pastille « Synchronisé »), émission de code de mobile par le service |
