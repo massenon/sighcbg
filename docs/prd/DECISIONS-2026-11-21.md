@@ -337,3 +337,13 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | RH et rémunération | Droits d'origine du rôle RH | RH PROPOSE, VALIDE (jamais l'auteur) ET CONSULTE la rémunération d'origine ; réglable par la fiche de rôle |
 | Poste fileul attribué | Changement d'attribution | NOUVEAU CODE D'APPAIRAGE à usage unique pour le nouvel utilisateur, qui définit son mot de passe à sa première connexion |
 | Poste partagé (comptes) | Empreintes envoyées | Tous les comptes mais AUCUNE empreinte de compte archivé ni de compte attribué à un autre poste fileul (tranché par l'agent, confirmé) |
+
+## Demandes du 24/11/2026 (suite : limites à corriger, droits RH, manuels)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Jeu de démonstration (RH) | Agents repris par la migration | À CORRIGER : les 8 agents du jeu doivent avoir une affectation (le second agent de la Direction reste hors affectation faute de poste à l'organigramme) |
+| Poste fileul | Écriture d'une affectation | À CORRIGER : un fileul écrit des affectations (lot 6 : synchronisation du module RH) |
+| Rôle RH | Droits | TOUS les droits du domaine RH dans son rôle (écrans M10 et paie M11, tous les gestes rh_*, droit paie), réglable |
+| Réattribution et téléphones | Nouveau code ; anciens téléphones | Confirmé : réappairage avec un NOUVEAU CODE ; les téléphones appairés avant le lot gardent le code PIN jusqu'à un réappairage |
+| Manuels | Par rôle, général simplifié, page de garde | LANCER les manuels d'utilisation PAR RÔLE et le manuel général simplifié (100 pages maximum) ; la PREMIÈRE PAGE (garde) porte : ÉDITEUR (Dr MASSENON Rhodes, Docteur en Génie Logiciel et Intelligence Artificielle, deux téléphones, deux courriels) + l'ingénieur KOWI Alfred, MAÎTRISE D'ŒUVRE (FAGUEZ SARL, cabinet d'accompagnement des PME dans le cadre du PAEB, Projet d'Appui à l'Entrepreneuriat au Bénin) et « Version 1.0.0 — Novembre 2026 » ; les coordonnées viennent d'un fichier LOCAL non versionné (dépôt public) |
