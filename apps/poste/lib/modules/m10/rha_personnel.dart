@@ -123,6 +123,9 @@ class EcranPersonnel extends StatelessWidget with EcranMaquette {
         const ChampDef.section('Affectation'),
         ChampDef(nom: 'fonction', libelle: 'Fonction', type: TypeChamp.select, requis: true, options: rhaOptionsFonctions()),
         const ChampDef(nom: 'poste', libelle: 'Poste occupé', col: ColChamp.plein),
+        // Les deux données d'un médecin que les certificats portent (variables « Titre du médecin » et « Numéro d'ordre du médecin ») : facultatives, jamais inventées ; vides, un texte qui les emploie refuse la délivrance (VARIABLE_SANS_VALEUR).
+        const ChampDef(nom: 'titreMedical', libelle: 'Titre médical', indicatif: 'ex. Docteur en médecine', aide: 'Facultatif : repris par les certificats qui emploient la variable « Titre du médecin ».'),
+        const ChampDef(nom: 'numeroOrdre', libelle: 'Numéro d’ordre', aide: 'Facultatif : le numéro d’inscription à l’ordre professionnel, repris par les certificats qui emploient la variable « Numéro d’ordre du médecin ».'),
         ChampDef(
             nom: 'titreOrganigramme',
             libelle: 'Titre à l’organigramme',

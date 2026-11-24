@@ -145,7 +145,7 @@ void main() {
       await ouvrirM14(t, m, 'cfg-types-piece', role: 'direction');
       await toucherM14(t, find.byKey(const Key('cfa:modele:TPC17')));
       final ctl = t.widget<FormulaireSigh>(find.byType(FormulaireSigh).last).controleur;
-      ctl.poser('corps', 'NOUVEAU {praticien} {patient} {duree} {dateDebut}');
+      ctl.poser('corps', texteRicheDepuisTexte('NOUVEAU {praticien} {patient} {duree} {dateDebut}'));
       await toucherM14(t, find.text('Enregistrer la version').last);
       expect(m.collection(colModelesCertificat).toutes, isEmpty, reason: 'sans motif : refus, rien n’est écrit');
       ToastsSigh.viderPourTests();
@@ -157,7 +157,7 @@ void main() {
       expect(l.first['trame'], 'repos');
       expect(l.first['motif'], isNotEmpty);
       expect('${l.first['auteur']}', isNotEmpty);
-      expect(patCorpsModele('repos', l, '2026-10-30'), startsWith('NOUVEAU'));
+      expect(texteRicheEnTexte(patCorpsModele('repos', l, '2026-10-30')), startsWith('NOUVEAU'));
       expect(m.collection('pieces').parId('PCE-T1')!['contenu'], 'Texte délivré', reason: 'un modèle modifié ne change jamais un certificat déjà délivré');
       expect(() => m.collection(colModelesCertificat).mettreAJour('${l.first['id']}', {'corps': 'autre'}), throwsA(isA<EcritureRefusee>()), reason: 'une version ne se réécrit pas');
     });

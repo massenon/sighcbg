@@ -63,6 +63,10 @@ class ChampDef {
     this.requisSi,
     this.saisieLibre = false,
     this.suggestions = const [],
+    this.variables = const [],
+    this.lectureSeule = false,
+    this.proposition,
+    this.propositionDepend,
   });
 
   /// Séparateur de section : `col-span-6 border-t pt-3`, libellé 12/16 en 600, majuscules, interlettrage large.
@@ -81,7 +85,11 @@ class ChampDef {
         sansPreselection = false,
         requisSi = null,
         saisieLibre = false,
-        suggestions = const [];
+        suggestions = const [],
+        variables = const [],
+        lectureSeule = false,
+        proposition = null,
+        propositionDepend = null;
 
   final String nom;
   final String libelle;
@@ -113,6 +121,16 @@ class ChampDef {
 
   /// Champ TEXTE à saisie libre avec suggestions facultatives (quartiers déjà connus) : elles s'offrent sous le champ, jamais imposées.
   final List<String> suggestions;
+
+  /// Texte riche : les variables insérables (sélecteur « Insérer une variable »), jeu fermé fourni par l'appelant.
+  final List<VariableInsertable> variables;
+
+  /// Texte riche : affiché en LECTURE SEULE (sans barre d'outils) ; la valeur reste celle du formulaire.
+  final bool lectureSeule;
+
+  /// La valeur PROPOSÉE du champ à partir des autres : recalculée à chaque changement du champ [propositionDepend] (le texte du modèle quand on change de type de pièce).
+  final String Function(Map<String, Object?> valeurs)? proposition;
+  final String? propositionDepend;
 }
 
 /// État d'un formulaire. Les valeurs sont des chaînes (texte, date ISO, nombre saisi), des `bool` (case) ou des `List<String>`.
@@ -134,6 +152,10 @@ class ControleurFormulaire extends ChangeNotifier {
                   ? false
                   : '');
     }
+    // Un champ à valeur PROPOSÉE (le texte du modèle) la reçoit à l'ouverture, sauf si une valeur initiale est déjà posée.
+    for (final c in champs) {
+      if (c.proposition != null && '${_valeurs[c.nom] ?? ''}'.isEmpty) _valeurs[c.nom] = c.proposition!(_valeurs);
+    }
   }
 
   final List<ChampDef> champs;
@@ -153,6 +175,9 @@ class ControleurFormulaire extends ChangeNotifier {
 
   void poser(String nom, Object? v) {
     _valeurs[nom] = v;
+    for (final c in champs) {
+      if (c.proposition != null && c.propositionDepend == nom) _valeurs[c.nom] = c.proposition!(_valeurs);
+    }
     erreurs.remove(nom);
     notifyListeners();
   }
@@ -311,6 +336,8 @@ class _Champ extends StatelessWidget {
           indicatif: def.indicatif,
           erreur: erreur != null,
           hauteur: (def.lignes * 22.0 + 60).clamp(160.0, 420.0),
+          variables: def.variables,
+          lectureSeule: def.lectureSeule,
           onChanged: (v) => ctl.poser(def.nom, v)),
       _ => _Texte(ctl, def, erreur != null),
     };

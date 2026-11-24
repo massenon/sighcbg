@@ -40,6 +40,9 @@ const _supprimesLe23112026 = <String>[
   'Seules les classes 1 à 5 se reportent. Un compte de charge',
   'Seules les classes 1 à 5 sont reportées : un compte de charge ou de produit ne passe jamais',
   'Grille de la note ',
+  // E. demandes du 24/11/2026 (images 132 et 133 : certificats) : les deux bandeaux de l'écran « Certificats & attestations »
+  'L’assurance ne couvre pas les certificats, à l’exception de SOS. La mention figure',
+  'Chaque pièce reçoit un numéro d’ordre dans l’année et la direction émettrice',
 ];
 
 void main() {

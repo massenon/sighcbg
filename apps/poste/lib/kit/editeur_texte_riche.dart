@@ -6,6 +6,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../core/jetons_shell.dart';
+import 'bouton.dart';
+import 'modale.dart';
 
 /// `EditeurTexteRiche` : l'éditeur de texte riche du logiciel (type Quill, paquet `flutter_quill`, licence MIT). Le contenu est un document DELTA en JSON (chaîne) ; le RENDU (texte brut, HTML
 /// assaini, lignes du PDF) est en Dart pur dans le domaine (`texte_riche.dart`). Le composant est HORS LIGNE : il ne charge rien d'Internet (aucune image, aucune police distante ; les liens ne
@@ -27,6 +29,7 @@ class EditeurTexteRiche extends StatefulWidget {
     this.indicatif,
     this.libelle,
     this.erreur = false,
+    this.variables = const [],
   });
 
   /// Le document Delta (JSON) ; vide : aucun texte. Un contenu illisible s'affiche vide (le refus nommé se dit à l'enregistrement, voir `texteRicheRefus`).
@@ -41,6 +44,9 @@ class EditeurTexteRiche extends StatefulWidget {
   /// Le nom lu par les lecteurs d'écran.
   final String? libelle;
   final bool erreur;
+
+  /// Les variables INSÉRABLES (sélecteur « Insérer une variable » de la barre d'outils) : un jeu FERMÉ défini par l'appelant (au domaine, jamais ici). Vide : pas de sélecteur.
+  final List<VariableInsertable> variables;
 
   @override
   State<EditeurTexteRiche> createState() => _EditeurTexteRicheState();
@@ -120,6 +126,48 @@ class _EditeurTexteRicheState extends State<EditeurTexteRiche> {
 
   void _bascule(Attribute a) => _c.formatSelection(_actif(a) ? Attribute.clone(a, null) : a);
 
+  /// « Insérer une variable » : la liste fermée s'ouvre dans une modale du kit, groupée ; le choix s'écrit à la position du curseur (ou remplace la sélection).
+  void _choisirVariable() {
+    final groupes = <String, List<VariableInsertable>>{};
+    for (final v in widget.variables) {
+      (groupes[v.groupe] ??= []).add(v);
+    }
+    afficherModale<void>(context,
+        titre: 'Insérer une variable',
+        sousTitre: 'Remplacée par la valeur réelle à la délivrance du certificat ; l’aperçu montre des valeurs d’exemple.',
+        taille: TailleModale.md,
+        corps: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          for (final g in groupes.entries) ...[
+            Padding(
+                padding: const EdgeInsets.only(top: 8, bottom: 4),
+                child: Text(g.key.toUpperCase(), style: const TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w600, letterSpacing: 0.6, color: JetonsShell.slate500))),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final v in g.value)
+                Builder(
+                    builder: (ctx) => BoutonSigh(
+                        key: Key('kit:texte-riche:variable:${v.cle}'),
+                        libelle: v.libelle,
+                        variante: VarianteBouton.secondaire,
+                        taille: TailleBouton.sm,
+                        onPressed: () {
+                          Navigator.of(ctx, rootNavigator: true).pop();
+                          _inserer(v.jeton);
+                        })),
+            ]),
+          ],
+        ]),
+        pied: (fermer) => [BoutonSigh(libelle: 'Fermer', variante: VarianteBouton.secondaire, onPressed: fermer)]);
+  }
+
+  void _inserer(String texte) {
+    final fin = _c.document.length - 1;
+    final sel = _c.selection;
+    final debut = sel.start.clamp(0, fin);
+    final long = (sel.end.clamp(0, fin) - debut).clamp(0, fin - debut);
+    _c.replaceText(debut, long, texte, TextSelection.collapsed(offset: debut + texte.length));
+    _focus.requestFocus();
+  }
+
   void _alignement(Attribute a) => _c.formatSelection(_actif(a) ? Attribute.clone(Attribute.leftAlignment, null) : a);
 
   @override
@@ -189,6 +237,10 @@ class _EditeurTexteRicheState extends State<EditeurTexteRiche> {
           _Outil(cle: 'centre', icone: LucideIcons.textAlignCenter, aide: 'Centrer', actif: _actif(Attribute.centerAlignment), onTap: () => _alignement(Attribute.centerAlignment)),
           _Outil(cle: 'droite', icone: LucideIcons.textAlignEnd, aide: 'Aligner à droite', actif: _actif(Attribute.rightAlignment), onTap: () => _alignement(Attribute.rightAlignment)),
           _Outil(cle: 'justifie', icone: LucideIcons.textAlignJustify, aide: 'Justifier', actif: _actif(Attribute.justifyAlignment), onTap: () => _alignement(Attribute.justifyAlignment)),
+          if (widget.variables.isNotEmpty) ...[
+            const _Separateur(),
+            _BoutonVariable(onTap: _choisirVariable),
+          ],
           const _Separateur(),
           _Outil(cle: 'annuler', icone: LucideIcons.undo2, aide: 'Annuler (Ctrl+Z)', actif: false, onTap: _c.hasUndo ? () => _c.undo() : null),
           _Outil(cle: 'retablir', icone: LucideIcons.redo2, aide: 'Rétablir (Ctrl+Y)', actif: false, onTap: _c.hasRedo ? () => _c.redo() : null),
@@ -231,6 +283,43 @@ class _Outil extends StatelessWidget {
               decoration: BoxDecoration(color: actif ? JetonsShell.navy100 : Colors.transparent, borderRadius: BorderRadius.circular(6)),
               child: Icon(icone, size: 18, color: onTap == null ? JetonsShell.slate300 : (actif ? JetonsShell.navy900 : JetonsShell.slate700)),
             ),
+          ),
+        ),
+      );
+}
+
+/// Une variable insérable par le sélecteur « Insérer une variable » : [jeton] est ce qui s'écrit dans le texte (`{{cle}}`), [groupe] regroupe le sélecteur. Le jeu est défini par l'appelant.
+class VariableInsertable {
+  const VariableInsertable(this.cle, this.libelle, this.groupe) : jeton = '{{$cle}}';
+  final String cle;
+  final String libelle;
+  final String groupe;
+  final String jeton;
+}
+
+/// Le bouton « Insérer une variable » de la barre d'outils : icône et libellé visibles (une cible de 36 px de haut).
+class _BoutonVariable extends StatelessWidget {
+  const _BoutonVariable({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: 'Insérer une variable',
+        excludeSemantics: true,
+        child: InkWell(
+          key: const Key('kit:texte-riche:outil:variable'),
+          borderRadius: BorderRadius.circular(6),
+          onTap: onTap,
+          child: Container(
+            height: 36,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(color: JetonsShell.navy50, borderRadius: BorderRadius.circular(6)),
+            child: const Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(LucideIcons.braces, size: 16, color: JetonsShell.navy700),
+              SizedBox(width: 6),
+              Text('Insérer une variable', style: TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w600, color: JetonsShell.navy700)),
+            ]),
           ),
         ),
       );
