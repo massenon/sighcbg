@@ -17,22 +17,37 @@ typedef Ligne = Map<String, Object?>;
 
 /// Exclusion mutuelle : une seule opération touche le dépôt à la fois. Indispensable avec une SEULE connexion
 /// PostgreSQL — sans elle, la requête d'un autre poste entrerait dans la transaction en cours.
+///
+/// RÉENTRANT pour son détenteur (essai piloté du 24/11/2026) : une route servie sous le verrou qui appelle une fonction reprenant ce même verrou
+/// (`POST /admin/mon-service`, `GET /admin/synchronisation`, indicateurs…) attendait sa propre fin ; le verrou restait tenu à jamais et la mère ne répondait
+/// plus à rien (la console disait « non disponible »). Le détenteur est reconnu par un jeton de zone, valable SEULEMENT tant qu'il tient le verrou : un rappel
+/// lancé sous le verrou et exécuté après sa libération attend son tour comme les autres.
 class Verrou {
   Future<void> _fin = Future<void>.value();
+  final Object _cle = Object();
 
   Future<T> executer<T>(Future<T> Function() f) {
+    final jeton = Zone.current[_cle];
+    if (jeton is _JetonVerrou && jeton.tenu) return f();
     final c = Completer<T>();
     final precedent = _fin;
     _fin = c.future.then<void>((_) {}, onError: (Object _) {});
     precedent.then((_) async {
+      final moi = _JetonVerrou();
       try {
-        c.complete(await f());
+        c.complete(await runZoned(f, zoneValues: {_cle: moi}));
       } catch (e, s) {
         c.completeError(e, s);
+      } finally {
+        moi.tenu = false;
       }
     });
     return c.future;
   }
+}
+
+class _JetonVerrou {
+  bool tenu = true;
 }
 
 abstract class Depot {
