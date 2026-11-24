@@ -4,6 +4,7 @@ namespace App\Livewire\Panneau;
 
 use App\Http\Controllers\DoubleAuthController;
 use App\Relais\Format;
+use App\Relais\QrCode;
 use App\Relais\Totp;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
@@ -123,7 +124,9 @@ class DoubleAuthentification extends Component
             'obligatoire' => (bool) config('relais.totp_obligatoire'),
             'enAttente' => $secret !== '',
             'cle' => $secret !== '' ? Totp::lisible($secret) : null,
-            'lien' => $secret !== '' ? Totp::lien($emetteur, (string) $u->email, $secret) : null,
+            'lien' => $lien = ($secret !== '' ? Totp::lien($emetteur, (string) $u->email, $secret) : null),
+            // Le CODE QR du lien (24/11/2026), dessiné ici en PHP pur (App\Relais\QrCode) : aucun service externe, rien que le navigateur aille chercher.
+            'qr' => $lien !== null ? QrCode::encoder($lien)->svg(4, 'Code QR de la clé de configuration') : null,
         ]);
     }
 }

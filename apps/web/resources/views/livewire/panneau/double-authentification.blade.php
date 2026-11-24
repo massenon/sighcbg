@@ -28,12 +28,12 @@
         @else
             <ol class="etapes">
                 <li>Dans l’application d’authentification du téléphone, ajouter un compte « par clé de configuration » (type : basé sur l’heure).</li>
-                <li>Saisir la clé ci-dessous (les espaces ne comptent pas). Les applications qui lisent un lien acceptent aussi le lien de configuration.</li>
+                <li>Scanner le code QR ci-dessous, ou saisir la clé (les espaces ne comptent pas). Les applications qui lisent un lien acceptent aussi le lien de configuration.</li>
                 <li>Saisir le code à six chiffres que l’application affiche, puis « Confirmer ».</li>
             </ol>
             <p>Clé de configuration : <code class="cle-totp">{{ $cle }}</code></p>
             <details><summary>Lien de configuration</summary><code class="lien-totp">{{ $lien }}</code></details>
-            <p class="note">Aucun code QR n’est dessiné : le relais n’embarque pas de générateur et n’appelle aucun service externe ; la clé se saisit à la main.</p>
+            @if($qr)<figure class="qr-totp">{!! $qr !!}<figcaption class="note">Code QR du lien de configuration : le scanner avec l’application d’authentification, ou saisir la clé à la main. Dessiné par le relais lui-même, sans service externe.</figcaption></figure>@endif
             <form wire:submit="activer" class="champs">
                 <label class="champ"><span>Code du téléphone</span><input type="text" inputmode="numeric" autocomplete="one-time-code" wire:model="code" aria-label="Code du téléphone"></label>
                 <div class="actions"><button type="submit" class="btn">Confirmer</button></div>
