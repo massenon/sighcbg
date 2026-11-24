@@ -21,9 +21,9 @@ class EcranDashRh extends StatelessWidget with EcranMaquette {
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     return ListenableBuilder(
-      listenable: tbaEcoute(c, ['personnel', 'planning']),
+      listenable: tbaEcoute(c, ['personnel', 'planning', 'evaluations']),
       builder: (context, _) {
-        final d = tbaRh(personnel: tbaActives(c, 'personnel'), planning: tbaActives(c, 'planning'), auj: c.aujourdhui);
+        final d = tbaRh(personnel: tbaActives(c, 'personnel'), planning: tbaActives(c, 'planning'), auj: c.aujourdhui, evaluations: tbaActives(c, 'evaluations'));
         return TbaDash(
           premier: d.premier,
           rapides: [

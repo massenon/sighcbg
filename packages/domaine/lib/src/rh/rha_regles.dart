@@ -10,6 +10,7 @@ import '../droits/gestes_reserves.dart' show DroitsGestes, gestesOrigine, gesteR
 import 'planning_rh.dart' show RefusRh;
 import 'rhb_regles.dart' show rhbMontantAgent, rhbPrimesALaDate, vacationCompteRh;
 import '../numerotation/numerotation.dart';
+import '../paie/pai_moteur.dart' show paiPeriodeLibelle;
 import '../parametres/enumerations.dart';
 
 /// M10 — RH, premier lot (fiches de poste, tableau de bord, personnel, fiche employé, contrats, congés, ordres de mission, prestataires externes).
@@ -172,8 +173,29 @@ String rhaSalaireMoyen(List<RhaFiche> p) => moneyOu(moyenneOuNul(p.map((e) => e[
 /// Masse salariale de base ; « Non renseignée » tant qu'aucun salaire n'est saisi : un zéro se lirait comme une clinique sans salaires.
 String rhaMasseSalariale(Iterable<RhaFiche> p) => moneyOu(sommeOuNul(p.map((e) => e['salaireBase'])), 'Non renseignée');
 
-/// Indicateurs du tableau de bord RH (`m10-dashboard`).
-List<RhaKpi> rhaKpisDashboard(List<RhaFiche> personnel, List<RhaFiche> planningDuJour, DateTime auj) {
+/// La période d'une évaluation NS 131 à la date donnée : « Novembre 2026 » (le libellé que porte le champ `periode` de la fiche d'évaluation).
+String rhaPeriodeEvaluation(DateTime auj) => paiPeriodeLibelle(auj.year, auj.month - 1);
+
+/// Les évaluations ACTIVES de la période (une fiche archivée ne compte pas).
+List<RhaFiche> rhaEvaluationsDeLaPeriode(Iterable<RhaFiche> evaluations, DateTime auj) {
+  final p = rhaPeriodeEvaluation(auj);
+  return [
+    for (final e in evaluations)
+      if (e['statut'] != 'archive' && e['periode'] == p) e
+  ];
+}
+
+/// « Agents à évaluer » : les agents de l'effectif SANS fiche d'évaluation pour la période en cours (la maquette affichait l'effectif entier, écart C7). Sans le registre des
+/// évaluations (`evaluations` absent), la mesure n'est PAS calculable : on le dit, on n'affiche pas l'effectif à sa place.
+RhaKpi rhaKpiAgentsAEvaluer(List<RhaFiche> personnel, Iterable<RhaFiche>? evaluations, DateTime auj) {
+  if (evaluations == null) return const RhaKpi('Agents à évaluer', 'Non calculable', indice: 'Registre des évaluations non fourni', ton: 'navy');
+  final faites = {for (final e in rhaEvaluationsDeLaPeriode(evaluations, auj)) '${e['employeId']}'};
+  final restants = personnel.where((x) => !faites.contains('${x['id']}')).length;
+  return RhaKpi('Agents à évaluer', nombre(restants), indice: 'Évaluations de ${rhaPeriodeEvaluation(auj).toLowerCase()} · barème NS 131', ton: 'navy');
+}
+
+/// Indicateurs du tableau de bord RH (`m10-dashboard`). `evaluations` : le registre des évaluations (collection `evaluations`), pour « Agents à évaluer ».
+List<RhaKpi> rhaKpisDashboard(List<RhaFiche> personnel, List<RhaFiche> planningDuJour, DateTime auj, {Iterable<RhaFiche>? evaluations}) {
   int de(bool Function(RhaFiche) t) => planningDuJour.where(vacationCompteRh).where(t).length;
   return [
     RhaKpi('Effectif total', nombre(personnel.length), indice: 'Organigramme de la clinique', ton: 'navy'),
@@ -183,7 +205,7 @@ List<RhaKpi> rhaKpisDashboard(List<RhaFiche> personnel, List<RhaFiche> planningD
     RhaKpi('De garde aujourd’hui', nombre(de((x) => x['type'] == 'garde')), ton: 'danger'),
     RhaKpi('En permanence', nombre(de((x) => x['type'] == 'permanence')), ton: 'warning'),
     RhaKpi('En repos', nombre(de((x) => '${x['type']}'.startsWith('repos'))), ton: 'info'),
-    RhaKpi('Agents à évaluer', nombre(personnel.length), indice: 'Barème NS 131', ton: 'navy'),
+    rhaKpiAgentsAEvaluer(personnel, evaluations, auj),
   ];
 }
 

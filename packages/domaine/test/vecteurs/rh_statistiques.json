@@ -1,0 +1,3066 @@
+[
+ {
+  "nom": "effectifs : petits services masqués, sexe non renseigné compté à part, voisin masqué par complément",
+  "entree": {
+   "personnel": [
+    {
+     "id": "S1",
+     "nom": "Agent fictif S1",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    },
+    {
+     "id": "S2",
+     "nom": "Agent fictif S2",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    },
+    {
+     "id": "S3",
+     "nom": "Agent fictif S3",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    },
+    {
+     "id": "S4",
+     "nom": "Agent fictif S4",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "M"
+    },
+    {
+     "id": "S5",
+     "nom": "Agent fictif S5",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "M"
+    },
+    {
+     "id": "S6",
+     "nom": "Agent fictif S6",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "M"
+    },
+    {
+     "id": "S7",
+     "nom": "Agent fictif S7",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15"
+    },
+    {
+     "id": "A1",
+     "nom": "Agent fictif A1",
+     "statut": "actif",
+     "service": "Admin",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    },
+    {
+     "id": "A2",
+     "nom": "Agent fictif A2",
+     "statut": "actif",
+     "service": "Admin",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "M"
+    },
+    {
+     "id": "A3",
+     "nom": "Agent fictif A3",
+     "statut": "actif",
+     "service": "Admin",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    },
+    {
+     "id": "L1",
+     "nom": "Agent fictif L1",
+     "statut": "actif",
+     "service": "Labo",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "M"
+    },
+    {
+     "id": "L2",
+     "nom": "Agent fictif L2",
+     "statut": "actif",
+     "service": "Labo",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    }
+   ],
+   "dateReference": "2026-11-24",
+   "du": "2026-01-01",
+   "au": "2026-11-24",
+   "droitStatistiques": true
+  },
+  "attendu": {
+   "indicateurs": {
+    "effectif": 12
+   },
+   "blocs": {
+    "effectif_service": {
+     "lignes": {
+      "Soins": [
+       7
+      ],
+      "Admin": [
+       "PETIT_EFFECTIF"
+      ],
+      "Labo": [
+       "PETIT_EFFECTIF"
+      ]
+     }
+    },
+    "effectif_sexe": {
+     "lignes": {
+      "F": [
+       6
+      ],
+      "M": [
+       "PETIT_EFFECTIF"
+      ],
+      "": [
+       "PETIT_EFFECTIF"
+      ]
+     }
+    }
+   },
+   "absents": [
+    "masse_salariale",
+    "salaire_categorie"
+   ]
+  }
+ },
+ {
+  "nom": "sans le droit Statistiques RH : refus nommé",
+  "entree": {
+   "personnel": [
+    {
+     "id": "S1",
+     "nom": "Agent fictif S1",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    },
+    {
+     "id": "S2",
+     "nom": "Agent fictif S2",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    },
+    {
+     "id": "S3",
+     "nom": "Agent fictif S3",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    },
+    {
+     "id": "S4",
+     "nom": "Agent fictif S4",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "M"
+    },
+    {
+     "id": "S5",
+     "nom": "Agent fictif S5",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "M"
+    },
+    {
+     "id": "S6",
+     "nom": "Agent fictif S6",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "M"
+    },
+    {
+     "id": "S7",
+     "nom": "Agent fictif S7",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15"
+    },
+    {
+     "id": "A1",
+     "nom": "Agent fictif A1",
+     "statut": "actif",
+     "service": "Admin",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    },
+    {
+     "id": "A2",
+     "nom": "Agent fictif A2",
+     "statut": "actif",
+     "service": "Admin",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "M"
+    },
+    {
+     "id": "A3",
+     "nom": "Agent fictif A3",
+     "statut": "actif",
+     "service": "Admin",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    },
+    {
+     "id": "L1",
+     "nom": "Agent fictif L1",
+     "statut": "actif",
+     "service": "Labo",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "M"
+    },
+    {
+     "id": "L2",
+     "nom": "Agent fictif L2",
+     "statut": "actif",
+     "service": "Labo",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    }
+   ],
+   "dateReference": "2026-11-24",
+   "du": "2026-01-01",
+   "au": "2026-11-24",
+   "droitStatistiques": false
+  },
+  "attendu": {
+   "refus": "DROIT_STATISTIQUES_REQUIS"
+  }
+ },
+ {
+  "nom": "période inversée : refus nommé",
+  "entree": {
+   "personnel": [
+    {
+     "id": "S1",
+     "nom": "Agent fictif S1",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    },
+    {
+     "id": "S2",
+     "nom": "Agent fictif S2",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    },
+    {
+     "id": "S3",
+     "nom": "Agent fictif S3",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    },
+    {
+     "id": "S4",
+     "nom": "Agent fictif S4",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "M"
+    },
+    {
+     "id": "S5",
+     "nom": "Agent fictif S5",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "M"
+    },
+    {
+     "id": "S6",
+     "nom": "Agent fictif S6",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "M"
+    },
+    {
+     "id": "S7",
+     "nom": "Agent fictif S7",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15"
+    },
+    {
+     "id": "A1",
+     "nom": "Agent fictif A1",
+     "statut": "actif",
+     "service": "Admin",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    },
+    {
+     "id": "A2",
+     "nom": "Agent fictif A2",
+     "statut": "actif",
+     "service": "Admin",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "M"
+    },
+    {
+     "id": "A3",
+     "nom": "Agent fictif A3",
+     "statut": "actif",
+     "service": "Admin",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    },
+    {
+     "id": "L1",
+     "nom": "Agent fictif L1",
+     "statut": "actif",
+     "service": "Labo",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "M"
+    },
+    {
+     "id": "L2",
+     "nom": "Agent fictif L2",
+     "statut": "actif",
+     "service": "Labo",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    }
+   ],
+   "dateReference": "2026-11-24",
+   "du": "2026-11-24",
+   "au": "2026-01-01",
+   "droitStatistiques": true
+  },
+  "attendu": {
+   "refus": "PERIODE_INVALIDE"
+  }
+ },
+ {
+  "nom": "tranches : âge (2 dates de naissance manquantes), ancienneté, pyramides, ancienneté moyenne",
+  "entree": {
+   "personnel": [
+    {
+     "id": "D00",
+     "nom": "Agent fictif D00",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2026-06-15",
+     "dateNaissance": "2006-06-15"
+    },
+    {
+     "id": "D01",
+     "nom": "Agent fictif D01",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2026-06-15",
+     "dateNaissance": "2006-06-15"
+    },
+    {
+     "id": "D02",
+     "nom": "Agent fictif D02",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2026-06-15",
+     "dateNaissance": "2006-06-15"
+    },
+    {
+     "id": "D03",
+     "nom": "Agent fictif D03",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2026-06-15",
+     "dateNaissance": "2006-06-15"
+    },
+    {
+     "id": "D04",
+     "nom": "Agent fictif D04",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2026-06-15",
+     "dateNaissance": "2006-06-15"
+    },
+    {
+     "id": "D05",
+     "nom": "Agent fictif D05",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2025-06-15",
+     "dateNaissance": "1996-06-15"
+    },
+    {
+     "id": "D06",
+     "nom": "Agent fictif D06",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2025-06-15",
+     "dateNaissance": "1996-06-15"
+    },
+    {
+     "id": "D07",
+     "nom": "Agent fictif D07",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2025-06-15",
+     "dateNaissance": "1996-06-15"
+    },
+    {
+     "id": "D08",
+     "nom": "Agent fictif D08",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2025-06-15",
+     "dateNaissance": "1996-06-15"
+    },
+    {
+     "id": "D09",
+     "nom": "Agent fictif D09",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2025-06-15",
+     "dateNaissance": "1996-06-15"
+    },
+    {
+     "id": "D10",
+     "nom": "Agent fictif D10",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2025-06-15",
+     "dateNaissance": "1996-06-15"
+    },
+    {
+     "id": "D11",
+     "nom": "Agent fictif D11",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2023-06-15",
+     "dateNaissance": "1996-06-15"
+    },
+    {
+     "id": "D12",
+     "nom": "Agent fictif D12",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2023-06-15",
+     "dateNaissance": "1986-06-15"
+    },
+    {
+     "id": "D13",
+     "nom": "Agent fictif D13",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2023-06-15",
+     "dateNaissance": "1986-06-15"
+    },
+    {
+     "id": "D14",
+     "nom": "Agent fictif D14",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2023-06-15",
+     "dateNaissance": "1986-06-15"
+    },
+    {
+     "id": "D15",
+     "nom": "Agent fictif D15",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2023-06-15",
+     "dateNaissance": "1986-06-15"
+    },
+    {
+     "id": "D16",
+     "nom": "Agent fictif D16",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2021-06-15",
+     "dateNaissance": "1986-06-15"
+    },
+    {
+     "id": "D17",
+     "nom": "Agent fictif D17",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2021-06-15",
+     "dateNaissance": "1986-06-15"
+    },
+    {
+     "id": "D18",
+     "nom": "Agent fictif D18",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2021-06-15",
+     "dateNaissance": "1976-06-15"
+    },
+    {
+     "id": "D19",
+     "nom": "Agent fictif D19",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2021-06-15",
+     "dateNaissance": "1976-06-15"
+    },
+    {
+     "id": "D20",
+     "nom": "Agent fictif D20",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2021-06-15",
+     "dateNaissance": "1976-06-15"
+    },
+    {
+     "id": "D21",
+     "nom": "Agent fictif D21",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2021-06-15",
+     "dateNaissance": "1976-06-15"
+    },
+    {
+     "id": "D22",
+     "nom": "Agent fictif D22",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2016-06-15",
+     "dateNaissance": "1976-06-15"
+    },
+    {
+     "id": "D23",
+     "nom": "Agent fictif D23",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2016-06-15",
+     "dateNaissance": "1966-06-15"
+    },
+    {
+     "id": "D24",
+     "nom": "Agent fictif D24",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2016-06-15",
+     "dateNaissance": "1966-06-15"
+    },
+    {
+     "id": "D25",
+     "nom": "Agent fictif D25",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2016-06-15"
+    },
+    {
+     "id": "D26",
+     "nom": "Agent fictif D26",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2016-06-15"
+    }
+   ],
+   "dateReference": "2026-11-24",
+   "du": "2026-01-01",
+   "au": "2026-11-24",
+   "droitStatistiques": true
+  },
+  "attendu": {
+   "indicateurs": {
+    "effectif": 27,
+    "anciennete_moyenne": 4.2
+   },
+   "blocs": {
+    "effectif_age": {
+     "lignes": {
+      "t0": [
+       "PETIT_EFFECTIF"
+      ],
+      "t1": [
+       7
+      ],
+      "t2": [
+       6
+      ],
+      "t3": [
+       5
+      ],
+      "t4": [
+       "PETIT_EFFECTIF"
+      ],
+      "inconnu": [
+       "PETIT_EFFECTIF"
+      ]
+     }
+    },
+    "effectif_anciennete": {
+     "lignes": {
+      "t0": [
+       5
+      ],
+      "t1": [
+       6
+      ],
+      "t2": [
+       5
+      ],
+      "t3": [
+       6
+      ],
+      "t4": [
+       5
+      ]
+     }
+    }
+   },
+   "_grille_age": [
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "_grille_anciennete": [
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     2
+    ]
+   ]
+  }
+ },
+ {
+  "nom": "mouvements : arrivées, départs, mutations masquées, promotions, intérim, turnover, durée dans le poste",
+  "entree": {
+   "personnel": [
+    {
+     "id": "M00",
+     "nom": "Agent fictif M00",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M01",
+     "nom": "Agent fictif M01",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M02",
+     "nom": "Agent fictif M02",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M03",
+     "nom": "Agent fictif M03",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M04",
+     "nom": "Agent fictif M04",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M05",
+     "nom": "Agent fictif M05",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M06",
+     "nom": "Agent fictif M06",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M07",
+     "nom": "Agent fictif M07",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M08",
+     "nom": "Agent fictif M08",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M09",
+     "nom": "Agent fictif M09",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M10",
+     "nom": "Agent fictif M10",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M11",
+     "nom": "Agent fictif M11",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M12",
+     "nom": "Agent fictif M12",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M13",
+     "nom": "Agent fictif M13",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M14",
+     "nom": "Agent fictif M14",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M15",
+     "nom": "Agent fictif M15",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M16",
+     "nom": "Agent fictif M16",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M17",
+     "nom": "Agent fictif M17",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M18",
+     "nom": "Agent fictif M18",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M19",
+     "nom": "Agent fictif M19",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M20",
+     "nom": "Agent fictif M20",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M21",
+     "nom": "Agent fictif M21",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M22",
+     "nom": "Agent fictif M22",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M23",
+     "nom": "Agent fictif M23",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M24",
+     "nom": "Agent fictif M24",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M25",
+     "nom": "Agent fictif M25",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M26",
+     "nom": "Agent fictif M26",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M27",
+     "nom": "Agent fictif M27",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M28",
+     "nom": "Agent fictif M28",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "M29",
+     "nom": "Agent fictif M29",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "X00",
+     "nom": "Agent fictif X00",
+     "statut": "archive",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2019-02-01",
+     "dateSortie": "2026-05-10"
+    },
+    {
+     "id": "X01",
+     "nom": "Agent fictif X01",
+     "statut": "archive",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2019-02-01",
+     "dateSortie": "2026-06-10"
+    },
+    {
+     "id": "X02",
+     "nom": "Agent fictif X02",
+     "statut": "archive",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2019-02-01",
+     "dateSortie": "2026-07-10"
+    },
+    {
+     "id": "X03",
+     "nom": "Agent fictif X03",
+     "statut": "archive",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2019-02-01",
+     "dateSortie": "2026-08-10"
+    },
+    {
+     "id": "X04",
+     "nom": "Agent fictif X04",
+     "statut": "archive",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2019-02-01",
+     "dateSortie": "2026-09-10"
+    },
+    {
+     "id": "N00",
+     "nom": "Agent fictif N00",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2026-02-02"
+    },
+    {
+     "id": "N01",
+     "nom": "Agent fictif N01",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2026-03-02"
+    },
+    {
+     "id": "N02",
+     "nom": "Agent fictif N02",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2026-04-02"
+    },
+    {
+     "id": "N03",
+     "nom": "Agent fictif N03",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2026-05-02"
+    },
+    {
+     "id": "N04",
+     "nom": "Agent fictif N04",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2026-06-02"
+    },
+    {
+     "id": "N05",
+     "nom": "Agent fictif N05",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "M",
+     "dateEmbauche": "2026-07-02"
+    }
+   ],
+   "affectations": [
+    {
+     "employeId": "M00",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M01",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M02",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M03",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M04",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M05",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M06",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M07",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M08",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M09",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M10",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M11",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M12",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M13",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M14",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M15",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M16",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M17",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M18",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M19",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M20",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M21",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M22",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M23",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M24",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M25",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M26",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M27",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M28",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M29",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-11-24",
+     "dateFin": ""
+    },
+    {
+     "employeId": "N00",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2026-02-02",
+     "dateFin": ""
+    },
+    {
+     "employeId": "N01",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2026-03-02",
+     "dateFin": ""
+    },
+    {
+     "employeId": "N02",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2026-04-02",
+     "dateFin": ""
+    },
+    {
+     "employeId": "N03",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2026-05-02",
+     "dateFin": ""
+    },
+    {
+     "employeId": "N04",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2026-06-02",
+     "dateFin": ""
+    },
+    {
+     "employeId": "N05",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2026-07-02",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M00",
+     "posteId": "P2",
+     "type": "mutation",
+     "dateDebut": "2026-04-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M01",
+     "posteId": "P2",
+     "type": "mutation",
+     "dateDebut": "2026-04-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M10",
+     "posteId": "P3",
+     "type": "promotion",
+     "dateDebut": "2026-06-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M11",
+     "posteId": "P3",
+     "type": "promotion",
+     "dateDebut": "2026-06-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M12",
+     "posteId": "P3",
+     "type": "promotion",
+     "dateDebut": "2026-06-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M13",
+     "posteId": "P3",
+     "type": "promotion",
+     "dateDebut": "2026-06-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M14",
+     "posteId": "P3",
+     "type": "promotion",
+     "dateDebut": "2026-06-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "M20",
+     "posteId": "P4",
+     "type": "interim",
+     "dateDebut": "2025-10-01",
+     "dateFin": ""
+    }
+   ],
+   "dateReference": "2026-11-24",
+   "du": "2026-01-01",
+   "au": "2026-11-24",
+   "droitStatistiques": true
+  },
+  "attendu": {
+   "indicateurs": {
+    "effectif": 36,
+    "arrivees": 6,
+    "departs": 5,
+    "mutations": "PETIT_EFFECTIF",
+    "promotions": 5,
+    "interims_debutes": 0,
+    "interims_en_cours": "PETIT_EFFECTIF",
+    "effectif_moyen": 35.5,
+    "turnover": 14.1,
+    "duree_moyenne_poste": 11.1
+   }
+  }
+ },
+ {
+  "nom": "petits mouvements : arrivées, départs, effectif moyen et turnover masqués ensemble (la différence retrouverait le masqué)",
+  "entree": {
+   "personnel": [
+    {
+     "id": "G00",
+     "nom": "Agent fictif G00",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "G01",
+     "nom": "Agent fictif G01",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "G02",
+     "nom": "Agent fictif G02",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "G03",
+     "nom": "Agent fictif G03",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "G04",
+     "nom": "Agent fictif G04",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "G05",
+     "nom": "Agent fictif G05",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "G06",
+     "nom": "Agent fictif G06",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "G07",
+     "nom": "Agent fictif G07",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "G08",
+     "nom": "Agent fictif G08",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "G09",
+     "nom": "Agent fictif G09",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "G10",
+     "nom": "Agent fictif G10",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "G11",
+     "nom": "Agent fictif G11",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "G12",
+     "nom": "Agent fictif G12",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "G13",
+     "nom": "Agent fictif G13",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "G14",
+     "nom": "Agent fictif G14",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "G15",
+     "nom": "Agent fictif G15",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "G16",
+     "nom": "Agent fictif G16",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "G17",
+     "nom": "Agent fictif G17",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "G18",
+     "nom": "Agent fictif G18",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "G19",
+     "nom": "Agent fictif G19",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-03-01"
+    },
+    {
+     "id": "H00",
+     "nom": "Agent fictif H00",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2026-03-05"
+    },
+    {
+     "id": "H01",
+     "nom": "Agent fictif H01",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2026-04-05"
+    },
+    {
+     "id": "H02",
+     "nom": "Agent fictif H02",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2026-05-05"
+    },
+    {
+     "id": "Y00",
+     "nom": "Agent fictif Y00",
+     "statut": "archive",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2018-03-01",
+     "dateSortie": "2026-06-20"
+    },
+    {
+     "id": "Y01",
+     "nom": "Agent fictif Y01",
+     "statut": "archive",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2018-03-01",
+     "dateSortie": "2026-07-20"
+    }
+   ],
+   "dateReference": "2026-11-24",
+   "du": "2026-01-01",
+   "au": "2026-11-24",
+   "droitStatistiques": true
+  },
+  "attendu": {
+   "indicateurs": {
+    "arrivees": "PETIT_EFFECTIF",
+    "departs": "PETIT_EFFECTIF",
+    "effectif_moyen": "PETIT_EFFECTIF",
+    "turnover": "PETIT_EFFECTIF",
+    "mutations": "NON_CALCULABLE"
+   },
+   "manques": {
+    "mutations": "registre des affectations de poste"
+   }
+  }
+ },
+ {
+  "nom": "aucune date de sortie : départs et turnover non calculables, la donnée manquante est nommée",
+  "entree": {
+   "personnel": [
+    {
+     "id": "S1",
+     "nom": "Agent fictif S1",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    },
+    {
+     "id": "S2",
+     "nom": "Agent fictif S2",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    },
+    {
+     "id": "S3",
+     "nom": "Agent fictif S3",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    },
+    {
+     "id": "S4",
+     "nom": "Agent fictif S4",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "M"
+    },
+    {
+     "id": "S5",
+     "nom": "Agent fictif S5",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "M"
+    },
+    {
+     "id": "S6",
+     "nom": "Agent fictif S6",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "M"
+    },
+    {
+     "id": "S7",
+     "nom": "Agent fictif S7",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15"
+    },
+    {
+     "id": "A1",
+     "nom": "Agent fictif A1",
+     "statut": "actif",
+     "service": "Admin",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    },
+    {
+     "id": "A2",
+     "nom": "Agent fictif A2",
+     "statut": "actif",
+     "service": "Admin",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "M"
+    },
+    {
+     "id": "A3",
+     "nom": "Agent fictif A3",
+     "statut": "actif",
+     "service": "Admin",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    },
+    {
+     "id": "L1",
+     "nom": "Agent fictif L1",
+     "statut": "actif",
+     "service": "Labo",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "M"
+    },
+    {
+     "id": "L2",
+     "nom": "Agent fictif L2",
+     "statut": "actif",
+     "service": "Labo",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "dateEmbauche": "2020-01-15",
+     "sexe": "F"
+    }
+   ],
+   "dateReference": "2026-11-24",
+   "du": "2026-01-01",
+   "au": "2026-11-24",
+   "droitStatistiques": true
+  },
+  "attendu": {
+   "indicateurs": {
+    "departs": "NON_CALCULABLE",
+    "turnover": "NON_CALCULABLE"
+   },
+   "manques": {
+    "departs": "date de sortie",
+    "turnover": "date de sortie"
+   },
+   "blocs": {
+    "effectif_age": {
+     "calculable": false,
+     "manque": "date de naissance"
+    }
+   }
+  }
+ },
+ {
+  "nom": "vacance : places cibles, occupées, vacantes, sureffectif, taux ; services de petit effectif masqués avec complément ; postes sans titulaire",
+  "entree": {
+   "personnel": [],
+   "postes": [
+    {
+     "id": "P1",
+     "intitule": "Infirmier de salle",
+     "service": "Soins",
+     "effectif": 3
+    },
+    {
+     "id": "P2",
+     "intitule": "Infirmier de garde",
+     "service": "Soins",
+     "effectif": 4
+    },
+    {
+     "id": "P3",
+     "intitule": "Surveillant",
+     "service": "Soins",
+     "effectif": 2
+    },
+    {
+     "id": "P4",
+     "intitule": "Secrétaire",
+     "service": "Admin",
+     "effectif": 2
+    },
+    {
+     "id": "P5",
+     "intitule": "Comptable",
+     "service": "Admin",
+     "effectif": 1
+    },
+    {
+     "id": "P6",
+     "intitule": "Technicien de laboratoire",
+     "service": "Labo",
+     "effectif": 6
+    }
+   ],
+   "affectations": [
+    {
+     "employeId": "a0",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-01-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "a1",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-01-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "a2",
+     "posteId": "P1",
+     "type": "principale",
+     "dateDebut": "2025-01-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "b0",
+     "posteId": "P2",
+     "type": "principale",
+     "dateDebut": "2025-01-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "b1",
+     "posteId": "P2",
+     "type": "principale",
+     "dateDebut": "2025-01-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "b2",
+     "posteId": "P2",
+     "type": "principale",
+     "dateDebut": "2025-01-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "b3",
+     "posteId": "P2",
+     "type": "principale",
+     "dateDebut": "2025-01-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "b4",
+     "posteId": "P2",
+     "type": "principale",
+     "dateDebut": "2025-01-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "c0",
+     "posteId": "P4",
+     "type": "principale",
+     "dateDebut": "2025-01-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "d0",
+     "posteId": "P5",
+     "type": "principale",
+     "dateDebut": "2025-01-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "e0",
+     "posteId": "P6",
+     "type": "principale",
+     "dateDebut": "2025-01-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "e1",
+     "posteId": "P6",
+     "type": "principale",
+     "dateDebut": "2025-01-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "e2",
+     "posteId": "P6",
+     "type": "principale",
+     "dateDebut": "2025-01-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "e3",
+     "posteId": "P6",
+     "type": "principale",
+     "dateDebut": "2025-01-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "e4",
+     "posteId": "P6",
+     "type": "principale",
+     "dateDebut": "2025-01-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "e5",
+     "posteId": "P6",
+     "type": "principale",
+     "dateDebut": "2025-01-01",
+     "dateFin": ""
+    },
+    {
+     "employeId": "z0",
+     "posteId": "P3",
+     "type": "principale",
+     "dateDebut": "2020-01-01",
+     "dateFin": "2025-06-30"
+    }
+   ],
+   "dateReference": "2026-11-24",
+   "du": "2026-01-01",
+   "au": "2026-11-24",
+   "droitStatistiques": true
+  },
+  "attendu": {
+   "indicateurs": {
+    "places_vacantes": 3,
+    "taux_occupation": 83.3
+   },
+   "blocs": {
+    "vacance_service": {
+     "colonnes": [
+      "cible",
+      "occupees",
+      "vacantes",
+      "sureffectif",
+      "taux"
+     ],
+     "lignes": {
+      "Soins": [
+       9,
+       8,
+       2,
+       1,
+       77.8
+      ],
+      "Labo": [
+       6,
+       "PETIT_EFFECTIF",
+       "PETIT_EFFECTIF",
+       "PETIT_EFFECTIF",
+       "PETIT_EFFECTIF"
+      ],
+      "Admin": [
+       3,
+       "PETIT_EFFECTIF",
+       "PETIT_EFFECTIF",
+       "PETIT_EFFECTIF",
+       "PETIT_EFFECTIF"
+      ]
+     }
+    },
+    "postes_vacants": {
+     "lignes": {
+      "P3": [
+       2
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "nom": "vacance sans registre des affectations : non calculable, jamais zéro",
+  "entree": {
+   "personnel": [],
+   "postes": [
+    {
+     "id": "P1",
+     "intitule": "Infirmier de salle",
+     "service": "Soins",
+     "effectif": 3
+    },
+    {
+     "id": "P2",
+     "intitule": "Infirmier de garde",
+     "service": "Soins",
+     "effectif": 4
+    },
+    {
+     "id": "P3",
+     "intitule": "Surveillant",
+     "service": "Soins",
+     "effectif": 2
+    },
+    {
+     "id": "P4",
+     "intitule": "Secrétaire",
+     "service": "Admin",
+     "effectif": 2
+    },
+    {
+     "id": "P5",
+     "intitule": "Comptable",
+     "service": "Admin",
+     "effectif": 1
+    },
+    {
+     "id": "P6",
+     "intitule": "Technicien de laboratoire",
+     "service": "Labo",
+     "effectif": 6
+    }
+   ],
+   "dateReference": "2026-11-24",
+   "du": "2026-01-01",
+   "au": "2026-11-24",
+   "droitStatistiques": true
+  },
+  "attendu": {
+   "indicateurs": {
+    "places_vacantes": "NON_CALCULABLE",
+    "taux_occupation": "NON_CALCULABLE"
+   },
+   "manques": {
+    "taux_occupation": "registre des affectations de poste"
+   },
+   "blocs": {
+    "vacance_service": {
+     "calculable": false,
+     "manque": "registre des affectations de poste"
+    }
+   }
+  }
+ },
+ {
+  "nom": "rémunération avec le droit : masse par mois (ligne validée en vigueur), salaire moyen par catégorie, petites catégories masquées",
+  "entree": {
+   "personnel": [
+    {
+     "id": "R00",
+     "nom": "Agent fictif R00",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "A",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    },
+    {
+     "id": "R01",
+     "nom": "Agent fictif R01",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "A",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    },
+    {
+     "id": "R02",
+     "nom": "Agent fictif R02",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "A",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    },
+    {
+     "id": "R03",
+     "nom": "Agent fictif R03",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "A",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    },
+    {
+     "id": "R04",
+     "nom": "Agent fictif R04",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "A",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    },
+    {
+     "id": "R05",
+     "nom": "Agent fictif R05",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "A",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    },
+    {
+     "id": "R06",
+     "nom": "Agent fictif R06",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    },
+    {
+     "id": "R07",
+     "nom": "Agent fictif R07",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    },
+    {
+     "id": "R08",
+     "nom": "Agent fictif R08",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    },
+    {
+     "id": "R09",
+     "nom": "Agent fictif R09",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    },
+    {
+     "id": "R10",
+     "nom": "Agent fictif R10",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "C",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    },
+    {
+     "id": "R11",
+     "nom": "Agent fictif R11",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "C",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    }
+   ],
+   "remunerations": [
+    {
+     "employeId": "R00",
+     "nouveauMontant": 300000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R01",
+     "nouveauMontant": 300000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R02",
+     "nouveauMontant": 300000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R03",
+     "nouveauMontant": 300000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R04",
+     "nouveauMontant": 300000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R05",
+     "nouveauMontant": 300000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R06",
+     "nouveauMontant": 200000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R07",
+     "nouveauMontant": 200000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R08",
+     "nouveauMontant": 200000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R09",
+     "nouveauMontant": 200000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R10",
+     "nouveauMontant": 150000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R11",
+     "nouveauMontant": 150000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R00",
+     "nouveauMontant": 330000,
+     "dateEffet": "2026-10-15",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R01",
+     "nouveauMontant": 330000,
+     "dateEffet": "2026-10-15",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R02",
+     "nouveauMontant": 999999,
+     "dateEffet": "2026-09-10",
+     "statut": "propose"
+    }
+   ],
+   "dateReference": "2026-11-24",
+   "du": "2026-09-01",
+   "au": "2026-11-30",
+   "droitStatistiques": true,
+   "droitRemuneration": true
+  },
+  "attendu": {
+   "blocs": {
+    "masse_salariale": {
+     "colonnes": [
+      "effectif",
+      "masse"
+     ],
+     "lignes": {
+      "2026-09": [
+       12,
+       2900000
+      ],
+      "2026-10": [
+       12,
+       2960000
+      ],
+      "2026-11": [
+       12,
+       2960000
+      ]
+     }
+    },
+    "salaire_categorie": {
+     "lignes": {
+      "A": [
+       6,
+       310000.0
+      ],
+      "B": [
+       "PETIT_EFFECTIF",
+       "PETIT_EFFECTIF"
+      ],
+      "C": [
+       "PETIT_EFFECTIF",
+       "PETIT_EFFECTIF"
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "nom": "rémunération sans le droit : les deux blocs sont ABSENTS (pas à zéro), le reste est calculé",
+  "entree": {
+   "personnel": [
+    {
+     "id": "R00",
+     "nom": "Agent fictif R00",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "A",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    },
+    {
+     "id": "R01",
+     "nom": "Agent fictif R01",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "A",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    },
+    {
+     "id": "R02",
+     "nom": "Agent fictif R02",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "A",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    },
+    {
+     "id": "R03",
+     "nom": "Agent fictif R03",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "A",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    },
+    {
+     "id": "R04",
+     "nom": "Agent fictif R04",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "A",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    },
+    {
+     "id": "R05",
+     "nom": "Agent fictif R05",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "A",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    },
+    {
+     "id": "R06",
+     "nom": "Agent fictif R06",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    },
+    {
+     "id": "R07",
+     "nom": "Agent fictif R07",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    },
+    {
+     "id": "R08",
+     "nom": "Agent fictif R08",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    },
+    {
+     "id": "R09",
+     "nom": "Agent fictif R09",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "B",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    },
+    {
+     "id": "R10",
+     "nom": "Agent fictif R10",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "C",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    },
+    {
+     "id": "R11",
+     "nom": "Agent fictif R11",
+     "statut": "actif",
+     "service": "Soins",
+     "fonction": "infirmier",
+     "categorie": "C",
+     "sexe": "F",
+     "dateEmbauche": "2020-01-15",
+     "salaireBase": 1
+    }
+   ],
+   "remunerations": [
+    {
+     "employeId": "R00",
+     "nouveauMontant": 300000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R01",
+     "nouveauMontant": 300000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R02",
+     "nouveauMontant": 300000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R03",
+     "nouveauMontant": 300000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R04",
+     "nouveauMontant": 300000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R05",
+     "nouveauMontant": 300000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R06",
+     "nouveauMontant": 200000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R07",
+     "nouveauMontant": 200000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R08",
+     "nouveauMontant": 200000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R09",
+     "nouveauMontant": 200000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R10",
+     "nouveauMontant": 150000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R11",
+     "nouveauMontant": 150000,
+     "dateEffet": "2026-01-01",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R00",
+     "nouveauMontant": 330000,
+     "dateEffet": "2026-10-15",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R01",
+     "nouveauMontant": 330000,
+     "dateEffet": "2026-10-15",
+     "statut": "valide"
+    },
+    {
+     "employeId": "R02",
+     "nouveauMontant": 999999,
+     "dateEffet": "2026-09-10",
+     "statut": "propose"
+    }
+   ],
+   "dateReference": "2026-11-24",
+   "du": "2026-09-01",
+   "au": "2026-11-30",
+   "droitStatistiques": true,
+   "droitRemuneration": false
+  },
+  "attendu": {
+   "indicateurs": {
+    "effectif": 12
+   },
+   "absents": [
+    "masse_salariale",
+    "salaire_categorie"
+   ]
+  }
+ },
+ {
+  "nom": "absentéisme et heures supplémentaires par service (services de moins de 5 agents masqués), congés sans donnée : non calculable",
+  "entree": {
+   "personnel": [],
+   "presences": [
+    {
+     "employeId": "E0",
+     "service": "Soins",
+     "date": "2026-11-02",
+     "etat": "absent"
+    },
+    {
+     "employeId": "E0",
+     "service": "Soins",
+     "date": "2026-11-03",
+     "etat": "absent"
+    },
+    {
+     "employeId": "E0",
+     "service": "Soins",
+     "date": "2026-11-04",
+     "etat": "present"
+    },
+    {
+     "employeId": "E1",
+     "service": "Soins",
+     "date": "2026-11-02",
+     "etat": "present"
+    },
+    {
+     "employeId": "E1",
+     "service": "Soins",
+     "date": "2026-11-03",
+     "etat": "present"
+    },
+    {
+     "employeId": "E1",
+     "service": "Soins",
+     "date": "2026-11-04",
+     "etat": "present"
+    },
+    {
+     "employeId": "E2",
+     "service": "Soins",
+     "date": "2026-11-02",
+     "etat": "present"
+    },
+    {
+     "employeId": "E2",
+     "service": "Soins",
+     "date": "2026-11-03",
+     "etat": "present"
+    },
+    {
+     "employeId": "E2",
+     "service": "Soins",
+     "date": "2026-11-04",
+     "etat": "present"
+    },
+    {
+     "employeId": "E3",
+     "service": "Soins",
+     "date": "2026-11-02",
+     "etat": "present"
+    },
+    {
+     "employeId": "E3",
+     "service": "Soins",
+     "date": "2026-11-03",
+     "etat": "present"
+    },
+    {
+     "employeId": "E3",
+     "service": "Soins",
+     "date": "2026-11-04",
+     "etat": "present"
+    },
+    {
+     "employeId": "E4",
+     "service": "Soins",
+     "date": "2026-11-02",
+     "etat": "present"
+    },
+    {
+     "employeId": "E4",
+     "service": "Soins",
+     "date": "2026-11-03",
+     "etat": "present"
+    },
+    {
+     "employeId": "E4",
+     "service": "Soins",
+     "date": "2026-11-04",
+     "etat": "present"
+    },
+    {
+     "employeId": "E5",
+     "service": "Soins",
+     "date": "2026-11-02",
+     "etat": "present"
+    },
+    {
+     "employeId": "E5",
+     "service": "Soins",
+     "date": "2026-11-03",
+     "etat": "present"
+    },
+    {
+     "employeId": "E5",
+     "service": "Soins",
+     "date": "2026-11-04",
+     "etat": "present"
+    },
+    {
+     "employeId": "F0",
+     "service": "Admin",
+     "date": "2026-11-02",
+     "etat": "absent"
+    },
+    {
+     "employeId": "F0",
+     "service": "Admin",
+     "date": "2026-11-03",
+     "etat": "absent"
+    },
+    {
+     "employeId": "F0",
+     "service": "Admin",
+     "date": "2026-11-04",
+     "etat": "absent"
+    },
+    {
+     "employeId": "F1",
+     "service": "Admin",
+     "date": "2026-11-02",
+     "etat": "absent"
+    },
+    {
+     "employeId": "F1",
+     "service": "Admin",
+     "date": "2026-11-03",
+     "etat": "absent"
+    },
+    {
+     "employeId": "F1",
+     "service": "Admin",
+     "date": "2026-11-04",
+     "etat": "absent"
+    },
+    {
+     "employeId": "E0",
+     "service": "Soins",
+     "date": "2026-09-01",
+     "etat": "absent"
+    }
+   ],
+   "heuresSup": [
+    {
+     "employeId": "E0",
+     "service": "Soins",
+     "periode": "Novembre 2026",
+     "heures": 4,
+     "valide": true
+    },
+    {
+     "employeId": "E1",
+     "service": "Soins",
+     "periode": "Novembre 2026",
+     "heures": 2,
+     "valide": true
+    },
+    {
+     "employeId": "E2",
+     "service": "Soins",
+     "periode": "Novembre 2026",
+     "heures": 3,
+     "valide": true
+    },
+    {
+     "employeId": "E3",
+     "service": "Soins",
+     "periode": "Novembre 2026",
+     "heures": 5,
+     "valide": true
+    },
+    {
+     "employeId": "E4",
+     "service": "Soins",
+     "periode": "Novembre 2026",
+     "heures": 6,
+     "valide": true
+    },
+    {
+     "employeId": "E1",
+     "service": "Soins",
+     "periode": "Novembre 2026",
+     "heures": 50,
+     "valide": false
+    },
+    {
+     "employeId": "E2",
+     "service": "Soins",
+     "periode": "Octobre 2026",
+     "heures": 40,
+     "valide": true
+    },
+    {
+     "employeId": "F0",
+     "service": "Admin",
+     "periode": "Novembre 2026",
+     "heures": 10,
+     "valide": true
+    }
+   ],
+   "conges": [],
+   "dateReference": "2026-11-24",
+   "du": "2026-11-01",
+   "au": "2026-11-30",
+   "droitStatistiques": true
+  },
+  "attendu": {
+   "blocs": {
+    "absenteisme": {
+     "lignes": {
+      "Soins": [
+       6,
+       18,
+       2,
+       11.1
+      ],
+      "Admin": [
+       "PETIT_EFFECTIF",
+       "PETIT_EFFECTIF",
+       "PETIT_EFFECTIF",
+       "PETIT_EFFECTIF"
+      ]
+     }
+    },
+    "heures_sup": {
+     "lignes": {
+      "Soins": [
+       5,
+       20
+      ],
+      "Admin": [
+       "PETIT_EFFECTIF",
+       "PETIT_EFFECTIF"
+      ]
+     }
+    },
+    "conges": {
+     "calculable": false,
+     "manque": "registre des congés (aucun congé enregistré)"
+    }
+   }
+  }
+ }
+]

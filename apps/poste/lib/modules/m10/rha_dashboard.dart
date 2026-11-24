@@ -21,7 +21,7 @@ class EcranDashboardRh extends StatelessWidget with EcranMaquette {
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     return ListenableBuilder(
-        listenable: ecoute(c, ['personnel', 'planning']),
+        listenable: ecoute(c, ['personnel', 'planning', 'evaluations']),
         builder: (context, _) {
           final p = c.magasin.collection('personnel').actives;
           final jour = rhaPlanningDuJour(c.magasin.collection('planning').actives, c.aujourdhui);
@@ -42,7 +42,7 @@ class EcranDashboardRh extends StatelessWidget with EcranMaquette {
             ),
             const SizedBox(height: 16),
             KpiGrilleSigh(
-                kpis: rhaKpisW(rhaKpisDashboard(p, jour, c.aujourdhui), const [
+                kpis: rhaKpisW(rhaKpisDashboard(p, jour, c.aujourdhui, evaluations: c.magasin.collection('evaluations').actives), const [
               LucideIcons.usersRound,
               LucideIcons.banknote,
               LucideIcons.calculator,
