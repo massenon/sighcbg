@@ -9,9 +9,10 @@ library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:cryptography/cryptography.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show Parametres, appEvtAppareilAppaire, appEvtEchec, mobProfilDirection, anneeDeSerie, lireCodePatient, mobPeutPrescrire, parCollectionParametres, synchroAssainirFileuls, synchroFileulPublie;
+import 'package:sigh_domaine/sigh_domaine.dart' show Parametres, appEvtAppareilAppaire, appEvtEchec, mobProfilDirection, anneeDeSerie, lireCodePatient, mobPeutPrescrire, parCollectionParametres, synchroAssainirFileuls, synchroFileulPublie, cleFenetreRelaisFileul, cleTrancheRelaisFileul;
 
 import 'commun.dart';
 import 'depot.dart';
@@ -21,6 +22,7 @@ import 'indicateurs_clinique.dart';
 import 'synchro_sante.dart';
 import 'satisfaction_en_ligne.dart';
 import 'sms_mere.dart';
+import 'reglages_mere.dart' show seuilMere;
 
 /// Chiffrement des enveloppes : même format que le banc Node (`crypto.js`) — nonce de 12 octets, `ct = chiffré ‖ tag`,
 /// métadonnées authentifiées (AAD = `id|appareil|dir|n`). Une enveloppe déplacée, rejouée sous un autre rang ou altérée
@@ -56,6 +58,11 @@ class Enveloppes {
     return (jsonDecode(utf8.decode(clair)) as Map).cast<String, Object?>();
   }
 }
+
+/// Une charge COMPRESSÉE avant chiffrement (ADR-0010 : tranches du journal publiées à un fileul) : JSON, gzip, base64. La taille reste visible du relais, le contenu jamais.
+String compresserCharge(Map<String, Object?> m) => base64.encode(gzip.encode(utf8.encode(enJson(m))));
+
+Map<String, Object?> decompresserCharge(String z) => (jsonDecode(utf8.decode(gzip.decode(base64.decode(z)))) as Map).cast<String, Object?>();
 
 class Pont {
   Pont(this.mere);
@@ -132,6 +139,7 @@ class Pont {
   Future<Map<String, Object?>> envoyerMaintenant() => _manuel(() async {
         await rel('POST', '/mere/battement', {}); // éprouve la liaison même quand rien n'attend : un relais muet ne doit jamais répondre « envoyé »
         await diffuser();
+        await diffuserFileuls();
         await expedier();
         await repliquer();
         final reste = await _sous(() async => await mere.seqMax() - await base.metaInt('rep_seq'));
@@ -227,13 +235,56 @@ class Pont {
   // --- tours de boucle : le dépôt sous verrou, le réseau HORS verrou ------------------------------------------------
   Future<T> _sous<T>(Future<T> Function() f) => mere.verrou.executer(f);
 
+  // --- CLÉS PAR APPAREIL (ADR-0010) ---------------------------------------------------------------------------------
+  // Un poste fileul relié au relais a SA clé (meta `cle_relais:<uuid>`), jamais transmise au relais ; à une rotation, l'ancienne (`cle_relais_prec`) chiffre encore les enveloppes de rang
+  // inférieur ou égal au rang de bascule (`cle_bascule_n`, celui du message `cle`). Un appareil sans clé propre (téléphone) garde la clé de clinique.
+
+  Future<Enveloppes?> _cleMeta(String k) async {
+    final c = await base.meta(k) ?? '';
+    return c.isEmpty ? null : Enveloppes(base64.decode(c));
+  }
+
+  /// La clé qui chiffre l'enveloppe de rang [n] de la boîte de [uuid]. Sous le verrou.
+  Future<Enveloppes> envSortie(String uuid, int n) async {
+    final cur = await _cleMeta('cle_relais:$uuid');
+    if (cur == null) return env;
+    if (n <= await base.metaInt('cle_bascule_n:$uuid')) return await _cleMeta('cle_relais_prec:$uuid') ?? cur;
+    return cur;
+  }
+
+  /// Les clés à essayer, dans l'ordre, pour un dépôt de [uuid] : la sienne puis la précédente ; un appareil inconnu (premier `hello`) : la clé de clinique (téléphone) puis les clés
+  /// d'appairage des codes de poste en attente (appairage par le relais seul). Sous le verrou.
+  Future<List<Enveloppes>> envEntree(String uuid) async {
+    final cur = await _cleMeta('cle_relais:$uuid');
+    if (cur != null) return [cur, ?await _cleMeta('cle_relais_prec:$uuid')];
+    return [
+      env,
+      for (final r in await base.select("SELECT v FROM meta WHERE k LIKE 'cle_code:%'"))
+        if ('${r['v'] ?? ''}'.isNotEmpty) Enveloppes(base64.decode('${r['v']}')),
+    ];
+  }
+
+  Future<Map<String, Object?>> _dechiffrerDe(String uuid, Map enveloppe) async {
+    final cles = await _sous(() => envEntree(uuid));
+    Object? derniere;
+    for (final c in cles) {
+      try {
+        return await c.dechiffrer(enveloppe);
+      } catch (e) {
+        derniere = e;
+      }
+    }
+    throw derniere ?? StateError('aucune clé');
+  }
+
   Future<void> expedier() async {
     final lignes = await _sous(() => base.select('SELECT * FROM sortie WHERE depose=0 ORDER BY appareil, n'));
     for (final r in lignes) {
       final uuid = r['appareil'] as String;
       final n = r['n'] as int;
       final charge = (jsonDecode(r['charge'] as String) as Map).cast<String, Object?>();
-      await rel('POST', '/depot', {'enveloppe': await env.chiffrer(charge, id: 'm-$uuid-$n', appareil: uuid, dir: 'vers_mobile', n: n)});
+      final cle = await _sous(() => envSortie(uuid, n));
+      await rel('POST', '/depot', {'enveloppe': await cle.chiffrer(charge, id: 'm-$uuid-$n', appareil: uuid, dir: 'vers_mobile', n: n)});
       await _sous(() => base.exec('UPDATE sortie SET depose=1 WHERE appareil=? AND n=?', [uuid, n]));
     }
   }
@@ -373,11 +424,136 @@ class Pont {
     final r = await base.select('SELECT * FROM appareils WHERE uuid=?', [uuid]);
     if (r.isEmpty || r.first['etat'] == 'revoque') return;
     final app = Appareil(uuid, r.first['role'] as String, r.first['profil'] as String?, r.first['fonction'] as String?, r.first['service'] as String?);
+    if (app.role == 'fileul' && await traiterEnveloppeFileul(app, p)) return;
     if (p['type'] == 'push') {
       try {
         await publier(uuid, {'type': 'accuse', 'resultats': (await mere.pousser(app, p))['resultats']});
       } on Err catch (e) {
-        await publier(uuid, {'type': 'accuse', 'erreur': e.code, 'epoch_mere': e.corps['epoch_mere']});
+        await publier(uuid, {'type': 'accuse', 'erreur': e.code, 'epoch_mere': e.corps['epoch_mere'], if (e.corps['epoch_suppression'] != null) 'epoch_suppression': e.corps['epoch_suppression']});
+      }
+    }
+  }
+
+  /// LES MESSAGES D'UN POSTE FILEUL PAR LE RELAIS (ADR-0010). Sous le verrou ET dans la transaction de [relever]. Rend `true` si le message est traité ici ; `push` suit le chemin commun
+  /// (`Mere.pousser` : rejeu par id d'opération, refus nommés, règles de fusion inchangées).
+  Future<bool> traiterEnveloppeFileul(Appareil app, Map<String, Object?> p) async {
+    final uuid = app.uuid;
+    // Chaque dépôt du fileul dit jusqu'où il a relevé sa boîte (`recu_n`) et où en est son curseur (`curseur`) : la fenêtre d'avance et la supervision le lisent.
+    final recu = p['recu_n'];
+    if (recu is int && recu > await base.metaInt('fr_ack:$uuid')) await base.poserMeta('fr_ack:$uuid', recu);
+    final curseur = p['curseur'];
+    if (curseur is int) await base.exec('UPDATE appareils SET dernier_seq = CASE WHEN dernier_seq > ? THEN dernier_seq ELSE ? END WHERE uuid=?', [curseur, curseur, uuid]);
+    switch (p['type']) {
+      case 'abonner':
+        final epoch = await base.metaInt('epoch');
+        if (p['epoch'] != epoch) {
+          await publier(uuid, {'type': 'epoch', 'epoch_mere': epoch, 'epoch_suppression': await base.metaInt('epoch_suppression')});
+          return true;
+        }
+        final depuis = nb(p['depuis']).toInt();
+        // Le point de départ est CELUI DU FILEUL (son curseur) : après une resynchronisation il repart de zéro, même si un tirage local l'avait mené plus loin.
+        await base.exec('UPDATE appareils SET dernier_seq=? WHERE uuid=?', [depuis, uuid]);
+        await base.poserMeta('fr_seq:$uuid', depuis);
+        await base.poserMeta('fr_abo:$uuid', '${p['abo'] ?? ''}');
+        await base.poserMeta('fr_poste:$uuid', '');
+        await base.poserMeta('fr_resync:$uuid', '');
+        return true;
+      case 'plage':
+        try {
+          final taille = max(1, min(nb(p['taille']).toInt() == 0 ? 50 : nb(p['taille']).toInt(), 1000));
+          final r = await mere.allouerPlage(uuid, p['nom'] ?? 'patients', taille, nb(p['minimum']).toInt(), annee: p['annee']);
+          await publier(uuid, {'type': 'plage_rep', 'req': p['req'], 'nom': p['nom'] ?? 'patients', ...r});
+        } on Err catch (e) {
+          await publier(uuid, {'type': 'plage_rep', 'req': p['req'], 'erreur': e.code, 'motif': e.motif});
+        }
+        return true;
+      case 'ack_resync':
+        await base.exec('INSERT INTO acks(marque,appareil) VALUES(?,?) ON CONFLICT DO NOTHING', ['${p['marque']}', uuid]);
+        return true;
+      case 'recu':
+        return true;
+    }
+    return false;
+  }
+
+  /// LE JOURNAL PUBLIÉ AUX FILEULS ABONNÉS PAR LE RELAIS (ADR-0010). Pour chaque poste actif abonné : des tranches de `Mere.tirerPour` (le MÊME filtrage que `GET /sync/pull`),
+  /// compressées, depuis le plus avancé de son curseur relais et de son dernier tirage en réseau local (ce qu'il a déjà reçu en local ne repart pas au relais), sans dépasser la fenêtre
+  /// d'avance au-delà de son dernier accusé. L'attribution (`poste`) et la marque de resynchronisation partent avec chaque tranche, et seules quand elles changent. Sous le verrou.
+  Future<void> diffuserFileuls() => _sous(() async {
+        final postes = await base.select("SELECT uuid,profil,fonction,service,dernier_seq FROM appareils WHERE role='fileul' AND etat='actif'");
+        if (postes.isEmpty) return;
+        final maintenant = DateTime.fromMillisecondsSinceEpoch(maintenantMs());
+        final fenetre = await seuilMere(base, cleFenetreRelaisFileul, maintenant);
+        final tranche = await seuilMere(base, cleTrancheRelaisFileul, maintenant);
+        final epoch = await base.metaInt('epoch');
+        for (final a in postes) {
+          final uuid = a['uuid'] as String;
+          final abo = await base.meta('fr_abo:$uuid') ?? '';
+          if (abo.isEmpty) continue;
+          final app = Appareil(uuid, 'fileul', a['profil'] as String?, a['fonction'] as String?, a['service'] as String?);
+          for (var t = 0; t < 4; t++) {
+            if (await base.metaInt('sortie_n:$uuid') - await base.metaInt('fr_ack:$uuid') >= fenetre) break;
+            final local = ((await base.select('SELECT dernier_seq FROM appareils WHERE uuid=?', [uuid])).first['dernier_seq'] as num? ?? 0).toInt();
+            final depuis = max(await base.metaInt('fr_seq:$uuid'), local);
+            final page = await mere.tirerPour(app, depuis, tranche);
+            final ops = page['ops'] as List;
+            final poste = enJson(page['poste']);
+            final resync = '${page['resync'] ?? ''}';
+            if (ops.isEmpty && poste == (await base.meta('fr_poste:$uuid') ?? '') && resync == (await base.meta('fr_resync:$uuid') ?? '')) break;
+            await publier(uuid, {
+              'type': 'pull',
+              'abo': abo,
+              'z': compresserCharge({'depuis': depuis, 'ops': ops, 'fin': page['fin'], 'epoch': epoch, 'resync': page['resync'], 'poste': page['poste']}),
+            });
+            if (ops.isNotEmpty) await base.poserMeta('fr_seq:$uuid', (ops.last as Map)['seq']);
+            await base.poserMeta('fr_poste:$uuid', poste);
+            await base.poserMeta('fr_resync:$uuid', resync);
+            if (page['fin'] == true) break;
+          }
+        }
+      });
+
+  /// ROTATION DE LA CLÉ D'UN POSTE (ADR-0010) : une clé neuve part dans sa boîte, chiffrée sous l'ancienne ; les enveloppes déjà en file gardent l'ancienne (rang ≤ bascule). Les dépôts
+  /// du poste sous l'ancienne clé restent lisibles jusqu'à la rotation suivante. Sous le verrou.
+  Future<Map<String, Object?>> tournerCle(String uuid) async {
+    final r = await base.select('SELECT role,etat FROM appareils WHERE uuid=?', [uuid]);
+    if (r.isEmpty) throw Err(404, 'appareil_inconnu', 'Appareil inconnu de la mère.', {'geste': 'Actualiser le tableau'});
+    if (r.first['etat'] == 'revoque') throw Err(409, 'appareil_revoque', 'Un appareil révoqué ne reçoit plus de clé.', {'geste': 'Émettre un nouveau code'});
+    final cur = await base.meta('cle_relais:$uuid') ?? '';
+    if (cur.isEmpty) throw Err(409, 'sans_cle_relais', 'Ce poste n’a pas de clé propre au relais (il n’est pas relié au relais).', {'geste': 'Laisser le poste se relier au relais, puis recommencer'});
+    final neuve = base64.encode(List<int>.generate(32, (_) => _hasard.nextInt(256)));
+    await publier(uuid, {'type': 'cle', 'cle': neuve});
+    final n = await base.metaInt('sortie_n:$uuid');
+    await base.poserMeta('cle_relais_prec:$uuid', cur);
+    await base.poserMeta('cle_relais:$uuid', neuve);
+    await base.poserMeta('cle_bascule_n:$uuid', n);
+    await mere.evenement('info', 'relais', 'Clé du poste $uuid tournée (rang de bascule $n)');
+    return {'ok': true, 'bascule_n': n};
+  }
+
+  static final Random _hasard = Random.secure();
+
+  /// Les rangs relevés et accusés des boîtes des fileuls, annoncés au relais (`/mere/accuse`) pour qu'il NETTOIE ce qui n'est plus attendu (ADR-0010). Un relais plus ancien qui ne
+  /// connaît pas la route répond 404 : rien n'est perdu, il garde tout.
+  Future<void> accuserAuRelais() async {
+    final aAnnoncer = await _sous(() async {
+      final l = <Map<String, Object?>>[];
+      for (final a in await base.select("SELECT uuid FROM appareils WHERE role='fileul'")) {
+        final uuid = a['uuid'] as String;
+        for (final (dir, k) in [('vers_mere', 'recu_n:$uuid'), ('vers_mobile', 'fr_ack:$uuid')]) {
+          final n = await base.metaInt(k);
+          if (n > await base.metaInt('accuse_$dir:$uuid')) l.add({'appareil': uuid, 'dir': dir, 'n': n});
+        }
+      }
+      return l;
+    });
+    for (final x in aAnnoncer) {
+      try {
+        await rel('POST', '/mere/accuse', x);
+        await _sous(() => base.poserMeta('accuse_${x['dir']}:${x['appareil']}', x['n']));
+      } on Err catch (e) {
+        if (e.statut == 404) return;
+        rethrow;
       }
     }
   }
@@ -388,7 +564,15 @@ class Pont {
       final uuid = (a as Map)['uuid'] as String;
       final (bloque, dernier) = await _sous(() async => ((await base.meta('bloque:$uuid')) ?? '', await base.metaInt('recu_n:$uuid')));
       if (bloque.isNotEmpty || (a['max_n'] as int) <= dernier) continue;
-      final envs = (await rel('GET', '/releve?dir=vers_mere&appareil=$uuid&depuis_n=$dernier&limite=50'))['env'] as List;
+      final rep = await rel('GET', '/releve?dir=vers_mere&appareil=$uuid&depuis_n=$dernier&limite=50');
+      final envs = rep['env'] as List;
+      // ADR-0010 : sous le PLANCHER que le relais annonce, les enveloppes ont été accusées par la mère puis nettoyées : ce n'est pas un trou (une mère restaurée repart de là).
+      final plancher = rep['plancher_n'] is int ? rep['plancher_n'] as int : 0;
+      if (plancher > dernier) {
+        await _sous(() async {
+          if (plancher > await base.metaInt('recu_n:$uuid')) await base.poserMeta('recu_n:$uuid', plancher);
+        });
+      }
       for (final e in envs) {
         final enveloppe = e as Map;
         final n = enveloppe['n'] as int;
@@ -401,7 +585,7 @@ class Pont {
         }
         Map<String, Object?> p;
         try {
-          p = await env.dechiffrer(enveloppe);
+          p = await _dechiffrerDe(uuid, enveloppe);
         } catch (_) {
           alerter({'type': 'authentification', 'appareil': uuid, 'n': n});
           await _sous(() => base.poserMeta('bloque:$uuid', 'auth'));
@@ -517,8 +701,10 @@ class Pont {
     tour(() async => await _sous(() => base.meta('restauration')) == 'en_cours' ? null : await relever(), 250);
     tour(() async {
       await diffuser();
+      await diffuserFileuls();
       await expedier();
     }, 250);
+    tour(accuserAuRelais, 5000);
     tour(repliquer, 250);
     tour(() => mere.pair.tour(), 250);
     final copie = CopieMere(mere);

@@ -1,0 +1,279 @@
+part of 'fileul.dart';
+
+/// LE CANAL DU FILEUL PAR LE RELAIS (ADR-0010, décision de la Direction du 24/11/2026 : « les postes fileuls passent par le relais »).
+///
+/// Le canal chiffré des téléphones, généralisé au poste : un jeton d'appareil au relais, des dépôts chiffrés dans `vers_mere` à rang contigu (réservé et persisté AVANT le dépôt,
+/// redéposé à l'identique), la relève de sa boîte privée (sens technique `vers_mobile`). La clé est celle DE L'APPAREIL, remise par la mère, jamais connue du relais.
+/// Une seule file d'opérations : la même que le chemin local ; la mère reconnaît une opération déjà reçue (rejeu par id), le poste n'applique du journal que ce qui dépasse son curseur.
+///
+/// Métadonnées (table `meta` du poste) : `relais` (adresse), `relais_jeton`, `relais_cle`, `relais_cle_prec`, `relais_n` (dernier rang réservé), `relais_recu_n` (dernier rang
+/// relevé), `relais_recu_annonce`, `relais_abo` (abonnement en vigueur), `relais_abonne` (`1` : l'abonnement est déposé), `relais_resync` (resynchronisation en cours).
+extension CanalRelaisFileul on Fileul {
+  /// Ce poste a-t-il des lettres de créance du relais ?
+  bool get relie => (base.meta('relais_jeton') ?? '').isNotEmpty && (base.meta('relais_cle') ?? '').isNotEmpty;
+
+  List<Map<String, Object?>> _fichesParametres() => [
+        for (final r in base.select("SELECT data, archive FROM confirme WHERE collection='parametres'"))
+          if ((r['archive'] as int) == 0) (jsonDecode(r['data'] as String) as Map).cast<String, Object?>()
+      ];
+
+  String _jour() {
+    final j = DateTime.fromMillisecondsSinceEpoch(maintenant());
+    return '${j.year.toString().padLeft(4, '0')}-${j.month.toString().padLeft(2, '0')}-${j.day.toString().padLeft(2, '0')}';
+  }
+
+  /// Le chemin EN VIGUEUR : la surcharge de lancement, sinon le réglage daté `sync.cheminFileul` reçu de la mère (défaut de la définition : `relais`). Sans lettres de créance du relais :
+  /// le réseau local, quelle que soit la valeur (repli).
+  String get chemin {
+    if (!relie) return cheminFileulLocal;
+    final force = cfg.chemin;
+    if (force != null) return cheminFileulDe(force, defaut: cheminFileulRelais);
+    return cheminFileulDe(reglageTexteA(_fichesParametres(), cleCheminFileul, _jour()), defaut: cheminFileulRelais);
+  }
+
+  /// Le chemin que la clinique a réglé, lettres de créance ou non (pour décider s'il faut se relier au relais).
+  String get cheminRegle => cfg.chemin != null
+      ? cheminFileulDe(cfg.chemin, defaut: cheminFileulRelais)
+      : cheminFileulDe(reglageTexteA(_fichesParametres(), cleCheminFileul, _jour()), defaut: cheminFileulRelais);
+
+  Duration get _delaiRelais => Duration(milliseconds: seuilEntierA(_fichesParametres(), cleDelaiReponseRelais, _jour()));
+
+  List<Enveloppes> _cles() => [
+        for (final k in ['relais_cle', 'relais_cle_prec'])
+          if ((base.meta(k) ?? '').isNotEmpty) Enveloppes(base64.decode(base.meta(k)!))
+      ];
+
+  // --- se relier au relais --------------------------------------------------------------------------------------------
+  /// Demande à la mère (réseau local, jeton de la mère) ses lettres de créance du relais, puis échange le code contre un jeton d'appareil AU RELAIS. Un échec laisse le poste sur le réseau
+  /// local (repli) ; il réessaiera plus tard.
+  Future<void> lierRelais() async {
+    // La mère déclare le code au relais avant de répondre : le délai est celui du relais (un hébergement mutualisé répond lentement au premier appel), pas celui du réseau local.
+    final rm = await _client.postUrl(Uri.parse('${cfg.mere}/sync/relais')).timeout(_delaiRelais);
+    rm.headers.contentType = ContentType.json;
+    rm.headers.set('Authorization', 'Bearer ${base.meta('jeton')}');
+    rm.add(utf8.encode('{}'));
+    final repM = await rm.close().timeout(_delaiRelais * 2);
+    final texteM = await utf8.decoder.bind(repM).join().timeout(_delaiRelais * 2);
+    final j = texteM.trim().startsWith('{') ? (jsonDecode(texteM) as Map).cast<String, Object?>() : <String, Object?>{};
+    if (repM.statusCode >= 400) throw _ErrHttp(repM.statusCode, '${j['code'] ?? 'http_${repM.statusCode}'}', j);
+    final adresse = '${j['adresse'] ?? ''}'.replaceAll(RegExp(r'/+$'), '');
+    final req = await _client.postUrl(Uri.parse('$adresse/appairage')).timeout(_delaiRelais);
+    req.headers.contentType = ContentType.json;
+    req.add(utf8.encode(enJson({'code': j['code'], 'uuid': uuid})));
+    final rep = await req.close().timeout(_delaiRelais);
+    final texte = await utf8.decoder.bind(rep).join().timeout(_delaiRelais);
+    final r = texte.trim().startsWith('{') ? (jsonDecode(texte) as Map).cast<String, Object?>() : <String, Object?>{};
+    if (rep.statusCode >= 400) throw _ErrHttp(rep.statusCode, '${r['code'] ?? 'relais_${rep.statusCode}'}', r);
+    // Un relais qui répond sans jeton d'appareil (ou une mère sans clé) n'est pas un relais SIGH : rien n'est rangé, le poste reste sur le réseau local.
+    if (r['jeton'] is! String || !(r['jeton'] as String).contains('.') || '${j['cle'] ?? ''}'.isEmpty || !adresseRelaisValide(adresse)) {
+      throw _ErrHttp(502, 'relais_reponse_invalide', {'motif': 'Le relais n’a pas rendu de jeton d’appareil.'});
+    }
+    base.tx(() {
+      base.poserMeta('relais', adresse);
+      base.poserMeta('relais_jeton', r['jeton']);
+      base.poserMeta('relais_cle', j['cle']);
+      base.poserMeta('relais_cle_prec', '');
+      base.poserMeta('relais_abonne', '');
+    });
+  }
+
+  /// Un appel au relais avec le jeton d'appareil. `401 appareil_revoque` : le poste se suspend (comme à la mère).
+  Future<Map<String, Object?>> _rel(String methode, String chemin, [Map<String, Object?>? corps]) async {
+    final req = await _client.openUrl(methode, Uri.parse('${base.meta('relais')}$chemin')).timeout(_delaiRelais);
+    req.headers.contentType = ContentType.json;
+    req.headers.set('Authorization', 'Bearer ${base.meta('relais_jeton')}');
+    if (corps != null) req.add(utf8.encode(enJson(corps)));
+    final rep = await req.close().timeout(_delaiRelais);
+    final texte = await utf8.decoder.bind(rep).join().timeout(_delaiRelais);
+    final j = texte.trim().startsWith('{') ? (jsonDecode(texte) as Map).cast<String, Object?>() : <String, Object?>{};
+    if (rep.statusCode == 401 && j['code'] == 'appareil_revoque') {
+      base.poserMeta('suspendu', 1);
+      etat.suspendu = true;
+      throw _Suspendu();
+    }
+    if (rep.statusCode >= 400) throw _ErrHttp(rep.statusCode, '${j['code'] ?? 'relais_${rep.statusCode}'}', j);
+    return j;
+  }
+
+  /// Réserve le rang suivant et range l'enveloppe chiffrée AVANT tout dépôt : elle repartira à l'identique (même id, même rang) après une coupure. Sous transaction de l'appelant.
+  Future<int> _reserver(Map<String, Object?> charge, [List<String> ops = const []]) async {
+    final n = base.metaInt('relais_n') + 1;
+    final corps = {...charge, 'recu_n': base.metaInt('relais_recu_n'), 'curseur': base.metaInt('curseur')};
+    final env = await Enveloppes(base64.decode(base.meta('relais_cle')!)).chiffrer(corps, id: 'f-$uuid-$n', appareil: uuid, dir: 'vers_mere', n: n);
+    base.tx(() {
+      base.poserMeta('relais_n', n);
+      base.exec('INSERT INTO relais_envois(n,enveloppe,depose) VALUES(?,?,0)', [n, enJson(env)]);
+      for (final id in ops) {
+        base.exec('INSERT INTO relais_ops(id,n) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET n=excluded.n', [id, n]);
+      }
+      base.poserMeta('relais_recu_annonce', base.metaInt('relais_recu_n'));
+    });
+    return n;
+  }
+
+  // --- un tour par le relais ------------------------------------------------------------------------------------------
+  /// Relève la boîte, s'abonne si besoin, dépose ce qui attend. Lève `_Suspendu`, `_ErrHttp` (refus nommé du relais) ou une erreur réseau : la boucle les range comme au chemin local.
+  Future<void> cycleRelais() async {
+    await _releverRelais();
+    if (base.meta('relais_abonne') != '1') {
+      final abo = '${base.metaInt('relais_abo') + 1}';
+      base.poserMeta('relais_abo', abo);
+      await _reserver({'type': 'abonner', 'abo': abo, 'depuis': base.metaInt('curseur'), 'epoch': base.metaInt('epoch')});
+      base.poserMeta('relais_abonne', '1');
+    }
+    final lot = base
+        .select("SELECT id, op FROM file WHERE etat='en_attente' AND id NOT IN (SELECT id FROM relais_ops) ORDER BY ordre LIMIT 200")
+        .toList();
+    if (lot.isNotEmpty) {
+      // Pas d'horloge : la mère traite le dépôt plus tard que son heure, elle ne doit pas y lire une dérive.
+      await _reserver({'type': 'push', 'epoch': base.metaInt('epoch'), 'ops': [for (final r in lot) jsonDecode(r['op'] as String)]}, [for (final r in lot) r['id'] as String]);
+    } else if (base.metaInt('relais_recu_n') > base.metaInt('relais_recu_annonce')) {
+      await _reserver({'type': 'recu'});
+    }
+    await _deposerRelais();
+  }
+
+  Future<void> _deposerRelais() async {
+    for (final e in base.select('SELECT n, enveloppe FROM relais_envois WHERE depose=0 ORDER BY n').toList()) {
+      await _rel('POST', '/depot', {'enveloppe': jsonDecode(e['enveloppe'] as String)});
+      base.exec('UPDATE relais_envois SET depose=1 WHERE n=?', [e['n']]);
+    }
+  }
+
+  Future<void> _releverRelais() async {
+    final maxN = ((await _rel('GET', '/compteur'))['max_n'] as num).toInt();
+    var dernier = base.metaInt('relais_recu_n');
+    while (maxN > dernier) {
+      final envs = (await _rel('GET', '/releve?dir=vers_mobile&appareil=$uuid&depuis_n=$dernier&limite=50'))['env'] as List;
+      if (envs.isEmpty) break;
+      for (final e in envs) {
+        final enveloppe = (e as Map).cast<String, Object?>();
+        final n = (enveloppe['n'] as num).toInt();
+        if (n <= dernier) continue;
+        if (n != dernier + 1) {
+          // Un TROU (enveloppe perdue ou retirée) : jamais d'application silencieuse ; le poste s'arrête sur ce rang et le dit.
+          throw _ErrHttp(409, 'relais_trou', {'motif': 'La boîte du relais saute du rang ${dernier + 1} au rang $n.'});
+        }
+        Map<String, Object?>? p;
+        for (final c in _cles()) {
+          try {
+            p = await c.dechiffrer(enveloppe);
+            break;
+          } catch (_) {/* clé suivante */}
+        }
+        if (p == null) throw _ErrHttp(409, 'relais_authentification', {'motif': 'Une enveloppe de la boîte (rang $n) ne s’authentifie pas : altérée ou mal adressée.'});
+        final charge = p;
+        base.tx(() {
+          _recevoirRelais(charge);
+          base.poserMeta('relais_recu_n', n);
+        });
+        dernier = n;
+      }
+    }
+  }
+
+  /// Un message de la mère. Sous transaction. Idempotent : une tranche déjà reçue (par le réseau local ou par le relais) n'applique rien deux fois.
+  void _recevoirRelais(Map<String, Object?> p) {
+    switch (p['type']) {
+      case 'pull':
+        if ('${p['abo']}' != (base.meta('relais_abo') ?? '')) return; // tranche d'un abonnement révolu
+        final page = decompresserCharge('${p['z']}');
+        if (nb(page['epoch']).toInt() != base.metaInt('epoch')) {
+          traiterEpoque(nb(page['epoch']).toInt());
+          return;
+        }
+        final poste = page['poste'];
+        if (poste is Map) {
+          base.poserMeta('profil', '${poste['profil'] ?? ''}');
+          base.poserMeta('utilisateur', '${poste['utilisateur'] ?? ''}');
+          base.poserMeta('profil_version', '${poste['profil_version'] ?? ''}');
+        }
+        final resync = page['resync'] as String?;
+        if (resync != null && resync != (base.meta('resync_ack') ?? '') && base.meta('relais_resync') != resync) {
+          // RESYNCHRONISATION demandée par la mère : l'état confirmé repart de zéro (la file ne bouge pas), par un abonnement neuf.
+          base.exec('DELETE FROM confirme');
+          base.poserMeta('curseur', 0);
+          base.poserMeta('relais_resync', resync);
+          base.poserMeta('relais_abonne', '');
+          return;
+        }
+        final curseur = base.metaInt('curseur');
+        if (nb(page['depuis']).toInt() > curseur) {
+          base.poserMeta('relais_abonne', ''); // un trou dans le journal : réabonnement au curseur, rien d'appliqué
+          return;
+        }
+        for (final o in (page['ops'] as List)) {
+          final op = o as Map;
+          final seq = (op['seq'] as num).toInt();
+          if (seq <= base.metaInt('curseur')) continue; // déjà reçue (réseau local ou tranche précédente)
+          final s = lireConfirme(op['collection'] as String, op['fiche'] as String);
+          appliquer(s, op, seq);
+          ecrireConfirme(op['collection'] as String, op['fiche'] as String, s);
+          base.poserMeta('curseur', seq);
+        }
+        final enCours = base.meta('relais_resync') ?? '';
+        if (page['fin'] == true && enCours.isNotEmpty && enCours == resync) {
+          base.poserMeta('resync_ack', enCours);
+          base.poserMeta('relais_resync', '');
+          base.poserMeta('relais_ack_resync', enCours);
+        }
+      case 'accuse':
+        if (p['erreur'] == 'epoch_inconnue') {
+          final em = nb(p['epoch_mere']).toInt();
+          if (em != base.metaInt('epoch')) traiterEpoque(em, epochSuppression: nb(p['epoch_suppression']).toInt());
+          return;
+        }
+        for (final r in ((p['resultats'] ?? const []) as List)) {
+          final res = r as Map;
+          base.exec('UPDATE file SET etat=?, resultat=? WHERE id=?', [res['statut'], enJson(res), res['id']]);
+          base.exec('DELETE FROM relais_ops WHERE id=?', [res['id']]);
+        }
+      case 'plage_rep':
+        if (p['erreur'] == null) {
+          base.exec('INSERT INTO plage(nom,prochain,fin,annee) VALUES(?,?,?,?) ON CONFLICT(nom) DO UPDATE SET prochain=excluded.prochain, fin=excluded.fin, annee=excluded.annee',
+              [p['nom'] ?? 'patients', p['debut'], p['fin'], p['annee']]);
+        }
+        base.poserMeta('relais_plage:${p['req']}', enJson(p));
+      case 'epoch':
+        final em = nb(p['epoch_mere']).toInt();
+        if (em != base.metaInt('epoch')) traiterEpoque(em, epochSuppression: nb(p['epoch_suppression']).toInt());
+        base.poserMeta('relais_abonne', '');
+      case 'cle':
+        // ROTATION : la clé neuve chiffre tout ce qui suit ; l'ancienne reste lisible pour les enveloppes déjà en route.
+        base.poserMeta('relais_cle_prec', base.meta('relais_cle') ?? '');
+        base.poserMeta('relais_cle', '${p['cle']}');
+    }
+  }
+
+  /// La resynchronisation reçue par le relais est accusée à la mère au tour suivant (hors de la transaction de relève).
+  Future<void> _accuserResync() async {
+    final m = base.meta('relais_ack_resync') ?? '';
+    if (m.isEmpty) return;
+    await _reserver({'type': 'ack_resync', 'marque': m});
+    base.poserMeta('relais_ack_resync', '');
+  }
+
+  /// Une PLAGE de numéros par le relais : la demande part, la réponse arrive dans la boîte. Attend au plus [tours] tours ; refus nommé sinon (la demande reste valable : la plage arrivera).
+  Future<(int, Object?)> plageParRelais(Map<String, Object?> b, {int tours = 40}) async {
+    final req = uuid7();
+    final nomPlage = '${b['nom'] ?? 'patients'}';
+    // Le rang se réserve sous le même verrou que la boucle : jamais deux enveloppes au même rang.
+    await _verrouEchange.executer(() => _reserver({
+          'type': 'plage', 'req': req, 'nom': nomPlage, 'taille': b['taille'] ?? 50, 'minimum': b['minimum'] ?? 0,
+          if (nomPlage == 'patients') 'annee': b['annee'] ?? DateTime.fromMillisecondsSinceEpoch(maintenant()).year else if (b['annee'] != null) 'annee': b['annee'],
+        }));
+    for (var i = 0; i < tours; i++) {
+      await _verrouEchange.executer(() async {
+        await _deposerRelais();
+        await _releverRelais();
+      });
+      final r = base.meta('relais_plage:$req');
+      if (r != null) {
+        final j = (jsonDecode(r) as Map).cast<String, Object?>();
+        return j['erreur'] == null ? (200, j) : (409, {'code': j['erreur'], 'motif': j['motif']});
+      }
+      await Future<void>.delayed(Duration(milliseconds: cfg.intervalleMs));
+    }
+    return (503, {'code': 'relais_plage_en_attente', 'motif': 'La mère n’a pas encore répondu par le relais.', 'geste': 'Réessayer dans un instant : la demande est partie'});
+  }
+}

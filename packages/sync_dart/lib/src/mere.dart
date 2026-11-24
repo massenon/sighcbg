@@ -1319,6 +1319,23 @@ class Mere {
         if ((int.tryParse(q['epoch'] ?? '') ?? -1) != epoch) throw Err(409, 'epoch_inconnue', 'Époque inconnue de la mère.', {'epoch_mere': epoch, 'epoch_suppression': await base.metaInt('epoch_suppression')});
         final depuis = int.tryParse(q['depuis'] ?? '') ?? 0;
         final limite = min(int.tryParse(q['limite'] ?? '') ?? 500, 500);
+        final page = await tirerPour(app, depuis, limite);
+        await base.exec('UPDATE appareils SET dernier_seq = CASE WHEN dernier_seq > ? THEN dernier_seq ELSE ? END WHERE uuid=?', [depuis, depuis, app.uuid]);
+        return {...page, 'epoch': epoch};
+      case 'POST /sync/plage':
+        final app2 = await auth(req);
+        final taille = max(1, min(nb(b['taille']).toInt() == 0 ? 50 : nb(b['taille']).toInt(), 1000));
+        return allouerPlage(app2.uuid, b['nom'] ?? 'patients', taille, nb(b['minimum']).toInt(), annee: b['annee']);
+      default:
+        return routeSuite(cle, req, b, q);
+    }
+  }
+
+  /// CE QU'UN APPAREIL REÇOIT DU JOURNAL (ADR-0010) : une seule fonction pour les deux chemins d'un fileul (réseau local `GET /sync/pull`, relais `Pont.diffuserFileuls`) et pour le
+  /// mobile ; tout filtrage (RG-13 : profil, utilisateur attribué, rémunération) se place ICI, une fois, et vaut pour les deux chemins. Sans réseau ; sous le verrou de l'appelant.
+  Future<Map<String, Object?>> tirerPour(Appareil app, int depuis, int limite) async {
+    {
+      {
         // Un mobile ne reçoit pas la configuration de la clinique (comptes, hachés, droits…) : le filtre est dans la requête, de sorte que chaque page soit pleine
         // d'opérations visibles et que le curseur du téléphone avance toujours.
         // L0 : les paramètres ne passent JAMAIS par ce chemin pour un mobile ; la liste blanche lui est publiée par le pont (`Pont.diffuser`), qui la contrôle fiche par fiche.
@@ -1330,7 +1347,6 @@ class Mere {
         final ops = (await base.select('SELECT seq,id,appareil,collection,fiche,type,champs FROM operations WHERE seq>?$filtre$reserve ORDER BY seq LIMIT ?', [depuis, ...exclues, if (app.role != 'mere') app.uuid, limite]))
             .map((o) => {...o, 'champs': jsonDecode(o['champs'] as String)})
             .toList();
-        await base.exec('UPDATE appareils SET dernier_seq = CASE WHEN dernier_seq > ? THEN dernier_seq ELSE ? END WHERE uuid=?', [depuis, depuis, app.uuid]);
         final marque = await base.meta('resync');
         // L'ATTRIBUTION DU POSTE (24/11/2026) : à chaque tirage, un fileul reçoit son profil et son utilisateur système EN VIGUEUR (avec la version datée du profil) ; une
         // modification faite à la console de la mère lui parvient ainsi à son prochain échange, sans nouvel appairage.
@@ -1339,11 +1355,13 @@ class Mere {
           final p = (await base.select('SELECT profil,utilisateur,profil_version FROM appareils WHERE uuid=?', [app.uuid])).first;
           poste = {'profil': p['profil'], 'utilisateur': p['utilisateur'], 'profil_version': p['profil_version']};
         }
-        return {'ops': ops, 'fin': ops.length < limite, 'epoch': epoch, 'resync': (marque == null || marque.isEmpty) ? null : marque, if (poste != null) 'poste': poste};
-      case 'POST /sync/plage':
-        final app2 = await auth(req);
-        final taille = max(1, min(nb(b['taille']).toInt() == 0 ? 50 : nb(b['taille']).toInt(), 1000));
-        return allouerPlage(app2.uuid, b['nom'] ?? 'patients', taille, nb(b['minimum']).toInt(), annee: b['annee']);
+        return {'ops': ops, 'fin': ops.length < limite, 'resync': (marque == null || marque.isEmpty) ? null : marque, if (poste != null) 'poste': poste};
+      }
+    }
+  }
+
+  Future<Object?> routeSuite(String cle, HttpRequest req, Map<String, Object?> b, Map<String, String> q) async {
+    switch (cle) {
       case 'POST /admin/plage':
         // La MÈRE, poste qui crée aussi des dossiers, prend ses numéros dans le même carnet que les fileuls : jamais deux plages qui se chevauchent.
         adminOk(req);
@@ -1371,6 +1389,12 @@ class Mere {
         pont.revoquerAuRelais('${b['uuid']}');
         return {'ok': true};
       // --- LE CRUD DE L'APPAIRAGE (Direction, 24/11/2026). Aucune suppression (RG-14) : un code s'ANNULE, un appareil se RÉVOQUE ; la ligne reste au registre. ---
+      case 'POST /admin/appareil/tourner-cle':
+        // ADR-0010 : une clé d'appareil neuve pour un poste relié au relais (soupçon de fuite, rotation périodique). Rien ne se perd : la bascule se fait à un rang annoncé.
+        adminOk(req);
+        final tc = await pont.tournerCle('${b['uuid'] ?? ''}');
+        await journalAppairage(appEvtAppareilModifie, appareil: '${b['uuid']}', par: b['par'], motif: 'clé du relais tournée');
+        return tc;
       case 'POST /admin/appareil/revoquer':
         adminOk(req);
         final refusMotif = appRefusMotif('${b['motif'] ?? ''}');
@@ -2036,6 +2060,33 @@ class Mere {
     delaiRelaisMs = seuilEntierA(fiches, cleDelaiReponseRelais, jour);
   }
 
+  /// LES LETTRES DE CRÉANCE DU RELAIS D'UN FILEUL (ADR-0010). Un fileul appairé (jeton de la mère) les demande en réseau local : la mère tire une CLÉ D'APPAREIL (256 bits, jamais
+  /// transmise au relais) et un code relais à usage unique dont elle déclare l'EMPREINTE au relais ; le fileul échange ce code contre un jeton d'appareil au relais, puis chiffre ses
+  /// dépôts avec sa clé. La base d'abord (sous verrou), le relais ensuite (hors verrou). Refus nommés : relais non configuré, relais injoignable, appareil qui n'est pas un poste.
+  Future<Object?> liaisonRelaisFileul(HttpRequest req) async {
+    if (!pont.actif) throw Err(409, 'relais_non_configure', 'La mère n’a pas de relais configuré : ce poste reste sur le réseau local.', {'geste': 'Renseigner l’adresse du relais web à l’activation de la mère'});
+    final code = codeAppairage();
+    final cle = base64.encode(List<int>.generate(32, (_) => _hasard.nextInt(256)));
+    final validite = await verrou.executer(() async {
+      final app = await auth(req);
+      if (app.role != 'fileul') throw Err(403, 'poste_requis', 'Seul un poste fileul reçoit des lettres de créance du relais.', {'geste': 'Appairer ce poste comme poste fileul'});
+      await base.poserMeta('cle_relais:${app.uuid}', cle);
+      await base.poserMeta('cle_relais_prec:${app.uuid}', '');
+      await base.poserMeta('cle_bascule_n:${app.uuid}', 0);
+      return validiteChoisieMs(const {});
+    });
+    try {
+      await pont.declarerCode(sha256hex(code), profil: 'poste', expireLe: maintenantMs() + validite);
+    } on Err catch (e) {
+      throw Err(503, 'relais_refuse_code', 'Le relais a refusé le code de liaison (${e.code}).', {'geste': 'Vérifier le secret de la mère et l’adresse du relais'});
+    } catch (_) {
+      throw Err(503, 'relais_injoignable', 'Le relais ne répond pas : ce poste reste sur le réseau local pour l’instant.', {'geste': 'Vérifier la connexion Internet de la mère ; le poste réessaiera seul'});
+    }
+    return {'adresse': cfg.relais, 'code': code, 'cle': cle};
+  }
+
+  static final Random _hasard = Random.secure();
+
   /// Le code d'un mobile : la base d'abord (sous verrou), puis le relais (réseau, hors verrou — une panne d'Internet
   /// ne doit jamais bloquer les postes de la clinique).
   Future<Object?> codeMobile(HttpRequest req, Map<String, Object?> b) async {
@@ -2094,6 +2145,8 @@ class Mere {
         final cle = '${req.method} ${req.uri.path}';
         out = cle == 'POST /admin/code-mobile'
             ? await codeMobile(req, b)
+            : cle == 'POST /sync/relais'
+                ? await liaisonRelaisFileul(req) // réseau (relais) : jamais sous le verrou de la base
             : req.uri.path.startsWith('/admin/synchro/')
                 ? await routeSynchroBarre(cle, req) // réseau (relais) : jamais sous le verrou de la base
             : req.uri.path.startsWith('/admin/horssite/')

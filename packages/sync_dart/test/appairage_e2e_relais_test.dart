@@ -250,7 +250,8 @@ void main() {
       }
       final code = await chez('POST', '/admin/code', {'etiquette': 'Caisse 2', 'role': 'fileul', 'profil': 'caissier', 'utilisateur': 'USR002', 'utilisateur_libelle': 'Awa Caisse (Caissier)', 'par': 'admin'});
       expect(code['statut'], 200, reason: '$code');
-      final f = Fileul(ConfigFileul(port: 0, mere: 'http://127.0.0.1:${mere.portEcoute}', dbChemin: ':memory:'));
+      // Ce test éprouve le chemin RÉSEAU LOCAL (surcharge `local`) ; le chemin par le relais (défaut, ADR-0010) est éprouvé par `fileul_relais_e2e_test.dart`.
+      final f = Fileul(ConfigFileul(port: 0, mere: 'http://127.0.0.1:${mere.portEcoute}', dbChemin: ':memory:', chemin: 'local'));
       final (st, j) = await f.commande('POST /appairer', {'code': code['code']}, const {});
       expect(st, 200, reason: '$j');
       expect(f.utilisateurPoste, 'USR002', reason: 'le poste reçoit l’utilisateur système attribué : il n’ouvrira de session que pour lui');
