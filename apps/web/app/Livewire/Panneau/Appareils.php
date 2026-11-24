@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
-/** Appareils connus du relais (mobiles) : état, volumes, révocation. Aucun contenu de dossier. */
+/** Appareils connus du relais (téléphones et postes fileuls, ADR-0010) : état, rangs relevés et accusés, octets en attente, révocation d'urgence. Aucun contenu de dossier. */
 #[Layout('layouts.panneau')]
 class Appareils extends Component
 {
@@ -39,6 +39,21 @@ class Appareils extends Component
                 SUM(CASE WHEN e.dir = 'vers_mobile' THEN 1 ELSE 0 END) as boite,
                 MAX(CASE WHEN e.dir = 'vers_mere' THEN e.recu END) as dernier")
             ->groupBy('a.uuid', 'a.etat', 'a.profil', 'a.fonction')->orderBy('a.uuid')->get();
+        /* ADR-0010 : les POSTES FILEULS passent aussi par le relais. Pour chaque boîte : le rang relevé par l'appareil, le rang accusé par la mère, les octets encore en attente
+           (non accusés) et la dernière relève. Des rangs, des tailles, des dates : jamais un contenu, un utilisateur ni un rôle. */
+        $accuses = DB::table('relais_accuses')->get()->groupBy('appareil');
+        $infos = DB::table('relais_appareils')->get(['uuid', 'releve_n', 'dernier_releve'])->keyBy('uuid');
+        foreach ($lignes as $l) {
+            $acc = $accuses->get($l->uuid, collect())->keyBy('dir');
+            $l->poste = $l->profil === 'poste';
+            $l->releve_n = (int) ($infos[$l->uuid]->releve_n ?? 0);
+            $l->dernier_releve = $infos[$l->uuid]->dernier_releve ?? null;
+            $l->accuse_mere = (int) ($acc->get('vers_mere')->n ?? 0);
+            $l->attente_octets = (int) DB::table('relais_enveloppes')->where('appareil', $l->uuid)->whereIn('dir', ['vers_mere', 'vers_mobile'])
+                ->where(fn ($q) => $q->where(fn ($w) => $w->where('dir', 'vers_mere')->where('n', '>', (int) ($acc->get('vers_mere')->n ?? 0)))
+                    ->orWhere(fn ($w) => $w->where('dir', 'vers_mobile')->where('n', '>', max($l->releve_n, (int) ($acc->get('vers_mobile')->n ?? 0)))))
+                ->sum('taille');
+        }
 
         return view('livewire.panneau.appareils', ['lignes' => $lignes]);
     }

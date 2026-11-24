@@ -2,8 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Panneau\Appareils;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
@@ -98,6 +101,19 @@ class RelaisFileulTest extends TestCase
         $this->assertDatabaseHas('relais_enveloppes', ['id' => 'journal-1']);
         $this->getJson('/releve?dir=vers_mere&appareil=poste-n&depuis_n=0', $this->mere())->assertOk()->assertJsonPath('plancher_n', 2)->assertJsonPath('env.0.n', 3);
         $this->assertDatabaseHas('relais_audit', ['action' => 'boites_nettoyees']);
+    }
+
+    public function test_relais_le_panneau_montre_un_poste_fileul_ses_rangs_et_ses_octets_en_attente_sans_contenu(): void
+    {
+        $f = $this->appairer('poste-panneau');
+        $this->postJson('/depot', $this->enveloppe('f-p-1', 'poste-panneau', 'vers_mere', 1, str_repeat('Q', 40)), $f)->assertOk();
+        $this->postJson('/depot', $this->enveloppe('f-p-2', 'poste-panneau', 'vers_mere', 2, str_repeat('Q', 41)), $f)->assertOk();
+        $this->postJson('/mere/accuse', ['appareil' => 'poste-panneau', 'dir' => 'vers_mere', 'n' => 1], $this->mere())->assertOk();
+        Livewire::actingAs(User::factory()->create(['email' => 'admin@clinique.test']))->test(Appareils::class)
+            ->assertSee('Poste fileul')->assertSee('Accusé par la mère')->assertSee('Octets en attente')->assertSee('41')
+            ->assertDontSee('QQQQ')
+            ->call('revoquer', 'poste-panneau')->assertSee('Appareil révoqué');
+        $this->postJson('/depot', $this->enveloppe('f-p-3', 'poste-panneau', 'vers_mere', 3), $f)->assertStatus(401);
     }
 
     public function test_relais_un_poste_revoque_est_coupe(): void
