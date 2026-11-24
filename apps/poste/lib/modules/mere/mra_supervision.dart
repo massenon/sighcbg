@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
+import '../../impression/apercu.dart';
+import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../mere/client_mere.dart';
 import '../../shell/contexte_ecran.dart';
+import '../../shell/gestes_ecran.dart';
 import 'mra_affectation.dart';
 import 'mra_commun.dart';
 
@@ -183,21 +187,106 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
   @override
   Future<void> charger() async => _etat = await lire((s) => s.etat());
 
-  static String _type(String role) => switch (role) {
-        'fileul' => 'Poste fileul',
-        'mobile' => 'Mobile',
-        'mere' => 'Mère',
-        final r => r,
-      };
+  static String _type(String role) => appLibelleType(role);
+
+  /// Le geste réservé « gérer l'appairage » (24/11/2026) : sans lui, Appairer, Modifier, Régénérer, Annuler et Révoquer sont ABSENTS ; le tableau se lit avec le seul droit de l'écran.
+  bool get _peutGerer => peutEcrire && gestePeutEcran(ContexteEcran.of(context), gesteGererAppairage);
+
+  String get _par {
+    final c = ContexteEcran.of(context);
+    return c.utilisateur.isNotEmpty ? c.utilisateur : c.role;
+  }
+
+  /// Les utilisateurs système proposés : comptes actifs, rôle connu et non archivé, sans appairage actif ni code en attente (règle du domaine).
+  List<UtilisateurAppairable> _utilisateurs() {
+    final c = ContexteEcran.of(context);
+    final m = c.donnees?.matrice;
+    final e = _etat.valeur;
+    final pris = <String>{
+      for (final a in e?.appareils ?? const <Appareil>[])
+        if (!a.revoque && (a.utilisateur ?? '').isNotEmpty) a.utilisateur!,
+      for (final k in e?.codes ?? const <CodeEnAttente>[])
+        if ((k.utilisateur ?? '').isNotEmpty) k.utilisateur!,
+    };
+    return appUtilisateursAppairables(c.magasin.collection('utilisateurs').toutes,
+        dejaAttribues: pris, libelleRole: (r) => m == null ? r : m.libelle(r), roleArchive: m?.estArchive);
+  }
+
+  UtilisateurAppairable? _attribue(String? id, String? libelle, [String? role]) =>
+      id == null || id.isEmpty ? null : (id: id, libelle: libelle ?? id, role: role ?? '');
 
   Future<void> _revoquer(Appareil a) async {
-    final ok = await confirmerSigh(context,
+    final motif = await demanderMotifAppairage(context,
         titre: 'Révoquer cet appareil ?',
         message:
-            '« ${a.etiquette.isEmpty ? a.uuid : a.etiquette} » ne pourra plus synchroniser. Ses données locales sont conservées (poste) ou effacées à son prochain contact (mobile).',
-        libelleOk: 'Révoquer',
-        dangereux: true);
-    if (ok) await geste((s) => s.revoquer(a.uuid), ok: 'Appareil révoqué.');
+            '« ${a.etiquette.isEmpty ? a.uuid : a.etiquette} » sera coupé à son prochain échange. Ses données locales sont conservées (poste) ou effacées à son prochain contact (mobile) ; la ligne reste au registre (aucune suppression).',
+        libelleOk: 'Révoquer');
+    if (motif == null || !mounted) return;
+    await _geste('/admin/appareil/revoquer', {'uuid': a.uuid, 'motif': motif, 'par': _par}, ok: 'Appareil révoqué.');
+  }
+
+  Future<void> _annuler(CodeEnAttente c) async {
+    final motif = await demanderMotifAppairage(context,
+        titre: 'Annuler ce code ?', message: 'Le code de « ${c.etiquette} » ne servira plus. La ligne reste au registre (code annulé).', libelleOk: 'Annuler le code');
+    if (motif == null || !mounted) return;
+    await _geste('/admin/code/annuler', {'ref': c.ref, 'motif': motif, 'par': _par}, ok: 'Code annulé.');
+  }
+
+  Future<void> _modifierCode(CodeEnAttente c) async {
+    final matrice = ContexteEcran.of(context).donnees?.matrice;
+    final m = await demanderModificationAppairage(context,
+        titre: 'Modifier le code en attente',
+        etiquette: c.etiquette,
+        poste: c.role != 'mobile',
+        actuel: _attribue(c.utilisateur, c.utilisateurLibelle, c.profil),
+        profilActuel: c.profil,
+        matrice: matrice,
+        utilisateurs: _utilisateurs());
+    if (m == null || !mounted) return;
+    await _geste(
+        '/admin/code/modifier',
+        {
+          'ref': c.ref,
+          'etiquette': m.etiquette,
+          ...corpsAttribution(utilisateur: m.utilisateur, effacer: m.partage, par: _par),
+          if (c.role != 'mobile') 'profil': m.profil ?? '',
+        },
+        ok: 'Code modifié.');
+  }
+
+  Future<void> _modifierAppareil(Appareil a) async {
+    final matrice = ContexteEcran.of(context).donnees?.matrice;
+    final m = await demanderModificationAppairage(context,
+        titre: 'Modifier l’appareil',
+        etiquette: a.etiquette,
+        poste: a.role == 'fileul',
+        actuel: _attribue(a.utilisateur, a.utilisateurLibelle, a.profil),
+        profilActuel: a.profil,
+        matrice: matrice,
+        utilisateurs: _utilisateurs());
+    if (m == null || !mounted) return;
+    await _geste(
+        '/admin/appareil/modifier',
+        {
+          'uuid': a.uuid,
+          'etiquette': m.etiquette,
+          ...corpsAttribution(utilisateur: m.utilisateur, effacer: m.partage, par: _par),
+          // Un profil de poste change seulement s'il est donné : pour un utilisateur attribué, son rôle ; sinon le profil choisi du poste partagé.
+          if (a.role == 'fileul' && (m.utilisateur == null || m.utilisateur!.role.isNotEmpty)) 'profil': m.profil ?? '',
+        },
+        ok: 'Appareil modifié : la nouvelle version lui parvient à son prochain échange.');
+  }
+
+  Future<void> _geste(String chemin, Map<String, Object?> corps, {required String ok}) async {
+    final s = source;
+    if (s == null) return;
+    try {
+      await s.appairage('POST', chemin, corps);
+      if (mounted) ToastsSigh.afficher(context, ok, type: TypeToast.succes);
+    } catch (e) {
+      if (mounted) ToastsSigh.afficher(context, phraseRefusAppairage(e), type: TypeToast.erreur);
+    }
+    await actualiser();
   }
 
   Future<void> _renvoyer() async {
@@ -208,6 +297,28 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
     if (ok) await geste((s) => s.renvoyerATous(), ok: 'Demande de renvoi déposée.');
   }
 
+  /// RÉGÉNÉRER un code (en attente, expiré ou annulé) : l'ancien est annulé s'il servait encore, un nouveau code est émis avec la MÊME attribution.
+  Future<void> _regenerer(CodeEnAttente c) async {
+    final s = source;
+    if (s == null) return;
+    try {
+      if (!c.annule && c.expire.isAfter(DateTime.now())) {
+        await s.appairage('POST', '/admin/code/annuler', {'ref': c.ref, 'motif': 'Code régénéré', 'par': _par});
+      }
+      final att = corpsAttribution(utilisateur: _attribue(c.utilisateur, c.utilisateurLibelle, c.profil), par: _par);
+      if (c.role == 'mobile') {
+        final r = await s.codeMobileEmis(c.etiquette, profil: c.profil ?? 'soignant', fonction: c.fonction, service: c.service, attribution: att);
+        if (mounted) await _afficherCode(etiquette: c.etiquette, code: r.code, cle: r.cle, validite: r.validiteSecondes, profil: c.profil ?? '', fonction: c.fonction, utilisateur: c.utilisateurLibelle);
+      } else {
+        final r = await s.codeAppareilEmis(c.etiquette, profil: c.profil, attribution: att);
+        if (mounted) await _afficherCode(etiquette: c.etiquette, code: r.code, validite: r.validiteSecondes, profilPoste: c.profil, utilisateur: c.utilisateurLibelle);
+      }
+    } catch (e) {
+      if (mounted) ToastsSigh.afficher(context, phraseRefusAppairage(e), type: TypeToast.erreur);
+    }
+    await actualiser();
+  }
+
   Future<void> _appairer({required bool mobile}) async {
     final s = source;
     if (s == null) return;
@@ -216,65 +327,114 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
     String? fonction;
     String? service;
     String? profilPoste;
+    UtilisateurAppairable? utilisateur;
+    int? validite;
     final matrice = ContexteEcran.of(context).donnees?.matrice;
     if (mobile) {
       // E1600 : le profil et la fonction sont affectés ICI, par le code ; le téléphone ne les déclare plus.
-      final a = await demanderAffectationMobile(context);
+      final a = await demanderAffectationMobile(context, utilisateurs: _utilisateurs());
       if (a == null || !mounted) return;
       etiquette = a.etiquette;
       profil = a.profil;
       fonction = a.fonction;
       service = a.service;
+      utilisateur = a.utilisateur;
+      validite = a.validiteMinutes;
     } else {
-      final a = await demanderAffectationPoste(context, matrice: matrice);
+      final a = await demanderAffectationPoste(context, matrice: matrice, utilisateurs: _utilisateurs());
       if (a == null || !mounted) return;
       etiquette = a.etiquette;
       profilPoste = a.profil;
+      utilisateur = a.utilisateur;
+      validite = a.validiteMinutes;
       final archive = refusProfilArchive(matrice, profilPoste);
       if (archive != null) {
         ToastsSigh.afficher(context, archive, type: TypeToast.erreur);
         return;
       }
     }
+    final att = corpsAttribution(utilisateur: utilisateur, validiteMinutes: validite, par: _par);
     try {
-      final String code;
-      String? cle;
-      int? validite;
       if (mobile) {
-        final r = await s.codeMobileEmis(etiquette, profil: profil, fonction: fonction, service: service);
-        code = r.code;
-        cle = r.cle;
-        validite = r.validiteSecondes;
+        final r = await s.codeMobileEmis(etiquette, profil: profil, fonction: fonction, service: service, attribution: att);
+        if (mounted) await _afficherCode(etiquette: etiquette, code: r.code, cle: r.cle, validite: r.validiteSecondes, profil: profil, fonction: fonction, utilisateur: utilisateur?.libelle);
       } else {
-        final r = await s.codeAppareilEmis(etiquette, profil: profilPoste);
-        code = r.code;
-        validite = r.validiteSecondes;
+        final r = await s.codeAppareilEmis(etiquette, profil: profilPoste, attribution: att);
+        if (mounted) await _afficherCode(etiquette: etiquette, code: r.code, validite: r.validiteSecondes, profilPoste: profilPoste, utilisateur: utilisateur?.libelle);
       }
-      if (!mounted) return;
-      await afficherModale<void>(context,
-          titre: 'Code d’appairage',
-          sousTitre: etiquette,
-          taille: TailleModale.sm,
-          corps: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SelectableText(code, key: const Key('mra-code'), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700, letterSpacing: 4)),
-            Text(repPhraseValiditeCode(validite), key: const Key('mra-validite'), style: styleMraPetit),
-            if (cle == null && profilPoste != null)
-              Text('Ce code appaire un poste au profil : ${libelleProfilPoste(matrice, profilPoste)}.', key: const Key('mra-affectation-poste'), style: styleMraPetit),
-            if (cle != null) ...[
-              Text('Ce code appaire : ${profil == 'reception' ? libelleProfilMobile(profil) : '${libelleProfilMobile(profil)}, ${mobLibelleFonction(fonction ?? '')}'}.',
-                  key: const Key('mra-affectation'), style: styleMraPetit),
-              const SizedBox(height: 12),
-              const Text('Clé de la clinique à saisir sur le téléphone (ne jamais l’envoyer par messagerie) :'),
-              SelectableText(cle, key: const Key('mra-cle'), style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
-              const SizedBox(height: 4),
-              const Text('QR de la clé : $nonDisponible, la clé s’affiche en texte.', style: styleMraPetit),
-            ],
-          ]),
-          pied: (fermer) => [BoutonSigh(libelle: 'Fermer', onPressed: fermer)]);
       await actualiser();
     } catch (e) {
       if (mounted) ToastsSigh.afficher(context, phraseRefusAppairage(e), type: TypeToast.erreur);
     }
+  }
+
+  /// L'AFFICHAGE UNIQUE du code (il ne se relit jamais ensuite : la mère n'en garde que la référence au tableau), avec Copier et Imprimer.
+  Future<void> _afficherCode(
+      {required String etiquette, required String code, String? cle, int? validite, String profil = '', String? fonction, String? profilPoste, String? utilisateur}) async {
+    final matrice = ContexteEcran.of(context).donnees?.matrice;
+    final c = ContexteEcran.of(context);
+    await afficherModale<void>(context,
+        titre: 'Code d’appairage',
+        sousTitre: etiquette,
+        taille: TailleModale.sm,
+        corps: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SelectableText(code, key: const Key('mra-code'), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700, letterSpacing: 4)),
+          Text(repPhraseValiditeCode(validite), key: const Key('mra-validite'), style: styleMraPetit),
+          const Text('Le code ne s’affiche qu’une fois : le noter, le copier ou l’imprimer maintenant.', key: Key('mra-affichage-unique'), style: styleMraPetit),
+          if (utilisateur != null) Text('Attribué à : $utilisateur.', key: const Key('mra-attribue'), style: styleMraPetit),
+          if (cle == null && profilPoste != null)
+            Text('Ce code appaire un poste au profil : ${libelleProfilPoste(matrice, profilPoste)}.', key: const Key('mra-affectation-poste'), style: styleMraPetit),
+          if (cle != null) ...[
+            Text('Ce code appaire : ${profil == 'reception' ? libelleProfilMobile(profil) : '${libelleProfilMobile(profil)}, ${mobLibelleFonction(fonction ?? '')}'}.',
+                key: const Key('mra-affectation'), style: styleMraPetit),
+            const SizedBox(height: 12),
+            const Text('Clé de la clinique à saisir sur le téléphone (ne jamais l’envoyer par messagerie) :'),
+            SelectableText(cle, key: const Key('mra-cle'), style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+            const SizedBox(height: 4),
+            const Text('QR de la clé : $nonDisponible, la clé s’affiche en texte.', style: styleMraPetit),
+          ],
+        ]),
+        pied: (fermer) => [
+              BoutonSigh(
+                  key: const Key('mra-copier'),
+                  libelle: 'Copier',
+                  icone: LucideIcons.copy,
+                  variante: VarianteBouton.secondaire,
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: code));
+                    if (context.mounted) ToastsSigh.afficher(context, 'Code copié.', type: TypeToast.succes);
+                  }),
+              BoutonSigh(
+                  key: const Key('mra-imprimer'),
+                  libelle: 'Imprimer',
+                  icone: LucideIcons.printer,
+                  variante: VarianteBouton.secondaire,
+                  onPressed: () => afficherApercu(
+                      context,
+                      PieceA4(
+                          titre: 'Code d’appairage',
+                          sousTitre: etiquette,
+                          reference: PieceA4.reference_(c.aujourdhui, ImpressionPoste.prochainNumero()),
+                          utilisateur: _par,
+                          edite: c.aujourdhui,
+                          cartouche: [
+                            ('Appareil', etiquette),
+                            ('Type', cle == null ? 'Poste fileul' : 'Mobile'),
+                            if (utilisateur != null) ('Utilisateur système', utilisateur),
+                            ('Validité', repPhraseValiditeCode(validite)),
+                          ],
+                          blocs: [BlocTexte(code, gras: true), const BlocTexte('Code à usage unique, à saisir sur l’appareil (« Rejoindre une clinique » pour un poste). Ne pas le transmettre par messagerie.')]))),
+              BoutonSigh(libelle: 'Fermer', onPressed: fermer),
+            ]);
+  }
+
+  ({String etat, TonSigh ton}) _etatCode(CodeEnAttente c) {
+    final e = c.annule ? appEtatCodeAnnule : (c.expire.isBefore(maintenant()) ? appEtatCodeExpire : appEtatCodeEmis);
+    return switch (e) {
+      appEtatCodeEmis => (etat: '${appLibelleEtat(e)} (expire ${dateHeureMra(c.expire)})', ton: TonSigh.info),
+      appEtatCodeAnnule => (etat: appLibelleEtat(e), ton: TonSigh.neutre),
+      _ => (etat: appLibelleEtat(e), ton: TonSigh.attention),
+    };
   }
 
   @override
@@ -284,21 +444,41 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
     final actifs = e?.appareils.where((a) => !a.revoque).toList();
     final noms = [for (final a in e?.appareils ?? const <Appareil>[]) (uuid: a.uuid, etiquette: a.etiquette)];
     final ecriture = peutEcrire;
-    final accuses = e == null || e.marqueResync == null
-        ? null
-        : mraAccuses([for (final a in actifs!) a.uuid], e.acksResync);
+    final gerer = _peutGerer;
+    final accuses = e == null || e.marqueResync == null ? null : mraAccuses([for (final a in actifs!) a.uuid], e.acksResync);
+    Map<String, Object?> ligneCode(String id, CodeEnAttente c) {
+      final et = _etatCode(c);
+      return {
+        'id': id,
+        'brut': c,
+        'appareil': c.etiquette.isEmpty ? 'Appareil sans nom' : c.etiquette,
+        'type': _type(c.role),
+        'utilisateur': c.utilisateurLibelle ?? 'Aucun (partagé)',
+        'fonction': c.role == 'mobile' ? libelleFonctionMobile(c.profil, c.fonction) : libelleProfilPoste(matrice, c.profil),
+        'emis': c.creeLe == null ? 'date inconnue' : dateHeureMra(c.creeLe!),
+        'appaire': 'pas encore',
+        'contact': 'jamais',
+        'retard': '—',
+        'horloge': 'inconnue',
+        'version': nonDisponible,
+        'detail': c.annule ? 'Motif : ${c.motif ?? 'non précisé'}' : 'Expire ${dateHeureMra(c.expire)}',
+        'etat': et.etat,
+        'ton': et.ton,
+      };
+    }
+
     return corps([
       grilleKpi([
         kpiMra('Appareils actifs', actifs?.length, icone: LucideIcons.monitorSmartphone),
         kpiMra('Postes fileuls', actifs?.where((a) => a.role == 'fileul').length, icone: LucideIcons.monitor),
         kpiMra('Mobiles', actifs?.where((a) => a.role == 'mobile').length, icone: LucideIcons.smartphone),
-        kpiMra('Horloge à vérifier', e?.derives.length,
-            ton: e == null || e.derives.isEmpty ? TonSigh.succes : TonSigh.attention, icone: LucideIcons.clock),
+        kpiMra('Horloge à vérifier', e?.derives.length, ton: e == null || e.derives.isEmpty ? TonSigh.succes : TonSigh.attention, icone: LucideIcons.clock),
+        kpiMra('Codes en attente', e?.codes.length, icone: LucideIcons.keyRound),
       ]),
       if (ecriture)
         Wrap(spacing: 8, runSpacing: 8, children: [
-          BoutonSigh(libelle: 'Appairer un poste', icone: LucideIcons.monitor, onPressed: () => _appairer(mobile: false)),
-          BoutonSigh(libelle: 'Appairer un mobile', icone: LucideIcons.smartphone, variante: VarianteBouton.secondaire, onPressed: () => _appairer(mobile: true)),
+          if (gerer) BoutonSigh(libelle: 'Appairer un poste', icone: LucideIcons.monitor, onPressed: () => _appairer(mobile: false)),
+          if (gerer) BoutonSigh(libelle: 'Appairer un mobile', icone: LucideIcons.smartphone, variante: VarianteBouton.secondaire, onPressed: () => _appairer(mobile: true)),
           BoutonSigh(libelle: 'Renvoyer vers tous', icone: LucideIcons.refreshCw, variante: VarianteBouton.secondaire, onPressed: _renvoyer),
         ]),
       Align(
@@ -313,85 +493,91 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
                 await actualiser();
                 if (mounted) ToastsSigh.afficher(context, 'Tableau des appareils actualisé.', type: TypeToast.succes);
               })),
+      if (e != null && e.derives.isNotEmpty)
+        NoteSigh('Horloge à vérifier (dérive supérieure à 2 min) : ${e.derives.map((u) => nomAppareil(u, noms)).join(', ')}.', ton: TonSigh.attention),
       if (accuses != null)
         NoteSigh(
             'Dernier renvoi vers tous : ${accuses.recus.length} accusé(s) sur ${accuses.recus.length + accuses.attendus.length}'
             '${accuses.attendus.isEmpty ? '.' : ' ; en attente : ${accuses.attendus.map((u) => nomAppareil(u, noms)).join(', ')} (un poste éteint acquittera à sa reconnexion).'}',
             ton: accuses.attendus.isEmpty ? TonSigh.succes : TonSigh.info),
-      tableauMra(
-        colonnes: [
-          const ColonneTableau(cle: 'appareil', libelle: 'Appareil'),
-          const ColonneTableau(cle: 'type', libelle: 'Type'),
-          const ColonneTableau(cle: 'fonction', libelle: 'Profil et fonction', triable: false),
-          const ColonneTableau(cle: 'agent', libelle: 'Agent', triable: false),
-          const ColonneTableau(cle: 'appaire', libelle: 'Appairé le', triable: false),
-          const ColonneTableau(cle: 'contact', libelle: 'Dernier contact', triable: false),
-          const ColonneTableau(cle: 'retard', libelle: 'Retard', droite: true),
-          const ColonneTableau(cle: 'horloge', libelle: 'Horloge', triable: false),
-          const ColonneTableau(cle: 'version', libelle: 'Version', triable: false),
-          ColonneTableau(cle: 'etat', libelle: 'État', triable: false, rendu: (_, l) => BadgeSigh('${l['etat']}', ton: l['ton'] as TonSigh), texte: (l) => '${l['etat']}'),
-        ],
-        lignes: [
-          // Les codes ÉMIS et pas encore saisis : la ligne existe dès l'émission, « En attente d'appairage » (jamais le code).
-          for (final (i, c) in (e?.codes ?? const <CodeEnAttente>[]).indexed)
-            {
-              'id': 'code:$i',
-              'brut': c,
-              'appareil': c.etiquette.isEmpty ? 'Appareil sans nom' : c.etiquette,
-              'type': _type(c.role),
-              'fonction': c.role == 'mobile' ? libelleFonctionMobile(c.profil, c.fonction) : libelleProfilPoste(matrice, c.profil),
-              'agent': nonDisponible,
-              'appaire': 'pas encore',
-              'contact': 'jamais',
-              'retard': '—',
-              'horloge': 'inconnue',
-              'version': nonDisponible,
-              'etat': 'En attente d’appairage (expire ${dateHeureMra(c.expire)})',
-              'ton': TonSigh.info,
-            },
-          for (final a in e?.appareils ?? const <Appareil>[])
-            {
-              'id': a.uuid,
-              'brut': a,
-              'appareil': a.etiquette.isEmpty ? a.uuid : a.etiquette,
-              'type': _type(a.role),
-              'fonction': a.role == 'mobile' ? libelleFonctionMobile(a.profil, a.fonction) : libelleProfilPoste(matrice, a.profil),
-              'agent': nonDisponible,
-              'appaire': a.appaireLe == null ? 'date inconnue' : dateHeureMra(a.appaireLe!),
-              'contact': ageDepuis(a.dernierContact, maintenant()),
-              'retard': mraRetard(e!.seqMax, a.derniereSeq),
-              'horloge': a.dernierContact == null
-                  ? 'inconnue'
-                  : e.derives.contains(a.uuid)
-                      ? 'À vérifier (écart ${(a.deriveMs / 60000).round()} min)'
-                      : 'Conforme',
-              'version': nonDisponible,
-              'etat': a.revoque ? 'Révoqué' : (e.bloques.contains(a.uuid) ? 'Bloqué' : 'Appairé'),
-              'ton': a.revoque ? TonSigh.danger : (e.bloques.contains(a.uuid) ? TonSigh.attention : TonSigh.succes),
-            }
-        ],
-        messageVide: e == null ? 'Appareils $nonDisponible.' : 'Aucun appareil appairé.',
-        indiceVide: e == null ? 'Le service de la mère ne répond pas.' : 'Appairer un poste ou un mobile pour commencer.',
-        nomExport: 'appareils',
-        triInitial: 'appareil',
-        actionsLigne: ecriture
-            ? (ctx, l) {
-                final a = l['brut'];
-                if (a is! Appareil) return const <Widget>[];
-                return [
-                  if (!a.revoque && e!.bloques.contains(a.uuid))
-                    BoutonSigh(libelle: 'Débloquer', taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => geste((x) => x.debloquer(a.uuid), ok: 'Appareil débloqué.')),
-                  if (!a.revoque)
-                    BoutonSigh(libelle: 'Révoquer', taille: TailleBouton.sm, variante: VarianteBouton.danger, onPressed: () => _revoquer(a)),
-                ];
-              }
-            : null,
-      ),
+      sectionMra(
+          'Appairage des postes et des mobiles',
+          tableauMra(
+            colonnes: [
+              const ColonneTableau(cle: 'appareil', libelle: 'Appareil'),
+              const ColonneTableau(cle: 'type', libelle: 'Type'),
+              const ColonneTableau(cle: 'utilisateur', libelle: 'Utilisateur système'),
+              const ColonneTableau(cle: 'fonction', libelle: 'Profil et fonction', triable: false),
+              ColonneTableau(cle: 'etat', libelle: 'État', triable: false, rendu: (_, l) => BadgeSigh('${l['etat']}', ton: l['ton'] as TonSigh), texte: (l) => '${l['etat']}'),
+              const ColonneTableau(cle: 'emis', libelle: 'Code émis le', triable: false),
+              const ColonneTableau(cle: 'appaire', libelle: 'Appairé le', triable: false),
+              const ColonneTableau(cle: 'detail', libelle: 'Échéance ou motif', triable: false),
+              const ColonneTableau(cle: 'contact', libelle: 'Dernier échange', triable: false),
+              const ColonneTableau(cle: 'retard', libelle: 'Retard', droite: true),
+              const ColonneTableau(cle: 'horloge', libelle: 'Horloge', triable: false),
+              const ColonneTableau(cle: 'version', libelle: 'Version', triable: false),
+            ],
+            lignes: [
+              // Les codes ÉMIS et pas encore saisis : la ligne existe dès l'émission, « Code émis » (jamais le code).
+              for (final (i, c) in (e?.codes ?? const <CodeEnAttente>[]).indexed) ligneCode('code:${c.ref ?? i}', c),
+              for (final a in e?.appareils ?? const <Appareil>[])
+                {
+                  'id': a.uuid,
+                  'brut': a,
+                  'appareil': a.etiquette.isEmpty ? a.uuid : a.etiquette,
+                  'type': _type(a.role),
+                  'utilisateur': a.utilisateurLibelle ?? 'Aucun (partagé)',
+                  'fonction': '${a.role == 'mobile' ? libelleFonctionMobile(a.profil, a.fonction) : libelleProfilPoste(matrice, a.profil)}'
+                      '${a.profilVersion == null || a.role == 'mobile' ? '' : ' (version du ${dateHeureMra(a.profilVersion!)})'}',
+                  'emis': '—',
+                  'appaire': a.appaireLe == null ? 'date inconnue' : dateHeureMra(a.appaireLe!),
+                  'detail': a.revoque ? '${a.revoqueLe == null ? 'Date non renseignée' : 'Le ${dateHeureMra(a.revoqueLe!)}'} : ${a.motifRevocation ?? 'motif non renseigné'}' : '—',
+                  'contact': ageDepuis(a.dernierContact, maintenant()),
+                  'retard': mraRetard(e!.seqMax, a.derniereSeq),
+                  'horloge': a.dernierContact == null
+                      ? 'inconnue'
+                      : e.derives.contains(a.uuid)
+                          ? 'À vérifier (écart ${(a.deriveMs / 60000).round()} min)'
+                          : 'Conforme',
+                  'version': a.version ?? nonDisponible,
+                  'etat': a.revoque ? appLibelleEtat(appEtatRevoque) : (e.bloques.contains(a.uuid) ? appLibelleEtat(appEtatBloque) : appLibelleEtat(appEtatAppaire)),
+                  'ton': a.revoque ? TonSigh.danger : (e.bloques.contains(a.uuid) ? TonSigh.attention : TonSigh.succes),
+                },
+              // Les codes jamais utilisés, EXPIRÉS ou ANNULÉS : ils restent au registre (RG-14).
+              for (final (i, c) in (e?.codesClos ?? const <CodeEnAttente>[]).indexed) ligneCode('clos:${c.ref ?? i}', c),
+            ],
+            messageVide: e == null ? 'Appareils $nonDisponible.' : 'Aucun appareil appairé.',
+            indiceVide: e == null ? 'Le service de la mère ne répond pas.' : 'Appairer un poste ou un mobile pour commencer.',
+            nomExport: 'appareils',
+            triInitial: 'appareil',
+            actionsLigne: ecriture
+                ? (ctx, l) {
+                    final b = l['brut'];
+                    if (b is CodeEnAttente) {
+                      if (!gerer || b.ref == null) return const <Widget>[];
+                      final enAttente = !b.annule && b.expire.isAfter(maintenant());
+                      return [
+                        if (enAttente) BoutonSigh(libelle: 'Modifier', taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _modifierCode(b)),
+                        BoutonSigh(libelle: 'Régénérer', taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _regenerer(b)),
+                        if (enAttente) BoutonSigh(libelle: 'Annuler le code', taille: TailleBouton.sm, variante: VarianteBouton.danger, onPressed: () => _annuler(b)),
+                      ];
+                    }
+                    if (b is! Appareil) return const <Widget>[];
+                    return [
+                      if (!b.revoque && e!.bloques.contains(b.uuid))
+                        BoutonSigh(libelle: 'Débloquer', taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => geste((x) => x.debloquer(b.uuid), ok: 'Appareil débloqué.')),
+                      if (!b.revoque && gerer) BoutonSigh(libelle: 'Modifier', taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _modifierAppareil(b)),
+                      if (!b.revoque && gerer) BoutonSigh(libelle: 'Révoquer', taille: TailleBouton.sm, variante: VarianteBouton.danger, onPressed: () => _revoquer(b)),
+                    ];
+                  }
+                : null,
+          )),
       carteGestes([
-        ('Appairer un poste, Appairer un mobile', 'génère un code à usage unique, dont la durée de validité est celle que la mère annonce (réglage de la clinique) ; le mobile reçoit aussi la clé de la clinique.'),
-        ('Renvoyer vers tous', 'demande à chaque poste un tirage complet ; les accusés se lisent ci-dessus et au journal des opérations.'),
-        ('Révoquer', 'coupe la synchronisation de l’appareil ; ses données locales sont conservées (aucune suppression).'),
-        ('Agent et Version', '$nonDisponible : la mère ne tient ni l’agent connecté ni la version de l’application de chaque appareil.'),
+        ('Appairer un poste, Appairer un mobile', 'génère un code à usage unique ATTRIBUÉ à un utilisateur système (son rôle est le profil du poste), affiché une seule fois (Copier, Imprimer) ; durée de validité choisie ou réglée par la clinique.'),
+        ('Modifier', 'un code en attente : nom, utilisateur, profil ; un appareil appairé : nom, utilisateur, profil (nouvelle version datée, reçue à son prochain échange).'),
+        ('Régénérer, Annuler le code', 'un nouveau code remplace l’ancien (annulé) ; un code annulé ou expiré reste au registre.'),
+        ('Révoquer', 'motif obligatoire ; l’appareil est coupé à son prochain échange ; ses données locales sont conservées ; la ligne reste (aucune suppression).'),
+        ('Notifications', 'chaque événement (code émis, modifié, annulé, expiré ; appareil appairé, modifié, révoqué ; échec d’appairage) est écrit au journal et annoncé à la cloche des rôles qui gèrent l’appairage.'),
       ]),
     ]);
   }

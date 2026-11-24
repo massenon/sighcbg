@@ -57,10 +57,11 @@ ChampDef champUtilisateurSysteme(List<UtilisateurAppairable> utilisateurs, {bool
       type: TypeChamp.select,
       requis: true,
       col: ColChamp.plein,
-      sansPreselection: true,
+      // Aucun choix d'office quand des comptes existent : l'administrateur désigne l'utilisateur (un code ne s'attribue pas par défaut au premier de la liste).
+      sansPreselection: utilisateurs.isNotEmpty,
       options: [
         for (final u in utilisateurs) OptionChamp(u.id, u.libelle),
-        if (partage) const OptionChamp(valeurPostePartage, 'Poste partagé : aucun utilisateur attribué'),
+        OptionChamp(valeurPostePartage, partage ? 'Poste partagé : aucun utilisateur attribué' : 'Aucun utilisateur attribué'),
       ],
       aide: 'Le code d’appairage est ATTRIBUÉ à cet utilisateur : le poste qui le saisit n’ouvre de session que pour lui, et son rôle devient le profil du poste. '
           'Liste : comptes actifs, avec leur rôle, qui n’ont pas déjà un appairage actif ou un code en attente.',
@@ -256,7 +257,7 @@ Future<ModificationAppairage?> demanderModificationAppairage(BuildContext contex
       ),
   ], {
     'etiquette': etiquette,
-    'utilisateur': actuel?.id ?? (poste ? valeurPostePartage : null),
+    'utilisateur': actuel?.id ?? valeurPostePartage,
     'profil': profilActuel ?? '',
   });
   final v = await afficherModale<Map<String, Object?>>(context,
