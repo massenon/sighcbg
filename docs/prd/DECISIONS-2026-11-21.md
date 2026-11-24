@@ -428,3 +428,14 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Pastille de synchronisation | Fileul fraîchement appairé | À CORRIGER : tant qu'un fileul appairé n'a pas fait son premier échange réussi avec la mère, la pastille ne dit pas « Synchronisé » mais « En attente du premier échange » |
 | Tests | Stabilité | À CORRIGER : les deux tests sensibles à la charge (`silence_par_poste_e2e`, `assistant_mesure_test`) ne dépendent plus de la charge de la machine ; suite complète relancée après les corrections |
 | Installateur | OCR | Reconstruire AVEC le moteur de lecture des scans (OCR) ; essai piloté demandé (« go ») ; les décisions en suspens se valident une à une |
+
+## Validations du 24/11/2026 (décisions en suspens)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Paie | Validation de la paie | VALIDÉ : le RH valide la paie (droit d'écrire `m11-validation`, comme sa fiche le prévoit) ; le comptable la lit seulement. Réglable par la fiche de rôle |
+| Responsable Assurance | Geste `emettre_facture_tiers` | VALIDÉ : OUI, avec l'écran « Factures à un tiers » (règlements, lettrage) et la commande « Émettre la facture à l'entreprise » ; son manuel est complété |
+| Fiche du personnel | Naissance, sortie, motif de sortie | VALIDÉ : réservés au RH, à la DAF et à la Direction ; l'équipe ne les voit pas (titre médical et numéro d'ordre restent visibles) |
+| Demande d'accès | Délais de relance 30, 60 et 120 minutes | VALIDÉS comme valeurs par défaut, réglables (réglages datés) |
+| Assistant | Neuf fiches d'aide | RESTENT « à valider » : seul le professionnel nommé peut les valider (Q94) |
+| AIB | Taux de 1 % et 3 % | NON TRANCHÉS : restent « non arrêtés » ; 0 % appliqué, refus de vente à un acheteur à IFU actif conservé |
