@@ -269,7 +269,8 @@ class Fileul {
   }
 
 
-  /// LE CLIENT DES SCANS de ce poste : dépose chez la mère et relit chez elle, par blocs scellés AES-256-GCM (clé de clinique). Le relais n'est pas sur ce chemin.
+  /// LE CLIENT DES SCANS de ce poste : dépose chez la mère et relit chez elle, par blocs scellés AES-256-GCM (clé de clinique). Depuis le 24/11/2026 (limites du relais
+  /// corrigées) le transport suit le chemin du poste (`appelFichiers` : réseau local, relais, ou les deux) ; au relais chaque bloc est en plus enveloppé par la clé d'appareil.
   /// Refus nommé `CLE_ABSENTE` si le poste n'a pas la clé de clinique.
   ClientFichiers clientFichiers({String famille = 'patient', String? cleClinique}) {
     final cle = cleClinique ?? cfg.cleClinique;
@@ -280,17 +281,7 @@ class Fileul {
     return ClientFichiers(
         famille: famille,
         prefixe: '/sync/fichier',
-        appeler: (m, c, b) async {
-          try {
-            return (200, await http1(m, c, b is Map<String, Object?> ? b : null));
-          } on _ErrHttp catch (e) {
-            return (e.statut, e.corps);
-          } on SocketException catch (e) {
-            return (503, {'code': 'mere_injoignable', 'motif': 'La mère ne répond pas : ${e.message}.', 'geste': 'Réessayer quand la mère est joignable (un dépôt est refusé, jamais gardé à moitié).'});
-          } on TimeoutException {
-            return (503, {'code': 'mere_injoignable', 'motif': 'La mère n’a pas répondu à temps.', 'geste': 'Réessayer quand la mère est joignable.'});
-          }
-        },
+        appeler: appelFichiers,
         scelle: ScelleFichiers((charge, n) => env.chiffrer(charge, id: 'fichier-${charge['sha']}-${charge['index']}', appareil: uuid, dir: 'fichier', n: n), env.dechiffrer));
   }
 
@@ -755,8 +746,21 @@ class Fileul {
         base.exec("INSERT INTO plage(nom,prochain,fin,annee) VALUES(?,?,?,?) ON CONFLICT(nom) DO UPDATE SET prochain=excluded.prochain, fin=excluded.fin, annee=excluded.annee",
             [nomPlage, j['debut'], j['fin'], j['annee']]);
         return (200, j);
+      // BAIL DE STOCK (24/11/2026) : par le relais au chemin `relais`, ou au chemin `les_deux` quand la mère ne répond pas en réseau local ; un refus de la mère reste son refus.
+      case 'POST /bail' when chemin == cheminFileulRelais:
+        return bailParRelais(b);
       case 'POST /bail':
-        final j2 = await http1('POST', '/sync/bail', {'article': b['article'], 'qte': b['qte']});
+        final Map<String, Object?> j2;
+        try {
+          j2 = await http1('POST', '/sync/bail', {'article': b['article'], 'qte': b['qte']});
+        } on _ErrHttp {
+          rethrow;
+        } on _Suspendu {
+          rethrow;
+        } catch (_) {
+          if (chemin == cheminFileulLesDeux) return bailParRelais(b);
+          rethrow;
+        }
         base.exec('INSERT INTO baux(article,reste) VALUES(?,?) ON CONFLICT(article) DO UPDATE SET reste=reste+excluded.reste', [b['article'], j2['accorde']]);
         return (200, j2);
       case 'POST /ecrire':

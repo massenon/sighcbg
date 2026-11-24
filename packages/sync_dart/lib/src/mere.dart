@@ -1581,16 +1581,7 @@ class Mere {
         return allouerPlage('mere', b['nom'] ?? 'patients', max(1, min(nb(b['taille']).toInt() == 0 ? 50 : nb(b['taille']).toInt(), 1000)), nb(b['minimum']).toInt(), annee: b['annee']);
       case 'POST /sync/bail':
         final app3 = await auth(req);
-        return base.tx(() async {
-          final f = await lire('stock', '${b['article']}');
-          if (f == null) throw Err(422, 'fiche_inconnue', 'Article inconnu : ${b['article']}');
-          final dispo = (f.data['qte'] as num) - await reserve('${b['article']}');
-          final accorde = max(0, min(nb(b['qte']), dispo));
-          await base.exec('INSERT INTO baux(appareil,article,reste) VALUES(?,?,?) ON CONFLICT(appareil,article) DO UPDATE SET reste=baux.reste+excluded.reste',
-              [app3.uuid, b['article'], accorde]);
-          final reste = (await base.select('SELECT reste FROM baux WHERE appareil=? AND article=?', [app3.uuid, b['article']])).first['reste'];
-          return {'accorde': accorde, 'reste': reste};
-        });
+        return base.tx(() => accorderBail(app3.uuid, '${b['article']}', b['qte']));
       case 'POST /sync/ack-resync':
         final app4 = await auth(req);
         await base.exec('INSERT INTO acks(marque,appareil) VALUES(?,?) ON CONFLICT DO NOTHING', ['${b['marque']}', app4.uuid]);
@@ -1767,6 +1758,8 @@ class Mere {
               '${r['uuid']}'
           ],
           'relais_adresse': adresseRelais,
+          // ALERTE DE SILENCE PAR POSTE (24/11/2026, lot G) : les appareils que le relais dit silencieux (identifiant, type, dernier signe, délai, début), effacés à leur retour.
+          'silences': jsonDecode(await base.meta('silences_relais') ?? '[]'),
           // Le chemin du dernier échange de chaque poste fileul (`local` ou `relais`) ; absent : jamais échangé.
           'chemins': {for (final r in await base.select("SELECT k, v FROM meta WHERE k LIKE 'chemin:%'")) '${r['k']}'.substring('chemin:'.length): '${r['v']}'},
           // Les codes ÉMIS et pas encore saisis (jamais le code lui-même, seulement sa RÉFÉRENCE) : le tableau des appareils montre « Code émis » dès l'émission.
@@ -2140,6 +2133,43 @@ class Mere {
     }
   }
 
+  /// UN BAIL DE STOCK (part réservée à un poste, consommable hors ligne sans jamais rendre le stock négatif : RG-03). Le même calcul pour le réseau local (`POST /sync/bail`) et
+  /// pour le relais (message `bail`, ADR-0010, 24/11/2026). Sous la transaction de l'appelant.
+  Future<Map<String, Object?>> accorderBail(String appareil, String article, Object? qte) async {
+    final f = await lire('stock', article);
+    if (f == null) throw Err(422, 'fiche_inconnue', 'Article inconnu : $article', {'geste': 'Vérifier l’article demandé (référence du stock de la mère).'});
+    final dispo = (f.data['qte'] as num) - await reserve(article);
+    final accorde = max(0, min(nb(qte), dispo));
+    await base.exec('INSERT INTO baux(appareil,article,reste) VALUES(?,?,?) ON CONFLICT(appareil,article) DO UPDATE SET reste=baux.reste+excluded.reste', [appareil, article, accorde]);
+    final reste = (await base.select('SELECT reste FROM baux WHERE appareil=? AND article=?', [appareil, article])).first['reste'];
+    return {'accorde': accorde, 'reste': reste};
+  }
+
+  /// LES SCANS PAR LE RELAIS (24/11/2026, limites du relais corrigées) : une demande `fichier` déposée par un poste fileul au relais (chiffrée par SA clé d'appareil) est servie
+  /// par EXACTEMENT les mêmes fonctions que `/sync/fichier/*` en réseau local : chaque bloc (au plus [tailleBloc] octets) reste scellé par la clé de clinique À L'INTÉRIEUR de
+  /// l'enveloppe d'appareil ; la reprise est celle du réseau local (`etat` dit les blocs déjà reçus). Liste FERMÉE de quatre demandes ; un téléphone n'y a pas droit (RG-13).
+  /// Rend (statut, corps) : un refus est nommé (`code`, `motif`, `geste`), jamais levé.
+  Future<(int, Map<String, Object?>)> fichierParRelais(Appareil app, String methode, String chemin, Map<String, Object?> corps) async {
+    try {
+      if (app.role == 'mobile') throw Err(403, 'mobile_sans_scans', 'Un téléphone ne reçoit ni courrier ni document de dossier patient (RG-13).', {'geste': 'Utiliser un poste.'});
+      final u = Uri.parse(chemin);
+      final q = u.queryParameters;
+      switch ('$methode ${u.path}') {
+        case 'GET /sync/fichier/info':
+          return (200, _infoFichiers());
+        case 'GET /sync/fichier/etat':
+          return (200, _etatFichier(q['sha'] ?? ''));
+        case 'POST /sync/fichier/bloc':
+          return (200, await _recevoirFichier(app.uuid, corps, scelle: true));
+        case 'GET /sync/fichier/bloc':
+          return (200, await _servirFichier(app.uuid, q, scelle: true));
+      }
+      return (404, {'code': 'demande_inconnue', 'motif': 'Demande de fichier inconnue : $methode ${u.path}.', 'geste': 'Mettre à jour le poste.'});
+    } on Err catch (e) {
+      return (e.statut, e.corps);
+    }
+  }
+
   Future<Map<String, Object?>> _servirFichier(String appareil, Map<String, String> q, {required bool scelle}) async {
     final s = _stock();
     try {
@@ -2399,6 +2429,18 @@ class Mere {
       c.close(force: true);
     }
     final ancienne = adresseRelais;
+    // MESSAGE DÉDIÉ SUR LE TÉLÉPHONE (24/11/2026) : avant de quitter l'ancien relais, la mère dépose dans la boîte de chaque téléphone actif l'annonce « à réappairer » (avec l'adresse du
+    // nouveau relais, pour la saisie du nouveau code). Au mieux : l'ancien relais éteint, le téléphone le dira par « relais injoignable » ou « à réappairer » (jeton inconnu du nouveau).
+    if (ancienne.isNotEmpty && pont.actif) {
+      try {
+        await verrou.executer(() async {
+          for (final t in await base.select("SELECT uuid FROM appareils WHERE etat='actif' AND role='mobile'")) {
+            await pont.publier('${t['uuid']}', {'type': 'a_reappairer', 'adresse': adresse});
+          }
+        });
+        await pont.expedier().timeout(delai * 4);
+      } catch (_) {/* ancien relais injoignable : rien n'empêche le changement */}
+    }
     final marques = await verrou.executer(() async {
       await base.poserMeta('relais_adresse', adresse);
       await base.poserMeta('relais_secret', secret);

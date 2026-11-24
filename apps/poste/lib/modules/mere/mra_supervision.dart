@@ -636,6 +636,12 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
             'À réappairer après le changement de relais : ${e.aReappairer.map((u) => nomAppareil(u, noms)).join(', ')}. Un poste qui joint la mère en réseau local se relie seul ; sinon, lui donner un nouveau code (et, hors du bâtiment, une clé d’appairage).',
             key: const Key('mra-a-reappairer'),
             ton: TonSigh.attention),
+      // ALERTE DE SILENCE PAR POSTE (24/11/2026, lot G) : le relais dit qui ne donne plus signe au-delà du délai de son type ; la ligne s'efface d'elle-même au retour de l'appareil.
+      if (e != null && e.silences.isNotEmpty)
+        NoteSigh(
+            'Silencieux au relais : ${e.silences.entries.map((s) => '${nomAppareil(s.key, noms)} (${s.value.dernierSigne == null ? 'jamais vu' : 'dernier signe ${ageDepuis(DateTime.fromMillisecondsSinceEpoch(s.value.dernierSigne!), maintenant())}'}, délai ${s.value.seuilMin} min)').join(', ')}. Vérifier qu’il est allumé et relié ; l’alerte s’efface d’elle-même à son retour.',
+            key: const Key('mra-silencieux'),
+            ton: TonSigh.attention),
       Align(
           alignment: Alignment.centerLeft,
           child: BoutonSigh(
@@ -709,12 +715,14 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
                       ? appLibelleEtat(appEtatRevoque)
                       : e.aReappairer.contains(a.uuid)
                           ? 'À réappairer'
+                          : e.silences.containsKey(a.uuid)
+                          ? 'Silencieux'
                           : (e.bloques.contains(a.uuid)
                               ? appLibelleEtat(appEtatBloque)
                               : e.aReappairerPin.contains(a.uuid)
                                   ? appLibelleEtat(appEtatAReappairerPin)
                                   : appLibelleEtat(appEtatAppaire)),
-                  'ton': a.revoque ? TonSigh.danger : (e.aReappairer.contains(a.uuid) || e.bloques.contains(a.uuid) || e.aReappairerPin.contains(a.uuid) ? TonSigh.attention : TonSigh.succes),
+                  'ton': a.revoque ? TonSigh.danger : (e.aReappairer.contains(a.uuid) || e.silences.containsKey(a.uuid) || e.bloques.contains(a.uuid) || e.aReappairerPin.contains(a.uuid) ? TonSigh.attention : TonSigh.succes),
                 },
               // Les codes jamais utilisés, EXPIRÉS ou ANNULÉS : ils restent au registre (RG-14).
               for (final (i, c) in (e?.codesClos ?? const <CodeEnAttente>[]).indexed) ligneCode('clos:${c.ref ?? i}', c),

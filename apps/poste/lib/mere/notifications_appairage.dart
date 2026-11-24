@@ -106,8 +106,19 @@ class NotificationsAppairage {
             'lue': false,
             'creeLe': _horloge().toUtc().toIso8601String(),
             'statut': 'actif',
+            // L'événement et l'appareil (identifiant technique) : le RETOUR d'un appareil silencieux efface sa notification de silence (24/11/2026, lot G).
+            'evenement': e['type'],
+            if (e['appareil'] != null) 'appareil': e['appareil'],
           }, prefixe: 'NOT');
           n++;
+        }
+        // ALERTE DE SILENCE PAR POSTE : au retour de l'appareil, la notification de silence encore non lue est marquée lue d'elle-même (aucun geste à faire).
+        if (e['type'] == appEvtAppareilDeRetour && e['appareil'] != null) {
+          for (final x in notifs.toutes.toList()) {
+            if (x['type'] == appTypeNotification && x['evenement'] == appEvtAppareilSilencieux && x['appareil'] == e['appareil'] && x['lue'] != true) {
+              notifs.mettreAJour(x['id'], {'lue': true, 'resolueLe': _horloge().toUtc().toIso8601String()}, journaliser: false);
+            }
+          }
         }
       }
       return n;

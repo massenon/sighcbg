@@ -41,7 +41,14 @@ async function attendre(cond, ms = 10000) {
     await dormir(60);
   }
 }
-function portLibre() { return new Promise((ok) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => ok(p)); }); }); }
+/* STABILITÉ EN PARALLÈLE (24/11/2026) : plus aucun port « deviné » d'avance. Chaque processus (mère, poste, mobile,
+   relais, commutateur) écoute sur le port 0 et le SYSTÈME lui en donne un libre ; il l'annonce (IPC `{port}` ou
+   `PRET <port>`) et le banc l'adopte. Un processus relancé reçoit un nouveau port et les commutateurs sont redirigés :
+   l'ancien schéma (port tiré puis fermé, réutilisé à la relance) laissait une fenêtre où un autre banc lancé en
+   même temps prenait le port (cause prouvée et décrite dans docs/modifications/relais-limites-corrigees-24-11.md). */
+/* Le serveur PHP lancé par relais-laravel.js (pid annoncé par IPC) : tué AVEC l'adaptateur. Un SIGKILL de l'adaptateur
+   ne lui laisse pas la main : le serveur PHP survivait, orphelin, et gardait son port (sous Windows, `pkill` n'existe pas). */
+function tuerPhp(proc) { if (proc && proc.pidPhp) { try { process.kill(proc.pidPhp, 'SIGKILL'); } catch (e) { /* déjà arrêté */ } } }
 async function appel(base, methode, chemin, corps, entetes) {
   const r = await fetch(base + chemin, { method: methode, headers: Object.assign({ 'Content-Type': 'application/json' }, entetes || {}), body: corps ? JSON.stringify(corps) : undefined });
   let j = {}; try { j = await r.json(); } catch (e) { /* vide */ }
@@ -52,9 +59,21 @@ const ouverts = [];
 /* --- le monde d'un scénario ------------------------------------------------------ */
 async function monde(opts = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sigh-banc-'));
-  const m = { dir, fileuls: {}, nbFileuls: 0 };
+  const m = { dir, fileuls: {}, nbFileuls: 0, mobiles: {}, pairs: {}, basesPg: [] };
+  /* `fermer` existe dès la création : un monde qui échoue à moitié (relais qui ne démarre pas) se ferme quand même. */
+  m.fermer = async () => {
+    for (const f of Object.values(m.fileuls)) if (f.proc) f.proc.kill('SIGKILL');
+    for (const x of Object.values(m.mobiles)) if (x.proc) x.proc.kill('SIGKILL');
+    for (const x of Object.values(m.pairs)) { if (x.proc) x.proc.kill('SIGKILL'); x.reseau.arreter(); }
+    if (m.mere && m.mere.proc) m.mere.proc.kill('SIGKILL');
+    if (m.relais && m.relais.proc) { tuerPhp(m.relais.proc); m.relais.proc.kill('SIGKILL'); }
+    if (m.internet) { m.internet.arreter(); m.reseauMobile.arreter(); }
+    if (m.reseau) m.reseau.arreter();
+    await dormir(100);
+    for (const bd of m.basesPg) { try { psql(`DROP DATABASE IF EXISTS ${bd} WITH (FORCE)`); } catch (e) { /* tant pis */ } }
+    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* tant pis */ }
+  };
   ouverts.push(m);
-  const portMere = await portLibre();
   const lancer = (script, args) => new Promise((ok, ko) => {
     /* SIGH_MERE / SIGH_FILEUL / SIGH_MOBILE = dart : le MÊME banc pilote l'exécutable Dart (packages/sync_dart/build/) ;
        l'exécutable annonce « PRET <port> » sur sa sortie standard. On peut MÉLANGER (mère Dart, postes Node…). */
@@ -64,31 +83,38 @@ async function monde(opts = {}) {
       const bin = path.join(__dirname, '..', '..', 'sync_dart', 'build', exe + '_bundle', 'bundle', 'bin', exe);
       const proc = require('node:child_process').spawn(bin, args, { stdio: ['ignore', 'pipe', 'inherit'] });
       let tampon = '';
-      proc.stdout.on('data', (d) => { tampon += d; if (/PRET \d+/.test(tampon)) { proc.stdout.removeAllListeners('data'); proc.stdout.resume(); ok(proc); } });
+      proc.stdout.on('data', (d) => { tampon += d; const p = /PRET (\d+)/.exec(tampon); if (p) { proc.port = +p[1]; proc.stdout.removeAllListeners('data'); proc.stdout.resume(); ok(proc); } });
       proc.once('error', ko); proc.once('exit', (c) => ko(new Error(exe + ' (dart) sorti : ' + c)));
       return;
     }
     const p = fork(path.join(__dirname, script), args, { stdio: ['ignore', 'ignore', 'inherit', 'ipc'], execArgv: ['--no-warnings'] });
-    p.once('message', () => ok(p)); p.once('error', ko);
+    /* Le port RÉEL est celui que l'enfant annonce ; un enfant qui meurt avant d'être prêt échoue tout de suite (nommé), au lieu de bloquer le scénario 150 s. */
+    p.once('message', (msg) => { p.port = msg && msg.port; p.pidPhp = msg && msg.pid_php; ok(p); }); p.once('error', ko);
+    p.once('exit', (c) => ko(new Error(script + ' sorti avant d’être prêt (code ' + c + ')')));
   });
-  m.mobiles = {};
   if (opts.relais) {
-    const portRel = await portLibre();
+    /* Les commutateurs qui visent le relais : redirigés quand le relais relancé reçoit un nouveau port. */
+    const versRelais = [];
     m.relais = {
-      port: portRel, proc: null,
-      async demarrer() { m.relais.proc = await lancer(process.env.SIGH_RELAIS === 'laravel' ? 'relais-laravel.js' : 'relais.js', [`--port=${portRel}`, `--db=${path.join(dir, 'relais.sqlite')}`, '--banc=1', `--sauvegardes=${path.join(dir, 'sauvegardes-relais')}`, `--seuil-battement=${opts.seuilBattement || 300000}`]); },
-      tuer() { if (m.relais.proc) { m.relais.proc.kill('SIGKILL'); m.relais.proc = null; } return dormir(80); },
-      direct: (methode, chemin, corps, ent) => appel(`http://127.0.0.1:${portRel}`, methode, chemin, corps, Object.assign({ 'x-mere': 'secret-mere' }, ent || {})),
-      brut: (methode, chemin, corps, ent) => appel(`http://127.0.0.1:${portRel}`, methode, chemin, corps, ent),
+      port: 0, proc: null, versRelais,
+      async demarrer() {
+        m.relais.proc = await lancer(process.env.SIGH_RELAIS === 'laravel' ? 'relais-laravel.js' : 'relais.js', ['--port=0', `--db=${path.join(dir, 'relais.sqlite')}`, '--banc=1', `--sauvegardes=${path.join(dir, 'sauvegardes-relais')}`, `--seuil-battement=${opts.seuilBattement || 300000}`]);
+        m.relais.port = m.relais.proc.port;
+        for (const c of versRelais) c.portMere = m.relais.port;
+      },
+      tuer() { if (m.relais.proc) { tuerPhp(m.relais.proc); m.relais.proc.kill('SIGKILL'); m.relais.proc = null; } return dormir(80); },
+      direct: (methode, chemin, corps, ent) => appel(`http://127.0.0.1:${m.relais.port}`, methode, chemin, corps, Object.assign({ 'x-mere': 'secret-mere' }, ent || {})),
+      brut: (methode, chemin, corps, ent) => appel(`http://127.0.0.1:${m.relais.port}`, methode, chemin, corps, ent),
     };
     await m.relais.demarrer();
-    m.internet = new Commutateur(portRel); m.portInternet = await m.internet.demarrer();
-    m.reseauMobile = new Commutateur(portRel); m.portMobile = await m.reseauMobile.demarrer();
+    m.internet = new Commutateur(m.relais.port); m.portInternet = await m.internet.demarrer();
+    m.reseauMobile = new Commutateur(m.relais.port); m.portMobile = await m.reseauMobile.demarrer();
+    versRelais.push(m.internet, m.reseauMobile);
   }
   m.mere = {
-    port: portMere, proc: null, db: path.join(dir, 'mere.sqlite'), opts: {},
+    port: 0, proc: null, db: path.join(dir, 'mere.sqlite'), opts: {},
     async demarrer() {
-      const a = [`--port=${portMere}`, `--db=${m.mere.db}`, `--admin=${ADMIN}`, ...(opts.codeTtl ? [`--code-ttl=${opts.codeTtl}`] : []), `--jeton-ttl=${opts.jetonTtl || 86400000}`];
+      const a = ['--port=0', `--db=${m.mere.db}`, `--admin=${ADMIN}`, ...(opts.codeTtl ? [`--code-ttl=${opts.codeTtl}`] : []), `--jeton-ttl=${opts.jetonTtl || 86400000}`];
       if (opts.relais) a.push(`--relais=http://127.0.0.1:${m.portInternet}`, '--secret-relais=secret-mere');
       if (m.mere.opts.cle) a.push(`--cle=${m.mere.opts.cle}`);
       if (m.mere.opts.restaurer) a.push('--restaurer=1');
@@ -96,13 +122,14 @@ async function monde(opts = {}) {
       if (m.mere.opts.fichiers) a.push(`--fichiers=${m.mere.opts.fichiers}`); // le dossier des SCANS de la mère (jamais le relais)
       a.push('--droits=' + (m.mere.opts.droits || process.env.SIGH_DROITS || 'banc'), '--droits-banc=' + path.join(__dirname, 'droits-banc.json')); // la mère Dart : droits du banc par défaut ici, la matrice RBAC en production
       m.mere.proc = await lancer('mere.js', a);
+      m.mere.port = m.mere.proc.port;
+      if (m.reseau) m.reseau.portMere = m.mere.port; // les postes passent par le commutateur : il suit la mère relancée
     },
     tuer() { if (m.mere.proc) { m.mere.proc.kill('SIGKILL'); m.mere.proc = null; } return dormir(80); },
-    admin: (methode, chemin, corps) => appel(`http://127.0.0.1:${portMere}`, methode, chemin, corps, { 'x-admin': ADMIN }),
-    direct: (methode, chemin, corps, entetes) => appel(`http://127.0.0.1:${portMere}`, methode, chemin, corps, entetes),
+    admin: (methode, chemin, corps) => appel(`http://127.0.0.1:${m.mere.port}`, methode, chemin, corps, { 'x-admin': ADMIN }),
+    direct: (methode, chemin, corps, entetes) => appel(`http://127.0.0.1:${m.mere.port}`, methode, chemin, corps, entetes),
   };
   /* Une base pour la mère : un fichier SQLite, ou — avec SIGH_MERE_DB=pg — une base PostgreSQL jetable. */
-  m.basesPg = [];
   m.baseMere = async (nom) => {
     if (!PG_URL) return path.join(dir, `mere-${nom}.sqlite`);
     if (process.env.SIGH_MERE !== 'dart') throw new Error('SIGH_MERE_DB=pg exige SIGH_MERE=dart (la mère Node reste sur SQLite)');
@@ -112,16 +139,16 @@ async function monde(opts = {}) {
   };
   m.mere.db = await m.baseMere('principale');
   await m.mere.demarrer();
-  m.reseau = new Commutateur(portMere);
+  m.reseau = new Commutateur(m.mere.port);
   m.portReseau = await m.reseau.demarrer();
 
   m.fileul = async (nom, o = {}) => {
-    const port = await portLibre();
     const fil = {
-      nom, port, proc: null, base: `http://127.0.0.1:${port}`,
+      nom, port: 0, proc: null, get base() { return `http://127.0.0.1:${fil.port}`; },
       async demarrer() {
-        fil.proc = await lancer('fileul.js', [`--port=${port}`, `--mere=http://127.0.0.1:${m.portReseau}`, `--db=${path.join(dir, nom + '.sqlite')}`,
+        fil.proc = await lancer('fileul.js', ['--port=0', `--mere=http://127.0.0.1:${m.portReseau}`, `--db=${path.join(dir, nom + '.sqlite')}`,
           `--nom=${nom}`, `--horloge-decalage-ms=${o.decalage || 0}`, ...(o.cleClinique ? [`--cle-clinique=${o.cleClinique}`] : [])]);
+        fil.port = fil.proc.port;
       },
       tuer() { if (fil.proc) { fil.proc.kill('SIGKILL'); fil.proc = null; } return dormir(80); },
       get: (chemin) => appel(fil.base, 'GET', chemin).then((r) => r.json),
@@ -145,10 +172,9 @@ async function monde(opts = {}) {
     return fil;
   };
   m.mobile = async (nom, o = {}) => {
-    const port = await portLibre();
     const mob = {
-      nom, port, proc: null, base: `http://127.0.0.1:${port}`,
-      async demarrer() { mob.proc = await lancer('mobile.js', [`--port=${port}`, `--relais=http://127.0.0.1:${m.portMobile}`, `--db=${path.join(dir, nom + '.sqlite')}`, `--nom=${nom}`]); },
+      nom, port: 0, proc: null, get base() { return `http://127.0.0.1:${mob.port}`; },
+      async demarrer() { mob.proc = await lancer('mobile.js', ['--port=0', `--relais=http://127.0.0.1:${m.portMobile}`, `--db=${path.join(dir, nom + '.sqlite')}`, `--nom=${nom}`]); mob.port = mob.proc.port; },
       tuer() { if (mob.proc) { mob.proc.kill('SIGKILL'); mob.proc = null; } return dormir(80); },
       get: (chemin) => appel(mob.base, 'GET', chemin).then((r) => r.json),
       post: (chemin, corps) => appel(mob.base, 'POST', chemin, corps),
@@ -174,14 +200,13 @@ async function monde(opts = {}) {
     return mob;
   };
   /* ADR-0006 : un fileul en MODE PAIR (pair-fileul.js) : il ne parle QU'au relais (par son propre commutateur, pour couper son réseau seul). */
-  m.pairs = {};
   m.clePair = require('node:crypto').randomBytes(32).toString('hex');
   m.pair = async (nom, o = {}) => {
-    const port = await portLibre();
     const reseau = new Commutateur(m.relais.port); const portReseau = await reseau.demarrer();
+    m.relais.versRelais.push(reseau);
     const p = {
-      nom, port, proc: null, reseau, base: `http://127.0.0.1:${port}`,
-      async demarrer() { p.proc = await lancer('pair-fileul.js', [`--port=${port}`, `--relais=http://127.0.0.1:${portReseau}`, `--db=${path.join(dir, nom + '.sqlite')}`, `--nom=${nom}`, `--cle=${m.clePair}`, '--intervalle-ms=100', '--droits-banc=' + path.join(__dirname, 'droits-banc.json'), ...(o.copie ? [`--copie=${o.copie}`] : [])]); },
+      nom, port: 0, proc: null, reseau, get base() { return `http://127.0.0.1:${p.port}`; },
+      async demarrer() { p.proc = await lancer('pair-fileul.js', ['--port=0',`--relais=http://127.0.0.1:${portReseau}`, `--db=${path.join(dir, nom + '.sqlite')}`, `--nom=${nom}`, `--cle=${m.clePair}`, '--intervalle-ms=100', '--droits-banc=' + path.join(__dirname, 'droits-banc.json'), ...(o.copie ? [`--copie=${o.copie}`] : [])]); },
       tuer() { if (p.proc) { p.proc.kill('SIGKILL'); p.proc = null; } return dormir(80); },
       get: (chemin) => appel(p.base, 'GET', chemin).then((r) => r.json),
       post: (chemin, corps) => appel(p.base, 'POST', chemin, corps),
@@ -196,18 +221,6 @@ async function monde(opts = {}) {
     if (r.status !== 200) throw new Error('appairage pair refusé : ' + JSON.stringify(r.json));
     p.uuid = r.json.uuid; m.pairs[nom] = p;
     return p;
-  };
-  m.fermer = async () => {
-    for (const f of Object.values(m.fileuls)) if (f.proc) f.proc.kill('SIGKILL');
-    for (const x of Object.values(m.mobiles)) if (x.proc) x.proc.kill('SIGKILL');
-    for (const x of Object.values(m.pairs)) { if (x.proc) x.proc.kill('SIGKILL'); x.reseau.arreter(); }
-    if (m.mere.proc) m.mere.proc.kill('SIGKILL');
-    if (m.relais && m.relais.proc) m.relais.proc.kill('SIGKILL');
-    if (m.relais && process.env.SIGH_RELAIS === 'laravel') require('node:child_process').spawnSync('pkill', ['-f', `php -S 127.0.0.1:${m.relais.port}`]);
-    if (m.internet) { m.internet.arreter(); m.reseauMobile.arreter(); }
-    m.reseau.arreter(); await dormir(100);
-    for (const bd of m.basesPg) { try { psql(`DROP DATABASE IF EXISTS ${bd} WITH (FORCE)`); } catch (e) { /* tant pis */ } }
-    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* tant pis */ }
   };
   return m;
 }

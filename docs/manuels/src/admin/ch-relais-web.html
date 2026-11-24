@@ -178,6 +178,18 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
 <div class="encadre attention" data-titre="Si cela ne marche pas : le courriel de test">
   <p>Le message « Le courriel de test n’a pas pu partir : vérifier la configuration MAIL_* du relais » signifie que le serveur de messagerie n’est pas réglé dans le <code>.env</code> (<code>MAIL_HOST</code>, <code>MAIL_PORT</code>, <code>MAIL_USERNAME</code>, <code>MAIL_PASSWORD</code>). Le courriel de récupération de la clé, lui, utilise la messagerie SMTP des Paramètres (7.6, 7.7).</p>
 </div>
+<h3 id="rw-silences">Silences par poste</h3>
+<p>Sur la même page, la carte <b>Silences par poste</b> liste chaque appareil (poste fileul, téléphone, ou la mère) qui ne donne plus signe au relais au-delà du <b>délai réglé pour son type</b> : son identifiant, son dernier signe, le délai appliqué et l’heure de début du silence. La tâche planifiée (cron) fait le calcul chaque minute ; la ligne <b>disparaît d’elle-même</b> quand l’appareil revient (ou s’il est révoqué). La mère relève ces lignes : la cloche des rôles qui gèrent l’appairage reçoit « Appareil silencieux », le tableau d’appairage montre l’état « Silencieux » ; au retour, « Appareil de retour » et la notification de silence se marque lue.</p>
+<p>Les délais (poste fileul 240 min, téléphone 2 880 min, mère 5 min) sont des <b>propositions à valider par la Direction</b>. Ce sont des <b>réglages datés</b> : on n’écrase jamais une valeur, on pose une <b>nouvelle version</b> qui vaut à partir d’une date.</p>
+<h3>Procédure 3 bis : changer le délai de silence d’un type d’appareil</h3>
+<ol class="etapes">
+  <li>Ouvrir <span class="ch">Supervision ➔ Alertes et notifications</span>, carte <b>Silences par poste</b>.</li>
+  <li>Choisir le <b>type d’appareil</b>, saisir le <b>délai en minutes</b> (les bornes sont dites dans le tableau) et, si besoin, la <b>date d’effet</b> (AAAA-MM-JJ ; vide : aujourd’hui).</li>
+  <li>Cliquer sur <b>Enregistrer une nouvelle version</b>. Le message « Délai de silence enregistré » s’affiche ; la version apparaît dans la colonne « Versions » et au journal d’audit (<code>reglage_silence</code>).</li>
+</ol>
+<div class="encadre attention" data-titre="Si cela ne marche pas : un délai refusé">
+  <p>Le refus nomme la cause et le geste : valeur hors des bornes, nombre non entier, date invalide, ou date dans le passé (« Une version ne prend pas effet dans le passé » : choisir aujourd’hui ou plus tard).</p>
+</div>
 
 <h3 id="rw-appareils">7.4.5 Appareils</h3>
 <p>Les téléphones appairés : fonction (soignant, réception de secours), identifiant court, état <b>Actif</b> ou <b>Révoqué</b>, dernier contact, enveloppes en attente. Vide : « Aucun appareil appairé. »</p>
@@ -528,6 +540,32 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
 <figure class="capture" data-capture="captures/relais-50-erreur-404">
 <figcaption>Page « 404 : non trouvée ».</figcaption>
 </figure>
+
+<h3 id="rw-double-auth">Activer la double authentification (code QR)</h3>
+<p>La page <b>Double authentification</b> du panneau protège le compte superadmin par un second facteur : un code à six chiffres de l’application d’authentification du téléphone (Google Authenticator, FreeOTP, Aegis…), demandé après le mot de passe. Aucun service externe n’est appelé : le relais engendre le secret et dessine lui-même le <b>code QR</b>.</p>
+<ol class="etapes">
+  <li>Ouvrir <b>Double authentification</b>, cliquer sur <b>Activer la double authentification</b>.</li>
+  <li>Dans l’application du téléphone, <b>scanner le code QR</b> affiché ; à défaut, ajouter un compte « par clé de configuration » (basé sur l’heure) et saisir la clé affichée sous le QR.</li>
+  <li>Saisir le code à six chiffres que l’application affiche, puis <b>Confirmer</b>.</li>
+  <li>Recopier les <b>dix codes de secours</b> et les ranger hors de l’ordinateur : ils ne seront plus montrés.</li>
+</ol>
+<div class="encadre attention" data-titre="Si cela ne marche pas : le code est refusé">
+  <p>Vérifier l’heure du téléphone (réglage automatique), puis saisir le code affiché <b>maintenant</b>. Téléphone perdu et plus aucun code de secours : procédure du fichier de secours du guide de déploiement (« Double authentification : secours »).</p>
+</div>
+
+<h3 id="rw-telephone-messages">Ce que dit le téléphone quand la synchronisation bloque</h3>
+<p>L’écran « Synchronisation » du téléphone nomme chaque cas et dit le geste ; il ne dit jamais un « erreur réseau » générique.</p>
+<table class="tableau">
+  <thead><tr><th style="width:24%">Cas</th><th style="width:38%">Ce que lit l’agent</th><th>Ce qu’il fait (et ce que fait l’administrateur)</th></tr></thead>
+  <tbody>
+    <tr><td><b>Relais injoignable</b></td><td>Le relais de la clinique (Internet) est injoignable.</td><td>Vérifier les données mobiles ou le Wi-Fi, puis « Synchroniser maintenant ». Rien n’est perdu.</td></tr>
+    <tr><td><b>Mère coupée</b></td><td>Le relais répond, mais le poste central ne donne plus signe.</td><td>Prévenir l’administrateur : rallumer le PC central ou rétablir son Internet. Ne pas réappairer.</td></tr>
+    <tr><td><b>Clé tournée</b></td><td>Le téléphone ne peut plus lire les messages de la clinique.</td><td>Nouveau code d’appairage, puis « Saisir le nouveau code ». Une rotation de clé reçue normalement est suivie seule (« clé renouvelée, rien à faire »).</td></tr>
+    <tr><td><b>Appareil révoqué</b></td><td>Ce téléphone a été révoqué ; ses données de santé sont effacées.</td><td>Rendre le téléphone, ou lui donner un nouveau code s’il doit resservir.</td></tr>
+    <tr><td><b>À réappairer</b></td><td>La clinique a changé de relais : le téléphone doit être réappairé (l’adresse du nouveau relais est affichée).</td><td>Nouveau code (console de la mère), saisi sur le téléphone. Les saisies non parties sont gardées.</td></tr>
+  </tbody>
+</table>
+<p>Les <b>scans</b> et les <b>parts de stock</b> (baux) d’un poste fileul passent aussi par le relais quand le poste ne joint pas la mère en réseau local (chemin « les deux » ou « relais ») : chiffrés par la clé du poste, par blocs, avec reprise après une coupure. Au chemin « réseau local » seul, le poste le dit (« la mère ne répond pas sur le réseau de la clinique »).</p>
 
 <h2 id="rw-securite">7.12 Sécurité : ce qu’il faut protéger</h2>
 <table class="tableau">

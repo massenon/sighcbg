@@ -76,10 +76,10 @@ void main() {
     await relais.close(force: true);
     final etat = (await m.commande('POST /synchroniser', const {}, const {})).$2 as Map;
     expect(etat['hors_ligne'], true);
-    expect(etat['derniere_erreur'], 'reseau');
+    expect(etat['derniere_erreur'], 'relais_injoignable', reason: 'message dédié (24/11/2026), plus « reseau »');
     final e = (await m.commande('GET /etat', const {}, const {})).$2 as Map;
     expect(e['protocole'], versionProtocole);
-    expect(e['derniere_erreur'], 'reseau');
+    expect(e['derniere_erreur'], 'relais_injoignable');
     expect(e['derniere_sync_le'], isNull, reason: 'aucun tour réussi');
     // deux appels simultanés rejoignent UN seul tour
     final a = m.cycle(), b = m.cycle();

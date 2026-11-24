@@ -33,6 +33,23 @@ void main() {
     expect(mobRefusReappairage('code_expire').motif, contains('pas valable'));
   });
 
+  test('MESSAGE DÉDIÉ (24/11/2026) : relais injoignable, mère coupée, clé tournée, appareil révoqué, à réappairer ont chacun leur texte et leur geste, distincts et sans jargon', () {
+    const cas = [mobErrRelaisInjoignable, mobErrMereSilencieuse, mobErrCleTournee, mobErrRevoque, mobErrAReappairer];
+    final textes = {for (final c in cas) mobTexteErreurSync(c)};
+    final gestes = {for (final c in cas) mobGesteErreurSync(c)};
+    expect(textes.length, cas.length, reason: 'un texte par cas');
+    expect(gestes.length, cas.length, reason: 'un geste par cas');
+    for (final t in [...textes, ...gestes]) {
+      expect(t, isNot(contains('_')), reason: 'aucun code brut : $t');
+      expect(t.toLowerCase(), isNot(contains('erreur réseau')));
+    }
+    expect(mobTexteErreurSync(mobErrMereSilencieuse), contains('poste central'));
+    expect(mobGesteErreurSync(mobErrMereSilencieuse), contains('Inutile de réappairer'));
+    expect(mobTexteErreurSync('reseau'), mobTexteErreurSync(mobErrRelaisInjoignable), reason: 'l’ancien code d’un téléphone pas encore mis à jour se lit pareil');
+    expect(mobTexteErreurSync('jeton_invalide'), mobTexteErreurSync(mobErrAReappairer));
+    expect(mobGesteErreurSync(null), isEmpty);
+  });
+
   test('la dernière synchronisation réussie est datée, ou le dit quand il n\'y en a pas', () {
     final maintenant = DateTime.utc(2026, 11, 23, 15, 0);
     expect(mobPhraseDerniereSynchro(null, maintenant), contains('Aucune synchronisation réussie'));

@@ -28,16 +28,60 @@ const String mobCodeExecutantInconnu = 'EXECUTANT_INCONNU';
 const String mobTexteExecutantInconnu = 'Votre nom d’appairage ne correspond à aucun agent : contactez l’administrateur';
 const String mobGesteExecutantInconnu = 'Contactez l’administrateur : il fera rapprocher votre nom d’appairage de votre fiche d’agent, ou il enregistrera l’administration depuis le poste.';
 
+/// Les codes des cas qui ont un MESSAGE DÉDIÉ (24/11/2026). Ce sont les codes que le moteur du téléphone garde (`derniereErreur`) ; on ne les renomme pas.
+const String mobErrRelaisInjoignable = 'relais_injoignable';
+const String mobErrMereSilencieuse = 'mere_silencieuse';
+const String mobErrCleTournee = 'cle_tournee';
+const String mobErrRevoque = 'appareil_revoque';
+const String mobErrAReappairer = 'a_reappairer';
+
+/// Le GESTE à faire pour un code d'erreur de synchronisation : ce que la personne qui tient le téléphone peut faire, dit simplement. Vide quand il n'y a pas d'erreur. Propositions à valider.
+String mobGesteErreurSync(String? code) {
+  switch ((code ?? '').trim()) {
+    case '':
+      return '';
+    case mobErrRelaisInjoignable:
+    case 'reseau':
+      return 'Vérifiez la connexion Internet du téléphone (données mobiles ou Wi-Fi), puis touchez « Synchroniser maintenant ».';
+    case mobErrMereSilencieuse:
+      return 'Prévenez l’administrateur : le PC central de la clinique doit être allumé et relié à Internet. Inutile de réappairer ce téléphone.';
+    case mobErrCleTournee:
+      return 'Demandez à l’administrateur un nouveau code d’appairage et réappairez ce téléphone ; vos saisies non parties sont gardées.';
+    case mobErrRevoque:
+      return 'Rendez le téléphone à l’administrateur, ou demandez-lui un nouveau code s’il doit resservir.';
+    case mobErrAReappairer:
+    case 'jeton_invalide':
+      return 'Demandez un nouveau code d’appairage à l’administrateur (et l’adresse du nouveau relais), puis saisissez-le : vos saisies non parties sont gardées.';
+    case 'jeton_expire':
+    case 'code_invalide':
+    case 'code_expire':
+    case 'code_utilise':
+      return 'Demandez un nouveau code d’appairage à l’administrateur.';
+    default:
+      return 'Touchez « Synchroniser maintenant » ; si cela dure, prévenez l’administrateur.';
+  }
+}
+
 /// Le texte, SANS JARGON, d'un code d'erreur de synchronisation (clé : le code nommé que le moteur garde ; défaut : une phrase générale qui ne montre jamais un code brut). Propositions à valider.
 String mobTexteErreurSync(String? code) {
   switch ((code ?? '').trim()) {
     case '':
       return '';
-    case 'reseau':
-      return 'La clinique est injoignable pour le moment. Vos saisies restent sur le téléphone et partiront dès que la connexion revient.';
+    // MESSAGES DÉDIÉS (Direction, 24/11/2026 : « message dédié sur le téléphone », jamais un « erreur réseau » générique) : relais injoignable, mère coupée, clé tournée, appareil
+    // révoqué, à réappairer. Chacun a son texte ici et son geste dans [mobGesteErreurSync]. Propositions de texte à valider.
+    case mobErrRelaisInjoignable:
+    case 'reseau': // ancien code du moteur, gardé pour un téléphone pas encore mis à jour
+      return 'Le relais de la clinique (Internet) est injoignable : ce téléphone n’arrive pas à le joindre. Vos saisies restent sur le téléphone.';
+    case mobErrMereSilencieuse:
+      return 'Le relais répond, mais le poste central de la clinique (la mère) ne donne plus signe : il est éteint ou coupé d’Internet. Vos envois attendent au relais, rien n’est perdu.';
+    case mobErrCleTournee:
+      return 'Ce téléphone ne peut plus lire les messages de la clinique : sa clé a changé (clé tournée ou clinique restaurée) sans qu’il la reçoive, ou un message a été altéré.';
+    case mobErrRevoque:
+      return 'Ce téléphone a été révoqué par la clinique : ses données de santé ont été effacées et ce qui n’était pas parti a été mis de côté (export).';
+    case mobErrAReappairer:
     case 'jeton_invalide':
+      return 'La clinique a changé de relais, ou ce téléphone n’y est plus inscrit : il doit être réappairé.';
     case 'jeton_expire':
-    case 'appareil_revoque':
       return 'Ce téléphone n’est plus reconnu par la clinique. Demandez un nouveau code d’appairage à l’administrateur.';
     case 'epoch_inconnue':
       return 'La clinique a changé de version de ses données. Attendez la prochaine synchronisation ou prévenez l’administrateur.';

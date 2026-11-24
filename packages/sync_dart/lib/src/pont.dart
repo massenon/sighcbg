@@ -12,7 +12,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:cryptography/cryptography.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show Parametres, appEvtAppareilAppaire, appEvtEchec, mobProfilDirection, anneeDeSerie, lireCodePatient, mobPeutPrescrire, parCollectionParametres, synchroAssainirFileuls, synchroFileulPublie, cleFenetreRelaisFileul, cleTrancheRelaisFileul;
+import 'package:sigh_domaine/sigh_domaine.dart' show Parametres, appEvtAppareilAppaire, appEvtEchec, appEvtAppareilSilencieux, appEvtAppareilDeRetour, mobProfilDirection, anneeDeSerie, lireCodePatient, mobPeutPrescrire, parCollectionParametres, synchroAssainirFileuls, synchroFileulPublie, cleFenetreRelaisFileul, cleTrancheRelaisFileul;
 
 import 'commun.dart';
 import 'depot.dart';
@@ -544,6 +544,20 @@ class Pont {
           await publier(uuid, {'type': 'plage_rep', 'req': p['req'], 'erreur': e.code, 'motif': e.motif});
         }
         return true;
+      case 'bail':
+        // BAIL DE STOCK par le relais (24/11/2026) : le même calcul que `POST /sync/bail` (RG-03) ; la réponse porte l'identifiant de la demande, le poste l'applique UNE fois.
+        try {
+          final r = await mere.accorderBail(uuid, '${p['article']}', p['qte']);
+          await publier(uuid, {'type': 'bail_rep', 'req': p['req'], 'article': p['article'], ...r});
+        } on Err catch (e) {
+          await publier(uuid, {'type': 'bail_rep', 'req': p['req'], 'article': p['article'], 'erreur': e.code, 'motif': e.motif, 'geste': e.corps['geste']});
+        }
+        return true;
+      case 'fichier':
+        // SCANS par le relais (24/11/2026) : une demande de la liste fermée de `/sync/fichier/*`, servie par les mêmes fonctions qu'en réseau local ; réponse nommée.
+        final (st, corps) = await mere.fichierParRelais(app, '${p['methode']}', '${p['chemin']}', ((p['corps'] ?? const {}) as Map).cast<String, Object?>());
+        await publier(uuid, {'type': 'fichier_rep', 'req': p['req'], 'statut': st, 'corps': corps});
+        return true;
       case 'ack_resync':
         await base.exec('INSERT INTO acks(marque,appareil) VALUES(?,?) ON CONFLICT DO NOTHING', ['${p['marque']}', uuid]);
         return true;
@@ -596,7 +610,10 @@ class Pont {
     final r = await base.select('SELECT role,etat FROM appareils WHERE uuid=?', [uuid]);
     if (r.isEmpty) throw Err(404, 'appareil_inconnu', 'Appareil inconnu de la mère.', {'geste': 'Actualiser le tableau'});
     if (r.first['etat'] == 'revoque') throw Err(409, 'appareil_revoque', 'Un appareil révoqué ne reçoit plus de clé.', {'geste': 'Émettre un nouveau code'});
-    final cur = await base.meta('cle_relais:$uuid') ?? '';
+    var cur = await base.meta('cle_relais:$uuid') ?? '';
+    // UN TÉLÉPHONE (24/11/2026) : il chiffre avec la clé de clinique reçue à l'appairage ; sa première rotation lui donne SA clé (la clé de clinique devient la précédente, lisible
+    // pour ce qui est déjà en route). Il suit seul (message `cle`) et l'écran du téléphone le dit.
+    if (cur.isEmpty && r.first['role'] == 'mobile') cur = cleBase64;
     if (cur.isEmpty) throw Err(409, 'sans_cle_relais', 'Ce poste n’a pas de clé propre au relais (il n’est pas relié au relais).', {'geste': 'Laisser le poste se relier au relais, puis recommencer'});
     final neuve = base64.encode(List<int>.generate(32, (_) => _hasard.nextInt(256)));
     await publier(uuid, {'type': 'cle', 'cle': neuve});
@@ -796,6 +813,8 @@ class Pont {
     tour(sms.tour, 5000);
     // La DEMANDE D'ACCÈS par le relais (24/11/2026) : publier la clé du canal, relever les dépôts des postes non rattachés, publier les réponses et les décisions.
     tour(mere.acces.tourRelais, 1000);
+    // ALERTE DE SILENCE PAR POSTE (24/11/2026, lot G) : les silences calculés par la tâche planifiée du relais, relevés pour la cloche et le tableau d'appairage.
+    tour(releverSilences, 5000);
     // L'historique de l'écran « Synchronisation » : un relevé par intervalle réglé (10 min par défaut), les changements d'état seuls sont inscrits.
     tour(() async {
       await releverSynchronisation(mere);
@@ -805,6 +824,42 @@ class Pont {
       await rel('POST', '/mere/battement', {});
       await rel('POST', '/mere/indicateurs', {'indicateurs': await indicateursBattement()});
     }, 300);
+  }
+
+  /// L'ALERTE DE SILENCE PAR POSTE (Direction, 24/11/2026 ; lot G du plan ADR-0010). Le relais (tâche planifiée) tient les silences ouverts par appareil (délai daté par type,
+  /// réglé au panneau) ; la mère les relève (`GET /mere/silences`) et écrit au journal d'appairage un événement « appareil silencieux » à l'ouverture et « appareil de retour » à la
+  /// fermeture : la cloche des rôles qui gèrent l'appairage les reçoit (le poste efface la notification de silence au retour). Le tableau d'appairage lit la liste en cours
+  /// (`GET /admin/etat` → `silences`). La ligne de la mère elle-même n'est pas notifiée ici (la mère qui la lit est revenue). Un relais sans cette route : rien (refus avalé).
+  Future<void> releverSilences() async {
+    final j = await rel('GET', '/mere/silences');
+    final liste = [
+      for (final s in ((j['silences'] ?? const []) as List))
+        if (s is Map && '${s['type']}' != 'mere') s.cast<String, Object?>()
+    ];
+    await _sous(() async {
+      final avant = [for (final s in (jsonDecode(await base.meta('silences_relais') ?? '[]') as List)) (s as Map).cast<String, Object?>()];
+      final idsAvant = {for (final s in avant) '${s['appareil']}'};
+      final idsMaintenant = {for (final s in liste) '${s['appareil']}'};
+      Future<void> noter(Map<String, Object?> s, String type) async {
+        final uuid = '${s['appareil']}';
+        final a = await base.select('SELECT etiquette, role, utilisateur, utilisateur_libelle, profil FROM appareils WHERE uuid=?', [uuid]);
+        final ligne = a.isEmpty ? const <String, Object?>{} : a.first;
+        final dernier = s['dernier_signe'];
+        final depuisMin = dernier is int ? ((maintenantMs() - dernier) ~/ 60000) : null;
+        await mere.journalAppairage(type,
+            appareil: uuid, etiquette: ligne['etiquette'] ?? uuid, role: ligne['role'] ?? (s['type'] == 'poste' ? 'fileul' : 'mobile'),
+            utilisateur: ligne['utilisateur'], utilisateurLibelle: ligne['utilisateur_libelle'], profil: ligne['profil'],
+            motif: type == appEvtAppareilSilencieux ? 'dernier signe il y a ${depuisMin ?? '?'} min, délai ${s['seuil_min']} min' : null);
+      }
+
+      for (final s in liste) {
+        if (!idsAvant.contains('${s['appareil']}')) await noter(s, appEvtAppareilSilencieux);
+      }
+      for (final s in avant) {
+        if (!idsMaintenant.contains('${s['appareil']}')) await noter(s, appEvtAppareilDeRetour);
+      }
+      await base.poserMeta('silences_relais', enJson(liste));
+    });
   }
 
   /// Les indicateurs de battement que la mère publie au relais : des compteurs agrégés (jamais un nom), la VERSION DU PROTOCOLE ([versionProtocole], décision U 9) et l'état des fileuls

@@ -8,7 +8,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:sigh_domaine/sigh_domaine.dart' show cheminFileulLesDeux, cheminFileulLocal, cheminFileulRelais;
+import 'package:sigh_domaine/sigh_domaine.dart' show cheminFileulLesDeux, cheminFileulLocal, cheminFileulRelais, docSha256;
+import 'package:sigh_sync/src/fichiers.dart' show ClientFichiers, tailleBloc;
 import 'package:sigh_sync/src/fileul.dart';
 import 'package:sigh_sync/src/mere.dart';
 import 'package:test/test.dart';
@@ -77,9 +78,13 @@ void main() {
   late Directory dossier;
   late String dbMere;
   final cle = base64.encode(List.filled(32, 7));
+  final cleHex = '07' * 32; // la même clé de clinique, telle que le poste la détient (scans)
 
   Future<Mere> lancerMere() async {
-    final m = await Mere.creer(ConfigMere(port: 0, dbChemin: dbMere, admin: 'adm-essai', relais: versRelais.url, secretRelais: secretMere, cleBase64: cle));
+    final m = await Mere.creer(ConfigMere(
+        port: 0, dbChemin: dbMere, admin: 'adm-essai', relais: versRelais.url, secretRelais: secretMere, cleBase64: cle,
+        // Tout dans le dossier de L'ESSAI (scans et leurs copies), jamais un dossier relatif partagé avec un autre essai.
+        dossierFichiers: '${dossier.path}${Platform.pathSeparator}scans', dossierSauvegardes: '${dossier.path}${Platform.pathSeparator}sauvegardes'));
     await m.demarrer();
     return m;
   }
@@ -99,24 +104,20 @@ void main() {
     }
   }
 
-  Future<Fileul> appairerPoste(String etiquette, {String? chemin = cheminFileulRelais, int sondageMereMs = 60000}) async {
+  Future<Fileul> appairerPoste(String etiquette, {String? chemin = cheminFileulRelais, int sondageMereMs = 60000, String cleClinique = ''}) async {
     final code = await chez('POST', '/admin/code', {'etiquette': etiquette, 'role': 'fileul', 'profil': 'caissier'});
     expect(code['statut'], 200, reason: '$code');
-    final f = Fileul(ConfigFileul(port: 0, mere: versMere.url, dbChemin: ':memory:', nom: etiquette, chemin: chemin, sondageMereMs: sondageMereMs));
+    final f = Fileul(ConfigFileul(port: 0, mere: versMere.url, dbChemin: ':memory:', nom: etiquette, chemin: chemin, sondageMereMs: sondageMereMs, cleClinique: cleClinique));
     final (st, j) = await f.commande('POST /appairer', {'code': code['code']}, const {});
     expect(st, 200, reason: '$j');
     expect(f.relie, isTrue, reason: 'le poste se relie au relais dans la foulée de l’appairage (erreur : ${f.etat.relaisErreur})');
     return f;
   }
 
-  setUpAll(() async {
-    if (raison != null) return;
-    relais = await RelaisPhp.lancer();
-  });
-  tearDownAll(() async => relais?.arreter());
-
+  // AUCUN ÉTAT PARTAGÉ ENTRE ESSAIS (24/11/2026) : chaque essai a SON relais (base, caches et port à lui), sa mère, ses mandataires et son dossier temporaire.
   setUp(() async {
     if (raison != null) return;
+    relais = await RelaisPhp.lancer();
     dossier = Directory.systemTemp.createTempSync('fileul-relais-');
     dbMere = '${dossier.path}${Platform.pathSeparator}mere.db';
     versRelais = await Mandataire.lancer(relais!.url);
@@ -129,6 +130,7 @@ void main() {
     await mere.arreter();
     await versMere.arreter();
     await versRelais.arreter();
+    await relais?.arreter();
     try {
       dossier.deleteSync(recursive: true);
     } catch (_) {/* fichier tenu par Windows */}
@@ -312,8 +314,93 @@ void main() {
         final n = (await mere.base.select('SELECT COUNT(*) AS n FROM operations WHERE id=?', [id])).first['n'];
         expect(n, 1, reason: 'opération $id appliquée exactement une fois');
       }
-      // Le relais d'essai est partagé par les essais de ce fichier : les appareils d'un essai précédent (clés d'une autre mère) sont signalés par cette mère, pas ceux de cet essai.
-      expect(mere.pont.alertes.where((x) => (x['type'] == 'trou' || x['type'] == 'authentification') && (x['appareil'] == a.uuid || x['appareil'] == b.uuid)), isEmpty);
+      // Chaque essai a son propre relais (24/11/2026) : aucune alerte de trou ni d'authentification, pour aucun appareil.
+      expect(mere.pont.alertes.where((x) => x['type'] == 'trou' || x['type'] == 'authentification'), isEmpty);
+    });
+
+    test('SCANS ET BAUX DE STOCK PAR LE RELAIS (limites corrigées le 24/11/2026) : réseau local coupé, un bail de stock accordé par le relais est rangé une fois (RG-03 : jamais plus que le disponible, refus nommé d’un article inconnu) ; un scan de trois blocs part par le relais, reprend après une coupure au milieu, se relit à l’identique ; au chemin `local`, refus nommé', () async {
+      expect((await chez('POST', '/admin/stock', {'article': 'ART-PARA', 'qte': 40}))['statut'], 'acceptee'); // le statut de l'opération (il couvre celui de la réponse HTTP)
+      final f = await appairerPoste('Pharmacie relais', chemin: null, cleClinique: cleHex); // défaut `les_deux`
+      expect(f.chemin, cheminFileulLesDeux);
+      versMere.coupe = true; // plus de réseau local : le relais en secours
+      await attendre(() => f.base.meta('relais_abonne') == '1' && f.base.select('SELECT 1 FROM relais_envois WHERE depose=0').isEmpty, [f], 'abonnement déposé');
+
+      // 1. BAUX DE STOCK.
+      final (st1, b1) = await f.commande('POST /bail', {'article': 'ART-PARA', 'qte': 15}, const {});
+      expect(st1, 200, reason: '$b1');
+      expect((b1 as Map)['accorde'], 15);
+      int resteLocal() => (f.base.select("SELECT reste FROM baux WHERE article='ART-PARA'").first['reste'] as num).toInt();
+      expect(resteLocal(), 15, reason: 'la part accordée est rangée au poste, une fois');
+      final (st2, b2) = await f.commande('POST /bail', {'article': 'ART-PARA', 'qte': 100}, const {});
+      expect(st2, 200, reason: '$b2');
+      expect((b2 as Map)['accorde'], 25, reason: 'RG-03 : jamais plus que le disponible de la mère (40 - 15 déjà réservés)');
+      expect(resteLocal(), 40);
+      final (st3, b3) = await f.commande('POST /bail', {'article': 'ART-INCONNU', 'qte': 1}, const {});
+      expect(st3, 409);
+      expect((b3 as Map)['code'], 'fiche_inconnue', reason: 'refus de la mère nommé, porté par le relais');
+      expect(b3['motif'], isNotEmpty);
+      expect(b3['geste'], isNotEmpty);
+      final reserve = await mere.base.select("SELECT reste FROM baux WHERE appareil=? AND article='ART-PARA'", [f.uuid]);
+      expect(reserve.first['reste'], 40, reason: 'la mère a réservé la même part : aucun double comptage');
+      // Une vente sous bail, hors ligne, consomme la part locale.
+      final vente = f.ecrire({'type': 'sortie', 'collection': 'stock', 'fiche': 'ART-PARA', 'champs': {'qte': 5}, 'bail': true});
+      expect(vente['refus'], isNull, reason: '$vente');
+      expect(resteLocal(), 35);
+
+      // 2. SCANS : trois blocs (plus de deux fois la taille d'un bloc), coupure au milieu, reprise.
+      // Un « PDF » (la mère contrôle le format par ses premiers octets) de plus de deux blocs.
+      final octets = [...utf8.encode('%PDF-1.4\n'), ...List<int>.generate(2 * tailleBloc + 1000, (i) => (i * 31 + 7) % 251)];
+      final sha = docSha256(octets);
+      final cf = f.clientFichiers();
+      var blocsEnvoyes = 0;
+      String? premierRefus;
+      final coupeApresUn = ClientFichiers(
+          famille: cf.famille, prefixe: cf.prefixe, scelle: cf.scelle,
+          appeler: (m, c, b) async {
+            if (m == 'POST' && c.endsWith('/bloc')) {
+              if (blocsEnvoyes >= 1) return (503, <String, Object?>{'code': 'coupure_essai', 'motif': 'coupure simulée', 'geste': 'reprendre'});
+              blocsEnvoyes++;
+            }
+            final r = await f.appelFichiers(m, c, b);
+            if (r.$1 != 200) premierRefus ??= '$m $c → ${r.$1} ${r.$2}';
+            return r;
+          });
+      await expectLater(coupeApresUn.deposer(octets: octets, sha256: sha, nomNormalise: '2026-11-24_CBG-12-26_ordonnance_007.pdf', nomOrigine: 'scan'), throwsA(anything));
+      expect(mere.stockFichiers!.blocsRecus(sha), 1, reason: 'un bloc est arrivé à la mère par le relais avant la coupure (refus : $premierRefus)');
+      var blocsReprise = 0;
+      final compte = ClientFichiers(
+          famille: cf.famille, prefixe: cf.prefixe, scelle: cf.scelle,
+          appeler: (m, c, b) async {
+            if (m == 'POST' && c.endsWith('/bloc')) blocsReprise++;
+            final r = await f.appelFichiers(m, c, b);
+            if (r.$1 != 200) fail('reprise refusée : $m $c → ${r.$1} ${r.$2}');
+            return r;
+          });
+      await compte.deposer(octets: octets, sha256: sha, nomNormalise: '2026-11-24_CBG-12-26_ordonnance_007.pdf', nomOrigine: 'scan');
+      expect(blocsReprise, 2, reason: 'REPRISE : seuls les deux blocs manquants repartent');
+      expect(mere.stockFichiers!.existe(sha), isTrue, reason: 'la mère range le scan complet');
+      final (stL, lu) = await f.commande('GET /fichier/lire', const {}, {'sha': sha});
+      expect(stL, 200, reason: '$lu');
+      expect(base64.decode('${(lu as Map)['b64']}'), octets, reason: 'relu à l’identique par le relais (empreinte recalculée)');
+      // OPACITÉ : rien du scan ni du stock ne se lit au relais, même décodé du base64.
+      final tout = await appeler('GET', '${relais!.url}/banc/tout');
+      if (tout['statut'] == 200) {
+        for (final l in (tout['lignes'] as List)) {
+          final ct = utf8.decode(base64.decode('${(l as Map)['ct']}'), allowMalformed: true);
+          expect(ct.contains('ordonnance') || ct.contains('ART-PARA') || ct.contains('Paracetamol'), isFalse, reason: 'aucun clair au relais');
+        }
+      }
+
+      // 3. Chemin `local` : pas de relais pour les scans, refus nommé.
+      versMere.coupe = false;
+      final codeG = await chez('POST', '/admin/code', {'etiquette': 'Poste local seul', 'role': 'fileul', 'profil': 'caissier'});
+      final g = Fileul(ConfigFileul(port: 0, mere: versMere.url, dbChemin: ':memory:', nom: 'Poste local seul', chemin: cheminFileulLocal, cleClinique: cleHex));
+      expect((await g.commande('POST /appairer', {'code': codeG['code']}, const {})).$1, 200);
+      versMere.coupe = true;
+      final (stG, rg) = await g.commande('GET /fichier/info', const {}, const {});
+      expect(stG, 422);
+      expect((rg as Map)['code'], 'mere_injoignable');
+      expect(rg['geste'], isNotEmpty);
     });
   });
 }
