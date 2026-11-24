@@ -96,6 +96,14 @@ class ServiceIdentifiants {
         {'doitChanger': doitChanger, 'algorithme': 'argon2id'});
   }
 
+  /// L'EMPREINTE d'un mot de passe (Argon2id, sel tiré ici, paramètres en vigueur), SANS rien ranger : ce que transporte une demande d'accès (24/11/2026). Jamais le mot de passe.
+  Future<Map<String, Object?>> empreinteMotDePasse(String motDePasse) async {
+    final p = parametres;
+    final sel = _tirerSel();
+    final hash = await _deriver(motDePasse, sel, p);
+    return {...p.toJson(), 'hash': base64.encode(hash), 'sel': base64.encode(sel)};
+  }
+
   /// Vérifie un mot de passe contre le haché du compte. `true` ou `false`, sans effet de bord (le compteur d'échecs est tenu par [verifier]).
   Future<bool> _correspond(Fiche f, String motDePasse) async {
     final p = AccParametresHachage.depuisFiche(f);

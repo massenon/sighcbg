@@ -120,6 +120,10 @@ Future<Map<String, Object?>> accesDechiffrer(Map env,
   return j.cast<String, Object?>()..remove('bourrage');
 }
 
+/// L'adresse de la clinique telle qu'on la tape (mère en réseau local ou relais, `https://` ajouté comme à l'activation de la mère) et son contrôle.
+String accesNormaliserAdresse(String saisie) => normaliserAdresseRelais(saisie);
+bool accesAdresseValide(String adresse) => adresseRelaisValide(adresse);
+
 Err _errRefus(int statut, RefusAppairage r) => Err(statut, r.code, r.motif, {'geste': r.geste});
 
 // =============================================================================================================================================
@@ -133,6 +137,9 @@ class DemandesAccesMere {
 
   /// Les rôles de la matrice EN FORCE (`id`, `label`, `archive`), injectés par le poste qui porte la mère ; `null` : la matrice engendrée `rbac.json` (cherchée comme les droits pair).
   List<Map<String, Object?>> Function()? rolesClinique;
+
+  /// La même injection pour TOUTE mère de ce processus (le poste la pose au démarrage, avant que la mère ne soit activée).
+  static List<Map<String, Object?>> Function()? rolesDuPoste;
 
   bool _pret = false;
   PaireAcces? _paire;
@@ -165,7 +172,7 @@ class DemandesAccesMere {
 
   List<Map<String, Object?>>? _rolesFichier;
   List<Map<String, Object?>> _rolesMatrice() {
-    final inj = rolesClinique;
+    final inj = rolesClinique ?? rolesDuPoste;
     if (inj != null) return inj();
     if (_rolesFichier != null) return _rolesFichier!;
     File? f = mere.cfg.matriceChemin.isEmpty ? null : File(mere.cfg.matriceChemin);

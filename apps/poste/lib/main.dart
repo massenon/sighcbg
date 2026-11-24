@@ -51,6 +51,7 @@ import 'core/matrice_vive.dart';
 import 'core/identifiants.dart';
 import 'core/service_assistant.dart';
 import 'core/service_installation.dart';
+import 'core/demande_acces_poste.dart';
 import 'core/parametres_poste.dart';
 import 'core/theme.dart';
 import 'mere/activation.dart';
@@ -479,6 +480,16 @@ Future<void> main() async {
     final consoleMere = ClientMere(base: Uri.parse('http://127.0.0.1:9000'), secretAdmin: secretAdminMere);
     installation.compterAppareils = () async => (await consoleMere.etat()).appareils.length;
     installation.rattacherMoteur = ({required adresse, required code}) => moteur.rattacher(adresse, code);
+    // LA DEMANDE D'ACCÈS (Direction, 24/11/2026) : un poste non rattaché peut demander l'accès ; sa demande (jamais un mot de passe) vit dans son dossier de données jusqu'au rattachement.
+    ServiceDemandeAcces.de(magasin)
+      ..stockage = StockageDemandeFichier('$dossierDonnees/demande-acces.json')
+      ..uuidPoste = (() => moteur.uuid)
+      ..nomPoste = Platform.localHostname;
+    await ServiceDemandeAcces.de(magasin).charger();
+    // À la mère : les rôles proposés aux demandes sont ceux de la matrice EN FORCE (archivages compris), jamais une liste écrite.
+    DemandesAccesMere.rolesDuPoste = () => [
+          for (final r in matriceVive.matrice.rolesBruts) {...r, if (matriceVive.matrice.estArchive('${r['id']}')) 'archive': true}
+        ];
     installation.lireProfilPoste = () => moteur.profilPoste;
     installation.lireUtilisateurPoste = () => moteur.utilisateurPoste;
     // Le profil du poste (rôle fixé par le code d'appairage de la mère) borne les écrans ouverts ; l'utilisateur attribué est le seul à ouvrir une session : relus à chaque démarrage.

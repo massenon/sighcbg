@@ -76,6 +76,7 @@ class DonneesNavigation {
     'm12-compte-fiche': 'm12-plan-comptable',
     ecranSynchronisationMere: 'mere-supervision',
     ecranSynchronisationFileul: 'cfg-poste',
+    ecranDemandesAcces: 'mere-appareils',
     ecranAffectations: ecranModeleAffectations,
 
     ecranStatsRh: ecranModeleStatsRh,
@@ -160,6 +161,13 @@ class DonneesNavigation {
   static const String ecranSynchronisationMere = 'mere-synchronisation';
   static const String ecranSynchronisationFileul = 'cfg-synchronisation';
 
+  /// « Demandes d'accès » (Direction, 24/11/2026 : demande d'accès d'un fileul approuvée à la mère) : rangée « Exploitation de la synchronisation » du ruban Poste mère, juste après
+  /// « Appareils et appairage » dont il reçoit les droits ; il ne s'ouvre QU'AUX détenteurs du geste `gerer_appairage` ([ecransReservesAppairage]) : la commande est absente sans lui.
+  static const String ecranDemandesAcces = 'mere-demandes-acces';
+
+  /// Les écrans de la console de la mère réservés à un geste (même mécanisme que [ecransReservesAGeste]).
+  static const Map<String, String> ecransReservesAppairage = {ecranDemandesAcces: gesteGererAppairage};
+
   /// Intitulé, icône et écran APRÈS lequel se range chaque écran ajouté ([ecransAjoutes]) ; l'écran ajouté qui n'y figure pas se range juste après son modèle.
   static const Map<String, ({String label, String icone, String? apres})> _fichesAjoutees = {
     ecranOperateursGsm: (label: 'Opérateurs GSM (Mobile Money)', icone: 'smartphone', apres: null),
@@ -175,6 +183,7 @@ class DonneesNavigation {
     ecranBlocDossier: (label: 'Dossier opératoire', icone: 'folder-open', apres: 'm3-bloc-checklist'),
     ecranPosteSoins: (label: 'Mon service (poste de soins)', icone: 'clipboard-list', apres: 'm3-admissions'),
     ecranSynchronisationMere: (label: 'Synchronisation', icone: 'refresh-cw', apres: null),
+    ecranDemandesAcces: (label: 'Demandes d’accès', icone: 'user-plus', apres: null),
     ecranSynchronisationFileul: (label: 'Synchronisation', icone: 'refresh-cw', apres: null),
     'm8-facture-fiche': (label: 'Fiche facture', icone: 'receipt-text', apres: null),
     'm7-facture-fournisseur-fiche': (label: 'Fiche facture fournisseur', icone: 'receipt-text', apres: null),
@@ -240,7 +249,7 @@ class DonneesNavigation {
     for (final e in ecransOuvertsParGeste.entries) {
       r = r.avecLectureAccordee(e.key, [for (final role in r.roles) if (g.peut(role, e.value)) role]);
     }
-    for (final e in ecransReservesAGeste.entries) {
+    for (final e in [...ecransReservesAGeste.entries, ...ecransReservesAppairage.entries]) {
       r = r.avecEcranReserveAuxRoles(e.key, [for (final role in r.roles) if (g.peut(role, e.value)) role]);
     }
     return r;

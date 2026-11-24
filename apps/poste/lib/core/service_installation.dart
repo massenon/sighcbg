@@ -130,7 +130,10 @@ class ServiceInstallation extends ChangeNotifier {
 
   /// REJOINDRE UNE CLINIQUE : redirige le moteur vers la mère, consomme le code d'appairage, range l'adresse et marque le poste RATTACHÉ. L'assistant n'a
   /// plus rien à proposer sur un poste rattaché : il est clos d'office. Rend le refus NOMMÉ (code expiré, déjà utilisé, mère injoignable…), ou `null`.
-  Future<String?> rejoindre({required String adresse, required String code, required DateTime maintenant}) async {
+  ///
+  /// [parDemande] : le code vient de l'APPROBATION d'une demande d'accès (24/11/2026) ; l'utilisateur a déjà choisi son mot de passe, le code n'est donc pas gardé comme premier
+  /// secret (il a servi une fois, au rattachement, sans être saisi).
+  Future<String?> rejoindre({required String adresse, required String code, required DateTime maintenant, bool parDemande = false}) async {
     final refusAdresse = controlerAdresse(adresse);
     if (refusAdresse != null) return refusAdresse;
     if (code.trim().isEmpty) return 'Le code d’appairage est obligatoire.';
@@ -163,7 +166,7 @@ class ServiceInstallation extends ChangeNotifier {
     if (attribue.isNotEmpty) {
       final ident = ServiceIdentifiants.de(_magasin);
       ident.retirerComptesEtrangers(attribue);
-      await ident.poserCodeAppairage(attribue, code, maintenant: maintenant);
+      if (!parDemande) await ident.poserCodeAppairage(attribue, code, maintenant: maintenant);
     }
     _magasin.journaliser('Poste rattaché à la clinique', 'M14', 'Poste', a, null, null);
     surRattache?.call(a);
