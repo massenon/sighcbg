@@ -27,9 +27,6 @@ class EcranSynchronisationFileul extends StatefulWidget with EcranMaquette {
   String get titre => 'Synchronisation';
   @override
   String get description => 'Lien avec la mère, dernier échange, file d’attente et refus à traiter.';
-  @override
-  String get regle =>
-      'Ce poste écrit d’abord chez lui : la synchronisation se fait en arrière-plan. Une saisie en attente n’est pas perdue ; un refus de la mère se dit avec sa cause et le geste qui le corrige.';
 
   @override
   State<EcranSynchronisationFileul> createState() => _EtatSynchroFileul();

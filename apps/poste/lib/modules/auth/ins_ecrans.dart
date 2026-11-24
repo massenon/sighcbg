@@ -506,8 +506,7 @@ class _EtatRejoindre extends State<EcranRejoindre> {
     return SceneAcces(
       icone: LucideIcons.link,
       titre: 'Rejoindre une clinique',
-
-      sousTitre: 'Avec le code d’appairage affiché sur la console de la mère (réseau de la clinique ou relais), ou en demandant l’accès à l’administrateur de la clinique.',
+      // Aucun sous-titre explicatif (Direction, 24/11/2026, image 168).
       // DEUX CHEMINS (24/11/2026) : le code d'appairage (existant) ou la DEMANDE D'ACCÈS, approuvée à la mère (jamais d'inscription libre).
       corps: OngletsSigh(onglets: [
         OngletDef(id: 'code', libelle: 'J’ai un code d’appairage', construire: (_) => avecCode),

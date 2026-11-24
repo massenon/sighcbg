@@ -21,10 +21,6 @@ class EcranCleRestauration extends StatefulWidget with EcranMaquette {
   @override
   String get description => 'Sur un poste neuf : remettre la clé de chiffrement de la clinique depuis sa copie sous scellé, avec contrôle de l’empreinte.';
   @override
-  String get regle =>
-      'La clé n’est acceptée que si elle reproduit l’empreinte notée sur le scellé. Elle ne s’affiche jamais et n’est jamais écrite au journal : seule son empreinte l’est. '
-      'Une autre clé déjà en service n’est remplacée que sur confirmation explicite.';
-  @override
   State<EcranCleRestauration> createState() => _EtatCleRestauration();
 }
 

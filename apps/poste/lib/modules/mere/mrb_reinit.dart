@@ -24,11 +24,6 @@ class EcranReinitialisation extends StatefulWidget with EcranMaquette {
   String get titre => 'Réinitialisation de production';
   @override
   String get description => 'Archiver l’activité de démonstration (mise en service) en gardant les essentiels : tarifs, secteurs, comptes, droits, catalogues.';
-  @override
-  String get regle =>
-      'Par défaut, la mise en production ARCHIVE l’activité de démonstration (patients, factures, stocks mouvementés, écritures, brouillons compris) : rien n’est supprimé '
-      'et les postes fileuls reçoivent l’archivage. La suppression physique, qui efface les archives et change l’époque, est une porte à part. '
-      'Une sauvegarde chiffrée est toujours faite avant, et ne peut pas être désactivée.';
 
   @override
   State<EcranReinitialisation> createState() => _EtatReinit();

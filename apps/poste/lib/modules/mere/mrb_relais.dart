@@ -28,10 +28,6 @@ class EcranRelais extends StatefulWidget with EcranMaquette {
   @override
   String get description =>
       'État de la liaison avec le relais (hébergement mutualisé) : battement, retard de réplication, secret de la mère.';
-  @override
-  String get regle =>
-      'Le relais est opaque : tout ce que la mère lui dépose est chiffré de bout en bout avec la clé de clinique, que le relais ne possède pas. '
-      'Il ne voit que l’appareil, la date et la taille de chaque enveloppe.';
 
   @override
   State<EcranRelais> createState() => _EtatRelais();

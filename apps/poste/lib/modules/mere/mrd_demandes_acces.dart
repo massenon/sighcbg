@@ -25,10 +25,6 @@ class EcranDemandesAcces extends EcranMra {
   @override
   String get description => 'Postes fileuls qui demandent l’accès à la clinique : approuver (rôle, agent du personnel), refuser avec motif, bloquer l’expéditeur.';
   @override
-  String get regle =>
-      'Aucune inscription libre : un compte ne naît d’une demande que par l’approbation d’un gestionnaire de l’appairage. Le mot de passe choisi au poste reste valable : seule son empreinte '
-      'a voyagé, chiffrée. Le premier administrateur de la clinique se crée à l’installation de la mère, jamais par ce canal.';
-  @override
   List<(String, String)> get voisins => const [('mere-appareils', 'Appareils et appairage')];
   @override
   State<EcranDemandesAcces> createState() => _EtatDemandesAcces();

@@ -32,10 +32,6 @@ class EcranMrbSynchronisation extends StatefulWidget with EcranMaquette {
   String get titre => 'Synchronisation';
   @override
   String get description => 'Santé de la synchronisation : fileuls et téléphones appairés, dernier battement, retard de journal, boîte du relais, publication.';
-  @override
-  String get regle =>
-      'Un poste jamais vu, un téléphone sans nouvelles ou un battement manquant se disent ici avec leur cause ; un état qui ne se mesure pas s’affiche « non publié » ou « non disponible », jamais zéro. '
-      'Les seuils se règlent dans les paramètres de la clinique (famille « mere »).';
 
   @override
   State<EcranMrbSynchronisation> createState() => _EtatSynchronisation();

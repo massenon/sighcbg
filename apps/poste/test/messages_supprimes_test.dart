@@ -90,6 +90,34 @@ const _supprimesLe24112026Console = <String>[
   'Aucun compte partagé : chaque agent dispose d’un identifiant individuel',
   'Ce module n’existe que sur le poste mère (serveur local)',
 ];
+/// Décisions du 24/11/2026 (routes de la console, bandeaux, deux textes ; images 168 et 169) : les bandeaux explicatifs restants des écrans de la mère (notes « règle » et notes
+/// d'explication), et les deux textes de « Rejoindre une clinique ». Texte seul : les règles restent (code et commentaires). Les messages d'ÉTAT (refus nommé, liaison, silence) restent.
+const _supprimesLe24112026Mere = <String>[
+  // « Rejoindre une clinique » (images 168 et 169)
+  'Avec le code d’appairage affiché sur la console de la mère (réseau de la clinique ou relais)',
+  'Votre demande est envoyée à la clinique ; un administrateur l’approuve (il peut changer le rôle) ou la refuse',
+  'Votre mot de passe est chiffré sur ce poste : il ne voyage jamais en clair',
+  // Notes « règle » des écrans de la mère
+  'Une saisie faite à domicile remonte par le relais dès que le téléphone retrouve le réseau',
+  'La clé de clinique n’est jamais envoyée au relais et n’apparaît jamais à l’écran',
+  'Sert au superadmin en ligne : « la mère est-elle vivante, à jour, sauvegardée ? »',
+  'Avant de débloquer : vérifier l’appareil en personne',
+  'Ce journal est celui du service de la mère (table des évènements)',
+  'Le relais est opaque : tout ce que la mère lui dépose est chiffré de bout en bout',
+  'Par défaut, la mise en production ARCHIVE l’activité de démonstration',
+  'Toute sauvegarde est chiffrée avec la clé de clinique avant d’être écrite',
+  'Un poste jamais vu, un téléphone sans nouvelles ou un battement manquant se disent ici',
+  'Le relais ne voit qu’un numéro et un texte déjà composés par la mère',
+  'Le journal ne garde ni le texte ni le numéro en clair',
+  'La clé n’est acceptée que si elle reproduit l’empreinte notée sur le scellé',
+  'Ce poste écrit d’abord chez lui : la synchronisation se fait en arrière-plan',
+  'Aucune inscription libre : un compte ne naît d’une demande que par l’approbation',
+  'Le code de reprise s’émet sur la mère, vaut le temps qu’elle annonce',
+  // Notes d'explication de même nature
+  'Le relais en ligne ne lit aucun dossier. Avec cet interrupteur ouvert',
+  'Débloquer remet l’appareil en circulation après vérification en personne',
+  'La mère compose le SMS depuis un modèle de message et le dépose au relais',
+];
 /// Demandes de la Direction du 24/11/2026 (images 145 à 149) : AUCUN texte visible ne cite une décision de la Direction DATÉE (« décision de la Direction du 16/11/2026 »,
 /// « Direction de Baguidi du … », « la Direction le … »), et AUCUN texte visible ne nomme le logiciel tiers de l'inventaire d'origine (mot SAGE ; « sage-femme » reste permis).
 /// La règle reste dans le code et en commentaire, jamais à l'écran.
@@ -118,7 +146,7 @@ void main() {
     for (final racine in ['lib', '../../packages/domaine/lib']) {
       for (final f in Directory(racine).listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
         for (final t in litteraux(f.readAsStringSync())) {
-          for (final x in [..._supprimesLe23112026, ..._supprimesLe24112026, ..._supprimesLe24112026Suite, ..._supprimesLe24112026Suite2, ..._supprimesLe24112026Acces, ..._supprimesLe24112026Console]) {
+          for (final x in [..._supprimesLe23112026, ..._supprimesLe24112026, ..._supprimesLe24112026Suite, ..._supprimesLe24112026Suite2, ..._supprimesLe24112026Acces, ..._supprimesLe24112026Console, ..._supprimesLe24112026Mere]) {
             if (t.contains(x)) fautes.add('${f.path} : $x');
           }
         }

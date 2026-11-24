@@ -57,10 +57,6 @@ class EcranReprisePoste extends StatefulWidget with EcranMaquette {
   String get description =>
       'Remplacer un poste fileul par un poste neuf : choisir l’ancien poste, générer un code de reprise qui passe ses plages de numéros et ses baux au nouveau et révoque l’ancien.';
   @override
-  String get regle =>
-      'Le code de reprise s’émet sur la mère, vaut le temps qu’elle annonce et ne sert qu’une fois. Il s’affiche une seule fois et n’est jamais écrit au journal : seuls le poste repris et l’échéance le sont. '
-      'Un poste ne se reprend qu’une fois ; l’ancien poste est révoqué, jamais effacé.';
-  @override
   List<Widget> actionsEntete(BuildContext context) {
     final c = ContexteEcran.of(context);
     return [BoutonSigh(libelle: 'Appareils et appairage', variante: VarianteBouton.secondaire, onPressed: () => c.aller('mere-appareils'))];

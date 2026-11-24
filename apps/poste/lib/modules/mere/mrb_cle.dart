@@ -33,10 +33,6 @@ class EcranCleClinique extends StatefulWidget with EcranMaquette {
   @override
   String get description =>
       'La clé qui chiffre tout ce qui quitte le serveur : empreinte de contrôle, copie papier sous scellé, QR d’appairage mobile, rotation.';
-  @override
-  String get regle =>
-      'La clé de clinique n’est jamais envoyée au relais et n’apparaît jamais à l’écran : seule son empreinte sert au contrôle. '
-      'Perdue, elle rend irrécupérables les sauvegardes et le relais (spec §12).';
 
   @override
   State<EcranCleClinique> createState() => _EtatCle();

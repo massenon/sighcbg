@@ -104,10 +104,8 @@ class _EtatPanneauDemande extends State<PanneauDemandeAcces> {
             child: LienAcces('Saisir l’adresse manuellement', key: const Key('dac:manuel'), onTap: () => setState(() => _manuel = true))),
       ]);
     }
+    // Aucun texte explicatif sous l'onglet (Direction, 24/11/2026, image 169) : la règle reste (approbation à la mère, mot de passe chiffré sur le poste).
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Text('Votre demande est envoyée à la clinique ; un administrateur l’approuve (il peut changer le rôle) ou la refuse. Votre mot de passe est chiffré sur ce poste : il ne voyage jamais en clair.',
-          style: TextStyle(color: JetonsShell.slate600, fontSize: 12, height: 16 / 12)),
-      const SizedBox(height: 16),
       ChampAcces(cle: const Key('dac:nom'), libelle: 'Nom complet', controleur: _nom, indicatif: 'NOM Prénom'),
       const SizedBox(height: 16),
       const LibelleChamp('Rôle souhaité'),

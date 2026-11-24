@@ -29,8 +29,6 @@ class EcranIndicateursPublies extends StatefulWidget with EcranMaquette {
   String get titre => 'Indicateurs publiés';
   @override
   String get description => 'Ce que la mère publie au relais pour la supervision à distance : des compteurs, jamais un nom de patient.';
-  @override
-  String get regle => 'Sert au superadmin en ligne : « la mère est-elle vivante, à jour, sauvegardée ? ». Pas à lire un dossier.';
 
   @override
   State<EcranIndicateursPublies> createState() => _EtatIndicateurs();

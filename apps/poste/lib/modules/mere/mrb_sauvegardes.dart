@@ -25,10 +25,6 @@ class EcranSauvegardesMere extends StatefulWidget with EcranMaquette {
   @override
   String get description =>
       'Sauvegarde chiffrée quotidienne, vérification de restauration, restauration depuis le relais, remplacement de la mère.';
-  @override
-  String get regle =>
-      'Toute sauvegarde est chiffrée avec la clé de clinique avant d’être écrite : le fichier en clair n’existe que le temps de l’écriture. '
-      'Sans la clé, une sauvegarde est irrécupérable : la copie papier sous scellé (écran « Clé de clinique ») est la seule assurance.';
 
   @override
   State<EcranSauvegardesMere> createState() => _EtatSauvegardes();
