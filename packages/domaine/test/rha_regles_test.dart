@@ -21,13 +21,12 @@ List<M> actives(String nom) => [
         if (f['statut'] != 'archive') f
     ];
 
-/// `ecarts` : les libellés CORRIGÉS depuis la maquette (écart C7 : « Agents à évaluer » n'affiche plus l'effectif) ; les vecteurs gardent l'ancienne valeur, on ne la compare plus.
-void kpisEgaux(List<RhaKpi> obtenus, Object? attendus, {Set<String> ecarts = const {}}) {
+/// Compare TOUS les indicateurs, valeur et indice, aux vecteurs (aucune exclusion) ; les vecteurs portent les valeurs corrigées (docs/modifications/vecteurs-rh-corriges-24-11.md).
+void kpisEgaux(List<RhaKpi> obtenus, Object? attendus) {
   final a = liste(attendus);
   expect(obtenus.length, a.length);
   for (var i = 0; i < a.length; i++) {
     expect(obtenus[i].libelle, a[i]['libelle']);
-    if (ecarts.contains(a[i]['libelle'])) continue;
     expect(s(obtenus[i].valeur), s(a[i]['valeur']), reason: '${a[i]['libelle']}');
     expect(obtenus[i].indice, a[i]['indice'], reason: 'indice ${a[i]['libelle']}');
   }
@@ -37,9 +36,9 @@ void main() {
   group('tableau de bord', () {
     test('indicateurs à 30/10 (aucune vacation ce jour) et à 20/08 (gardes et repos), identiques à la maquette', () {
       final p = actives('personnel'), pl = actives('planning');
-      kpisEgaux(rhaKpisDashboard(p, rhaPlanningDuJour(pl, auj), auj), obj(obj(v['dashboard'])['ecran'])['kpis'], ecarts: {'Agents à évaluer'});
-      final aoutKpis = rhaKpisDashboard(p, rhaPlanningDuJour(pl, aout), aout);
-      kpisEgaux(aoutKpis, obj(obj(v['dashboardAout'])['ecran'])['kpis'], ecarts: {'Agents à évaluer'});
+      kpisEgaux(rhaKpisDashboard(p, rhaPlanningDuJour(pl, auj), auj, evaluations: actives('evaluations')), obj(obj(v['dashboard'])['ecran'])['kpis']);
+      final aoutKpis = rhaKpisDashboard(p, rhaPlanningDuJour(pl, aout), aout, evaluations: actives('evaluations'));
+      kpisEgaux(aoutKpis, obj(obj(v['dashboardAout'])['ecran'])['kpis']);
       expect(int.parse(aoutKpis[4].valeur), greaterThan(0), reason: 'le 20/08 il y a des gardes : la sonde ne mesure pas un zéro');
     });
 

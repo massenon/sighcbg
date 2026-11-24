@@ -628,4 +628,22 @@ void main() {
       });
     }
   });
+
+  // Écart C9 : le jeu de la maquette n'a aucun agent sans sexe ; ces cas fictifs (vecteurs/pilotage_sexe.json) prouvent qu'il n'est plus compté Masculin.
+  group('dash-croise : sexe non renseigné', () {
+    final vs = jsonDecode(File('test/vecteurs/pilotage_sexe.json').readAsStringSync()) as Map;
+    final att = vs['attendu'] as Map;
+    test('un agent sans sexe est « Non renseigné », jamais Masculin', () {
+      final src = pilSourcesCroise.firstWhere((s) => s.code == 'personnel');
+      final d = PilDonneesCroise(auj: auj, personnel: [for (final x in vs['personnel'] as List) (x as Map).cast<String, Object?>()]);
+      for (final mesure in ['nombre', 'masse']) {
+        final r = pilCroiser(source: src, donnees: d, lignes: 'sexe', colonnes: null, mesure: mesure, periode: 'tout');
+        expect(r.lignes.toSet(), (att['lignes'] as List).cast<String>().toSet(), reason: mesure);
+        final e = (att[mesure == 'nombre' ? 'effectif' : 'masse'] as Map).cast<String, num>();
+        for (final l in r.lignes) {
+          expect(r.totalLigne(l), e[l], reason: '$mesure : $l');
+        }
+      }
+    });
+  });
 }
