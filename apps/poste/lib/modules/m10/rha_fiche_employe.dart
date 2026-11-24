@@ -9,6 +9,8 @@ import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
 import '../m13/adm_commun.dart';
 import '../m4/mat_commun.dart';
+import '../../donnees/affectations_poste.dart' show textePosteAffiche;
+import 'rha_affectations.dart' show OngletAffectationsAgent;
 import 'rha_commun.dart';
 import 'rha_planning_individuel.dart';
 
@@ -52,7 +54,8 @@ class FicheEmploye extends StatelessWidget {
           Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${e['nomComplet']}', style: const TextStyle(color: JetonsShell.slate900, fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600)),
-            Text('${e['poste'] ?? ''}', style: const TextStyle(color: JetonsShell.navy700, fontSize: 12, height: 16 / 12)),
+            // Le poste est LU des affectations en cours (le principal d'abord), le texte du dossier à défaut (module RH, lot 3, 24/11/2026).
+            Text(textePosteAffiche(c.magasin, e, auj), key: const Key('fiche:poste'), style: const TextStyle(color: JetonsShell.navy700, fontSize: 12, height: 16 / 12)),
             Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text('Matricule ${e['matricule']} — ${e['service']}${reserve ? '' : ' — catégorie ${e['categorie']}'}',
@@ -63,6 +66,8 @@ class FicheEmploye extends StatelessWidget {
       const SizedBox(height: 16),
       OngletsSigh(onglets: [
         OngletDef(id: 'infos', libelle: 'Informations', construire: (_) => _infosVivantes(e, auj, remuneration)),
+        // AFFECTATIONS (module RH, lot 3, 24/11/2026) : la frise des postes occupés, l'ancienneté dans la clinique et dans le poste.
+        OngletDef(id: 'affectations', libelle: 'Affectations', construire: (_) => OngletAffectationsAgent(agent: e, c: c, ctx: ctx, ancienneteVisible: !reserve)),
         OngletDef(id: 'planning', libelle: 'Planning du mois', construire: (_) => _planning(vac, gardes, permanences)),
         // PLANNING INDIVIDUEL (16/11/2026) : le régime effectif de l'agent, son calendrier (semaine ou mois) et l'édition de son régime individuel.
         OngletDef(id: 'planning-individuel', libelle: 'Planning individuel', construire: (_) => OngletPlanningIndividuel(agent: e, c: c, ctx: ctx)),
@@ -148,7 +153,7 @@ class FicheEmploye extends StatelessWidget {
           ('Nom et prénoms', '${e['nomComplet']}'),
           ('Sexe', e['sexe'] == 'F' ? 'Féminin' : (e['sexe'] == 'M' ? 'Masculin' : 'Non renseigné')),
           ('Fonction', rhaFonctionLabel(e['fonction'])),
-          ('Poste', e['poste'] as String?),
+          ('Poste', textePosteAffiche(c.magasin, e, auj)),
           ('Service', e['service'] as String?),
           ('Catégorie / échelon', res ? remunerationReservee : '${e['categorie'] ?? ''}${e['categorieProvisoire'] == true ? ' (à renseigner : valeur d’attente à confirmer)' : ''}'),
           ('Date d’embauche', res ? remunerationReservee : rhaDateFR(e['dateEmbauche']) + (e['dateEmbaucheProvisoire'] == true ? ' (provisoire : valeur d’attente à confirmer)' : '')),
@@ -156,6 +161,10 @@ class FicheEmploye extends StatelessWidget {
           ('Numéro CNSS', remuneration ? '${e['cnss'] ?? ''}${e['cnssProvisoire'] == true ? ' (à renseigner : valeur d’attente à confirmer)' : ''}' : remunerationReservee),
           ('Téléphone', e['telephone'] as String?),
           ('Situation matrimoniale', e['situation'] as String?),
+          // Champs FACULTATIFS du dossier (réponses de la Direction du 24/11/2026) : vides, « — ».
+          ('Date de naissance', rhaVrai(e['dateNaissance']) ? rhaDateFR(e['dateNaissance']) : null),
+          ('Date de sortie', rhaVrai(e['dateSortie']) ? rhaDateFR(e['dateSortie']) : null),
+          ('Motif de sortie', e['motifSortie'] as String?),
           ('Salaire de base', remuneration ? moneyOu(e['salaireBase']) + (e['salaireProvisoire'] == true ? ' (provisoire : valeur d’attente à confirmer)' : '') : remunerationReservee),
         ]),
       );

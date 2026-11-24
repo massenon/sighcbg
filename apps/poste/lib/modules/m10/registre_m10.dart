@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/config_poste.dart';
+import '../../core/donnees_navigation.dart' show DonneesNavigation;
+import 'rha_affectations.dart';
 import 'rha_conges.dart';
 import 'rha_contrats.dart';
 import 'rha_dashboard.dart';
@@ -59,4 +61,6 @@ final Map<String, ConstruireEcran> ecransM10 = {
   'm10-participations': (c, cfg) => const EcranParticipations(),
   'm10-assurance-personnel': (c, cfg) => const EcranAssurancePersonnel(),
   'm10-securite-entretien': (c, cfg) => const EcranSecuriteEntretien(),
+  // Module RH, lot 3 (24/11/2026) : « Affectation de poste » (registre, organigramme des postes), rangée « Affectations et carrière » du ruban RH.
+  DonneesNavigation.ecranAffectations: (c, cfg) => const EcranAffectations(),
 };
