@@ -120,7 +120,8 @@ void main() {
 
     await moteur.appairer(await console.codeAppareil('Caisse'));
     moteur.demarrer();
-    await attendre(() => source.value.niveau == NiveauSync.synchronise, 'liaison à la mère');
+    // Le premier échange réussi, DATÉ (le poste appairé n'a pas encore échangé tant que `dernierSucces` est vide).
+    await attendre(() => source.value.niveau == NiveauSync.synchronise && source.value.dernierSucces != null, 'liaison à la mère');
     expect(source.value.liaison, LiaisonPoste.fileul);
     expect(source.value.dernierSucces, isNotNull);
 

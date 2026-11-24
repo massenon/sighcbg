@@ -89,8 +89,10 @@ void main() {
     final ref = complet();
     // Services, spécialités, tarifs, plan comptable, rôles et droits : les mêmes fiches que le jeu complet (rien de perdu).
     for (final n in ['secteurs', 'specialites', 'comptes', 'rbac', 'rolesBase', 'modulesManifeste', 'modulesActifs', 'postes', 'naturesFacture', 'typesPiece', 'typesVersement', 'modalitesVersement', 'chambres', 'lits']) {
-      expect(m.collection(n).toutes.length, ref.collection(n).toutes.length, reason: n);
-      expect(jsonEncode(m.collection(n).toutes), jsonEncode(ref.collection(n).toutes), reason: n);
+      // Les fiches marquées FICTIVES du jeu (le poste « Assistant de Direction » de l'organigramme) ne partent pas dans un build sans jeu : seul écart avec le jeu complet.
+      final attendues = ref.collection(n).toutes.where((f) => f['fictif'] != true).toList();
+      expect(m.collection(n).toutes.length, attendues.length, reason: n);
+      expect(jsonEncode(m.collection(n).toutes), jsonEncode(attendues), reason: n);
     }
     expect(m.collection('secteurs').actives, isNotEmpty);
     expect(m.collection('specialites').actives.length, 14);
