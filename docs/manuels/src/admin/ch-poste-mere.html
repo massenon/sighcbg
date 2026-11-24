@@ -202,6 +202,14 @@
   <li><span class="num-rouge">1</span>Le message : « Le relais n’a pas répondu : l’activation exige de le joindre (une seule mère par clinique). »</li>
   <li><span class="num-rouge">2</span><b>Reporter l’activation</b> : n’apparaît que dans ce cas.</li>
 </ul>
+<p>L’adresse et le secret du relais saisis ici deviennent ceux du <b>service de la mère</b> : dès l’activation, sans redémarrer, la mère relève le relais, y bat régulièrement et y déclare les codes des téléphones. Ils sont rangés dans la base de la mère et valent aussi aux démarrages suivants ; « Changer de relais » (écran Relais) les remplace.</p>
+<h3 id="remplacer-mere">Une mère est déjà déclarée : remplacer la mère</h3>
+<p>Le relais n’accepte qu’<b>une mère par clinique</b>. Si une autre mère y est déclarée, le refus <code>mere_deja_active</code> donne son <b>nom</b> et dit si elle bat encore :</p>
+<ul>
+  <li><b>Elle bat encore</b> (elle tourne sur un autre poste) : rien n’est proposé. Le geste affiché : arrêter d’abord l’ancienne mère (Désactiver le mode mère sur ce poste), puis recommencer. Un remplacement forcé serait refusé <code>mere_vivante</code>.</li>
+  <li><b>Elle ne bat plus</b> (poste réinstallé, disque changé, reprise après sinistre) : le bouton <b>Remplacer la mère</b> apparaît. Une confirmation renforcée demande de <b>recopier le nom de l’ancienne mère</b> ; un autre nom est refusé (<code>confirmation_remplacement_invalide</code>), à l’écran puis au relais. Le remplacement, comme chaque refus, est inscrit au journal du relais (<code>mere_remplacee</code>, <code>mere_remplacement_refuse</code>).</li>
+</ul>
+<p>Le même bouton existe à l’écran « Ce poste » (Système ➔ Ce poste), avec la même confirmation.</p>
 <figure class="capture" data-capture="captures/mere-12-activation-secret-refuse" data-recadrage="162,0,1116,812" data-cibles='[]'>
   <figcaption>Secret refusé : « Le secret de la mère est refusé par le relais. »</figcaption>
 </figure>
@@ -464,6 +472,13 @@
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span>La <b>clé de la clinique</b> à saisir sur le téléphone, devant l’administrateur. Ne la photographiez pas et ne l’envoyez jamais par messagerie.</li>
 </ul>
+<div class="encadre attention" data-titre="Attention : un code de téléphone que le relais n’a pas reçu">
+<p>Un téléphone ne parle qu’au relais : le code est déclaré au relais au moment où il est généré. Si ce n’est pas possible, une fenêtre <b>« Le code du téléphone n’a pas été émis »</b> reste à l’écran avec le code du refus, son motif et le geste :</p>
+<ul>
+  <li><code>relais_non_configure</code> : la mère n’a pas de relais ; aucun code n’est créé. Renseigner le relais (écran Relais, « Changer de relais »).</li>
+  <li><code>relais_injoignable</code> ou <code>relais_refuse_code</code> : le code n’a pas été émis ; il figure au tableau comme « Code annulé », avec ce motif, et aucun téléphone ne peut l’utiliser. Vérifier l’adresse du relais, le secret de la mère et la connexion, puis générer un nouveau code.</li>
+</ul>
+</div>
 <h3 id="proc-rejoindre">Côté poste neuf : saisir le code (écran « Rejoindre une clinique »)</h3>
 <ol class="etapes">
   <li>Sur le poste neuf, au premier lancement, cliquer sur <b>Rejoindre une clinique existante</b> (jamais sur « Première installation »).</li>

@@ -188,10 +188,12 @@ void main() {
       final mere = service.mere!;
       expect(mere.adresseRelais, relais!.url, reason: 'l’adresse saisie à l’activation est celle du pont de la mère');
       // Le pont parle au relais SANS redémarrage : battement (300 ms) et relève (250 ms).
-      for (var i = 0; i < 40 && !(relais!.cheminsMere().contains('/mere/battement') && relais!.cheminsMere().contains('/mere/appareils')); i++) {
+      // Et les tours ajoutés le 24/11/2026 : publication de la clé de la demande d'accès (tr-t50, 1 s) et relève des silences par poste (tr-t48, 5 s).
+      const attendus = ['/mere/activer', '/mere/battement', '/mere/appareils', '/mere/acces/cle', '/mere/silences'];
+      for (var i = 0; i < 60 && !relais!.cheminsMere().toSet().containsAll(attendus); i++) {
         await Future<void>.delayed(const Duration(milliseconds: 200));
       }
-      expect(relais!.cheminsMere(), containsAll(['/mere/activer', '/mere/battement', '/mere/appareils']),
+      expect(relais!.cheminsMere(), containsAll(attendus),
           reason: 'après /mere/activer, la mère doit relever et battre (journal du relais : ${relais!.cheminsMere().toSet()} ; échec=${mere.pont.dernierEchecRelais})');
       // « Appairer un mobile » > « Générer le code » à la console.
       final code = await chez(mere, 'POST', '/admin/code-mobile', {'etiquette': 'Tel essai', 'profil': 'soignant', 'fonction': 'infirmier'});
