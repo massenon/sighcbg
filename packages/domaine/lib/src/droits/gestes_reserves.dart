@@ -966,7 +966,7 @@ const List<GesteReserve> gestesReserves = [
       module: 'M9',
       ecran: '',
       rolesDefaut: ['admin', 'caissier', 'da', 'comptable', 'responsable_assurance'],
-      aide: 'Tenir la fiche d’un tiers payeur, proposer et émettre sa facture (une ou plusieurs prestations, un ou plusieurs patients, jamais une prestation pour deux tiers), enregistrer un règlement reçu. Le caissier propose et émet : il ne décide jamais de l’AIB (geste « aib_tenir »). Par défaut : administrateur, caissier, Directrice Administrative, comptable et Responsable Assurance (validé par la Direction le 24/11/2026).'),
+      aide: 'Tenir la fiche d’un tiers payeur, proposer et émettre sa facture (une ou plusieurs prestations, un ou plusieurs patients, jamais une prestation pour deux tiers), enregistrer un règlement reçu. Le caissier propose et émet : il ne décide jamais de l’AIB (geste « aib_tenir »). Par défaut : administrateur, caissier, Directrice Administrative, comptable et Responsable Assurance.'),
   GesteReserve(
       id: gesteCorrigerFactureTiers,
       libelle: 'Corriger une facture à un tiers payeur (avoir, lettrage)',
