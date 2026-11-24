@@ -102,6 +102,9 @@ class Fileul {
 
   /// Le profil du poste fixé par la mère à l'appairage (identifiant de rôle) ; `null` : aucun, le poste n'est pas borné.
   String? get profilPoste => (base.meta('profil') ?? '').isEmpty ? null : base.meta('profil');
+
+  /// L'utilisateur système attribué à ce poste par la mère (identifiant de compte) ; `null` : poste partagé, toute session ouverte bornée au profil.
+  String? get utilisateurPoste => (base.meta('utilisateur') ?? '').isEmpty ? null : base.meta('utilisateur');
   int maintenant() => maintenantMs() + cfg.decalageMs;
 
   // --- application d'une opération sur un état ------------------------------------------------------
@@ -315,6 +318,13 @@ class Fileul {
     for (;;) {
       final j = await http1('GET', '/sync/pull?depuis=${base.meta('curseur')}&limite=500&epoch=${base.meta('epoch')}');
       final resync = j['resync'] as String?;
+      // L'ATTRIBUTION EN VIGUEUR (profil, utilisateur, version datée du profil) que la mère rend à chaque tirage : une modification faite à la console arrive sans nouvel appairage.
+      final poste = j['poste'];
+      if (poste is Map) {
+        base.poserMeta('profil', '${poste['profil'] ?? ''}');
+        base.poserMeta('utilisateur', '${poste['utilisateur'] ?? ''}');
+        base.poserMeta('profil_version', '${poste['profil_version'] ?? ''}');
+      }
       if (resync != null && resync != (base.meta('resync_ack') ?? '') && !plein) {
         plein = true;
         base.exec('DELETE FROM confirme');
@@ -500,9 +510,16 @@ class Fileul {
         base.poserMeta('suspendu', 0);
         // Le PROFIL du poste (rôle de la matrice) que la mère a fixé par le code (24/11/2026) : rangé ici, lu par le poste pour borner ses écrans. Un appairage sans profil l'efface.
         base.poserMeta('profil', '${j['profil'] ?? ''}');
+        // L'UTILISATEUR SYSTÈME attribué par le code (24/11/2026) : ce poste n'ouvre de session que pour lui (règle du domaine `appRefusSessionPoste`). Sans attribution : poste partagé.
+        base.poserMeta('utilisateur', '${j['utilisateur'] ?? ''}');
         etat.suspendu = false;
         // Une REPRISE d'identité est dite telle que la mère la rapporte (le poste remplacé, le nombre de plages et de baux repris) : le poste neuf n'a pas à la deviner.
-        return (200, {'uuid': uuid, if ((j['profil'] ?? '') != '') 'profil': j['profil'], if (j['reprise'] is Map) 'reprise': j['reprise']});
+        return (200, {
+          'uuid': uuid,
+          if ((j['profil'] ?? '') != '') 'profil': j['profil'],
+          if ((j['utilisateur'] ?? '') != '') 'utilisateur': j['utilisateur'],
+          if (j['reprise'] is Map) 'reprise': j['reprise']
+        });
       case 'GET /etat-portable':
         return (200, etatPortable());
       case 'POST /reprendre-etat':

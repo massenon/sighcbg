@@ -10,7 +10,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:sigh_domaine/sigh_domaine.dart'
-    show hosCollectionsFusion, hosDecider, hosRefusDroit, champRoleAuteur, DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, collectionsIdentiteContenu, gestionReferenceProvisoire, gestionReferenceDefinitiveDe, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, seuilEntierA, DroitsGestes, gesteValiderADistance, gesteConsulterTableauMobile, decisionSigneeDeposeeControler, decisionSigneeNormaliserDepot, decisionRefusPublicationSuspendue, refusRejeuSessionCloturee, mereCleSauvegardeScansMinutes, mobGenresService, mobRefusPublicationSuspendue, mobRefusServiceNonAffecte, mobDepotServiceControler, mobPeutExecuterService, mobDepotServiceNormaliser;
+    show hosCollectionsFusion, appEvtCodeEmis, appEvtCodeModifie, appEvtCodeAnnule, appEvtCodeExpire, appEvtAppareilAppaire, appEvtAppareilModifie, appEvtAppareilRevoque, appEvtEchec, appRefusValidite, appRefusMotif, appLibelleEvenement, hosDecider, hosRefusDroit, champRoleAuteur, DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, collectionsIdentiteContenu, gestionReferenceProvisoire, gestionReferenceDefinitiveDe, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, seuilEntierA, DroitsGestes, gesteValiderADistance, gesteConsulterTableauMobile, decisionSigneeDeposeeControler, decisionSigneeNormaliserDepot, decisionRefusPublicationSuspendue, refusRejeuSessionCloturee, mereCleSauvegardeScansMinutes, mobGenresService, mobRefusPublicationSuspendue, mobRefusServiceNonAffecte, mobDepotServiceControler, mobPeutExecuterService, mobDepotServiceNormaliser;
 
 import 'commun.dart';
 import 'depot.dart';
@@ -267,7 +267,9 @@ const _ddl = '''
   CREATE TABLE IF NOT EXISTS acks (marque TEXT, appareil TEXT, PRIMARY KEY (marque, appareil));
   CREATE TABLE IF NOT EXISTS portee (appareil TEXT, collection TEXT, fiche TEXT, PRIMARY KEY (appareil, collection, fiche));
   CREATE TABLE IF NOT EXISTS sortie (appareil TEXT, n BIGINT, charge TEXT, depose INTEGER DEFAULT 0, PRIMARY KEY (appareil, n));
-  CREATE TABLE IF NOT EXISTS evenements (id {AUTO}, quand BIGINT, niveau TEXT, source TEXT, message TEXT)
+  CREATE TABLE IF NOT EXISTS evenements (id {AUTO}, quand BIGINT, niveau TEXT, source TEXT, message TEXT);
+  CREATE TABLE IF NOT EXISTS appairage_journal (id {AUTO}, quand BIGINT, type TEXT, ref TEXT, appareil TEXT, etiquette TEXT, role TEXT, utilisateur TEXT, utilisateur_libelle TEXT,
+    profil TEXT, par TEXT, motif TEXT, motif_code TEXT)
 ''';
 
 /// MIGRATION DES SÉRIES DE CODES DE DOSSIER (lot 0, E3830). Avant le lot 0, la mère tenait UN compteur (`next_patient`, parti de [rangInitialSeriePatients]) et ses plages ne
@@ -449,6 +451,18 @@ class Mere {
     try {
       await base.exec('ALTER TABLE appareils ADD COLUMN appaire_le BIGINT');
     } catch (_) {/* déjà présente */}
+    // APPAIRAGE ATTRIBUÉ (Direction, 24/11/2026) : un code = un utilisateur système + un profil ; le code a une RÉFÉRENCE (jamais le code lui-même à l'écran), peut être annulé
+    // (archivé, RG-14) ; l'appareil garde l'utilisateur, la version datée de son profil, la version de son format de données, la date et le motif de sa révocation.
+    for (final (t, c, ty) in const [
+      ('codes', 'ref', 'TEXT'), ('codes', 'utilisateur', 'TEXT'), ('codes', 'utilisateur_libelle', 'TEXT'), ('codes', 'annule', 'INTEGER DEFAULT 0'), ('codes', 'motif', 'TEXT'),
+      ('codes', 'cree_le', 'BIGINT'), ('codes', 'expire_note', 'INTEGER DEFAULT 0'), ('codes', 'appareil', 'TEXT'), ('codes', 'par', 'TEXT'),
+      ('appareils', 'utilisateur', 'TEXT'), ('appareils', 'utilisateur_libelle', 'TEXT'), ('appareils', 'version', 'TEXT'), ('appareils', 'profil_version', 'BIGINT'),
+      ('appareils', 'revoque_le', 'BIGINT'), ('appareils', 'motif_revocation', 'TEXT'), ('appareils', 'code_ref', 'TEXT'),
+    ]) {
+      try {
+        await base.exec('ALTER TABLE $t ADD COLUMN $c $ty');
+      } catch (_) {/* déjà présente */}
+    }
     if (await base.meta('epoch') == null) await base.poserMeta('epoch', 1);
     await migrerSeriesPatients(base);
     if (await base.meta('reinit_ouverte') == null) await base.poserMeta('reinit_ouverte', 0);
@@ -511,6 +525,55 @@ class Mere {
   /// À appeler HORS verrou (alerte venue d'une minuterie, erreur interne d'une requête).
   void evenementAsync(String niveau, String source, String message) {
     unawaited(verrou.executer(() => evenement(niveau, source, message)).catchError((Object _) {}));
+  }
+
+  /// LE JOURNAL D'APPAIRAGE (RG-12, Direction du 24/11/2026) : une ligne par événement du CRUD (code émis, modifié, annulé, expiré ; appareil appairé, modifié, révoqué ; échec
+  /// nommé). Jamais le code ni un secret. Le poste de la mère le relit (`GET /admin/appairage/journal`) et en fait les notifications de la cloche ; le journal technique en garde la trace.
+  Future<void> journalAppairage(String type,
+      {String? ref, String? appareil, Object? etiquette, Object? role, Object? utilisateur, Object? utilisateurLibelle, Object? profil, Object? par, String? motif, String? motifCode}) async {
+    String? t(Object? v) => v == null || '$v'.trim().isEmpty ? null : '$v'.trim();
+    await base.exec(
+        'INSERT INTO appairage_journal(quand,type,ref,appareil,etiquette,role,utilisateur,utilisateur_libelle,profil,par,motif,motif_code) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+        [maintenantMs(), type, ref, appareil, t(etiquette), t(role), t(utilisateur), t(utilisateurLibelle), t(profil), t(par), t(motif), t(motifCode)]);
+    await evenement('info', 'appairage', '${appLibelleEvenement(type)} : ${t(etiquette) ?? appareil ?? ''}${t(utilisateurLibelle) == null ? '' : ' (${t(utilisateurLibelle)})'}');
+  }
+
+  /// Les codes émis, non utilisés, non annulés et ÉCHUS depuis le dernier passage : un événement « code expiré » chacun, une seule fois.
+  Future<void> noterCodesExpires() async {
+    final echus = await base.select('SELECT * FROM codes WHERE utilise=0 AND COALESCE(annule,0)=0 AND COALESCE(expire_note,0)=0 AND expire<?', [maintenantMs()]);
+    for (final c in echus) {
+      await base.exec('UPDATE codes SET expire_note=1 WHERE code=?', [c['code']]);
+      await journalAppairage(appEvtCodeExpire, ref: c['ref'] as String?, etiquette: c['etiquette'], role: c['role'], utilisateur: c['utilisateur'], utilisateurLibelle: c['utilisateur_libelle'], profil: c['profil']);
+    }
+  }
+
+  /// Un utilisateur système n'a qu'UN appairage actif (appareil non révoqué ou code en attente). [sauf] : la référence d'un code ou l'uuid d'un appareil à ignorer (modification).
+  Future<void> refuserSiUtilisateurDejaAppaire(String? utilisateur, {String? sauf}) async {
+    if (utilisateur == null || utilisateur.isEmpty) return;
+    final app = await base.select("SELECT uuid FROM appareils WHERE utilisateur=? AND etat<>'revoque'", [utilisateur]);
+    final codes = await base.select('SELECT ref FROM codes WHERE utilisateur=? AND utilise=0 AND COALESCE(annule,0)=0 AND expire>?', [utilisateur, maintenantMs()]);
+    if (app.any((a) => a['uuid'] != sauf) || codes.any((c) => c['ref'] != sauf)) {
+      throw Err(409, 'utilisateur_deja_appaire', 'Cet utilisateur système a déjà un appairage actif ou un code en attente.',
+          {'geste': 'Révoquer son appareil ou annuler son code, puis émettre le nouveau code'});
+    }
+  }
+
+  /// L'attribution portée par un corps de requête : l'utilisateur système (identifiant de compte) et son libellé d'affichage (nom et rôle, donné par la console).
+  ({String? utilisateur, String? libelle}) attributionDe(Map<String, Object?> b) {
+    final u = '${b['utilisateur'] ?? ''}'.trim();
+    if (u.isEmpty) return (utilisateur: null, libelle: null);
+    if (!RegExp(r'^[A-Za-z0-9_.:-]{1,64}$').hasMatch(u)) throw Err(422, 'utilisateur_invalide', 'Utilisateur système invalide.', {'geste': 'Choisir l’utilisateur dans la liste'});
+    final l = '${b['utilisateur_libelle'] ?? ''}'.trim();
+    return (utilisateur: u, libelle: l.isEmpty ? u : (l.length > 120 ? l.substring(0, 120) : l));
+  }
+
+  /// La durée de validité d'un code : celle choisie à l'émission (bornée par la définition du réglage), sinon le réglage de la clinique.
+  Future<int> validiteChoisieMs(Map<String, Object?> b) async {
+    final v = b['validite_min'];
+    final r = appRefusValidite(v);
+    if (r != null) throw Err(422, r.code, r.motif, {'geste': r.geste});
+    if (v == null || '$v'.trim().isEmpty) return validiteCodeMs();
+    return (num.parse('$v'.trim())).toInt() * 60 * 1000;
   }
 
   /// RG-01 — LA SÉRIE DES CODES DE DOSSIER EST ANNUELLE (lot 0, E3830) : un compteur PAR ANNÉE, `next_patient_<AAAA>`. Une année qui n'a pas encore de
@@ -915,6 +978,9 @@ class Mere {
     if (sha256hex(m.group(2)!) != a['jeton_hash']) throw Err(401, 'jeton_invalide', 'Jeton invalide.');
     if (maintenantMs() > (a['jeton_expire'] as int)) throw Err(401, 'jeton_expire', 'Jeton expiré.');
     await base.exec('UPDATE appareils SET dernier_contact=? WHERE uuid=?', [maintenantMs(), a['uuid']]);
+    // La VERSION que l'appareil annonce (format de ses données) : la colonne « Version » du tableau des appareils (24/11/2026).
+    final schema = req.headers.value('x-sigh-schema');
+    if (schema != null && schema.isNotEmpty) await base.exec('UPDATE appareils SET version=? WHERE uuid=?', ['format $schema', a['uuid']]);
     // ÉCART DE VERSION (BG 2 et BG 5, 23/11/2026) : un fileul dont le format des données s'écarte de celui de la mère de plus que la tolérance reçoit l'erreur 426 nommée ; il garde sa file.
     if (a['role'] == 'fileul') await controlerEcartFileul(base, '${a['uuid']}', req.headers.value('x-sigh-schema'), DateTime.fromMillisecondsSinceEpoch(maintenantMs()));
     return Appareil(a['uuid'] as String, a['role'] as String, a['profil'] as String?, a['fonction'] as String?, a['service'] as String?);
@@ -1168,26 +1234,43 @@ class Mere {
           if (anc.isEmpty || anc.first['role'] != 'fileul') throw Err(404, 'appareil_inconnu', 'Le poste à reprendre est inconnu de la mère (ou n’est pas un fileul).');
           await refuserSiDejaRepris(reprise);
         }
-        final ttl = await validiteCodeMs();
+        // APPAIRAGE ATTRIBUÉ (24/11/2026) : le code est attribué à un utilisateur système (un seul appairage actif par utilisateur) ; sa durée peut être choisie dans les bornes du réglage.
+        final att = attributionDe(b);
+        await refuserSiUtilisateurDejaAppaire(att.utilisateur);
+        final ttl = await validiteChoisieMs(b);
         final expire = maintenantMs() + ttl;
-        await base.exec('INSERT INTO codes(code,etiquette,role,expire,profil,fonction,reprise,service) VALUES(?,?,?,?,?,?,?,?)', [code, b['etiquette'] ?? '', roleCode, expire, aff.profil, aff.fonction, reprise, aff.service]);
+        final ref = uuid7();
+        await base.exec('INSERT INTO codes(code,etiquette,role,expire,profil,fonction,reprise,service,ref,utilisateur,utilisateur_libelle,cree_le,par) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            [code, b['etiquette'] ?? '', roleCode, expire, aff.profil, aff.fonction, reprise, aff.service, ref, att.utilisateur, att.libelle, maintenantMs(), b['par']]);
+        await journalAppairage(appEvtCodeEmis, ref: ref, etiquette: b['etiquette'], role: roleCode, utilisateur: att.utilisateur, utilisateurLibelle: att.libelle, profil: aff.profil, par: b['par']);
         // La DURÉE DE VALIDITÉ est le RÉGLAGE de la mère (daté, borné), jamais une valeur écrite dans la console : elle est rendue avec le code.
-        return {'code': code, 'expire': expire, 'validite_s': ttl ~/ 1000};
+        return {'code': code, 'ref': ref, 'expire': expire, 'validite_s': ttl ~/ 1000};
       case 'POST /appairage':
         final r = await base.select('SELECT * FROM codes WHERE code=?', ['${b['code'] ?? ''}']);
-        if (r.isEmpty) throw Err(403, 'code_invalide', 'Code d’appairage inconnu.');
+        // Un ÉCHEC d'appairage est nommé ET journalisé (sans le code saisi) : la cloche des gestionnaires de l'appairage le dit.
+        Future<Never> echec(String code, String motif, [Map<String, Object?>? c]) async {
+          await journalAppairage(appEvtEchec, ref: c?['ref'] as String?, etiquette: c?['etiquette'], role: c?['role'] ?? 'fileul', utilisateurLibelle: c?['utilisateur_libelle'], motifCode: code);
+          throw Err(403, code, motif);
+        }
+        if (r.isEmpty) await echec('code_invalide', 'Code d’appairage inconnu.');
         final c = r.first;
-        if ((c['utilise'] as int) != 0) throw Err(403, 'code_utilise', 'Ce code a déjà servi (usage unique).');
-        if (maintenantMs() > (c['expire'] as int)) throw Err(403, 'code_expire', 'Ce code a expiré.');
+        if (((c['annule'] ?? 0) as int) != 0) await echec('code_annule', 'Ce code a été annulé sur la mère.', c);
+        if ((c['utilise'] as int) != 0) await echec('code_utilise', 'Ce code a déjà servi (usage unique).', c);
+        if (maintenantMs() > (c['expire'] as int)) await echec('code_expire', 'Ce code a expiré.', c);
         // Un fileul NEUF d'un format trop récent (la mère n'est pas encore migrée) est refusé AVANT que le code ne se consume : 426 nommé (BG 5).
         if (c['role'] == 'fileul') await controlerEcartFileul(base, '${b['uuid']}', req.headers.value('x-sigh-schema'), DateTime.fromMillisecondsSinceEpoch(maintenantMs()));
         // Un poste ne se reprend qu'UNE fois : deux codes de reprise émis pour le même poste, le second à passer est refusé AVANT de se consumer.
         final aReprendre = c['reprise'] as String?;
         if (aReprendre != null && aReprendre.isNotEmpty) await refuserSiDejaRepris(aReprendre);
-        await base.exec('UPDATE codes SET utilise=1 WHERE code=?', [c['code']]);
-        // 24/11/2026 : le PROFIL du poste (rôle de la matrice) est fixé par le code et enregistré avec l'appareil : le tableau le montre, le poste le reçoit à son appairage.
-        await base.exec('INSERT INTO appareils(uuid,etiquette,role,etat,appaire_le,profil) VALUES(?,?,?,?,?,?)', [b['uuid'], c['etiquette'], c['role'], 'actif', maintenantMs(), c['profil']]);
-        await evenement('info', 'appairage', 'Appareil appairé : ${c['etiquette']} (${c['role']}${c['profil'] == null ? '' : ', profil ${c['profil']}'})');
+        await base.exec('UPDATE codes SET utilise=1, appareil=? WHERE code=?', [b['uuid'], c['code']]);
+        // 24/11/2026 : le PROFIL du poste (rôle de la matrice) et l'UTILISATEUR SYSTÈME attribué sont fixés par le code et enregistrés avec l'appareil : le tableau les montre, le
+        // poste les reçoit à son appairage puis à chaque tirage (une modification lui parvient sans nouvel appairage).
+        await base.exec('INSERT INTO appareils(uuid,etiquette,role,etat,appaire_le,profil,utilisateur,utilisateur_libelle,profil_version,code_ref,version) VALUES(?,?,?,?,?,?,?,?,?,?,?)', [
+          b['uuid'], c['etiquette'], c['role'], 'actif', maintenantMs(), c['profil'], c['utilisateur'], c['utilisateur_libelle'], maintenantMs(), c['ref'],
+          req.headers.value('x-sigh-schema') == null ? null : 'format ${req.headers.value('x-sigh-schema')}'
+        ]);
+        await journalAppairage(appEvtAppareilAppaire,
+            ref: c['ref'] as String?, appareil: '${b['uuid']}', etiquette: c['etiquette'], role: c['role'], utilisateur: c['utilisateur'], utilisateurLibelle: c['utilisateur_libelle'], profil: c['profil']);
         // REPRISE D'IDENTITÉ : les plages de numéros et les baux du poste remplacé passent au nouveau (c'est ce qui rend ses saisies en file REJOUABLES : un code de dossier ne
         // s'accepte que dans la plage de son poste) ; l'ancien est RÉVOQUÉ (RG-14 : il reste au registre). Les opérations déjà confirmées ne bougent pas.
         final repriseDe = c['reprise'] as String?;
@@ -1201,7 +1284,13 @@ class Mere {
           await base.exec("UPDATE appareils SET etat='revoque' WHERE uuid=?", [repriseDe]);
           await evenement('info', 'appairage', 'Reprise d’identité : le poste $repriseDe est remplacé par ${b['uuid']} (plages et baux repris, ancien poste révoqué)');
         }
-        return {'epoch': await base.metaInt('epoch'), ...await emettreJetons(b['uuid'] as String), if (c['profil'] != null) 'profil': c['profil'], if (reprisePassee != null) 'reprise': reprisePassee};
+        return {
+          'epoch': await base.metaInt('epoch'),
+          ...await emettreJetons(b['uuid'] as String),
+          if (c['profil'] != null) 'profil': c['profil'],
+          if (c['utilisateur'] != null) 'utilisateur': c['utilisateur'],
+          if (reprisePassee != null) 'reprise': reprisePassee
+        };
       case 'POST /renouveler':
         final m = RegExp(r'^([^.]+)\.(.+)$').firstMatch('${b['renouvellement'] ?? ''}');
         final rr = m == null ? null : await base.select('SELECT * FROM appareils WHERE uuid=?', [m.group(1)]);
@@ -1233,7 +1322,14 @@ class Mere {
             .toList();
         await base.exec('UPDATE appareils SET dernier_seq = CASE WHEN dernier_seq > ? THEN dernier_seq ELSE ? END WHERE uuid=?', [depuis, depuis, app.uuid]);
         final marque = await base.meta('resync');
-        return {'ops': ops, 'fin': ops.length < limite, 'epoch': epoch, 'resync': (marque == null || marque.isEmpty) ? null : marque};
+        // L'ATTRIBUTION DU POSTE (24/11/2026) : à chaque tirage, un fileul reçoit son profil et son utilisateur système EN VIGUEUR (avec la version datée du profil) ; une
+        // modification faite à la console de la mère lui parvient ainsi à son prochain échange, sans nouvel appairage.
+        Map<String, Object?>? poste;
+        if (app.role == 'fileul') {
+          final p = (await base.select('SELECT profil,utilisateur,profil_version FROM appareils WHERE uuid=?', [app.uuid])).first;
+          poste = {'profil': p['profil'], 'utilisateur': p['utilisateur'], 'profil_version': p['profil_version']};
+        }
+        return {'ops': ops, 'fin': ops.length < limite, 'epoch': epoch, 'resync': (marque == null || marque.isEmpty) ? null : marque, if (poste != null) 'poste': poste};
       case 'POST /sync/plage':
         final app2 = await auth(req);
         final taille = max(1, min(nb(b['taille']).toInt() == 0 ? 50 : nb(b['taille']).toInt(), 1000));
@@ -1264,6 +1360,85 @@ class Mere {
         await evenement('info', 'administration', 'Appareil révoqué : ${b['uuid']}');
         pont.revoquerAuRelais('${b['uuid']}');
         return {'ok': true};
+      // --- LE CRUD DE L'APPAIRAGE (Direction, 24/11/2026). Aucune suppression (RG-14) : un code s'ANNULE, un appareil se RÉVOQUE ; la ligne reste au registre. ---
+      case 'POST /admin/appareil/revoquer':
+        adminOk(req);
+        final refusMotif = appRefusMotif('${b['motif'] ?? ''}');
+        if (refusMotif != null) throw Err(422, refusMotif.code, refusMotif.motif, {'geste': refusMotif.geste});
+        final ar = await base.select('SELECT * FROM appareils WHERE uuid=?', ['${b['uuid'] ?? ''}']);
+        if (ar.isEmpty) throw Err(404, 'appareil_inconnu', 'Appareil inconnu de la mère.', {'geste': 'Actualiser le tableau'});
+        if (ar.first['etat'] == 'revoque') throw Err(409, 'deja_revoque', 'Cet appareil est déjà révoqué.', {'geste': 'Actualiser le tableau'});
+        await base.exec("UPDATE appareils SET etat='revoque', revoque_le=?, motif_revocation=? WHERE uuid=?", [maintenantMs(), '${b['motif']}'.trim(), b['uuid']]);
+        final a0 = ar.first;
+        await journalAppairage(appEvtAppareilRevoque,
+            appareil: '${b['uuid']}', etiquette: a0['etiquette'], role: a0['role'], utilisateur: a0['utilisateur'], utilisateurLibelle: a0['utilisateur_libelle'], profil: a0['profil'], par: b['par'], motif: '${b['motif']}');
+        pont.revoquerAuRelais('${b['uuid']}');
+        return {'ok': true};
+      case 'POST /admin/appareil/modifier':
+        adminOk(req);
+        final am = await base.select('SELECT * FROM appareils WHERE uuid=?', ['${b['uuid'] ?? ''}']);
+        if (am.isEmpty) throw Err(404, 'appareil_inconnu', 'Appareil inconnu de la mère.', {'geste': 'Actualiser le tableau'});
+        final a1 = am.first;
+        if (a1['etat'] == 'revoque') throw Err(409, 'appareil_revoque', 'Un appareil révoqué ne se modifie plus.', {'geste': 'Émettre un nouveau code'});
+        final etiq = b.containsKey('etiquette') ? '${b['etiquette'] ?? ''}'.trim() : a1['etiquette'];
+        if (etiq == null || '$etiq'.isEmpty) throw Err(422, 'nom_requis', 'Le nom de l’appareil est obligatoire.', {'geste': 'Saisir le nom'});
+        var util = a1['utilisateur'] as String?, utilLib = a1['utilisateur_libelle'] as String?;
+        if (b.containsKey('utilisateur')) {
+          final att = attributionDe(b);
+          await refuserSiUtilisateurDejaAppaire(att.utilisateur, sauf: '${b['uuid']}');
+          util = att.utilisateur;
+          utilLib = att.libelle;
+        }
+        // Le profil d'un MOBILE se fixe par son code (profil et fonction relus à chaque dépôt) : il ne change que par un nouvel appairage.
+        var profil = a1['profil'] as String?;
+        var versionProfil = a1['profil_version'];
+        if (b.containsKey('profil') && a1['role'] == 'fileul') {
+          final p = profilPoste(b);
+          if (p != profil) {
+            profil = p;
+            versionProfil = maintenantMs();
+          }
+        }
+        await base.exec('UPDATE appareils SET etiquette=?, utilisateur=?, utilisateur_libelle=?, profil=?, profil_version=? WHERE uuid=?', [etiq, util, utilLib, profil, versionProfil, b['uuid']]);
+        await journalAppairage(appEvtAppareilModifie, appareil: '${b['uuid']}', etiquette: etiq, role: a1['role'], utilisateur: util, utilisateurLibelle: utilLib, profil: profil, par: b['par']);
+        return {'ok': true, 'profil_version': versionProfil};
+      case 'POST /admin/code/modifier':
+      case 'POST /admin/code/annuler':
+        adminOk(req);
+        final cr = await base.select('SELECT * FROM codes WHERE ref=?', ['${b['ref'] ?? ''}']);
+        if (cr.isEmpty) throw Err(404, 'code_inconnu', 'Code d’appairage inconnu de la mère.', {'geste': 'Actualiser le tableau'});
+        final c0 = cr.first;
+        if ((c0['utilise'] as int) != 0) throw Err(409, 'code_utilise', 'Ce code a déjà servi : modifier l’appareil appairé.', {'geste': 'Actualiser le tableau'});
+        if (((c0['annule'] ?? 0) as int) != 0) throw Err(409, 'code_annule', 'Ce code est déjà annulé.', {'geste': 'Actualiser le tableau'});
+        if (cle == 'POST /admin/code/annuler') {
+          final rm = appRefusMotif('${b['motif'] ?? ''}');
+          if (rm != null) throw Err(422, rm.code, rm.motif, {'geste': rm.geste});
+          await base.exec('UPDATE codes SET annule=1, motif=? WHERE ref=?', ['${b['motif']}'.trim(), b['ref']]);
+          await journalAppairage(appEvtCodeAnnule,
+              ref: '${b['ref']}', etiquette: c0['etiquette'], role: c0['role'], utilisateur: c0['utilisateur'], utilisateurLibelle: c0['utilisateur_libelle'], profil: c0['profil'], par: b['par'], motif: '${b['motif']}');
+          return {'ok': true};
+        }
+        if (maintenantMs() > (c0['expire'] as int)) throw Err(409, 'code_expire', 'Ce code a expiré : le régénérer.', {'geste': 'Régénérer le code'});
+        final etiqC = b.containsKey('etiquette') ? '${b['etiquette'] ?? ''}'.trim() : '${c0['etiquette'] ?? ''}';
+        if (etiqC.isEmpty) throw Err(422, 'nom_requis', 'Le nom de l’appareil est obligatoire.', {'geste': 'Saisir le nom'});
+        var utilC = c0['utilisateur'] as String?, libC = c0['utilisateur_libelle'] as String?;
+        if (b.containsKey('utilisateur')) {
+          final att = attributionDe(b);
+          await refuserSiUtilisateurDejaAppaire(att.utilisateur, sauf: '${b['ref']}');
+          utilC = att.utilisateur;
+          libC = att.libelle;
+        }
+        final profilC = b.containsKey('profil') && c0['role'] != 'mobile' ? profilPoste(b) : c0['profil'] as String?;
+        await base.exec('UPDATE codes SET etiquette=?, utilisateur=?, utilisateur_libelle=?, profil=? WHERE ref=?', [etiqC, utilC, libC, profilC, b['ref']]);
+        await journalAppairage(appEvtCodeModifie, ref: '${b['ref']}', etiquette: etiqC, role: c0['role'], utilisateur: utilC, utilisateurLibelle: libC, profil: profilC, par: b['par']);
+        return {'ok': true};
+      case 'GET /admin/appairage/journal':
+        adminOk(req);
+        await noterCodesExpires();
+        final depuisJ = int.tryParse(q['depuis'] ?? '') ?? 0;
+        return {
+          'evenements': (await base.select('SELECT * FROM appairage_journal WHERE id>? ORDER BY id LIMIT 200', [depuisJ])).toList(),
+        };
       case 'POST /admin/lot':
         adminOk(req);
         return pont.lot(b);
@@ -1322,9 +1497,19 @@ class Mere {
         return {
           'epoch': await base.metaInt('epoch'),
           'seq_max': await seqMax(),
-          'appareils': (await base.select('SELECT uuid,etiquette,role,etat,dernier_contact,dernier_seq,derive_ms,profil,fonction,appaire_le,service FROM appareils')).toList(),
-          // Les codes ÉMIS et pas encore saisis (jamais le code lui-même) : le tableau des appareils montre « En attente d'appairage » dès l'émission.
-          'codes': (await base.select('SELECT etiquette,role,profil,fonction,service,expire FROM codes WHERE utilise=0 AND expire>? ORDER BY expire DESC', [maintenantMs()])).toList(),
+          'appareils': (await base.select(
+                  'SELECT uuid,etiquette,role,etat,dernier_contact,dernier_seq,derive_ms,profil,fonction,appaire_le,service,utilisateur,utilisateur_libelle,version,profil_version,revoque_le,motif_revocation FROM appareils'))
+              .toList(),
+          // Les codes ÉMIS et pas encore saisis (jamais le code lui-même, seulement sa RÉFÉRENCE) : le tableau des appareils montre « Code émis » dès l'émission.
+          'codes': (await base.select(
+                  'SELECT ref,etiquette,role,profil,fonction,service,expire,cree_le,utilisateur,utilisateur_libelle FROM codes WHERE utilise=0 AND COALESCE(annule,0)=0 AND expire>? ORDER BY expire DESC',
+                  [maintenantMs()]))
+              .toList(),
+          // Les codes jamais utilisés et EXPIRÉS ou ANNULÉS (RG-14 : ils restent au registre) ; les 100 derniers.
+          'codes_clos': (await base.select(
+                  'SELECT ref,etiquette,role,profil,fonction,service,expire,cree_le,utilisateur,utilisateur_libelle,COALESCE(annule,0) AS annule,motif FROM codes WHERE utilise=0 AND (COALESCE(annule,0)=1 OR expire<=?) ORDER BY expire DESC LIMIT 100',
+                  [maintenantMs()]))
+              .toList(),
           'derives': (await base.select('SELECT uuid FROM appareils WHERE derive_ms>?', [_deriveMaxMs])).map((x) => x['uuid']).toList(),
           'conflits_ouverts': (await base.select("SELECT COUNT(*) AS n FROM conflits WHERE etat='ouvert'")).first['n'],
           'resync': {
@@ -1836,22 +2021,30 @@ class Mere {
     adminOk(req);
     final code = codeAppairage();
     final aff = affectationMobile(b);
-    final ttl = await validiteCodeMs();
+    final att = attributionDe(b);
+    final ttl = await validiteChoisieMs(b);
     final expire = maintenantMs() + ttl;
-    await verrou.executer(() => base.exec('INSERT INTO codes(code,etiquette,role,expire,profil,fonction,service) VALUES(?,?,?,?,?,?,?)', [code, b['etiquette'] ?? '', 'mobile', expire, aff.profil, aff.fonction, aff.service]));
+    final ref = uuid7();
+    await verrou.executer(() async {
+      await refuserSiUtilisateurDejaAppaire(att.utilisateur);
+      await base.exec('INSERT INTO codes(code,etiquette,role,expire,profil,fonction,service,ref,utilisateur,utilisateur_libelle,cree_le,par) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+          [code, b['etiquette'] ?? '', 'mobile', expire, aff.profil, aff.fonction, aff.service, ref, att.utilisateur, att.libelle, maintenantMs(), b['par']]);
+    });
     // Le relais ne reçoit que l'empreinte ET, comme étiquette d'affichage (jamais une autorité), le profil et la fonction du code.
     try {
       await pont.declarerCode(sha256hex(code), profil: aff.profil, fonction: aff.fonction, expireLe: expire);
     } catch (e) {
       // Un code que le relais ne connaît pas ne peut appairer personne : il est RETIRÉ et le refus est nommé (avant, l'erreur remontait brute et le code restait émis, jamais appairable).
-      await verrou.executer(() => base.exec('DELETE FROM codes WHERE code=?', [code]));
+      // RG-14 : le code jamais émis est ANNULÉ (il reste au registre), jamais effacé ; aucun téléphone ne peut l'utiliser.
+      await verrou.executer(() => base.exec("UPDATE codes SET annule=1, motif='relais injoignable : code jamais émis', expire_note=1 WHERE code=?", [code]));
       if (e is Err && e.statut != 0) {
         throw Err(503, 'relais_refuse_code', 'Le relais a refusé le code d’appairage (${e.code}${e.corps['motif'] == null || '${e.corps['motif']}'.isEmpty ? '' : ' : ${e.corps['motif']}'}).', {'geste': 'Vérifier le secret de la mère et l’adresse du relais (écran Relais), puis générer un nouveau code'});
       }
       throw Err(503, 'relais_injoignable', 'Le relais ne répond pas : le code n’a pas été émis, aucun téléphone ne pourrait l’utiliser.', {'geste': 'Vérifier l’adresse du relais et la connexion Internet de ce poste, puis générer un nouveau code'});
     }
+    await verrou.executer(() => journalAppairage(appEvtCodeEmis, ref: ref, etiquette: b['etiquette'], role: 'mobile', utilisateur: att.utilisateur, utilisateurLibelle: att.libelle, profil: aff.profil, par: b['par']));
     // Comme pour un poste : la durée de validité est celle de la mère, rendue avec le code (l'écran ne l'écrit jamais).
-    return {'code': code, 'cle': pont.cleBase64, 'profil': aff.profil, 'fonction': aff.fonction, 'service': aff.service, 'expire': expire, 'validite_s': ttl ~/ 1000};
+    return {'code': code, 'ref': ref, 'cle': pont.cleBase64, 'profil': aff.profil, 'fonction': aff.fonction, 'service': aff.service, 'expire': expire, 'validite_s': ttl ~/ 1000};
   }
 
   Future<void> demarrer() async {
