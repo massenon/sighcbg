@@ -1183,6 +1183,9 @@ class Magasin {
     'versements',
     'typesVersement',
     'modalitesVersement',
+    // MODULE RH, lot 4 (24/11/2026) : le jeu de démonstration livre ses affectations de poste et ses lignes de rémunération (fictives, marquées : le vidage et la livraison sans jeu les retirent).
+    'affectations',
+    'lignesRemuneration',
   ];
 }
 

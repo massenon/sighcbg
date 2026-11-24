@@ -77,8 +77,8 @@ void main() {
         reelles[n] = '${m.collection(n).inserer({'statut': 'actif', 'nom': 'Réel $n', 'libelle': 'Réel $n', 'designation': 'Réel $n', 'code': 'REEL-$n'}).fiche['id']}';
       }
       // + 12 prestataires, + les comptes du jeu (9), leurs agents (8) et les soignants dérivés (2) : marqués fictifs le 23/11/2026.
-      fictifsDuJeu = fictives.values.fold(0, (a, n) => a + n) + 12 + ['utilisateurs', 'personnel', 'soignants'].fold<int>(0, (a, n) => a + m.collection(n).toutes.where((f) => f['fictif'] == true).length);
-      referentielsAvant = {for (final n in cfbCollectionsConservees()) if (!{'audit', 'utilisateurs', 'personnel', 'soignants', 'installationClinique', ...referentielsAFictifs}.contains(n)) n: m.collection(n).toutes.length};
+      fictifsDuJeu = fictives.values.fold(0, (a, n) => a + n) + 12 + ['utilisateurs', 'personnel', 'soignants', 'affectations', 'lignesRemuneration'].fold<int>(0, (a, n) => a + m.collection(n).toutes.where((f) => f['fictif'] == true).length);
+      referentielsAvant = {for (final n in cfbCollectionsConservees()) if (!{'audit', 'utilisateurs', 'personnel', 'soignants', 'affectations', 'lignesRemuneration', 'installationClinique', ...referentielsAFictifs}.contains(n)) n: m.collection(n).toutes.length};
       fichesDuJeu = activite().fold(0, (a, n) => a + m.collection(n).toutes.length);
     });
 
