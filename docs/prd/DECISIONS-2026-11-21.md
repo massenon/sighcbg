@@ -228,7 +228,7 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Sujet | Point | Décision |
 |---|---|---|
 | Textes retirés (suite) | Bandeaux | Retirer le bandeau « Facture d'un patient : normalisée MECeF sans acheteur ni AIB (le patient paie le total, décision de la Direction du 16/11/2026) » (image 134) et TOUS les textes visibles qui citent « décision de la Direction du 16/11/2026 » ; supprimer les deux bandeaux de la caisse (session de caisse, image 138 ; crédit patient, image 139) |
-| Éditeur du logiciel | « Contactez l'éditeur » et « Aide & À propos » | Renseigner : Dr MASSENON Rhodes, Éditeur du logiciel SIGH-CBG, rarhodes06@gmail.com · contact@massenonrhodes.com, +229 01 51 33 50 40 (images 135 et 137) ; les horaires ne sont pas donnés : la ligne reste absente |
+| Éditeur du logiciel | « Contactez l'éditeur » et « Aide & À propos » | Renseigner nom, fonction (« Éditeur du logiciel SIGH-CBG »), courriels et téléphone de l'éditeur (images 135 et 137 ; valeurs saisies à l'installation, jamais écrites dans le dépôt public) ; les horaires ne sont pas donnés : la ligne reste absente |
 | Manuels par profil | 11 manuels d'utilisation | Créer un manuel d'utilisation PAR PROFIL : Comptable, Gestionnaire de stock, RH, Direction, Accueil, Caisse-Pharmacie (avec sa session de caisse), Laborantin/Biologiste, Médecin, Sage-femme, Infirmier, Administration |
 | Relais web | Journaux | Supprimer les logs du relais (fait le 24/11/2026) |
 | Application mobile | APK | Construire et lancer l'APK |
@@ -250,7 +250,7 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Manuels | Détaillé par utilisateur ET général simplifié | Manuels DÉTAILLÉS pour chaque profil (en cours) ET UN MANUEL D'UTILISATION GÉNÉRAL SIMPLIFIÉ de 100 pages MAXIMUM |
 | Textes retirés (suite) | Bandeaux des images 145 et 146 ; toute mention « Direction » avec une date ; tout bandeau contenant le mot SAGE | SUPPRIMER (source du ticket de caisse « décision de la Direction de Baguidi du 16/11/2026… » ; « Source : Inventaire SAGE 100 « Grand Stock »… ») |
 | Reprise du Grand Stock (SAGE) | Données de test et écrans | VIDER TOUTES les données de test de « Articles repris » et « Points à traiter » (image 147) ; SUPPRIMER tout ce qui est SAGE (bandeau des 32 articles sans prix de revient, carte « Lot de migration IMPORT-SAGE-20260715 », images 148 et 149) |
-| Contrôle d'identité | Exemption du nom de l'éditeur | CONFIRMÉE : seule la forme complète « Dr MASSENON Rhodes » est exemptée, le nom seul reste signalé |
+| Contrôle d'identité | Exemption du nom de l'éditeur | CONFIRMÉE : seule la forme complète du nom de l'éditeur (constante `IDENTITE_EDITEUR` du contrôle) est exemptée, le nom seul reste signalé |
 | Coordonnées de l'éditeur | Dépôt public | SAISIES À L'INSTALLATION (pas dans le dépôt) : graine vide dans le code, saisie dans l'assistant de première installation |
 | Valeurs en dur | Énumérations du protocole e-MCF | RIEN NE DOIT RESTER EN DUR : types de facture, groupes de taxe et modes de paiement se lisent d'un référentiel/paramètre daté, plus de plafond toléré |
 | Installation | Ordre | Reconstruire l'installateur et réinstaller QUAND LES AGENTS ONT FINI ET LES MANUELS SONT FAITS |
