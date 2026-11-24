@@ -222,3 +222,14 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Barre supérieure | Synchronisation | Icône de synchronisation avec une modale du statut : Envoi, Échec, À jour ; boutons Actualiser, Envoyer, Recevoir, Envoi sur tous les postes fileuls (chez la mère) et Détails |
 | Corrections demandées | Constats du pilotage | Pastille « Hors ligne » alors que la mère est activée ; compteur « Comptes utilisateurs » du tableau de bord à 0 ; double facteur de l'administrateur « Non requis » ; avatar du compte de secours |
 | Pilotage | Étape 2 puis code d'appairage | Valider l'étape 2 de l'assistant, puis générer le code d'appairage du second PC |
+
+## Demandes du 24/11/2026 (suite, images 134 à 139)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Textes retirés (suite) | Bandeaux | Retirer le bandeau « Facture d'un patient : normalisée MECeF sans acheteur ni AIB (le patient paie le total, décision de la Direction du 16/11/2026) » (image 134) et TOUS les textes visibles qui citent « décision de la Direction du 16/11/2026 » ; supprimer les deux bandeaux de la caisse (session de caisse, image 138 ; crédit patient, image 139) |
+| Éditeur du logiciel | « Contactez l'éditeur » et « Aide & À propos » | Renseigner : Dr MASSENON Rhodes, Éditeur du logiciel SIGH-CBG, rarhodes06@gmail.com · contact@massenonrhodes.com, +229 01 51 33 50 40 (images 135 et 137) ; les horaires ne sont pas donnés : la ligne reste absente |
+| Manuels par profil | 11 manuels d'utilisation | Créer un manuel d'utilisation PAR PROFIL : Comptable, Gestionnaire de stock, RH, Direction, Accueil, Caisse-Pharmacie (avec sa session de caisse), Laborantin/Biologiste, Médecin, Sage-femme, Infirmier, Administration |
+| Relais web | Journaux | Supprimer les logs du relais (fait le 24/11/2026) |
+| Application mobile | APK | Construire et lancer l'APK |
+| Appairage | Bug | On n'arrive pas à appairer un poste ni le mobile : rien ne s'enregistre dans le tableau ; détecter le bug ; on doit pouvoir appairer des postes pour les profils Comptable, Gestionnaire de stock, RH, Direction, Accueil, Caisse-Pharmacie, Laborantin/Biologiste, Médecin, Sage-femme, Infirmier |
