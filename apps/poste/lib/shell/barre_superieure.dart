@@ -174,7 +174,7 @@ class BarreSuperieure extends StatelessWidget {
         if (surSynchro != null) _IconeSynchro(source: etatSync, surTap: surSynchro),
         _Cloche(centre: centre, repli: nombreAlertes, surTap: surNotifications),
         const SizedBox(width: 8),
-        Tooltip(
+        Flexible(child: Tooltip(
           message: 'Profil utilisateur',
           child: InkWell(
             key: const Key('barre-profil'),
@@ -182,27 +182,27 @@ class BarreSuperieure extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
-              child: Row(children: [
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
                 CircleAvatar(
                     radius: 17,
                     backgroundColor: JetonsShell.navy700,
                     child: Text(initialesDe(nom), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700))),
                 const SizedBox(width: 8),
-                Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Flexible(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 160),
                       child: Text(nom,
                           key: const Key('nom-courant'),
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600, height: 1.2))),
-                  Text(nomRole, key: const Key('role-courant'), style: const TextStyle(color: JetonsShell.navy300, fontSize: 10.5, height: 1.2)),
-                ]),
+                  Text(nomRole, key: const Key('role-courant'), overflow: TextOverflow.ellipsis, style: const TextStyle(color: JetonsShell.navy300, fontSize: 10.5, height: 1.2)),
+                ])),
                 const SizedBox(width: 4),
                 const Icon(LucideIcons.chevronDown, size: 14, color: JetonsShell.navy300),
               ]),
             ),
           ),
-        ),
+        )),
       ]),
     );
   }
