@@ -825,6 +825,54 @@ final _captures = <_Cap>[
   _Cap('249-rapport-modele-edition', 'rapports-generateur', role: 'direction', taille: Size(1440, 1500), preparer: _modeleRapportRiche, gestes: [toucherCle('rap:modele:menu:0'), toucherCle('rap:modele:action:ouvrir'), attendre(6)]),
 ];
 
+/// MANUELS PAR PROFIL (docs/manuels/generer-profils.mjs --plan) : `SIGH_PROFILS=1` (ou une liste d'identifiants de profil séparés par des virgules) remplace la
+/// liste ci-dessus par celle du plan `docs/manuels/src/profils/plan-captures.json` : les captures du manuel complet prises avec un autre rôle, REFAITES avec le
+/// rôle du profil et le MÊME geste, plus les écrans propres au profil (tableau de bord, ruban, écrans nommés). Sortie : `<profil>--<capture>.png/.json`.
+final String? _profils = Platform.environment['SIGH_PROFILS'];
+
+List<_Cap> _capturesProfils() {
+  final f = File('../../docs/manuels/src/profils/plan-captures.json');
+  if (!f.existsSync()) return const [];
+  final plan = ((jsonDecode(f.readAsStringSync()) as Map)['profils'] as Map).cast<String, List>();
+  final voulus = (_profils == null || _profils == '1') ? null : _profils!.split(',');
+  final vus = <String>{};
+  final sortie = <_Cap>[];
+  for (final e in plan.entries) {
+    if (voulus != null && !voulus.contains(e.key)) continue;
+    for (final x in e.value.cast<Map>()) {
+      final nom = '${x['sortie']}';
+      if (!vus.add(nom)) continue;
+      final role = '${x['role']}';
+      final type = x['type'] as String?;
+      if (type == null) {
+        final o = _captures.firstWhere((c) => c.nom == x['originale']);
+        sortie.add(_Cap(nom, o.ecran,
+            role: role, gestes: o.gestes, session: o.session, jeuDeTest: o.jeuDeTest, taille: o.taille, mode: o.mode, posteNeuf: o.posteNeuf,
+            // Les écrans de caisse sont verrouillés sans session ouverte AU NOM du rôle qui les voit (ses boutons sont absents) : après la préparation d'origine
+            // (faite pour l'administrateur), la capture ouvre une session de test au nom du rôle du profil, si une session de test peut s'ouvrir.
+            preparer: (m) async {
+              await o.preparer?.call(m);
+              if (o.ecran != null && o.ecran!.startsWith('m8-')) {
+                try {
+                  _sessionPour(m, role);
+                } catch (_) {}
+              }
+            }));
+      } else {
+        final List<Geste> gestes = switch (type) {
+          'ruban' => [toucherCle('domaine-${x['domaine']}')],
+          'recherche' => [toucherCle('recherche-globale'), saisir('recherche-champ', 'para')],
+          'notifications' => [toucherCle('barre-cloche')],
+          'profil' => [toucherCle('barre-profil')],
+          _ => <Geste>[],
+        };
+        sortie.add(_Cap(nom, '${x['ecran']}', role: role, gestes: gestes, taille: type == 'ecran' ? const Size(1440, 1000) : _taille));
+      }
+    }
+  }
+  return sortie;
+}
+
 List<double> _rect(Rect r) => [r.left, r.top, r.width, r.height].map((v) => (v * 10).roundToDouble() / 10).toList();
 
 Size _tailleCourante = _taille;
@@ -902,7 +950,7 @@ void main() {
     sourceRepriseInjectee = null;
   });
 
-  for (final c in _captures) {
+  for (final c in _profils != null ? _capturesProfils() : _captures) {
     testWidgets('capture manuel : ${c.nom}', skip: _sortie == null, (t) async {
       _tailleCourante = c.taille;
       t.view.physicalSize = c.taille;

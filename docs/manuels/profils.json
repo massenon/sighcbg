@@ -1,0 +1,151 @@
+{
+  "_doc": "CONFIGURATION des manuels par profil (docs/manuels/generer-profils.mjs). Une SEULE table profil -> rôle(s) : les droits, les écrans et les gestes réservés sont LUS de packages/rbac/data/rbac.json, de packages/referentiels/data/manifeste.json et de docs/manuels/src/admin/references.json ; aucun identifiant de rôle n'est écrit dans le générateur. `roles` : les identifiants de rôle (rbac.json) dont le profil réunit les droits. `modules` (facultatif) : ne lister que ces modules du manifeste. Un rôle FERMÉ (archive) sans droit dans la matrice n'apporte rien : le profil s'appuie alors sur l'autre rôle listé.",
+  "edition": "24 novembre 2026",
+  "logo": "docs/images/logo.png",
+  "profils": [
+    {
+      "id": "comptable",
+      "titre": "Comptable",
+      "fichier": "Manuel-Comptable-SIGH-CBG.pdf",
+      "roles": [
+        "comptable"
+      ],
+      "resume": "Écritures, rapprochement, clôture, validation de la caisse, écarts, paie et fiscalité.",
+      "accueil": "dash-comptable",
+      "domaineRuban": "Finances"
+    },
+    {
+      "id": "stock",
+      "titre": "Gestionnaire de stock",
+      "fichier": "Manuel-Gestionnaire-de-stock-SIGH-CBG.pdf",
+      "roles": [
+        "stock"
+      ],
+      "resume": "Produits, lots et péremptions, commandes, réceptions, transferts, inventaire.",
+      "accueil": "dash-stock",
+      "domaineRuban": "Logistique"
+    },
+    {
+      "id": "rh",
+      "titre": "Ressources humaines",
+      "fichier": "Manuel-RH-SIGH-CBG.pdf",
+      "roles": [
+        "rh",
+        "da"
+      ],
+      "modules": [
+        "M10",
+        "M11",
+        "DASH",
+        "RAP"
+      ],
+      "resume": "Personnel, planning et gardes, pointage, congés, paie et bulletins.",
+      "accueil": "m10-dashboard",
+      "domaineRuban": "RH"
+    },
+    {
+      "id": "direction",
+      "titre": "Direction",
+      "fichier": "Manuel-Direction-SIGH-CBG.pdf",
+      "roles": [
+        "direction"
+      ],
+      "resume": "Tableaux de bord, validations, plan de travail annuel, rapports, satisfaction des patients.",
+      "accueil": "dash-direction",
+      "domaineRuban": "Pilotage"
+    },
+    {
+      "id": "accueil",
+      "titre": "Accueil",
+      "fichier": "Manuel-Accueil-SIGH-CBG.pdf",
+      "roles": [
+        "reception"
+      ],
+      "resume": "Dossier patient, rendez-vous, file d'attente, orientation, certificats.",
+      "accueil": "dash-receptionniste",
+      "domaineRuban": "Accueil"
+    },
+    {
+      "id": "caisse",
+      "titre": "Caisse-Pharmacie",
+      "fichier": "Manuel-Caisse-Pharmacie-SIGH-CBG.pdf",
+      "roles": [
+        "caissier"
+      ],
+      "resume": "Session de caisse (ouverture, billetage, encaissement, remboursements, crédit patient, clôture), dispensation.",
+      "accueil": "dash-caissier",
+      "domaineRuban": "Finances"
+    },
+    {
+      "id": "laboratoire",
+      "titre": "Laborantin et biologiste",
+      "fichier": "Manuel-Laboratoire-SIGH-CBG.pdf",
+      "roles": [
+        "laborantin"
+      ],
+      "resume": "Demandes, prélèvement, résultats, validation biologique, réactifs.",
+      "accueil": "dash-laborantin",
+      "domaineRuban": "Soins"
+    },
+    {
+      "id": "medecin",
+      "titre": "Médecin",
+      "fichier": "Manuel-Medecin-SIGH-CBG.pdf",
+      "roles": [
+        "medecin"
+      ],
+      "resume": "Consultation, ordonnance, certificat, demande d'examen, hospitalisation.",
+      "accueil": "dash-medecin",
+      "domaineRuban": "Soins"
+    },
+    {
+      "id": "sagefemme",
+      "titre": "Sage-femme",
+      "fichier": "Manuel-Sage-femme-SIGH-CBG.pdf",
+      "roles": [
+        "sage_femme"
+      ],
+      "resume": "Dossier obstétrical, consultations prénatales, partogramme, accouchement, nouveau-né.",
+      "accueil": "dash-sage-femme",
+      "domaineRuban": "Soins"
+    },
+    {
+      "id": "infirmier",
+      "titre": "Infirmier",
+      "fichier": "Manuel-Infirmier-SIGH-CBG.pdf",
+      "roles": [
+        "infirmier"
+      ],
+      "resume": "Poste de soins « Mon service », constantes, soins faits, administrations.",
+      "accueil": "dash-infirmier",
+      "domaineRuban": "Hospitalisation"
+    },
+    {
+      "id": "administration",
+      "titre": "Administration",
+      "fichier": "Manuel-Administration-SIGH-CBG.pdf",
+      "roles": [
+        "agentadmin"
+      ],
+      "resume": "Courriers, notes de service, plan annuel, gestion documentaire.",
+      "accueil": "dash-admin-agent",
+      "domaineRuban": "Administration"
+    },
+    {
+      "id": "general",
+      "general": true,
+      "titre": "Accueil",
+      "couverture": "Guide général simplifié",
+      "sousTitre": "SIGH-CBG — pour l’agent qui découvre le logiciel",
+      "rolesLibelle": "celui de l’accueil, pris en exemple",
+      "fichier": "Manuel-general-simplifie-SIGH-CBG.pdf",
+      "roles": [
+        "reception"
+      ],
+      "maxPages": 100,
+      "resume": "Démarrage, navigation, journée type de chaque métier, gestes de base, refus, aide, glossaire.",
+      "accueil": "dash-receptionniste",
+      "domaineRuban": "Accueil"
+    }
+  ]
+}

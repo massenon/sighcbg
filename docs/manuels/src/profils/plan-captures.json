@@ -1,0 +1,1155 @@
+{
+ "_doc": "ENGENDRÉ par docs/manuels/generer-profils.mjs --plan : captures du manuel complet à refaire avec le rôle du profil (lu par capture_manuel_test.dart, SIGH_PROFILS=1).",
+ "profils": {
+  "comptable": [
+   {
+    "originale": "@accueil",
+    "type": "accueil",
+    "sortie": "comptable--accueil",
+    "role": "comptable",
+    "ecran": "dash-comptable"
+   },
+   {
+    "originale": "04-ruban-accueil",
+    "type": "ruban",
+    "sortie": "comptable--ruban",
+    "role": "comptable",
+    "ecran": "dash-comptable",
+    "domaine": "Finances"
+   },
+   {
+    "originale": "07-profil",
+    "type": "profil",
+    "sortie": "comptable--profil",
+    "role": "comptable",
+    "ecran": "dash-comptable"
+   },
+   {
+    "originale": "202-contact-editeur",
+    "sortie": "comptable--202-contact-editeur",
+    "role": "comptable",
+    "ecran": "contact-editeur"
+   },
+   {
+    "originale": "85-ecriture-nouvelle",
+    "sortie": "comptable--85-ecriture-nouvelle",
+    "role": "comptable",
+    "ecran": "m12-ecritures"
+   },
+   {
+    "originale": "82-grand-livre",
+    "sortie": "comptable--82-grand-livre",
+    "role": "comptable",
+    "ecran": "m12-grand-livre"
+   },
+   {
+    "originale": "@ecran-m12-banques",
+    "type": "ecran",
+    "sortie": "comptable--ecran-m12-banques",
+    "role": "comptable",
+    "ecran": "m12-banques"
+   },
+   {
+    "originale": "83-cloture",
+    "sortie": "comptable--83-cloture",
+    "role": "comptable",
+    "ecran": "m12-cloture"
+   },
+   {
+    "originale": "74-paie-calcul",
+    "sortie": "comptable--74-paie-calcul",
+    "role": "comptable",
+    "ecran": "m11-calcul"
+   },
+   {
+    "originale": "05-recherche",
+    "type": "recherche",
+    "sortie": "comptable--recherche",
+    "role": "comptable",
+    "ecran": "dash-comptable"
+   },
+   {
+    "originale": "10-patients",
+    "sortie": "comptable--10-patients",
+    "role": "comptable",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "17-tableau-selection",
+    "sortie": "comptable--17-tableau-selection",
+    "role": "comptable",
+    "ecran": "m6-stock-detail"
+   },
+   {
+    "originale": "18-export",
+    "sortie": "comptable--18-export",
+    "role": "comptable",
+    "ecran": "m6-stock-detail"
+   },
+   {
+    "originale": "19b-imprimer-selection",
+    "sortie": "comptable--19b-imprimer-selection",
+    "role": "comptable",
+    "ecran": "m8-paiements"
+   }
+  ],
+  "stock": [
+   {
+    "originale": "@accueil",
+    "type": "accueil",
+    "sortie": "stock--accueil",
+    "role": "stock",
+    "ecran": "dash-stock"
+   },
+   {
+    "originale": "04-ruban-accueil",
+    "type": "ruban",
+    "sortie": "stock--ruban",
+    "role": "stock",
+    "ecran": "dash-stock",
+    "domaine": "Logistique"
+   },
+   {
+    "originale": "07-profil",
+    "type": "profil",
+    "sortie": "stock--profil",
+    "role": "stock",
+    "ecran": "dash-stock"
+   },
+   {
+    "originale": "202-contact-editeur",
+    "sortie": "stock--202-contact-editeur",
+    "role": "stock",
+    "ecran": "contact-editeur"
+   },
+   {
+    "originale": "@ecran-m6-produits",
+    "type": "ecran",
+    "sortie": "stock--ecran-m6-produits",
+    "role": "stock",
+    "ecran": "m6-produits"
+   },
+   {
+    "originale": "31-stock-detail",
+    "sortie": "stock--31-stock-detail",
+    "role": "stock",
+    "ecran": "m6-stock-detail"
+   },
+   {
+    "originale": "32-lots",
+    "sortie": "stock--32-lots",
+    "role": "stock",
+    "ecran": "m6-lots"
+   },
+   {
+    "originale": "41-commandes",
+    "sortie": "stock--41-commandes",
+    "role": "stock",
+    "ecran": "m7-commandes"
+   },
+   {
+    "originale": "42-livraisons",
+    "sortie": "stock--42-livraisons",
+    "role": "stock",
+    "ecran": "m7-livraisons"
+   },
+   {
+    "originale": "43-factures-fournisseurs",
+    "sortie": "stock--43-factures-fournisseurs",
+    "role": "stock",
+    "ecran": "m7-factures-fournisseurs"
+   },
+   {
+    "originale": "34-transferts",
+    "sortie": "stock--34-transferts",
+    "role": "stock",
+    "ecran": "m6-transferts"
+   },
+   {
+    "originale": "30-dispensation",
+    "sortie": "stock--30-dispensation",
+    "role": "stock",
+    "ecran": "m6-dispensation"
+   },
+   {
+    "originale": "35-delivrer",
+    "sortie": "stock--35-delivrer",
+    "role": "stock",
+    "ecran": "m6-dispensation"
+   },
+   {
+    "originale": "36-inventaire-feuille",
+    "sortie": "stock--36-inventaire-feuille",
+    "role": "stock",
+    "ecran": "m6-inventaire-feuille"
+   },
+   {
+    "originale": "05-recherche",
+    "type": "recherche",
+    "sortie": "stock--recherche",
+    "role": "stock",
+    "ecran": "dash-stock"
+   },
+   {
+    "originale": "06-notifications",
+    "type": "notifications",
+    "sortie": "stock--notifications",
+    "role": "stock",
+    "ecran": "dash-stock"
+   },
+   {
+    "originale": "17-tableau-selection",
+    "sortie": "stock--17-tableau-selection",
+    "role": "stock",
+    "ecran": "m6-stock-detail"
+   },
+   {
+    "originale": "18-export",
+    "sortie": "stock--18-export",
+    "role": "stock",
+    "ecran": "m6-stock-detail"
+   }
+  ],
+  "rh": [
+   {
+    "originale": "@accueil",
+    "type": "accueil",
+    "sortie": "rh--accueil",
+    "role": "da",
+    "ecran": "m10-dashboard"
+   },
+   {
+    "originale": "04-ruban-accueil",
+    "type": "ruban",
+    "sortie": "rh--ruban",
+    "role": "da",
+    "ecran": "m10-dashboard",
+    "domaine": "RH"
+   },
+   {
+    "originale": "07-profil",
+    "type": "profil",
+    "sortie": "rh--profil",
+    "role": "da",
+    "ecran": "m10-dashboard"
+   },
+   {
+    "originale": "202-contact-editeur",
+    "sortie": "rh--202-contact-editeur",
+    "role": "da",
+    "ecran": "contact-editeur"
+   },
+   {
+    "originale": "160-personnel-nouveau",
+    "sortie": "rh--160-personnel-nouveau",
+    "role": "da",
+    "ecran": "m10-personnel"
+   },
+   {
+    "originale": "161-fiche-attente",
+    "sortie": "rh--161-fiche-attente",
+    "role": "da",
+    "ecran": "m10-employe-profil"
+   },
+   {
+    "originale": "162-fiche-surveillant",
+    "sortie": "rh--162-fiche-surveillant",
+    "role": "da",
+    "ecran": "m10-employe-profil"
+   },
+   {
+    "originale": "72-conges",
+    "sortie": "rh--72-conges",
+    "role": "da",
+    "ecran": "m10-conges"
+   },
+   {
+    "originale": "130-planning-individuel",
+    "sortie": "rh--130-planning-individuel",
+    "role": "da",
+    "ecran": "m10-employe-profil"
+   },
+   {
+    "originale": "131-planning-deroger",
+    "sortie": "rh--131-planning-deroger",
+    "role": "da",
+    "ecran": "m10-employe-profil"
+   },
+   {
+    "originale": "132-planning-surveillant",
+    "sortie": "rh--132-planning-surveillant",
+    "role": "da",
+    "ecran": "m10-employe-profil"
+   },
+   {
+    "originale": "133-planning-a-valider",
+    "sortie": "rh--133-planning-a-valider",
+    "role": "da",
+    "ecran": "m10-employe-profil"
+   },
+   {
+    "originale": "210-planning-registre-refusee",
+    "sortie": "rh--210-planning-registre-refusee",
+    "role": "da",
+    "ecran": "m10-planning"
+   },
+   {
+    "originale": "246-pointage-ecarts",
+    "sortie": "rh--246-pointage-ecarts",
+    "role": "da",
+    "ecran": "m10-stats-presence"
+   },
+   {
+    "originale": "@ecran-m10-conges",
+    "type": "ecran",
+    "sortie": "rh--ecran-m10-conges",
+    "role": "da",
+    "ecran": "m10-conges"
+   },
+   {
+    "originale": "74-paie-calcul",
+    "sortie": "rh--74-paie-calcul",
+    "role": "da",
+    "ecran": "m11-calcul"
+   },
+   {
+    "originale": "209-paie-vacations-attente",
+    "sortie": "rh--209-paie-vacations-attente",
+    "role": "da",
+    "ecran": "m11-calcul"
+   },
+   {
+    "originale": "172-taux-cotisations",
+    "sortie": "rh--172-taux-cotisations",
+    "role": "da",
+    "ecran": "m11-cotisations"
+   },
+   {
+    "originale": "05-recherche",
+    "type": "recherche",
+    "sortie": "rh--recherche",
+    "role": "da",
+    "ecran": "m10-dashboard"
+   },
+   {
+    "originale": "06-notifications",
+    "sortie": "rh--06-notifications",
+    "role": "da",
+    "ecran": "dash-comptable"
+   },
+   {
+    "originale": "10-patients",
+    "sortie": "rh--10-patients",
+    "role": "da",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "17-tableau-selection",
+    "sortie": "rh--17-tableau-selection",
+    "role": "da",
+    "ecran": "m6-stock-detail"
+   },
+   {
+    "originale": "18-export",
+    "sortie": "rh--18-export",
+    "role": "da",
+    "ecran": "m6-stock-detail"
+   },
+   {
+    "originale": "19b-imprimer-selection",
+    "sortie": "rh--19b-imprimer-selection",
+    "role": "da",
+    "ecran": "m8-paiements"
+   }
+  ],
+  "direction": [
+   {
+    "originale": "@accueil",
+    "type": "accueil",
+    "sortie": "direction--accueil",
+    "role": "direction",
+    "ecran": "dash-direction"
+   },
+   {
+    "originale": "04-ruban-accueil",
+    "type": "ruban",
+    "sortie": "direction--ruban",
+    "role": "direction",
+    "ecran": "dash-direction",
+    "domaine": "Pilotage"
+   },
+   {
+    "originale": "07-profil",
+    "type": "profil",
+    "sortie": "direction--profil",
+    "role": "direction",
+    "ecran": "dash-direction"
+   },
+   {
+    "originale": "202-contact-editeur",
+    "sortie": "direction--202-contact-editeur",
+    "role": "direction",
+    "ecran": "contact-editeur"
+   },
+   {
+    "originale": "90-direction",
+    "sortie": "direction--90-direction",
+    "role": "direction",
+    "ecran": "dash-direction"
+   },
+   {
+    "originale": "@ecran-adm-validations",
+    "type": "ecran",
+    "sortie": "direction--ecran-adm-validations",
+    "role": "direction",
+    "ecran": "adm-validations"
+   },
+   {
+    "originale": "156-selecteur-exercice",
+    "sortie": "direction--156-selecteur-exercice",
+    "role": "direction",
+    "ecran": "m12-grand-livre"
+   },
+   {
+    "originale": "124-satisfaction",
+    "sortie": "direction--124-satisfaction",
+    "role": "direction",
+    "ecran": "adm-satisfaction"
+   },
+   {
+    "originale": "05-recherche",
+    "type": "recherche",
+    "sortie": "direction--recherche",
+    "role": "direction",
+    "ecran": "dash-direction"
+   },
+   {
+    "originale": "06-notifications",
+    "type": "notifications",
+    "sortie": "direction--notifications",
+    "role": "direction",
+    "ecran": "dash-direction"
+   },
+   {
+    "originale": "10-patients",
+    "sortie": "direction--10-patients",
+    "role": "direction",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "17-tableau-selection",
+    "sortie": "direction--17-tableau-selection",
+    "role": "direction",
+    "ecran": "m6-stock-detail"
+   },
+   {
+    "originale": "18-export",
+    "sortie": "direction--18-export",
+    "role": "direction",
+    "ecran": "m6-stock-detail"
+   },
+   {
+    "originale": "19b-imprimer-selection",
+    "sortie": "direction--19b-imprimer-selection",
+    "role": "direction",
+    "ecran": "m8-paiements"
+   }
+  ],
+  "accueil": [
+   {
+    "originale": "@accueil",
+    "type": "accueil",
+    "sortie": "accueil--accueil",
+    "role": "reception",
+    "ecran": "dash-receptionniste"
+   },
+   {
+    "originale": "19-patient-profil",
+    "sortie": "accueil--19-patient-profil",
+    "role": "reception",
+    "ecran": "m1-patient-profil"
+   },
+   {
+    "originale": "204-numerisation",
+    "sortie": "accueil--204-numerisation",
+    "role": "reception",
+    "ecran": "m1-numerisation"
+   },
+   {
+    "originale": "06-notifications",
+    "type": "notifications",
+    "sortie": "accueil--notifications",
+    "role": "reception",
+    "ecran": "dash-receptionniste"
+   }
+  ],
+  "caisse": [
+   {
+    "originale": "@accueil",
+    "type": "accueil",
+    "sortie": "caisse--accueil",
+    "role": "caissier",
+    "ecran": "dash-caissier"
+   },
+   {
+    "originale": "04-ruban-accueil",
+    "type": "ruban",
+    "sortie": "caisse--ruban",
+    "role": "caissier",
+    "ecran": "dash-caissier",
+    "domaine": "Finances"
+   },
+   {
+    "originale": "07-profil",
+    "type": "profil",
+    "sortie": "caisse--profil",
+    "role": "caissier",
+    "ecran": "dash-caissier"
+   },
+   {
+    "originale": "202-contact-editeur",
+    "sortie": "caisse--202-contact-editeur",
+    "role": "caissier",
+    "ecran": "contact-editeur"
+   },
+   {
+    "originale": "241-session-attente-validation",
+    "sortie": "caisse--241-session-attente-validation",
+    "role": "caissier",
+    "ecran": "m8-sessions-caisse"
+   },
+   {
+    "originale": "57-encaisser",
+    "sortie": "caisse--57-encaisser",
+    "role": "caissier",
+    "ecran": "m8-caisse"
+   },
+   {
+    "originale": "50-facturation",
+    "sortie": "caisse--50-facturation",
+    "role": "caissier",
+    "ecran": "m8-facturation"
+   },
+   {
+    "originale": "52-paiements",
+    "sortie": "caisse--52-paiements",
+    "role": "caissier",
+    "ecran": "m8-paiements"
+   },
+   {
+    "originale": "30-dispensation",
+    "sortie": "caisse--30-dispensation",
+    "role": "caissier",
+    "ecran": "m6-dispensation"
+   },
+   {
+    "originale": "35-delivrer",
+    "sortie": "caisse--35-delivrer",
+    "role": "caissier",
+    "ecran": "m6-dispensation"
+   },
+   {
+    "originale": "31-stock-detail",
+    "sortie": "caisse--31-stock-detail",
+    "role": "caissier",
+    "ecran": "m6-stock-detail"
+   },
+   {
+    "originale": "60-assures",
+    "sortie": "caisse--60-assures",
+    "role": "caissier",
+    "ecran": "m9-assures"
+   },
+   {
+    "originale": "62-factures-assureur",
+    "sortie": "caisse--62-factures-assureur",
+    "role": "caissier",
+    "ecran": "m9-factures-assureur"
+   },
+   {
+    "originale": "245-factures-tiers",
+    "sortie": "caisse--245-factures-tiers",
+    "role": "caissier",
+    "ecran": "m8-factures-tiers"
+   },
+   {
+    "originale": "05-recherche",
+    "type": "recherche",
+    "sortie": "caisse--recherche",
+    "role": "caissier",
+    "ecran": "dash-caissier"
+   },
+   {
+    "originale": "06-notifications",
+    "type": "notifications",
+    "sortie": "caisse--notifications",
+    "role": "caissier",
+    "ecran": "dash-caissier"
+   },
+   {
+    "originale": "10-patients",
+    "sortie": "caisse--10-patients",
+    "role": "caissier",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "17-tableau-selection",
+    "sortie": "caisse--17-tableau-selection",
+    "role": "caissier",
+    "ecran": "m6-stock-detail"
+   },
+   {
+    "originale": "18-export",
+    "sortie": "caisse--18-export",
+    "role": "caissier",
+    "ecran": "m6-stock-detail"
+   },
+   {
+    "originale": "19b-imprimer-selection",
+    "sortie": "caisse--19b-imprimer-selection",
+    "role": "caissier",
+    "ecran": "m8-paiements"
+   }
+  ],
+  "laboratoire": [
+   {
+    "originale": "@accueil",
+    "type": "accueil",
+    "sortie": "laboratoire--accueil",
+    "role": "laborantin",
+    "ecran": "dash-laborantin"
+   },
+   {
+    "originale": "04-ruban-accueil",
+    "type": "ruban",
+    "sortie": "laboratoire--ruban",
+    "role": "laborantin",
+    "ecran": "dash-laborantin",
+    "domaine": "Soins"
+   },
+   {
+    "originale": "07-profil",
+    "type": "profil",
+    "sortie": "laboratoire--profil",
+    "role": "laborantin",
+    "ecran": "dash-laborantin"
+   },
+   {
+    "originale": "202-contact-editeur",
+    "sortie": "laboratoire--202-contact-editeur",
+    "role": "laborantin",
+    "ecran": "contact-editeur"
+   },
+   {
+    "originale": "@ecran-m5-demandes",
+    "type": "ecran",
+    "sortie": "laboratoire--ecran-m5-demandes",
+    "role": "laborantin",
+    "ecran": "m5-demandes"
+   },
+   {
+    "originale": "14-externe",
+    "sortie": "laboratoire--14-externe",
+    "role": "laborantin",
+    "ecran": "m1-externe"
+   },
+   {
+    "originale": "28-prelevement",
+    "sortie": "laboratoire--28-prelevement",
+    "role": "laborantin",
+    "ecran": "m5-prelevement"
+   },
+   {
+    "originale": "29-resultats",
+    "sortie": "laboratoire--29-resultats",
+    "role": "laborantin",
+    "ecran": "m5-resultats"
+   },
+   {
+    "originale": "@ecran-m5-reactifs",
+    "type": "ecran",
+    "sortie": "laboratoire--ecran-m5-reactifs",
+    "role": "laborantin",
+    "ecran": "m5-reactifs"
+   },
+   {
+    "originale": "05-recherche",
+    "type": "recherche",
+    "sortie": "laboratoire--recherche",
+    "role": "laborantin",
+    "ecran": "dash-laborantin"
+   },
+   {
+    "originale": "06-notifications",
+    "type": "notifications",
+    "sortie": "laboratoire--notifications",
+    "role": "laborantin",
+    "ecran": "dash-laborantin"
+   },
+   {
+    "originale": "10-patients",
+    "sortie": "laboratoire--10-patients",
+    "role": "laborantin",
+    "ecran": "m1-patients"
+   }
+  ],
+  "medecin": [
+   {
+    "originale": "@accueil",
+    "type": "accueil",
+    "sortie": "medecin--accueil",
+    "role": "medecin",
+    "ecran": "dash-medecin"
+   },
+   {
+    "originale": "04-ruban-accueil",
+    "type": "ruban",
+    "sortie": "medecin--ruban",
+    "role": "medecin",
+    "ecran": "dash-medecin",
+    "domaine": "Soins"
+   },
+   {
+    "originale": "07-profil",
+    "type": "profil",
+    "sortie": "medecin--profil",
+    "role": "medecin",
+    "ecran": "dash-medecin"
+   },
+   {
+    "originale": "202-contact-editeur",
+    "sortie": "medecin--202-contact-editeur",
+    "role": "medecin",
+    "ecran": "contact-editeur"
+   },
+   {
+    "originale": "15-certificats",
+    "sortie": "medecin--15-certificats",
+    "role": "medecin",
+    "ecran": "m1-pieces"
+   },
+   {
+    "originale": "@ecran-m5-demandes",
+    "type": "ecran",
+    "sortie": "medecin--ecran-m5-demandes",
+    "role": "medecin",
+    "ecran": "m5-demandes"
+   },
+   {
+    "originale": "@ecran-m5-resultats",
+    "type": "ecran",
+    "sortie": "medecin--ecran-m5-resultats",
+    "role": "medecin",
+    "ecran": "m5-resultats"
+   },
+   {
+    "originale": "235-bloc-programmation",
+    "sortie": "medecin--235-bloc-programmation",
+    "role": "medecin",
+    "ecran": "m3-bloc-programmation"
+   },
+   {
+    "originale": "236-bloc-dossier",
+    "sortie": "medecin--236-bloc-dossier",
+    "role": "medecin",
+    "ecran": "m3-bloc-dossier"
+   },
+   {
+    "originale": "05-recherche",
+    "type": "recherche",
+    "sortie": "medecin--recherche",
+    "role": "medecin",
+    "ecran": "dash-medecin"
+   },
+   {
+    "originale": "06-notifications",
+    "type": "notifications",
+    "sortie": "medecin--notifications",
+    "role": "medecin",
+    "ecran": "dash-medecin"
+   },
+   {
+    "originale": "10-patients",
+    "sortie": "medecin--10-patients",
+    "role": "medecin",
+    "ecran": "m1-patients"
+   }
+  ],
+  "sagefemme": [
+   {
+    "originale": "@accueil",
+    "type": "accueil",
+    "sortie": "sagefemme--accueil",
+    "role": "sage_femme",
+    "ecran": "dash-sage-femme"
+   },
+   {
+    "originale": "04-ruban-accueil",
+    "type": "ruban",
+    "sortie": "sagefemme--ruban",
+    "role": "sage_femme",
+    "ecran": "dash-sage-femme",
+    "domaine": "Soins"
+   },
+   {
+    "originale": "07-profil",
+    "type": "profil",
+    "sortie": "sagefemme--profil",
+    "role": "sage_femme",
+    "ecran": "dash-sage-femme"
+   },
+   {
+    "originale": "202-contact-editeur",
+    "sortie": "sagefemme--202-contact-editeur",
+    "role": "sage_femme",
+    "ecran": "contact-editeur"
+   },
+   {
+    "originale": "26-dossier-obstetrical",
+    "sortie": "sagefemme--26-dossier-obstetrical",
+    "role": "sage_femme",
+    "ecran": "m4-dossier-obstetrical"
+   },
+   {
+    "originale": "218-accouchement-nouvel",
+    "sortie": "sagefemme--218-accouchement-nouvel",
+    "role": "sage_femme",
+    "ecran": "m4-accouchements"
+   },
+   {
+    "originale": "@ecran-m4-cpn",
+    "type": "ecran",
+    "sortie": "sagefemme--ecran-m4-cpn",
+    "role": "sage_femme",
+    "ecran": "m4-cpn"
+   },
+   {
+    "originale": "@ecran-m4-partogramme",
+    "type": "ecran",
+    "sortie": "sagefemme--ecran-m4-partogramme",
+    "role": "sage_femme",
+    "ecran": "m4-partogramme"
+   },
+   {
+    "originale": "@ecran-m4-dossier-bebe",
+    "type": "ecran",
+    "sortie": "sagefemme--ecran-m4-dossier-bebe",
+    "role": "sage_femme",
+    "ecran": "m4-dossier-bebe"
+   },
+   {
+    "originale": "@ecran-m4-cpon",
+    "type": "ecran",
+    "sortie": "sagefemme--ecran-m4-cpon",
+    "role": "sage_femme",
+    "ecran": "m4-cpon"
+   },
+   {
+    "originale": "20-dossiers-consultation",
+    "sortie": "sagefemme--20-dossiers-consultation",
+    "role": "sage_femme",
+    "ecran": "m2-dossiers-consultation"
+   },
+   {
+    "originale": "21-fiche-consultation",
+    "sortie": "sagefemme--21-fiche-consultation",
+    "role": "sage_femme",
+    "ecran": "m2-consultation-fiche"
+   },
+   {
+    "originale": "22-ordonnances",
+    "sortie": "sagefemme--22-ordonnances",
+    "role": "sage_femme",
+    "ecran": "m2-ordonnances"
+   },
+   {
+    "originale": "05-recherche",
+    "type": "recherche",
+    "sortie": "sagefemme--recherche",
+    "role": "sage_femme",
+    "ecran": "dash-sage-femme"
+   },
+   {
+    "originale": "06-notifications",
+    "type": "notifications",
+    "sortie": "sagefemme--notifications",
+    "role": "sage_femme",
+    "ecran": "dash-sage-femme"
+   },
+   {
+    "originale": "10-patients",
+    "sortie": "sagefemme--10-patients",
+    "role": "sage_femme",
+    "ecran": "m1-patients"
+   }
+  ],
+  "infirmier": [
+   {
+    "originale": "@accueil",
+    "type": "accueil",
+    "sortie": "infirmier--accueil",
+    "role": "infirmier",
+    "ecran": "dash-infirmier"
+   },
+   {
+    "originale": "04-ruban-accueil",
+    "type": "ruban",
+    "sortie": "infirmier--ruban",
+    "role": "infirmier",
+    "ecran": "dash-infirmier",
+    "domaine": "Hospitalisation"
+   },
+   {
+    "originale": "07-profil",
+    "type": "profil",
+    "sortie": "infirmier--profil",
+    "role": "infirmier",
+    "ecran": "dash-infirmier"
+   },
+   {
+    "originale": "202-contact-editeur",
+    "sortie": "infirmier--202-contact-editeur",
+    "role": "infirmier",
+    "ecran": "contact-editeur"
+   },
+   {
+    "originale": "16-constantes",
+    "sortie": "infirmier--16-constantes",
+    "role": "infirmier",
+    "ecran": "m1-constantes"
+   },
+   {
+    "originale": "@ecran-m3-soins",
+    "type": "ecran",
+    "sortie": "infirmier--ecran-m3-soins",
+    "role": "infirmier",
+    "ecran": "m3-soins"
+   },
+   {
+    "originale": "@ecran-m3-administrations",
+    "type": "ecran",
+    "sortie": "infirmier--ecran-m3-administrations",
+    "role": "infirmier",
+    "ecran": "m3-administrations"
+   },
+   {
+    "originale": "233-ruban-hospitalisation",
+    "sortie": "infirmier--233-ruban-hospitalisation",
+    "role": "infirmier",
+    "ecran": "m3-admissions"
+   },
+   {
+    "originale": "24-admissions",
+    "sortie": "infirmier--24-admissions",
+    "role": "infirmier",
+    "ecran": "m3-admissions"
+   },
+   {
+    "originale": "217-admission-nouvelle",
+    "sortie": "infirmier--217-admission-nouvelle",
+    "role": "infirmier",
+    "ecran": "m3-admissions"
+   },
+   {
+    "originale": "28-prelevement",
+    "sortie": "infirmier--28-prelevement",
+    "role": "infirmier",
+    "ecran": "m5-prelevement"
+   },
+   {
+    "originale": "29-resultats",
+    "sortie": "infirmier--29-resultats",
+    "role": "infirmier",
+    "ecran": "m5-resultats"
+   },
+   {
+    "originale": "05-recherche",
+    "type": "recherche",
+    "sortie": "infirmier--recherche",
+    "role": "infirmier",
+    "ecran": "dash-infirmier"
+   },
+   {
+    "originale": "06-notifications",
+    "type": "notifications",
+    "sortie": "infirmier--notifications",
+    "role": "infirmier",
+    "ecran": "dash-infirmier"
+   },
+   {
+    "originale": "10-patients",
+    "sortie": "infirmier--10-patients",
+    "role": "infirmier",
+    "ecran": "m1-patients"
+   }
+  ],
+  "administration": [
+   {
+    "originale": "@accueil",
+    "type": "accueil",
+    "sortie": "administration--accueil",
+    "role": "agentadmin",
+    "ecran": "dash-admin-agent"
+   },
+   {
+    "originale": "04-ruban-accueil",
+    "type": "ruban",
+    "sortie": "administration--ruban",
+    "role": "agentadmin",
+    "ecran": "dash-admin-agent",
+    "domaine": "Administration"
+   },
+   {
+    "originale": "07-profil",
+    "type": "profil",
+    "sortie": "administration--profil",
+    "role": "agentadmin",
+    "ecran": "dash-admin-agent"
+   },
+   {
+    "originale": "202-contact-editeur",
+    "sortie": "administration--202-contact-editeur",
+    "role": "agentadmin",
+    "ecran": "contact-editeur"
+   },
+   {
+    "originale": "@ecran-m13-courriers",
+    "type": "ecran",
+    "sortie": "administration--ecran-m13-courriers",
+    "role": "agentadmin",
+    "ecran": "m13-courriers"
+   },
+   {
+    "originale": "@ecran-m13-notes-service",
+    "type": "ecran",
+    "sortie": "administration--ecran-m13-notes-service",
+    "role": "agentadmin",
+    "ecran": "m13-notes-service"
+   },
+   {
+    "originale": "@ecran-m13-reunions",
+    "type": "ecran",
+    "sortie": "administration--ecran-m13-reunions",
+    "role": "agentadmin",
+    "ecran": "m13-reunions"
+   },
+   {
+    "originale": "155-pta-vide",
+    "sortie": "administration--155-pta-vide",
+    "role": "agentadmin",
+    "ecran": "m13-plan-annuel"
+   },
+   {
+    "originale": "150-pta-brouillon",
+    "sortie": "administration--150-pta-brouillon",
+    "role": "agentadmin",
+    "ecran": "m13-plan-annuel"
+   },
+   {
+    "originale": "151-pta-soumis",
+    "sortie": "administration--151-pta-soumis",
+    "role": "agentadmin",
+    "ecran": "m13-plan-annuel"
+   },
+   {
+    "originale": "153-pta-action-nouvelle",
+    "sortie": "administration--153-pta-action-nouvelle",
+    "role": "agentadmin",
+    "ecran": "m13-plan-annuel"
+   },
+   {
+    "originale": "152-pta-execution",
+    "sortie": "administration--152-pta-execution",
+    "role": "agentadmin",
+    "ecran": "m13-plan-annuel"
+   },
+   {
+    "originale": "154-pta-reconduire",
+    "sortie": "administration--154-pta-reconduire",
+    "role": "agentadmin",
+    "ecran": "m13-plan-annuel"
+   },
+   {
+    "originale": "@ecran-ged-bibliotheque",
+    "type": "ecran",
+    "sortie": "administration--ecran-ged-bibliotheque",
+    "role": "agentadmin",
+    "ecran": "ged-bibliotheque"
+   },
+   {
+    "originale": "@ecran-ged-workflow",
+    "type": "ecran",
+    "sortie": "administration--ecran-ged-workflow",
+    "role": "agentadmin",
+    "ecran": "ged-workflow"
+   },
+   {
+    "originale": "@ecran-ged-archives",
+    "type": "ecran",
+    "sortie": "administration--ecran-ged-archives",
+    "role": "agentadmin",
+    "ecran": "ged-archives"
+   },
+   {
+    "originale": "121-enquete-partager",
+    "sortie": "administration--121-enquete-partager",
+    "role": "agentadmin",
+    "ecran": "adm-enquetes"
+   },
+   {
+    "originale": "123b-enquete-liens",
+    "sortie": "administration--123b-enquete-liens",
+    "role": "agentadmin",
+    "ecran": "adm-enquetes"
+   },
+   {
+    "originale": "123-enquete-qr",
+    "sortie": "administration--123-enquete-qr",
+    "role": "agentadmin",
+    "ecran": "adm-enquetes"
+   },
+   {
+    "originale": "124-satisfaction",
+    "sortie": "administration--124-satisfaction",
+    "role": "agentadmin",
+    "ecran": "adm-satisfaction"
+   },
+   {
+    "originale": "05-recherche",
+    "type": "recherche",
+    "sortie": "administration--recherche",
+    "role": "agentadmin",
+    "ecran": "dash-admin-agent"
+   },
+   {
+    "originale": "06-notifications",
+    "type": "notifications",
+    "sortie": "administration--notifications",
+    "role": "agentadmin",
+    "ecran": "dash-admin-agent"
+   },
+   {
+    "originale": "10-patients",
+    "sortie": "administration--10-patients",
+    "role": "agentadmin",
+    "ecran": "m1-patients"
+   }
+  ],
+  "general": [
+   {
+    "originale": "@accueil",
+    "type": "accueil",
+    "sortie": "general--accueil",
+    "role": "reception",
+    "ecran": "dash-receptionniste"
+   },
+   {
+    "originale": "06-notifications",
+    "type": "notifications",
+    "sortie": "general--notifications",
+    "role": "reception",
+    "ecran": "dash-receptionniste"
+   }
+  ]
+ }
+}
