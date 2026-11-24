@@ -94,6 +94,7 @@ class _EtatDemandesAcces extends EtatEcranMra<EcranDemandesAcces> {
           libelle: 'Confirmation renforcée : ressaisir l’identifiant du demandeur',
           col: ColChamp.plein,
           aide: 'Exigée pour un rôle à privilèges élevés.',
+          requisSi: (valeurs) => daRoleEleve('${valeurs['role'] ?? ''}', g),
           valider: (v, valeurs) {
             if (!daRoleEleve('${valeurs['role'] ?? ''}', g)) return null;
             return '${v ?? ''}'.trim() == '${d['identifiant']}' ? null : daRefus(daConfirmationRenforcee).motif;

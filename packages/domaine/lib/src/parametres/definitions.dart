@@ -47,7 +47,7 @@ import 'reglages_roles.dart';
 import '../comptabilite/documents_fiscaux_synchro.dart' show cleTailleMaxDepotFiscalKo;
 import '../mere/reprise_poste_regles.dart' show cleValiditeCodeAppairage, cleDelaiReponseRelais, cleCheminFileul, cleFenetreRelaisFileul, cleTrancheRelaisFileul, cheminsFileul, cheminFileulRelais, cheminFileulLocal, cheminFileulLesDeux;
 import '../validation/decisions_en_attente.dart' show cleDelaiAlerteMere;
-import '../mere/demande_acces.dart' show daCleValiditeHeures, daCleMaxEnAttente;
+import '../mere/demande_acces.dart' show daCleValiditeHeures, daCleMaxEnAttente, daCleCadenceParMinute;
 import '../mere/sms.dart' show cleSmsRappelRdvActif, cleSmsVoeuxAnniversaireActif, cleSmsHeureExecution, cleSmsDelaiRappelHeures;
 
 const String _reprise = 'Valeur de la graine du code (calendrier du comptable, réunion du 19/08/2026) : à confirmer par la Direction de Baguidi';
@@ -1790,6 +1790,19 @@ final List<DefinitionParametre> definitionsParametres = [
     libelle: 'Demandes d\'accès : nombre maximal en attente',
     aide: 'Au-delà de ce nombre de demandes d\'accès en attente (tous postes confondus), la mère refuse les nouvelles demandes en le disant (TROP_DE_DEMANDES) : un envoi en masse ne remplit ni la base ni la liste de l\'administrateur. Valeur proposée, à valider par la Direction. Entier de 1 à 500 ; hors bornes, la valeur d\'attente de 20 s\'applique. Se règle par une nouvelle version datée.',
     source: 'Demande d\'accès d\'un fileul (décision du 24/11/2026) ; plafond proposé, à valider',
+    branche: true,
+    appliquePar: 'Mère (demandes d\'accès des postes fileuls)',
+  ),
+  DefinitionParametre(
+    cle: daCleCadenceParMinute,
+    famille: 'mere',
+    type: TypeParametre.entier,
+    defaut: 30,
+    min: 5,
+    max: 600,
+    libelle: 'Demandes d\'accès : enveloppes reçues d\'une même adresse par minute',
+    aide: 'Au-delà de ce nombre d\'enveloppes de demande d\'accès (dépôt, interrogation, annulation) reçues d\'une même adresse en une minute, la mère répond « trop de demandes, patienter une minute » : un poste qui interroge sa demande toutes les quelques secondes reste en dessous, un envoi en masse est freiné. Valeur proposée, à valider par la Direction. Entier de 5 à 600 ; hors bornes, la valeur d\'attente de 30 s\'applique. Se règle par une nouvelle version datée.',
+    source: 'Demande d\'accès d\'un fileul (décision du 24/11/2026) ; cadence proposée, à valider',
     branche: true,
     appliquePar: 'Mère (demandes d\'accès des postes fileuls)',
   ),

@@ -67,7 +67,7 @@ void main() {
     expect(r['statut'], 'acceptee', reason: '$r');
   }
 
-  Future<DemandeAccesLocale> nouvelle(String poste, {String identifiant = 'awa.caisse', String? role, String nom = 'AWA Caisse'}) async => DemandeAccesLocale(
+  Future<DemandeAccesLocale> nouvelle(String poste, {String identifiant = 'awa.caisse', String? role, String nom = 'ESSAI Caisse'}) async => DemandeAccesLocale(
       id: uuid7(),
       poste: poste,
       adresse: 'http://127.0.0.1:$port',
@@ -123,7 +123,7 @@ void main() {
     // Notification (journal d'appairage) : le demandeur et le rôle, jamais l'empreinte.
     final recue = (await journal()).where((e) => e['type'] == daEvtRecue).toList();
     expect(recue, hasLength(1));
-    expect(recue.first['utilisateur_libelle'], 'AWA Caisse');
+    expect(recue.first['utilisateur_libelle'], 'ESSAI Caisse');
     expect(jsonEncode(await journal()), isNot(contains((await _empreinte(_mdp))['hash'] as String)));
 
     final liste = await admin('GET', '/admin/acces/demandes');

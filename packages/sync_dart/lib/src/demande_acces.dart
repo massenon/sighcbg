@@ -36,9 +36,6 @@ const int _bloc = 512;
 /// La taille maximale du chiffré d'une enveloppe (octets encodés) : une demande tient en moins d'un kilo-octet ; au-delà, refus nommé avant tout déchiffrement.
 const int accesTailleMaxChiffre = 8192;
 
-/// La cadence maximale des enveloppes par adresse d'origine et par minute (protection contre l'envoi en masse ; un poste interroge sa demande toutes les quelques secondes).
-const int accesCadenceParMinute = 30;
-
 String _b64u(List<int> o) => base64Url.encode(o).replaceAll('=', '');
 List<int> _deB64u(String t) => base64Url.decode(base64Url.normalize(t));
 
@@ -215,10 +212,12 @@ class DemandesAccesMere {
     await mere.base.exec('UPDATE demandes_acces SET etat=? WHERE etat=? AND cree_le<?', [daEtatExpiree, daEtatEnAttente, maintenantMs() - v]);
   }
 
-  void _controlerCadence(String origine) {
+  /// La cadence maximale par adresse d'origine et par minute : le réglage daté `mere.demandesAccesParMinute` (protection contre l'envoi en masse).
+  Future<void> _controlerCadence(String origine) async {
+    final max = await mere.verrou.executer(() => seuilMere(mere.base, daCleCadenceParMinute, DateTime.fromMillisecondsSinceEpoch(maintenantMs())));
     final t = maintenantMs();
     final l = (_cadence[origine] ??= <int>[])..removeWhere((x) => t - x > 60000);
-    if (l.length >= accesCadenceParMinute) {
+    if (l.length >= max) {
       throw Err(429, 'cadence_depassee', 'Trop de demandes depuis cette adresse : patienter une minute.', {'geste': 'Réessayer dans une minute'});
     }
     l.add(t);
@@ -232,7 +231,7 @@ class DemandesAccesMere {
         final p = await paire();
         return {'v': accesVersion, 'kid': p.kid, 'cle': p.publiqueB64, 'empreinte': accesEmpreinteLisible(p.kid)};
       case 'POST /acces':
-        _controlerCadence(origine);
+        await _controlerCadence(origine);
         return traiterEnveloppe(b, origine: 'local');
       case 'GET /admin/acces/demandes':
         mere.adminOk(req);

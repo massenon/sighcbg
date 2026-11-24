@@ -20,6 +20,9 @@ const String daCleValiditeHeures = 'mere.validiteDemandeAccesHeures';
 /// Le nombre maximal de demandes EN ATTENTE à la mère, tous postes confondus : au-delà, une nouvelle demande est refusée (protection contre l'envoi en masse). Réglage daté.
 const String daCleMaxEnAttente = 'mere.demandesAccesMaxEnAttente';
 
+/// La cadence maximale des enveloppes de demande d'accès reçues d'une même adresse, par minute (protection contre l'envoi en masse). Réglage daté.
+const String daCleCadenceParMinute = 'mere.demandesAccesParMinute';
+
 // --- Les refus nommés --------------------------------------------------------------------------------------------------------------------------
 
 const String daDemandeDejaEnAttente = 'DEMANDE_DEJA_EN_ATTENTE';
