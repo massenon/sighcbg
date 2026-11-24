@@ -278,3 +278,11 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Écrans « Fiche … » vides | Design (image 151 : Fiche certificat / attestation, « Aucun élément enregistré ») | REPRENDRE le design de TOUS les écrans « Fiche … » ouverts sans sélection (même refonte que la fiche prescripteur : sélecteur, états vides utiles) |
 | Assistant (fiches d'aide) | Les 9 fiches attendues (Q4, Q29, Q58, Q64, Q68, Q80, Q84, Q94, Q99 ; image 152) | ÉCRIRE puis VALIDER les 9 fiches : tant qu'aucune n'est validée, l'assistant répond « pas de fiche validée » ; Q94 (check-list du bloc) se valide par un professionnel nommé, les huit autres par la Direction ; validation possible en masse |
 | Module RH (affectation de poste) | Questions ouvertes | La Direction attend le retour de l'agent de cadrage, puis tranche les questions une à une |
+
+## Demandes du 24/11/2026 (suite, images 153 et 154)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Module RH : réponses | Affectation de poste, rémunération | PLUSIEURS postes libres pour un agent ; GRILLE SALARIALE existante et RÉGLABLE (valeurs par défaut proposées en expert RH, « à valider ») ; prime d'ancienneté, seuil, congés éventuels, primes, ancienneté : tout PARAMÉTRABLE et RÉGLABLE ; ancienneté : une formule, sans déduction des interruptions ; validation d'une augmentation par RH, DAF ou Direction (jamais l'auteur) ; rétroactivité permise sauf sur une paie validée ; UN SEUL droit de consultation de la rémunération, réglable ; rôle RH ROUVERT |
+| Appairage | CRUD poste fileul et mobile | Vérifier que créer, lire, modifier, révoquer un appairage fonctionne et s'affiche dans la liste AVEC notification ; le modal « Appairer un poste » liste le champ « utilisateur système fileul » auquel le code est attribué ; une fois le fileul connecté, il télécharge sa configuration par la synchronisation (relais) |
+| Ruban Accueil | Déplacer depuis Hospitalisation (images 153 et 154) | Déplacer « Visites aux hospitalisés », « Sorties d'hospitalisation », « Sortie contre avis médical », « Plan des lits », « Chambres & lits » vers le ruban ACCUEIL ; les rôles qui font l'hospitalisation voient le ruban Accueil avec ces liens |
