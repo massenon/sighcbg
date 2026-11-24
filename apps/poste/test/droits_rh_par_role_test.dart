@@ -29,6 +29,9 @@ const _gestesRh = [
   gesteRhStatistiques, gesteRhReglerGrille,
 ];
 
+/// Les deux ÉTAPES du circuit RH : données aussi au RH le 24/11/2026 (demande de la Direction ; la séparation des tâches avec le surveillant et la DAF se règle par la fiche de rôle).
+const _etapesCircuit = [gesteRhEtapeSurveillant, gesteRhEtapeDaf];
+
 void main() {
   final fiches = _lire('$_jeu/rbac.json');
   final dn = DonneesNavigation.depuisDossier().aChaud(Magasin({'rbac': fiches, 'modulesActifs': _lire('$_jeu/modulesActifs.json')}));
@@ -54,6 +57,14 @@ void main() {
       ecrans('rh', [..._ecransRh, 'm10-cout-agent', 'dash-rh'], voir: true, editer: true);
       ecrans('rh', ['pil-stats-rh'], voir: true);
       gestes('rh', _gestesRh);
+      // les ÉTAPES du circuit (surveillant, DAF) : ajoutées au RH par la Direction le 24/11/2026
+      for (final etape in _etapesCircuit) {
+        expect(g.peut('rh', etape), isTrue, reason: 'rh · $etape');
+      }
+      // le surveillant et la DAF les gardent ; la Direction ne les a pas d'origine
+      expect(g.peut('surveillant', gesteRhEtapeSurveillant), isTrue);
+      expect(g.peut('da', gesteRhEtapeDaf), isTrue);
+      expect(g.peut('direction', gesteRhEtapeSurveillant), isFalse);
       // le droit paie (voir et écrire `m11-calcul`), relu par la mère à chaque dépôt
       expect(mat.peutVoir('rh', ecranDroitPaieImport) && mat.peutEditer('rh', ecranDroitPaieImport), isTrue);
       // hors du domaine RH : caisse, comptabilité générale, soins, pharmacie, laboratoire, tableaux de bord des autres métiers

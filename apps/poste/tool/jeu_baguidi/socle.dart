@@ -181,14 +181,12 @@ void _rouvrirLePharmacien(Contexte ctx) {
 ///    `m11-calcul`, relu par la mère à chaque dépôt) en découle ;
 ///  * le coût global de l'agent et les statistiques RH (ruban Pilotage), le tableau de bord RH, la bibliothèque des rapports (origine de la maquette, plus de fermeture explicite) ;
 ///  * TOUS les gestes réservés `rh_*` (affecter, clôturer, proposer, valider : jamais l'auteur, consulter la rémunération, la carrière, statistiques, régler la grille, régler le
-///    personnel, planning, pointage), sauf les deux ÉTAPES d'un circuit tenues par d'autres personnes (surveillant, DAF) : la RH ne valide pas à leur place.
+///    personnel, planning, pointage), y compris les deux ÉTAPES du circuit (surveillant, DAF : demande de la Direction du 24/11/2026 ; la séparation des tâches se règle par la fiche de rôle).
 /// RESTENT FERMÉS (hors domaine RH) : les dossiers de soins (M1, fermés explicitement), la caisse, la comptabilité générale, la pharmacie, le laboratoire (fermés par la matrice d'origine).
 /// Ce sont des CASES de la fiche, pas du code : la clinique les change dans « Rôles et permissions ».
 void _rouvrirLeRh(Contexte ctx) {
   const tout = {'voir': true, 'editer': true, 'annuler': true};
   const ferme = {'voir': false, 'editer': false, 'annuler': false};
-  // Les étapes d'un circuit à plusieurs personnes : la RH ne les valide pas à la place du surveillant ou de la DAF.
-  const etapesDAutrui = {d.gesteRhEtapeSurveillant, d.gesteRhEtapeDaf};
   final fiche = <String, Object?>{
     'id': 'RBAC05',
     'role': 'rh',
@@ -208,7 +206,7 @@ void _rouvrirLeRh(Contexte ctx) {
     },
     'droitsGestes': <String, bool>{
       for (final g in d.gestesReserves)
-        if (g.id.startsWith('rh_') && !etapesDAutrui.contains(g.id)) g.id: true,
+        if (g.id.startsWith('rh_')) g.id: true,
     },
     'definiLe': '2026-11-24',
     'definiPar': 'Direction',

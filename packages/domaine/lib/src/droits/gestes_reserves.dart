@@ -334,10 +334,10 @@ const String gesteRhPlanningIndividuel = 'rh_planning_individuel';
 /// ordre de mission. Origine : le surveillant, la DAF et l'administrateur.
 const String gesteRhEncadrer = 'rh_encadrer';
 
-/// Valider l'étape « surveillant » du circuit RH (présences, absences, missions). Origine : le surveillant et l'administrateur.
+/// Valider l'étape « surveillant » du circuit RH (présences, absences, missions). Origine : le surveillant, le compte RH (24/11/2026) et l'administrateur.
 const String gesteRhEtapeSurveillant = 'rh_etape_surveillant';
 
-/// Valider l'étape « directrice administrative » du circuit RH. Origine : la DAF et l'administrateur.
+/// Valider l'étape « directrice administrative » du circuit RH. Origine : la DAF, le compte RH (24/11/2026) et l'administrateur.
 const String gesteRhEtapeDaf = 'rh_etape_daf';
 
 /// POINTER UN BADGE à l'écran de vérification. Origine : le surveillant, la DAF, l'administrateur, la Direction et le compte RH.
@@ -1077,15 +1077,15 @@ const List<GesteReserve> gestesReserves = [
       libelle: 'Valider l’étape « surveillant » du circuit RH',
       module: '*',
       ecran: '',
-      rolesDefaut: ['surveillant', 'admin'],
-      aide: 'Présences, absences et missions à l’étape du surveillant. Origine : le surveillant et l’administrateur.'),
+      rolesDefaut: ['surveillant', 'rh', 'admin'],
+      aide: 'Présences, absences et missions à l’étape du surveillant. Origine : le surveillant, le compte RH et l’administrateur (le RH y a été ajouté le 24/11/2026 sur décision de la Direction ; réglable par la fiche de rôle).'),
   GesteReserve(
       id: gesteRhEtapeDaf,
       libelle: 'Valider l’étape « directrice administrative » du circuit RH',
       module: '*',
       ecran: '',
-      rolesDefaut: ['da', 'admin'],
-      aide: 'Présences, absences et missions à l’étape de la directrice administrative. Origine : la DAF et l’administrateur.'),
+      rolesDefaut: ['da', 'rh', 'admin'],
+      aide: 'Présences, absences et missions à l’étape de la directrice administrative. Origine : la DAF, le compte RH et l’administrateur (le RH y a été ajouté le 24/11/2026 sur décision de la Direction ; réglable par la fiche de rôle).'),
   GesteReserve(
       id: gesteRhPointerBadge,
       libelle: 'Pointer un badge',

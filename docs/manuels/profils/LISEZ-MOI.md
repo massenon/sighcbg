@@ -1,12 +1,12 @@
 # Manuels d'utilisation par profil
 
-Un manuel PDF par profil de poste : première connexion, journée type pas à pas (scénarios avec captures de l'écran **tel que ce rôle le voit**), refus fréquents, synchronisation hors ligne, ce qu'on ne fait jamais, aide-mémoire. Chaque manuel ne décrit que les écrans et les gestes que le rôle du profil détient par défaut ; les droits se règlent dans **Rôles et permissions**. Le manuel complet reste `docs/manuels/Manuel-utilisateur-SIGH-CBG.pdf`.
+Un manuel PDF par profil de poste : première connexion, journée type pas à pas (scénarios avec captures de l'écran **tel que ce rôle le voit**), refus fréquents, synchronisation hors ligne, ce qu'on ne fait jamais, aide-mémoire. Chaque manuel ne décrit que les écrans et les gestes que le rôle du profil détient par défaut ; les droits se règlent dans **Rôles et permissions**. Le manuel complet reste `docs/manuels/Manuel-utilisateur-SIGH-CBG.pdf`. Chaque PDF est aussi placé À PLAT dans `docs/manuels/` (même nom, même source : voir `docs/manuels/LISEZ-MOI.md`).
 
 | Profil | Rôle(s) (matrice des droits) | Écrans principaux | Pages | Fichier |
 |---|---|---|---|---|
 | Comptable | Comptable | Comptabilité SYSCOHADA ; Facturation & Caisse ; Assurances & Créances ; Pharmacie & Stocks ; Paie & Primes | 55 | `Manuel-Comptable-SIGH-CBG.pdf` |
 | Gestionnaire de stock | Gestionnaire de Stock | Pharmacie & Stocks ; Achats & Fournisseurs ; Facturation & Caisse | 36 | `Manuel-Gestionnaire-de-stock-SIGH-CBG.pdf` |
-| Ressources humaines | Responsable RH ; Directrice de l’Administration et des Finances (DAF) | Ressources humaines ; Paie & Primes | 59 | `Manuel-RH-SIGH-CBG.pdf` |
+| Ressources humaines | Responsable RH ; Directrice de l’Administration et des Finances (DAF) | Ressources humaines ; Paie & Primes | 62 | `Manuel-RH-SIGH-CBG.pdf` |
 | Direction | Direction / Gérance | Configuration Clinique ; Ressources humaines ; Administration & Ambulance ; Hospitalisation ; Comptabilité SYSCOHADA | 55 | `Manuel-Direction-SIGH-CBG.pdf` |
 | Accueil | Réception / Accueil | Hospitalisation ; Patients & Dossier médical ; RDV, Visites & Consultations ; Imagerie médicale ; Administration & Ambulance | 36 | `Manuel-Accueil-SIGH-CBG.pdf` |
 | Caisse-Pharmacie | Caissier — Dispensaire (Pharmacie) | Facturation & Caisse ; Pharmacie & Stocks ; Assurances & Créances ; MECeF — Facture normalisée ; Patients & Dossier médical | 58 | `Manuel-Caisse-Pharmacie-SIGH-CBG.pdf` |
@@ -15,7 +15,7 @@ Un manuel PDF par profil de poste : première connexion, journée type pas à pa
 | Sage-femme | Responsable Maternité (sage-femme) | Maternité, Naissances & Décès ; Patients & Dossier médical ; RDV, Visites & Consultations ; Consultations & prescriptions ; Laboratoire | 34 | `Manuel-Sage-femme-SIGH-CBG.pdf` |
 | Infirmier | Infirmier / Sage-femme | Hospitalisation ; Maternité, Naissances & Décès ; Patients & Dossier médical ; RDV, Visites & Consultations ; Imagerie médicale | 36 | `Manuel-Infirmier-SIGH-CBG.pdf` |
 | Administration | Agent Administratif | Administration & Ambulance ; Gestion documentaire ; Patients & Dossier médical ; Achats & Fournisseurs ; Hospitalisation | 40 | `Manuel-Administration-SIGH-CBG.pdf` |
-| **Guide général simplifié** | Tous les métiers (découverte) | Connexion, navigation, journée type de chaque métier, gestes de base, glossaire | 34 (plafond 100) | `Manuel-general-simplifie-SIGH-CBG.pdf` |
+| **Guide général simplifié** | Tous les métiers (découverte) | Connexion, navigation, journée type de chaque métier, gestes de base, glossaire | 34 (plafond 100) | `Guide-general-simplifie-SIGH-CBG.pdf` |
 
 ## Produire les PDF
 

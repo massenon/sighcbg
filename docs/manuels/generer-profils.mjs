@@ -33,6 +33,8 @@ const srcUtil = join(dManuels, 'src', 'utilisateur');
 const srcProfils = join(dManuels, 'src', 'profils');
 const LIVRAISON = process.argv.includes('--livraison');
 const sortieDir = LIVRAISON ? join(racine, 'livraison', 'manuels', 'profils') : join(dManuels, 'profils');
+// Copie À PLAT (demande de la Direction du 24/11/2026) : chaque PDF est aussi placé dans le dossier parent (docs/manuels/ ou livraison/manuels/), même nom ; une seule génération, deux emplacements.
+const platDir = dirname(sortieDir);
 const lire = (f) => readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
 const json = (f) => JSON.parse(lire(f));
 
@@ -399,6 +401,7 @@ if (!profils.length) {
   process.exit(2);
 }
 mkdirSync(sortieDir, { recursive: true });
+mkdirSync(platDir, { recursive: true });
 const fichierPages = join(sortieDir, 'pages.json');
 const pagesConnues = existsSync(fichierPages) ? json(fichierPages) : {};
 const plan = {};
@@ -438,6 +441,7 @@ for (const profil of profils) {
       continue;
     }
     const p = pagesDuPdf(pdf);
+    copyFileSync(pdf, join(platDir, profil.fichier));
     pagesConnues[profil.id] = p.n;
     console.log(`  ${p.n} pages${p.blanches.length ? `, PAGES BLANCHES : ${p.blanches.join(', ')}` : ', aucune page blanche'}.`);
     if (p.blanches.length) echec = true;
@@ -483,7 +487,7 @@ if (!PLAN && !SANS_PDF && !LIVRAISON) {
   });
   const md = `# Manuels d'utilisation par profil
 
-Un manuel PDF par profil de poste : première connexion, journée type pas à pas (scénarios avec captures de l'écran **tel que ce rôle le voit**), refus fréquents, synchronisation hors ligne, ce qu'on ne fait jamais, aide-mémoire. Chaque manuel ne décrit que les écrans et les gestes que le rôle du profil détient par défaut ; les droits se règlent dans **Rôles et permissions**. Le manuel complet reste \`docs/manuels/Manuel-utilisateur-SIGH-CBG.pdf\`.
+Un manuel PDF par profil de poste : première connexion, journée type pas à pas (scénarios avec captures de l'écran **tel que ce rôle le voit**), refus fréquents, synchronisation hors ligne, ce qu'on ne fait jamais, aide-mémoire. Chaque manuel ne décrit que les écrans et les gestes que le rôle du profil détient par défaut ; les droits se règlent dans **Rôles et permissions**. Le manuel complet reste \`docs/manuels/Manuel-utilisateur-SIGH-CBG.pdf\`. Chaque PDF est aussi placé À PLAT dans \`docs/manuels/\` (même nom, même source : voir \`docs/manuels/LISEZ-MOI.md\`).
 
 | Profil | Rôle(s) (matrice des droits) | Écrans principaux | Pages | Fichier |
 |---|---|---|---|---|
