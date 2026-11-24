@@ -43,6 +43,8 @@ import '../modules/auth/ins_modale.dart';
 import 'recherche_globale.dart';
 import 'ruban.dart';
 import '../core/numerotation_poste.dart';
+import '../kit/kit.dart' show afficherModale, BoutonSigh, VarianteBouton;
+import '../mere/suivi_demandes_acces.dart';
 
 /// Coque UNIQUE du poste (fileul et mère) : barre supérieure → ruban à méga-menus → page. Elle reproduit la structure de
 /// la maquette (`#app-menubar`) ; tout ce qu'elle affiche est DÉRIVÉ du manifeste et de la matrice des droits.
@@ -240,6 +242,63 @@ class _CoquePosteState extends State<CoquePoste> {
       // Le délai est mesuré sur l'horloge INJECTÉE de la session ; le minuteur ne fait que la consulter.
       _minuteur = Timer.periodic(const Duration(seconds: 2), (_) => _verifierVerrou());
     }
+    // LE RAPPEL DES DEMANDES D'ACCÈS EN ATTENTE (poste mère, 24/11/2026) : à chaque nouveau nombre, et chaque quinzaine de secondes (l'intervalle réglé est mesuré sur l'horloge).
+    final suivi = _suiviAcces;
+    if (suivi != null) {
+      suivi.ouvrirSession(s?.compte?.identifiant ?? _role);
+      suivi.addListener(_verifierRappelAcces);
+      _minuteurRappel = Timer.periodic(const Duration(seconds: 15), (_) => _verifierRappelAcces());
+      WidgetsBinding.instance.addPostFrameCallback((_) => _verifierRappelAcces());
+    }
+  }
+
+  // ------------------------------------------------------------------------------------------------------------------------------------------
+  // LES DEMANDES D'ACCÈS EN ATTENTE (poste mère) : le bouton de la barre et l'alerte de rappel, réservés au geste « Gérer l'appairage ».
+  // ------------------------------------------------------------------------------------------------------------------------------------------
+
+  SuiviDemandesAcces? get _suiviAcces => widget.magasin == null ? null : SuiviDemandesAcces.de(widget.magasin!);
+  Timer? _minuteurRappel;
+  bool _rappelOuvert = false;
+
+  bool get _gereAppairage => _gestes.peut(_role, gesteGererAppairage);
+
+  /// L'ALERTE DE RAPPEL « N demandes d'accès attendent votre décision » : à l'ouverture de session de qui gère l'appairage (après la modale d'arrivée), puis à l'intervalle réglé, tant
+  /// qu'il reste des demandes en attente. « Voir les demandes » ouvre l'écran ; « Plus tard » repousse du report réglé. Jamais bloquante (elle se ferme aussi d'un clic à côté).
+  void _verifierRappelAcces() {
+    final suivi = _suiviAcces;
+    if (suivi == null || _rappelOuvert || _modaleAlertesOuverte || !_barreActive || !_gereAppairage) return;
+    // Une autre fenêtre est ouverte (modale d'arrivée, assistant, saisie en cours) : le rappel attend qu'elle se ferme.
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    final maintenant = _maintenant();
+    if (!suivi.rappelDu(maintenant)) return;
+    _rappelOuvert = true;
+    suivi.marquerMontre(maintenant);
+    final n = suivi.enAttente.value;
+    afficherModale<String>(context,
+        titre: daTexteRappel(n),
+        corps: Text(
+            n <= 1
+                ? 'Un poste demande l’accès à la clinique : approuvez-le (rôle, agent du personnel) ou refusez-le avec un motif.'
+                : 'Des postes demandent l’accès à la clinique : approuvez-les (rôle, agent du personnel) ou refusez-les avec un motif.',
+            key: const Key('rappel-acces-texte'),
+            style: const TextStyle(color: JetonsShell.slate700, fontSize: 13, height: 20 / 13)),
+        pied: (fermer) => [
+              BoutonSigh(
+                  key: const Key('rappel-acces-plus-tard'),
+                  libelle: 'Plus tard',
+                  variante: VarianteBouton.secondaire,
+                  onPressed: () => Navigator.of(context, rootNavigator: true).pop('plus_tard')),
+              BoutonSigh(
+                  key: const Key('rappel-acces-voir'),
+                  libelle: 'Voir les demandes',
+                  icone: LucideIcons.userPlus,
+                  onPressed: () => Navigator.of(context, rootNavigator: true).pop('voir')),
+            ]).then((choix) {
+      _rappelOuvert = false;
+      if (!mounted) return;
+      if (choix == 'plus_tard') suivi.plusTard(_maintenant());
+      if (choix == 'voir') _allerDepuisBarre('mere-demandes-acces');
+    });
   }
 
   @override
@@ -253,6 +312,8 @@ class _CoquePosteState extends State<CoquePoste> {
     ChoixExercice.valeur.removeListener(_surChoixExercice);
     _ecouteDroits?.removeListener(_surDroits);
     _minuteur?.cancel();
+    _minuteurRappel?.cancel();
+    _suiviAcces?.removeListener(_verifierRappelAcces);
     _session?.removeListener(_surSession);
     HardwareKeyboard.instance.removeHandler(_surClavier);
     _service?.removeListener(_majInstallation);
@@ -520,6 +581,9 @@ class _CoquePosteState extends State<CoquePoste> {
       if (s.etat == EtatSession.deconnectee && _etatVu != EtatSession.deconnectee) _autonome = null;
       // Une nouvelle personne connectée repart d'une file vide (jamais les alertes de la précédente) ; le verrou bascule la modale d'alerte du détail au texte neutre.
       if (s.etat == EtatSession.connectee && !identical(_compteVu, s.compte)) _file?.reinitialiser();
+      // Une nouvelle session : le rappel des demandes d'accès en attente est dû dès l'ouverture (après la modale d'arrivée).
+      if (s.etat == EtatSession.connectee && !identical(_compteVu, s.compte)) _suiviAcces?.ouvrirSession(s.compte?.identifiant ?? _role);
+      if (s.etat == EtatSession.deconnectee) _suiviAcces?.fermerSession();
       _etatVu = s.etat;
       _compteVu = s.compte;
     });
@@ -820,7 +884,9 @@ class _CoquePosteState extends State<CoquePoste> {
       selecteurExercice: _aExercice(_courantAffiche)
           ? SelecteurExercice(magasin: widget.magasin ?? _magasinVide, aujourdhui: _maintenant())
           : null,
-      decisionsMere: widget.magasin == null ? null : PastilleDecisionsMere(magasin: widget.magasin!, horloge: _maintenant));
+      decisionsMere: widget.magasin == null ? null : PastilleDecisionsMere(magasin: widget.magasin!, horloge: _maintenant),
+      demandesAcces: _suiviAcces != null && _gereAppairage ? _suiviAcces!.enAttente : null,
+      surDemandesAcces: () => _allerDepuisBarre('mere-demandes-acces'));
 
   /// Les maillons cliquables du fil (comme la maquette) : « Accueil » ramène à la page d'accueil du rôle ; l'intitulé du module ouvre la page d'accueil du module
   /// (sauf sur cette page elle-même), s'il est ouvert au profil.

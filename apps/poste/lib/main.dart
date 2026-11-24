@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert' show base64;
-import 'package:sigh_domaine/sigh_domaine.dart' show DroitsGestes, IdentiteClinique, ListesReference, ElementsReference, colElementsReference, colDocumentsFiscaux, parCollectionParametres, cfbEssentielles, droitsDepuisMatrice, tarCollectionsReferentiel, valCollectionValidations, ErreurSchemaDonnees, parametreDateIso, cleEmpreinte, cleLireTexte, cleMajSauvegardeMaxHeures, cleMajValiditeAutorisationHeures, seuilEntierDe, seuilEntierA, schemaDonneesCourant, cleMajRetourArriereMinutes, cleMajArretMaxMinutes, cleMajAgeMaxCopieHeures, epRoleMere, epRoleFileul;
+import 'package:sigh_domaine/sigh_domaine.dart' show DroitsGestes, IdentiteClinique, ListesReference, ElementsReference, colElementsReference, colDocumentsFiscaux, parCollectionParametres, cfbEssentielles, droitsDepuisMatrice, tarCollectionsReferentiel, valCollectionValidations, ErreurSchemaDonnees, parametreDateIso, cleEmpreinte, cleLireTexte, cleMajSauvegardeMaxHeures, cleMajValiditeAutorisationHeures, seuilEntierDe, seuilEntierA, schemaDonneesCourant, cleMajRetourArriereMinutes, cleMajArretMaxMinutes, cleMajAgeMaxCopieHeures, epRoleMere, epRoleFileul, daEtatEnAttente;
 import 'core/profil_poste.dart';
 import 'core/secret_admin.dart';
 import 'core/service_parametres.dart';
@@ -57,6 +57,7 @@ import 'core/theme.dart';
 import 'mere/activation.dart';
 import 'mere/client_mere.dart';
 import 'mere/notifications_appairage.dart';
+import 'mere/suivi_demandes_acces.dart';
 import 'modules/auth/acc_session.dart';
 import 'modules/registre.dart';
 import 'shell/coque.dart';
@@ -410,6 +411,13 @@ Future<void> main() async {
               ],
           estArchive: (r) => matriceVive.matrice.estArchive(r),
           libelleProfil: (p) => matriceVive.matrice.libelle(p) ?? p)
+        ..demarrer();
+      // DEMANDES D'ACCÈS EN ATTENTE (24/11/2026) : le nombre nourrit le bouton de la barre et l'alerte de rappel (réservés au geste « Gérer l'appairage »).
+      SuiviDemandesAcces.de(magasin)
+        ..compter = (() async => [
+              for (final d in ((await consoleAppairage.brut('GET', '/admin/acces/demandes'))['demandes'] as List? ?? const []))
+                if ((d as Map)['etat'] == daEtatEnAttente) d
+            ].length)
         ..demarrer();
       publicateur ??= PublicateurConfiguration(
           magasin, publierVersMereLocale(port: 9000, admin: secretAdminMere))
