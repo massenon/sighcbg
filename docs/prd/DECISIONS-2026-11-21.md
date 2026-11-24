@@ -439,3 +439,12 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Demande d'accès | Délais de relance 30, 60 et 120 minutes | VALIDÉS comme valeurs par défaut, réglables (réglages datés) |
 | Assistant | Neuf fiches d'aide | RESTENT « à valider » : seul le professionnel nommé peut les valider (Q94) |
 | AIB | Taux de 1 % et 3 % | NON TRANCHÉS : restent « non arrêtés » ; 0 % appliqué, refus de vente à un acheteur à IFU actif conservé |
+
+## Corrections demandées le 24/11/2026 (essai piloté : console de la mère, bandeaux, compte créé ; image 167)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Console de la mère | Appareils et appairage : compteurs « non disponible » | À CORRIGER (bloquant, constaté à l'essai piloté du 24/11/2026 sur l'installateur neuf, service de la mère à l'écoute sur le port 9000) : la console doit obtenir l'état de son propre service, afficher les appareils, émettre un code d'appairage de poste et de mobile |
+| Appareils et appairage | Compteur « Horloge à vérifier » (image 167) | ENLEVER ce compteur de l'écran |
+| Bandeaux | Écrans « Utilisateurs » et « Appareils et appairage » | ENLEVER les bandeaux explicatifs « Aucun compte partagé… » et « Ce module n'existe que sur le poste mère… » (règle générale : aucun bandeau explicatif) |
+| Utilisateurs | Compte tout juste créé | CORRIGER : un compte créé sans double facteur n'affiche pas « Double facteur : Activé » ; un compte jamais connecté n'affiche aucun « dernier accès » (« jamais connecté ») |
