@@ -842,54 +842,54 @@
 <p class="chemin">Menu : Poste mère ➔ Exploitation de la synchronisation ➔ Journal des opérations</p>
 <p><b>À quoi sert cet écran.</b> Explorer le journal de la mère : chaque geste d’écriture, dans l’ordre posé par la mère (la « séquence »), jamais par l’horloge d’un poste.</p>
 <figure class="capture" data-capture="captures/mere-73-journal-operations-non-disponible" data-cibles='[]'>
-  <figcaption>Ce que le service actuel affiche : « non disponible ».</figcaption>
+  <figcaption>Capture antérieure aux routes du 24/11/2026 (« non disponible ») : à régénérer. L’écran lit désormais le journal de la mère.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-74-journal-operations-exemple-source-simulee" data-cibles='[]'>
   <figcaption><b>Exemple de lignes</b> telles qu’elles s’affichent lorsque la mère fournit cette lecture. Les noms et les valeurs sont inventés.</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
-  <li>Le tableau : <b>Séq.</b> (le numéro d’ordre posé par la mère), <b>Date</b>, <b>Appareil</b>, <b>Type</b>, <b>Collection</b>, <b>Fiche</b>.</li>
-  <li>Un filtre <b>Tous les appareils</b> et un tableau des curseurs (la dernière séquence reçue par chaque appareil et son retard).</li>
+  <li>Quatre indicateurs : <b>Séquence courante</b>, <b>Époque</b>, <b>Appareils à jour</b>, <b>Opérations au journal</b> (« Opérations (filtre) » quand un filtre est posé).</li>
+  <li>Quatre filtres appliqués par la mère : <b>Appareil</b>, <b>Collection</b>, <b>Famille</b> (lettre de fusion), <b>Période</b> (dernières 24 heures, 7 ou 30 derniers jours, selon l’horloge de l’appareil qui a fait le geste).</li>
+  <li>Le tableau : <b>Séq.</b> (le numéro d’ordre posé par la mère), <b>Date</b> (l’heure du geste selon l’horloge de l’appareil ; « non disponible » si l’opération n’en porte pas), <b>Appareil</b>, <b>Type</b>, <b>Collection</b>, <b>Famille</b>, <b>Fiche</b> ; sous le tableau, « n opération(s) affichée(s) sur N ».</li>
+  <li>Un tableau des curseurs (la dernière séquence reçue par chaque appareil et son retard).</li>
 </ul>
 <p><b>Les boutons, un par un.</b></p>
 <ul>
+  <li><b>Opérations plus anciennes</b> : charge la page suivante (100 opérations par page), sous la dernière séquence affichée.</li>
+  <li><b>Renvoyer vers tous</b> (droit d’écriture) : chaque poste refait un tirage complet de son périmètre et l’acquitte.</li>
   <li><b>Colonnes / Exporter</b> : choisir les colonnes, exporter.</li>
 </ul>
-<p><b>Après un clic.</b> Le journal ne montre jamais le contenu d’un dossier. Tant que la mère ne fournit pas cette lecture, l’écran affiche « non disponible » ; l’exemple montre la mise en page des lignes.</p>
-<div class="encadre attention"><span class="titre">Ce qu’il ne faut pas faire</span><ul>
-  <li>Ne pas conclure que « non disponible » veut dire « rien à signaler » : cela veut dire que la mère ne le dit pas.</li>
-</ul></div>
-<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>« non disponible » partout ➔ c’est le fonctionnement actuel de cet écran, pas une panne ; utiliser la supervision et le journal technique.</li></ul></div>
+<p><b>Après un clic.</b> Le journal ne montre jamais le contenu d’un dossier : seulement la séquence, l’appareil, le type, la collection, la famille et l’identifiant de la fiche.</p>
+<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>« non disponible » partout et une bannière « Le service de la mère ne répond pas » ➔ lire le code et le geste de la bannière (par exemple <code>admin_requis</code> : secret d’administration différent).</li></ul></div>
 <h3 id="ecran-plages-baux">Plages de numéros et baux de stock</h3>
 <p class="chemin">Menu : Poste mère ➔ Exploitation de la synchronisation ➔ Plages de numéros et baux de stock</p>
 <p><b>À quoi sert cet écran.</b> Voir les codes patients réservés à chaque appareil pour travailler hors ligne (plages), et les quotas de stock alloués par article (baux).</p>
 <figure class="capture" data-capture="captures/mere-75-plages-baux-non-disponible" data-cibles='[]'>
-  <figcaption>Ce que le service actuel affiche : « non disponible ».</figcaption>
+  <figcaption>Capture antérieure aux routes du 24/11/2026 (« non disponible ») : à régénérer. L’écran lit désormais les plages et les baux de la mère.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-76-plages-baux-exemple-source-simulee" data-cibles='[]'>
   <figcaption><b>Exemple de lignes</b> telles qu’elles s’affichent lorsque la mère fournit cette lecture. Les noms et les valeurs sont inventés.</figcaption>
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
-  <li>Le tableau des plages : appareil, plage (début ➔ fin), restants, état.</li>
-  <li>Le tableau des baux : appareil, article, alloué, consommé, restant.</li>
-  <li>Le nombre de numéros provisoires (PROV-) à réconcilier.</li>
+  <li>Trois indicateurs : <b>Plages actives</b> (une plage d’une autre série que les dossiers n’est pas comptée, l’indice le dit), <b>Numéros PROV- à réconcilier</b> (« non disponible » : ils sont tenus par chaque poste, la mère les réconcilie à la réception), <b>Baux ouverts</b>.</li>
+  <li>Le tableau des plages : appareil, série, plage (début à fin, année), <b>Codes reçus</b> (les codes de la plage que la mère a déjà reçus), <b>Restants</b> (« au plus » : un poste hors ligne a pu en consommer d’autres), état (Active, Non entamée, Épuisée ; « non disponible » pour une série dont la mère ne garde que les bornes).</li>
+  <li>Le tableau des baux : appareil, article, alloué et consommé (« non disponible » : la mère ne garde que le reste), restant, stock de la mère, disponible hors baux, état (Ouvert, Épuisé).</li>
 </ul>
 <p><b>Les boutons, un par un.</b></p>
 <ul>
   <li><b>Colonnes / Exporter</b> : choisir les colonnes, exporter.</li>
 </ul>
-<p><b>Après un clic.</b> Avec le service actuel, ces lectures sont « non disponibles » (la mère ne garde que les bornes). L’exemple montre la mise en page avec une source simulée.</p>
+<p><b>Après un clic.</b> Aucune plage ne s’alloue et aucun bail ne s’accorde depuis la console : la mère le fait à la demande de l’appareil (le bail dans la limite du stock non déjà réservé, RG-03).</p>
 <div class="encadre attention"><span class="titre">Ce qu’il ne faut pas faire</span><ul>
-  <li>Ne pas conclure que « non disponible » veut dire « rien à signaler » : cela veut dire que la mère ne le dit pas.</li>
+  <li>Ne pas conclure que « non disponible » veut dire « zéro » : cela veut dire que la mère ne tient pas ce chiffre.</li>
 </ul></div>
-<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>« non disponible » partout ➔ c’est le fonctionnement actuel de cet écran, pas une panne ; utiliser la supervision et le journal technique.</li></ul></div>
 <h3 id="ecran-lots-tournee">Lots de tournée (mobiles)</h3>
 <p class="chemin">Menu : Poste mère ➔ Exploitation de la synchronisation ➔ Lots de tournée (mobiles)</p>
 <p><b>À quoi sert cet écran.</b> Composer et suivre les lots de dossiers déposés chaque jour sur le téléphone d’un soignant : leur validité et ce qui n’est pas encore remonté.</p>
 <figure class="capture" data-capture="captures/mere-77-lots-tournee-non-disponible" data-cibles='[]'>
-  <figcaption>Ce que le service actuel affiche : « non disponible ».</figcaption>
+  <figcaption>Capture antérieure aux routes du 24/11/2026 (« non disponible ») : à régénérer. L’écran lit désormais les lots déposés par la mère.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-78-lots-tournee-exemple-source-simulee" data-cibles='[]'>
   <figcaption><b>Exemple de lignes</b> telles qu’elles s’affichent lorsque la mère fournit cette lecture. Les noms et les valeurs sont inventés.</figcaption>
@@ -899,17 +899,15 @@
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
-  <li>Le tableau : appareil, tournée, dossiers, déposé le, expire le, saisies non parties, état.</li>
+  <li>Quatre indicateurs : <b>Lots actifs</b>, <b>Dossiers sur le terrain</b>, <b>Saisies remontées</b> (le retour : les opérations que les téléphones ont fait remonter depuis le dépôt), <b>Saisies à remonter</b> (« non disponible » : le téléphone les garde).</li>
+  <li>Le tableau : appareil, tournée (« non disponible »), dossiers, déposé le (« non disponible » pour un lot déposé avant le 24/11/2026), expire le, remis au relais (Oui, En attente), saisies remontées, saisies non parties (« non disponible »), état.</li>
 </ul>
 <p><b>Les boutons, un par un.</b></p>
 <ul>
   <li><b>Composer un lot</b> : ouvre la fenêtre de dépôt : choisir le <b>Mobile du soignant</b>, les <b>Dossiers du jour</b> et la <b>Durée de validité (heures)</b> (48 par défaut), puis cliquer sur <b>Déposer le lot</b>. La mère retient les fiches qu’elle connaît et écarte les autres.</li>
 </ul>
-<p><b>Après un clic.</b> Avec le service actuel, la liste des lots est « non disponible » ; le bouton <b>Composer un lot</b> fonctionne.</p>
-<div class="encadre attention"><span class="titre">Ce qu’il ne faut pas faire</span><ul>
-  <li>Ne pas conclure que « non disponible » veut dire « rien à signaler » : cela veut dire que la mère ne le dit pas.</li>
-</ul></div>
-<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>« non disponible » partout ➔ c’est le fonctionnement actuel de cet écran, pas une panne ; utiliser la supervision et le journal technique.</li></ul></div>
+<p><b>Après un clic.</b> Le lot déposé apparaît au tableau ; il passe à « Oui » à sa remise au relais. Le contenu des dossiers ne s’affiche jamais.</p>
+<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Un lot resté « En attente » ➔ vérifier le relais (écran « Relais en ligne »).</li></ul></div>
 <h2 id="mere-rangee-2">2.12 Rangée « Sécurité et continuité »</h2>
 <h3 id="ecran-journal-technique">Journal technique</h3>
 <p class="chemin">Menu : Poste mère ➔ Sécurité et continuité ➔ Journal technique</p>
@@ -1058,7 +1056,6 @@
 <p><b>Ce que vous voyez.</b></p>
 <ul>
   <li>Des indicateurs (dont <b>Enveloppes altérées (30 j)</b>) et le tableau <b>Appareils bloqués</b> : appareil, cause, date de détection, rang.</li>
-  <li>Un message rappelle : « Avant de débloquer : vérifier l’appareil en personne (perdu ? volé ? relais compromis ?). »</li>
 </ul>
 <p><b>Les boutons, un par un.</b></p>
 <ul>
