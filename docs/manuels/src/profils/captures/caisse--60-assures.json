@@ -1,0 +1,650 @@
+{
+ "nom": "caisse--60-assures",
+ "ecran": "m9-assures",
+ "role": "caissier",
+ "taille": [
+  1440.0,
+  900.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Tableau de bord assurances",
+   "rect": [
+    708.1,
+    141.0,
+    249.5,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Compagnies partenaires",
+   "rect": [
+    965.6,
+    141.0,
+    223.6,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Assurances & Créances",
+   "rect": [
+    1197.2,
+    141.0,
+    218.8,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    369.0,
+    516.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    479.3,
+    516.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Vérifier la carte",
+   "rect": [
+    1184.8,
+    621.0,
+    138.2,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Vérifier la carte",
+   "rect": [
+    1184.8,
+    694.0,
+    138.2,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Vérifier la carte",
+   "rect": [
+    1184.8,
+    767.0,
+    138.2,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Vérifier la carte",
+   "rect": [
+    1184.8,
+    840.0,
+    138.2,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Mettre à jour la couverture",
+   "icone": true,
+   "rect": [
+    1327.0,
+    618.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Attestation de prise en charge",
+   "icone": true,
+   "rect": [
+    1367.0,
+    618.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Mettre à jour la couverture",
+   "icone": true,
+   "rect": [
+    1327.0,
+    691.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Attestation de prise en charge",
+   "icone": true,
+   "rect": [
+    1367.0,
+    691.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Mettre à jour la couverture",
+   "icone": true,
+   "rect": [
+    1327.0,
+    764.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Attestation de prise en charge",
+   "icone": true,
+   "rect": [
+    1367.0,
+    764.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Mettre à jour la couverture",
+   "icone": true,
+   "rect": [
+    1327.0,
+    837.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Attestation de prise en charge",
+   "icone": true,
+   "rect": [
+    1367.0,
+    837.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    628.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    701.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    774.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    847.0,
+    16.0,
+    16.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   270.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   294.0,
+   10.0,
+   289.5,
+   36.0
+  ],
+  "barre-actions": [
+   875.0,
+   10.0,
+   99.4,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   978.4,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-cloche": [
+   1127.8,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1147.8,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1173.8,
+   0.0,
+   254.2,
+   56.0
+  ],
+  "nom-courant": [
+   1219.8,
+   14.5,
+   160.0,
+   14.0
+  ],
+  "role-courant": [
+   1219.8,
+   28.5,
+   186.2,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   105.4,
+   36.0
+  ],
+  "domaine-Soins": [
+   113.4,
+   60.0,
+   92.2,
+   36.0
+  ],
+  "domaine-Logistique": [
+   205.7,
+   60.0,
+   126.2,
+   36.0
+  ],
+  "domaine-Finances": [
+   331.9,
+   60.0,
+   117.2,
+   36.0
+  ],
+  "domaine-RH": [
+   449.1,
+   60.0,
+   74.0,
+   36.0
+  ],
+  "domaine-Administration": [
+   523.1,
+   60.0,
+   154.7,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   677.7,
+   60.0,
+   110.2,
+   36.0
+  ],
+  "raccourci-Patients": [
+   804.9,
+   60.0,
+   99.1,
+   36.0
+  ],
+  "raccourci-Pharmacie": [
+   906.0,
+   60.0,
+   115.9,
+   36.0
+  ],
+  "raccourci-Facturation": [
+   1023.8,
+   60.0,
+   120.7,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "m9-assures|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   771.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   168.7,
+   116.0,
+   140.5,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   172.6,
+   28.0
+  ],
+  "kit:note": [
+   24.0,
+   231.0,
+   1392.0,
+   34.0
+  ],
+  "kit:kpi": [
+   24.0,
+   281.0,
+   339.0,
+   106.0
+  ],
+  "kit:kpi-libelle": [
+   41.0,
+   298.0,
+   119.1,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   41.0,
+   318.0,
+   29.9,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   310.0,
+   298.0,
+   36.0,
+   36.0
+  ],
+  "kit:kpi-indice": [
+   743.0,
+   354.0,
+   121.7,
+   16.0
+  ],
+  "kit:tableau": [
+   24.0,
+   453.0,
+   1392.0,
+   1298.0
+  ],
+  "kit:tableau-barre": [
+   25.0,
+   454.0,
+   1390.0,
+   109.0
+  ],
+  "kit:tableau-recherche": [
+   161.8,
+   466.0,
+   320.0,
+   38.0
+  ],
+  "kit:tableau-table": [
+   25.0,
+   563.0,
+   1390.0,
+   1132.0
+  ],
+  "kit:tableau-entete": [
+   65.0,
+   563.0,
+   91.1,
+   37.0
+  ],
+  "kit:tableau-ligne": [
+   1168.8,
+   608.0,
+   246.2,
+   57.0
+  ],
+  "pied-legal": [
+   0.0,
+   871.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   878.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    875.0,
+    10.0,
+    99.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    978.4,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "1 alerte(s) en attente",
+   "rect": [
+    1127.8,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1173.8,
+    0.0,
+    254.2,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Compagnie",
+   "rect": [
+    489.8,
+    466.0,
+    320.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Catégorie",
+   "rect": [
+    817.8,
+    466.0,
+    320.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Validité de la carte",
+   "rect": [
+    41.0,
+    512.0,
+    320.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Mettre à jour la couverture",
+   "rect": [
+    1327.0,
+    618.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Attestation de prise en charge",
+   "rect": [
+    1367.0,
+    618.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Mettre à jour la couverture",
+   "rect": [
+    1327.0,
+    691.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Attestation de prise en charge",
+   "rect": [
+    1367.0,
+    691.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Mettre à jour la couverture",
+   "rect": [
+    1327.0,
+    764.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Attestation de prise en charge",
+   "rect": [
+    1367.0,
+    764.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Mettre à jour la couverture",
+   "rect": [
+    1327.0,
+    837.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Attestation de prise en charge",
+   "rect": [
+    1367.0,
+    837.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}

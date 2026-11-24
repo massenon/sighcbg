@@ -1,0 +1,540 @@
+{
+ "nom": "stock--recherche",
+ "ecran": "dash-stock",
+ "role": "stock",
+ "taille": [
+  1440.0,
+  900.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Pharmacie",
+   "rect": [
+    1036.9,
+    141.0,
+    127.4,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Tableaux de bord par poste",
+   "rect": [
+    1172.3,
+    141.0,
+    243.7,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Voir les alertes",
+   "rect": [
+    865.0,
+    339.5,
+    132.9,
+    28.0
+   ]
+  },
+  {
+   "libelle": "Fermer",
+   "icone": true,
+   "rect": [
+    1000.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   270.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   294.0,
+   10.0,
+   316.3,
+   36.0
+  ],
+  "barre-actions": [
+   928.6,
+   10.0,
+   99.4,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   1032.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-cloche": [
+   1181.4,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1201.4,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1227.4,
+   0.0,
+   200.6,
+   56.0
+  ],
+  "nom-courant": [
+   1273.4,
+   14.5,
+   132.6,
+   14.0
+  ],
+  "role-courant": [
+   1273.4,
+   28.5,
+   114.4,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Logistique": [
+   8.0,
+   60.0,
+   126.2,
+   36.0
+  ],
+  "domaine-Finances": [
+   134.2,
+   60.0,
+   116.4,
+   36.0
+  ],
+  "domaine-RH": [
+   250.6,
+   60.0,
+   74.0,
+   36.0
+  ],
+  "domaine-Administration": [
+   324.6,
+   60.0,
+   154.7,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   479.3,
+   60.0,
+   111.0,
+   36.0
+  ],
+  "raccourci-Pharmacie": [
+   607.2,
+   60.0,
+   115.9,
+   36.0
+  ],
+  "raccourci-Facturation": [
+   725.1,
+   60.0,
+   120.7,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "dash-stock|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   771.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   163.4,
+   116.0,
+   162.3,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   398.9,
+   28.0
+  ],
+  "tba:alerte:m6-alertes": [
+   24.0,
+   233.0,
+   458.7,
+   38.0
+  ],
+  "tba:alerte:m6-lots": [
+   490.7,
+   233.0,
+   458.7,
+   38.0
+  ],
+  "tba:premier-regard": [
+   24.0,
+   291.0,
+   1392.0,
+   125.0
+  ],
+  "kit:carte-entete": [
+   25.0,
+   437.0,
+   1390.0,
+   49.0
+  ],
+  "kit:carte-titre": [
+   45.0,
+   451.0,
+   1350.0,
+   20.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   486.0,
+   1390.0,
+   112.0
+  ],
+  "tba:parcours:Faire le point du jour": [
+   45.0,
+   689.0,
+   667.0,
+   276.0
+  ],
+  "tba:etape:m6-point-ventes": [
+   90.0,
+   754.0,
+   184.3,
+   20.0
+  ],
+  "tba:etape:m6-point-stock": [
+   90.0,
+   842.0,
+   157.4,
+   20.0
+  ],
+  "tba:parcours:Réapprovisionner": [
+   728.0,
+   689.0,
+   667.0,
+   304.0
+  ],
+  "tba:etape:m6-alertes": [
+   773.0,
+   754.0,
+   177.5,
+   20.0
+  ],
+  "tba:etape:m7-besoins": [
+   773.0,
+   798.0,
+   261.9,
+   20.0
+  ],
+  "tba:etape:m7-commandes": [
+   773.0,
+   886.0,
+   127.7,
+   20.0
+  ],
+  "pied-legal": [
+   0.0,
+   871.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   878.0,
+   1392.0,
+   16.0
+  ],
+  "kit:modale-panneau": [
+   384.0,
+   48.0,
+   672.0,
+   617.0
+  ],
+  "kit:modale-entete": [
+   384.0,
+   48.0,
+   672.0,
+   69.0
+  ],
+  "kit:modale-titre": [
+   404.0,
+   64.0,
+   148.0,
+   24.0
+  ],
+  "kit:modale-corps": [
+   384.0,
+   117.0,
+   672.0,
+   548.0
+  ],
+  "recherche-champ": [
+   404.0,
+   133.0,
+   632.0,
+   48.0
+  ],
+  "recherche-type:patient": [
+   404.0,
+   189.0,
+   77.2,
+   30.0
+  ],
+  "recherche-type:facture": [
+   487.2,
+   189.0,
+   80.4,
+   30.0
+  ],
+  "recherche-type:fournisseur": [
+   573.6,
+   189.0,
+   103.4,
+   30.0
+  ],
+  "recherche-type:compagnie": [
+   683.1,
+   189.0,
+   101.2,
+   30.0
+  ],
+  "recherche-type:agent": [
+   790.3,
+   189.0,
+   87.6,
+   30.0
+  ],
+  "recherche-type:produit": [
+   883.9,
+   189.0,
+   106.3,
+   30.0
+  ],
+  "recherche-type:acte": [
+   404.0,
+   223.0,
+   64.6,
+   30.0
+  ],
+  "recherche-type:piece": [
+   474.6,
+   223.0,
+   89.8,
+   30.0
+  ],
+  "recherche-type:resultat": [
+   570.4,
+   223.0,
+   83.4,
+   30.0
+  ],
+  "recherche-type:prescripteur": [
+   659.8,
+   223.0,
+   106.0,
+   30.0
+  ],
+  "recherche-type:analyse": [
+   771.8,
+   223.0,
+   82.9,
+   30.0
+  ],
+  "recherche-type:compte": [
+   860.8,
+   223.0,
+   82.0,
+   30.0
+  ],
+  "resultat:m7-fournisseur-fiche:Centrale d’achat de Parakou": [
+   404.0,
+   295.0,
+   632.0,
+   53.0
+  ],
+  "pastille:fournisseur": [
+   931.7,
+   312.5,
+   80.3,
+   18.0
+  ],
+  "resultat:m7-fournisseur-fiche:Comptoir des Réactifs du Nord": [
+   404.0,
+   348.0,
+   632.0,
+   53.0
+  ],
+  "resultat:m7-fournisseur-fiche:Fournitures et Entretien du Borgou": [
+   404.0,
+   401.0,
+   632.0,
+   53.0
+  ],
+  "resultat:m7-fournisseur-fiche:Grossiste Pharma Borgou": [
+   404.0,
+   454.0,
+   632.0,
+   53.0
+  ],
+  "resultat:m7-fournisseur-fiche:Matériel Médical du Nord": [
+   404.0,
+   507.0,
+   632.0,
+   53.0
+  ],
+  "resultat:m6-produit-fiche:Paracétamol 1 g injectable": [
+   404.0,
+   590.0,
+   632.0,
+   53.0
+  ],
+  "pastille:produit": [
+   883.4,
+   607.5,
+   128.6,
+   18.0
+  ],
+  "resultat:m6-produit-fiche:Paracétamol 500 mg comprimé": [
+   404.0,
+   643.0,
+   632.0,
+   53.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    928.6,
+    10.0,
+    99.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    1032.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "5 alerte(s) en attente",
+   "rect": [
+    1181.4,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1227.4,
+    0.0,
+    200.6,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Fermer",
+   "rect": [
+    1000.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}
