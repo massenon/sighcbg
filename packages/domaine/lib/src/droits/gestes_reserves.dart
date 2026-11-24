@@ -510,6 +510,10 @@ const String gesteRhConsulterCarriere = 'rh_consulter_carriere';
 /// OUVRIR l'écran des statistiques RH (masse salariale et salaire moyen exigent en plus la consultation de la rémunération). Origine : Direction, DAF, RH et administrateur.
 const String gesteRhStatistiques = 'rh_statistiques';
 
+/// RÉGLER LA GRILLE SALARIALE (module RH, lot 4, 24/11/2026) : poser une nouvelle version datée de la grille (catégories, échelons, coefficients, valeur de référence, règle de passage, motif) ou
+/// l'importer par classeur. Une version ne se réécrit jamais. Origine PROPOSÉE (à valider par la Direction) : la DAF et la Direction.
+const String gesteRhReglerGrille = 'rh_regler_grille';
+
 /// Le référentiel des gestes réservés. Une donnée du domaine : le code l'interroge, il ne recopie jamais ses identifiants ni ses rôles d'origine.
 const List<GesteReserve> gestesReserves = [
   GesteReserve(
@@ -1357,6 +1361,13 @@ const List<GesteReserve> gestesReserves = [
       ecran: '',
       rolesDefaut: ['direction', 'da', 'rh', 'admin'],
       aide: 'Ouvrir l’écran des statistiques RH du ruban Pilotage ; la masse salariale et le salaire moyen exigent en plus le droit de consulter la rémunération ; sous cinq agents, une cellule est masquée. Origine proposée, à valider par la Direction : la Direction, la DAF, la RH et l’administrateur.'),
+  GesteReserve(
+      id: gesteRhReglerGrille,
+      libelle: 'Régler la grille salariale',
+      module: 'M10',
+      ecran: '',
+      rolesDefaut: ['da', 'direction'],
+      aide: 'Poser une nouvelle version datée de la grille salariale (catégories, échelons, coefficients, valeur de référence, règle de passage d’échelon, motif), ou l’importer par classeur. Une version ne se réécrit jamais. Origine proposée, à valider par la Direction : la DAF et la Direction.'),
 ];
 
 GesteReserve? gesteReserve(String id) {
