@@ -11,7 +11,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cryptography/cryptography.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show Parametres, mobProfilDirection, anneeDeSerie, lireCodePatient, mobPeutPrescrire, parCollectionParametres, synchroAssainirFileuls, synchroFileulPublie;
+import 'package:sigh_domaine/sigh_domaine.dart' show Parametres, appEvtAppareilAppaire, appEvtEchec, mobProfilDirection, anneeDeSerie, lireCodePatient, mobPeutPrescrire, parCollectionParametres, synchroAssainirFileuls, synchroFileulPublie;
 
 import 'commun.dart';
 import 'depot.dart';
@@ -164,14 +164,14 @@ class Pont {
   }
 
   Future<Map<String, Object?>> _relReel(String methode, String chemin, Map<String, Object?>? corps, bool signer) async {
-    final req = await _http.openUrl(methode, Uri.parse('${mere.cfg.relais}$chemin')).timeout(const Duration(milliseconds: delaiReponseRelaisMs));
+    final req = await _http.openUrl(methode, Uri.parse('${mere.cfg.relais}$chemin')).timeout(Duration(milliseconds: mere.delaiRelaisMs));
     req.headers.contentType = ContentType.json;
     req.headers.set('x-mere', mere.cfg.secretRelais);
     final octets = corps == null ? null : utf8.encode(enJson(corps));
     if (signer && octets != null) req.headers.set('x-signature', 'sha256=${PublicationIndicateurs.signer(mere.cfg.secretRelais, octets)}');
     if (octets != null) req.add(octets);
-    final rep = await req.close().timeout(const Duration(milliseconds: delaiReponseRelaisMs));
-    final texte = await utf8.decoder.bind(rep).join().timeout(const Duration(milliseconds: delaiReponseRelaisMs));
+    final rep = await req.close().timeout(Duration(milliseconds: mere.delaiRelaisMs));
+    final texte = await utf8.decoder.bind(rep).join().timeout(Duration(milliseconds: mere.delaiRelaisMs));
     final j = texte.isEmpty || !texte.trimLeft().startsWith('{') ? <String, Object?>{} : (jsonDecode(texte) as Map).cast<String, Object?>();
     if (rep.statusCode >= 400) throw Err(rep.statusCode, '${j['code'] ?? 'http_${rep.statusCode}'}', '${j['motif'] ?? ''}');
     _dernierOk = maintenantMs();
@@ -338,15 +338,29 @@ class Pont {
       if ((await base.select('SELECT 1 FROM appareils WHERE uuid=?', [uuid])).isNotEmpty) return;
       final r = await base.select('SELECT * FROM codes WHERE code=?', ['${p['code'] ?? ''}']);
       final c = r.isEmpty ? null : r.first;
-      if (c == null || c['role'] != 'mobile' || (c['utilise'] as int) != 0 || maintenantMs() > (c['expire'] as int)) {
+      final annule = c != null && ((c['annule'] ?? 0) as int) != 0;
+      if (c == null || c['role'] != 'mobile' || annule || (c['utilise'] as int) != 0 || maintenantMs() > (c['expire'] as int)) {
         alerter({'type': 'appareil_inconnu', 'appareil': uuid});
         await base.poserMeta('bloque:$uuid', 'inconnu');
+        // L'ÉCHEC est nommé au journal d'appairage (sans le code) : la cloche des gestionnaires le dit (24/11/2026).
+        final motif = c == null || c['role'] != 'mobile'
+            ? 'code_invalide'
+            : annule
+                ? 'code_annule'
+                : (c['utilise'] as int) != 0
+                    ? 'code_utilise'
+                    : 'code_expire';
+        await mere.journalAppairage(appEvtEchec, ref: c?['ref'] as String?, etiquette: c?['etiquette'], role: 'mobile', utilisateurLibelle: c?['utilisateur_libelle'], motifCode: motif);
         return;
       }
-      await base.exec('UPDATE codes SET utilise=1 WHERE code=?', [c['code']]);
+      await base.exec('UPDATE codes SET utilise=1, appareil=? WHERE code=?', [uuid, c['code']]);
       // Le profil et la fonction viennent du CODE (table de la mère), jamais du `hello` : un profil déclaré différent est signalé.
       if (p['profil'] != null && p['profil'] != c['profil']) alerter({'type': 'profil_declare_different', 'appareil': uuid, 'declare': '${p['profil']}', 'code': c['profil']});
-      await base.exec("INSERT INTO appareils(uuid,etiquette,role,etat,profil,fonction,appaire_le,service) VALUES(?,?,'mobile','actif',?,?,?,?)", [uuid, c['etiquette'], c['profil'] ?? 'soignant', c['fonction'], maintenantMs(), c['service']]);
+      await base.exec(
+          "INSERT INTO appareils(uuid,etiquette,role,etat,profil,fonction,appaire_le,service,utilisateur,utilisateur_libelle,profil_version,code_ref) VALUES(?,?,'mobile','actif',?,?,?,?,?,?,?,?)",
+          [uuid, c['etiquette'], c['profil'] ?? 'soignant', c['fonction'], maintenantMs(), c['service'], c['utilisateur'], c['utilisateur_libelle'], maintenantMs(), c['ref']]);
+      await mere.journalAppairage(appEvtAppareilAppaire,
+          ref: c['ref'] as String?, appareil: uuid, etiquette: c['etiquette'], role: 'mobile', utilisateur: c['utilisateur'], utilisateurLibelle: c['utilisateur_libelle'], profil: c['profil']);
       // La plage du téléphone est de l'année en cours (séries annuelles, E3830) : elle ne code que les dossiers créés cette année-là.
       final annee = DateTime.now().year;
       final debut = await mere.reserverRangsPatients(annee, 20, 0);

@@ -5,3 +5,9 @@ import 'package:flutter/foundation.dart';
 class ProfilPosteCourant {
   static final ValueNotifier<String?> valeur = ValueNotifier<String?>(null);
 }
+
+/// L'UTILISATEUR SYSTÈME attribué au poste par le code d'appairage de la mère (identifiant de compte, 24/11/2026). `null` : poste partagé (toute session, bornée au profil).
+/// Posé par `main` (réglages persistants, puis l'attribution reçue à chaque tirage) et par le rattachement ; la connexion refuse tout autre compte (`appRefusSessionPoste`).
+class UtilisateurPosteCourant {
+  static final ValueNotifier<String?> valeur = ValueNotifier<String?>(null);
+}

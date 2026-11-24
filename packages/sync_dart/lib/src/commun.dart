@@ -6,6 +6,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart' as c;
+import 'package:sigh_domaine/sigh_domaine.dart' show seuilSeme, cleDelaiReponseRelais;
 import 'package:sqlite3/sqlite3.dart';
 
 /// `--nom=valeur` → valeur (ou le défaut).
@@ -172,7 +173,9 @@ Future<void> repondre(HttpRequest req, int statut, Object? corps) async {
 
 /// DÉLAI D'UNE RÉPONSE du relais (millisecondes). 1,5 s ne laissait aucune marge à un relais d'essai (serveur intégré de PHP : une requête à la fois, ~0,7 s chacune) ni à un
 /// hébergement mutualisé au premier appel : le téléphone et la mère concluaient « réseau » alors que le relais répondait. La connexion garde son délai court (relais éteint : refus immédiat).
-const int delaiReponseRelaisMs = 15000;
+/// Depuis le 24/11/2026 (« rien en dur ») : c'est le RÉGLAGE de la clinique `relais.delaiReponseMs` (définition du domaine, défaut et bornes). Ici, sa valeur d'attente, lue de la
+/// définition ; la mère relit la version en vigueur dans sa base ([Mere.delaiRelaisMs]), le téléphone reçoit la valeur injectée ([ConfigMobile.delaiReponseRelaisMs]).
+int delaiReponseRelaisDefautMs() => seuilSeme(cleDelaiReponseRelais);
 
 /// L'adresse du relais telle qu'on la tape : « relais.exemple.bj » suffit (https:// ajouté) ; `http://hôte:port` est gardée telle quelle (essai en réseau local). Vide : vide.
 String normaliserAdresseRelais(String saisie) {

@@ -27,7 +27,13 @@ class Appareil {
       this.profil,
       this.fonction,
       this.service,
-      this.appaireLe});
+      this.appaireLe,
+      this.utilisateur,
+      this.utilisateurLibelle,
+      this.version,
+      this.profilVersion,
+      this.revoqueLe,
+      this.motifRevocation});
   final String uuid;
   final String etiquette;
   final String role;
@@ -44,6 +50,15 @@ class Appareil {
   /// Service (aile) fixé par le code d'un mobile soignant, et date de l'appairage (24/11/2026 : le tableau montre quand l'appareil est entré).
   final String? service;
   final DateTime? appaireLe;
+
+  /// L'UTILISATEUR SYSTÈME attribué par le code (identifiant et libellé nom et rôle), la version annoncée par l'appareil (format de ses données), la version DATÉE de son profil,
+  /// la date et le motif de sa révocation (24/11/2026). `null` : non renseigné.
+  final String? utilisateur;
+  final String? utilisateurLibelle;
+  final String? version;
+  final DateTime? profilVersion;
+  final DateTime? revoqueLe;
+  final String? motifRevocation;
 
   bool get revoque => etat == 'revoque';
 
@@ -62,18 +77,44 @@ class Appareil {
         fonction: j['fonction'] as String?,
         service: j['service'] as String?,
         appaireLe: j['appaire_le'] is num ? DateTime.fromMillisecondsSinceEpoch((j['appaire_le']! as num).toInt()) : null,
+        utilisateur: j['utilisateur'] as String?,
+        utilisateurLibelle: j['utilisateur_libelle'] as String?,
+        version: j['version'] as String?,
+        profilVersion: _dateOuNulle(j['profil_version']),
+        revoqueLe: _dateOuNulle(j['revoque_le']),
+        motifRevocation: j['motif_revocation'] as String?,
       );
 }
 
 /// Un code ÉMIS et pas encore saisi (jamais le code lui-même) : le tableau des appareils le montre « En attente d'appairage » dès l'émission.
 class CodeEnAttente {
-  CodeEnAttente({required this.etiquette, required this.role, required this.expire, this.profil, this.fonction, this.service});
+  CodeEnAttente(
+      {required this.etiquette,
+      required this.role,
+      required this.expire,
+      this.profil,
+      this.fonction,
+      this.service,
+      this.ref,
+      this.utilisateur,
+      this.utilisateurLibelle,
+      this.creeLe,
+      this.annule = false,
+      this.motif});
   final String etiquette;
   final String role;
   final DateTime expire;
   final String? profil;
   final String? fonction;
   final String? service;
+
+  /// La RÉFÉRENCE du code (jamais le code lui-même), l'utilisateur système attribué, la date d'émission ; un code ANNULÉ (motif) reste au registre (RG-14).
+  final String? ref;
+  final String? utilisateur;
+  final String? utilisateurLibelle;
+  final DateTime? creeLe;
+  final bool annule;
+  final String? motif;
 
   factory CodeEnAttente.depuis(Map<String, Object?> j) => CodeEnAttente(
         etiquette: '${j['etiquette'] ?? ''}',
@@ -82,6 +123,12 @@ class CodeEnAttente {
         profil: j['profil'] as String?,
         fonction: j['fonction'] as String?,
         service: j['service'] as String?,
+        ref: j['ref'] as String?,
+        utilisateur: j['utilisateur'] as String?,
+        utilisateurLibelle: j['utilisateur_libelle'] as String?,
+        creeLe: _dateOuNulle(j['cree_le']),
+        annule: j['annule'] == 1 || j['annule'] == true,
+        motif: j['motif'] as String?,
       );
 }
 
@@ -138,7 +185,8 @@ class EtatMere {
       required this.restauration,
       this.marqueResync,
       this.acksResync = const [],
-      this.codes = const []});
+      this.codes = const [],
+      this.codesClos = const []});
   final int epoch;
   final int seqMax;
   final int repSeq;
@@ -156,6 +204,9 @@ class EtatMere {
 
   /// Les codes d'appairage émis, pas encore saisis et pas expirés.
   final List<CodeEnAttente> codes;
+
+  /// Les codes jamais utilisés, EXPIRÉS ou ANNULÉS (ils restent au registre, RG-14).
+  final List<CodeEnAttente> codesClos;
 
   /// Opérations de la mère pas encore répliquées (chiffrées) vers le relais.
   int get retardRelais => seqMax - repSeq;
@@ -180,6 +231,7 @@ class EtatMere {
             .map((x) => '$x')
             .toList(),
         codes: ((j['codes'] ?? const []) as List).map((x) => CodeEnAttente.depuis((x as Map).cast<String, Object?>())).toList(),
+        codesClos: ((j['codes_clos'] ?? const []) as List).map((x) => CodeEnAttente.depuis((x as Map).cast<String, Object?>())).toList(),
       );
 }
 
@@ -254,6 +306,7 @@ class CodeMobileEmis {
 }
 
 int? _entierOuNul(Object? v) => v is num ? v.toInt() : null;
+DateTime? _dateOuNulle(Object? v) => v is num ? DateTime.fromMillisecondsSinceEpoch(v.toInt()) : null;
 
 /// Client du service local de la mère (API d'administration). La console ne contient AUCUNE règle : elle appelle ce que
 /// la mère décide — un refus s'affiche avec la cause que la mère a nommée.
@@ -314,8 +367,8 @@ class ClientMere {
       _appel('POST', '/admin/trancher', {'id': id, 'decision': decision});
 
   /// Le code d'un poste ordinaire AVEC la durée de validité que la mère annonce (réglage de la mère, daté et borné).
-  Future<CodeEmis> emettreCodeAppareil(String etiquette, {String? profil}) async {
-    final r = await _appel('POST', '/admin/code', {'etiquette': etiquette, 'role': 'fileul', if (profil != null && profil.isNotEmpty) 'profil': profil});
+  Future<CodeEmis> emettreCodeAppareil(String etiquette, {String? profil, Map<String, Object?> attribution = const {}}) async {
+    final r = await _appel('POST', '/admin/code', {'etiquette': etiquette, 'role': 'fileul', if (profil != null && profil.isNotEmpty) 'profil': profil, ...attribution});
     return CodeEmis(code: '${r['code']}', expireMs: _entierOuNul(r['expire']), validiteSecondes: _entierOuNul(r['validite_s']));
   }
 
@@ -342,8 +395,9 @@ class ClientMere {
   }
 
   /// Le code d'un mobile AVEC la durée de validité que la mère annonce.
-  Future<CodeMobileEmis> codeMobileEmis(String etiquette, {required String profil, String? fonction, String? service}) async {
+  Future<CodeMobileEmis> codeMobileEmis(String etiquette, {required String profil, String? fonction, String? service, Map<String, Object?> attribution = const {}}) async {
     final r = await _appel('POST', '/admin/code-mobile', {
+      ...attribution,
       'etiquette': etiquette,
       'profil': profil,
       if (fonction != null && fonction.isNotEmpty) 'fonction': fonction,

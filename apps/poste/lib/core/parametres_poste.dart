@@ -20,7 +20,8 @@ class ParametresPoste {
       this.adresseMere = '',
       this.rejoint = false,
       this.posteSecours = false,
-      this.profilPoste = ''});
+      this.profilPoste = '',
+      this.utilisateurPoste = ''});
   final String uuidPoste;
   final ModePoste mode;
   final String nomPoste;
@@ -41,6 +42,9 @@ class ParametresPoste {
   /// Le PROFIL du poste fileul (identifiant d'un rôle de la matrice) fixé par le code d'appairage de la mère (24/11/2026) ; vide : aucun, le poste n'est pas borné.
   final String profilPoste;
 
+  /// L'UTILISATEUR SYSTÈME attribué à ce poste par le code d'appairage (identifiant de compte, 24/11/2026) ; vide : poste partagé. Ce poste n'ouvre de session que pour lui.
+  final String utilisateurPoste;
+
   ParametresPoste avec(
           {ModePoste? mode,
           String? nomPoste,
@@ -51,6 +55,7 @@ class ParametresPoste {
           bool? rejoint,
           bool? posteSecours,
           String? profilPoste,
+          String? utilisateurPoste,
           bool effacerActivation = false}) =>
       ParametresPoste(
         uuidPoste: uuidPoste,
@@ -64,6 +69,7 @@ class ParametresPoste {
         rejoint: rejoint ?? this.rejoint,
         posteSecours: posteSecours ?? this.posteSecours,
         profilPoste: profilPoste ?? this.profilPoste,
+        utilisateurPoste: utilisateurPoste ?? this.utilisateurPoste,
       );
 
   Map<String, Object?> toJson() => {
@@ -77,6 +83,7 @@ class ParametresPoste {
         'rejoint': rejoint,
         'poste_secours': posteSecours,
         'profil_poste': profilPoste,
+        'utilisateur_poste': utilisateurPoste,
       };
 
   factory ParametresPoste.depuisJson(Map<String, Object?> j) => ParametresPoste(
@@ -92,6 +99,7 @@ class ParametresPoste {
         rejoint: j['rejoint'] == true,
         posteSecours: j['poste_secours'] == true,
         profilPoste: '${j['profil_poste'] ?? ''}',
+        utilisateurPoste: '${j['utilisateur_poste'] ?? ''}',
       );
 }
 

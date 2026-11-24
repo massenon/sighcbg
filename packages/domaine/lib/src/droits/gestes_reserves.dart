@@ -264,6 +264,11 @@ const String gesteReglageHorsSite = 'reglage_horssite';
 /// déposer un SMS au relais. Origine PROPOSÉE, à valider par la Direction : l'administrateur et la DAF. Se règle sur la poste mère.
 const String gesteReglageSms = 'reglage_sms';
 
+/// GÉRER L'APPAIRAGE DES POSTES ET DES MOBILES (Direction, 24/11/2026) : émettre un code attribué à un utilisateur système, modifier un code en attente ou un appareil appairé
+/// (nom, utilisateur, profil), annuler ou régénérer un code, révoquer un appareil ; et recevoir à la cloche les notifications d'appairage. Origine PROPOSÉE, à valider : l'administrateur
+/// et la Direction. Une fiche de rôle accorde ou retire. Sans ce geste, les boutons sont ABSENTS ; le tableau se lit avec le seul droit de l'écran.
+const String gesteGererAppairage = 'gerer_appairage';
+
 /// VALIDER LA CONFIGURATION FISCALE (identité légale, obligations, paramètres ORTB datés). Origine : la Direction, la DAF et l'administrateur (`cfbRolesValidation`).
 const String gesteFiscalValiderConfiguration = 'fiscal_valider_configuration';
 
@@ -902,6 +907,13 @@ const List<GesteReserve> gestesReserves = [
       ecran: '',
       rolesDefaut: ['admin', 'da'],
       aide: 'Destination, chiffrement et contrôle de la copie hors site. Origine : l’administrateur et la DAF.'),
+  GesteReserve(
+      id: gesteGererAppairage,
+      libelle: 'Gérer l’appairage des postes et des mobiles',
+      module: 'MERE',
+      ecran: 'mere-appareils',
+      rolesDefaut: ['admin', 'direction'],
+      aide: 'Émettre un code d’appairage attribué à un utilisateur système, modifier un code en attente ou un appareil appairé, annuler ou régénérer un code, révoquer un appareil (motif obligatoire, jamais de suppression) ; reçoit les notifications d’appairage. Origine PROPOSÉE, à valider par la Direction : l’administrateur et la Direction.'),
   GesteReserve(
       id: gesteReglageSms,
       libelle: 'Régler la passerelle SMS et tester l’envoi',

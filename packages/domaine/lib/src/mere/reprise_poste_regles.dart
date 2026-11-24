@@ -36,6 +36,10 @@ String repEtiquetteProposee(RepPoste ancien) => ancien.etiquette.trim();
 /// à CHAQUE émission et RENVOIE la durée avec le code (`validite_s`) : aucun écran ne l'écrit (consigne de la Direction du 18/11/2026 : plus de valeur en dur).
 const String cleValiditeCodeAppairage = 'mere.validiteCodeAppairageMinutes';
 
+/// LE DÉLAI D'UNE RÉPONSE DU RELAIS (millisecondes, 24/11/2026 : « rien en dur ») : la mère (pont) et le téléphone attendent le relais au plus ce délai avant de conclure « réseau ».
+/// Réglage daté de la clinique (famille « mere »), lu par la mère ; le téléphone reçoit la valeur injectée ou, à défaut, la valeur d'attente de la définition.
+const String cleDelaiReponseRelais = 'relais.delaiReponseMs';
+
 /// Durée de validité lisible, à partir des SECONDES que la mère annonce (`validite_s`) : « 15 minutes », « 1 heure », « 90 secondes ». Jamais une valeur supposée : une durée absente ou
 /// non positive rend `null`, et l'écran dit « durée non communiquée par la mère ».
 String? repDureeLisible(int? secondes) {

@@ -1,17 +1,23 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'dart:io';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show Droit;
+import 'package:sigh_domaine/sigh_domaine.dart' show Droit, appEvtAppareilAppaire, appEvtAppareilRevoque, appEvtCodeEmis, appEvtEchec, appTypeNotification, gesteGererAppairage, gesteReserve;
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
+import 'package:sigh_poste/core/theme.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
 import 'package:sigh_poste/mere/client_mere.dart';
+import 'package:sigh_poste/mere/notifications_appairage.dart';
 import 'package:sigh_poste/modules/mere/mra_affectation.dart' show phraseRefusAppairage, profilsDePoste;
 import 'package:sigh_poste/modules/mere/mra_commun.dart' show dateHeureMra;
 import 'package:sigh_poste/modules/mere/mra_exploitation.dart';
@@ -25,6 +31,22 @@ import 'aide_polices.dart';
 /// Les écrans lisent une SOURCE injectable : ici un faux qui répond comme le moteur (mêmes champs, mêmes refus nommés) et enregistre les gestes reçus.
 
 final _t0 = DateTime(2026, 10, 30, 12);
+
+/// Captures sur demande : `SIGH_CAPTURES=../../docs/modifications/captures-direction-2026-11-24 flutter test test/mra_ecrans_test.dart`.
+final String? _sortieCaptures = Platform.environment['SIGH_CAPTURES'];
+
+Future<void> _captureMra(WidgetTester t, String nom) async {
+  final dossier = _sortieCaptures;
+  if (dossier == null || dossier.isEmpty) return;
+  await t.pump(const Duration(milliseconds: 400));
+  await t.runAsync(() async {
+    final RenderRepaintBoundary b = t.renderObject(find.byKey(const Key('cap-mra')));
+    final ui.Image img = await b.toImage(pixelRatio: 1);
+    final d = await img.toByteData(format: ui.ImageByteFormat.png);
+    Directory(dossier).createSync(recursive: true);
+    File('$dossier/$nom.png').writeAsBytesSync(d!.buffer.asUint8List());
+  });
+}
 
 Appareil app(String uuid, String nom, String role,
         {String etat = 'actif', DateTime? contact, int seq = 0, int derive = 0, String? profil, String? fonction}) =>
@@ -101,12 +123,25 @@ class SourceFauxMra implements SourceMra {
   /// La durée de validité QUE LA MÈRE ANNONCE avec le code (réglage de la mère) ; `null` : elle n'annonce rien.
   int? validiteSecondes = 1200;
   @override
-  Future<CodeEmis> codeAppareilEmis(String etiquette, {String? profil}) async {
+  Map<String, Object?> derniereAttribution = const {};
+  final List<(String, Map<String, Object?>)> gestesAppairage = [];
+  @override
+  Future<Map<String, Object?>> appairage(String methode, String chemin, [Map<String, Object?>? corps]) async {
+    _controle();
+    if (refus_ != null) throw refus_!;
+    gestesAppairage.add((chemin, corps ?? const {}));
+    return {'ok': true};
+  }
+
+  @override
+  Future<CodeEmis> codeAppareilEmis(String etiquette, {String? profil, Map<String, Object?> attribution = const {}}) async {
     dernierProfilPoste = profil;
+    derniereAttribution = attribution;
     return CodeEmis(code: await codeAppareil(etiquette), validiteSecondes: validiteSecondes);
   }
   @override
-  Future<CodeMobileEmis> codeMobileEmis(String etiquette, {required String profil, String? fonction, String? service}) async {
+  Future<CodeMobileEmis> codeMobileEmis(String etiquette, {required String profil, String? fonction, String? service, Map<String, Object?> attribution = const {}}) async {
+    derniereAttribution = attribution;
     final r = await codeMobile(etiquette, profil: profil, fonction: fonction);
     return CodeMobileEmis(code: r.code, cle: r.cle, validiteSecondes: validiteSecondes);
   }
@@ -129,22 +164,27 @@ class SourceFauxMra implements SourceMra {
   Future<List<LotMra>?> lots() async => lotsListe;
 }
 
-Future<void> monter(WidgetTester t, Widget ecran, {Droit droit = const Droit(voir: true, editer: true, annuler: false), Magasin? magasin, DonneesNavigation? donnees}) async {
-  t.view.physicalSize = const Size(1600, 1200);
+Future<void> monter(WidgetTester t, Widget ecran,
+    {Droit droit = const Droit(voir: true, editer: true, annuler: false), Magasin? magasin, DonneesNavigation? donnees, String role = 'admin', Size taille = const Size(1600, 1200)}) async {
+  t.view.physicalSize = taille;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.resetPhysicalSize);
   final naviguees = <String>[];
   addTearDown(() => naviguees.clear());
-  await t.pumpWidget(MaterialApp(
+  await t.pumpWidget(RepaintBoundary(
+      key: const Key('cap-mra'),
+      child: MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeSigh.clair(),
       home: Scaffold(
           body: ContexteEcran(
               ecranId: 'mere',
-              role: 'admin',
+              role: role,
               droit: droit,
               magasin: magasin ?? Magasin(const {}, 'POSTE'),
               donnees: donnees,
               aller: naviguees.add,
-              child: SingleChildScrollView(child: ecran)))));
+              child: SingleChildScrollView(child: ecran))))));
   for (var i = 0; i < 4; i++) {
     await t.pump(const Duration(milliseconds: 100));
   }
@@ -156,6 +196,9 @@ Future<void> fin(WidgetTester t) async {
 }
 
 Finder bouton(String libelle) => find.widgetWithText(BoutonSigh, libelle);
+
+/// Le champ « Nom » d'un formulaire d'appairage (le dernier champ texte est désormais la durée de validité).
+Finder champNom() => find.descendant(of: find.byKey(const Key('kit:champ:etiquette')), matching: find.byType(TextField));
 
 String kpi(WidgetTester t, String libelle) => t.widget<KpiSigh>(find.byWidgetPredicate((w) => w is KpiSigh && w.libelle == libelle)).valeur;
 
@@ -172,6 +215,146 @@ void main() {
   tearDown(ToastsSigh.viderPourTests);
   late SourceFauxMra src;
   setUp(() => src = SourceFauxMra());
+
+  // ============================================================================================================================ CRUD DE L'APPAIRAGE (24/11/2026)
+  group('CRUD de l’appairage', () {
+    Magasin magasinComptes() {
+      final m = Magasin(const {}, 'POSTE');
+      for (final (id, nom, role) in [('USR002', 'Awa Caisse', 'caissier'), ('USR003', 'Bio Labo', 'laborantin'), ('USR004', 'Déjà Appairé', 'comptable')]) {
+        m.collection('utilisateurs').inserer({'id': id, 'nomComplet': nom, 'role': role, 'statut': 'actif'});
+      }
+      return m;
+    }
+
+    EtatMere etatCrud() => EtatMere(
+        epoch: 1, seqMax: 9, repSeq: 9, conflitsOuverts: 0, alertes: const [], derives: const [], bloques: const [], reinitOuverte: false, restauration: null,
+        codes: [
+          CodeEnAttente(ref: 'r-1', etiquette: 'Labo 1', role: 'fileul', profil: 'laborantin', utilisateur: 'USR009', utilisateurLibelle: 'Ama Labo (Laborantin)', creeLe: _t0, expire: _t0.add(const Duration(minutes: 15))),
+        ],
+        codesClos: [
+          CodeEnAttente(ref: 'r-2', etiquette: 'Accueil 2', role: 'fileul', profil: 'reception', expire: _t0.subtract(const Duration(hours: 2)), creeLe: _t0.subtract(const Duration(hours: 3))),
+          CodeEnAttente(ref: 'r-3', etiquette: 'Tel Garde', role: 'mobile', profil: 'soignant', fonction: 'infirmier', annule: true, motif: 'Erreur de nom', expire: _t0.subtract(const Duration(hours: 1))),
+        ],
+        appareils: [
+          Appareil(uuid: 'u-1', etiquette: 'Compta', role: 'fileul', etat: 'actif', dernierContact: _t0.subtract(const Duration(minutes: 2)), derniereSeq: 9, deriveMs: 0, profil: 'comptable',
+              utilisateur: 'USR004', utilisateurLibelle: 'Déjà Appairé (Comptable)', version: 'format 7', profilVersion: _t0.subtract(const Duration(days: 1)), appaireLe: _t0.subtract(const Duration(days: 1))),
+          Appareil(uuid: 'u-2', etiquette: 'Ancien poste', role: 'fileul', etat: 'revoque', dernierContact: null, derniereSeq: 0, deriveMs: 0, revoqueLe: _t0.subtract(const Duration(hours: 5)), motifRevocation: 'Poste remplacé'),
+        ]);
+
+    testWidgets('LIRE : le tableau montre utilisateur système, profil, état (code émis, expiré, annulé, appairé, révoqué), dates, dernier échange, version', (t) async {
+      final s = SourceFauxMra()..etatMere = etatCrud();
+      await monter(t, EcranMraAppareils(source: s, maintenant: () => _t0), donnees: DonneesNavigation.depuisDossier(), magasin: magasinComptes(), taille: const Size(1900, 1100));
+      expect(find.text('Appairage des postes et des mobiles'), findsOneWidget);
+      expect(find.text('Ama Labo (Laborantin)'), findsOneWidget);
+      expect(find.text('Déjà Appairé (Comptable)'), findsOneWidget);
+      expect(find.textContaining('Code émis (expire'), findsOneWidget);
+      expect(find.text('Code expiré'), findsOneWidget);
+      expect(find.text('Code annulé'), findsOneWidget);
+      expect(find.text('Appairé'), findsOneWidget);
+      expect(find.text('Révoqué'), findsOneWidget);
+      expect(find.textContaining('Poste remplacé'), findsOneWidget, reason: 'le motif de révocation reste lisible (ligne archivée, jamais supprimée)');
+      expect(find.text('format 7'), findsOneWidget, reason: 'la version annoncée par le poste');
+      expect(find.textContaining('version du'), findsOneWidget, reason: 'la version datée du profil');
+      expect(find.widgetWithText(BoutonSigh, 'Modifier'), findsNWidgets(2), reason: 'le code en attente et l’appareil appairé');
+      expect(find.widgetWithText(BoutonSigh, 'Régénérer'), findsNWidgets(3), reason: 'code en attente, expiré, annulé');
+      expect(find.widgetWithText(BoutonSigh, 'Annuler le code'), findsOneWidget);
+      expect(find.widgetWithText(BoutonSigh, 'Révoquer'), findsOneWidget, reason: 'un appareil révoqué n’a plus la commande');
+      await _captureMra(t, '153-appairage-tableau-crud');
+      await fin(t);
+    });
+
+    testWidgets('CRÉER : le modal « Appairer un poste » propose l’« Utilisateur système » (comptes actifs avec leur rôle, sans appairage actif) ; le code lui est ATTRIBUÉ et son rôle est le profil', (t) async {
+      final s = SourceFauxMra()..etatMere = etatCrud();
+      await monter(t, EcranMraAppareils(source: s, maintenant: () => _t0), donnees: DonneesNavigation.depuisDossier(), magasin: magasinComptes());
+      await toucher(t, bouton('Appairer un poste'));
+      expect(find.textContaining('Utilisateur système'), findsWidgets);
+      await toucher(t, find.descendant(of: find.byKey(const Key('kit:champ:utilisateur')), matching: find.byType(InkWell)).first);
+      // Libellé : « nom (rôle de la matrice) ».
+      expect(find.textContaining('Awa Caisse ('), findsWidgets);
+      expect(find.textContaining('Bio Labo ('), findsWidgets);
+      expect(find.textContaining('Déjà Appairé'), findsOneWidget, reason: 'seulement au tableau : un compte déjà appairé n’est pas proposé');
+      expect(find.text('Poste partagé : aucun utilisateur attribué'), findsWidgets);
+      await _captureMra(t, '153-appairage-modal-utilisateur-systeme');
+      await toucher(t, find.textContaining('Awa Caisse (').last);
+      await t.enterText(champNom(), 'Caisse 2');
+      await toucher(t, bouton('Générer le code'));
+      expect(s.dernierProfilPoste, 'caissier', reason: 'le profil du poste est le rôle de l’utilisateur attribué');
+      expect(s.derniereAttribution['utilisateur'], 'USR002');
+      expect('${s.derniereAttribution['utilisateur_libelle']}', startsWith('Awa Caisse ('));
+      expect(find.textContaining('Attribué à : Awa Caisse ('), findsOneWidget);
+      expect(find.byKey(const Key('mra-affichage-unique')), findsOneWidget);
+      expect(find.byKey(const Key('mra-copier')), findsOneWidget);
+      expect(find.byKey(const Key('mra-imprimer')), findsOneWidget);
+      await _captureMra(t, '153-appairage-code-affiche-une-fois');
+      await toucher(t, bouton('Fermer'));
+      await fin(t);
+    });
+
+    testWidgets('MODIFIER un code en attente, ANNULER (motif), RÉGÉNÉRER : chaque geste part à la mère avec sa référence, jamais le code', (t) async {
+      final s = SourceFauxMra()..etatMere = etatCrud();
+      await monter(t, EcranMraAppareils(source: s, maintenant: () => _t0), donnees: DonneesNavigation.depuisDossier(), magasin: magasinComptes(), taille: const Size(1900, 1100));
+      t.widget<BoutonSigh>(find.widgetWithText(BoutonSigh, 'Modifier').last).onPressed!();
+      await t.pump(const Duration(milliseconds: 400));
+      await t.enterText(champNom(), 'Labo principal');
+      await toucher(t, find.byKey(const Key('mra-enregistrer')));
+      expect(s.gestesAppairage.last.$1, '/admin/code/modifier');
+      expect(s.gestesAppairage.last.$2['ref'], 'r-1');
+      expect(s.gestesAppairage.last.$2['etiquette'], 'Labo principal');
+      t.widget<BoutonSigh>(find.widgetWithText(BoutonSigh, 'Annuler le code')).onPressed!();
+      await t.pump(const Duration(milliseconds: 400));
+      await t.enterText(find.descendant(of: find.byKey(const Key('kit:champ:motif')), matching: find.byType(TextField)), 'Agent parti');
+      await toucher(t, find.byKey(const Key('mra-motif-ok')));
+      expect(s.gestesAppairage.last.$1, '/admin/code/annuler');
+      expect(s.gestesAppairage.last.$2['motif'], 'Agent parti');
+      t.widget<BoutonSigh>(find.widgetWithText(BoutonSigh, 'Régénérer').first).onPressed!();
+      await t.pump(const Duration(milliseconds: 400));
+      expect(s.appels.last, 'code-poste Accueil 2', reason: 'le code expiré est régénéré avec la même attribution');
+      expect(find.byKey(const Key('mra-code')), findsOneWidget);
+      await toucher(t, bouton('Fermer'));
+      expect(jsonEncode([for (final g in s.gestesAppairage) g.$2]), isNot(contains('ABCD2345')));
+      await fin(t);
+    });
+
+    testWidgets('sans le geste réservé « gérer l’appairage », les commandes sont ABSENTES ; le tableau reste lisible', (t) async {
+      final s = SourceFauxMra()..etatMere = etatCrud();
+      final m = magasinComptes()..collection('rbac').inserer({'id': 'admin', 'role': 'admin', 'droitsGestes': {gesteGererAppairage: false}});
+      await monter(t, EcranMraAppareils(source: s, maintenant: () => _t0), magasin: m);
+      expect(bouton('Appairer un poste'), findsNothing);
+      expect(bouton('Appairer un mobile'), findsNothing);
+      expect(find.widgetWithText(BoutonSigh, 'Modifier'), findsNothing);
+      expect(find.widgetWithText(BoutonSigh, 'Régénérer'), findsNothing);
+      expect(find.widgetWithText(BoutonSigh, 'Révoquer'), findsNothing);
+      expect(find.text('Ama Labo (Laborantin)'), findsOneWidget);
+      await fin(t);
+    });
+
+    test('NOTIFICATIONS : chaque événement du journal devient une entrée d’audit et une notification aux rôles qui détiennent le geste, sans le code ; rejouable', () async {
+      final m = Magasin(const {}, 'POSTE');
+      final journal = [
+        {'id': 1, 'type': appEvtCodeEmis, 'etiquette': 'Caisse 2', 'role': 'fileul', 'utilisateur_libelle': 'Awa Caisse (Caissier)', 'profil': 'caissier', 'par': 'admin'},
+        {'id': 2, 'type': appEvtAppareilAppaire, 'etiquette': 'Caisse 2', 'role': 'fileul', 'utilisateur_libelle': 'Awa Caisse (Caissier)'},
+        {'id': 3, 'type': appEvtEchec, 'role': 'fileul', 'motif_code': 'code_expire'},
+        {'id': 4, 'type': appEvtAppareilRevoque, 'etiquette': 'Caisse 2', 'role': 'fileul', 'motif': 'Poste volé', 'par': 'admin'},
+      ];
+      final svc = NotificationsAppairage(magasin: m, lireJournal: (depuis) async => [for (final e in journal) if ((e['id'] as int) > depuis) e]);
+      final roles = svc.destinataires();
+      expect(roles, isNotEmpty);
+      expect(roles, containsAll(gesteReserve(gesteGererAppairage)!.rolesDefaut), reason: 'les rôles d’origine du geste, sans liste écrite dans le service');
+      final auditAvant = m.collection('audit').toutes.length;
+      final n = await svc.relever();
+      expect(n, journal.length * roles.length);
+      final notifs = m.collection('notifications').toutes.where((x) => x['type'] == appTypeNotification).toList();
+      expect(notifs.map((x) => x['libelle']).toSet(), hasLength(4));
+      expect(notifs.firstWhere((x) => x['reference'] == 'appairage:4')['priorite'], 'haute');
+      expect(notifs.firstWhere((x) => x['reference'] == 'appairage:3')['detail'], contains('code expiré'));
+      expect(m.collection('audit').toutes.length - auditAvant, greaterThanOrEqualTo(journal.length), reason: 'une entrée d’audit par événement (RG-12)');
+      expect(await svc.relever(), 0, reason: 'rejouable : rien n’est écrit deux fois');
+      // Une décision de la clinique qui retire le geste à un rôle le retire des destinataires.
+      m.collection('rbac').inserer({'id': roles.first, 'role': roles.first, 'droitsGestes': {gesteGererAppairage: false}});
+      expect(svc.destinataires(), isNot(contains(roles.first)));
+    });
+  });
+
 
   // ============================================================================================================================ SUPERVISION
   group('mere-supervision', () {
@@ -281,7 +464,7 @@ void main() {
       await toucher(t, find.descendant(of: find.byKey(const Key('kit:champ:profil')), matching: find.byType(InkWell)).first);
       await toucher(t, find.text('Réception de secours').last);
       expect(find.byKey(const Key('kit:champ:fonction')), findsNothing);
-      await t.enterText(find.byType(TextField).last, 'Accueil de secours');
+      await t.enterText(champNom(), 'Accueil de secours');
       await toucher(t, bouton('Générer le code'));
       expect(src.appels.last, 'code-mobile Accueil de secours reception');
       expect(find.textContaining('Ce code appaire : Réception de secours.'), findsOneWidget);
@@ -298,7 +481,7 @@ void main() {
             ]);
       await monter(t, EcranMraAppareils(source: s, maintenant: () => _t0), donnees: DonneesNavigation.depuisDossier());
       expect(find.text('Caisse 2'), findsOneWidget, reason: 'la ligne du code émis existe avant tout appairage');
-      expect(find.textContaining('En attente d’appairage'), findsOneWidget);
+      expect(find.textContaining('Code émis (expire'), findsOneWidget);
       expect(find.text('ABCD2345'), findsNothing);
       expect(find.text('Appairé'), findsOneWidget);
       expect(find.text('Comptable'), findsOneWidget, reason: 'le profil du poste est le libellé du rôle de la matrice');
@@ -308,7 +491,7 @@ void main() {
           epoch: 1, seqMax: 5, repSeq: 5, conflitsOuverts: 0, alertes: const [], derives: const [], bloques: const [], reinitOuverte: false, restauration: null, codes: const [],
           appareils: [app('u-1', 'Compta', 'fileul'), app('u-9', 'Caisse 2', 'fileul', profil: 'caissier')]);
       await toucher(t, find.byKey(const Key('mra-actualiser')));
-      expect(find.textContaining('En attente d’appairage'), findsNothing, reason: 'le code saisi n\'est plus en attente');
+      expect(find.textContaining('Code émis (expire'), findsNothing, reason: 'le code saisi n\'est plus en attente');
       expect(find.text('Appairé'), findsNWidgets(2));
       await fin(t);
     });
@@ -323,7 +506,7 @@ void main() {
       }
       await toucher(t, find.descendant(of: find.byKey(const Key('kit:champ:profil')), matching: find.byType(InkWell)).first);
       await toucher(t, find.text('Médecin').last);
-      await t.enterText(find.byType(TextField).last, 'Cabinet 3');
+      await t.enterText(champNom(), 'Cabinet 3');
       await toucher(t, bouton('Générer le code'));
       expect(src.dernierProfilPoste, 'medecin');
       expect(find.textContaining('Ce code appaire un poste au profil : Médecin'), findsOneWidget);
@@ -334,7 +517,7 @@ void main() {
       await monter(t, EcranMraAppareils(source: src, maintenant: () => _t0));
       src.refus_ = ErreurMere(503, 'relais_injoignable', 'Le relais ne répond pas : le code n’a pas été émis.', 'Vérifier l’adresse du relais');
       await toucher(t, bouton('Appairer un mobile'));
-      await t.enterText(find.byType(TextField).last, 'Tel 1');
+      await t.enterText(champNom(), 'Tel 1');
       await toucher(t, bouton('Générer le code'));
       expect(find.textContaining('Le relais ne répond pas : le code n’a pas été émis. Vérifier l’adresse du relais.'), findsOneWidget);
       expect(phraseRefusAppairage(ErreurMere(403, 'code_expire', 'Ce code a expiré.')), contains('a expiré'));
@@ -348,18 +531,26 @@ void main() {
     testWidgets('Révoquer demande confirmation puis appelle la mère ; un appareil révoqué n\'a plus la commande', (t) async {
       await monter(t, EcranMraAppareils(source: src, maintenant: () => _t0));
       expect(find.widgetWithText(BoutonSigh, 'Révoquer'), findsNWidgets(3), reason: '3 appareils non révoqués');
-      await toucher(t, find.widgetWithText(BoutonSigh, 'Révoquer').first);
+      // Le tableau est large (colonnes du CRUD) : le bouton est déclenché directement.
+      t.widget<BoutonSigh>(find.widgetWithText(BoutonSigh, 'Révoquer').first).onPressed!();
+      await t.pump(const Duration(milliseconds: 400));
       expect(find.text('Révoquer cet appareil ?'), findsOneWidget);
       expect(src.appels, isEmpty, reason: 'rien n\'est parti avant la confirmation');
-      await toucher(t, find.descendant(of: find.byKey(const Key('kit:modale-panneau')), matching: find.widgetWithText(BoutonSigh, 'Révoquer')));
-      expect(src.appels.single, startsWith('revoquer u-'));
+      // 24/11/2026 : le MOTIF est obligatoire (journal d'appairage) ; sans motif, rien ne part.
+      await toucher(t, find.byKey(const Key('mra-motif-ok')));
+      expect(src.gestesAppairage, isEmpty, reason: 'pas de révocation sans motif');
+      await t.enterText(find.descendant(of: find.byKey(const Key('kit:champ:motif')), matching: find.byType(TextField)), 'Poste remplacé');
+      await toucher(t, find.byKey(const Key('mra-motif-ok')));
+      expect(src.gestesAppairage.single.$1, '/admin/appareil/revoquer');
+      expect(src.gestesAppairage.single.$2['uuid'], startsWith('u-'));
+      expect(src.gestesAppairage.single.$2['motif'], 'Poste remplacé');
       await fin(t);
     });
 
     testWidgets('Appairer un poste : le code à usage unique s\'affiche ; un mobile reçoit aussi la clé', (t) async {
       await monter(t, EcranMraAppareils(source: src, maintenant: () => _t0));
       await toucher(t, bouton('Appairer un poste'));
-      await t.enterText(find.byType(TextField).last, 'Réception');
+      await t.enterText(champNom(), 'Réception');
       await toucher(t, bouton('Générer le code'));
       expect(src.appels, ['code-poste Réception']);
       expect(find.byKey(const Key('mra-code')), findsOneWidget);
@@ -368,7 +559,7 @@ void main() {
       await toucher(t, bouton('Fermer'));
 
       await toucher(t, bouton('Appairer un mobile'));
-      await t.enterText(find.byType(TextField).last, 'Dr Yoro 2');
+      await t.enterText(champNom(), 'Dr Yoro 2');
       await toucher(t, bouton('Générer le code'));
       // E1600 : le code porte l'affectation (profil, fonction), présélectionnée sur le premier choix.
       expect(src.appels.last, 'code-mobile Dr Yoro 2 soignant medecin');
@@ -382,14 +573,14 @@ void main() {
     testWidgets('la durée de validité du code est CELLE QUE LA MÈRE ANNONCE (poste ET mobile), jamais un nombre écrit : si la mère n\'annonce rien, l\'écran le dit', (t) async {
       await monter(t, EcranMraAppareils(source: src, maintenant: () => _t0));
       await toucher(t, bouton('Appairer un poste'));
-      await t.enterText(find.byType(TextField).last, 'Réception');
+      await t.enterText(champNom(), 'Réception');
       await toucher(t, bouton('Générer le code'));
       expect(t.widget<Text>(find.byKey(const Key('mra-validite'))).data, 'À usage unique, valable 20 minutes.', reason: '1200 s annoncées par la mère');
       expect(find.textContaining('15 minutes'), findsNothing);
       await toucher(t, bouton('Fermer'));
 
       await toucher(t, bouton('Appairer un mobile'));
-      await t.enterText(find.byType(TextField).last, 'Dr Yoro 3');
+      await t.enterText(champNom(), 'Dr Yoro 3');
       src.validiteSecondes = 5400;
       await toucher(t, bouton('Générer le code'));
       expect(t.widget<Text>(find.byKey(const Key('mra-validite'))).data, 'À usage unique, valable 90 minutes.', reason: 'la valeur change avec le réglage de la mère');
@@ -397,7 +588,7 @@ void main() {
 
       src.validiteSecondes = null;
       await toucher(t, bouton('Appairer un poste'));
-      await t.enterText(find.byType(TextField).last, 'Pharmacie');
+      await t.enterText(champNom(), 'Pharmacie');
       await toucher(t, bouton('Générer le code'));
       final dit = t.widget<Text>(find.byKey(const Key('mra-validite'))).data!;
       expect(dit, contains('n’est pas communiquée par la mère'));

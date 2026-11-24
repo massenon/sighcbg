@@ -103,6 +103,9 @@ class MoteurFileul {
   /// Le profil du poste que la mère a fixé par le code d'appairage (identifiant d'un rôle de la matrice) ; `null` : aucun.
   String? get profilPoste => _fileul.profilPoste;
 
+  /// L'utilisateur système que la mère a attribué à ce poste (identifiant de compte), relu à chaque tirage ; `null` : poste partagé.
+  String? get utilisateurPoste => _fileul.utilisateurPoste;
+
   Future<Map<String, Object?>?> appairer(String code) async {
     final (statut, corps) =
         await _fileul.commande('POST /appairer', {'code': code}, const {});

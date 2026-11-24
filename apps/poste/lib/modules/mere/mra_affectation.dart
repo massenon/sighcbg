@@ -10,7 +10,7 @@ import '../../mere/client_mere.dart';
 /// Ce que la console de la mère affecte à un TÉLÉPHONE en émettant son code d'appairage (E1600) : un nom, un profil et, pour un soignant, sa
 /// fonction. La fonction est FIXÉE par ce code : le téléphone la reçoit de la mère, ne peut ni la déclarer ni la changer, et la mère la relit dans sa
 /// table à chaque dépôt. Un autre rôle exige un nouveau code (donc un nouvel appairage).
-typedef AffectationMobile = ({String etiquette, String profil, String? fonction, String? service});
+typedef AffectationMobile = ({String etiquette, String profil, String? fonction, String? service, UtilisateurAppairable? utilisateur, int? validiteMinutes});
 
 /// Le libellé d'un profil de mobile, tel que la console l'affiche.
 String libelleProfilMobile(String? profil) => switch (profil) {
@@ -43,24 +43,63 @@ String libelleProfilPoste(MatriceDroits? m, String? profil) {
   return m?.libelle(profil) ?? profil;
 }
 
-/// Ce que la console demande pour appairer un POSTE : un nom et un profil (facultatif : sans profil, le poste n'est pas borné).
-typedef AffectationPoste = ({String etiquette, String? profil});
+/// Ce que la console demande pour appairer un POSTE (24/11/2026) : un nom, l'UTILISATEUR SYSTÈME auquel le code est attribué (son rôle est le profil du poste), ou « poste
+/// partagé » avec un profil choisi ; et la durée de validité (facultative : sinon le réglage de la clinique).
+typedef AffectationPoste = ({String etiquette, String? profil, UtilisateurAppairable? utilisateur, int? validiteMinutes});
 
-Future<AffectationPoste?> demanderAffectationPoste(BuildContext context, {MatriceDroits? matrice}) async {
+/// La valeur du champ « Utilisateur système » qui désigne un poste PARTAGÉ (aucun utilisateur attribué).
+const String valeurPostePartage = '__partage__';
+
+/// Le champ « Utilisateur système » : les comptes actifs, avec leur rôle, sans appairage actif (règle du domaine `appUtilisateursAppairables`).
+ChampDef champUtilisateurSysteme(List<UtilisateurAppairable> utilisateurs, {bool partage = true}) => ChampDef(
+      nom: 'utilisateur',
+      libelle: 'Utilisateur système',
+      type: TypeChamp.select,
+      requis: true,
+      col: ColChamp.plein,
+      // Aucun choix d'office quand des comptes existent : l'administrateur désigne l'utilisateur (un code ne s'attribue pas par défaut au premier de la liste).
+      sansPreselection: utilisateurs.isNotEmpty,
+      options: [
+        for (final u in utilisateurs) OptionChamp(u.id, u.libelle),
+        OptionChamp(valeurPostePartage, partage ? 'Poste partagé : aucun utilisateur attribué' : 'Aucun utilisateur attribué'),
+      ],
+      aide: 'Le code d’appairage est ATTRIBUÉ à cet utilisateur : le poste qui le saisit n’ouvre de session que pour lui, et son rôle devient le profil du poste. '
+          'Liste : comptes actifs, avec leur rôle, qui n’ont pas déjà un appairage actif ou un code en attente.',
+    );
+
+/// Le champ « Durée de validité » : facultatif, borné par la définition du réglage de la clinique (jamais un nombre écrit dans l'écran).
+ChampDef champValiditeCode() {
+  final d = definitionDeParametre(cleValiditeCodeAppairage);
+  return ChampDef(
+    nom: 'validite',
+    libelle: 'Durée de validité du code (minutes)',
+    type: TypeChamp.nombre,
+    col: ColChamp.plein,
+    valider: (v, _) => appRefusValidite(v)?.motif,
+    aide: 'Facultatif : vide, la durée réglée de la clinique s’applique. Entier de ${d?.min?.toInt() ?? '?'} à ${d?.max?.toInt() ?? '?'} minutes.',
+  );
+}
+
+int? _minutes(Object? v) => v == null || '$v'.trim().isEmpty ? null : num.tryParse('$v'.trim())?.toInt();
+
+Future<AffectationPoste?> demanderAffectationPoste(BuildContext context, {MatriceDroits? matrice, List<UtilisateurAppairable> utilisateurs = const []}) async {
   final profils = profilsDePoste(matrice);
   final ctl = ControleurFormulaire([
-    const ChampDef(nom: 'etiquette', libelle: 'Nom de l’appareil (ex. Réception, Dr Yoro)', requis: true, col: ColChamp.plein),
+    const ChampDef(nom: 'etiquette', libelle: 'Nom du poste (ex. Caisse 2, Accueil)', requis: true, col: ColChamp.plein),
+    champUtilisateurSysteme(utilisateurs),
     ChampDef(
       nom: 'profil',
-      libelle: 'Profil du poste',
+      libelle: 'Profil du poste partagé',
       type: TypeChamp.select,
       col: ColChamp.plein,
+      condition: (controle: 'utilisateur', quand: const [valeurPostePartage]),
       options: [
         const OptionChamp('', 'Aucun profil (poste non borné)'),
         for (final p in profils) OptionChamp(p.id, p.archive ? '${p.libelle} (archivé)' : p.libelle),
       ],
       aide: 'Le profil est fixé par ce code : ce poste n’ouvre que les écrans que la matrice des droits accorde à ce rôle (ceux de l’agent connecté, bornés par ce profil). Liste lue de la matrice des droits.',
     ),
+    champValiditeCode(),
   ]);
   final v = await afficherModale<Map<String, Object?>>(context,
       titre: 'Appairer un poste',
@@ -69,6 +108,7 @@ Future<AffectationPoste?> demanderAffectationPoste(BuildContext context, {Matric
       pied: (fermer) => [
             BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
             BoutonSigh(
+                key: const Key('mra-generer'),
                 libelle: 'Générer le code',
                 onPressed: () {
                   final r = ctl.valider();
@@ -76,9 +116,19 @@ Future<AffectationPoste?> demanderAffectationPoste(BuildContext context, {Matric
                 }),
           ]);
   if (v == null) return null;
-  final p = '${v['profil'] ?? ''}';
-  return (etiquette: '${v['etiquette']}'.trim(), profil: p.isEmpty ? null : p);
+  final uid = '${v['utilisateur'] ?? ''}';
+  final u = utilisateurs.where((x) => x.id == uid).firstOrNull;
+  final p = u != null ? u.role : '${v['profil'] ?? ''}';
+  return (etiquette: '${v['etiquette']}'.trim(), profil: p.isEmpty ? null : p, utilisateur: u, validiteMinutes: _minutes(v['validite']));
 }
+
+/// Le corps d'attribution envoyé à la mère avec un code (ou une modification) : l'utilisateur et son libellé, la durée choisie, l'auteur du geste.
+Map<String, Object?> corpsAttribution({UtilisateurAppairable? utilisateur, bool effacer = false, int? validiteMinutes, String? par}) => {
+      if (utilisateur != null) ...{'utilisateur': utilisateur.id, 'utilisateur_libelle': utilisateur.libelle},
+      if (utilisateur == null && effacer) 'utilisateur': '',
+      if (validiteMinutes != null) 'validite_min': validiteMinutes,
+      if (par != null && par.isNotEmpty) 'par': par,
+    };
 
 /// Le refus d'un rôle archivé, posé AVANT d'appeler la mère : « profil archivé », avec le geste. `null` : le profil est appairable.
 String? refusProfilArchive(MatriceDroits? m, String? profil) {
@@ -107,9 +157,11 @@ String phraseRefusAppairage(Object e) {
 }
 
 /// Demande à l'administrateur le nom, le profil et (pour un soignant) la fonction du téléphone à appairer. `null` : annulé.
-Future<AffectationMobile?> demanderAffectationMobile(BuildContext context, {String titre = 'Appairer un mobile', String libelleOk = 'Générer le code'}) async {
+Future<AffectationMobile?> demanderAffectationMobile(BuildContext context,
+    {String titre = 'Appairer un mobile', String libelleOk = 'Générer le code', List<UtilisateurAppairable>? utilisateurs}) async {
   final ctl = ControleurFormulaire([
     const ChampDef(nom: 'etiquette', libelle: 'Nom de l’appareil (ex. Réception, Dr Yoro)', requis: true, col: ColChamp.plein),
+    if (utilisateurs != null) champUtilisateurSysteme(utilisateurs, partage: false),
     const ChampDef(
       nom: 'profil',
       libelle: 'Profil du téléphone',
@@ -147,6 +199,7 @@ Future<AffectationMobile?> demanderAffectationMobile(BuildContext context, {Stri
       options: [const OptionChamp('', 'Aucun service (pas de « Mon service »)'), for (final s in hosServicesDeSoins()) OptionChamp(s, s)],
       aide: 'Le service est fixé par ce code : le téléphone ne reçoit QUE les patients de ce service (aile du plan des chambres) et ne peut ni le choisir ni le changer.',
     ),
+    if (utilisateurs != null) champValiditeCode(),
   ]);
   final v = await afficherModale<Map<String, Object?>>(context,
       titre: titre,
@@ -168,5 +221,86 @@ Future<AffectationMobile?> demanderAffectationMobile(BuildContext context, {Stri
     profil: profil,
     fonction: profil == 'soignant' ? '${v['fonction']}' : (profil == mobProfilDirection ? '${v['fonctionDirection']}' : null),
     service: profil == 'soignant' && '${v['service'] ?? ''}'.isNotEmpty ? '${v['service']}' : null,
+    utilisateur: utilisateurs?.where((x) => x.id == '${v['utilisateur'] ?? ''}').firstOrNull,
+    validiteMinutes: _minutes(v['validite']),
   );
+}
+
+/// MODIFIER une ligne du tableau des appareils (24/11/2026) : le nom, l'utilisateur système attribué et, pour un POSTE, le profil (le rôle de l'utilisateur choisi, ou le profil
+/// d'un poste partagé). Un code en attente se modifie tant qu'il n'est pas utilisé ; un appareil appairé reçoit sa nouvelle attribution à son prochain échange (profil daté).
+typedef ModificationAppairage = ({String etiquette, UtilisateurAppairable? utilisateur, bool partage, String? profil});
+
+Future<ModificationAppairage?> demanderModificationAppairage(BuildContext context,
+    {required String titre,
+    required String etiquette,
+    required bool poste,
+    UtilisateurAppairable? actuel,
+    String? profilActuel,
+    MatriceDroits? matrice,
+    List<UtilisateurAppairable> utilisateurs = const []}) async {
+  final liste = [if (actuel != null) actuel, ...utilisateurs.where((u) => u.id != actuel?.id)];
+  final profils = profilsDePoste(matrice);
+  final ctl = ControleurFormulaire([
+    const ChampDef(nom: 'etiquette', libelle: 'Nom de l’appareil', requis: true, col: ColChamp.plein),
+    champUtilisateurSysteme(liste, partage: poste),
+    if (poste)
+      ChampDef(
+        nom: 'profil',
+        libelle: 'Profil du poste partagé',
+        type: TypeChamp.select,
+        col: ColChamp.plein,
+        condition: (controle: 'utilisateur', quand: const [valeurPostePartage]),
+        options: [
+          const OptionChamp('', 'Aucun profil (poste non borné)'),
+          for (final p in profils) OptionChamp(p.id, p.archive ? '${p.libelle} (archivé)' : p.libelle),
+        ],
+      ),
+  ], {
+    'etiquette': etiquette,
+    'utilisateur': actuel?.id ?? valeurPostePartage,
+    'profil': profilActuel ?? '',
+  });
+  final v = await afficherModale<Map<String, Object?>>(context,
+      titre: titre,
+      taille: TailleModale.sm,
+      corps: FormulaireSigh(controleur: ctl),
+      pied: (fermer) => [
+            BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+            BoutonSigh(
+                key: const Key('mra-enregistrer'),
+                libelle: 'Enregistrer',
+                onPressed: () {
+                  final r = ctl.valider();
+                  if (r != null) Navigator.of(context, rootNavigator: true).pop(r);
+                }),
+          ]);
+  if (v == null) return null;
+  final uid = '${v['utilisateur'] ?? ''}';
+  final u = liste.where((x) => x.id == uid).firstOrNull;
+  final partage = uid == valeurPostePartage;
+  final p = u != null ? u.role : '${v['profil'] ?? ''}';
+  return (etiquette: '${v['etiquette']}'.trim(), utilisateur: u, partage: partage, profil: p.isEmpty ? null : p);
+}
+
+/// Le MOTIF obligatoire d'une révocation ou d'une annulation (écrit au journal d'appairage). `null` : annulé.
+Future<String?> demanderMotifAppairage(BuildContext context, {required String titre, required String message, required String libelleOk}) async {
+  final ctl = ControleurFormulaire([
+    ChampDef(nom: 'motif', libelle: 'Motif', type: TypeChamp.textarea, requis: true, col: ColChamp.plein, valider: (v, _) => appRefusMotif('${v ?? ''}')?.motif),
+  ]);
+  final v = await afficherModale<Map<String, Object?>>(context,
+      titre: titre,
+      taille: TailleModale.sm,
+      corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Text(message), const SizedBox(height: 12), FormulaireSigh(controleur: ctl)]),
+      pied: (fermer) => [
+            BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+            BoutonSigh(
+                key: const Key('mra-motif-ok'),
+                libelle: libelleOk,
+                variante: VarianteBouton.danger,
+                onPressed: () {
+                  final r = ctl.valider();
+                  if (r != null) Navigator.of(context, rootNavigator: true).pop(r);
+                }),
+          ]);
+  return v == null ? null : '${v['motif']}'.trim();
 }
