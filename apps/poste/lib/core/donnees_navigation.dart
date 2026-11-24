@@ -99,7 +99,7 @@ class DonneesNavigation {
   /// salaire moyen exigent en plus `rh_consulter_remuneration` (l'écran les retire sans lui). Modèle de rangement : « Coût global de l'agent ».
   static const String ecranStatsRh = 'pil-stats-rh';
   static const String ecranModeleStatsRh = 'm10-cout-agent';
-  static const String libelleRangeeStatsRh = 'RH';
+  static const String libelleRangeeStatsRh = 'Pilotage RH';
 
   /// « Propositions à valider » et « Grille salariale » (module RH, lot 4, Direction, 24/11/2026) : deux écrans de la rangée « Affectations et carrière », droits de lecture du « Personnel »
   /// (dérivés) ; décider relève du geste `rh_valider_remuneration`, régler la grille de `rh_regler_grille`, lire un montant de `rh_consulter_remuneration`. L'import du classeur de la grille
