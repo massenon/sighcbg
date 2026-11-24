@@ -1546,6 +1546,59 @@
 <h1 id="compta"><span class="num">12</span> Comptabilité</h1>
 <p>Le module <strong>Comptabilité SYSCOHADA</strong> (domaine <strong>Finances</strong>) tient les écritures, les journaux, le grand livre, la balance et les états financiers. Beaucoup d’écritures naissent toutes seules : un encaissement, une dépense ou une paie produit son écriture en brouillon.</p>
 
+<h2 id="rh-affectation">Affecter un agent à un poste</h2>
+<div class="tache">
+<p class="but">Vous dites, de façon datée, quel agent occupe quel poste de l’organigramme : affectation principale, intérim, mutation, promotion ou détachement. Une affectation ne se supprime jamais : elle se clôture, ou s’archive avec un motif.</p>
+<p><strong>Où :</strong> <strong>RH</strong> ➔ rangée <strong>Affectations et carrière</strong> ➔ <strong>Affectation de poste</strong>.</p>
+<ol class="etapes">
+  <li>Appuyez sur <strong>Affecter à un poste</strong> (ou <strong>Intérim</strong>) ; choisissez l’agent, le poste, le type, la date de début et le motif (obligatoire).</li>
+  <li>Pour terminer une affectation : <strong>Clôturer</strong>, avec la date de fin et le motif. Pour changer de poste d’un seul geste : <strong>Muter</strong> ou <strong>Promouvoir</strong> (l’affectation actuelle est close la veille, la nouvelle s’ouvre).</li>
+  <li>Une affectation saisie par erreur : <strong>Archiver</strong>, avec un motif. Elle reste lisible dans l’historique et ne compte plus.</li>
+</ol>
+<ul>
+  <li>Un agent peut occuper <strong>plusieurs postes</strong> ; un poste porte plusieurs titulaires jusqu’à son effectif cible. L’effectif cible atteint est <strong>signalé</strong>, sans bloquer, sauf si le réglage de la clinique le demande.</li>
+  <li>Le champ <strong>Poste</strong> de la fiche de l’agent est lu des affectations en cours ; sans affectation, la fiche affiche le texte du dossier suivi de « (hors affectation) ».</li>
+  <li>Sans le droit d’affecter ou de clôturer, les commandes sont <strong>absentes</strong>.</li>
+</ul>
+</div>
+
+<h2 id="rh-remuneration">La rémunération : proposer, valider, consulter</h2>
+<div class="tache">
+<p class="but">Le salaire qui fait foi est la <strong>ligne de rémunération validée</strong> en vigueur à la date de la paie. Une augmentation se propose, puis une <strong>autre personne</strong> habilitée la valide ou la refuse.</p>
+<p><strong>Où :</strong> fiche de l’agent ➔ onglet <strong>Rémunération</strong> ; <strong>RH</strong> ➔ <strong>Affectations et carrière</strong> ➔ <strong>Propositions à valider</strong>.</p>
+<ol class="etapes">
+  <li><strong>Proposer une augmentation</strong> : nouveau montant, ou pourcentage, ou catégorie et échelon de la grille ; date d’effet, motif, pièce. Le montant actuel et le nouveau sont affichés avant l’enregistrement.</li>
+  <li>La proposition apparaît dans <strong>Propositions à valider</strong> ; les rôles qui peuvent valider sont prévenus à la cloche (sans montant).</li>
+  <li><strong>Valider</strong> ou <strong>Refuser</strong> (motif obligatoire pour un refus). L’auteur d’une proposition ne voit pas ces commandes sur sa propre ligne : la validation n’est <strong>jamais</strong> faite par l’auteur, et la mère le contrôle aussi.</li>
+</ol>
+<ul>
+  <li>Une date d’effet antérieure est permise, sauf sur une paie déjà validée (refus nommé <code>PAIE_DEJA_VALIDEE</code>).</li>
+  <li>Sans le droit de consulter la rémunération, les montants affichent « Masqué » : jamais zéro.</li>
+  <li><strong>Par défaut</strong> (réglable dans <strong>Rôles et permissions</strong>), la RH, la DAF et la Direction proposent, valident et consultent la rémunération ; elles règlent aussi la grille salariale.</li>
+</ul>
+</div>
+
+<h2 id="rh-carriere">La carrière d’un agent et la grille salariale</h2>
+<p>L’onglet <strong>Carrière</strong> de la fiche de l’agent montre la frise de ses affectations, de ses rémunérations validées, promotions, évaluations et missions, de la plus récente à la plus ancienne ; montants et taux masqués sans le droit de consulter la rémunération.</p>
+<p>L’écran <strong>Grille salariale</strong> présente la version en vigueur (catégories, échelons, coefficients, valeur de référence, règle de passage). <strong>Nouvelle version</strong> ajoute une version datée et motivée : une version ne se réécrit jamais. Sans valeur de référence saisie par la clinique, le salaire de grille est « Non calculable ».</p>
+
+<h2 id="rh-statistiques">Les statistiques RH</h2>
+<p><strong>Où :</strong> ruban <strong>Pilotage</strong> ➔ rangée <strong>RH</strong> ➔ <strong>Statistiques RH</strong>. Effectifs par service, fonction, sexe et catégorie, pyramide des âges, ancienneté, mouvements, postes vacants, absentéisme. La masse salariale et le salaire moyen n’apparaissent qu’avec le droit de consulter la rémunération. Une cellule de moins de cinq agents affiche « Effectif trop faible », jamais un nombre. Par défaut : Direction, DAF, RH et administrateur.</p>
+
+<h2 id="rh-sync">Le module RH entre les postes</h2>
+<ul>
+  <li><strong>Les affectations voyagent</strong> d’un poste rattaché vers la mère et les autres postes, par le relais ou par le réseau local. La même affectation saisie sur deux postes hors ligne (même agent, même poste, même date, même type) ne fait qu’<strong>une</strong> fiche. Deux affectations du même agent au même poste qui se chevauchent, nées hors ligne, sont toutes deux gardées et <strong>signalées</strong> (« Affectation chevauchante ») : clôturez ou archivez l’une des deux. Une clôture n’est jamais défaite par un poste en retard ; deux clôtures concurrentes : la plus récente l’emporte, l’autre reste dans l’historique.</li>
+  <li><strong>La rémunération et la grille sont écrites par la mère seule.</strong> Depuis un poste rattaché, proposer, valider ou régler la grille affiche « Transmis à la mère, en attente » : la mère relit votre droit (droit paie et geste) et applique le geste sous votre nom ; le résultat vous est notifié. Un refus de la mère est nommé (par exemple <code>DROIT_PAIE_REQUIS</code> ou <code>VALIDATEUR_EST_AUTEUR</code>) et rien n’est écrit.</li>
+  <li>Affectations, rémunérations et grille ne partent <strong>jamais vers un téléphone</strong>, et ne passent par le relais que chiffrées.</li>
+</ul>
+
+<h2 id="premiere-connexion-poste">Première connexion sur un poste attribué ou réattribué</h2>
+<p>Un poste fileul peut être <strong>attribué</strong> à un utilisateur : lui seul y ouvre une session. Quand l’administrateur attribue le poste à un <strong>autre</strong> utilisateur, la mère émet un <strong>code de première connexion à usage unique</strong>, remis au nouvel utilisateur.</p>
+<ol class="etapes">
+  <li>À son prochain échange avec la mère, le poste ne reconnaît plus l’ancien utilisateur : sa session se ferme et l’écran de connexion dit « Ce poste a été attribué à un autre utilisateur par la mère ».</li>
+  <li>Le nouvel utilisateur saisit son identifiant et, comme mot de passe, le <strong>code de première connexion</strong>.</li>
+  <li>Il définit aussitôt son mot de passe (politique de la clinique) ; le code ne vaut plus ensuite (« déjà servi »).</li>
+</ol>
 <h2 id="ecritures">Saisir et valider une écriture</h2>
 <div class="tache">
 <p class="but">Vous enregistrez une écriture comptable équilibrée.</p>

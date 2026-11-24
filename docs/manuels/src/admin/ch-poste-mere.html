@@ -553,6 +553,20 @@
 </div>
 <p>Le service d’un patient hospitalisé est l’<b>aile de la chambre d’admission</b> ; la vue d’un service est établie par la mère et livrée par le canal chiffré au seul téléphone de ce service (schéma fermé, date de fraîcheur). Les soins, ordres, prescriptions et administrations saisis sur un <b>fileul</b> voyagent vers la mère avec des règles de fusion : un même soin ou ordre saisi deux fois ne donne qu’une fiche ; un acte fait n’est jamais défait (le second, en conflit, est nommé <code>ACTE_IRREVERSIBLE</code>) ; une double administration est nommée et alertée sans rien perdre ; un ordre déjà exécuté refuse la nouvelle version (<code>ORDRE_DEJA_EXECUTE</code>) ; une annulation l’emporte sur une exécution postérieure, avec alerte. Trois gestes réservés règlent qui dépose : <code>hos_deposer_soins</code>, <code>hos_deposer_ordres</code> et <code>hos_deposer_reglement</code>.</p>
 
+<h3 id="proc-reattribuer-poste">Réattribuer un poste fileul à un autre utilisateur</h3>
+<p><b>Quand.</b> Un poste fileul attribué à un utilisateur doit servir à un autre (changement d’agent, départ). Pas besoin de réappairer le poste : il garde ses données.</p>
+<p><b>Qui peut le faire :</b> le détenteur du droit d’appairage de la mère.</p>
+<ol class="etapes">
+<li>Sur la mère, ouvrir <b>Appareils et appairage</b> (2.11), ligne du poste ➔ <b>Modifier</b> ; choisir le nouvel <b>utilisateur système</b>, puis valider.</li>
+<li>La mère émet un <b>code de première connexion à usage unique</b> pour le nouvel utilisateur. Il s’affiche <b>une seule fois</b> : le noter, le copier ou l’imprimer, et le remettre au nouvel utilisateur. La mère n’en garde que l’empreinte.</li>
+<li>À son prochain échange, le poste ne reconnaît plus l’ancien utilisateur : son compte quitte le poste et sa session se ferme avec un message clair.</li>
+<li>Le nouvel utilisateur se connecte avec le code, puis définit son mot de passe. La colonne <b>Première connexion</b> se date et <b>Mot de passe défini</b> passe à « Oui ».</li>
+</ol>
+<p>Le journal d’appairage et la cloche disent la modification et l’émission du code (« réattribution du poste »), jamais le code lui-même. Le code expire selon la durée de validité réglée à la mère ; s’il n’a pas servi, refaire <b>Modifier</b> pour en émettre un nouveau.</p>
+<div class="encadre attention" data-titre="Téléphones « À réappairer (code PIN) »">
+<p>Un téléphone appairé <b>avant</b> que son utilisateur lui soit attribué n’a pas reçu de code attribué : il garde le <b>code PIN</b>. Le tableau des appareils le dit « À réappairer (code PIN) ». Pour la première connexion par mot de passe, émettre un code <b>attribué à l’utilisateur</b> et réappairer le téléphone (voir « Réapparier un téléphone »).</p>
+</div>
+
 <h3 id="proc-reprise">Remplacer un fileul : la reprise d’un poste</h3>
 <p>Pour la mère, un poste neuf est un <b>nouvel appareil</b>. Les saisies que l’ancien poste n’avait pas encore envoyées portent des numéros de dossier tirés de <b>sa</b> plage : la mère les refuserait (<code>numero_hors_plage</code>). Le <b>code de reprise</b> règle cela : le poste neuf reçoit les plages de numéros et les baux de stock de l’ancien, et la mère <b>révoque</b> l’ancien (il reste au registre, rien n’est effacé). Les saisies en file gardent leur identifiant : la mère les reconnaît, aucun doublon.</p>
 <ol class="etapes">
