@@ -464,3 +464,14 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 |---|---|---|
 | Essai piloté du 24/11/2026 (installateur avec OCR) | Émission d'un code d'appairage de mobile | À CORRIGER (bloquant) : le code généré à la console est « annulé » avec le motif « relais injoignable : code jamais émis » ; le relais (joignable) ne reçoit AUCUNE requête de la mère après l'activation : le pont de la mère vers le relais ne fonctionne plus (régression des lots récents sur le relais) |
 | Reprise de la mère après réinstallation | Remplacement d'une mère silencieuse | À CORRIGER : le dialogue « Activer la mère » refuse (« Une mère est déjà active… ») sans proposer le remplacement d'une mère silencieuse que le relais accepte pourtant (reprise après sinistre) ; offrir « Remplacer la mère » quand l'ancienne ne bat plus, avec confirmation renforcée |
+
+## Demandes du 25/11/2026 (tableau d'appairage, textes d'aide, import Grand Stock, modales de modification, éditeur riche, mention NS ; images 171 à 179)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Appareils et appairage (image 171) | Tableau trop large | RÉDUIRE les colonnes : ne garder par défaut que les colonnes importantes (appareil, type, utilisateur système, profil et fonction, état, dernier échange, retard) ; les autres (code émis le, appairé le, première connexion, mot de passe défini, échéance ou motif, chemin, horloge, version) restent au choix par le bouton « Colonnes » |
+| Dialogues d'appairage (images 172 à 176) | Textes d'aide sous les champs | SUPPRIMER les cinq textes d'aide : « Le code d'appairage est ATTRIBUÉ à cet utilisateur… » (poste et mobile), « Le service est fixé par ce code… », « La fonction est fixée par ce code… », « Le profil est fixé par ce code… » |
+| Importation du Grand Stock (image 178) | Design de l'affichage | VÉRIFIER le design (onglets « Articles repris », « Points à traiter », « Rapprochement au catalogue tarifaire » et leur état vide) contre le système de design du kit : carte, espacements, états vides uniformes |
+| Tarifs de consultation, types de pièces certifiantes | Modifier un prix ouvre « Nouvelle prestation » | À CORRIGER : l'action « Modifier » de la colonne Actions ouvre la modale d'ÉDITION (ou de modification de prix), jamais « Nouvelle prestation » ; vérifier les AUTRES écrans pour le même défaut |
+| Types de pièces certifiantes | Éditeur de texte moderne disparu de la modale de modification | À CORRIGER : l'éditeur de texte riche de type Quill s'affiche de nouveau dans la modale de modification ; vérifier les autres écrans ; AUDITER les zones de texte libre (consultation, laboratoire, échographie, formulaires modaux) et remplacer par l'éditeur riche celles qui en ont besoin |
+| Mention « — NS 131/07/DM/DA/CBG/2026 » (image 179) | Tous les écrans | ENLEVER cette mention de TOUS les écrans |
