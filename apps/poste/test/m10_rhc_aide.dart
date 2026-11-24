@@ -57,11 +57,15 @@ int nombreFeuilles(WidgetTester t) => find.byWidgetPredicate((w) => w.key is Val
 
 /// Les indicateurs de la maquette (libellé, valeur, indice) : comme `kpisIdentiques`, mais les ESPACES ne comptent pas — la maquette a relevé son texte avec des espaces ordinaires,
 /// le poste compose en typographie française (espace fine insécable entre les milliers, insécable avant la devise).
-void kpisIdentiquesRhc(WidgetTester t, Object? attendus) {
+///
+/// L'EFFECTIF n'est jamais écrit dans le vecteur (24/11/2026, la maquette l'avait écrit en dur : « sur 44 agents ») : l'indice porte le jeton `{effectif}`, remplacé ici par le
+/// nombre de fiches du personnel non archivées du jeu monté (relu dans le jeu, pas à l'écran), ou par [effectif] quand le test a remplacé le personnel.
+void kpisIdentiquesRhc(WidgetTester t, Object? attendus, {int? effectif}) {
+  final n = effectif ?? jeu('personnel').where((x) => x['statut'] != 'archive').length;
   for (final k in liste(attendus)) {
     final w = t.widget<KpiSigh>(find.byWidgetPredicate((w) => w is KpiSigh && w.libelle == k['libelle']));
     expect(sansEspaces(w.valeur), sansEspaces(k['valeur']), reason: '${k['libelle']}');
-    expect(sansEspaces(w.indice ?? ''), sansEspaces(k['indice'] ?? ''), reason: 'indice ${k['libelle']}');
+    expect(sansEspaces(w.indice ?? ''), sansEspaces('${k['indice'] ?? ''}'.replaceAll('{effectif}', '$n')), reason: 'indice ${k['libelle']}');
   }
 }
 

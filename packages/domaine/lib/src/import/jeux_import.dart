@@ -376,7 +376,7 @@ final JeuImport jeuPersonnel = JeuImport(
   module: 'IMP',
   statut: 'supporte',
   description: 'Fiches des agents : matricule, identité, fonction, service, embauche. Aucune donnée de paie hors salaire de base.',
-  source: 'Organigramme et liste du personnel de la clinique (docs/) : 44 agents.',
+  source: 'Organigramme et liste du personnel de la clinique (docs/).',
   cibles: const ['personnel'],
   // Le salaire de base est une donnée de PAIE : sa colonne n'est dans le modèle (ni acceptée dans le fichier) que pour le profil qui a le droit paie.
   colonnesReservees: const {'salaireBase'},
