@@ -15,7 +15,7 @@
    "libelle": "Personnel",
    "rect": [
     941.9,
-    11.0,
+    137.0,
     123.4,
     38.0
    ]
@@ -24,7 +24,7 @@
    "libelle": "Rôles & permissions",
    "rect": [
     1073.3,
-    11.0,
+    137.0,
     193.4,
     38.0
    ]
@@ -33,7 +33,7 @@
    "libelle": "Tarifs et prix",
    "rect": [
     1274.7,
-    11.0,
+    137.0,
     141.3,
     38.0
    ]
@@ -371,6 +371,12 @@
    36.0,
    36.0
   ],
+  "cloche-badge": [
+   1190.0,
+   12.0,
+   16.0,
+   14.0
+  ],
   "barre-profil": [
    1216.0,
    0.0,
@@ -407,64 +413,64 @@
    92.2,
    36.0
   ],
-  "domaine-Logistique": [
+  "domaine-Hospitalisation": [
    205.7,
+   60.0,
+   156.9,
+   36.0
+  ],
+  "domaine-Logistique": [
+   362.5,
    60.0,
    126.2,
    36.0
   ],
   "domaine-Finances": [
-   331.9,
+   488.7,
    60.0,
    116.4,
    36.0
   ],
   "domaine-RH": [
-   448.3,
+   605.1,
    60.0,
    74.0,
    36.0
   ],
   "domaine-Administration": [
-   522.3,
+   679.1,
    60.0,
    154.7,
    36.0
   ],
   "domaine-Système": [
-   676.9,
+   833.8,
    60.0,
    114.8,
    36.0
   ],
   "domaine-Pilotage": [
-   791.7,
+   948.5,
    60.0,
    110.2,
    36.0
   ],
   "raccourci-Patients": [
-   918.9,
+   1075.7,
    60.0,
    99.1,
    36.0
   ],
   "raccourci-Consultations": [
-   1019.9,
+   1176.8,
    60.0,
    137.3,
    36.0
   ],
   "raccourci-Pharmacie": [
-   1159.2,
+   1316.1,
    60.0,
    115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1277.1,
-   60.0,
-   120.7,
    36.0
   ],
   "ruban-bascule": [
@@ -493,79 +499,79 @@
   ],
   "fil-ariane": [
    24.0,
-   -14.0,
+   112.0,
    1392.0,
    17.0
   ],
   "fil-lien:0": [
    24.0,
-   -14.0,
+   112.0,
    43.6,
    17.0
   ],
   "fil-lien:2": [
    166.5,
-   -14.0,
+   112.0,
    132.1,
    17.0
   ],
   "titre-page": [
    24.0,
-   11.0,
+   137.0,
    320.5,
    28.0
   ],
-  "kit:note": [
-   24.0,
-   101.0,
-   1392.0,
-   50.0
-  ],
   "kit:kpi": [
    24.0,
-   167.0,
+   229.0,
    339.0,
    106.0
   ],
   "kit:kpi-libelle": [
    41.0,
-   184.0,
+   246.0,
    135.6,
    16.0
   ],
   "kit:kpi-valeur": [
    41.0,
-   204.0,
+   266.0,
    14.9,
    32.0
   ],
+  "kit:kpi-indice": [
+   41.0,
+   302.0,
+   134.5,
+   16.0
+  ],
   "kit:kpi-pastille": [
    310.0,
-   184.0,
+   246.0,
    36.0,
    36.0
   ],
   "kit:onglets-barre": [
    24.0,
-   289.0,
+   351.0,
    1392.0,
    43.0
   ],
   "kit:onglet:secteurs:actif": [
    24.0,
-   289.0,
+   351.0,
    176.9,
    42.0
   ],
   "kit:onglet:organigramme": [
    200.9,
-   289.0,
+   351.0,
    159.6,
    42.0
   ],
   "kit:onglet:roles": [
    360.6,
-   289.0,
+   351.0,
    177.6,
    42.0
   ],
@@ -644,7 +650,7 @@
    ]
   },
   {
-   "message": "Notifications : aucune alerte en attente",
+   "message": "1 alerte(s) en attente",
    "rect": [
     1170.0,
     10.0,

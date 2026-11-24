@@ -331,64 +331,64 @@
    92.2,
    36.0
   ],
-  "domaine-Logistique": [
+  "domaine-Hospitalisation": [
    205.7,
+   60.0,
+   156.9,
+   36.0
+  ],
+  "domaine-Logistique": [
+   362.5,
    60.0,
    126.2,
    36.0
   ],
-  "domaine-Financier": [
-   331.9,
+  "domaine-Finances": [
+   488.7,
    60.0,
-   118.1,
+   116.4,
    36.0
   ],
   "domaine-RH": [
-   449.9,
+   605.1,
    60.0,
    74.1,
    36.0
   ],
   "domaine-Administration": [
-   524.0,
+   679.2,
    60.0,
    154.7,
    36.0
   ],
   "domaine-Système": [
-   678.7,
+   833.9,
    60.0,
    113.9,
    36.0
   ],
   "domaine-Pilotage": [
-   792.6,
+   947.8,
    60.0,
    110.2,
    36.0
   ],
   "raccourci-Patients": [
-   919.7,
+   1074.9,
    60.0,
    99.1,
    36.0
   ],
   "raccourci-Consultations": [
-   1020.8,
+   1176.0,
    60.0,
    137.3,
    36.0
   ],
   "raccourci-Pharmacie": [
-   1160.1,
+   1315.3,
    60.0,
    115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1278.0,
-   60.0,
-   120.7,
    36.0
   ],
   "ruban-bascule": [

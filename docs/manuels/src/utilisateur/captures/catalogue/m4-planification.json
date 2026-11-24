@@ -2,7 +2,7 @@
  "id": "m4-planification",
  "titre": "Planification familiale",
  "libelle": "Planification familiale",
- "domaine": "Soins",
+ "domaine": "Hospitalisation",
  "module": "M4",
  "moduleLibelle": "Maternité, Naissances & Décès",
  "role": "admin",
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 468
+ "dureeMs": 543
 }

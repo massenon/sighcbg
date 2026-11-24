@@ -11,18 +11,18 @@
   {
    "libelle": "Admissions",
    "rect": [
-    914.7,
+    854.1,
     141.0,
     134.0,
     38.0
    ]
   },
   {
-   "libelle": "Mise en observation",
+   "libelle": "Mon service (poste de soins)",
    "rect": [
-    1056.6,
+    996.0,
     141.0,
-    194.5,
+    255.1,
     38.0
    ]
   },
@@ -380,12 +380,6 @@
    36.0,
    36.0
   ],
-  "cloche-badge": [
-   1282.0,
-   12.0,
-   16.0,
-   14.0
-  ],
   "barre-profil": [
    1308.0,
    0.0,
@@ -419,47 +413,53 @@
   "domaine-Soins": [
    113.4,
    60.0,
-   92.8,
+   92.2,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   205.7,
+   60.0,
+   158.6,
    36.0
   ],
   "domaine-Logistique": [
-   206.2,
+   364.3,
    60.0,
    126.2,
    36.0
   ],
   "domaine-RH": [
-   332.4,
+   490.5,
    60.0,
    74.0,
    36.0
   ],
   "domaine-Administration": [
-   406.4,
+   564.5,
    60.0,
    154.7,
    36.0
   ],
   "domaine-Pilotage": [
-   561.1,
+   719.1,
    60.0,
    110.2,
    36.0
   ],
   "raccourci-Patients": [
-   688.3,
+   846.3,
    60.0,
    99.1,
    36.0
   ],
   "raccourci-Consultations": [
-   789.3,
+   947.4,
    60.0,
    137.3,
    36.0
   ],
   "raccourci-Pharmacie": [
-   928.6,
+   1086.7,
    60.0,
    115.9,
    36.0
@@ -500,8 +500,8 @@
    43.6,
    17.0
   ],
-  "fil-lien:2": [
-   148.1,
+  "fil-lien:1": [
+   91.6,
    116.0,
    87.2,
    17.0
@@ -522,7 +522,7 @@
    24.0,
    297.0,
    339.0,
-   86.0
+   106.0
   ],
   "kit:kpi-libelle": [
    41.0,
@@ -541,6 +541,12 @@
    314.0,
    36.0,
    36.0
+  ],
+  "kit:kpi-indice": [
+   743.0,
+   370.0,
+   216.4,
+   16.0
   ],
   "kit:tableau": [
    24.0,
@@ -617,7 +623,7 @@
    ]
   },
   {
-   "message": "1 alerte(s) en attente",
+   "message": "Notifications : aucune alerte en attente",
    "rect": [
     1262.0,
     10.0,

@@ -75,7 +75,7 @@
    "libelle": "Générer un code de reprise",
    "rect": [
     1195.6,
-    674.0,
+    671.0,
     207.4,
     28.0
    ]
@@ -84,7 +84,7 @@
    "libelle": "Générer un code de reprise",
    "rect": [
     1195.6,
-    735.0,
+    729.0,
     207.4,
     28.0
    ]
@@ -93,7 +93,7 @@
    "libelle": "Générer un code de reprise",
    "rect": [
     1195.6,
-    796.0,
+    790.0,
     207.4,
     28.0
    ]
@@ -166,6 +166,12 @@
    36.0,
    36.0
   ],
+  "cloche-badge": [
+   1190.0,
+   12.0,
+   16.0,
+   14.0
+  ],
   "barre-profil": [
    1216.0,
    0.0,
@@ -202,64 +208,64 @@
    92.2,
    36.0
   ],
-  "domaine-Logistique": [
+  "domaine-Hospitalisation": [
    205.7,
+   60.0,
+   156.9,
+   36.0
+  ],
+  "domaine-Logistique": [
+   362.5,
    60.0,
    126.2,
    36.0
   ],
   "domaine-Finances": [
-   331.9,
+   488.7,
    60.0,
    116.4,
    36.0
   ],
   "domaine-RH": [
-   448.3,
+   605.1,
    60.0,
    74.0,
    36.0
   ],
   "domaine-Administration": [
-   522.3,
+   679.1,
    60.0,
    154.7,
    36.0
   ],
   "domaine-Système": [
-   676.9,
+   833.8,
    60.0,
    113.9,
    36.0
   ],
   "domaine-Poste mère": [
-   790.8,
+   947.7,
    60.0,
    132.7,
    36.0
   ],
   "domaine-Pilotage": [
-   923.5,
+   1080.4,
    60.0,
    110.2,
    36.0
   ],
   "raccourci-Patients": [
-   1050.7,
+   1207.5,
    60.0,
    99.1,
    36.0
   ],
   "raccourci-Consultations": [
-   1151.7,
+   1308.6,
    60.0,
    137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1291.0,
-   60.0,
-   115.9,
    36.0
   ],
   "ruban-bascule": [
@@ -344,7 +350,7 @@
    24.0,
    419.0,
    1392.0,
-   464.0
+   458.0
   ],
   "kit:tableau-barre": [
    25.0,
@@ -362,12 +368,12 @@
    25.0,
    483.0,
    1390.0,
-   358.0
+   352.0
   ],
   "kit:tableau-entete": [
    65.0,
    491.0,
-   204.2,
+   204.3,
    37.0
   ],
   "kit:tableau-ligne": [
@@ -390,69 +396,27 @@
   ],
   "rep:generer:7c41d9e2-08fb-4a35-b6c7-52e1a09d3f74": [
    1195.6,
-   674.0,
+   671.0,
    207.4,
    28.0
   ],
   "rep:generer:1e8a5b30-d6c2-47f9-9b14-a3e07c58d2f6": [
    1195.6,
-   735.0,
+   729.0,
    207.4,
    28.0
   ],
   "rep:generer:b7d20c44-91ae-4f3b-8c55-0e6a1d93f2b8": [
    1195.6,
-   796.0,
+   790.0,
    207.4,
    28.0
   ],
   "kit:tableau-pied": [
    25.0,
-   841.0,
+   835.0,
    1390.0,
    41.0
-  ],
-  "kit:carte-entete": [
-   25.0,
-   900.0,
-   1390.0,
-   49.0
-  ],
-  "kit:carte-titre": [
-   45.0,
-   914.0,
-   1350.0,
-   20.0
-  ],
-  "kit:carte-corps": [
-   25.0,
-   949.0,
-   1390.0,
-   180.0
-  ],
-  "rep:etape1": [
-   45.0,
-   969.0,
-   951.4,
-   20.0
-  ],
-  "rep:etape2": [
-   45.0,
-   995.0,
-   579.8,
-   20.0
-  ],
-  "rep:etape3": [
-   45.0,
-   1021.0,
-   590.6,
-   20.0
-  ],
-  "rep:etape4": [
-   45.0,
-   1047.0,
-   1350.0,
-   40.0
   ],
   "pied-legal": [
    0.0,
@@ -487,7 +451,7 @@
    ]
   },
   {
-   "message": "Notifications : aucune alerte en attente",
+   "message": "1 alerte(s) en attente",
    "rect": [
     1170.0,
     10.0,

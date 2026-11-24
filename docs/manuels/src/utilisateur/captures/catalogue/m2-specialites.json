@@ -2,7 +2,7 @@
  "id": "m2-specialites",
  "titre": "Spécialités",
  "libelle": "Spécialités",
- "domaine": "Soins",
+ "domaine": "Hospitalisation",
  "module": "M2",
  "moduleLibelle": "Spécialités",
  "role": "admin",
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 615
+ "dureeMs": 605
 }

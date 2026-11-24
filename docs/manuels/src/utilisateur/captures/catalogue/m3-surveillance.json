@@ -2,7 +2,7 @@
  "id": "m3-surveillance",
  "titre": "Fiche de surveillance",
  "libelle": "Fiche de surveillance",
- "domaine": "Soins",
+ "domaine": "Hospitalisation",
  "module": "M3",
  "moduleLibelle": "Hospitalisation",
  "role": "admin",
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 564
+ "dureeMs": 473
 }

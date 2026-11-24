@@ -214,44 +214,50 @@
    126.2,
    36.0
   ],
-  "domaine-Financier": [
+  "domaine-Finances": [
    331.9,
    60.0,
-   119.0,
+   117.2,
    36.0
   ],
   "domaine-RH": [
-   450.8,
+   449.1,
    60.0,
    74.0,
    36.0
   ],
   "domaine-Administration": [
-   524.8,
+   523.1,
    60.0,
    154.7,
    36.0
   ],
   "domaine-Pilotage": [
-   679.5,
+   677.7,
    60.0,
    110.2,
    36.0
   ],
   "raccourci-Patients": [
-   806.7,
+   804.9,
    60.0,
    99.1,
    36.0
   ],
+  "raccourci-Consultations": [
+   906.0,
+   60.0,
+   137.3,
+   36.0
+  ],
   "raccourci-Pharmacie": [
-   907.7,
+   1045.2,
    60.0,
    115.9,
    36.0
   ],
   "raccourci-Facturation": [
-   1025.6,
+   1163.1,
    60.0,
    120.7,
    36.0
@@ -293,7 +299,7 @@
    17.0
   ],
   "fil-lien:2": [
-   170.1,
+   168.7,
    116.0,
    155.5,
    17.0
@@ -356,7 +362,7 @@
    24.0,
    467.0,
    339.0,
-   86.0
+   106.0
   ],
   "kit:kpi-libelle": [
    41.0,
@@ -375,6 +381,12 @@
    484.0,
    36.0,
    36.0
+  ],
+  "kit:kpi-indice": [
+   1094.0,
+   540.0,
+   55.0,
+   16.0
   ],
   "gl-ouverture-cloture": [
    24.0,
@@ -466,7 +478,7 @@
    ]
   },
   {
-   "message": "5 alerte(s) en attente",
+   "message": "6 alerte(s) en attente",
    "rect": [
     1248.4,
     10.0,

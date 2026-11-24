@@ -2,7 +2,7 @@
  "id": "hub-m4",
  "titre": "Maternité, Naissances & Décès",
  "libelle": "Maternité, Naissances & Décès",
- "domaine": "Soins",
+ "domaine": "Hospitalisation",
  "module": "M4",
  "moduleLibelle": "Maternité, Naissances & Décès",
  "role": "admin",
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 483
+ "dureeMs": 478
 }

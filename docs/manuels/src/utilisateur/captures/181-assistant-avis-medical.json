@@ -94,12 +94,6 @@
    36.0,
    36.0
   ],
-  "cloche-badge": [
-   1282.0,
-   12.0,
-   16.0,
-   14.0
-  ],
   "barre-profil": [
    1308.0,
    0.0,
@@ -136,44 +130,50 @@
    92.2,
    36.0
   ],
-  "domaine-Logistique": [
+  "domaine-Hospitalisation": [
    205.7,
+   60.0,
+   156.9,
+   36.0
+  ],
+  "domaine-Logistique": [
+   362.5,
    60.0,
    126.2,
    36.0
   ],
   "domaine-RH": [
-   331.9,
+   488.7,
    60.0,
    74.0,
    36.0
   ],
   "domaine-Administration": [
-   405.9,
+   562.7,
    60.0,
    154.7,
    36.0
   ],
   "domaine-Pilotage": [
-   560.5,
+   717.4,
    60.0,
    110.2,
    36.0
   ],
   "raccourci-Patients": [
-   687.7,
+   844.6,
    60.0,
    99.1,
    36.0
   ],
   "raccourci-Consultations": [
-   788.8,
+   945.6,
    60.0,
    137.3,
    36.0
   ],
   "raccourci-Pharmacie": [
-   928.0,
+   1084.9,
    60.0,
    115.9,
    36.0
@@ -361,7 +361,7 @@
    ]
   },
   {
-   "message": "1 alerte(s) en attente",
+   "message": "Notifications : aucune alerte en attente",
    "rect": [
     1262.0,
     10.0,

@@ -94,12 +94,6 @@
    36.0,
    36.0
   ],
-  "cloche-badge": [
-   1217.0,
-   12.0,
-   16.0,
-   14.0
-  ],
   "barre-profil": [
    1243.0,
    0.0,
@@ -136,38 +130,44 @@
    92.2,
    36.0
   ],
-  "domaine-Logistique": [
+  "domaine-Hospitalisation": [
    206.5,
+   60.0,
+   156.9,
+   36.0
+  ],
+  "domaine-Logistique": [
+   363.3,
    60.0,
    126.2,
    36.0
   ],
   "domaine-RH": [
-   332.7,
+   489.5,
    60.0,
    74.0,
    36.0
   ],
   "domaine-Administration": [
-   406.7,
+   563.5,
    60.0,
    154.7,
    36.0
   ],
   "domaine-Pilotage": [
-   561.3,
+   718.2,
    60.0,
    111.0,
    36.0
   ],
   "raccourci-Patients": [
-   689.3,
+   846.1,
    60.0,
    99.1,
    36.0
   ],
   "raccourci-Consultations": [
-   790.3,
+   947.2,
    60.0,
    137.3,
    36.0
@@ -250,6 +250,12 @@
    140.9,
    32.0
   ],
+  "pastille-m2-tarifs-consultation": [
+   845.5,
+   136.0,
+   195.2,
+   32.0
+  ],
   "pastille-m1-patients": [
    248.0,
    177.0,
@@ -289,11 +295,11 @@
   "pastille-cfg-catalogue": [
    383.2,
    259.0,
-   252.6,
+   173.9,
    32.0
   ],
   "pastille-cfg-certificats": [
-   637.8,
+   559.1,
    259.0,
    188.5,
    32.0
@@ -397,7 +403,7 @@
    ]
   },
   {
-   "message": "1 alerte(s) en attente",
+   "message": "Notifications : aucune alerte en attente",
    "rect": [
     1197.0,
     10.0,

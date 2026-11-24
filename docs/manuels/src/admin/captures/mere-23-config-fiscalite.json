@@ -66,7 +66,7 @@
    "libelle": "Colonnes",
    "rect": [
     722.0,
-    1520.0,
+    1454.0,
     102.3,
     30.0
    ]
@@ -75,7 +75,7 @@
    "libelle": "Exporter",
    "rect": [
     832.3,
-    1520.0,
+    1454.0,
     97.1,
     30.0
    ]
@@ -84,7 +84,7 @@
    "libelle": "Modifier",
    "rect": [
     1286.1,
-    1630.0,
+    1564.0,
     95.9,
     30.0
    ]
@@ -93,7 +93,16 @@
    "libelle": "Modifier",
    "rect": [
     1286.1,
-    1681.0,
+    1615.0,
+    95.9,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "rect": [
+    1286.1,
+    1666.0,
     95.9,
     30.0
    ]
@@ -166,6 +175,12 @@
    36.0,
    36.0
   ],
+  "cloche-badge": [
+   1190.0,
+   12.0,
+   16.0,
+   14.0
+  ],
   "barre-profil": [
    1216.0,
    0.0,
@@ -202,64 +217,64 @@
    92.2,
    36.0
   ],
-  "domaine-Logistique": [
+  "domaine-Hospitalisation": [
    205.7,
+   60.0,
+   156.9,
+   36.0
+  ],
+  "domaine-Logistique": [
+   362.5,
    60.0,
    126.2,
    36.0
   ],
   "domaine-Finances": [
-   331.9,
+   488.7,
    60.0,
    116.4,
    36.0
   ],
   "domaine-RH": [
-   448.3,
+   605.1,
    60.0,
    74.0,
    36.0
   ],
   "domaine-Administration": [
-   522.3,
+   679.1,
    60.0,
    154.7,
    36.0
   ],
   "domaine-Système": [
-   676.9,
+   833.8,
    60.0,
    114.8,
    36.0
   ],
   "domaine-Poste mère": [
-   791.7,
+   948.5,
    60.0,
    132.0,
    36.0
   ],
   "domaine-Pilotage": [
-   923.7,
+   1080.5,
    60.0,
    110.2,
    36.0
   ],
   "raccourci-Patients": [
-   1050.9,
+   1207.7,
    60.0,
    99.1,
    36.0
   ],
   "raccourci-Consultations": [
-   1151.9,
+   1308.8,
    60.0,
    137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1291.2,
-   60.0,
-   115.9,
    36.0
   ],
   "ruban-bascule": [
@@ -426,55 +441,61 @@
   ],
   "cfb:numerotation": [
    45.0,
-   1503.0,
+   1437.0,
    1350.0,
    1058.0
   ],
   "kit:tableau": [
    45.0,
-   1503.0,
+   1437.0,
    1350.0,
    1058.0
   ],
   "kit:tableau-barre": [
    46.0,
-   1504.0,
+   1438.0,
    1348.0,
    63.0
   ],
   "kit:tableau-recherche": [
    62.0,
-   1516.0,
+   1450.0,
    320.0,
    38.0
   ],
   "kit:tableau-table": [
    46.0,
-   1567.0,
+   1501.0,
    1348.0,
    938.0
   ],
   "kit:tableau-entete": [
    86.0,
-   1575.0,
+   1509.0,
    264.6,
    37.0
   ],
   "kit:tableau-ligne": [
    1270.1,
-   1620.0,
+   1554.0,
    123.9,
    51.0
   ],
   "cfb:numerotation:modifier:caisse.factures": [
    1286.1,
-   1630.0,
+   1564.0,
    95.9,
    30.0
   ],
   "cfb:numerotation:modifier:caisse.proformas": [
    1286.1,
-   1681.0,
+   1615.0,
+   95.9,
+   30.0
+  ],
+  "cfb:numerotation:modifier:caisse.avoirs": [
+   1286.1,
+   1666.0,
    95.9,
    30.0
   ],
@@ -511,7 +532,7 @@
    ]
   },
   {
-   "message": "Notifications : aucune alerte en attente",
+   "message": "1 alerte(s) en attente",
    "rect": [
     1170.0,
     10.0,
@@ -541,7 +562,7 @@
    "message": "Module",
    "rect": [
     390.0,
-    1516.0,
+    1450.0,
     144.0,
     38.0
    ]
@@ -550,7 +571,7 @@
    "message": "État",
    "rect": [
     542.0,
-    1516.0,
+    1450.0,
     172.0,
     38.0
    ]

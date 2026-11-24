@@ -107,6 +107,12 @@
    36.0,
    36.0
   ],
+  "cloche-badge": [
+   1190.0,
+   12.0,
+   16.0,
+   14.0
+  ],
   "barre-profil": [
    1216.0,
    0.0,
@@ -143,64 +149,64 @@
    92.2,
    36.0
   ],
-  "domaine-Logistique": [
+  "domaine-Hospitalisation": [
    205.7,
+   60.0,
+   156.9,
+   36.0
+  ],
+  "domaine-Logistique": [
+   362.5,
    60.0,
    126.2,
    36.0
   ],
   "domaine-Finances": [
-   331.9,
+   488.7,
    60.0,
    116.4,
    36.0
   ],
   "domaine-RH": [
-   448.3,
+   605.1,
    60.0,
    74.0,
    36.0
   ],
   "domaine-Administration": [
-   522.3,
+   679.1,
    60.0,
    154.7,
    36.0
   ],
   "domaine-Système": [
-   676.9,
+   833.8,
    60.0,
    114.8,
    36.0
   ],
   "domaine-Pilotage": [
-   791.7,
+   948.5,
    60.0,
    110.2,
    36.0
   ],
   "raccourci-Patients": [
-   918.9,
+   1075.7,
    60.0,
    99.1,
    36.0
   ],
   "raccourci-Consultations": [
-   1019.9,
+   1176.8,
    60.0,
    137.3,
    36.0
   ],
   "raccourci-Pharmacie": [
-   1159.2,
+   1316.1,
    60.0,
    115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1277.1,
-   60.0,
-   120.7,
    36.0
   ],
   "ruban-bascule": [
@@ -251,26 +257,32 @@
    292.8,
    32.0
   ],
-  "pastille-m14-sessions": [
+  "pastille-m14-soignant-fiche": [
    1123.2,
    104.0,
+   253.2,
+   32.0
+  ],
+  "pastille-m14-sessions": [
+   248.0,
+   136.0,
    161.3,
    32.0
   ],
   "pastille-m14-audit": [
-   248.0,
+   411.3,
    136.0,
    148.5,
    32.0
   ],
   "pastille-m14-sauvegardes": [
-   398.5,
+   561.8,
    136.0,
    236.0,
    32.0
   ],
   "pastille-m14-taches": [
-   636.5,
+   799.8,
    136.0,
    166.7,
    32.0
@@ -293,68 +305,80 @@
    133.2,
    32.0
   ],
-  "pastille-cfg-catalogue": [
+  "pastille-cfg-analyse-fiche": [
    863.3,
+   177.0,
+   141.2,
+   32.0
+  ],
+  "pastille-cfg-acte-fiche": [
+   1006.5,
+   177.0,
+   200.5,
+   32.0
+  ],
+  "pastille-cfg-catalogue": [
+   1209.0,
    177.0,
    173.9,
    32.0
   ],
   "pastille-cfg-imagerie-catalogue": [
-   1039.2,
-   177.0,
+   248.0,
+   209.0,
    209.1,
    32.0
   ],
   "pastille-cfg-entetes": [
-   248.0,
+   459.1,
    209.0,
    207.7,
    32.0
   ],
   "pastille-cfg-types-piece": [
-   457.7,
+   668.9,
    209.0,
    240.7,
    32.0
   ],
   "pastille-cfg-rappels": [
-   700.4,
+   911.6,
    209.0,
    188.5,
    32.0
   ],
   "pastille-cfg-certificats": [
-   890.9,
+   1102.0,
    209.0,
    188.5,
    32.0
   ],
   "pastille-cfg-natures-facture": [
-   1081.4,
-   209.0,
+   248.0,
+   241.0,
    174.8,
    32.0
   ],
   "pastille-cfg-operateurs-gsm": [
-   248.0,
+   424.8,
    241.0,
    272.1,
    32.0
   ],
   "pastille-cfg-centres-couts": [
-   522.1,
+   698.9,
    241.0,
    163.9,
    32.0
   ],
   "pastille-cfg-regles": [
-   688.0,
+   864.9,
    241.0,
    227.9,
    32.0
   ],
   "pastille-cfg-fiscalite": [
-   917.9,
+   1094.8,
    241.0,
    273.7,
    32.0
@@ -407,26 +431,32 @@
    247.2,
    32.0
   ],
-  "pastille-cfg-pair": [
+  "pastille-cfg-synchronisation": [
    685.8,
+   305.0,
+   157.1,
+   32.0
+  ],
+  "pastille-cfg-pair": [
+   845.0,
    305.0,
    287.4,
    32.0
   ],
   "pastille-cfg-smtp": [
-   975.2,
+   1134.3,
    305.0,
    182.2,
    32.0
   ],
   "pastille-cfg-base-portable": [
-   1159.5,
-   305.0,
+   248.0,
+   337.0,
    240.9,
    32.0
   ],
   "pastille-m2-tarifs-consultation": [
-   248.0,
+   490.9,
    337.0,
    195.2,
    32.0
@@ -459,13 +489,25 @@
    24.0,
    507.0,
    1392.0,
-   1146.0
+   1114.0
   ],
   "hub-carte:cfg-organisation": [
    24.0,
    507.0,
    456.0,
    96.0
+  ],
+  "kit:carte-acces-titre": [
+   92.0,
+   523.0,
+   208.1,
+   20.0
+  ],
+  "kit:carte-acces-description": [
+   92.0,
+   547.0,
+   344.0,
+   40.0
   ],
   "hub-carte:cfg-branding": [
    492.0,
@@ -477,59 +519,59 @@
    960.0,
    507.0,
    456.0,
-   116.0
+   96.0
+  ],
+  "hub-carte:cfg-analyse-fiche": [
+   24.0,
+   615.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:cfg-acte-fiche": [
+   492.0,
+   615.0,
+   456.0,
+   96.0
   ],
   "hub-carte:cfg-catalogue": [
-   24.0,
-   635.0,
+   960.0,
+   615.0,
    456.0,
-   116.0
+   96.0
   ],
   "hub-carte:cfg-imagerie-catalogue": [
-   492.0,
-   635.0,
+   24.0,
+   723.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-entetes": [
-   960.0,
-   635.0,
+   492.0,
+   723.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-types-piece": [
-   24.0,
-   763.0,
+   960.0,
+   723.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-rappels": [
-   492.0,
-   763.0,
+   24.0,
+   831.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-certificats": [
-   960.0,
-   763.0,
+   492.0,
+   831.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-natures-facture": [
-   24.0,
-   871.0,
-   456.0,
-   96.0
-  ],
-  "hub-carte:cfg-operateurs-gsm": [
-   492.0,
-   871.0,
-   456.0,
-   76.0
-  ],
-  "hub-carte:cfg-centres-couts": [
    960.0,
-   871.0,
+   831.0,
    456.0,
    96.0
   ],
@@ -566,7 +608,7 @@
    ]
   },
   {
-   "message": "Notifications : aucune alerte en attente",
+   "message": "1 alerte(s) en attente",
    "rect": [
     1170.0,
     10.0,

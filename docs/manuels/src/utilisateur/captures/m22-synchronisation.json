@@ -1,0 +1,82 @@
+{
+ "nom": "m22-synchronisation",
+ "taille": [
+  412.0,
+  1000.0
+ ],
+ "echelle": 2,
+ "largeurReference": 520,
+ "boutons": [
+  {
+   "libelle": "Synchroniser maintenant",
+   "rect": [
+    16.0,
+    500.0,
+    380.0,
+    48.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-mobile": [
+   0.0,
+   0.0,
+   412.0,
+   1000.0
+  ],
+  "synchro-derniere": [
+   28.0,
+   112.0,
+   356.0,
+   40.0
+  ],
+  "synchro-attente": [
+   28.0,
+   216.0,
+   356.0,
+   40.0
+  ],
+  "synchro-erreur": [
+   28.0,
+   320.0,
+   172.5,
+   20.0
+  ],
+  "synchro-canal": [
+   28.0,
+   404.0,
+   205.4,
+   20.0
+  ],
+  "synchro-publication": [
+   28.0,
+   428.0,
+   282.6,
+   20.0
+  ],
+  "synchro-protocole": [
+   28.0,
+   452.0,
+   160.9,
+   20.0
+  ],
+  "synchroniser-maintenant": [
+   16.0,
+   500.0,
+   380.0,
+   48.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Back",
+   "rect": [
+    8.0,
+    8.0,
+    40.0,
+    40.0
+   ]
+  }
+ ],
+ "onglets": []
+}

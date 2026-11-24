@@ -193,64 +193,64 @@
    92.2,
    36.0
   ],
-  "domaine-Logistique": [
+  "domaine-Hospitalisation": [
    205.7,
+   60.0,
+   156.9,
+   36.0
+  ],
+  "domaine-Logistique": [
+   362.5,
    60.0,
    126.2,
    36.0
   ],
-  "domaine-Financier": [
-   331.9,
+  "domaine-Finances": [
+   488.7,
    60.0,
-   118.1,
+   116.4,
    36.0
   ],
   "domaine-RH": [
-   449.9,
+   605.1,
    60.0,
    74.0,
    36.0
   ],
   "domaine-Administration": [
-   523.9,
+   679.1,
    60.0,
    156.5,
    36.0
   ],
   "domaine-Système": [
-   680.4,
+   835.6,
    60.0,
    113.9,
    36.0
   ],
   "domaine-Pilotage": [
-   794.3,
+   949.5,
    60.0,
    110.2,
    36.0
   ],
   "raccourci-Patients": [
-   921.5,
+   1076.7,
    60.0,
    99.1,
    36.0
   ],
   "raccourci-Consultations": [
-   1022.6,
+   1177.8,
    60.0,
    137.3,
    36.0
   ],
   "raccourci-Pharmacie": [
-   1161.9,
+   1317.1,
    60.0,
    115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1279.7,
-   60.0,
-   120.7,
    36.0
   ],
   "ruban-bascule": [
@@ -311,7 +311,7 @@
    24.0,
    297.0,
    339.0,
-   86.0
+   106.0
   ],
   "kit:kpi-libelle": [
    41.0,
@@ -330,6 +330,12 @@
    314.0,
    36.0,
    36.0
+  ],
+  "kit:kpi-indice": [
+   743.0,
+   370.0,
+   123.2,
+   16.0
   ],
   "kit:onglets-barre": [
    24.0,

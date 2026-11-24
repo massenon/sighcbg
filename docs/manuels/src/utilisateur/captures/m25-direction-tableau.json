@@ -1,0 +1,274 @@
+{
+ "nom": "m25-direction-tableau",
+ "taille": [
+  412.0,
+  1500.0
+ ],
+ "echelle": 2,
+ "largeurReference": 520,
+ "boutons": [],
+ "cles": {
+  "cap-mobile": [
+   0.0,
+   0.0,
+   412.0,
+   1500.0
+  ],
+  "Tableau de bord décisionnel|Pilotage & analyse|Validations en attente": [
+   0.0,
+   0.0,
+   412.0,
+   1500.0
+  ],
+  "bandeau": [
+   0.0,
+   104.0,
+   412.0,
+   36.0
+  ],
+  "fraicheur": [
+   0.0,
+   140.0,
+   412.0,
+   32.0
+  ],
+  "tableau-de-bord": [
+   0.0,
+   172.0,
+   412.0,
+   1328.0
+  ],
+  "etat-jeu": [
+   12.0,
+   184.0,
+   388.0,
+   40.0
+  ],
+  "indicateur-consultations": [
+   12.0,
+   232.0,
+   388.0,
+   80.0
+  ],
+  "valeur-consultations": [
+   24.0,
+   264.0,
+   9.5,
+   28.0
+  ],
+  "indicateur-visites": [
+   12.0,
+   312.0,
+   388.0,
+   80.0
+  ],
+  "valeur-visites": [
+   24.0,
+   344.0,
+   9.5,
+   28.0
+  ],
+  "indicateur-admissions": [
+   12.0,
+   392.0,
+   388.0,
+   80.0
+  ],
+  "valeur-admissions": [
+   24.0,
+   424.0,
+   9.5,
+   28.0
+  ],
+  "indicateur-nouveaux_patients": [
+   12.0,
+   472.0,
+   388.0,
+   80.0
+  ],
+  "valeur-nouveaux_patients": [
+   24.0,
+   504.0,
+   13.9,
+   28.0
+  ],
+  "indicateur-factures": [
+   12.0,
+   552.0,
+   388.0,
+   80.0
+  ],
+  "valeur-factures": [
+   24.0,
+   584.0,
+   13.9,
+   28.0
+  ],
+  "indicateur-facture": [
+   12.0,
+   632.0,
+   388.0,
+   80.0
+  ],
+  "valeur-facture": [
+   24.0,
+   664.0,
+   132.5,
+   28.0
+  ],
+  "indicateur-encaisse": [
+   12.0,
+   712.0,
+   388.0,
+   80.0
+  ],
+  "valeur-encaisse": [
+   24.0,
+   744.0,
+   123.2,
+   28.0
+  ],
+  "indicateur-reste_du": [
+   12.0,
+   792.0,
+   388.0,
+   80.0
+  ],
+  "valeur-reste_du": [
+   24.0,
+   824.0,
+   124.0,
+   28.0
+  ],
+  "indicateur-sous_seuil": [
+   12.0,
+   872.0,
+   388.0,
+   80.0
+  ],
+  "valeur-sous_seuil": [
+   24.0,
+   904.0,
+   9.5,
+   28.0
+  ],
+  "indicateur-peremption": [
+   12.0,
+   952.0,
+   388.0,
+   80.0
+  ],
+  "valeur-peremption": [
+   24.0,
+   984.0,
+   9.5,
+   28.0
+  ],
+  "indicateur-perimes": [
+   12.0,
+   1032.0,
+   388.0,
+   80.0
+  ],
+  "valeur-perimes": [
+   24.0,
+   1064.0,
+   9.5,
+   28.0
+  ],
+  "indicateur-retards": [
+   12.0,
+   1112.0,
+   388.0,
+   80.0
+  ],
+  "valeur-retards": [
+   24.0,
+   1144.0,
+   9.5,
+   28.0
+  ],
+  "indicateur-brouillons": [
+   12.0,
+   1192.0,
+   388.0,
+   80.0
+  ],
+  "valeur-brouillons": [
+   24.0,
+   1224.0,
+   9.5,
+   28.0
+  ],
+  "indicateur-prochaine-echeance": [
+   12.0,
+   1272.0,
+   388.0,
+   80.0
+  ],
+  "ouvrir-synchro": [
+   316.0,
+   4.0,
+   48.0,
+   48.0
+  ],
+  "ouvrir-reglages": [
+   364.0,
+   4.0,
+   48.0,
+   48.0
+  ],
+  "onglet-tableau-de-bord": [
+   68.0,
+   56.0,
+   191.3,
+   46.0
+  ],
+  "onglet-pilotage": [
+   291.3,
+   56.0,
+   124.3,
+   46.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Synchronisation",
+   "rect": [
+    320.0,
+    8.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Réglages",
+   "rect": [
+    368.0,
+    8.0,
+    40.0,
+    40.0
+   ]
+  }
+ ],
+ "onglets": [
+  {
+   "libelle": "Tableau de bord décisionnel",
+   "rect": [
+    68.0,
+    56.0,
+    191.3,
+    46.0
+   ]
+  },
+  {
+   "libelle": "Pilotage & analyse",
+   "rect": [
+    291.3,
+    56.0,
+    124.3,
+    46.0
+   ]
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "id": "m7-facture-fournisseur-fiche",
+ "titre": "Fiche facture fournisseur",
+ "libelle": "Fiche facture fournisseur",
+ "domaine": "Logistique",
+ "module": "M7",
+ "moduleLibelle": "Achats & Fournisseurs",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m7-facture-fournisseur-fiche"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 521
+}

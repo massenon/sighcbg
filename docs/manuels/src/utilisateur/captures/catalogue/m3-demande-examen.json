@@ -2,7 +2,7 @@
  "id": "m3-demande-examen",
  "titre": "Demande d’examen",
  "libelle": "Demande d’examen",
- "domaine": "Soins",
+ "domaine": "Hospitalisation",
  "module": "M3",
  "moduleLibelle": "Hospitalisation",
  "role": "admin",
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 556
+ "dureeMs": 431
 }

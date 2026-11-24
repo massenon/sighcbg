@@ -1,0 +1,17 @@
+{
+ "id": "m1-elements-medicaux",
+ "titre": "Éléments médicaux",
+ "libelle": "Éléments médicaux",
+ "domaine": "Soins",
+ "module": "M1",
+ "moduleLibelle": "Patients & Dossier médical",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m1-elements-medicaux"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 534
+}

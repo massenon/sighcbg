@@ -188,12 +188,6 @@
    36.0,
    36.0
   ],
-  "cloche-badge": [
-   1217.0,
-   12.0,
-   16.0,
-   14.0
-  ],
   "barre-profil": [
    1243.0,
    0.0,
@@ -230,38 +224,44 @@
    92.2,
    36.0
   ],
-  "domaine-Logistique": [
+  "domaine-Hospitalisation": [
    206.5,
+   60.0,
+   156.9,
+   36.0
+  ],
+  "domaine-Logistique": [
+   363.3,
    60.0,
    126.2,
    36.0
   ],
   "domaine-RH": [
-   332.7,
+   489.5,
    60.0,
    74.0,
    36.0
   ],
   "domaine-Administration": [
-   406.7,
+   563.5,
    60.0,
    154.7,
    36.0
   ],
   "domaine-Pilotage": [
-   561.3,
+   718.2,
    60.0,
    110.2,
    36.0
   ],
   "raccourci-Patients": [
-   688.5,
+   845.3,
    60.0,
    99.1,
    36.0
   ],
   "raccourci-Consultations": [
-   789.6,
+   946.4,
    60.0,
    137.3,
    36.0
@@ -324,7 +324,7 @@
    24.0,
    281.0,
    339.0,
-   86.0
+   106.0
   ],
   "kit:kpi-libelle": [
    41.0,
@@ -343,6 +343,12 @@
    298.0,
    36.0,
    36.0
+  ],
+  "kit:kpi-indice": [
+   1094.0,
+   354.0,
+   158.0,
+   16.0
   ],
   "kit:onglets-barre": [
    24.0,
@@ -467,7 +473,7 @@
    ]
   },
   {
-   "message": "1 alerte(s) en attente",
+   "message": "Notifications : aucune alerte en attente",
    "rect": [
     1197.0,
     10.0,

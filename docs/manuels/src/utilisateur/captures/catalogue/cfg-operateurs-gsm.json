@@ -1,0 +1,17 @@
+{
+ "id": "cfg-operateurs-gsm",
+ "titre": "Opérateurs GSM (Mobile Money)",
+ "libelle": "Opérateurs GSM (Mobile Money)",
+ "domaine": "Système",
+ "module": "CFG",
+ "moduleLibelle": "Configuration Clinique",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "cfg-operateurs-gsm"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 511
+}

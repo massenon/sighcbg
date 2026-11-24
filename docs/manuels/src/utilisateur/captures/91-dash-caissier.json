@@ -356,44 +356,44 @@
    126.2,
    36.0
   ],
-  "domaine-Financier": [
+  "domaine-Finances": [
    331.9,
    60.0,
-   118.1,
+   116.4,
    36.0
   ],
   "domaine-RH": [
-   449.9,
+   448.3,
    60.0,
    74.0,
    36.0
   ],
   "domaine-Administration": [
-   523.9,
+   522.3,
    60.0,
    154.7,
    36.0
   ],
   "domaine-Pilotage": [
-   678.6,
+   676.9,
    60.0,
    111.0,
    36.0
   ],
   "raccourci-Patients": [
-   806.6,
+   804.9,
    60.0,
    99.1,
    36.0
   ],
   "raccourci-Pharmacie": [
-   907.6,
+   906.0,
    60.0,
    115.9,
    36.0
   ],
   "raccourci-Facturation": [
-   1025.5,
+   1023.8,
    60.0,
    120.7,
    36.0
@@ -539,7 +539,7 @@
    ]
   },
   {
-   "message": "2 alerte(s) en attente",
+   "message": "1 alerte(s) en attente",
    "rect": [
     1127.8,
     10.0,

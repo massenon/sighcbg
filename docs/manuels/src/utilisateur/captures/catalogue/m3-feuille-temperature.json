@@ -2,7 +2,7 @@
  "id": "m3-feuille-temperature",
  "titre": "Feuille de température",
  "libelle": "Feuille de température",
- "domaine": "Soins",
+ "domaine": "Hospitalisation",
  "module": "M3",
  "moduleLibelle": "Hospitalisation",
  "role": "admin",
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 512
+ "dureeMs": 507
 }

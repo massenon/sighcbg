@@ -102,7 +102,7 @@
    "libelle": "Ajouter un versement",
    "rect": [
     164.0,
-    887.0,
+    943.0,
     202.9,
     38.0
    ]
@@ -110,8 +110,8 @@
   {
    "libelle": "Annuler",
    "rect": [
-    831.3,
-    1000.0,
+    655.3,
+    1056.0,
     84.1,
     38.0
    ]
@@ -119,9 +119,18 @@
   {
    "libelle": "Tout cocher",
    "rect": [
-    923.4,
-    1000.0,
+    747.5,
+    1056.0,
     136.8,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Facturer un tiers",
+   "rect": [
+    892.3,
+    1056.0,
+    168.0,
     38.0
    ]
   },
@@ -129,7 +138,7 @@
    "libelle": "Valider l’encaissement",
    "rect": [
     1068.3,
-    1000.0,
+    1056.0,
     207.7,
     36.0
    ]
@@ -460,44 +469,44 @@
    126.2,
    36.0
   ],
-  "domaine-Financier": [
+  "domaine-Finances": [
    331.9,
    60.0,
-   119.0,
+   117.2,
    36.0
   ],
   "domaine-RH": [
-   450.8,
+   449.1,
    60.0,
    74.0,
    36.0
   ],
   "domaine-Administration": [
-   524.8,
+   523.1,
    60.0,
    154.7,
    36.0
   ],
   "domaine-Pilotage": [
-   679.5,
+   677.7,
    60.0,
    110.2,
    36.0
   ],
   "raccourci-Patients": [
-   806.7,
+   804.9,
    60.0,
    99.1,
    36.0
   ],
   "raccourci-Pharmacie": [
-   907.7,
+   906.0,
    60.0,
    115.9,
    36.0
   ],
   "raccourci-Facturation": [
-   1025.6,
+   1023.8,
    60.0,
    120.7,
    36.0
@@ -638,7 +647,7 @@
    144.0,
    48.0,
    1152.0,
-   1002.0
+   1058.0
   ],
   "kit:modale-entete": [
    144.0,
@@ -656,7 +665,7 @@
    144.0,
    123.0,
    1152.0,
-   864.0
+   920.0
   ],
   "kit:note": [
    164.0,
@@ -718,35 +727,41 @@
    92.6,
    23.0
   ],
+  "versements:aconfirmer": [
+   164.0,
+   719.0,
+   1112.0,
+   50.0
+  ],
   "kit:champ:versement_type": [
    164.0,
-   723.0,
-   548.0,
-   60.0
-  ],
-  "kit:champ:versement_modalite_mobile_money": [
-   728.0,
-   723.0,
+   779.0,
    548.0,
    60.0
   ],
   "kit:champ:versement_montant": [
-   164.0,
-   799.0,
+   728.0,
+   779.0,
    548.0,
    60.0
   ],
   "kit:champ:versement_reference": [
-   728.0,
-   799.0,
+   164.0,
+   855.0,
    548.0,
    80.0
   ],
   "kit:modale-pied": [
    144.0,
-   987.0,
+   1043.0,
    1152.0,
    63.0
+  ],
+  "caisse:facturer-tiers": [
+   892.3,
+   1056.0,
+   168.0,
+   38.0
   ]
  },
  "infobulles": [
@@ -769,7 +784,7 @@
    ]
   },
   {
-   "message": "2 alerte(s) en attente",
+   "message": "1 alerte(s) en attente",
    "rect": [
     1127.8,
     10.0,
