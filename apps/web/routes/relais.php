@@ -17,6 +17,7 @@ Route::get('/mere/appareils', [RelaisController::class, 'appareilsMere']);
 Route::get('/pair/appareils', [RelaisController::class, 'appareilsPair']);
 Route::get('/compteur', [RelaisController::class, 'compteur']);
 Route::post('/mere/revoquer', [RelaisController::class, 'revoquer']);
+Route::post('/mere/accuse', [RelaisController::class, 'accuse']);
 Route::post('/mere/activer', [RelaisController::class, 'activerMere']);
 Route::post('/mere/desactiver', [RelaisController::class, 'desactiverMere']);
 Route::post('/mere/battement', [RelaisController::class, 'battement']);

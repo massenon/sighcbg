@@ -20,7 +20,14 @@ return [
     // Lot BAK (ADR-0008) : le dossier des blocs opaques de la sauvegarde hors site (sur disque, jamais en base). Les limites (quota, etc.) sont EN BASE, réglables au panneau.
     'sauvegardes_dir' => env('RELAIS_SAUVEGARDES_DIR', storage_path('app/sauvegardes')),
 
-    // Conservation du journal d'audit (jours). Les enveloppes ne sont JAMAIS purgées par le relais.
+    // ADR-0010 (postes fileuls par le relais) : les BOÎTES d'appareil (`vers_mere`, `vers_mobile`) ont une taille maximale d'enveloppe et un quota d'octets en attente (non accusés) ;
+    // le nettoyage planifié `relais:nettoyer` retire ce que la mère a ACCUSÉ et qui est plus vieux que la rétention. Le journal de la mère, les journaux pair et les copies ne sont jamais
+    // bornés ni nettoyés. Valeurs d'attente, à ajuster à l'hébergement (taille maximale d'une requête : `post_max_size` de PHP).
+    'enveloppe_octets_max' => (int) env('RELAIS_ENVELOPPE_OCTETS_MAX', 4194304),
+    'quota_boite_octets' => (int) env('RELAIS_QUOTA_BOITE_OCTETS', 67108864),
+    'retention_boites_jours' => (int) env('RELAIS_RETENTION_BOITES_JOURS', 7),
+
+    // Conservation du journal d'audit (jours). Le journal chiffré de la mère n'est JAMAIS purgé par le relais (seules les boîtes accusées le sont, ADR-0010).
     'retention_audit_jours' => (int) env('RELAIS_RETENTION_AUDIT_JOURS', 365),
 
     // Conservation MINIMALE de l'audit (jours) : en deçà, la purge refuse (RG-12, un journal trop court ne prouve plus rien). Réglable ; jamais écrite dans la commande.

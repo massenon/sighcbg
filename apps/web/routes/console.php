@@ -10,6 +10,9 @@ Artisan::command('inspire', function () {
 /* Purge quotidienne de l'AUDIT (jamais des enveloppes). Sur cPanel, c'est le cron d'une minute `schedule:run` qui la déclenche. */
 Illuminate\Support\Facades\Schedule::command('relais:purger --oui')->dailyAt('03:10');
 
+/* ADR-0010 : nettoyage quotidien des BOÎTES d'appareil accusées par la mère (jamais le journal de la mère). */
+Illuminate\Support\Facades\Schedule::command('relais:nettoyer --oui')->dailyAt('03:20');
+
 /* Surveillance chaque minute : marque le passage du cron (écran Hébergement) et lève ou résout les alertes. */
 Illuminate\Support\Facades\Schedule::command('relais:surveiller')->everyMinute();
 
