@@ -804,7 +804,7 @@ class _EtatComptabilite extends State<EcranComptabilite> {
                   ]),
                   _encart('Ce que supporte un agent', agentOrtb, key: const Key('cfb:ortb:agent')),
                   cfbNote(
-                      'Le prélèvement est annuel, non mensuel : chaque redevance n’apparaît que sur le bulletin de son mois. Les porter chaque mois majorerait les retenues de onze douzièmes. Les deux parts restent distinguées jusqu’au bulletin et à l’état des cotisations. Paramètres ${ortb['dateEffet'] != null ? 'en vigueur depuis le ${_dateFr(ortb['dateEffet'])}' : 'd’origine (précision de la Direction du 20/08/2026)'}.'),
+                      'Le prélèvement est annuel, non mensuel : chaque redevance n’apparaît que sur le bulletin de son mois. Les porter chaque mois majorerait les retenues de onze douzièmes. Les deux parts restent distinguées jusqu’au bulletin et à l’état des cotisations. Paramètres ${ortb['dateEffet'] != null ? 'en vigueur depuis le ${_dateFr(ortb['dateEffet'])}' : 'd’origine'}.'),
                 ], espace: 12)),
             CarteSigh(titre: 'Versions antérieures des obligations et des paramètres ORTB', child: _tableHistorique(cf)),
             CarteSigh(

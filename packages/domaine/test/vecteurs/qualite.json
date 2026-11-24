@@ -13,7 +13,7 @@
      "aValider": false,
      "valideLe": "2026-09-01",
      "validePar": "Direction",
-     "source": "Proposé (aucun questionnaire aux documents de cadrage) ; validé par la Direction le 01/09/2026.",
+     "source": "Proposé (aucun questionnaire aux documents de cadrage) ; validé par la Direction.",
      "questions": [
       {
        "code": "Q_ACCUEIL",
@@ -446,7 +446,7 @@
     ]
    ],
    "videCommentaires": "Derniers commentaires« Rien à signaler. »15/08/2026« Très satisfaite des sages-femmes. »29/07/2026« Mieux indiquer la salle de prélèvement. »24/07/2026« Rien à signaler. »19/07/2026« Mieux indiquer la salle de prélèvement. »17/07/2026« Réduire l’attente à la caisse. »14/07/2026« Très satisfaite des sages-femmes. »14/07/2026« Réduire l’attente à la caisse. »13/07/2026",
-   "texte": "Réponses recueillies26Note moyenne globale3.9 / 5Recommanderaient la clinique92.3 %Avec commentaire libre9Questionnaire validé par la Direction le 01/09/2026. Les réponses du jeu de démonstration restent marquées comme telles par leur champ « saisi par ».Note moyenne par questionDerniers commentaires« Rien à signaler. »15/08/2026« Très satisfaite des sages-femmes. »29/07/2026« Mieux indiquer la salle de prélèvement. »24/07/2026« Rien à signaler. »19/07/2026« Mieux indiquer la salle de prélèvement. »17/07/2026« Réduire l’attente à la caisse. »14/07/2026« Très satisfaite des sages-femmes. »14/07/2026« Réduire l’attente à la caisse. »13/07/2026Source : Réponses de l’enquête « Satisfaction des patients » — recalculé à chaque affichage."
+   "texte": "Réponses recueillies26Note moyenne globale3.9 / 5Recommanderaient la clinique92.3 %Avec commentaire libre9Questionnaire validé par la Direction. Les réponses du jeu de démonstration restent marquées comme telles par leur champ « saisi par ».Note moyenne par questionDerniers commentaires« Rien à signaler. »15/08/2026« Très satisfaite des sages-femmes. »29/07/2026« Mieux indiquer la salle de prélèvement. »24/07/2026« Rien à signaler. »19/07/2026« Mieux indiquer la salle de prélèvement. »17/07/2026« Réduire l’attente à la caisse. »14/07/2026« Très satisfaite des sages-femmes. »14/07/2026« Réduire l’attente à la caisse. »13/07/2026Source : Réponses de l’enquête « Satisfaction des patients » — recalculé à chaque affichage."
   },
   {
    "nom": "arrondis, valeurs ignorées, égalités de date, plus de huit commentaires",
@@ -460,7 +460,7 @@
      "aValider": false,
      "valideLe": "2026-09-01",
      "validePar": "Direction",
-     "source": "Proposé (aucun questionnaire aux documents de cadrage) ; validé par la Direction le 01/09/2026.",
+     "source": "Proposé (aucun questionnaire aux documents de cadrage) ; validé par la Direction.",
      "questions": [
       {
        "code": "Q_ACCUEIL",
@@ -698,7 +698,7 @@
     ]
    ],
    "videCommentaires": "Derniers commentaires« Commentaire 12 »12/08/2026« Commentaire 11 »11/08/2026« Commentaire 10 »10/08/2026« Commentaire 9 »09/08/2026« Commentaire 8 »08/08/2026« Commentaire 7 »07/08/2026« Commentaire 6 »06/08/2026« Commentaire 5 »05/08/2026",
-   "texte": "Réponses recueillies12Note moyenne globale3.5 / 5Recommanderaient la clinique83.3 %Avec commentaire libre11Questionnaire validé par la Direction le 01/09/2026. Les réponses du jeu de démonstration restent marquées comme telles par leur champ « saisi par ».Note moyenne par questionDerniers commentaires« Commentaire 12 »12/08/2026« Commentaire 11 »11/08/2026« Commentaire 10 »10/08/2026« Commentaire 9 »09/08/2026« Commentaire 8 »08/08/2026« Commentaire 7 »07/08/2026« Commentaire 6 »06/08/2026« Commentaire 5 »05/08/2026Source : Réponses de l’enquête « Satisfaction des patients » — recalculé à chaque affichage."
+   "texte": "Réponses recueillies12Note moyenne globale3.5 / 5Recommanderaient la clinique83.3 %Avec commentaire libre11Questionnaire validé par la Direction. Les réponses du jeu de démonstration restent marquées comme telles par leur champ « saisi par ».Note moyenne par questionDerniers commentaires« Commentaire 12 »12/08/2026« Commentaire 11 »11/08/2026« Commentaire 10 »10/08/2026« Commentaire 9 »09/08/2026« Commentaire 8 »08/08/2026« Commentaire 7 »07/08/2026« Commentaire 6 »06/08/2026« Commentaire 5 »05/08/2026Source : Réponses de l’enquête « Satisfaction des patients » — recalculé à chaque affichage."
   },
   {
    "nom": "aucune réponse",
@@ -712,7 +712,7 @@
      "aValider": false,
      "valideLe": "2026-09-01",
      "validePar": "Direction",
-     "source": "Proposé (aucun questionnaire aux documents de cadrage) ; validé par la Direction le 01/09/2026.",
+     "source": "Proposé (aucun questionnaire aux documents de cadrage) ; validé par la Direction.",
      "questions": [
       {
        "code": "Q_ACCUEIL",
@@ -799,7 +799,7 @@
    "videNotes": "Note moyenne par question",
    "commentaires": [],
    "videCommentaires": "Derniers commentairesAucun commentaire libre recueilli.",
-   "texte": "Réponses recueillies0Note moyenne globale—Recommanderaient la clinique—Avec commentaire libre0Questionnaire validé par la Direction le 01/09/2026. Les réponses du jeu de démonstration restent marquées comme telles par leur champ « saisi par ».Note moyenne par questionDerniers commentairesAucun commentaire libre recueilli.Source : Réponses de l’enquête « Satisfaction des patients » — recalculé à chaque affichage."
+   "texte": "Réponses recueillies0Note moyenne globale—Recommanderaient la clinique—Avec commentaire libre0Questionnaire validé par la Direction. Les réponses du jeu de démonstration restent marquées comme telles par leur champ « saisi par ».Note moyenne par questionDerniers commentairesAucun commentaire libre recueilli.Source : Réponses de l’enquête « Satisfaction des patients » — recalculé à chaque affichage."
   },
   {
    "nom": "un modèle sans question de type note",
@@ -813,7 +813,7 @@
      "aValider": false,
      "valideLe": "2026-09-01",
      "validePar": "Direction",
-     "source": "Proposé (aucun questionnaire aux documents de cadrage) ; validé par la Direction le 01/09/2026.",
+     "source": "Proposé (aucun questionnaire aux documents de cadrage) ; validé par la Direction.",
      "questions": [
       {
        "code": "Q_LIBRE",
@@ -866,7 +866,7 @@
     ]
    ],
    "videCommentaires": "Derniers commentaires« Rien »02/08/2026",
-   "texte": "Réponses recueillies1Note moyenne globale—Recommanderaient la clinique0.0 %Avec commentaire libre1Questionnaire validé par la Direction le 01/09/2026. Les réponses du jeu de démonstration restent marquées comme telles par leur champ « saisi par ».Note moyenne par questionAucune question de type note.Derniers commentaires« Rien »02/08/2026Source : Réponses de l’enquête « Satisfaction des patients » — recalculé à chaque affichage."
+   "texte": "Réponses recueillies1Note moyenne globale—Recommanderaient la clinique0.0 %Avec commentaire libre1Questionnaire validé par la Direction. Les réponses du jeu de démonstration restent marquées comme telles par leur champ « saisi par ».Note moyenne par questionAucune question de type note.Derniers commentaires« Rien »02/08/2026Source : Réponses de l’enquête « Satisfaction des patients » — recalculé à chaque affichage."
   },
   {
    "nom": "la question de recommandation se reconnaît à son libellé",
@@ -880,7 +880,7 @@
      "aValider": false,
      "valideLe": "2026-09-01",
      "validePar": "Direction",
-     "source": "Proposé (aucun questionnaire aux documents de cadrage) ; validé par la Direction le 01/09/2026.",
+     "source": "Proposé (aucun questionnaire aux documents de cadrage) ; validé par la Direction.",
      "questions": [
       {
        "code": "Q_X",
@@ -958,7 +958,7 @@
    "videNotes": "Note moyenne par question",
    "commentaires": [],
    "videCommentaires": "Derniers commentairesAucun commentaire libre recueilli.",
-   "texte": "Réponses recueillies2Note moyenne globale3.5 / 5Recommanderaient la clinique50.0 %Avec commentaire libre0Questionnaire validé par la Direction le 01/09/2026. Les réponses du jeu de démonstration restent marquées comme telles par leur champ « saisi par ».Note moyenne par questionDerniers commentairesAucun commentaire libre recueilli.Source : Réponses de l’enquête « Satisfaction des patients » — recalculé à chaque affichage."
+   "texte": "Réponses recueillies2Note moyenne globale3.5 / 5Recommanderaient la clinique50.0 %Avec commentaire libre0Questionnaire validé par la Direction. Les réponses du jeu de démonstration restent marquées comme telles par leur champ « saisi par ».Note moyenne par questionDerniers commentairesAucun commentaire libre recueilli.Source : Réponses de l’enquête « Satisfaction des patients » — recalculé à chaque affichage."
   },
   {
    "nom": "aucune enquête active",
@@ -1585,7 +1585,7 @@
     "aValider": false,
     "valideLe": "2026-09-01",
     "validePar": "Direction",
-    "source": "Proposé (aucun questionnaire aux documents de cadrage) ; validé par la Direction le 01/09/2026.",
+    "source": "Proposé (aucun questionnaire aux documents de cadrage) ; validé par la Direction.",
     "questions": [
      {
       "code": "Q_ACCUEIL",
@@ -2620,7 +2620,7 @@
      "ARRÊTÉS par la Direction — plus aucun tarif provisoire au catalogue vivant ; la semence garde le marquage historique."
     ],
     [
-     "Valorisation des 34 références SAGE",
+     "Valorisation des 34 références reprises",
      "Médiane de catégorie CONFIRMÉE ; révisable à la première facture fournisseur (surcouche tracée)."
     ],
     [
@@ -3002,7 +3002,7 @@
      "ARRÊTÉS par la Direction — plus aucun tarif provisoire au catalogue vivant ; la semence garde le marquage historique."
     ],
     [
-     "Valorisation des 34 références SAGE",
+     "Valorisation des 34 références reprises",
      "Médiane de catégorie CONFIRMÉE ; révisable à la première facture fournisseur (surcouche tracée)."
     ],
     [
@@ -3493,7 +3493,7 @@
      "ARRÊTÉS par la Direction — plus aucun tarif provisoire au catalogue vivant ; la semence garde le marquage historique."
     ],
     [
-     "Valorisation des 34 références SAGE",
+     "Valorisation des 34 références reprises",
      "Médiane de catégorie CONFIRMÉE ; révisable à la première facture fournisseur (surcouche tracée)."
     ],
     [

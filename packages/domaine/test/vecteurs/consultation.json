@@ -4277,8 +4277,8 @@
     "stock": 50,
     "emplacement": "Rayon B — Casier 2",
     "fournisseur": "UBIPHARM",
-    "source": "SAGE_100_GESTION_COMMERCIALE_15.01",
-    "lotImport": "IMPORT-SAGE-20260715",
+    "source": "Reprise de stock (jeu de démonstration)",
+    "lotImport": "IMPORT-DEMO-20260715",
     "dateImport": "2026-07-15",
     "quantiteImportee": 50,
     "valoriseSage": true,
@@ -4301,8 +4301,8 @@
     "stock": 24,
     "emplacement": "Rayon C — Casier 3",
     "fournisseur": "NATIFOURN",
-    "source": "SAGE_100_GESTION_COMMERCIALE_15.01",
-    "lotImport": "IMPORT-SAGE-20260715",
+    "source": "Reprise de stock (jeu de démonstration)",
+    "lotImport": "IMPORT-DEMO-20260715",
     "dateImport": "2026-07-15",
     "quantiteImportee": 24,
     "valoriseSage": true,
@@ -4325,8 +4325,8 @@
     "stock": 50,
     "emplacement": "Rayon D — Casier 4",
     "fournisseur": "MEDIPLUS",
-    "source": "SAGE_100_GESTION_COMMERCIALE_15.01",
-    "lotImport": "IMPORT-SAGE-20260715",
+    "source": "Reprise de stock (jeu de démonstration)",
+    "lotImport": "IMPORT-DEMO-20260715",
     "dateImport": "2026-07-15",
     "quantiteImportee": 50,
     "valoriseSage": true,
@@ -4396,7 +4396,7 @@
     "secteur": "Médecine générale",
     "prix": 8000,
     "tarifProvisoire": false,
-    "source": "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction le 01/09/2026",
+    "source": "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction",
     "statut": "actif",
     "tarifArreteLe": "2026-09-01"
    }
@@ -5523,7 +5523,7 @@
     "prixAValider": false,
     "motifPrix": null,
     "aArbitrer": null,
-    "arbitrage": "Prix arrêté par la Direction le 26/08/2026 — la grille ne le portait pas. Aligné sur les sérologies voisines : hépatite B et TPHA, 2 500 / 3 500.",
+    "arbitrage": "Prix arrêté par la Direction — la grille ne le portait pas. Aligné sur les sérologies voisines : hépatite B et TPHA, 2 500 / 3 500.",
     "source": "Tarifs des analyses de laboratoire BAGUIDI",
     "statut": "actif"
    },
@@ -5667,7 +5667,7 @@
     "prixAValider": false,
     "motifPrix": null,
     "aArbitrer": null,
-    "arbitrage": "Tarif assuré arrêté par la Direction le 26/08/2026 — la grille ne le portait pas. Déduit du rapport moyen assuré / non assuré du laboratoire (1,47).",
+    "arbitrage": "Tarif assuré arrêté par la Direction — la grille ne le portait pas. Déduit du rapport moyen assuré / non assuré du laboratoire (1,47).",
     "source": "Tarifs des analyses de laboratoire BAGUIDI",
     "statut": "actif"
    },
@@ -6477,7 +6477,7 @@
     "prixAValider": false,
     "motifPrix": null,
     "aArbitrer": null,
-    "arbitrage": "Prix arrêté par la Direction le 26/08/2026 — la grille ne le portait pas. Aligné sur les poses voisines : prise de voie veineuse et pose de transfusion.",
+    "arbitrage": "Prix arrêté par la Direction — la grille ne le portait pas. Aligné sur les poses voisines : prise de voie veineuse et pose de transfusion.",
     "source": "Tarifs des actes médico-infirmiers (AMI) BAGUIDI",
     "statut": "actif"
    },
@@ -7309,7 +7309,7 @@
      "maternite"
     ],
     "statut": "actif",
-    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction le 24/08/2026"
+    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction"
    },
    {
     "id": "SOI02",
@@ -7327,7 +7327,7 @@
      "maternite"
     ],
     "statut": "actif",
-    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction le 24/08/2026"
+    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction"
    },
    {
     "id": "SOI03",
@@ -7345,7 +7345,7 @@
      "maternite"
     ],
     "statut": "actif",
-    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction le 24/08/2026"
+    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction"
    },
    {
     "id": "SOI04",
@@ -7363,7 +7363,7 @@
      "maternite"
     ],
     "statut": "actif",
-    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction le 24/08/2026"
+    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction"
    },
    {
     "id": "SOI05",
@@ -7380,7 +7380,7 @@
      "hospitalisation"
     ],
     "statut": "actif",
-    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction le 24/08/2026"
+    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction"
    },
    {
     "id": "SOI06",
@@ -7397,7 +7397,7 @@
      "hospitalisation"
     ],
     "statut": "actif",
-    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction le 24/08/2026"
+    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction"
    },
    {
     "id": "SOI07",
@@ -7414,7 +7414,7 @@
      "hospitalisation"
     ],
     "statut": "actif",
-    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction le 24/08/2026"
+    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction"
    },
    {
     "id": "SOI08",
@@ -7431,7 +7431,7 @@
      "hospitalisation"
     ],
     "statut": "actif",
-    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction le 24/08/2026"
+    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction"
    },
    {
     "id": "SOI09",
@@ -7448,7 +7448,7 @@
      "hospitalisation"
     ],
     "statut": "actif",
-    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction le 24/08/2026"
+    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction"
    },
    {
     "id": "SOI10",
@@ -7465,7 +7465,7 @@
      "hospitalisation"
     ],
     "statut": "actif",
-    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction le 24/08/2026"
+    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction"
    },
    {
     "id": "SOI11",
@@ -7482,7 +7482,7 @@
      "hospitalisation"
     ],
     "statut": "actif",
-    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction le 24/08/2026"
+    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction"
    },
    {
     "id": "SOI12",
@@ -7499,7 +7499,7 @@
      "hospitalisation"
     ],
     "statut": "actif",
-    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction le 24/08/2026"
+    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction"
    },
    {
     "id": "SOI13",
@@ -7516,7 +7516,7 @@
      "salle_soins"
     ],
     "statut": "actif",
-    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction le 24/08/2026"
+    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction"
    },
    {
     "id": "SOI14",
@@ -7533,7 +7533,7 @@
      "salle_soins"
     ],
     "statut": "actif",
-    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction le 24/08/2026"
+    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction"
    },
    {
     "id": "SOI15",
@@ -7550,7 +7550,7 @@
      "salle_soins"
     ],
     "statut": "actif",
-    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction le 24/08/2026"
+    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction"
    }
   ],
   "pathologies": [

@@ -191,7 +191,7 @@ void main() {
   // --- ÉCRANS DE TARIFICATION DU BUILD SANS JEU (Direction, 24/11/2026) : état vide clair, aucune exception sur des collections vides. ---
   const ecransTarification = [
     'cfg-tarifs', 'cfg-catalogue', 'cfg-certificats', 'cfg-types-piece', 'cfg-imagerie-catalogue', 'm1-pieces', 'm2-tarifs-consultation', 'm5-catalogue',
-    'm9-compagnies', 'm9-conventions', 'm10-primes', 'm10-sanctions', 'm13-repertoire-ambulances', 'm6-etiquetage', 'm3-chambres',
+    'm9-compagnies', 'm9-conventions', 'm10-primes', 'm10-sanctions', 'm13-repertoire-ambulances', 'm6-etiquetage', 'm6-import-grand-stock', 'm3-chambres',
   ];
   for (final e in ecransTarification) {
     casM14("build sans jeu : « $e » s’ouvre sans exception sur des données vidées", (t) async {

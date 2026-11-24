@@ -5,7 +5,7 @@
  "libelleManifeste": "Import de migration",
  "acces": "ouvert",
  "titre": "Import de migration",
- "description": "Reprise des données existantes (SAGE, classeurs, jeux de départ) avec traçabilité complète.",
+ "description": "Reprise des données existantes (inventaire de stock, classeurs, jeux de départ) avec traçabilité complète.",
  "fil": [
   "Accueil",
   "Poste mère",

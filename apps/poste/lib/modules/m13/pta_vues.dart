@@ -805,7 +805,7 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
         titre: 'Référentiels du plan',
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(
-              'Modèle proposé par la Direction (16/11/2026) : chaque élément semé est une proposition à valider. ${peutRegler ? 'Vous les réglez (geste « ${gesteReserve(gestePtaRegler)!.libelle} »).' : 'Ils se règlent sous le geste « ${gesteReserve(gestePtaRegler)!.libelle} », que votre profil ne détient pas.'} Périodicité, seuil de retard et préfixe de numérotation se règlent aux Paramètres (famille « Plan de travail annuel »).',
+              'Modèle proposé : chaque élément semé est une proposition à valider. ${peutRegler ? 'Vous les réglez (geste « ${gesteReserve(gestePtaRegler)!.libelle} »).' : 'Ils se règlent sous le geste « ${gesteReserve(gestePtaRegler)!.libelle} », que votre profil ne détient pas.'} Périodicité, seuil de retard et préfixe de numérotation se règlent aux Paramètres (famille « Plan de travail annuel »).',
               style: _petit),
           const SizedBox(height: 12),
           bloc(ptaCollectionAxes, 'Axes', x.axes),
@@ -919,7 +919,7 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
             ColonneEtat(libelle: 'Observations', valeur: (r) => r['observations']),
           ], lignes: actions), titre: 'Suivi'),
           if (ptaSemenceAxes().isNotEmpty && [...x.axes, ...x.etats, ...x.financements].any((f) => f['aValider'] == true))
-            const BlocTexte('Référentiels du plan : certains éléments sont des propositions à valider par la Direction (modèle proposé le 16/11/2026).', italique: true),
+            const BlocTexte('Référentiels du plan : certains éléments sont des propositions à valider.', italique: true),
         ],
         signatures: x.signataires);
   }

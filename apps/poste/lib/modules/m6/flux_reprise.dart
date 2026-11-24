@@ -8,15 +8,16 @@ import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../kit/validation_poste.dart';
+import '../cfg/cfb_livraison.dart';
 import '../../shell/contexte_ecran.dart';
 import 'flux_commun.dart';
 
-/// `m6-import-grand-stock` — « Importation Grand Stock ». Le stock initial n'a pas été saisi : il provient de l'import de l'inventaire « Grand Stock » (SAGE 100, arrêté au 15/07/2026).
-/// Chaque article conserve sa source, son lot d'import et sa quantité d'origine, afin de distinguer les données reprises des mouvements opérationnels ultérieurs.
+/// `m6-import-grand-stock` — « Importation Grand Stock ». Le stock initial n'est pas saisi : il provient de l'import d'un fichier d'inventaire du Grand Stock (analysé en entier
+/// avant toute écriture). Chaque article conserve son lot d'import et sa quantité d'origine, afin de distinguer les données reprises des mouvements opérationnels ultérieurs.
 ///
-/// Le document FAIT FOI sur ce qu'il porte ; la valorisation que la clinique saisit pour les références qu'il ne valorise pas est une SURCOUCHE (collection
-/// `valorisationsSage`, datée et signée, source OBLIGATOIRE) — jamais une réécriture. Le référentiel (184 articles, catalogue tarifaire) est ENGENDRÉ depuis la
-/// maquette (`ReferentielSage`) ; les prix ne sont jamais inventés.
+/// Le document FAIT FOI sur ce qu'il porte ; la valorisation que la clinique saisit pour les références qu'il ne valorise pas est une SURCOUCHE (collection technique
+/// `valorisationsSage`, datée et signée, source OBLIGATOIRE) — jamais une réécriture. La livraison SANS JEU ne porte aucun article repris : les trois onglets sont vides
+/// et l'import du fichier est proposé (Direction, 24/11/2026). Le référentiel de démonstration (184 articles) n'existe que dans le build avec jeu.
 class EcranReprise extends StatelessWidget with EcranMaquette {
   const EcranReprise({super.key});
 
@@ -25,11 +26,11 @@ class EcranReprise extends StatelessWidget with EcranMaquette {
 
   @override
   String get description =>
-      'Traçabilité du lot de migration : inventaire « Grand Stock » repris comme situation initiale du stock.';
+      'Reprise du stock initial du Grand Stock par import d’un fichier d’inventaire.';
 
   @override
   String get regle =>
-      'Le stock initial n’a pas été saisi manuellement : il provient de l’import de l’inventaire SAGE 100. Chaque article conserve sa source, son lot d’import et sa quantité d’origine, afin de distinguer les données reprises des mouvements opérationnels ultérieurs.';
+      'Le stock initial n’est pas saisi manuellement : il provient de l’import d’un fichier d’inventaire. Chaque article conserve son lot d’import et sa quantité d’origine, afin de distinguer les données reprises des mouvements opérationnels ultérieurs.';
 
   @override
   Widget build(BuildContext context) {
@@ -39,16 +40,16 @@ class EcranReprise extends StatelessWidget with EcranMaquette {
     return ListenableBuilder(
       listenable: Listenable.merge([col, reglages, c.magasin.collection(valCollectionValidations)]),
       builder: (context, _) {
-        final ref = ReferentielSage.instance;
+        final ref = LivraisonJeu.avecJeu ? ReferentielReprise.instance : ReferentielReprise.vide;
         final articles = ref.articles;
         final valo = col.actives;
         final k = kpisReprise(articles, valo);
         final lot = ref.lot;
-        final concordant = ref.totalUnites == lot['totalUnites'];
-        final tirage = DateTime.tryParse('${lot['dateTirage']}');
+        final vide = articles.isEmpty;
+        final concordant = vide || ref.totalUnites == lot['totalUnites'];
         // La validation est ÉCRITE au magasin (fiche `repriseStock` de `reglages`) et relue ici : le lot du référentiel est une constante qui ne porte jamais l'état.
         final validation = reglages.parId('repriseStock');
-        final validee = validation != null && validation['lotReference'] == '${lot['reference']}';
+        final validee = !vide && validation != null && validation['lotReference'] == '${lot['reference']}';
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           KpiGrilleSigh(kpis: [
             KpiSigh(
@@ -81,72 +82,73 @@ class EcranReprise extends StatelessWidget with EcranMaquette {
                 indice: k.indiceValorises),
           ]),
           const SizedBox(height: 16),
-          CarteSigh(
-            titre: 'Lot de migration',
-            actions: [
-              // La validation de la reprise ENGAGE le Gestionnaire de Stock et est journalisée : elle n'est pas offerte à qui ne fait que lire.
-              if (c.droit.editer)
+          if (!vide) ...[
+            CarteSigh(
+              titre: 'Validation de la reprise',
+              actions: [
+                // La validation de la reprise ENGAGE le Gestionnaire de Stock et est journalisée : elle n'est pas offerte à qui ne fait que lire.
+                if (c.droit.editer)
+                  BoutonSigh(
+                      libelle: 'Valider la reprise',
+                      icone: LucideIcons.badgeCheck,
+                      taille: TailleBouton.sm,
+                      onPressed: () => _valider(context, c, articles.length, '${lot['reference']}')),
                 BoutonSigh(
-                    libelle: 'Valider la reprise',
-                    icone: LucideIcons.badgeCheck,
+                    libelle: 'Éditer le bordereau',
+                    icone: LucideIcons.printer,
                     taille: TailleBouton.sm,
-                    onPressed: () => _valider(context, c, articles.length, '${lot['reference']}')),
-              BoutonSigh(
-                  libelle: 'Éditer le bordereau',
-                  icone: LucideIcons.printer,
-                  taille: TailleBouton.sm,
-                  variante: VarianteBouton.secondaire,
-                  onPressed: () => _bordereau(context, ref)),
-            ],
-            child: DescListeSigh([
-              ('Référence du lot', cellMono('${lot['reference']}', taille: 14, couleur: JetonsShell.slate800)),
-              ('Système d’origine', lot['source']),
-              ('Document source', lot['document']),
-              ('Date d’arrêté', dateDe(lot['dateArrete'])),
-              ('Date de tirage', tirage == null ? '—' : dateHeure(tirage)),
-              ('Tenue de compte', lot['devise']),
-              ('Méthode de valorisation', '${lot['valorisation']} (coût unitaire moyen pondéré)'),
-              ('Total du document', '${nombre(lot['totalUnites'])} unités — ${money(lot['totalValorise'])}'),
-              (
-                'Contrôle de cohérence',
-                concordant
-                    ? const BadgeSigh('Quantités concordantes', ton: TonSigh.succes)
-                    : BadgeSigh('Écart de ${nombre((ref.totalUnites - n(lot['totalUnites'])).abs())} unités',
-                        ton: TonSigh.danger)
-              ),
-              (
-                'Validation Gestionnaire de Stock',
-                validee
-                    ? BadgeSigh('${validation['valideePar']}, le ${dateDe(validation['valideeLe'])}', ton: TonSigh.succes)
-                    : const BadgeSigh('En attente', ton: TonSigh.attention)
-              ),
-            ]),
-          ),
+                    variante: VarianteBouton.secondaire,
+                    onPressed: () => _bordereau(context, ref)),
+              ],
+              child: DescListeSigh([
+                ('Référence du lot', cellMono('${lot['reference']}', taille: 14, couleur: JetonsShell.slate800)),
+                ('Total du fichier', '${nombre(lot['totalUnites'])} unités — ${money(lot['totalValorise'])}'),
+                (
+                  'Contrôle de cohérence',
+                  concordant
+                      ? const BadgeSigh('Quantités concordantes', ton: TonSigh.succes)
+                      : BadgeSigh('Écart de ${nombre((ref.totalUnites - n(lot['totalUnites'])).abs())} unités',
+                          ton: TonSigh.danger)
+                ),
+                (
+                  'Validation Gestionnaire de Stock',
+                  validee
+                      ? BadgeSigh('${validation['valideePar']}, le ${dateDe(validation['valideeLe'])}', ton: TonSigh.succes)
+                      : const BadgeSigh('En attente', ton: TonSigh.attention)
+                ),
+              ]),
+            ),
+          ],
           const SizedBox(height: 16),
           OngletsSigh(onglets: [
             OngletDef(
                 id: 'articles',
                 libelle: 'Articles repris',
                 compte: articles.length,
-                construire: (ctx) => _articles(ref, valo)),
+                construire: (ctx) => vide ? _videImport(ctx) : _articles(ref, valo)),
             OngletDef(
                 id: 'anomalies',
                 libelle: 'Points à traiter',
                 compte: k.nonValorises,
-                construire: (ctx) => _points(ctx, c, ref, valo)),
+                construire: (ctx) => vide ? const VideSigh('Aucun point à traiter.', icone: LucideIcons.circleCheck) : _points(ctx, c, ref, valo)),
             OngletDef(
                 id: 'rapprochement',
                 libelle: 'Rapprochement au catalogue tarifaire',
-                construire: (ctx) => _rapprochement(ref)),
+                construire: (ctx) => vide
+                    ? const VideSigh('Aucun rapprochement.', indice: 'Le rapprochement au catalogue tarifaire se fait une fois le fichier d’inventaire importé.')
+                    : _rapprochement(ref)),
           ]),
-          const SourceFlux(
-              'Inventaire « Grand Stock » — SAGE 100 Gestion commerciale 15.01, arrêté au 15/07/2026.'),
         ]);
       },
     );
   }
 
-  Widget _articles(ReferentielSage ref, List<Fiche> valo) => TableauSigh(
+  /// L'état vide : aucun article n'est repris. L'import du fichier (modèle, vérification, import), au-dessus sur le même écran, est la seule suite.
+  Widget _videImport(BuildContext ctx) => const VideSigh('Aucun article repris.',
+      icone: LucideIcons.packageOpen,
+      indice: 'Importez le fichier d’inventaire du Grand Stock avec le formulaire d’import ci-dessus : il est analysé en entier avant toute écriture, puis validé par le Gestionnaire de Stock.');
+
+  Widget _articles(ReferentielReprise ref, List<Fiche> valo) => TableauSigh(
         lignes: [
           for (final a in ref.articles)
             {
@@ -162,7 +164,7 @@ class EcranReprise extends StatelessWidget with EcranMaquette {
               'valorise': a.valorise,
             }
         ],
-        nomExport: 'reprise-sage',
+        nomExport: 'reprise-stock',
         taillePage: 25,
         triInitial: 'code',
         filtres: [
@@ -178,7 +180,7 @@ class EcranReprise extends StatelessWidget with EcranMaquette {
         colonnes: [
           ColonneTableau(
               cle: 'code',
-              libelle: 'Référence SAGE',
+              libelle: 'Référence',
               sansCoupure: true,
               texte: (a) => '${a['code']}',
               rendu: (_, a) => cellMono('${a['code']}', poids: FontWeight.w600, couleur: JetonsShell.navy800)),
@@ -221,15 +223,9 @@ class EcranReprise extends StatelessWidget with EcranMaquette {
         ],
       );
 
-  Widget _points(BuildContext ctx, ContexteEcran c, ReferentielSage ref, List<Fiche> valo) {
+  Widget _points(BuildContext ctx, ContexteEcran c, ReferentielReprise ref, List<Fiche> valo) {
     final aTraiter = ref.articles.where((a) => !a.valorise).toList();
-    final unites = aTraiter.fold<num>(0, (t, a) => t + a.quantite);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      NoteSigh(
-          '${aTraiter.length} article(s) figurent à l’inventaire SAGE sans prix de revient unitaire, pour ${nombre(unites)} unités. Aucun document ne les tarife : le catalogue « Tarifs des médicaments » a lui aussi ses colonnes de prix vierges, et une seule de ces références y figure — sans montant. Les inventer fabriquerait une valeur de stock que personne n’a arrêtée.\nLa saisie est donc ouverte ici, référence par référence. Elle ne modifie pas le document SAGE, qui continue de faire foi sur ce qu’il porte : la valorisation est enregistrée à part, datée et signée.',
-          ton: TonSigh.attention,
-          icone: LucideIcons.circleHelp),
-      const SizedBox(height: 12),
       TableauSigh(
         lignes: [
           for (final a in aTraiter)
@@ -289,12 +285,12 @@ class EcranReprise extends StatelessWidget with EcranMaquette {
               triable: false,
               texte: (a) {
                 final v = valorisationDe(a['code'], valo);
-                return v == null ? 'absente du document SAGE' : '${v['source'] ?? 'source non précisée'}';
+                return v == null ? 'absente du document' : '${v['source'] ?? 'source non précisée'}';
               },
               rendu: (_, a) {
                 final v = valorisationDe(a['code'], valo);
                 if (v == null) {
-                  return const Text('absente du document SAGE',
+                  return const Text('absente du document',
                       style: TextStyle(fontSize: 12, color: JetonsShell.slate400));
                 }
                 return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -315,17 +311,17 @@ class EcranReprise extends StatelessWidget with EcranMaquette {
             BoutonIcone(
                 icone: a['reste'] == true ? LucideIcons.pencilLine : LucideIcons.rotateCcw,
                 libelle: a['reste'] == true ? 'Valoriser' : 'Corriger la valorisation',
-                onPressed: () => _saisirValorisation(cx, c, a['_a'] as ArticleSage)),
+                onPressed: () => _saisirValorisation(cx, c, a['_a'] as ArticleReprise)),
         ],
       ),
       const SizedBox(height: 12),
       const NoteSigh(
-          'Le seuil d’alerte ne figure pas non plus dans le document SAGE. Le système propose 20 % de la quantité relevée (minimum 5 unités) ; ces valeurs doivent être arrêtées article par article avec le Gestionnaire de Stock et le Pharmacien avant la mise en service des alertes.',
+          'Le seuil d’alerte n’est pas porté par le fichier. Le système propose 20 % de la quantité relevée (minimum 5 unités) ; ces valeurs doivent être arrêtées article par article avec le Gestionnaire de Stock et le Pharmacien avant la mise en service des alertes.',
           ton: TonSigh.info),
     ]);
   }
 
-  Widget _rapprochement(ReferentielSage ref) {
+  Widget _rapprochement(ReferentielReprise ref) {
     final lignes = ref.rapprochement();
     final absents = lignes.where((l) => l.correspondance == 'absente').length;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -353,7 +349,7 @@ class EcranReprise extends StatelessWidget with EcranMaquette {
       ]),
       const SizedBox(height: 12),
       const NoteSigh(
-          'Le catalogue « Tarifs des médicaments et accessoires » recense les articles vendables ; l’inventaire SAGE recense les articles détenus. Le rapprochement ci-dessous permet d’attribuer un prix à chaque désignation du catalogue à partir du CMUP relevé (vente au prix d’achat), et de repérer les articles du catalogue absents du stock.',
+          'Le catalogue « Tarifs des médicaments et accessoires » recense les articles vendables ; l’inventaire recense les articles détenus. Le rapprochement ci-dessous permet d’attribuer un prix à chaque désignation du catalogue à partir du CMUP relevé (vente au prix d’achat), et de repérer les articles du catalogue absents du stock.',
           ton: TonSigh.info),
       const SizedBox(height: 12),
       TableauSigh(
@@ -453,7 +449,7 @@ class EcranReprise extends StatelessWidget with EcranMaquette {
   }
 
   /// Le bordereau : le total est refait depuis les lignes imprimées ; on ne totalise pas un prix de revient UNITAIRE (la somme de prix unitaires ne désigne aucune grandeur).
-  PieceA4 pieceBordereau(ReferentielSage ref,
+  PieceA4 pieceBordereau(ReferentielReprise ref,
       {required String utilisateur, required DateTime edite, required String reference}) {
     final lot = ref.lot;
     return PieceA4(
@@ -464,8 +460,6 @@ class EcranReprise extends StatelessWidget with EcranMaquette {
       edite: edite,
       cartouche: [
         ('Référence du lot', '${lot['reference']}'),
-        ('Système d’origine', '${lot['source']}'),
-        ('Date d’arrêté', dateDe(lot['dateArrete'])),
         ('Articles repris', nombre(ref.articles.length)),
         ('Unités', nombre(ref.totalUnites)),
         ('Valeur reprise', money(ref.totalValeur)),
@@ -508,7 +502,7 @@ class EcranReprise extends StatelessWidget with EcranMaquette {
     );
   }
 
-  Future<void> _bordereau(BuildContext ctx, ReferentielSage ref) {
+  Future<void> _bordereau(BuildContext ctx, ReferentielReprise ref) {
     final c = ContexteEcran.of(ctx);
     return afficherApercu(
         ctx,
@@ -520,14 +514,14 @@ class EcranReprise extends StatelessWidget with EcranMaquette {
 
   /// La saisie du prix de revient d'une référence que le document ne valorise pas. La SOURCE est obligatoire : un prix de revient sans origine est exactement le problème
   /// qu'on cherche à résoudre.
-  void _saisirValorisation(BuildContext ctx, ContexteEcran c, ArticleSage article) {
+  void _saisirValorisation(BuildContext ctx, ContexteEcran c, ArticleReprise article) {
     final col = c.magasin.collection('valorisationsSage');
     final ancienne = valorisationDe(article.code, col.actives);
     modaleSaisie(ctx,
         titre: '${ancienne != null ? 'Corriger la valorisation' : 'Valoriser'} — ${article.designation}',
         taille: TailleModale.md,
         entete: NoteSigh(
-            '${article.designation} — ${nombre(article.quantite)} unité(s) en stock. Cette référence figure à l’inventaire SAGE sans prix de revient. La valeur saisie ici ne modifie pas le document : elle est enregistrée à part, avec son auteur et sa date, pour que l’audit distingue toujours ce que le document portait de ce que la clinique a décidé.',
+            '${article.designation} — ${nombre(article.quantite)} unité(s) en stock. Cette référence figure à l’inventaire sans prix de revient. La valeur saisie ici ne modifie pas le document : elle est enregistrée à part, avec son auteur et sa date, pour que l’audit distingue toujours ce que le document portait de ce que la clinique a décidé.',
             ton: TonSigh.info),
         champs: const [
           ChampDef(

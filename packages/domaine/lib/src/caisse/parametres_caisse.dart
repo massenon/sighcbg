@@ -266,5 +266,5 @@ Map<String, Object?> natureFactureConsommablesSemence({required int ordre}) => {
       'secteur': 'Pharmacie',
       'ordre': ordre,
       'aConfirmer': true,
-      'source': 'Graine « à valider » : réponses de la Direction du 23/11/2026 (nature « consommable », brouillard de caisse par médicaments, consommables et actes).',
+      'source': 'Graine « à valider » (nature « consommable », brouillard de caisse par médicaments, consommables et actes).',
     };

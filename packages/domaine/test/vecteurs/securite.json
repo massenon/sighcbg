@@ -9037,7 +9037,7 @@
       "libelleCourt": "Biologiste",
       "definiLe": "2026-08-24",
       "definiPar": "Direction",
-      "motif": "Le laboratoire consulte l’identité du patient, il ne tient pas son dossier médical. Rôle renommé « Biologiste médical » sur décision de la Direction du 24/08/2026."
+      "motif": "Le laboratoire consulte l’identité du patient, il ne tient pas son dossier médical. Rôle renommé « Biologiste médical » sur décision de la Direction."
      }
     ]
    },
@@ -9327,7 +9327,7 @@
       "libelleCourt": "Biologiste",
       "definiLe": "2026-08-24",
       "definiPar": "Direction",
-      "motif": "Le laboratoire consulte l’identité du patient, il ne tient pas son dossier médical. Rôle renommé « Biologiste médical » sur décision de la Direction du 24/08/2026."
+      "motif": "Le laboratoire consulte l’identité du patient, il ne tient pas son dossier médical. Rôle renommé « Biologiste médical » sur décision de la Direction."
      }
     ]
    },
@@ -10315,7 +10315,7 @@
       "libelleCourt": "Biologiste",
       "definiLe": "2026-08-24",
       "definiPar": "Direction",
-      "motif": "Le laboratoire consulte l’identité du patient, il ne tient pas son dossier médical. Rôle renommé « Biologiste médical » sur décision de la Direction du 24/08/2026."
+      "motif": "Le laboratoire consulte l’identité du patient, il ne tient pas son dossier médical. Rôle renommé « Biologiste médical » sur décision de la Direction."
      }
     ]
    },
@@ -10556,7 +10556,7 @@
       "libelleCourt": "Biologiste",
       "definiLe": "2026-08-24",
       "definiPar": "Direction",
-      "motif": "Le laboratoire consulte l’identité du patient, il ne tient pas son dossier médical. Rôle renommé « Biologiste médical » sur décision de la Direction du 24/08/2026."
+      "motif": "Le laboratoire consulte l’identité du patient, il ne tient pas son dossier médical. Rôle renommé « Biologiste médical » sur décision de la Direction."
      }
     ]
    },
@@ -12382,7 +12382,7 @@
       "libelleCourt": "Biologiste",
       "definiLe": "2026-08-24",
       "definiPar": "Direction",
-      "motif": "Le laboratoire consulte l’identité du patient, il ne tient pas son dossier médical. Rôle renommé « Biologiste médical » sur décision de la Direction du 24/08/2026."
+      "motif": "Le laboratoire consulte l’identité du patient, il ne tient pas son dossier médical. Rôle renommé « Biologiste médical » sur décision de la Direction."
      }
     ]
    },
@@ -12530,7 +12530,7 @@
       "libelleCourt": "Biologiste",
       "definiLe": "2026-08-24",
       "definiPar": "Direction",
-      "motif": "Le laboratoire consulte l’identité du patient, il ne tient pas son dossier médical. Rôle renommé « Biologiste médical » sur décision de la Direction du 24/08/2026."
+      "motif": "Le laboratoire consulte l’identité du patient, il ne tient pas son dossier médical. Rôle renommé « Biologiste médical » sur décision de la Direction."
      }
     ]
    },
@@ -12552,7 +12552,7 @@
      "libelleCourt": "Biologiste",
      "definiLe": "2026-08-24",
      "definiPar": "Direction",
-     "motif": "Le laboratoire consulte l’identité du patient, il ne tient pas son dossier médical. Rôle renommé « Biologiste médical » sur décision de la Direction du 24/08/2026."
+     "motif": "Le laboratoire consulte l’identité du patient, il ne tient pas son dossier médical. Rôle renommé « Biologiste médical » sur décision de la Direction."
     }
    ],
    "toasts": [
@@ -18699,7 +18699,7 @@
    "poste": "Directrice de l’Administration et des Finances",
    "fonction": "direction"
   },
-  "detail": "BICHIASI Cezoune SichovianAgentBICHIASI Cezoune SichovianPosteDirecteur MédicalQualitéMédecinPrescritOuiExécute les soinsNonSuperviseNonRéalise l’imagerieNonOrigine de la ficheDérivé de l’organigramme ; effectifs confirmés par la Direction le 24/08/2026Prescrit ordonnances et soins, dans tous les secteurs.",
+  "detail": "BICHIASI Cezoune SichovianAgentBICHIASI Cezoune SichovianPosteDirecteur MédicalQualitéMédecinPrescritOuiExécute les soinsNonSuperviseNonRéalise l’imagerieNonOrigine de la ficheDérivé de l’organigramme ; effectifs confirmés par la DirectionPrescrit ordonnances et soins, dans tous les secteurs.",
   "edition": {
    "apres": {
     "personnelId": "EMP01",
@@ -18714,7 +18714,7 @@
      "hospitalisation"
     ],
     "statut": "actif",
-    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction le 24/08/2026"
+    "source": "Dérivé de l’organigramme ; effectifs confirmés par la Direction"
    },
    "toasts": [
     {

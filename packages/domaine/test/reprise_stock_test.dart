@@ -10,12 +10,12 @@ import 'aide_vecteurs.dart';
 
 void main() {
   final v = lireVecteurs('reprise');
-  final ref = ReferentielSage.instance;
+  final ref = ReferentielReprise.instance;
 
   test('le lot d\'import et l\'inventaire sont ceux du document (184 articles, 12 080 unités)', () {
     expect(ref.articles.length, 184);
     expect(ref.totalUnites, 12080);
-    expect(ref.lot['reference'], 'IMPORT-SAGE-20260715');
+    expect(ref.lot['reference'], 'IMPORT-DEMO-20260715');
     expect(ref.lot['totalUnites'], ref.totalUnites, reason: 'contrôle de cohérence « Quantités concordantes »');
   });
 

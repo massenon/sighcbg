@@ -348,7 +348,7 @@ TbaPharmacien tbaPharmacien({
       vide: 'Le compte Pharmacie a été fermé — la pharmacie est tenue par la caisse.',
       ton: 'warning',
       icone: 'info',
-      note: 'Décision de la Direction du 24/08/2026 : le stock de détail et la pharmacie d’urgence sont rattachés au compte Caissier. Rien n’a été supprimé — les mouvements signés par ce rôle restent attribuables.',
+      note: 'Le stock de détail et la pharmacie d’urgence sont rattachés au compte Caissier. Rien n’a été supprimé — les mouvements signés par ce rôle restent attribuables.',
     ),
     kpis: [
       TbaKpi('Références en pharmacie', nombre(med.length), ton: 'navy', icone: 'pill'),
@@ -640,7 +640,7 @@ TbaRh tbaRh({required Iterable<FicheTba> personnel, required Iterable<FicheTba> 
       vide: 'Le compte RH a été fermé — les ressources humaines relèvent de la DAF.',
       ton: 'warning',
       icone: 'info',
-      note: 'Décision de la Direction du 24/08/2026. Le rôle est archivé, non supprimé : la Direction pourra le recréer depuis la matrice des droits sans retoucher le logiciel.',
+      note: 'Le rôle est archivé, non supprimé : la Direction pourra le recréer depuis la matrice des droits sans retoucher le logiciel.',
     ),
     kpis: [
       TbaKpi('Effectif total', nombre(p.length), indice: 'Organigramme : 44 agents', ton: 'navy', icone: 'users-round'),

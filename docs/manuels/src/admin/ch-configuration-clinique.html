@@ -284,7 +284,7 @@
   <li>Saisir le <b>Prix non assuré (FCFA)</b> : un montant entier, strictement positif.</li>
   <li>Choisir la <b>Colonne assurée</b> : « Un montant » (puis saisir le <b>Prix assuré</b>), « NON COUVERT par les assurances », « Non renseignée » (ligne non facturable à l’assuré) ou « Prix unique ».</li>
   <li>Vérifier la <b>Date d’effet</b> (au plus tôt aujourd’hui ; une date antérieure se coche en dessous et se motive, réservée à la DAF et à la Direction).</li>
-  <li>Saisir le <b>Motif du changement</b> (obligatoire) : d’où vient ce prix (« Grille tarifaire reçue de la Direction le 16/11/2026 »).</li>
+  <li>Saisir le <b>Motif du changement</b> (obligatoire) : d’où vient ce prix (« Grille tarifaire reçue de la Direction »).</li>
   <li>Cliquer sur <b>Enregistrer</b> pour <b>proposer</b> le prix (repère 2), ou sur <b>Valider</b> pour le <b>mettre en vigueur</b> tout de suite (repère 3, si vous décidez les prix).</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-08-tarifs-tarifer-vide" data-recadrage="200,0,1040,760" data-cibles='[{"cle": "kit:champ:prixNonAssure", "de": "gauche", "num": 1}, {"cle": "kit:champ:motif", "de": "gauche", "num": 2}, {"bouton": "Enregistrer", "de": "haut", "num": 3}, {"bouton": "Valider", "de": "haut", "num": 4}]'>
@@ -379,12 +379,12 @@
 <li><span class="num-rouge">1</span>Le compteur a baissé.</li>
 </ul>
 <h3 id="cfg-tarifs-lot">Valider les prix provisoires en lot</h3>
-<p>Dérogation expresse de la Direction (21/11/2026) à la règle « un geste = un élément » : on peut valider <b>plusieurs prix provisoires d’un coup</b>, avec un motif commun. Chaque prix reçoit pourtant sa <b>propre version</b> et sa <b>propre ligne de journal</b>, plus une ligne pour le lot : rien n’est écrasé.</p>
+<p>Dérogation expresse de la Direction à la règle « un geste = un élément » : on peut valider <b>plusieurs prix provisoires d’un coup</b>, avec un motif commun. Chaque prix reçoit pourtant sa <b>propre version</b> et sa <b>propre ligne de journal</b>, plus une ligne pour le lot : rien n’est écrasé.</p>
 <ol class="etapes">
   <li>Cliquer sur <b>Valider les prix provisoires (5)</b> (repère 1). La fenêtre liste chaque prix provisoire : code, prestation, prix non assuré, prix assuré, secteur.</li>
   <li>Cocher les lignes à valider, une par une, ou cliquer sur <b>Tout cocher</b> (repère 2). <b>Tout décocher</b> vide la sélection. Le compteur « 5 coché(s) sur 5 » se met à jour.</li>
   <li>Si une ligne cochée n’a <b>pas de secteur</b> (mention « à renseigner » en rouge), choisir le <b>secteur des lignes qui n’en ont pas</b> : il est posé sur ces lignes.</li>
-  <li>Saisir le <b>Motif de la validation</b>, écrit sur chacune des versions (« Grille tarifaire reçue de la Direction le 16/11/2026 »).</li>
+  <li>Saisir le <b>Motif de la validation</b>, écrit sur chacune des versions (« Grille tarifaire reçue de la Direction »).</li>
   <li>Cliquer sur <b>Valider les prix cochés</b> (repère 3).</li>
   <li>Lire le <b>récapitulatif</b> : « 5 prix validé(s), 0 refusé(s) », et, s’il y en a, chaque ligne refusée avec sa cause.</li>
 </ol>
@@ -902,7 +902,7 @@
 <h2 id="cfg-aib">3.21 Validations de l’AIB</h2>
 <p class="chapo">L’<b>acompte sur impôt (AIB)</b> est un impôt retenu sur certaines factures. Le logiciel ne l’arrête <b>jamais de lui-même</b> : un taux, une base, un compte se <b>valident</b> ici, chacun par une décision datée, motivée et tracée. Rien n’est écrasé : chaque validation ajoute une <b>version datée</b> ; la version « graine » (d’origine) reste lisible.</p>
 <ul>
-  <li><b>Cadre « Où en est la validation de l’AIB »</b> : les quatre étapes (comptes, base, branchement de l’IFU, barème) et leur statut : « À valider (graine) », « Validés : Direction le 30/10/2026 », « 1 arrêtée sur 5 ». Il change aussitôt après chaque validation.</li>
+  <li><b>Cadre « Où en est la validation de l’AIB »</b> : les quatre étapes (comptes, base, branchement de l’IFU, barème) et leur statut : « À valider (graine) », « Validés par la Direction », « 1 arrêtée sur 5 ». Il change aussitôt après chaque validation.</li>
   <li><b>Phrase « Vous pouvez… »</b> : dit ce que <b>votre profil</b> peut faire ; si un droit manque, elle nomme le droit, dit si la clinique l’a retiré ou s’il n’est pas accordé d’origine, et comment l’obtenir (Rôles et permissions ▸ Gestes réservés).</li>
   <li><b>Cinq onglets</b> : <b>Barème AIB</b>, <b>Base des factures fournisseurs</b>, <b>Branchement IFU</b>, <b>Comptes de l’AIB</b>, <b>Échéance de l’AIB</b>.</li>
   <li><b>Boutons</b> : <b>Arrêter ce taux</b> (sur chaque version de barème non arrêtée) ; <b>Valider cette version</b> (base, IFU, comptes, tant que la version en vigueur est la graine) ; <b>Enregistrer la validation</b> (formulaire).</li>
@@ -1721,7 +1721,7 @@
   <li><span class="num-rouge">1</span>(repère 3) L’écran Connexion : saisir de nouveau l’identifiant puis le mot de passe.</li>
 </ul>
 <h3 id="cfg-verrou-reglage">Régler le nombre d’échecs</h3>
-<p>Le nombre de mots de passe erronés tolérés au verrou est un <b>paramètre daté</b> : <code>securite.echecsDeverrouillageAvantDeconnexion</code>, <b>10</b> d’origine (décision de la Direction du 23/11/2026), de 1 à 100. Il se règle sur la mère, comme tout paramètre (voir 3.26).</p>
+<p>Le nombre de mots de passe erronés tolérés au verrou est un <b>paramètre daté</b> : <code>securite.echecsDeverrouillageAvantDeconnexion</code>, <b>10</b> d’origine, de 1 à 100. Il se règle sur la mère, comme tout paramètre (voir 3.26).</p>
 <ol class="etapes">
   <li>Sur la mère, ouvrir <span class="ch">Système ➔ Configuration Clinique ➔ Paramètres système</span>, onglet <b>Paramètres</b>.</li>
   <li>Repérer la carte <b>Mots de passe erronés au verrou avant déconnexion complète</b> : la valeur en vigueur, sa clé, son origine.</li>

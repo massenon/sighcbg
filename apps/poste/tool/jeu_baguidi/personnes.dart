@@ -32,7 +32,7 @@ const String domaineComptes = 'baguidi-clinique.bj';
 /// L'identifiant de l'administrateur système.
 const String identifiantAdmin = 'admin@$domaineComptes';
 
-const String _sourcePersonnel = 'Personnel réel de la Clinique Baguidi (Direction, 08/11/2026) ; champs personnels non remis, salaire d’attente à confirmer';
+const String _sourcePersonnel = 'Personnel réel de la Clinique Baguidi (Direction) ; champs personnels non remis, salaire d’attente à confirmer';
 
 /// Les douze vacataires des spécialités (J5), FICTIFS : aucun nom de personne, aucun cabinet, aucun numéro de téléphone.
 const List<(String, String)> _vacataires = [

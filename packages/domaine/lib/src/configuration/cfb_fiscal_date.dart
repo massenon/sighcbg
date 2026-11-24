@@ -492,7 +492,7 @@ CfaFiche cfbSemenceOrtbParametres() => {
       'libelle': 'Redevance ORTB',
       'famille': 'ORTB',
       ...PaiParametresOrtb.semence.fiche,
-      'source': 'Direction — précision du 20/08/2026',
+      'source': 'Paramètres d’origine',
       'modifieLe': null,
       'modifiePar': null,
       'motif': null,

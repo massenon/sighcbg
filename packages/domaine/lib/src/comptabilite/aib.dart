@@ -89,7 +89,7 @@ const List<Map<String, Object?>> aibSemencesReglages = [
     'valeur': 'clinique',
     'libelle': 'Qui supporte le prélèvement de 5 % : la clinique',
     'dateEffet': '2026-01-01',
-    'source': 'Décision de la Direction du 09/11/2026 (Q7) : la clinique supporte le prélèvement, réglage à arrêter avec le texte officiel',
+    'source': 'La clinique supporte le prélèvement, réglage à arrêter avec le texte officiel',
     'motif': 'Défaut de la Direction (date d’effet d’attente : début de l’exercice 2026).',
   },
   {
@@ -97,7 +97,7 @@ const List<Map<String, Object?>> aibSemencesReglages = [
     'valeur': 'desactive',
     'libelle': 'Brancher l’AIB sur les écritures d’achat : désactivé',
     'dateEffet': '2026-01-01',
-    'source': 'Décision de la Direction du 09/11/2026 (Q5) : branchement différé',
+    'source': 'Branchement différé',
     'motif': 'Défaut de la Direction : le moteur liste, il n’écrit rien (date d’effet d’attente : début de l’exercice 2026).',
   },
 ];

@@ -93,13 +93,13 @@ final JeuImport jeuGrandStock = JeuImport(
   libelle: 'Importation Grand Stock',
   module: 'M6',
   statut: 'supporte',
-  description: 'Situation initiale du magasin central : articles, lots, péremptions, quantités et prix de revient (inventaire SAGE « Grand Stock »).',
-  source: 'Inventaire SAGE 100 « Grand Stock » du 15/07/2026 (docs/) : 184 articles, 12 080 unités, 3 976 459 FCFA.',
+  description: 'Situation initiale du magasin central : articles, lots, péremptions, quantités et prix de revient (inventaire du Grand Stock).',
+  source: 'Fichier d’inventaire du Grand Stock : une ligne par article et par lot.',
   cibles: const ['produits', 'lots', 'mouvements'],
   fichierModele: 'modele-import-grand-stock',
   gesteExiste: 'Retirez la ligne du fichier, ou archivez d’abord l’article existant. Un import ne modifie jamais un article déjà tenu.',
   colonnes: [
-    _oblig('code', 'Code article', 'texte', longueurMax: 24, exemple: 'PARA500', aide: 'Référence SAGE de l’article. Une ligne par lot : le même code peut figurer plusieurs fois avec des lots différents.'),
+    _oblig('code', 'Code article', 'texte', longueurMax: 24, exemple: 'PARA500', aide: 'Référence de l’article. Une ligne par lot : le même code peut figurer plusieurs fois avec des lots différents.'),
     _oblig('designation', 'Désignation', 'texte', longueurMax: 160, exemple: 'PARACETAMOL 500 MG CP B/100'),
     _oblig('categorie', 'Catégorie', 'liste', liste: (_) => [for (final c in importCategoriesProduit) ValeurListe(c[0], c[1])], exemple: 'Médicaments'),
     _col('unite', 'Unité', 'texte', longueurMax: 30, exemple: 'Boîte', aide: 'Vide : « Unité ».'),
@@ -145,7 +145,7 @@ final JeuImport jeuGrandStock = JeuImport(
       pb.add(_p('Quantité', 0, 'QUANTITE_NULLE', importAvertissement, 'quantité nulle : l’article sera créé sans stock', 'Vérifiez le comptage si ce n’est pas voulu.'));
     }
     if (v['prixRevient'] == null) {
-      pb.add(_p('Prix de revient unitaire', '', 'A_VALORISER', importAvertissement, 'prix de revient absent : l’article sera créé « à valoriser »', 'Valorisez-le ensuite à l’écran Reprise SAGE, avec sa source.'));
+      pb.add(_p('Prix de revient unitaire', '', 'A_VALORISER', importAvertissement, 'prix de revient absent : l’article sera créé « à valoriser »', 'Valorisez-le ensuite à l’écran « Importation Grand Stock », avec sa source.'));
     }
     final f = v['fournisseur'];
     if (f != null && (ctx['fournisseurs'] as Map)[_n(f)] == null) {

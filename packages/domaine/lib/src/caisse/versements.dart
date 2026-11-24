@@ -314,7 +314,7 @@ const Set<String> codesTypesOperateursObsoletes = {'mtn', 'moov'};
 
 /// Le motif porté par un ancien type archivé.
 const String motifArchivageTypeOperateur =
-    'Un seul type « Mobile Money » : MTN, Moov et Celtiis sont des opérateurs (modalités) de ce type, pas des types (décision de la Direction, 21/11/2026). Archivé, jamais supprimé : les versements déjà écrits gardent leur type.';
+    'Un seul type « Mobile Money » : MTN, Moov et Celtiis sont des opérateurs (modalités) de ce type, pas des types. Archivé, jamais supprimé : les versements déjà écrits gardent leur type.';
 
 /// Ce que la migration d'un poste déjà installé fait : les identifiants des types à archiver, et les modalités (opérateurs) à créer pour que l'opérateur de l'ancien type reste offert.
 class MigrationTypesOperateurs {

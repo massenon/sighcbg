@@ -128,7 +128,7 @@ AmorceDecisions tarAmorcerDecisions(ReferentielTarifs h, {required Iterable<Fich
         'dateEffet': d.dateEffet,
         'motif': d.motif,
         if (d.aConfirmer) 'provisoire': true,
-        'decidePar': 'Direction (note du 16/11/2026)',
+        'decidePar': 'Direction',
         'decideLe': d.dateEffet,
       });
     }
@@ -145,7 +145,7 @@ AmorceDecisions tarAmorcerDecisions(ReferentielTarifs h, {required Iterable<Fich
           'codeAnterieur': d.distinctDe,
           'distinctDe': d.distinctDe,
           'motifDistinct': d.source,
-          'distinctPar': 'Direction (note du 16/11/2026)',
+          'distinctPar': 'Direction',
           'distinctLe': d.dateEffet,
         }
       ));

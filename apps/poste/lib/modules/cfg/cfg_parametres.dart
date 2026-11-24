@@ -72,7 +72,7 @@ class PanneauParametres extends StatelessWidget {
                               peutRegler: peutRegler && _geste(e.key) && _gesteDuParametre(p.definition),
                               refusGeste: peutRegler && _geste(e.key) && !_gesteDuParametre(p.definition) ? p.definition.geste : null)
                   ], espace: 12)),
-            cfaSource('Défauts : décisions de la Direction du 09/11/2026 (DECISIONS-A-VALIDER, section D). Rien n’est codé dans l’écran : valeurs et versions sont en base.'),
+            cfaSource('Rien n’est codé dans l’écran : valeurs et versions sont en base.'),
           ]);
         });
   }

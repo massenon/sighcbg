@@ -25,7 +25,7 @@ void main() {
         expect(libellesFamillesParametres[d.famille], isNotNull, reason: c);
         expect(d.min, isNotNull);
         expect(d.max, isNotNull);
-        expect(d.source, contains('2026'), reason: 'chaque valeur dit sa source');
+        expect(d.source, isNotEmpty, reason: 'chaque valeur dit sa source');
       }
       expect(definitionsParametres.where((x) => x.cle == 'maj.sauvegardeMaxHeures'), isEmpty, reason: 'un seul réglage, jamais deux');
     });

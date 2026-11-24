@@ -1133,10 +1133,10 @@
     {
      "genre": "bloc",
      "premierRegard": {
-      "texte": "À REGARDER EN PREMIER Le compte Pharmacie a été fermé — la pharmacie est tenue par la caisse. Décision de la Direction du 24/08/2026 : le stock de détail et la pharmacie d’urgence sont rattachés au compte Caissier. Rien n’a été supprimé — les mouvements signés par ce rôle restent attribuables.",
+      "texte": "À REGARDER EN PREMIER Le compte Pharmacie a été fermé — la pharmacie est tenue par la caisse. Le stock de détail et la pharmacie d’urgence sont rattachés au compte Caissier. Rien n’a été supprimé — les mouvements signés par ce rôle restent attribuables.",
       "ligne": "Le compte Pharmacie a été fermé — la pharmacie est tenue par la caisse.",
       "valeur": null,
-      "note": "Décision de la Direction du 24/08/2026 : le stock de détail et la pharmacie d’urgence sont rattachés au compte Caissier. Rien n’a été supprimé — les mouvements signés par ce rôle restent attribuables.",
+      "note": "Le stock de détail et la pharmacie d’urgence sont rattachés au compte Caissier. Rien n’a été supprimé — les mouvements signés par ce rôle restent attribuables.",
       "lien": null,
       "ton": "flex flex-wrap items-center gap-4 rounded-xl border px-5 py-4 border-emerald-200 bg-emerald-50"
      }
@@ -3702,10 +3702,10 @@
     {
      "genre": "bloc",
      "premierRegard": {
-      "texte": "À REGARDER EN PREMIER Le compte RH a été fermé — les ressources humaines relèvent de la DAF. Décision de la Direction du 24/08/2026. Le rôle est archivé, non supprimé : la Direction pourra le recréer depuis la matrice des droits sans retoucher le logiciel.",
+      "texte": "À REGARDER EN PREMIER Le compte RH a été fermé — les ressources humaines relèvent de la DAF. Le rôle est archivé, non supprimé : la Direction pourra le recréer depuis la matrice des droits sans retoucher le logiciel.",
       "ligne": "Le compte RH a été fermé — les ressources humaines relèvent de la DAF.",
       "valeur": null,
-      "note": "Décision de la Direction du 24/08/2026. Le rôle est archivé, non supprimé : la Direction pourra le recréer depuis la matrice des droits sans retoucher le logiciel.",
+      "note": "Le rôle est archivé, non supprimé : la Direction pourra le recréer depuis la matrice des droits sans retoucher le logiciel.",
       "lien": null,
       "ton": "flex flex-wrap items-center gap-4 rounded-xl border px-5 py-4 border-emerald-200 bg-emerald-50"
      }

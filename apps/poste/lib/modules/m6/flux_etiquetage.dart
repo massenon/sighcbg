@@ -74,7 +74,7 @@ class EcranEtiquetage extends StatelessWidget with EcranMaquette {
         final produits = mag.collection('produits').actives;
         final lots = mag.collection('lots').actives;
         final k = kpisEtiquetage(emplacements: emplacements, produits: produits, lots: lots);
-        final ref = ReferentielSage.instance;
+        final ref = ReferentielReprise.instance;
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           TableauSigh(
             titre: 'Référentiel des emplacements',

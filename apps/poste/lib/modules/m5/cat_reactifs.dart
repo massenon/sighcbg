@@ -8,7 +8,6 @@ import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
-import '../m6/flux_commun.dart' show SourceFlux;
 import '../m6/points_commun.dart' show champUnique, commande;
 import 'cat_commun.dart';
 
@@ -18,7 +17,7 @@ String _libelleCategorieCourt(Fiche p) =>
     p['categorie'] == 'reactif' ? 'Réactif' : 'Consommable labo';
 
 /// `m5-reactifs` — « Réactifs & consommables de laboratoire » : le stock des réactifs et consommables du labo, sa valeur au CUMP, ce qui passe sous le
-/// SEUIL D'ALERTE, la consommation par période et le bon de demande. Le seuil est FIXÉ PAR LA CLINIQUE, référence par référence (le document SAGE ne le
+/// SEUIL D'ALERTE, la consommation par période et le bon de demande. Le seuil est FIXÉ PAR LA CLINIQUE, référence par référence (le document d’origine ne le
 /// renseigne pas) : un seuil absent n'est pas un seuil de zéro — l'article est signalé À PART, et aucune alerte ne peut être émise sur lui. Les produits
 /// sont ceux du module M6 (une seule fiche d'article) : ici on les lit, on en crée et on en corrige la fiche.
 class EcranReactifsLabo extends StatefulWidget with EcranMaquette {
@@ -33,7 +32,7 @@ class EcranReactifsLabo extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Le coût unitaire moyen pondéré (CUMP) est calculé automatiquement pour les réactifs et consommables de laboratoire. Le seuil d’alerte est fixé par la clinique, référence par référence : le document SAGE d’origine ne le renseigne pas, et un seuil unique n’aurait aucun sens entre un réactif à péremption courte et un consommable de fond de rayon.';
+      'Le coût unitaire moyen pondéré (CUMP) est calculé automatiquement pour les réactifs et consommables de laboratoire. Le seuil d’alerte est fixé par la clinique, référence par référence : un seuil unique n’aurait aucun sens entre un réactif à péremption courte et un consommable de fond de rayon.';
 
   @override
   State<EcranReactifsLabo> createState() => _EtatReactifs();
@@ -116,7 +115,7 @@ class _EtatReactifs extends State<EcranReactifsLabo> {
           if (k.sansSeuil.isNotEmpty) ...[
             const SizedBox(height: 12),
             NoteSigh(
-                '${nombre(k.sansSeuil.length)} référence(s) sans seuil d’alerte. Tant qu’un seuil n’est pas fixé, aucune alerte ne peut être émise sur ces articles — le document SAGE d’origine ne renseigne pas cette colonne, c’est à la clinique de l’arrêter.',
+                '${nombre(k.sansSeuil.length)} référence(s) sans seuil d’alerte. Tant qu’un seuil n’est pas fixé, aucune alerte ne peut être émise sur ces articles — c’est à la clinique de l’arrêter.',
                 ton: TonSigh.attention,
                 icone: LucideIcons.triangleAlert),
           ],
@@ -125,8 +124,6 @@ class _EtatReactifs extends State<EcranReactifsLabo> {
           const SizedBox(height: 16),
           _consommation(context, c, prods, mouvements),
           const SizedBox(height: 16),
-          const SourceFlux(
-              'Inventaire SAGE « Grand Stock » — les seuils d’alerte y sont absents et se définissent ici, référence par référence.'),
         ]);
       },
     );
@@ -276,7 +273,7 @@ class _EtatReactifs extends State<EcranReactifsLabo> {
             type: TypeChamp.nombre,
             requis: true,
             aide:
-                'À partir de quelle quantité la clinique veut être prévenue. Absent du document SAGE : c’est à l’établissement de l’arrêter.'),
+                'À partir de quelle quantité la clinique veut être prévenue. C’est à l’établissement de l’arrêter.'),
         const ChampDef(
             nom: 'seuilCritique',
             libelle: 'Seuil critique',

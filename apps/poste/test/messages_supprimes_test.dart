@@ -62,7 +62,29 @@ const _supprimesLe24112026Suite = <String>[
   'Le crédit d’un patient naît d’un avoir qui n’a pas été remboursé en espèces',
 ];
 
+/// Demandes de la Direction du 24/11/2026 (images 145 à 149) : AUCUN texte visible ne cite une décision de la Direction DATÉE (« décision de la Direction du 16/11/2026 »,
+/// « Direction de Baguidi du … », « la Direction le … »), et AUCUN texte visible ne nomme le logiciel tiers de l'inventaire d'origine (mot SAGE ; « sage-femme » reste permis).
+/// La règle reste dans le code et en commentaire, jamais à l'écran.
+final _directionDatee = RegExp(
+    r'direction[^\n.;]{0,40}?(\d{1,2}/\d{1,2}/\d{4}|\d{1,2}(er)? (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre) \d{4})',
+    caseSensitive: false);
+final _logicielTiers = RegExp(r'\bsage\b(?!-femme)|\bsage[ _]100|IMPORT-SAGE', caseSensitive: false);
+
 void main() {
+  test('aucun littéral de lib/ et du domaine ne cite une décision datée de la Direction ni le logiciel tiers de l’inventaire', () {
+    final fautes = <String>[];
+    for (final racine in ['lib', '../../packages/domaine/lib', '../mobile/lib']) {
+      for (final f in Directory(racine).listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
+        for (final t in litteraux(f.readAsStringSync())) {
+          if (_directionDatee.hasMatch(t) || _logicielTiers.hasMatch(t)) {
+            fautes.add('${f.path} : ${t.length > 110 ? t.substring(0, 110) : t}');
+          }
+        }
+      }
+    }
+    expect(fautes, isEmpty, reason: 'texte visible à retirer (Direction datée, logiciel tiers) :\n${fautes.join('\n')}');
+  });
+
   test('les messages supprimés le 23/11/2026 ne reviennent pas dans les littéraux de lib/ et du domaine', () {
     final fautes = <String>[];
     for (final racine in ['lib', '../../packages/domaine/lib']) {

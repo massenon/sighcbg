@@ -7,12 +7,13 @@ import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/parcours_caisse.dart';
 import 'package:sigh_poste/impression/apercu.dart';
 import 'package:sigh_poste/kit/kit.dart';
+import 'package:sigh_poste/modules/cfg/cfb_livraison.dart';
 import 'package:sigh_poste/main.dart';
 
 import 'aide_polices.dart';
 import 'aide_session_caisse.dart';
 
-/// Les écrans de FLUX de M6 (pharmacies, dispensation, étiquetage, reprise SAGE) : le moteur est rejoué sur les vecteurs de la maquette (packages/domaine) ; ici,
+/// Les écrans de FLUX de M6 (pharmacies, dispensation, étiquetage, reprise du stock) : le moteur est rejoué sur les vecteurs de la maquette (packages/domaine) ; ici,
 /// l'ÉCRAN — ce qui est écrit, refusé, annulable, et ce que chaque rôle voit.
 final donnees = DonneesNavigation.depuisDossier();
 final aujourdhui = DateTime(2026, 10, 30);
@@ -602,7 +603,8 @@ void main() {
       await ouvrir(t, m, 'm6-import-grand-stock');
       expect(find.text('184'), findsWidgets);
       await toucher(t, find.textContaining('Points à traiter'));
-      expect(find.textContaining('32 article(s) figurent à l’inventaire SAGE sans prix de revient unitaire'), findsOneWidget);
+      expect(find.textContaining('32 article(s) figurent'), findsNothing, reason: 'le bandeau des articles sans prix de revient est retiré (24/11/2026)');
+      expect(find.textContaining('SAGE'), findsNothing);
       await toucher(t, find.byTooltip('Valoriser').first);
       expect(find.textContaining('Valoriser — '), findsWidgets);
       await saisir(t, 'prixRevient', '850');
@@ -634,7 +636,7 @@ void main() {
       expect(find.text('Valider la reprise du stock initial ?'), findsOneWidget);
       await toucher(t, find.widgetWithText(BoutonSigh, 'Valider la reprise').last);
       expect(find.text('Reprise validée.'), findsOneWidget);
-      expect(m.collection('audit').toutes.any((e) => e['action'] == 'Validation' && e['reference'] == 'IMPORT-SAGE-20260715'), isTrue);
+      expect(m.collection('audit').toutes.any((e) => e['action'] == 'Validation' && e['reference'] == 'IMPORT-DEMO-20260715'), isTrue);
     });
 
     cas('le bordereau : les totaux sont refaits depuis les lignes (TOTAL GRAND STOCK)', (t) async {
@@ -642,6 +644,32 @@ void main() {
       await toucher(t, find.widgetWithText(BoutonSigh, 'Éditer le bordereau'));
       expect(find.text('Bordereau de reprise du stock initial'), findsWidgets);
       expect(find.textContaining('TOTAL GRAND STOCK'), findsWidgets);
+    });
+
+    // 24/11/2026 (Direction) : la livraison SANS JEU ne porte aucun article repris ; plus de carte « Lot de migration », plus de mot SAGE, l'import reste proposé au-dessus.
+    cas('build sans jeu : « Articles repris », « Points à traiter » et le rapprochement sont VIDES, l\'import reste proposé', (t) async {
+      LivraisonJeu.sansJeu = true;
+      addTearDown(() => LivraisonJeu.sansJeu = false);
+      await ouvrir(t, magasin(), 'm6-import-grand-stock');
+      expect(find.text('1. Télécharger le modèle'), findsOneWidget);
+      expect(find.text('Aucun article repris.'), findsOneWidget);
+      expect(find.text('Lot de migration'), findsNothing);
+      expect(find.textContaining('SAGE'), findsNothing);
+      expect(find.textContaining('IMPORT-SAGE'), findsNothing);
+      expect(find.widgetWithText(BoutonSigh, 'Valider la reprise'), findsNothing);
+      await toucher(t, find.textContaining('Points à traiter'));
+      expect(find.text('Aucun point à traiter.'), findsOneWidget);
+      await toucher(t, find.textContaining('Rapprochement au catalogue tarifaire'));
+      expect(find.text('Aucun rapprochement.'), findsOneWidget);
+    });
+
+    cas('build avec jeu : plus de carte « Lot de migration », ni de mot SAGE, ni de colonne « Référence SAGE »', (t) async {
+      await ouvrir(t, magasin(), 'm6-import-grand-stock');
+      expect(find.text('Lot de migration'), findsNothing);
+      expect(find.text('Validation de la reprise'), findsOneWidget);
+      expect(find.textContaining('IMPORT-DEMO-20260715'), findsWidgets);
+      expect(find.textContaining('SAGE'), findsNothing);
+      expect(find.text('Référence SAGE'), findsNothing);
     });
   });
 }

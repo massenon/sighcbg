@@ -753,7 +753,7 @@
         "Comptable"
       ],
       "suitEcran": false,
-      "aide": "Tenir la fiche d’un tiers payeur, proposer et émettre sa facture (une ou plusieurs prestations, un ou plusieurs patients, jamais une prestation pour deux tiers), enregistrer un règlement reçu. Le caissier propose et émet : il ne décide jamais de l’AIB (geste « aib_tenir »). Décision de la Direction du 23/11/2026 (BE 1) : administrateur, caissier, Directrice Administrative et comptable."
+      "aide": "Tenir la fiche d’un tiers payeur, proposer et émettre sa facture (une ou plusieurs prestations, un ou plusieurs patients, jamais une prestation pour deux tiers), enregistrer un règlement reçu. Le caissier propose et émet : il ne décide jamais de l’AIB (geste « aib_tenir »). Par défaut : administrateur, caissier, Directrice Administrative et comptable."
     },
     {
       "id": "corriger_facture_tiers",
@@ -766,7 +766,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Émettre l’avoir d’une facture à un tiers payeur, lettrer un règlement sur ses factures, défaire un lettrage (motif obligatoire). Décision de la Direction du 23/11/2026 (BE 1) : administrateur, comptable et Directrice Administrative."
+      "aide": "Émettre l’avoir d’une facture à un tiers payeur, lettrer un règlement sur ses factures, défaire un lettrage (motif obligatoire). Par défaut : administrateur, comptable et Directrice Administrative."
     },
     {
       "id": "cloture_inventaire",
@@ -778,7 +778,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Pendant qu’un exercice est EN CLÔTURE, les modules n’y écrivent plus ; seuls les rôles qui détiennent ce droit y passent leurs écritures d’inventaire, en saisie manuelle (la saisie des dépenses, la garde des écritures et la mise de côté des pièces d’un fileul le lisent). Remplace le réglage « liste de rôles » : une case de la fiche de rôle. Origine PROPOSÉE, à valider par la Direction : le Comptable et la DAF (décision AG du 23/11/2026 : liste propre à ce geste, une case de la fiche de rôle)."
+      "aide": "Pendant qu’un exercice est EN CLÔTURE, les modules n’y écrivent plus ; seuls les rôles qui détiennent ce droit y passent leurs écritures d’inventaire, en saisie manuelle (la saisie des dépenses, la garde des écritures et la mise de côté des pièces d’un fileul le lisent). Remplace le réglage « liste de rôles » : une case de la fiche de rôle. Origine PROPOSÉE, à valider par la Direction : le Comptable et la DAF (liste propre à ce geste, une case de la fiche de rôle)."
     },
     {
       "id": "validations_vue_complete",
@@ -835,7 +835,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Modèles d’enquête, tarifs des actes et des analyses, valorisation SAGE, objectifs de pilotage, modèles de badge, jeux d’import, modèles de messages, barème de l’ITS. Origine : la Direction, la DAF et l’administrateur."
+      "aide": "Modèles d’enquête, tarifs des actes et des analyses, valorisation de la reprise de stock, objectifs de pilotage, modèles de badge, jeux d’import, modèles de messages, barème de l’ITS. Origine : la Direction, la DAF et l’administrateur."
     },
     {
       "id": "valider_ref_labo",
@@ -1015,7 +1015,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Publier ou masquer (avec motif) les commentaires libres reçus des patients : seul un commentaire publié paraît dans un rapport ou une impression. Origine proposée (priorité 1 de la Direction, 23/11/2026) : la Direction, la DAF et l’administrateur."
+      "aide": "Publier ou masquer (avec motif) les commentaires libres reçus des patients : seul un commentaire publié paraît dans un rapport ou une impression. Origine proposée : la Direction, la DAF et l’administrateur."
     },
     {
       "id": "rh_confirmer_valeur",
@@ -1141,7 +1141,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Créer, modifier (nouvelle version datée, avec le motif), dupliquer, archiver ou importer un modèle de rapport : nom, destinataire, sections, texte d’introduction et de conclusion. Les quatre modèles d’origine ne sont jamais écrasés ; un rapport déjà généré garde le texte du modèle tel qu’il était. Origine : la Direction et la DAF (demande du 23/11/2026), réglable par rôle."
+      "aide": "Créer, modifier (nouvelle version datée, avec le motif), dupliquer, archiver ou importer un modèle de rapport : nom, destinataire, sections, texte d’introduction et de conclusion. Les quatre modèles d’origine ne sont jamais écrasés ; un rapport déjà généré garde le texte du modèle tel qu’il était. Origine : la Direction et la DAF, réglable par rôle."
     },
     {
       "id": "hos_deposer_soins",
@@ -1192,7 +1192,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Ré-attribuer d’un coup le sigle suivant libre aux éléments non utilisés qui partagent un sigle (jamais une pièce déjà délivrée). Origine : la Direction et l’administrateur (décision du 23/11/2026) ; le droit d’écrire sur l’écran ne suffit plus."
+      "aide": "Ré-attribuer d’un coup le sigle suivant libre aux éléments non utilisés qui partagent un sigle (jamais une pièce déjà délivrée). Origine : la Direction et l’administrateur ; le droit d’écrire sur l’écran ne suffit plus."
     },
     {
       "id": "imagerie_executer",
@@ -1490,7 +1490,7 @@
       "sensible": false,
       "geste": "reglage_imprimante_caisse",
       "aide": "Oui : le boîtier MECeF est AUSSI l'imprimante de caisse (ticket 80 mm) — une machine, deux fonctions. Le modèle et l'interface de l'imprimante sont alors ceux du boîtier (réglage « Modèle du boîtier MECeF »), sans ressaisie. Non : la clinique renseigne une imprimante distincte ci-dessous.",
-      "source": "Décision de la Direction de Baguidi du 17/11/2026 (docs/prd/DECISIONS-16-11-ASSISTANT-AI-AK.md, §11) : le boîtier ELTRADE CC300 est à la fois le MECeF et l'imprimante de caisse (ticket 80 mm) ; largeur du papier à valider"
+      "source": "Le boîtier ELTRADE CC300 est à la fois le MECeF et l'imprimante de caisse (ticket 80 mm) ; largeur du papier à valider"
     },
     {
       "cle": "mecef.imprimanteCaisse.modele",
@@ -1845,7 +1845,7 @@
       "branche": true,
       "sensible": false,
       "aide": "Désactivée par défaut : l'administrateur ou la Directrice Administrative l'active à la main, une fois une destination choisie. Réglage de la clinique, posé à la poste mère.",
-      "source": "Décision de la Direction du 15/11/2026 (« il faut l’implémenter ») : lot BAK, ADR-0008"
+      "source": "Lot BAK, ADR-0008"
     },
     {
       "cle": "horssite.destinationMagasin",
@@ -1887,7 +1887,7 @@
       "branche": true,
       "sensible": false,
       "aide": "Aucune par défaut (proposition) : le volume des scans n'est pas mesuré et l'espace d'un hébergement mutualisé est borné. À choisir par la Direction : relais web ou dossier distant monté.",
-      "source": "Décision de la Direction du 15/11/2026 (Q33, DECISIONS-Q1-42) : « Aucune » tant que le volume des fichiers n'est pas mesuré (voir docs/guides/mesurer-le-quota-du-relais.md)"
+      "source": "« Aucune » tant que le volume des fichiers n'est pas mesuré (voir docs/guides/mesurer-le-quota-du-relais.md)"
     },
     {
       "cle": "horssite.dossierMagasin",
@@ -1954,7 +1954,7 @@
       "min": 1,
       "max": 168,
       "aide": "Entier de 1 à 168. Une migration ou un import est REFUSÉ (COPIE_TROP_ANCIENNE) tant que la clinique ne détient pas une copie vérifiée ET un export portable vérifié de moins de ce nombre d’heures. 24 par défaut. Lever le blocage de l’installeur est un geste réservé tracé (force majeure).",
-      "source": "Décision de la Direction du 23/11/2026 (BG 1 et BG 16) : 24 heures, bornes 1 à 168"
+      "source": "24 heures, bornes 1 à 168"
     },
     {
       "cle": "maj.retourArriereMinutes",
@@ -1969,7 +1969,7 @@
       "min": 5,
       "max": 480,
       "aide": "Entier de 5 à 480. Le retour arrière (restauration de la copie vérifiée dans un dossier neuf, puis bascule guidée) vise moins de ce nombre de minutes ; la durée mesurée est écrite au journal de mise à jour, et un dépassement est dit à l’écran. 30 par défaut.",
-      "source": "Décision de la Direction du 23/11/2026 (BG 9 et BG 16) : 30 minutes visées, mesure sur le matériel de la clinique à faire"
+      "source": "30 minutes visées, mesure sur le matériel de la clinique à faire"
     },
     {
       "cle": "fichiers.periodeSauvegardeMinutes",
@@ -1984,7 +1984,7 @@
       "min": 15,
       "max": 1440,
       "aide": "Entier de 15 à 1440. La mère copie le dossier des scans vers son dossier de sauvegarde à cette période : copie INCRÉMENTALE (seuls les fichiers nouveaux ou changés), chaque fichier relu et comparé à son empreinte. 60 par défaut (toutes les heures). Le contrôle d’intégrité de nuit et la copie hors site gardent leurs réglages. Une destination qui disparaît est signalée en alerte.",
-      "source": "Décision de la Direction du 23/11/2026 (validations une à une, nuit) : copie incrémentale vérifiée toutes les heures au lieu de la quotidienne ; bornes 15 à 1440"
+      "source": "Copie incrémentale vérifiée toutes les heures au lieu de la quotidienne ; bornes 15 à 1440"
     },
     {
       "cle": "maj.arretMaxMinutes",
@@ -1999,7 +1999,7 @@
       "min": 5,
       "max": 480,
       "aide": "Entier de 5 à 480. Durée d’arrêt du logiciel que la clinique accepte pendant une mise à jour ; dite à l’écran avant de lancer (« arrêt prévu : au plus N minutes ; fenêtre conseillée : la nuit ») et comparée à la durée MESURÉE de la migration et du retour arrière (alerte ARRET_TROP_LONG, non bloquante). 60 par défaut : valeur provisoire, à valider par la Direction.",
-      "source": "Décision de la Direction du 23/11/2026 (validations une à une, nuit) : réglage de clinique, 60 minutes par défaut, bornes 5 à 480 ; valeur à valider"
+      "source": "Réglage de clinique, 60 minutes par défaut, bornes 5 à 480 ; valeur à valider"
     },
     {
       "cle": "maj.ecartVersionTolere",
@@ -2014,7 +2014,7 @@
       "min": 0,
       "max": 5,
       "aide": "Entier de 0 à 5. Un fileul dont le format des données est plus ancien ou plus récent que celui de la mère de plus que cet écart reçoit l’erreur 426 nommée (ECART_VERSION_FILEUL_ANCIEN ou ECART_VERSION_FILEUL_RECENT) et garde sa file de saisies. 1 par défaut ; pendant un déploiement, le réglage « écart pendant un déploiement » s’applique.",
-      "source": "Décision de la Direction du 23/11/2026 (BG 2, BG 5 et BG 16)"
+      "source": "Décision de la Direction"
     },
     {
       "cle": "maj.ecartVersionDeploiement",
@@ -2029,7 +2029,7 @@
       "min": 1,
       "max": 5,
       "aide": "Entier de 1 à 5. Pendant que l’état « déploiement en cours » est déclaré à la mère (mère migrée, fileuls pas encore), l’écart toléré est le plus grand de ce réglage et de l’écart ordinaire. 2 par défaut.",
-      "source": "Décision de la Direction du 23/11/2026 (BG 2 et BG 5) : deux versions tolérées pendant le déploiement"
+      "source": "Deux versions tolérées pendant le déploiement"
     },
     {
       "cle": "maj.validiteAutorisationHeures",
@@ -2057,7 +2057,7 @@
       "branche": true,
       "sensible": false,
       "aide": "Entier de 2 à 60. Les plus anciennes sont archivées (restaurables), jamais supprimées tant que l'espace le permet. 7 par défaut, comme la copie locale.",
-      "source": "Décision de la Direction du 15/11/2026 (Q31, DECISIONS-Q1-42) : lot BAK, ADR-0008"
+      "source": "Lot BAK, ADR-0008"
     },
     {
       "cle": "horssite.copiesFichiers",
@@ -2070,7 +2070,7 @@
       "branche": true,
       "sensible": false,
       "aide": "Entier de 2 à 60. Une copie des fichiers est un état complet (les blocs sont partagés entre copies). 14 par défaut.",
-      "source": "Décision de la Direction du 15/11/2026 (Q31, DECISIONS-Q1-42) : lot BAK, ADR-0008"
+      "source": "Lot BAK, ADR-0008"
     },
     {
       "cle": "horssite.tailleBloc",
@@ -2083,7 +2083,7 @@
       "branche": true,
       "sensible": false,
       "aide": "Entier de 65 536 à 4 194 304. 1 048 576 par défaut : sous la plus petite limite de requête PHP courante des hébergements mutualisés (non mesurée sur le vrai hébergement).",
-      "source": "Décision de la Direction du 15/11/2026 (Q31, DECISIONS-Q1-42) : lot BAK, ADR-0008"
+      "source": "Lot BAK, ADR-0008"
     },
     {
       "cle": "horssite.blocsControles",
@@ -2112,7 +2112,7 @@
       "max": 730,
       "geste": "regler_parametres_clinique",
       "aide": "Un lot est « à péremption proche » quand sa date tombe dans ce nombre de jours. Entier de 1 à 730 ; une valeur hors bornes retombe sur 90. Se règle par une NOUVELLE VERSION datée (jamais écrasée) ; lu par les lots, les alertes, les tableaux de bord et l'assistant.",
-      "source": "Décision de la Direction du 15/11/2026 (Q10, DECISIONS-Q1-42) : 90 jours semés, versionné par date"
+      "source": "90 jours semés, versionné par date"
     },
     {
       "cle": "stock.joursArticlesImmobiles",
@@ -2144,7 +2144,7 @@
       "max": 365,
       "geste": "regler_parametres_clinique",
       "aide": "Les impayés patients sont rangés en quatre tranches : jusqu'à la première borne, jusqu'à la seconde, au-delà de la seconde. Entier de 1 à 365, strictement inférieur à la seconde borne ; sinon les valeurs semées (30 et 90) s'appliquent. À valider par la Direction.",
-      "source": "Décision de la Direction du 15/11/2026 (Q14, DECISIONS-Q1-42) : 30 et 90 jours semés — valeur d'attente, à valider"
+      "source": "30 et 90 jours semés — valeur d'attente, à valider"
     },
     {
       "cle": "comptabilite.balanceAgeePatientBorne2Jours",
@@ -2160,7 +2160,7 @@
       "max": 730,
       "geste": "regler_parametres_clinique",
       "aide": "Voir la première borne. Entier de 2 à 730, strictement supérieur à la première borne. À valider par la Direction.",
-      "source": "Décision de la Direction du 15/11/2026 (Q14, DECISIONS-Q1-42) : 30 et 90 jours semés — valeur d'attente, à valider"
+      "source": "30 et 90 jours semés — valeur d'attente, à valider"
     },
     {
       "cle": "qualite.pointsCollecteSatisfaction",
@@ -2173,7 +2173,7 @@
       "branche": true,
       "sensible": false,
       "aide": "Sept points d'origine (accueil, consultation, laboratoire, pharmacie, maternité, hospitalisation, sortie), écrits « identifiant:libellé » et séparés par des points-virgules. Une valeur illisible retombe sur ces sept points. Se règle par une nouvelle version datée.",
-      "source": "Décision de la Direction du 23/11/2026 (AV, reprise du projet d'origine) : sept points, réglés en base"
+      "source": "Sept points, réglés en base"
     },
     {
       "cle": "qualite.themesCommentaires",
@@ -2186,7 +2186,7 @@
       "branche": true,
       "sensible": false,
       "aide": "Référentiel de mots-clés qui classe les commentaires PUBLIÉS en thèmes récurrents, écrit « identifiant:Libellé:mot,mot,mot » et séparé par des points-virgules (mots sans accent, sans casse). Une valeur illisible retombe sur la liste d'attente. Se règle par une nouvelle version datée.",
-      "source": "Proposition à valider par la Direction (23/11/2026) : aucun document ne fixe les thèmes ni leurs mots-clés"
+      "source": "Proposition à valider : aucun document ne fixe les thèmes ni leurs mots-clés"
     },
     {
       "cle": "qualite.categoriesPersonnelAppreciation",
@@ -2199,7 +2199,7 @@
       "branche": true,
       "sensible": false,
       "aide": "Les catégories du personnel appréciées, écrites « identifiant:Libellé » et séparées par des points-virgules. Jamais un nom d'agent. Une valeur illisible retombe sur la liste d'attente.",
-      "source": "Proposition à valider par la Direction (23/11/2026) : catégories d'attente"
+      "source": "Proposition à valider : catégories d'attente"
     },
     {
       "cle": "qualite.questionsAppreciationPersonnel",
@@ -2212,7 +2212,7 @@
       "branche": true,
       "sensible": false,
       "aide": "Les questions notées de 1 à 5 du questionnaire d'appréciation du personnel, écrites « Q_CODE:Libellé » et séparées par des points-virgules. Jamais de question libre ni de question qui nomme un agent. Lu à la création du questionnaire ; une valeur illisible retombe sur la liste d'attente.",
-      "source": "Proposition à valider par la Direction (23/11/2026) : aucun document ne fixe le questionnaire"
+      "source": "Proposition à valider : aucun document ne fixe le questionnaire"
     },
     {
       "cle": "qualite.effectifMinimalAppreciation",
@@ -2226,8 +2226,8 @@
       "sensible": false,
       "min": 5,
       "max": 100,
-      "aide": "Règle de petit effectif : une catégorie de moins de N réponses n'est jamais détaillée. Entier de 5 à 100 ; jamais moins de 5 (décision de la Direction, 23/11/2026).",
-      "source": "Décision de la Direction du 23/11/2026 : jamais d'effectif inférieur à 5"
+      "aide": "Règle de petit effectif : une catégorie de moins de N réponses n'est jamais détaillée. Entier de 5 à 100 ; jamais moins de 5.",
+      "source": "Jamais d'effectif inférieur à 5"
     },
     {
       "cle": "planning.pointageToleranceRetardMinutes",
@@ -2299,8 +2299,8 @@
       "libellesChoix": {},
       "branche": true,
       "sensible": false,
-      "aide": "Les conversations avec l'assistant sont propres au poste et à l'agent, chiffrées, jamais synchronisées ; elles sont purgées après ce nombre de jours. Entier de 1 à 90 : une valeur hors bornes retombe sur 30. Décision de la Direction du 15/11/2026 (30 jours).",
-      "source": "Décision de la Direction du 15/11/2026 (conversations conservées 30 jours, réglable, borné)"
+      "aide": "Les conversations avec l'assistant sont propres au poste et à l'agent, chiffrées, jamais synchronisées ; elles sont purgées après ce nombre de jours. Entier de 1 à 90 : une valeur hors bornes retombe sur 30.",
+      "source": "Décision de la Direction"
     },
     {
       "cle": "export.limiteLignes",
@@ -2426,7 +2426,7 @@
       "branche": true,
       "sensible": false,
       "aide": "Le POSTE (jamais le nom d'une personne) écrit sur un bon arbitré ou une commande validée. L'agent réel qui a validé est porté à part.",
-      "source": "Décision de la Direction du 17/11/2026 (Q4) : le poste de la Directrice Administrative"
+      "source": "Le poste de la Directrice Administrative"
     },
     {
       "cle": "caisse.encaisserResteLigneSansPrix",
@@ -2477,7 +2477,7 @@
       "max": 90,
       "geste": "pta_regler",
       "aide": "Une action non terminée dont la période est échue depuis PLUS que ce nombre de jours est en retard : elle est comptée à l'écran et lève une alerte vers les détenteurs du geste « alerte de retard du plan ». Entier de 0 à 90 ; hors bornes, la valeur d'attente (0 jour : en retard dès le lendemain de la fin de la période) s'applique.",
-      "source": "Décision de la Direction du 23/11/2026 (reprise de la décision AY du projet d'origine) : tolérance de 0 jour par défaut, bornes 0 à 90 ; la clé technique `pta.seuilRetardJours` est conservée (le projet d'origine la nomme `plan.graceRetardJours`)"
+      "source": "Tolérance de 0 jour par défaut, bornes 0 à 90 ; la clé technique `pta.seuilRetardJours` est conservée (le projet d'origine la nomme `plan.graceRetardJours`)"
     },
     {
       "cle": "pta.prefixeNumero",
@@ -2491,7 +2491,7 @@
       "sensible": false,
       "geste": "pta_regler",
       "aide": "Les actions se numérotent « <préfixe>-<exercice>-NNN », série annuelle. Majuscules et chiffres, 1 à 12 caractères ; une valeur illisible retombe sur le défaut. Changer le préfixe ne renumérote aucune action et ne redonne jamais un rang déjà attribué dans l'exercice.",
-      "source": "Décision de la Direction du 23/11/2026 (reprise de la décision AY du projet d'origine) : numérotation PA-<exercice>-NNN, attribuée par chaque poste (doublon possible hors ligne, comme les budgets)"
+      "source": "Numérotation PA-<exercice>-NNN, attribuée par chaque poste (doublon possible hors ligne, comme les budgets)"
     },
     {
       "cle": "pta.signataires",
@@ -2564,7 +2564,7 @@
       "branche": true,
       "sensible": false,
       "aide": "Deux modes. « Base + AIB » : le tiers doit le net à payer du moteur MECeF ; l'écriture comptable de la facture et de l'avoir est passée (AIB collecté). « Base moins AIB » : le tiers verse la base diminuée de l'AIB qu'il retient à la source ; l'AIB retenu serait de l'AIB SUBI, dont la décision D4 interdit l'écriture : la créance se calcule mais l'écriture de la facture n'est pas passée tant que le comptable n'a pas tranché. Le mode en vigueur à l'émission est figé sur la pièce. Valeur d'attente « base + AIB », à valider par la Direction.",
-      "source": "Décision de la Direction de Baguidi du 23/11/2026 (BE 2) : deux modes, la clinique active celui qu'elle veut ; défaut d'attente à confirmer"
+      "source": "Deux modes, la clinique active celui qu'elle veut ; défaut d'attente à confirmer"
     },
     {
       "cle": "tiers.balanceAgeeBorne1Jours",
@@ -2679,7 +2679,7 @@
       "sensible": false,
       "min": 1,
       "max": 100,
-      "aide": "Sur l'écran de session verrouillée, après ce nombre de mots de passe erronés, l'utilisateur est déconnecté complètement : il doit se reconnecter avec son identifiant (décision de la Direction du 23/11/2026, 10 d'attente). Entier de 1 à 100.",
+      "aide": "Sur l'écran de session verrouillée, après ce nombre de mots de passe erronés, l'utilisateur est déconnecté complètement : il doit se reconnecter avec son identifiant (10 d'attente). Entier de 1 à 100.",
       "source": "Valeur d'attente reprise du code (littéral d'avant le lot « seuils » de l'inventaire des valeurs en dur, 17/11/2026) : à confirmer par la Direction de Baguidi"
     },
     {
@@ -2816,7 +2816,7 @@
       "max": 100000000,
       "geste": "caisse_parametres",
       "aide": "Le montant que le tiroir doit contenir à l’ouverture d’une session. 0 : aucun fond fixe, le fond déclaré est comparé au montant compté à la dernière clôture du poste. L’écart est signalé dès l’ouverture. Valeur d’attente 0, à valider par la Direction.",
-      "source": "Décision de la Direction de Baguidi du 23/11/2026 (caisse par sessions) : « le système compare au solde de clôture de la session précédente (ou à un montant fixe réglé) » ; le montant fixe n’est pas arrêté."
+      "source": "« le système compare au solde de clôture de la session précédente (ou à un montant fixe réglé) » ; le montant fixe n’est pas arrêté."
     },
     {
       "cle": "caisse.compteCreditPatient",
@@ -2830,7 +2830,7 @@
       "sensible": false,
       "geste": "caisse_parametres",
       "aide": "Le compte crédité quand la clinique garde un trop-perçu, débité quand le crédit s’impute sur une pièce (contre le compte clients) ou se rend en espèces. Graine 4191 du plan SYSCOHADA, « à valider » par le comptable.",
-      "source": "Décision de la Direction de Baguidi du 23/11/2026 (BK : écritures du crédit patient) ; compte « 4191 » à valider."
+      "source": "Compte « 4191 » à valider."
     },
     {
       "cle": "caisse.compteAttenteEcart",
@@ -2844,7 +2844,7 @@
       "sensible": false,
       "geste": "caisse_parametres",
       "aide": "Où repose l’écart de caisse tant que le comptable ne l’a pas qualifié (manquant ou excédent). Graine 471 du plan SYSCOHADA, « à valider » par le comptable.",
-      "source": "Décision de la Direction de Baguidi du 23/11/2026 (BK 12) ; compte « 471 » à valider."
+      "source": "Compte « 471 » à valider."
     },
     {
       "cle": "caisse.compteEcartManquant",
@@ -2858,7 +2858,7 @@
       "sensible": false,
       "geste": "caisse_parametres",
       "aide": "Le compte débité quand le comptable qualifie un écart de manquant. Graine 658 (charges diverses), « à valider » par le comptable.",
-      "source": "Décision de la Direction de Baguidi du 23/11/2026 (BK 12) ; compte « 658 » à valider."
+      "source": "Compte « 658 » à valider."
     },
     {
       "cle": "caisse.compteEcartExcedent",
@@ -2872,7 +2872,7 @@
       "sensible": false,
       "geste": "caisse_parametres",
       "aide": "Le compte crédité quand le comptable qualifie un écart d’excédent. Graine 758 (produits divers), « à valider » par le comptable.",
-      "source": "Décision de la Direction de Baguidi du 23/11/2026 (BK 12) ; compte « 758 » à valider."
+      "source": "Compte « 758 » à valider."
     },
     {
       "cle": "caisse.compteProduitAvoir",
@@ -2886,7 +2886,7 @@
       "sensible": false,
       "geste": "caisse_parametres",
       "aide": "Le compte que l’avoir ou le retour validé débite (la recette diminue) : le compte des prestations par défaut, ou un compte de rabais/avoir que le comptable arrête.",
-      "source": "Décision de la Direction de Baguidi du 23/11/2026 (BK : remboursement d’une facture payée) ; compte à valider."
+      "source": "Compte à valider."
     },
     {
       "cle": "caisse.plusieursSessionsParGuichet",
@@ -2900,7 +2900,7 @@
       "sensible": false,
       "geste": "caisse_parametres",
       "aide": "Non (par défaut) : une session ouverte par agent et par guichet. Oui : un guichet peut porter plusieurs sessions, SEULEMENT si chacune porte son propre identifiant de tiroir (un tiroir = une session) pour garder la traçabilité des espèces.",
-      "source": "Décision de la Direction de Baguidi du 23/11/2026 (BK 3)."
+      "source": "."
     },
     {
       "cle": "caisse.reserveLiquidite",
@@ -2916,7 +2916,7 @@
       "max": 100000000,
       "geste": "caisse_parametres",
       "aide": "Les espèces que la caisse doit garder en plus des remboursements en attente avant que l’alerte « fond faible » se lève. 0 : seule la couverture des remboursements en attente est contrôlée. Valeur d’attente 0, à valider par la Direction.",
-      "source": "Décision de la Direction de Baguidi du 23/11/2026 (alerte de liquidité) ; aucun montant n’est arrêté."
+      "source": "Aucun montant n’est arrêté."
     },
     {
       "cle": "caisse.compteCoffre",
@@ -2930,7 +2930,7 @@
       "sensible": false,
       "geste": "caisse_parametres",
       "aide": "Le compte comptable du coffre, crédité quand le caissier alimente sa caisse (débit de la caisse). Vide tant que le comptable ne l’a pas arrêté : l’alimentation est alors refusée en le disant. À valider par le comptable.",
-      "source": "Décision de la Direction de Baguidi du 23/11/2026 (alimentation de caisse depuis le coffre) ; le compte du coffre n’est pas arrêté."
+      "source": "Le compte du coffre n’est pas arrêté."
     },
     {
       "cle": "caisse.seuilRemisePct",
@@ -2946,7 +2946,7 @@
       "max": 100,
       "geste": "caisse_parametres",
       "aide": "Au-delà de ce pourcentage du brut de la pièce, une remise exige l’autorisation d’un rôle qui détient le geste « Autoriser une remise exceptionnelle ». PROPOSITION de 10 %, non arrêtée : la Direction la valide ou la remplace par une nouvelle version datée. 0 : toute remise exige une autorisation.",
-      "source": "Proposition posée à la demande de la Direction (réponses du 23/11/2026, nuit) : le seuil n’est pas arrêté, il est « à valider »."
+      "source": "Proposition : le seuil n’est pas arrêté, il est « à valider »."
     },
     {
       "cle": "assurances.fenetreHistoriqueJours",
@@ -3155,7 +3155,7 @@
       "sensible": false,
       "min": 1,
       "max": 24,
-      "aide": "Au-delà de ce nombre d'heures depuis le relevé, la dernière constante d'un patient hospitalisé est dite « périmée » sur « Mon service » (alerte nommée, jamais un jugement clinique). Décision de la Direction du 23/11/2026 : 4 heures, valeur à valider par la clinique. Entier de 1 à 24 ; hors bornes, la valeur d'attente de 4 s'applique. Se règle par une nouvelle version datée.",
+      "aide": "Au-delà de ce nombre d'heures depuis le relevé, la dernière constante d'un patient hospitalisé est dite « périmée » sur « Mon service » (alerte nommée, jamais un jugement clinique). 4 heures, valeur à valider par la clinique. Entier de 1 à 24 ; hors bornes, la valeur d'attente de 4 s'applique. Se règle par une nouvelle version datée.",
       "source": "Valeur d'attente reprise du code (littéral d'avant le lot « seuils » de l'inventaire des valeurs en dur, 17/11/2026) : à confirmer par la Direction de Baguidi"
     },
     {

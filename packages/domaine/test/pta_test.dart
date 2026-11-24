@@ -46,7 +46,7 @@ void main() {
       expect([ptaSeuilDe(91), ptaSeuilDe(90), ptaSeuilDe(0), ptaSeuilDe('x')], [0, 90, 0, 0], reason: 'bornes 0 à 90 (AY) : hors bornes, le défaut 0');
       expect([definitionDeParametre(ptaCleSeuilRetard)!.min, definitionDeParametre(ptaCleSeuilRetard)!.max], [0, 90]);
       expect(definitionDeParametre(ptaCleDecoupage)!.source, contains('à valider'));
-      expect(definitionDeParametre(ptaCleSeuilRetard)!.source, contains('Décision de la Direction du 23/11/2026'));
+      expect(definitionDeParametre(ptaCleSeuilRetard)!.source, contains('Tolérance de 0 jour'));
       expect(gesteDuReglage(ptaCleDecoupage), gestePtaRegler, reason: 'réglable depuis n’importe quel poste, sous le geste');
       expect(gesteDuReglage(ptaCleSeuilRetard), gestePtaRegler);
     });
