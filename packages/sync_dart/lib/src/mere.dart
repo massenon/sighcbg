@@ -14,6 +14,7 @@ import 'package:sigh_domaine/sigh_domaine.dart'
     show AccParametresHachage, rhCollectionsActivite, rhAffectationRefusDroit, rhAffectationDecider, rhChampRoleAuteur, hosCollectionsFusion, appEvtPremiereConnexion, uaCollectionComptes, uaCollectionEmpreintes, UaFicheCompte, uaComptesDuPoste, uaRefusEmpreinteDuPoste, appEvtCodeEmis, appEvtCodeModifie, appEvtCodeAnnule, appEvtCodeExpire, appEvtAppareilAppaire, appEvtAppareilModifie, appEvtAppareilRevoque, appEvtEchec, appRefusValidite, appRefusMotif, appLibelleEvenement, hosDecider, hosRefusDroit, champRoleAuteur, DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, collectionsIdentiteContenu, gestionReferenceProvisoire, gestionReferenceDefinitiveDe, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, cleDelaiReponseRelais, seuilEntierA, DroitsGestes, gesteValiderADistance, gesteConsulterTableauMobile, decisionSigneeDeposeeControler, decisionSigneeNormaliserDepot, decisionRefusPublicationSuspendue, refusRejeuSessionCloturee, mereCleSauvegardeScansMinutes, mobGenresService, mobRefusPublicationSuspendue, mobRefusServiceNonAffecte, mobDepotServiceControler, mobPeutExecuterService, mobDepotServiceNormaliser;
 
 import 'commun.dart';
+import 'console_exploitation.dart';
 import 'depot.dart';
 import 'export_portable.dart' show gardeSchemaDepot, extraireMere;
 import 'maj_mere.dart';
@@ -1691,6 +1692,16 @@ class Mere {
       case 'POST /admin/lot':
         adminOk(req);
         return pont.lot(b);
+      // LES TROIS LECTURES D'EXPLOITATION DE LA CONSOLE (Direction, 24/11/2026) : servies sous le verrou de la route, sans le reprendre ; aucune n'écrit (`console_exploitation.dart`).
+      case 'GET /admin/plages-baux':
+        adminOk(req);
+        return lirePlagesEtBaux(this);
+      case 'GET /admin/operations':
+        adminOk(req);
+        return lireJournalOperations(this, q);
+      case 'GET /admin/lots':
+        adminOk(req);
+        return lireLotsTournee(this);
       case 'POST /admin/debloquer':
         adminOk(req);
         await base.poserMeta('bloque:${b['uuid']}', '');

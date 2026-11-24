@@ -229,7 +229,15 @@ class Pont {
       await base.exec('INSERT INTO portee(appareil,collection,fiche) VALUES(?,?,?) ON CONFLICT DO NOTHING', [b['uuid'], f['collection'], f['id']]);
       fiches.add({'collection': f['collection'], 'id': f['id'], 'data': x.data, 'fieldseq': x.fieldseq, 'archive': x.archive});
     }
-    await publier('${b['uuid']}', {'type': 'lot', 'expire': maintenantMs() + (nb(b['ttl_ms']) == 0 ? 48 * 3600 * 1000 : nb(b['ttl_ms']).toInt()), 'fiches': fiches});
+    // `le` et `seq` (24/11/2026) : la date du dépôt et la séquence du journal à cet instant, pour que la console dise depuis quand le lot est sur le terrain et ce que le téléphone a
+    // fait remonter depuis (`GET /admin/lots`). Le téléphone les ignore.
+    await publier('${b['uuid']}', {
+      'type': 'lot',
+      'expire': maintenantMs() + (nb(b['ttl_ms']) == 0 ? 48 * 3600 * 1000 : nb(b['ttl_ms']).toInt()),
+      'le': maintenantMs(),
+      'seq': await mere.seqMax(),
+      'fiches': fiches,
+    });
     return {'fiches': fiches.length};
   }
 
