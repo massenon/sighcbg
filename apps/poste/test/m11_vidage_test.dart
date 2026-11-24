@@ -82,7 +82,10 @@ void main() {
   });
 
   cas('personnel : l\'effectif reste, la masse salariale et le salaire moyen sont « non renseignés »', (t) async {
-    await ouvrir(t, vide(), 'm10-personnel');
+    // Module RH, lot 4 (24/11/2026) : masse salariale et salaire moyen ne s'affichent qu'au détenteur de `rh_consulter_remuneration` (RH, DAF, Direction ; plus l'administrateur).
+    const role = 'da';
+    expect(gesteReserve(gesteRhConsulterRemuneration)!.rolesDefaut, contains(role));
+    await ouvrir(t, vide(), 'm10-personnel', role: role);
     final lu = kpisAffiches(t);
     expect(lu['Masse salariale'], 'Non renseignée');
     expect(lu['Salaire moyen'], 'Non renseigné');

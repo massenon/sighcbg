@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/modules/cfg/cfa_commun.dart';
 
@@ -193,6 +194,11 @@ void main() {
       // seulement quand c'est la matrice qui ouvre imp-accueil au rôle et que le vecteur n'en portait pas.
       if (reel.where((x) => x == 'IMP').length > attendu.where((x) => x == 'IMP').length && donneesNav.matrice.droit(role, 'imp-accueil').voir) {
         reel.remove('IMP');
+      }
+      // Écart voulu (module RH, lot 5b, 24/11/2026) : « Statistiques RH » (pil-stats-rh) forme une rangée « Pilotage RH » du ruban Pilotage, ouverte aux détenteurs du geste
+      // `rh_statistiques` ; la maquette ne la porte pas. Retirée seulement quand c'est la matrice qui ouvre l'écran au rôle et que le vecteur n'en portait pas.
+      if (reel.where((x) => x == 'PIL').length > attendu.where((x) => x == 'PIL').length && donneesNav.matrice.droit(role, DonneesNavigation.ecranStatsRh).voir) {
+        reel.remove('PIL');
       }
       // Les rangées d'un module se rangent par domaine : l'ajout du centre des validations change la place de M13, non le compte. On compare donc les comptes.
       expect((reel..sort()).join(), (attendu..sort()).join(), reason: '${l[0]} ($role)');
