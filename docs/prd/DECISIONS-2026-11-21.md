@@ -475,3 +475,11 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Tarifs de consultation, types de pièces certifiantes | Modifier un prix ouvre « Nouvelle prestation » | À CORRIGER : l'action « Modifier » de la colonne Actions ouvre la modale d'ÉDITION (ou de modification de prix), jamais « Nouvelle prestation » ; vérifier les AUTRES écrans pour le même défaut |
 | Types de pièces certifiantes | Éditeur de texte moderne disparu de la modale de modification | À CORRIGER : l'éditeur de texte riche de type Quill s'affiche de nouveau dans la modale de modification ; vérifier les autres écrans ; AUDITER les zones de texte libre (consultation, laboratoire, échographie, formulaires modaux) et remplacer par l'éditeur riche celles qui en ont besoin |
 | Mention « — NS 131/07/DM/DA/CBG/2026 » (image 179) | Tous les écrans | ENLEVER cette mention de TOUS les écrans |
+
+## Demandes du 25/11/2026 (suite : mentions NS, KPI, manuels)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Mentions « (NS xxxx) » (image 181) | Tous les écrans et manuels | SUPPRIMER toute mention du type « (NS 131) », « NS 131/07/… » : écrans, intitulés, tableaux, manuels, aides ; la donnée de base peut rester |
+| KPI (image 182) | Alignement, marges, proportions | CONTRÔLER sur tous les écrans à rangée de KPI : même HAUTEUR pour toutes les cartes d'une rangée (une carte avec sous-texte n'allonge pas ses voisines), marges et espacement réguliers entre le message d'état et la rangée, alignements et proportions du kit ; test de cohérence |
+| Manuels administrateur et utilisateur | Mise à jour et mise en page | METTRE À JOUR `docs/manuels/Manuel-administrateur-SIGH-CBG.pdf` et `Manuel-utilisateur-SIGH-CBG.pdf` à l'état final ; REVOIR les légendes de figure (« Figure 2.1 · L'écran Installation du poste d'un poste neuf » est coupée mot à mot sur plusieurs lignes) ; aucun « (NS xxxx) » |
