@@ -261,3 +261,11 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 |---|---|---|
 | Fiche prescripteur / exécutant | Design ergonomique (image 150) | REPRENDRE le design de l'écran (aujourd'hui un simple « Aucun élément enregistré ») |
 | Ruban RH | Prescripteurs, Exécutants de soins, Fiche prescripteur | DÉPLACER du ruban SYSTÈME vers le ruban RH (Ressources humaines) |
+
+## Demande du 24/11/2026 (affectation de poste, rémunération, statistiques RH)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Module Affectation de poste (RH) | Affecter un employé à un poste | IMPLÉMENTER : historique et traçabilité de chaque affectation ; PRD et plan rédigés avec l'existant, puis réalisation |
+| Rémunération | Augmentation de salaire | Possible, avec TRACE et HISTORIQUE du salaire, de l'ancienneté, des postes occupés et de l'évolution de carrière |
+| Pilotage | Statistiques RH | AJOUTER « Statistiques RH » dans le ruban Pilotage |
