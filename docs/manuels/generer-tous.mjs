@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// GÉNÈRE LES 14 MANUELS d'un coup : administrateur, utilisateur complet, 11 profils et guide général simplifié, tous À PLAT dans docs/manuels/.
+// GÉNÈRE LES 16 MANUELS d'un coup : administrateur, utilisateur complet, 13 profils et guide général simplifié, tous À PLAT dans docs/manuels/.
 //
 //   node docs/manuels/generer-tous.mjs             page de garde réelle (fichier hors dépôt) ou neutre faute de fichier -> docs/manuels/
 //   node docs/manuels/generer-tous.mjs --neutre    force la page de garde neutre
@@ -7,7 +7,7 @@
 //   node docs/manuels/generer-tous.mjs --livraison écrit dans livraison/manuels/ (dossier ignoré par git) au lieu de docs/manuels/
 // Les PDF des profils et le guide sont aussi gardés dans docs/manuels/profils/ (même fichier, copié à plat par generer-profils.mjs : une seule génération).
 // Le catalogue des écrans (docs/manuels/src/utilisateur/catalogue.html) n'est PAS régénéré ici : voir generer-catalogue.mjs (il dépend des captures).
-// En fin de course, CONTRÔLE FINAL des 14 PDF à plat : présents, nombre de pages, aucune page blanche, aucune image manquante dans les sources, guide général de 100 pages au plus ;
+// En fin de course, CONTRÔLE FINAL des 16 PDF à plat : présents, nombre de pages, aucune page blanche, aucune image manquante dans les sources, guide général de 100 pages au plus ;
 // le tableau des pages est écrit dans docs/manuels/pages.json (hors livraison). Le code de sortie est 1 au moindre manquement.
 import { spawnSync, execFileSync } from 'node:child_process';
 import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';

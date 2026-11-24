@@ -1177,6 +1177,235 @@
     "ecran": "m1-patients"
    }
   ],
+  "radiologie": [
+   {
+    "originale": "@accueil",
+    "type": "accueil",
+    "sortie": "radiologie--accueil",
+    "role": "responsable_radiologie",
+    "ecran": "dash-responsable-radiologie"
+   },
+   {
+    "originale": "04-ruban-accueil",
+    "type": "ruban",
+    "sortie": "radiologie--ruban",
+    "role": "responsable_radiologie",
+    "ecran": "dash-responsable-radiologie",
+    "domaine": "Soins"
+   },
+   {
+    "originale": "07-profil",
+    "type": "profil",
+    "sortie": "radiologie--profil",
+    "role": "responsable_radiologie",
+    "ecran": "dash-responsable-radiologie"
+   },
+   {
+    "originale": "202-contact-editeur",
+    "sortie": "radiologie--202-contact-editeur",
+    "role": "responsable_radiologie",
+    "ecran": "contact-editeur"
+   },
+   {
+    "originale": "@ecran-m2-dashboard-imagerie",
+    "type": "ecran",
+    "sortie": "radiologie--ecran-m2-dashboard-imagerie",
+    "role": "responsable_radiologie",
+    "ecran": "m2-dashboard-imagerie"
+   },
+   {
+    "originale": "23-imagerie-demandes",
+    "sortie": "radiologie--23-imagerie-demandes",
+    "role": "responsable_radiologie",
+    "ecran": "m2-imagerie-demandes"
+   },
+   {
+    "originale": "@ecran-m2-imagerie",
+    "type": "ecran",
+    "sortie": "radiologie--ecran-m2-imagerie",
+    "role": "responsable_radiologie",
+    "ecran": "m2-imagerie"
+   },
+   {
+    "originale": "@ecran-m2-echographie-galerie",
+    "type": "ecran",
+    "sortie": "radiologie--ecran-m2-echographie-galerie",
+    "role": "responsable_radiologie",
+    "ecran": "m2-echographie-galerie"
+   },
+   {
+    "originale": "@ecran-m2-stats-echographie",
+    "type": "ecran",
+    "sortie": "radiologie--ecran-m2-stats-echographie",
+    "role": "responsable_radiologie",
+    "ecran": "m2-stats-echographie"
+   },
+   {
+    "originale": "@ecran-cfg-imagerie-catalogue",
+    "type": "ecran",
+    "sortie": "radiologie--ecran-cfg-imagerie-catalogue",
+    "role": "responsable_radiologie",
+    "ecran": "cfg-imagerie-catalogue"
+   },
+   {
+    "originale": "06-notifications",
+    "type": "notifications",
+    "sortie": "radiologie--notifications",
+    "role": "responsable_radiologie",
+    "ecran": "dash-responsable-radiologie"
+   },
+   {
+    "originale": "@ecran-m1-patient-profil",
+    "type": "ecran",
+    "sortie": "radiologie--ecran-m1-patient-profil",
+    "role": "responsable_radiologie",
+    "ecran": "m1-patient-profil"
+   },
+   {
+    "originale": "05-recherche",
+    "type": "recherche",
+    "sortie": "radiologie--recherche",
+    "role": "responsable_radiologie",
+    "ecran": "dash-responsable-radiologie"
+   },
+   {
+    "originale": "10-patients",
+    "sortie": "radiologie--10-patients",
+    "role": "responsable_radiologie",
+    "ecran": "m1-patients"
+   }
+  ],
+  "assurance": [
+   {
+    "originale": "@accueil",
+    "type": "accueil",
+    "sortie": "assurance--accueil",
+    "role": "responsable_assurance",
+    "ecran": "dash-responsable-assurance"
+   },
+   {
+    "originale": "04-ruban-accueil",
+    "type": "ruban",
+    "sortie": "assurance--ruban",
+    "role": "responsable_assurance",
+    "ecran": "dash-responsable-assurance",
+    "domaine": "Finances"
+   },
+   {
+    "originale": "07-profil",
+    "type": "profil",
+    "sortie": "assurance--profil",
+    "role": "responsable_assurance",
+    "ecran": "dash-responsable-assurance"
+   },
+   {
+    "originale": "202-contact-editeur",
+    "sortie": "assurance--202-contact-editeur",
+    "role": "responsable_assurance",
+    "ecran": "contact-editeur"
+   },
+   {
+    "originale": "@ecran-m9-dashboard",
+    "type": "ecran",
+    "sortie": "assurance--ecran-m9-dashboard",
+    "role": "responsable_assurance",
+    "ecran": "m9-dashboard"
+   },
+   {
+    "originale": "60-assures",
+    "sortie": "assurance--60-assures",
+    "role": "responsable_assurance",
+    "ecran": "m9-assures"
+   },
+   {
+    "originale": "@ecran-m9-compagnies",
+    "type": "ecran",
+    "sortie": "assurance--ecran-m9-compagnies",
+    "role": "responsable_assurance",
+    "ecran": "m9-compagnies"
+   },
+   {
+    "originale": "@ecran-m9-conventions",
+    "type": "ecran",
+    "sortie": "assurance--ecran-m9-conventions",
+    "role": "responsable_assurance",
+    "ecran": "m9-conventions"
+   },
+   {
+    "originale": "@ecran-m9-prises-en-charge",
+    "type": "ecran",
+    "sortie": "assurance--ecran-m9-prises-en-charge",
+    "role": "responsable_assurance",
+    "ecran": "m9-prises-en-charge"
+   },
+   {
+    "originale": "62-factures-assureur",
+    "sortie": "assurance--62-factures-assureur",
+    "role": "responsable_assurance",
+    "ecran": "m9-factures-assureur"
+   },
+   {
+    "originale": "@ecran-m9-facture-mere",
+    "type": "ecran",
+    "sortie": "assurance--ecran-m9-facture-mere",
+    "role": "responsable_assurance",
+    "ecran": "m9-facture-mere"
+   },
+   {
+    "originale": "@ecran-m9-creances",
+    "type": "ecran",
+    "sortie": "assurance--ecran-m9-creances",
+    "role": "responsable_assurance",
+    "ecran": "m9-creances"
+   },
+   {
+    "originale": "@ecran-m9-relances",
+    "type": "ecran",
+    "sortie": "assurance--ecran-m9-relances",
+    "role": "responsable_assurance",
+    "ecran": "m9-relances"
+   },
+   {
+    "originale": "@ecran-m1-patients",
+    "type": "ecran",
+    "sortie": "assurance--ecran-m1-patients",
+    "role": "responsable_assurance",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "@ecran-m8-factures",
+    "type": "ecran",
+    "sortie": "assurance--ecran-m8-factures",
+    "role": "responsable_assurance",
+    "ecran": "m8-factures"
+   },
+   {
+    "originale": "05-recherche",
+    "type": "recherche",
+    "sortie": "assurance--recherche",
+    "role": "responsable_assurance",
+    "ecran": "dash-responsable-assurance"
+   },
+   {
+    "originale": "06-notifications",
+    "type": "notifications",
+    "sortie": "assurance--notifications",
+    "role": "responsable_assurance",
+    "ecran": "dash-responsable-assurance"
+   },
+   {
+    "originale": "10-patients",
+    "sortie": "assurance--10-patients",
+    "role": "responsable_assurance",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "19b-imprimer-selection",
+    "sortie": "assurance--19b-imprimer-selection",
+    "role": "responsable_assurance",
+    "ecran": "m8-paiements"
+   }
+  ],
   "general": [
    {
     "originale": "@accueil",

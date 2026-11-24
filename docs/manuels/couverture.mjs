@@ -1,5 +1,5 @@
 // PAGE DE GARDE DES MANUELS : bloc « ÉDITEUR », éditeur additionnel, bloc « MAÎTRISE D'ŒUVRE » et ligne de version, insérés dans la section
-// `.couverture` de chaque manuel par docs/manuels/generer.mjs (une seule implémentation pour les 14 manuels).
+// `.couverture` de chaque manuel par docs/manuels/generer.mjs (une seule implémentation pour les 16 manuels).
 //
 // COUVERTURE (décision de la Direction du 24/11/2026 : le dépôt étant public, les PDF versionnés PORTENT les coordonnées de l'éditeur ; aucun garde-fou) :
 //   - le fichier de couverture est lu HORS DU DÉPÔT : (1) le fichier désigné par la variable d'environnement SIGH_COUVERTURE, sinon (2) ~/.sigh-cbg/couverture.json

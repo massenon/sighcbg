@@ -15,7 +15,9 @@ Un manuel PDF par profil de poste : première connexion, journée type pas à pa
 | Sage-femme | Responsable Maternité (sage-femme) | Maternité, Naissances & Décès ; Patients & Dossier médical ; RDV, Visites & Consultations ; Consultations & prescriptions ; Laboratoire | 34 | `Manuel-Sage-femme-SIGH-CBG.pdf` |
 | Infirmier | Infirmier / Sage-femme | Hospitalisation ; Maternité, Naissances & Décès ; Patients & Dossier médical ; RDV, Visites & Consultations ; Imagerie médicale | 36 | `Manuel-Infirmier-SIGH-CBG.pdf` |
 | Administration | Agent Administratif | Administration & Ambulance ; Gestion documentaire ; Patients & Dossier médical ; Achats & Fournisseurs ; Hospitalisation | 40 | `Manuel-Administration-SIGH-CBG.pdf` |
-| **Guide général simplifié** | Tous les métiers (découverte) | Connexion, navigation, journée type de chaque métier, gestes de base, glossaire | 34 (plafond 100) | `Guide-general-simplifie-SIGH-CBG.pdf` |
+| Responsable Radiologie | Responsable Radiologie | Imagerie médicale ; Laboratoire ; RDV, Visites & Consultations ; Patients & Dossier médical ; Configuration Clinique | 37 | `Manuel-Responsable-Radiologie-SIGH-CBG.pdf` |
+| Responsable Assurance | Responsable Assurance | Assurances & Créances ; Facturation & Caisse ; Patients & Dossier médical ; Achats & Fournisseurs | 42 | `Manuel-Responsable-Assurance-SIGH-CBG.pdf` |
+| **Guide général simplifié** | Tous les métiers (découverte) | Connexion, navigation, journée type de chaque métier, gestes de base, glossaire | 36 (plafond 100) | `Guide-general-simplifie-SIGH-CBG.pdf` |
 
 ## Produire les PDF
 
