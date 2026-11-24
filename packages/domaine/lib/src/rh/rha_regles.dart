@@ -8,6 +8,7 @@ import '../format/recherche.dart' show trierPar;
 import '../referentiels/regles.dart' show joursEntre;
 import '../droits/gestes_reserves.dart' show DroitsGestes, gestesOrigine, gesteRhConfirmerValeur;
 import 'planning_rh.dart' show RefusRh;
+import 'anciennete.dart' show ancienneteClinique;
 import 'rhb_regles.dart' show rhbMontantAgent, rhbPrimesALaDate, vacationCompteRh;
 import '../numerotation/numerotation.dart';
 import '../parametres/enumerations.dart';
@@ -153,10 +154,10 @@ class RhaKpi {
   final String ton;
 }
 
-/// `anciennete(e)` : mois = ⌊jours / 30,44⌋ depuis la date d'embauche.
+/// `anciennete(e)` : UNE formule (`ancienneteEntre`, années et mois révolus par anniversaire, 24/11/2026) ; elle remplace les mois de 30,44 jours.
 ({int ans, int mois}) rhaAnciennete(Object? dateEmbauche, DateTime auj) {
-  final mois = (rhaJoursEntre(dateEmbauche, auj) / 30.44).floor();
-  return (ans: (mois / 12).floor(), mois: mois % 12);
+  final a = ancienneteClinique(dateEmbauche, auj);
+  return (ans: a?.ans ?? 0, mois: a?.mois ?? 0);
 }
 
 /// `anciennete moyenne` du tableau de bord : arrondie à la décimale (`Math.round(x * 10) / 10`), écrite comme un nombre JavaScript.

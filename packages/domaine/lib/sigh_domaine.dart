@@ -210,6 +210,8 @@ export 'src/rh/double_paiement_prime.dart';
 export 'src/rh/pointage_badge.dart';
 export 'src/rh/pointage_vacation.dart';
 export 'src/rh/rhc_regles.dart';
+export 'src/rh/affectation_poste.dart';
+export 'src/rh/anciennete.dart';
 export 'src/tableaux_de_bord/tbb_regles.dart';
 export 'src/pilotage/pil_vue.dart';
 export 'src/pilotage/pil_stats.dart';

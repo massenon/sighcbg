@@ -1,0 +1,27 @@
+{
+  "_doc": "Ancienneté, UNE formule (24/11/2026) : années, mois et jours révolus entre deux dates civiles par anniversaire ; un anniversaire absent du mois tombe sur le dernier jour du mois ; référence avant le début = zéro ; date de référence PARAMÈTRE (jamais l'horloge). Remplace les mois de 30,44 jours (RH) et les années de 365,25 jours (paie).",
+  "entre": [
+    {"nom": "embauche 2018, référence 24/11/2026", "debut": "2018-06-27", "reference": "2026-11-24", "ans": 8, "mois": 4, "joursRestants": 28, "jours": 3072},
+    {"nom": "29 février, premier anniversaire le 28 février", "debut": "2024-02-29", "reference": "2025-02-28", "ans": 1, "mois": 0, "joursRestants": 0, "jours": 365},
+    {"nom": "29 février, la veille de l'anniversaire", "debut": "2024-02-29", "reference": "2025-02-27", "ans": 0, "mois": 11, "joursRestants": 29, "jours": 364},
+    {"nom": "31 janvier vers le 29 février : un mois entier", "debut": "2024-01-31", "reference": "2024-02-29", "ans": 0, "mois": 1, "joursRestants": 0, "jours": 29},
+    {"nom": "31 janvier, 1er mars : un mois et un jour", "debut": "2025-01-31", "reference": "2025-03-01", "ans": 0, "mois": 1, "joursRestants": 1, "jours": 29},
+    {"nom": "moins d'un mois", "debut": "2026-10-30", "reference": "2026-11-24", "ans": 0, "mois": 0, "joursRestants": 25, "jours": 25},
+    {"nom": "deux ans pile : 730 jours donnent 2 ans (365,25 en donnait 1)", "debut": "2024-11-24", "reference": "2026-11-24", "ans": 2, "mois": 0, "joursRestants": 0, "jours": 730},
+    {"nom": "même jour", "debut": "2026-11-24", "reference": "2026-11-24", "ans": 0, "mois": 0, "joursRestants": 0, "jours": 0},
+    {"nom": "référence avant le début : zéro, jamais négatif", "debut": "2026-12-01", "reference": "2026-11-24", "ans": 0, "mois": 0, "joursRestants": 0, "jours": 0},
+    {"nom": "embauche 2020", "debut": "2020-01-01", "reference": "2026-11-24", "ans": 6, "mois": 10, "joursRestants": 23, "jours": 2519}
+  ],
+  "clinique": [
+    {"nom": "date provisoire marquée", "dateEmbauche": "2018-06-27", "provisoire": true, "reference": "2026-11-24", "ans": 8, "mois": 4, "provisoire_attendu": true},
+    {"nom": "sans date : non calculable (null), jamais zéro", "dateEmbauche": "", "reference": "2026-11-24", "nul": true},
+    {"nom": "date illisible : non calculable", "dateEmbauche": "pas une date", "reference": "2026-11-24", "nul": true}
+  ],
+  "conges": [
+    {"nom": "vide par défaut : aucun congé", "paliers": "", "ans": 12, "jours": 0},
+    {"nom": "sous le premier palier", "paliers": "5:1, 10:2", "ans": 4, "jours": 0},
+    {"nom": "premier palier", "paliers": "5:1, 10:2", "ans": 5, "jours": 1},
+    {"nom": "plus haut palier atteint, ordre indifférent", "paliers": "10:2, 5:1", "ans": 12, "jours": 2},
+    {"nom": "paire illisible ignorée", "paliers": "x, 5:1", "ans": 6, "jours": 1}
+  ]
+}

@@ -11,12 +11,12 @@ import '../organisation/services_clinique.dart' show ServicesClinique;
 import '../format/format_fr.dart';
 import '../format/js.dart';
 import '../comptabilite/cpa_referentiels.dart' show cpaCompteLibelle, cpaJournalLibelle;
-import '../referentiels/regles.dart' show joursEntre;
 import '../configuration/cfb_regles.dart' show CfbFermetures;
 import '../rh/rhb_regles.dart' show RhbPrimeDef, rhbNs131Reference, rhbNs132Reference, rhbPrimesOrigine, rhbTypePlanning, vacationCompteRh, vacationEnAttenteRh, vacationsEnAttentePhrase;
 import '../referentiels/versions_datees.dart' show isoJour, versionEnVigueur;
 import '../rh/planning_rh.dart' show regimeRhALaDate;
 import '../rh/rha_regles.dart' show rhaLibellesEnAttente;
+import '../rh/anciennete.dart' show ancienneteAnnees;
 import '../rh/double_paiement_prime.dart' show chevauchementsPrimeLignesRh, doublePaiementLigneRh;
 import '../rh/regime_individuel.dart' show honoraireRegimeMoisRh;
 import '../numerotation/numerotation.dart';
@@ -223,9 +223,8 @@ DateTime paiDate(Object? v) {
   return DateTime.tryParse(t) ?? DateTime.fromMillisecondsSinceEpoch(0);
 }
 
-/// `Math.floor(C.daysBetween(e.dateEmbauche, AUJ) / 365.25)` : l'ancienneté en années entières.
-int paiAnciennete(PaiFiche employe, DateTime aujourdhui) =>
-    (joursEntre(paiDate(employe['dateEmbauche']), aujourdhui.toUtc()) / 365.25).floor();
+/// L'ancienneté en années entières à [aujourdhui] (la date de référence, jamais l'horloge) : UNE formule (`ancienneteEntre`, 24/11/2026), qui remplace les années de 365,25 jours.
+int paiAnciennete(PaiFiche employe, DateTime aujourdhui) => ancienneteAnnees(employe['dateEmbauche'], aujourdhui);
 
 /// `calculITS(base)` : barème progressif par tranches, arrondi au franc. `+ 1` sauf pour la première tranche (qui commence à 0). [bareme] : la version EN
 /// VIGUEUR à la date du bulletin ([PaiTauxPaie.baremeIts]) ; absent, le barème semé (ce que la maquette fait sans magasin).

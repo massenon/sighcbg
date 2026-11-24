@@ -6,10 +6,10 @@ library;
 import '../organisation/services_clinique.dart' show ServicesClinique;
 import '../paie/pai_baremes.dart' show PaiTauxPaie, paiPrimeAnciennete;
 import '../format/format_fr.dart';
+import 'anciennete.dart' show ancienneteClinique;
 import '../format/js.dart';
 import '../format/recherche.dart' show trierPar;
 import '../referentiels/periodes.dart';
-import '../referentiels/regles.dart' show joursEntre;
 import '../stock/points.dart' show dansBornesTexte;
 
 typedef FicheRhb = Map<String, Object?>;
@@ -704,10 +704,8 @@ List<RhbServicePresence> rhbPresenceParService(List<FicheRhb> pointages) {
 
 /// `anciennete(e)` : années et mois pleins depuis l'embauche.
 ({int ans, int mois}) rhbAnciennete(Object? dateEmbauche, DateTime aujourdhui) {
-  final d = DateTime.tryParse('$dateEmbauche');
-  if (d == null) return (ans: 0, mois: 0);
-  final mois = (joursEntre(d, aujourdhui) / 30.44).floor();
-  return (ans: mois ~/ 12, mois: mois % 12);
+  final a = ancienneteClinique(dateEmbauche, aujourdhui);
+  return (ans: a?.ans ?? 0, mois: a?.mois ?? 0);
 }
 
 /// Le solde d'une fiche d'évaluation : base + primes du mois = brut ; le prélèvement s'applique au brut AINSI RECOMPOSÉ. La prime d'ancienneté
