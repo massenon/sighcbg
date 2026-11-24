@@ -3,17 +3,22 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../donnees/bloc_programmation_poste.dart';
+import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
 import 'bloc_commun.dart';
 
-/// `m3-bloc-dossier` — « Dossier opératoire » (Direction, 23/11/2026) : tout ce qui entoure UNE intervention, avant (consentement, consultation pré-anesthésique), pendant (check-listes, compte rendu
-/// d'anesthésie) et après (compte rendu opératoire). Le dossier LIT les fiches des écrans existants : rien n'est copié. Le CONSENTEMENT ÉLECTRONIQUE se signe ici : le texte en vigueur (en base, versionné
-/// par date) est lu, puis signé par le patient ou son représentant (nom, date, empreinte). Une étape manquante est SIGNALÉE, jamais bloquante : l'urgence vitale n'attend pas une fiche.
-///
-/// Le type de document « Consentement éclairé » est celui de la gestion documentaire : la lecture du consentement exige les mêmes catégories sensibles que lui.
+
+/// `m3-bloc-dossier` — « Dossier opératoire » (Direction, 23/11/2026, repris le 24/11/2026 : image 155, l'écran était vide). Tout ce qui entoure UNE intervention :
+///  * SANS intervention choisie : le sélecteur du kit (recherche par patient, filtres par période, salle et statut) liste les interventions programmées et récentes avec la complétude de leur dossier ;
+///    sans intervention, un état vide utile offre « Programmer » (absent sans le droit) ;
+///  * AVEC une intervention : l'en-tête (patient, âge, allergies en alerte, acte, salle, équipe, état, commandes selon les droits, complétude) puis trois onglets, Pré-opératoire, Per-opératoire
+///    et Post-opératoire ; chaque étape est une carte (état, fiche lue, bouton vers l'écran qui la porte, absent sans le droit d'écran).
+/// Le dossier LIT les fiches des écrans existants : rien n'est copié, la lecture n'écrit rien. Une étape manquante est SIGNALÉE (pastille), jamais bloquante : la seule règle qui bloque est celle
+/// du démarrage (`CONSENTEMENT_REQUIS`, sauf urgence). Le CONSENTEMENT ÉLECTRONIQUE se signe ici : le texte validé en vigueur (en base, versionné par date) est lu, puis signé par le patient ou son
+/// représentant (nom, date, empreinte). Le type de document « Consentement éclairé » est celui de la gestion documentaire : sa lecture exige les mêmes catégories sensibles.
 class EcranBlocDossier extends StatefulWidget with EcranMaquette {
   const EcranBlocDossier({super.key});
 
@@ -21,15 +26,63 @@ class EcranBlocDossier extends StatefulWidget with EcranMaquette {
   String get titre => 'Dossier opératoire';
 
   @override
-  String get description => 'Pré, per et post-opératoire d’une intervention : consentement signé, CPA, check-listes, comptes rendus.';
-
-  @override
-  String get regle =>
-      'Le dossier lit les fiches des écrans existants, il ne les copie pas. Une étape manquante est signalée, jamais bloquante. Le texte du consentement vient de la base (version en vigueur à la date du jour) ; la signature du patient ou de son représentant porte son nom, la date et l’empreinte du texte lu. Faire signer relève d’un geste réservé réglable.';
+  String get description => 'Pré, per et post-opératoire d’une intervention : consentement signé, consultation pré-anesthésique, check-listes, comptes rendus.';
 
   @override
   State<EcranBlocDossier> createState() => _EcranBlocDossierState();
 }
+
+/// Les collections que lit le dossier (le dossier se redessine dès que l'une change).
+const List<String> _collectionsDossier = [
+  colInterventionsBloc,
+  colConsentementsBloc,
+  colTextesConsentementBloc,
+  colSallesBloc,
+  'cpa',
+  'checklistsBloc',
+  'crAnesthesie',
+  'crOperatoires',
+  'demandesAnalyses',
+  'constantes',
+  'admissions',
+  'releves',
+  'ordonnances',
+  'patients',
+];
+
+/// Le parcours d'une intervention, lu du magasin (aucune écriture).
+List<EtapeParcoursBloc> parcoursDe(Magasin m, Fiche i) => blocParcoursOperatoire(i,
+    consentements: m.collection(colConsentementsBloc).actives,
+    cpa: m.collection('cpa').actives,
+    checklists: m.collection('checklistsBloc').actives,
+    cra: m.collection('crAnesthesie').actives,
+    cro: m.collection('crOperatoires').actives,
+    demandesAnalyses: m.collection('demandesAnalyses').actives,
+    constantes: m.collection('constantes').actives,
+    admissions: m.collection('admissions').actives,
+    releves: m.collection('releves').actives,
+    ordonnances: m.collection('ordonnances').actives);
+
+TonSigh _tonEtat(String etat) => switch (etat) {
+      blocEtapeFaite => TonSigh.succes,
+      blocEtapeEnCours => TonSigh.info,
+      blocEtapeManquante => TonSigh.attention,
+      _ => TonSigh.neutre,
+    };
+
+IconData _iconeEtat(String etat) => switch (etat) {
+      blocEtapeFaite => LucideIcons.check,
+      blocEtapeEnCours => LucideIcons.clock,
+      blocEtapeManquante => LucideIcons.triangleAlert,
+      _ => LucideIcons.circleDashed,
+    };
+
+TonSigh _tonIntervention(Object? etat) => switch ('$etat') {
+      blocEtatEnCours => TonSigh.info,
+      blocEtatTerminee => TonSigh.succes,
+      blocEtatAnnulee => TonSigh.neutre,
+      _ => TonSigh.navy,
+    };
 
 class _EcranBlocDossierState extends State<EcranBlocDossier> {
   String? _id;
@@ -39,83 +92,247 @@ class _EcranBlocDossierState extends State<EcranBlocDossier> {
     final c = ContexteEcran.of(context);
     final m = c.magasin;
     return ListenableBuilder(
-        listenable: Listenable.merge([for (final n in [colInterventionsBloc, colConsentementsBloc]) m.collection(n)]),
+        listenable: Listenable.merge([for (final n in _collectionsDossier) m.collection(n)]),
         builder: (ctx, _) {
-          final l = trierPar([for (final i in BlocProgrammationPoste.interventions(m)) if (i['etat'] != blocEtatAnnulee) i], (i) => '${i['date']} ${i['heure']}').reversed.toList();
-          if (_id == null && l.isNotEmpty) _id = '${l.first['id']}';
-          final choisie = l.where((i) => '${i['id']}' == _id).firstOrNull;
-          final form = ControleurFormulaire([
-            ChampDef(
-                nom: 'intervention',
-                libelle: 'Intervention',
-                type: TypeChamp.select,
-                col: ColChamp.plein,
-                sansPreselection: true,
-                options: [for (final i in l) OptionChamp('${i['id']}', '${i['reference']} — ${i['date']} ${i['heure']} — ${i['patient']} — ${i['acte']}')]),
-          ], {'intervention': _id ?? ''});
-          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (l.isEmpty)
-              const NoteSigh('Aucune intervention programmée : programmer l’intervention à l’écran « Programmation du bloc ».')
-            else ...[
-              ListenableBuilder(
-                  listenable: form,
-                  builder: (_, __) {
-                    final v = '${form['intervention'] ?? ''}';
-                    if (v.isNotEmpty && v != _id) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? setState(() => _id = v) : null);
-                    return FormulaireSigh(controleur: form);
-                  }),
-              const SizedBox(height: 12),
-              if (choisie != null) DossierOperatoireVue(intervention: choisie),
-            ],
-          ]);
+          final choisie = _id == null ? null : m.collection(colInterventionsBloc).parId(_id);
+          if (choisie != null) {
+            return KeyedSubtree(key: ValueKey('dossier-bloc:${choisie['id']}'), child: DossierOperatoireVue(intervention: choisie, alChanger: () => setState(() => _id = null)));
+          }
+          return _Selecteur(c: c, alChoisir: (id) => setState(() => _id = id));
         });
   }
 }
 
-/// Le dossier d'UNE intervention : en-tête, consentement, étapes pré, per et post. Posé en page (l'écran) ou en tiroir (depuis le programme).
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Sans intervention choisie : le sélecteur
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+class _Selecteur extends StatelessWidget {
+  const _Selecteur({required this.c, required this.alChoisir});
+  final ContexteEcran c;
+  final void Function(String id) alChoisir;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = c.magasin;
+    final jour = iso(c.aujourdhui);
+    final toutes = BlocProgrammationPoste.interventions(m);
+    final lignes = <Fiche>[
+      for (final i in toutes)
+        () {
+          final k = blocCompletudeParcours(parcoursDe(m, i));
+          final date = '${i['date'] ?? ''}';
+          return <String, Object?>{
+            ...i,
+            'periode': date == jour ? 'aujourdhui' : (date.compareTo(jour) > 0 ? 'avenir' : 'passees'),
+            'dateHeure': '$date ${i['heure'] ?? ''}',
+            'chirurgien': [for (final e in blocEquipe(i)) if (e['poste'] == blocPosteOperateur) '${e['nom']}'].join(', '),
+            'equipeTexte': [for (final e in blocEquipe(i)) '${e['nom']}'].join(', '),
+            'etatLibelle': '${blocEtatLibelle(i['etat'])}${i['urgence'] == true ? ' · urgence' : ''}',
+            'faites': k.faites,
+            'attendues': k.total,
+            'manquantes': k.manquantes,
+            'pourcent': k.pourcent,
+          };
+        }()
+    ];
+    int nb(bool Function(Fiche) f) => toutes.where(f).length;
+    final peutProgrammer = gestePeutEcran(c, gesteBlocProgrammer) && (c.ouvre?.call('m3-bloc-programmation') ?? true);
+    return FicheSansSelectionSigh(
+      titre: 'Choisir une intervention',
+      lignes: lignes,
+      alChoisir: alChoisir,
+      nomExport: 'dossiers-operatoires',
+      libelleRecherche: 'Rechercher par patient, acte, salle ou référence…',
+      triInitial: 'dateHeure',
+      sensInitial: 'desc',
+      taillePage: 8,
+      kpis: [
+        KpiSigh(libelle: 'Programmées', valeur: nombre(nb((i) => i['etat'] == blocEtatProgrammee)), icone: LucideIcons.calendarClock, ton: TonSigh.navy),
+        KpiSigh(libelle: 'En cours', valeur: nombre(nb((i) => i['etat'] == blocEtatEnCours)), icone: LucideIcons.activity, ton: TonSigh.info),
+        KpiSigh(libelle: 'Dossiers à compléter', valeur: nombre(lignes.where((l) => l['etat'] != blocEtatAnnulee && (l['manquantes'] as int) > 0).length), icone: LucideIcons.triangleAlert, ton: TonSigh.attention),
+      ],
+      videMessage: 'Aucune intervention programmée.',
+      videIndice: 'Le dossier opératoire d’une intervention s’ouvre dès qu’elle est programmée au bloc.',
+      videIcone: LucideIcons.folderOpen,
+      videActions: [
+        if (peutProgrammer) BoutonSigh(key: const Key('dossier:vide-programmer'), libelle: 'Programmer', icone: LucideIcons.calendarPlus, onPressed: () => c.aller('m3-bloc-programmation')),
+      ],
+      filtres: [
+        FiltreTableau(nom: 'periode', libelle: 'Date', options: const [OptionChamp('aujourdhui', 'Aujourd’hui'), OptionChamp('avenir', 'À venir'), OptionChamp('passees', 'Passées')]),
+        FiltreTableau(nom: 'salleId', libelle: 'Salle', options: [for (final s in m.collection(colSallesBloc).actives) OptionChamp('${s['id']}', '${s['libelle'] ?? s['code']}')]),
+        FiltreTableau(nom: 'etat', libelle: 'Statut', options: [for (final e in blocEtats) OptionChamp(e, blocEtatLibelle(e))]),
+      ],
+      colonnes: [
+        ColonneTableau(
+            cle: 'patient',
+            libelle: 'Patient',
+            texte: (r) => '${r['patient']} ${r['patientCode']}',
+            rendu: (_, r) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${r['patient']}', overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, color: JetonsShell.slate900)),
+                  Text('${r['patientCode']}', style: const TextStyle(fontSize: 12, color: JetonsShell.slate500)),
+                ])),
+        const ColonneTableau(cle: 'acte', libelle: 'Intervention'),
+        ColonneTableau(cle: 'dateHeure', libelle: 'Date et heure', texte: (r) => '${dateBloc(r['date'])} ${r['heure']}', valeur: (r) => '${r['date']} ${r['heure']}'),
+        const ColonneTableau(cle: 'salle', libelle: 'Salle'),
+        const ColonneTableau(cle: 'equipeTexte', libelle: 'Équipe'),
+        ColonneTableau(
+            cle: 'etatLibelle',
+            libelle: 'Statut',
+            rendu: (_, r) => BadgeSigh('${r['etatLibelle']}', ton: _tonIntervention(r['etat']))),
+        ColonneTableau(
+            cle: 'pourcent',
+            libelle: 'Dossier',
+            valeur: (r) => r['pourcent'],
+            texte: (r) => r['etat'] == blocEtatAnnulee ? 'sans objet' : '${r['faites']}/${r['attendues']}',
+            rendu: (_, r) {
+              if (r['etat'] == blocEtatAnnulee) return const BadgeSigh('Sans objet');
+              final manque = (r['manquantes'] as int) > 0;
+              final complet = r['faites'] == r['attendues'];
+              return BadgeSigh('${r['faites']}/${r['attendues']}${manque ? ' · ${r['manquantes']} manquante${r['manquantes'] == 1 ? '' : 's'}' : ''}',
+                  ton: complet ? TonSigh.succes : (manque ? TonSigh.attention : TonSigh.neutre), icone: manque ? LucideIcons.triangleAlert : null);
+            }),
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Avec une intervention : le dossier
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+/// Le dossier d'UNE intervention : en-tête, complétude, onglets pré, per et post. Posé en page (l'écran, avec [alChanger]) ou en tiroir (depuis le programme).
 class DossierOperatoireVue extends StatelessWidget {
-  const DossierOperatoireVue({super.key, required this.intervention});
+  const DossierOperatoireVue({super.key, required this.intervention, this.alChanger});
   final Fiche intervention;
+  final VoidCallback? alChanger;
 
   @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     final m = c.magasin;
     return ListenableBuilder(
-        listenable: Listenable.merge([for (final n in [colInterventionsBloc, colConsentementsBloc, colTextesConsentementBloc, 'cpa', 'checklistsBloc', 'crAnesthesie', 'crOperatoires']) m.collection(n)]),
+        listenable: Listenable.merge([for (final n in _collectionsDossier) m.collection(n)]),
         builder: (ctx, _) {
           final i = m.collection(colInterventionsBloc).parId(intervention['id']) ?? intervention;
-          final etapes = blocDossierOperatoire(i,
-              consentements: m.collection(colConsentementsBloc).actives,
-              cpa: m.collection('cpa').actives,
-              checklists: m.collection('checklistsBloc').actives,
-              cra: m.collection('crAnesthesie').actives,
-              cro: m.collection('crOperatoires').actives);
-          final manquantes = blocEtapesManquantes(etapes);
+          final etapes = parcoursDe(m, i);
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            DescListeSigh([
-              ('Référence', i['reference']),
-              ('État', blocEtatLibelle(i['etat'])),
-              ('Patient', '${i['patient']} (${i['patientCode']})'),
-              ('Acte', i['acte']),
-              ('Salle', i['salle']),
-              ('Date et heure', '${dateBloc(i['date'])} ${i['heure']} — ${i['dureeMinutes']} min'),
-              ('Urgence', i['urgence'] == true ? 'Oui' : 'Non'),
-              ('Équipe', [for (final e in blocEquipe(i)) '${blocPosteLibelle(e['poste'])} : ${e['nom']}'].join(' · ')),
-              if ('${i['motifAnnulation'] ?? ''}'.isNotEmpty) ('Motif d’annulation', i['motifAnnulation']),
+            _Entete(c: c, i: i, etapes: etapes, alChanger: alChanger),
+            const SizedBox(height: 16),
+            OngletsSigh(onglets: [
+              for (final (id, libelle) in [for (final p in blocPhasesParcours) (p.id, p.libelle)])
+                OngletDef(
+                    id: id,
+                    libelle: libelle,
+                    construire: (_) => _Phase(c: c, i: i, etapes: [for (final e in etapes) if (e.phase == id) e], phase: id)),
             ]),
-            const SizedBox(height: 12),
-            if (manquantes.isNotEmpty)
-              NoteSigh('Signalé : ${manquantes.map((e) => e.libelle.toLowerCase()).join(', ')} — non trouvé(s) au dossier. Rien n’est bloqué : l’urgence n’attend pas une fiche.',
-                  key: const Key('dossier:manquantes'), ton: TonSigh.attention, icone: LucideIcons.triangleAlert)
-            else
-              const NoteSigh('Dossier complet : toutes les étapes sont au dossier.', key: Key('dossier:complet'), ton: TonSigh.succes, icone: LucideIcons.circleCheck),
-            for (final (phase, titre) in const [('pre', 'Avant l’intervention'), ('per', 'Pendant l’intervention'), ('post', 'Après l’intervention')])
-              sectionBloc(titre, Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                for (final e in etapes.where((e) => e.phase == phase)) _Etape(c: c, intervention: i, etape: e),
-              ])),
           ]);
         });
+  }
+}
+
+class _Entete extends StatelessWidget {
+  const _Entete({required this.c, required this.i, required this.etapes, this.alChanger});
+  final ContexteEcran c;
+  final Fiche i;
+  final List<EtapeParcoursBloc> etapes;
+  final VoidCallback? alChanger;
+
+  void _etat(BuildContext ctx, String vers) {
+    final refus = BlocProgrammationPoste.changerEtat(c.magasin, i, vers, role: c.role);
+    if (refus != null) {
+      ToastsSigh.afficher(ctx, '${refus.code} : ${refus.motif}', type: TypeToast.erreur, detail: refus.geste, duree: const Duration(seconds: 10));
+      return;
+    }
+    ToastsSigh.afficher(ctx, 'Intervention ${blocEtatLibelle(vers).toLowerCase()}.', type: TypeToast.succes, detail: '${i['reference']}');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = patientParCodeBloc(c.magasin, i['patientCode']);
+    final age = p == null ? null : patAge(p, c.aujourdhui);
+    final allergies = p == null ? const <String>[] : patListe(p['allergies']);
+    final k = blocCompletudeParcours(etapes);
+    final etat = '${i['etat']}';
+    final equipe = [for (final e in blocEquipe(i)) '${blocPosteLibelle(e['poste'])} : ${e['nom']}'].join(' · ');
+    final annulee = etat == blocEtatAnnulee;
+    return CarteSigh(
+        child: Column(key: const Key('dossier:entete'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${i['patient']}', style: const TextStyle(color: JetonsShell.slate900, fontSize: 20, height: 28 / 20, fontWeight: FontWeight.w600)),
+          Text([
+            '${i['patientCode']}',
+            if (age != null) '$age ans',
+          ].join(' · '), style: const TextStyle(color: JetonsShell.slate600, fontSize: 14, height: 20 / 14)),
+        ])),
+        const SizedBox(width: 12),
+        Wrap(spacing: 8, runSpacing: 4, children: [
+          if (i['urgence'] == true) const BadgeSigh('Urgence', ton: TonSigh.danger, icone: LucideIcons.siren),
+          BadgeSigh(blocEtatLibelle(etat), ton: _tonIntervention(etat)),
+        ]),
+      ]),
+      const SizedBox(height: 8),
+      if (allergies.isNotEmpty)
+        Wrap(key: const Key('dossier:allergies'), spacing: 6, runSpacing: 4, children: [
+          for (final a in allergies) BadgeSigh('Allergie : $a', ton: TonSigh.danger, icone: LucideIcons.triangleAlert),
+        ])
+      else if (p != null)
+        const BadgeSigh('Aucune allergie renseignée', key: Key('dossier:sans-allergie')),
+      const SizedBox(height: 12),
+      DescListeSigh([
+        ('Intervention', '${i['acte']} (${i['reference']})'),
+        ('Salle', i['salle']),
+        ('Date et heure', '${dateBloc(i['date'])} ${i['heure']} — ${i['dureeMinutes']} min'),
+        ('Équipe', equipe.isEmpty ? null : equipe),
+        if ('${i['motifAnnulation'] ?? ''}'.isNotEmpty) ('Motif d’annulation', i['motifAnnulation']),
+      ]),
+      const SizedBox(height: 12),
+      if (!annulee)
+        Row(key: const Key('dossier:completude'), children: [
+          Expanded(
+              child: ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(value: k.total == 0 ? 0 : k.faites / k.total, minHeight: 8, color: k.complet ? JetonsShell.success600 : JetonsShell.navy900, backgroundColor: JetonsShell.slate200))),
+          const SizedBox(width: 12),
+          Text('${k.faites} étape${k.faites > 1 ? 's' : ''} sur ${k.total} · ${k.pourcent} %', style: const TextStyle(fontSize: 13, color: JetonsShell.slate600)),
+          const SizedBox(width: 8),
+          if (k.manquantes > 0)
+            BadgeSigh('${k.manquantes} manquante${k.manquantes > 1 ? 's' : ''}', key: const Key('dossier:manquantes'), ton: TonSigh.attention, icone: LucideIcons.triangleAlert)
+          else if (k.complet)
+            const BadgeSigh('Dossier complet', key: Key('dossier:complet'), ton: TonSigh.succes, icone: LucideIcons.circleCheck),
+        ]),
+      const SizedBox(height: 12),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        if (alChanger != null)
+          BoutonSigh(key: const Key('dossier:changer'), libelle: 'Changer d’intervention', icone: LucideIcons.arrowLeftRight, variante: VarianteBouton.secondaire, onPressed: alChanger),
+        if (c.droit.editer && etat == blocEtatProgrammee)
+          BoutonSigh(key: const Key('dossier:demarrer'), libelle: 'Démarrer l’intervention', icone: LucideIcons.play, onPressed: () => _etat(context, blocEtatEnCours)),
+        if (c.droit.editer && etat == blocEtatEnCours)
+          BoutonSigh(key: const Key('dossier:terminer'), libelle: 'Terminer l’intervention', icone: LucideIcons.circleCheck, onPressed: () => _etat(context, blocEtatTerminee)),
+      ]),
+    ]));
+  }
+}
+
+class _Phase extends StatelessWidget {
+  const _Phase({required this.c, required this.i, required this.etapes, required this.phase});
+  final ContexteEcran c;
+  final Fiche i;
+  final List<EtapeParcoursBloc> etapes;
+  final String phase;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = blocCompletudeParcours(etapes);
+    return Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: Column(key: Key('dossier:phase:$phase'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (i['etat'] != blocEtatAnnulee)
+            Padding(padding: const EdgeInsets.only(bottom: 12), child: Text('${k.faites} étape${k.faites > 1 ? 's' : ''} sur ${k.total}', style: const TextStyle(fontSize: 13, color: JetonsShell.slate500))),
+          for (final e in etapes) Padding(padding: const EdgeInsets.only(bottom: 12), child: _Etape(c: c, intervention: i, etape: e)),
+        ]));
   }
 }
 
@@ -123,7 +340,7 @@ class _Etape extends StatelessWidget {
   const _Etape({required this.c, required this.intervention, required this.etape});
   final ContexteEcran c;
   final Fiche intervention;
-  final EtapeDossierBloc etape;
+  final EtapeParcoursBloc etape;
 
   @override
   Widget build(BuildContext context) {
@@ -132,13 +349,20 @@ class _Etape extends StatelessWidget {
     final consentement = etape.id == 'consentement';
     final acces = AccesSensible.de(c);
     final lisible = !consentement || (docCategoriesDesTypes[blocTypeDocumentConsentement] ?? docCategoriesParDefaut).every(acces.peut);
-    return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+    final ref = f == null || etape.id == 'equipe' ? null : '${f['reference'] ?? f['id'] ?? ''} — ${dateBloc(f['date'] ?? f['dateHeure'] ?? f['dateOperation'] ?? f['signeLe'])}';
+    return CarteSigh(
+        key: Key('dossier:etape:${etape.id}'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Expanded(child: Text(etape.libelle, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
-            BadgeSigh(etape.faite ? 'Au dossier' : 'Manquant', ton: etape.faite ? TonSigh.succes : TonSigh.attention, icone: etape.faite ? LucideIcons.check : LucideIcons.triangleAlert),
-            if (!consentement && ouvrable) ...[
+            Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(etape.libelle, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: JetonsShell.slate900)),
+              if (ref != null && ref.trim() != '—') Text(ref, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: JetonsShell.slate500)),
+              if (etape.detail != null) Text(etape.detail!, style: const TextStyle(fontSize: 12, color: JetonsShell.slate600)),
+            ])),
+            const SizedBox(width: 8),
+            BadgeSigh(blocEtapeEtatLibelle(etape.etat), key: Key('dossier:etat:${etape.id}'), ton: _tonEtat(etape.etat), icone: _iconeEtat(etape.etat)),
+            if (!consentement && ouvrable && etape.etat != blocEtapeSansObjet) ...[
               const SizedBox(width: 8),
               BoutonSigh(
                   key: Key('dossier:ouvrir:${etape.id}'),
@@ -148,12 +372,23 @@ class _Etape extends StatelessWidget {
                   onPressed: () => c.aller(etape.ecran)),
             ],
           ]),
-          if (f != null && !consentement)
-            Text('${f['reference'] ?? f['id']} — ${dateBloc(f['date'] ?? f['dateHeure'] ?? f['dateOperation'])}', style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
           if (consentement) _Consentement(c: c, intervention: intervention, valable: f, lisible: lisible),
         ]));
   }
 }
+
+Widget _texteLu(Key cle, Fiche source) => Padding(
+    padding: const EdgeInsets.only(top: 12),
+    child: Container(
+        key: cle,
+        constraints: const BoxConstraints(maxHeight: 240),
+        decoration: BoxDecoration(border: Border.all(color: JetonsShell.slate200), borderRadius: BorderRadius.circular(8)),
+        child: SingleChildScrollView(
+            child: EditeurTexteRiche(
+                valeur: '${source['texteRiche'] ?? ''}'.isNotEmpty ? '${source['texteRiche']}' : texteRicheDepuisTexte('${source['texte'] ?? ''}'),
+                lectureSeule: true,
+                hauteur: 220,
+                libelle: 'Texte du consentement'))));
 
 class _Consentement extends StatelessWidget {
   const _Consentement({required this.c, required this.intervention, required this.valable, required this.lisible});
@@ -236,6 +471,7 @@ class _Consentement extends StatelessWidget {
             ('Empreinte', docEmpreinteAbregee('${v['empreinte']}')),
             ('Enregistré par', v['enregistrePar']),
           ]),
+        if (lisible && '${v['texte'] ?? ''}'.isNotEmpty) _texteLu(const Key('dossier:consentement-texte-signe'), v),
         if (peut && !cloture)
           Align(
               alignment: Alignment.centerLeft,
@@ -250,10 +486,11 @@ class _Consentement extends StatelessWidget {
       if (texte != null && !blocTexteEstValide(texte))
         NoteSigh('Le texte en vigueur (${texte['code']}, version ${texte['version']}) est un brouillon : il doit être validé par le médecin responsable avant d’être signé (CONSENTEMENT_TEXTE_NON_VALIDE).',
             key: const Key('consentement:texte-non-valide'), ton: TonSigh.attention),
+      if (texte != null && blocTexteEstValide(texte)) _texteLu(const Key('dossier:consentement-texte-en-vigueur'), texte),
       if (texte != null && blocTexteEstValide(texte) && peut && !cloture)
         Align(
             alignment: Alignment.centerLeft,
-            child: BoutonSigh(key: const Key('consentement:signer'), libelle: 'Faire signer le consentement', icone: LucideIcons.signature, taille: TailleBouton.sm, onPressed: () => _signer(context, texte))),
+            child: Padding(padding: const EdgeInsets.only(top: 12), child: BoutonSigh(key: const Key('consentement:signer'), libelle: 'Faire signer le consentement', icone: LucideIcons.signature, taille: TailleBouton.sm, onPressed: () => _signer(context, texte)))),
       if (texte != null && blocTexteEstValide(texte) && !peut)
         const NoteSigh('Votre rôle ne détient pas le geste réservé « Faire signer le consentement éclairé d’une intervention ».', key: Key('consentement:sans-droit')),
     ]);
