@@ -84,6 +84,12 @@ const _supprimesLe24112026Acces = <String>[
   'L’adresse de la mère en réseau local, ou celle du relais de la clinique (saisie comme à l’activation de la mère)',
   'la saisir garantit que la demande part à la bonne clinique',
 ];
+/// Corrections du 24/11/2026 (essai piloté, image 167) : les bandeaux explicatifs de « Utilisateurs » (M14) et de la console de la mère (« Appareils et appairage » et les écrans de la
+/// console qui héritaient de la même note). Règle générale : aucun bandeau explicatif. Texte seul : les règles restent.
+const _supprimesLe24112026Console = <String>[
+  'Aucun compte partagé : chaque agent dispose d’un identifiant individuel',
+  'Ce module n’existe que sur le poste mère (serveur local)',
+];
 /// Demandes de la Direction du 24/11/2026 (images 145 à 149) : AUCUN texte visible ne cite une décision de la Direction DATÉE (« décision de la Direction du 16/11/2026 »,
 /// « Direction de Baguidi du … », « la Direction le … »), et AUCUN texte visible ne nomme le logiciel tiers de l'inventaire d'origine (mot SAGE ; « sage-femme » reste permis).
 /// La règle reste dans le code et en commentaire, jamais à l'écran.
@@ -112,7 +118,7 @@ void main() {
     for (final racine in ['lib', '../../packages/domaine/lib']) {
       for (final f in Directory(racine).listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
         for (final t in litteraux(f.readAsStringSync())) {
-          for (final x in [..._supprimesLe23112026, ..._supprimesLe24112026, ..._supprimesLe24112026Suite, ..._supprimesLe24112026Suite2, ..._supprimesLe24112026Acces]) {
+          for (final x in [..._supprimesLe23112026, ..._supprimesLe24112026, ..._supprimesLe24112026Suite, ..._supprimesLe24112026Suite2, ..._supprimesLe24112026Acces, ..._supprimesLe24112026Console]) {
             if (t.contains(x)) fautes.add('${f.path} : $x');
           }
         }

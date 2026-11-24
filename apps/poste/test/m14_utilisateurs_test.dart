@@ -4,6 +4,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/core/identifiants.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
+import 'package:sigh_poste/modules/m14/commun_m14.dart' show nbJoursEntre;
 
 import 'aide_polices.dart';
 import 'm14_aide.dart';
@@ -70,7 +71,8 @@ void main() {
     expect(c['doitChangerMotDePasse'], isTrue);
     expect(c['motDePasseDefiniPar'], 'Administrateur système');
     expect(c['motDePasseDefiniLe'], isNotNull);
-    expect(c['dernierAcces'], '2026-10-30');
+    // Un compte créé n'a jamais été connecté (24/11/2026) : aucun « dernier accès » inventé (l'écran dit « Jamais connecté »).
+    expect(c.containsKey('dernierAcces'), isFalse);
     expect(c['echecs'], 0);
     expect(c.containsKey('motDePasse'), isFalse);
     expect(c.containsKey('motDePasseConfirmation'), isFalse);
@@ -86,12 +88,21 @@ void main() {
     expect(m.collection('utilisateurs').archivees.any((u) => u['identifiant'] == 'v.test1'), isTrue);
   });
 
-  casM14('un rôle à privilèges impose le double facteur, même case décochée', (t) async {
+  casM14('un rôle à privilèges EXIGE le double facteur : le compte créé le dit « À activer », jamais « Activé » (24/11/2026)', (t) async {
     final m = magasinM14();
     await ouvrirM14(t, m, 'm14-utilisateurs');
     await remplirCompte(t, identifiant: 'v.dm', role: 'Directeur Médical');
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Créer'));
-    expect(m.collection('utilisateurs').actives.first['mfa'], isTrue);
+    final c = m.collection('utilisateurs').actives.first;
+    expect(c['identifiant'], 'v.dm');
+    expect(c['mfa'], isNot(true), reason: 'exigé pour le rôle, mais pas encore activé par l’agent');
+    expect(secDoubleFacteurExige('dm'), isTrue);
+  });
+
+  test('« il y a 0 j » pour un accès du jour, quelle que soit l’heure (24/11/2026 : l’arrondi disait « il y a 1 j » le soir)', () {
+    expect(nbJoursEntre(DateTime(2026, 11, 24), DateTime(2026, 11, 24, 21, 30)), 0);
+    expect(nbJoursEntre(DateTime(2026, 11, 23), DateTime(2026, 11, 24, 0, 10)), 1);
+    expect(nbJoursEntre(DateTime(2026, 10, 25), DateTime(2026, 11, 24, 23, 59)), 30);
   });
 
   casM14('refus nommés : identifiant partagé, mot de passe court, confirmation différente — rien n\'est écrit', (t) async {

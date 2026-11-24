@@ -72,7 +72,10 @@ void main() {
         expect(obtenu.containsKey('motDePasseConfirmation'), isFalse);
         expect(creees.single['aMotDePasse'], isFalse);
         expect(obtenu['motDePasseDefiniLe'], isNotNull);
-        memes(obtenu, net(attendu), c['nom'] as String, ignorer: {'motDePasseDefiniLe'});
+        // Écarts voulus (24/11/2026) : un compte neuf n'a pas de dernier accès, et son double facteur reste celui qui est saisi (jamais « activé » d'office).
+        expect(obtenu.containsKey('dernierAcces'), isFalse, reason: 'jamais connecté');
+        expect(obtenu['mfa'], form['mfa']);
+        memes(obtenu, net(attendu), c['nom'] as String, ignorer: {'motDePasseDefiniLe', 'dernierAcces', 'mfa'});
       });
     }
 
@@ -118,7 +121,9 @@ void main() {
             record: record, agent: agent, utilisateur: 'U', maintenant: maintenant, jour: jour);
         // `col.update` fusionne : ce qui n'est pas dans le formulaire reste (dernier accès, échecs — E591).
         final apres = {...avant, ...ecrit};
-        memes(apres, apresAttendu, c['nom'] as String);
+        // Écart voulu (24/11/2026) : changer de rôle vers un rôle qui EXIGE le double facteur ne le déclare pas « activé » (la maquette le cochait) ; l'écran dit « À activer ».
+        final attendu = {...apresAttendu, if (apresAttendu['mfa'] == true && form['mfa'] != true) 'mfa': form['mfa']};
+        memes(apres, attendu, c['nom'] as String);
         avantEdition.add(avant);
       });
     }
@@ -129,14 +134,16 @@ void main() {
       expect(secServices, ['Laboratoire']);
     });
 
-    test('les rôles à privilèges imposent le double facteur, les autres le laissent au choix', () {
+    test('les rôles à privilèges EXIGENT le double facteur, mais un compte créé ne le dit jamais « activé » (24/11/2026) ; pas de dernier accès inventé', () {
       expect(secRolesDoubleFacteur, ['dm', 'da', 'direction', 'admin']);
       final a = secTransformerCompte({'role': 'reception', 'mfa': false},
           utilisateur: 'U', maintenant: maintenant, jour: jour);
       expect(a['mfa'], false);
       final b = secTransformerCompte({'role': 'admin', 'mfa': false},
           utilisateur: 'U', maintenant: maintenant, jour: jour);
-      expect(b['mfa'], true);
+      expect(b['mfa'], false, reason: 'exigé (« À activer »), pas activé');
+      expect(secDoubleFacteurExige('admin'), isTrue);
+      expect(b.containsKey('dernierAcces'), isFalse, reason: 'un compte neuf n’a jamais été connecté');
     });
   });
 
