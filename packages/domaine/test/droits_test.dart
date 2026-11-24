@@ -43,11 +43,23 @@ void main() {
   });
 
   test('rôles archivés : aucun écran, mais le rôle reste connu', () {
-    for (final r in ['pharmacien', 'rh']) {
+    for (final r in ['pharmacien']) {
       expect(m.roleConnu(r), isTrue, reason: r);
       expect(m.estArchive(r), isTrue, reason: r);
       expect(m.ecransVisibles(r), isEmpty, reason: r);
       expect(m.peutVoir(r, 'm8-caisse'), isFalse, reason: r);
+    }
+  });
+
+  // CLIQUET (Direction, 24/11/2026 : « donne la matrice des droits avec la fiche du personnel ») : le rôle RH, rouvert, a ses écrans dans la matrice engendrée.
+  test('rôle RH : actif, la fiche du personnel et son accueil, ni caisse ni comptabilité', () {
+    expect(m.estArchive('rh'), isFalse);
+    expect(m.ecransVisibles('rh'), isNotEmpty, reason: 'le rôle RH n\'a AUCUN écran');
+    for (final e in ['m10-personnel', 'm10-employe-profil', 'm11-calcul', 'dash-rh']) {
+      expect(m.peutVoir('rh', e) && m.peutEditer('rh', e), isTrue, reason: e);
+    }
+    for (final e in ['m8-caisse', 'm12-journal', 'm6-stock-detail', 'm1-patients', 'cfg-modules']) {
+      expect(m.peutVoir('rh', e), isFalse, reason: e);
     }
   });
 

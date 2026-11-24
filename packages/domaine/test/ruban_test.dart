@@ -18,6 +18,24 @@ void main() {
 
   for (final c in cas) {
     final role = '${c['role']}';
+    // Un rôle que la maquette a extrait ARCHIVÉ et que la matrice porte désormais ACTIF (rôle RH, décision de la Direction du 24/11/2026, reporté de sa fiche de rôle par
+    // `tools/baguidi/reporter-role-rouvert.mjs`) : le vecteur (ruban vide) ne vaut plus. Son ruban est mesuré sur la matrice : les écrans qu'elle lui ouvre, rien d'autre.
+    if (c['archive'] == true && matrice.roleConnu(role) && !matrice.estArchive(role)) {
+      test('ruban du rôle « $role » (archivé à la maquette, rouvert dans la matrice) = les écrans que la matrice lui ouvre', () {
+        final ruban = manifeste.ruban(matrice, role, estMere: true);
+        final ids = [for (final d in ruban) for (final r in d.rangees) ...r.ecrans.map((e) => e.id)];
+        expect(ids, isNotEmpty, reason: 'un rôle actif sans ruban');
+        for (final id in ids) {
+          expect(matrice.peutVoir(role, id), isTrue, reason: id);
+        }
+        if (role == 'rh') {
+          expect(ids, containsAll(['m10-personnel', 'm10-employe-profil', 'm11-calcul', 'dash-rh']));
+          expect(ruban.map((d) => d.nom).toSet().difference({'RH', 'Administration', 'Pilotage', 'Logistique'}), isEmpty);
+          expect(ids.where((id) => RegExp(r'^(m[1-689]|m12|m13|m14|cfg|mecef|mere|rls)-').hasMatch(id) && id != 'm7-besoins'), isEmpty);
+        }
+      });
+      continue;
+    }
     test('ruban du rôle « $role » = N.tree($role) de la maquette', () {
       final attendu = [
         for (final d in (c['domaines'] as List))

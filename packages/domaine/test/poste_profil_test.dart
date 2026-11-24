@@ -49,9 +49,10 @@ void main() {
     }
   });
 
-  test('un profil archivé (RH) ou inconnu ne borne rien : le poste ne devient pas inutilisable', () {
-    expect(m.estArchive('rh'), isTrue);
-    expect(m.borneeAuProfil('rh').ecransVisibles('admin'), m.ecransVisibles('admin'));
+  test('un profil archivé (pharmacien, à l’extraction) ou inconnu ne borne rien : le poste ne devient pas inutilisable', () {
+    // (le RH n'est plus archivé dans la matrice depuis le 24/11/2026 : le pharmacien, archivé à l'extraction, sert d'exemple)
+    expect(m.estArchive('pharmacien'), isTrue);
+    expect(m.borneeAuProfil('pharmacien').ecransVisibles('admin'), m.ecransVisibles('admin'));
     expect(m.borneeAuProfil('inconnu').ecransVisibles('admin'), m.ecransVisibles('admin'));
   });
 }

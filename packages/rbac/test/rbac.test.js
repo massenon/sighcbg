@@ -16,8 +16,22 @@ test('chaque rôle de la matrice est déclaré', () => {
   const ids = new Set(rbac.roles.map((r) => r.id));
   for (const role of Object.keys(rbac.parRole)) assert.ok(ids.has(role), role);
 });
-test('Pharmacie et RH sont archivés (RG-14) : aucun écran, jamais supprimés', () => {
-  for (const r of ['pharmacien', 'rh']) { assert.ok(rbac.roles.find((x) => x.id === r).archive, r); assert.equal(Object.keys(rbac.parRole[r]).length, 0, r); }
+test('Pharmacie reste archivée à l\'extraction (RG-14) : aucun écran, jamais supprimée (rouverte par sa fiche de rôle du jeu)', () => {
+  for (const r of ['pharmacien']) { assert.ok(rbac.roles.find((x) => x.id === r).archive, r); assert.equal(Object.keys(rbac.parRole[r]).length, 0, r); }
+});
+// CLIQUET (Direction, 24/11/2026 : « donne la matrice des droits avec la fiche du personnel ») : le rôle RH, rouvert, porte dans la matrice les écrans de SON domaine,
+// reportés de sa fiche de base par `tools/baguidi/reporter-role-rouvert.mjs --role=rh` ; jamais plus un rôle RH sans aucun écran.
+test('RH : actif, la fiche du personnel et le domaine RH (M10, paie M11, tableau de bord RH), rien de comptable, de caisse, de stock, de soins ni de paramétrage', () => {
+  const r = rbac.roles.find((x) => x.id === 'rh');
+  assert.equal(r.archive, false);
+  const ecrans = Object.keys(rbac.parRole.rh);
+  assert.ok(ecrans.length > 0, 'le rôle RH n\'a AUCUN écran');
+  for (const id of ['m10-personnel', 'm10-employe-profil', 'm10-contrats', 'm10-conges', 'm10-primes', 'm10-cout-agent', 'm11-calcul', 'm11-bulletins', 'dash-rh']) assert.deepEqual(droit('rh', id), [1, 1, 1], id);
+  assert.ok(droit('rh', r.home), 'son accueil');
+  for (const id of ecrans) assert.ok(!/^(m[1-689]|m12|m13|m14|cfg|mecef|mere|rls|imp|ged|pil|adm)-/.test(id) || id === 'm7-besoins', id);
+  for (const id of ecrans.filter((x) => x.startsWith('dash-'))) assert.equal(id, 'dash-rh', id);
+  for (const mod of ['M1', 'M6', 'M8', 'M9', 'M12', 'MECEF', 'M14', 'CFG']) assert.equal(rbac.matriceModules.rh[mod].voir, false, mod);
+  for (const mod of ['M10', 'M11']) assert.equal(rbac.matriceModules.rh[mod].editer, true, mod);
 });
 test('caissier : ni stock en gros, ni dépenses ; avoir en lecture seule ; caisse en écriture sans annulation', () => {
   assert.equal(droit('caissier', 'm6-stock-gros'), null);

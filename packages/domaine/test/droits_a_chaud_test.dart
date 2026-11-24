@@ -444,7 +444,9 @@ void main() {
     test('pharmacien et RH, archivés à l\'extraction, sont rouverts par le jeu : leurs écrans reparaissent, le reste de la matrice ne bouge pas', () {
       final m = superposerDroits(base, manifeste,
           rbac: jeuRbacLivre, modulesActifs: const [], referenceRbac: jeuRbac, referenceModules: jeuModules);
-      expect(base.estArchive('pharmacien') && base.estArchive('rh'), isTrue);
+      // Le pharmacien reste archivé à l'extraction ; le RH porte ses écrans dans la matrice depuis le 24/11/2026 (« donne la matrice des droits avec la fiche du personnel »).
+      expect(base.estArchive('pharmacien'), isTrue);
+      expect(base.estArchive('rh'), isFalse);
       expect(m.estArchive('pharmacien') || m.estArchive('rh'), isFalse);
       expect(m.peutVoir('pharmacien', 'm6-stock-detail'), isTrue);
       expect(m.peutVoir('rh', 'm10-personnel'), isTrue);

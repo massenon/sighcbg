@@ -32,7 +32,8 @@ void main() {
       expect(base.peutVoir(role, 'sup-assistant'), isTrue, reason: 'engendrée : $role');
       expect(chaud.peutVoir(role, 'sup-assistant'), isTrue, reason: 'à chaud : $role');
     }
-    for (final role in ['pharmacien', 'rh']) {
+    // (le RH n'est plus archivé dans la matrice depuis le 24/11/2026 : il est compté parmi les rôles actifs)
+    for (final role in ['pharmacien']) {
       expect(base.peutVoir(role, 'sup-assistant'), isFalse, reason: role);
       expect(chaud.peutVoir(role, 'sup-assistant'), isFalse, reason: role);
     }

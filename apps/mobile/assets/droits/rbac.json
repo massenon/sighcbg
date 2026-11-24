@@ -119,7 +119,7 @@
    "home": "dash-rh",
    "labelOrigine": "Responsable RH",
    "shortOrigine": "RH",
-   "archive": true
+   "archive": false
   },
   {
    "id": "reception",
@@ -1663,14 +1663,14 @@
     "annuler": false
    },
    "M10": {
-    "voir": false,
-    "editer": false,
-    "annuler": false
+    "voir": true,
+    "editer": true,
+    "annuler": true
    },
    "M11": {
-    "voir": false,
-    "editer": false,
-    "annuler": false
+    "voir": true,
+    "editer": true,
+    "annuler": true
    },
    "M13": {
     "voir": false,
@@ -1683,9 +1683,9 @@
     "annuler": false
    },
    "RAP": {
-    "voir": false,
-    "editer": false,
-    "annuler": false
+    "voir": true,
+    "editer": true,
+    "annuler": true
    },
    "M14": {
     "voir": false,
@@ -1718,9 +1718,9 @@
     "annuler": false
    },
    "DASH": {
-    "voir": false,
-    "editer": false,
-    "annuler": false
+    "voir": true,
+    "editer": true,
+    "annuler": true
    },
    "AUTH": {
     "horsMatrice": true
@@ -11346,7 +11346,263 @@
     0
    ]
   },
-  "rh": {},
+  "rh": {
+   "m7-besoins": [
+    1,
+    1,
+    0
+   ],
+   "m10-fiches-poste": [
+    1,
+    1,
+    1
+   ],
+   "m10-dashboard": [
+    1,
+    1,
+    1
+   ],
+   "m10-personnel": [
+    1,
+    1,
+    1
+   ],
+   "m10-employe-profil": [
+    1,
+    1,
+    1
+   ],
+   "m10-contrats": [
+    1,
+    1,
+    1
+   ],
+   "m10-badges": [
+    1,
+    1,
+    1
+   ],
+   "m10-badges-verification": [
+    1,
+    1,
+    1
+   ],
+   "m10-badges-modeles": [
+    1,
+    1,
+    1
+   ],
+   "m10-badges-impression": [
+    1,
+    1,
+    1
+   ],
+   "m10-planning": [
+    1,
+    1,
+    1
+   ],
+   "m10-stats-gardes": [
+    1,
+    1,
+    1
+   ],
+   "m10-stats-permanences": [
+    1,
+    1,
+    1
+   ],
+   "m10-stats-presence": [
+    1,
+    1,
+    1
+   ],
+   "m10-presences": [
+    1,
+    1,
+    1
+   ],
+   "m10-conges": [
+    1,
+    1,
+    1
+   ],
+   "m10-missions": [
+    1,
+    1,
+    1
+   ],
+   "m10-evaluations": [
+    1,
+    1,
+    1
+   ],
+   "m10-sanctions": [
+    1,
+    1,
+    1
+   ],
+   "m10-primes": [
+    1,
+    1,
+    1
+   ],
+   "m10-evenements": [
+    1,
+    1,
+    1
+   ],
+   "m10-participations": [
+    1,
+    1,
+    1
+   ],
+   "m10-assurance-personnel": [
+    1,
+    1,
+    1
+   ],
+   "m10-prestataires": [
+    1,
+    1,
+    1
+   ],
+   "m10-securite-entretien": [
+    1,
+    1,
+    1
+   ],
+   "m11-prets-etudes": [
+    1,
+    1,
+    1
+   ],
+   "m11-dashboard": [
+    1,
+    1,
+    1
+   ],
+   "m11-calcul": [
+    1,
+    1,
+    1
+   ],
+   "m11-bulletins": [
+    1,
+    1,
+    1
+   ],
+   "m11-cotisations": [
+    1,
+    1,
+    1
+   ],
+   "m11-heures-sup": [
+    1,
+    1,
+    1
+   ],
+   "m11-avances": [
+    1,
+    1,
+    1
+   ],
+   "m11-ortb": [
+    1,
+    1,
+    1
+   ],
+   "m11-validation": [
+    1,
+    1,
+    1
+   ],
+   "rapports-bibliotheque": [
+    1,
+    1,
+    1
+   ],
+   "m10-cout-agent": [
+    1,
+    1,
+    1
+   ],
+   "dash-rh": [
+    1,
+    1,
+    1
+   ],
+   "index": [
+    1,
+    1,
+    1
+   ],
+   "auth-forgot": [
+    1,
+    1,
+    1
+   ],
+   "auth-reset": [
+    1,
+    1,
+    1
+   ],
+   "auth-2fa": [
+    1,
+    1,
+    1
+   ],
+   "auth-lock": [
+    1,
+    1,
+    1
+   ],
+   "error-404": [
+    1,
+    1,
+    1
+   ],
+   "error-403": [
+    1,
+    1,
+    1
+   ],
+   "plan-du-site": [
+    1,
+    1,
+    1
+   ],
+   "aide-apropos": [
+    1,
+    1,
+    1
+   ],
+   "parametres-hub": [
+    1,
+    1,
+    1
+   ],
+   "contact-editeur": [
+    1,
+    1,
+    1
+   ],
+   "sup-assistant": [
+    1,
+    1,
+    1
+   ],
+   "m10-propositions-planning": [
+    1,
+    1,
+    1
+   ],
+   "m10-mes": [
+    1,
+    1,
+    1
+   ]
+  },
   "reception": {
    "m2-agenda": [
     1,
