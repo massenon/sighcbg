@@ -55,14 +55,14 @@ FAIT (24/11/2026) : 1 (`codeRelaisPoste`, `Pont.helloPoste` : validation à la r
 
 ## Lot G — Tâches planifiées (cron cPanel) — FAIT pour le nettoyage
 
-Une seule ligne de cron (`schedule:run`), commandes dans `routes/console.php`, idempotentes, `withoutOverlapping` pour les longues ; configuration dans `docs/guides/DEPLOIEMENT-CPANEL.md`. Ajouté : `relais:nettoyer --oui` (03:20). Déjà là : `relais:surveiller` (silence de la mère, passage du cron, disque), `relais:sms-envoyer` (relances), `relais:purger`, `relais:exporter`. **Reste** : alerte de silence **par poste fileul** dans `relais:surveiller` (dernier dépôt d'un appareil `poste` au-delà d'un seuil réglable au panneau) et mesure du quota consommé (page Hébergement) ; tests `CommandesTest.php`.
+Une seule ligne de cron (`schedule:run`), commandes dans `routes/console.php`, idempotentes, `withoutOverlapping` pour les longues ; configuration dans `docs/guides/DEPLOIEMENT-CPANEL.md`. Ajouté : `relais:nettoyer --oui` (03:20). Déjà là : `relais:surveiller` (silence de la mère, passage du cron, disque), `relais:sms-envoyer` (relances), `relais:purger`, `relais:exporter`. FAIT (24/11/2026) : alerte de silence **par poste** (fileul, téléphone, mère) dans `relais:surveiller`, délais datés par type, cloche et tableau de la mère (`docs/modifications/relais-limites-corrigees-24-11.md`). **Reste** : mesure du quota consommé (page Hébergement) ; tests `CommandesTest.php`.
 
 ## Lot H — Déplacement du relais (« Changer de relais ») — FAIT (procédure de base)
 
 1. Mère : `POST /admin/relais/changer {adresse, secret, uuid, etiquette}` (hors verrou) : nouveau relais éprouvé (battement, activation) ; refus nommé, rien ne change ; sinon adresse et secret en base (`meta relais_adresse`, `relais_secret`, relus au démarrage), réplication repartie de zéro (republication du journal chiffré, même clé de clinique), file de sortie et curseurs de l'ancien relais oubliés, appareils marqués `a_reappairer` (`GET /admin/etat` → `a_reappairer`, `relais_adresse`).
 2. Fileul : la mère annonce `relais: {adresse, a_relier}` dans `/sync/pull` ; un poste en chemin `relais` sonde la mère en réseau local (au plus chaque minute, tout de suite si le relais échoue) ; il **oublie** ses lettres de créance de l'ancien relais (jamais ses données), se relie au nouveau (nouveau code, nouvelle clé de session), redépose ce qui n'était pas accusé. État `a_reappairer` au poste (moteur et écran « Synchronisation » : refus nommé `a_reappairer`).
 3. Preuve : essai « DÉPLACEMENT DU RELAIS » (deux relais `php -S`, ancien relais laissé en ligne, refus d'un mauvais secret, poste relié seul, saisie faite pendant la bascule acceptée une fois, journal republié, adresse gardée au redémarrage).
-4. FAIT (24/11/2026) : bouton « Changer de relais » (« Appareils et appairage », `gerer_appairage`, journal d'appairage et cloche), état « À réappairer » au tableau, message du poste « Ce poste doit être réappairé : demandez un nouveau code », poste hors du bâtiment (lot F). **Reste** : message dédié sur le **téléphone** (il rencontre `jeton_invalide` au nouveau relais et se réappaire par son flux existant) ; le service hors site (`HorsSiteMere`) lit l'adresse au démarrage : redémarrer la mère après le changement (dit à l'écran et au guide).
+4. FAIT (24/11/2026) : bouton « Changer de relais » (« Appareils et appairage », `gerer_appairage`, journal d'appairage et cloche), état « À réappairer » au tableau, message du poste « Ce poste doit être réappairé : demandez un nouveau code », poste hors du bâtiment (lot F). FAIT (24/11/2026) : message dédié sur le **téléphone** (annonce « à réappairer » déposée à l'ancien relais, relais injoignable, mère coupée, clé tournée, révoqué). Ancien reste : message dédié sur le **téléphone** (il rencontre `jeton_invalide` au nouveau relais et se réappaire par son flux existant) ; le service hors site (`HorsSiteMere`) lit l'adresse au démarrage : redémarrer la mère après le changement (dit à l'écran et au guide).
 5. La migration assistée (redirection signée) est **écartée** par la Direction (24/11/2026).
 
 ## Lot I — Panneau du relais étendu aux postes fileuls et à la mère — FAIT
@@ -78,8 +78,8 @@ FAIT (24/11/2026, `DoubleAuthentificationTest.php`) : (e) TOTP RFC 6238 en PHP p
 
 ## Lot J — Reste à faire (hors des lots ci-dessus)
 
-- Scans (blocs de fichiers) par le relais (aujourd'hui réseau local seul, refus nommé `mere_injoignable`) : RESTE (24/11/2026).
-- Baux de stock (`/sync/bail`) par le relais (message `bail`) : RESTE.
+- Scans (blocs de fichiers) par le relais : FAIT (24/11/2026, `docs/modifications/relais-limites-corrigees-24-11.md`, message `fichier`, blocs, reprise).
+- Baux de stock (`/sync/bail`) par le relais (message `bail`) : FAIT (24/11/2026).
 - Écran « Synchronisation » du fileul : chemin du dernier échange FAIT (« Réseau local », « Relais », « Hors ligne », et colonne « Chemin » à la mère) ; profondeur de la boîte : reste.
 - Supervision de la mère : retard relais par fileul.
 - Compaction (instantané de la configuration au lieu du journal complet) si le volume mesuré l'exige.

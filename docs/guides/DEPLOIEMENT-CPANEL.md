@@ -11,6 +11,8 @@ composer install --no-dev --optimize-autoloader
 
 Téléverser le dossier `apps/web` sur l'hébergeur. La racine web du domaine doit pointer sur `public/`.
 
+**Dépendances du paquet `vendor` (mise à jour du 24/11/2026).** Aucune dépendance n'a été ajoutée par les corrections des limites du relais : le **code QR** de la double authentification est dessiné par le relais lui-même, en PHP pur (`app/Relais/QrCode.php`, SVG en ligne, sans bibliothèque ni service externe), et l'alerte de silence par poste n'utilise que Laravel. Le `vendor` produit par `composer install --no-dev --optimize-autoloader` reste celui de `composer.lock` (Laravel 12, Livewire, Twilio, Vonage) ; le téléverser tel quel.
+
 ## Sur le serveur
 
 1. Créer la base PostgreSQL et son utilisateur dans cPanel.
@@ -28,7 +30,7 @@ Téléverser le dossier `apps/web` sur l'hébergeur. La racine web du domaine do
 
    | Tâche planifiée | Fréquence | Rôle |
    |---|---|---|
-   | `relais:surveiller` | chaque minute | marque le passage du cron (écran Hébergement), lève ou résout les alertes, purge l'historique des indicateurs |
+   | `relais:surveiller` | chaque minute | marque le passage du cron (écran Hébergement), lève ou résout les alertes, purge l'historique des indicateurs ; **ouvre et ferme les silences par poste** (poste fileul, téléphone, mère) selon le délai daté de leur type (voir « Alerte de silence par poste ») |
    | `relais:sms-envoyer` | chaque minute (sans chevauchement) | envoie les SMS déposés par la mère (plafond du jour, cinq tentatives au plus), abandonne les périmés, puis **efface** leur numéro et leur texte ; purge les lignes terminées (ADR-0009) |
    | `relais:exporter` | chaque jour à 03:00 | export de la base du relais |
    | `relais:purger --oui` | chaque jour à 03:10 | purge du journal d'audit au-delà de la conservation (jamais des enveloppes) |
@@ -45,6 +47,8 @@ Téléverser le dossier `apps/web` sur l'hébergeur. La racine web du domaine do
    Le chemin de PHP dépend de l'hébergeur (cPanel l'affiche dans « Sélecteur de version PHP » ; souvent `/usr/local/bin/php` ou `/opt/cpanel/ea-php82/root/usr/bin/php`). Principes du planificateur (aucun processus permanent) : chaque tâche est **idempotente** (la relancer ne fait rien de plus), les tâches longues portent un **verrou anti-chevauchement** (`withoutOverlapping`) et restent **sous une minute** (limite de durée d'exécution de PHP d'un mutualisé) ; une tâche manquée est rattrapée au passage suivant. La périodicité se règle dans `routes/console.php` (jamais dans le cron, qui reste une seule ligne) ; les seuils (rétention, quota, silence d'un poste ou de la mère) sont des réglages du `.env` ou du panneau. La page **Hébergement** du panneau dit quand le cron est passé pour la dernière fois (alerte « cron » au-delà de `RELAIS_SEUIL_CRON_MS`).
 
    **Postes fileuls : réseau local d'abord, relais en secours (ADR-0010, accepté ; décision de la Direction du 24/11/2026)** : la clinique a un réseau local autour d'un PC central (la mère). Les postes fileuls synchronisent **directement avec la mère** sur ce réseau (port **9000** du PC central, à **garder ouvert** au pare-feu Windows : `netsh advfirewall firewall add rule name="SIGH mère" dir=in action=allow protocol=TCP localport=9000`) ; le relais n'est pour eux qu'un **secours** (poste à distance, panne du réseau local), et reste le chemin des **téléphones** et de la **copie hors site**. Réglage daté `sync.cheminFileul` : `les_deux` (défaut), `relais`, `local`. L'adresse du relais **doit** être en `https://` avec un certificat valide (Let's Encrypt de cPanel). Trois réglages du `.env` bornent les boîtes : `RELAIS_ENVELOPPE_OCTETS_MAX` (4 Mo d'attente, à garder sous le `post_max_size` de PHP), `RELAIS_QUOTA_BOITE_OCTETS` (64 Mo), `RELAIS_RETENTION_BOITES_JOURS` (7).
+
+   **Alerte de silence par poste (lot G, 24/11/2026).** Chaque minute, `relais:surveiller` regarde le dernier signe que le relais a vu de chaque appareil actif (dernier dépôt ou dernière relève d'un poste fileul ou d'un téléphone, battement de la mère). Au-delà du délai réglé pour son **type** (poste fileul 240 min, téléphone 2 880 min, mère 5 min : **propositions à valider** par la Direction), une ligne « silencieux » s'ouvre (page **Alertes**, section « Silences par poste », et journal d'audit `silence_ouvert`) ; elle se **ferme d'elle-même** au retour de l'appareil (`silence_ferme`), ou s'il est révoqué. La mère relève ces lignes (`GET /mere/silences`) : notification « Appareil silencieux » à la cloche des rôles qui gèrent l'appairage, état « Silencieux » au tableau d'appairage ; au retour, « Appareil de retour » et la notification de silence se marque lue. Les délais sont des **réglages datés** posés au panneau (page Alertes, « Enregistrer une nouvelle version » : type, minutes bornées, date d'effet aujourd'hui ou plus tard ; jamais une réécriture du passé ; journalisé `reglage_silence`). `RELAIS_SILENCE_MS_BANC` n'est honoré qu'avec `RELAIS_BANC=true` (essais) : **ne jamais le poser en production**.
 
    **Déplacer le relais (« Changer de relais »)**, autre hébergement cPanel ou VPS, ADR-0010 §17 :
 
@@ -69,7 +73,7 @@ Tout se règle dans le `.env` du serveur (gestionnaire de fichiers de cPanel, sa
 | (b) HTTPS obligatoire | `RELAIS_HTTPS_OBLIGATOIRE=true`, `RELAIS_HSTS_SECONDES=31536000`, `SESSION_SECURE_COOKIE=true`, `SESSION_HTTP_ONLY=true`, `SESSION_SAME_SITE=strict` | pages redirigées vers HTTPS, appel d'API en HTTP refusé (`https_requis`), HSTS, cookies `Secure`, `HttpOnly`, `SameSite` |
 | (c) En-têtes | `RELAIS_CSP`, `RELAIS_REFERRER_POLICY`, `LIVEWIRE_CSP_SAFE` | `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, CSP sans ressource externe et **sans `'unsafe-eval'`** : Livewire sert sa version « CSP » d'Alpine (`LIVEWIRE_CSP_SAFE=true`, défaut), qui n'évalue aucune expression par `eval`. `'unsafe-inline'` reste pour les scripts (deux pages ont un bloc de script en ligne : consultation, satisfaction) |
 | (d) Limitation des tentatives | `RELAIS_DEBIT_CONNEXION_PAR_MINUTE` (6), `RELAIS_DEBIT_APPAIRAGE_PAR_MINUTE` (10), `RELAIS_DEBIT_APPAREIL_PAR_MINUTE` (600) | au-delà : 429 `trop_de_tentatives`, blocage temporaire journalisé (`tentatives_bloquees`) ; la mère n'est pas limitée |
-| (e) Double authentification | `RELAIS_TOTP_OBLIGATOIRE=true`, `RELAIS_TOTP_CODES_SECOURS` (10), `RELAIS_TOTP_FICHIER_SECOURS` | TOTP (RFC 6238) sans service externe : page « Double authentification » du panneau (clé de configuration à saisir dans l'application du téléphone, dix codes de secours à usage unique), code demandé après le mot de passe ; obligatoire, un compte sans double authentification n'ouvre que la page d'activation. Secret chiffré par `APP_KEY`, codes de secours par empreinte, code jamais rejoué ; activation, désactivation, refus et secours journalisés |
+| (e) Double authentification | `RELAIS_TOTP_OBLIGATOIRE=true`, `RELAIS_TOTP_CODES_SECOURS` (10), `RELAIS_TOTP_FICHIER_SECOURS` | TOTP (RFC 6238) sans service externe : page « Double authentification » du panneau (**code QR** du lien `otpauth://` à scanner, dessiné par le relais en PHP pur, ou clé de configuration à saisir dans l'application du téléphone ; dix codes de secours à usage unique), code demandé après le mot de passe ; obligatoire, un compte sans double authentification n'ouvre que la page d'activation. Secret chiffré par `APP_KEY`, codes de secours par empreinte, code jamais rejoué ; activation, désactivation, refus et secours journalisés |
 | (f) Journal d'accès du panneau | `RELAIS_JOURNAL_ACCES_PANNEAU=true` | qui, quand, adresse, méthode et chemin (page Journal du panneau) ; jamais un corps ni une donnée de santé |
 | (g) Mode production | `APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=warning` | aucune page d'erreur détaillée |
 
@@ -96,6 +100,16 @@ Tout se règle dans le `.env` du serveur (gestionnaire de fichiers de cPanel, sa
 - [ ] Secours par le relais éprouvé : réseau local du poste débranché, une saisie part (« Relais »), puis rebranché, retour à « Réseau local ».
 - [ ] Pages Boîtes, Synchronisation, Codes, Tableau : les postes et la mère y figurent ; aucun échec de dépôt inexpliqué.
 - [ ] Page Journal : la connexion du superadmin y figure avec son adresse.
+- [ ] Page Alertes : délais de silence par type relus (ou une version datée posée) ; `RELAIS_SILENCE_MS_BANC` absent du `.env`.
+
+### À essayer à l'installation (exige un vrai cPanel ou un navigateur ; non éprouvé par les essais automatiques)
+
+- [ ] **Code QR de la double authentification** : à l'activation, le QR s'affiche (page « Double authentification ») et l'application du téléphone (Google Authenticator, FreeOTP, Aegis…) le **scanne** ; le code à six chiffres qu'elle affiche est accepté. Les essais ont relu le QR en PHP et l'ont trouvé identique, module pour module, à une bibliothèque de référence ; aucun téléphone ne l'a encore scanné.
+- [ ] **CSP dans un vrai navigateur** : chaque page du panneau (dont Alertes et Double authentification) s'ouvre sans erreur dans la console (F12).
+- [ ] **Cron réel** : après deux minutes, page Hébergement « OK » ; éteindre un poste fileul de test au-delà de son délai (ou poser une version datée courte, 10 min, puis la remettre) : la ligne « Silences par poste » apparaît, la cloche de la mère le dit, le tableau d'appairage montre « Silencieux » ; rallumer le poste : tout s'efface dans la minute qui suit.
+- [ ] **Téléphone** : couper ses données : l'écran « Synchronisation » dit « relais injoignable » avec le geste ; éteindre le PC central au-delà de 5 min : « poste central de la clinique ne donne plus signe » ; « Changer de relais » à la mère : le téléphone dit « à réappairer » et montre l'adresse du nouveau relais.
+- [ ] **Scans et baux par le relais** : un poste hors du réseau local (chemin `les_deux`, réseau local débranché) dépose un scan de plusieurs centaines de Ko et le relit ; une demande de part de stock (bail) aboutit. Vérifier que `post_max_size` et `RELAIS_ENVELOPPE_OCTETS_MAX` laissent passer un bloc de scan (192 Ko de données, environ 350 Ko une fois enveloppé).
+- [ ] **PostgreSQL** du cPanel : `php artisan migrate --force` passe la migration `relais_silences`.
 
 ## Côté poste mère
 
