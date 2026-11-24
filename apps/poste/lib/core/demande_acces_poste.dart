@@ -118,6 +118,7 @@ class ServiceDemandeAcces extends ChangeNotifier {
     required String confirmation,
     required List<DaRole> roles,
     String empreinteClinique = '',
+    bool parRelais = false,
     required DateTime maintenant,
   }) async {
     await charger();
@@ -137,6 +138,7 @@ class ServiceDemandeAcces extends ChangeNotifier {
       id: uuid7(),
       poste: uuid,
       adresse: accesNormaliserAdresse(adresse),
+      parRelais: parRelais,
       nom: nom.trim(),
       identifiant: identifiant.trim(),
       role: role.trim(),
@@ -169,12 +171,19 @@ class ServiceDemandeAcces extends ChangeNotifier {
     } on RefusDemandeAcces catch (e) {
       refus = e.refus;
     }
-    if (d.etat == daEtatApprouvee && (d.code ?? '').isNotEmpty) {
-      final r = await ServiceInstallation.de(_magasin).rejoindre(adresse: d.adresse, code: d.code!, maintenant: maintenant ?? DateTime.now(), parDemande: true);
+    // Par le relais, le code ne sert qu'avec la CLÉ D'APPAIRAGE reçue chiffrée : le poste s'appaire par le relais seul (ADR-0010), jamais en réseau local.
+    final pret = d.parRelais ? (d.cleAppairage ?? '').isNotEmpty : true;
+    if (d.etat == daEtatApprouvee && (d.code ?? '').isNotEmpty && pret) {
+      final r = await ServiceInstallation.de(_magasin)
+          .rejoindre(adresse: d.adresse, code: d.code!, cle: d.parRelais ? d.cleAppairage! : '', maintenant: maintenant ?? DateTime.now(), parDemande: true);
       if (r == null) {
         d.etat = daEtatRattache;
         d.code = null;
-        _magasin.journaliser('Poste rattaché par demande d’accès approuvée', 'M14', 'Poste', d.identifiant, null, {'role': d.roleAccorde ?? d.role});
+        d.cleAppairage = null;
+        _magasin.journaliser('Poste rattaché par demande d’accès approuvée', 'M14', 'Poste', d.identifiant, null, {'role': d.roleAccorde ?? d.role, if (d.parRelais) 'chemin': 'relais'});
+      } else if (r == ServiceInstallation.attenteMere) {
+        // Le relais a accepté le code ; la mère validera à sa prochaine relève : rien n'est refusé, la sonde redemande.
+        refus = null;
       } else {
         refus = RefusAppairage('rattachement_impossible', r, 'Réessayer : le rattachement repart à la prochaine actualisation');
       }

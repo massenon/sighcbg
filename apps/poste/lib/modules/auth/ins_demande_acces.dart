@@ -28,6 +28,10 @@ class _EtatPanneauDemande extends State<PanneauDemandeAcces> {
   final _empreinte = TextEditingController();
   String? _role;
   String? _erreur;
+
+  /// Le CHEMIN de la demande, comme pour l'appairage : `local` (adresse de la mère, réseau de la clinique) ou `relais` (adresse du relais : poste hors du bâtiment, qui ne joint
+  /// jamais la mère en réseau local ; à l'approbation il s'appaire par le relais seul).
+  String _par = 'local';
   bool _occupe = false;
 
   @override
@@ -62,6 +66,7 @@ class _EtatPanneauDemande extends State<PanneauDemandeAcces> {
         confirmation: _conf.text,
         roles: roles,
         empreinteClinique: _empreinte.text,
+        parRelais: _par == 'relais',
         maintenant: x.maintenant);
     if (!mounted) return;
     setState(() {
@@ -104,10 +109,35 @@ class _EtatPanneauDemande extends State<PanneauDemandeAcces> {
       const SizedBox(height: 12),
       reglesPolitiqueAcces(_mdp.text, _id.text.trim()),
       const SizedBox(height: 16),
-      ChampAcces(cle: const Key('dac:adresse'), libelle: 'Adresse de la clinique', controleur: _adresse, indicatif: 'http://192.168.1.10:9000 ou https://relais.exemple.bj'),
+      Semantics(
+        label: 'Chemin de la demande',
+        child: SegmentedButton<String>(
+          key: const Key('dac:par'),
+          segments: const [
+            ButtonSegment(value: 'local', label: Text('Réseau de la clinique'), icon: Icon(LucideIcons.network)),
+            ButtonSegment(value: 'relais', label: Text('Par le relais (Internet)'), icon: Icon(LucideIcons.globe)),
+          ],
+          selected: {_par},
+          onSelectionChanged: _occupe
+              ? null
+              : (s) => setState(() {
+                    _par = s.first;
+                    _erreur = null;
+                  }),
+        ),
+      ),
+      const SizedBox(height: 16),
+      ChampAcces(
+          cle: const Key('dac:adresse'),
+          libelle: _par == 'relais' ? 'Adresse du relais' : 'Adresse de la mère',
+          controleur: _adresse,
+          indicatif: _par == 'relais' ? 'https://relais.exemple.bj' : 'http://192.168.1.10:9000'),
       const SizedBox(height: 4),
-      const Text('L’adresse de la mère en réseau local, ou celle du relais de la clinique (saisie comme à l’activation de la mère).',
-          style: TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
+      Text(
+          _par == 'relais'
+              ? 'L’adresse du relais de la clinique (saisie comme à l’activation de la mère). La mère relève la demande au relais ; à l’approbation, ce poste se rattache par le relais, sans jamais joindre la mère en réseau local.'
+              : 'L’adresse de la mère en réseau local (le PC central de la clinique).',
+          style: const TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
       const SizedBox(height: 16),
       ChampAcces(cle: const Key('dac:empreinte'), libelle: 'Empreinte de la clinique (facultatif)', controleur: _empreinte, indicatif: 'XXXX-XXXX-XXXX-XXXX'),
       const SizedBox(height: 4),
@@ -210,7 +240,10 @@ class _EtatAttente extends State<EcranAttenteRattachement> {
               _ligne('Identifiant', d.identifiant),
               _ligne('Rôle souhaité', libelle(d.role)),
               if (d.roleAccorde != null && d.roleAccorde != d.role) _ligne('Rôle accordé', libelle(d.roleAccorde!), cle: 'dac:role-accorde'),
-              _ligne('Adresse de la clinique', d.adresse),
+              _ligne('Chemin', d.parRelais ? 'Par le relais (Internet)' : 'Réseau de la clinique', cle: 'dac:chemin'),
+              _ligne(d.parRelais ? 'Adresse du relais' : 'Adresse de la mère', d.adresse),
+              if (d.parRelais && d.etat == daEtatEnAttente)
+                _ligne('Reçue par la clinique', d.relevee ? 'oui' : 'pas encore (la mère relèvera le relais)', cle: 'dac:relevee'),
               if (d.kid != null) _ligne('Empreinte de la clinique', accesEmpreinteLisible(d.kid!)),
               if (d.expireLe != null && d.etat == daEtatEnAttente) _ligne('Valable jusqu’au', _date(d.expireLe)),
               if (d.decideLe != null) _ligne('Décision le', _date(d.decideLe)),

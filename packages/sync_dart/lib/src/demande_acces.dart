@@ -150,6 +150,10 @@ class DemandesAccesMere {
     try {
       await mere.base.exec('ALTER TABLE codes ADD COLUMN pour_appareil TEXT');
     } catch (_) {/* déjà présente */}
+    // Demande d'accès PAR LE RELAIS : le dernier état publié au relais pour ce poste (la mère ne republie que ce qui a changé).
+    try {
+      await mere.base.exec('ALTER TABLE demandes_acces ADD COLUMN relais_etat TEXT');
+    } catch (_) {/* déjà présente */}
     final brut = await mere.base.meta('acces_paire');
     if (brut == null || brut.isEmpty) {
       _paire = await PaireAcces.nouvelle();
@@ -265,7 +269,10 @@ class DemandesAccesMere {
 
   /// UNE ENVELOPPE DE POSTE (arrivée en réseau local ou relevée au relais) : déchiffrée, traitée, et la RÉPONSE chiffrée pour ce poste. Une enveloppe illisible est refusée (403)
   /// et comptée au journal technique, sans contenu.
-  Future<Map<String, Object?>> traiterEnveloppe(Map<String, Object?> env, {required String origine}) async {
+  Future<Map<String, Object?>> traiterEnveloppe(Map<String, Object?> env, {required String origine}) async => (await _traiter(env, origine: origine)).$2;
+
+  /// La réponse EN CLAIR (pour la mère : état, clôture) et CHIFFRÉE (pour le poste).
+  Future<(Map<String, Object?>, Map<String, Object?>)> _traiter(Map<String, Object?> env, {required String origine}) async {
     final p = await paire();
     final id = '${env['id'] ?? ''}';
     final poste = '${env['poste'] ?? ''}';
@@ -297,23 +304,30 @@ class DemandesAccesMere {
       throw Err(403, 'enveloppe_invalide', 'Enveloppe de demande d’accès illisible.', {'geste': 'Renvoyer la demande depuis le poste'});
     }
     final reponse = await mere.verrou.executer(() => _operer(id, poste, clePoste, clair, origine: origine));
-    return accesChiffrer(reponse, moi: p, autre: clePoste, kid: p.kid, id: id, sens: 'm', clePoste: clePoste, cleMere: p.publique);
+    return (reponse, await accesChiffrer(reponse, moi: p, autre: clePoste, kid: p.kid, id: id, sens: 'm', clePoste: clePoste, cleMere: p.publique));
   }
 
-  Future<Map<String, Object?>> _etatPour(String id) async {
+  Future<Map<String, Object?>> _etatPour(String id, {bool vu = true}) async {
     final r = (await mere.base.select('SELECT * FROM demandes_acces WHERE id=?', [id])).first;
     final v = await _validiteMs();
     final etat = daEtat(etat: '${r['etat']}', creeLeMs: r['cree_le'] as int, validiteMs: v, maintenantMs: maintenantMs());
     if (etat != r['etat']) await mere.base.exec('UPDATE demandes_acces SET etat=? WHERE id=?', [etat, id]);
-    await mere.base.exec('UPDATE demandes_acces SET vu_le=? WHERE id=?', [maintenantMs(), id]);
+    if (vu) await mere.base.exec('UPDATE demandes_acces SET vu_le=? WHERE id=?', [maintenantMs(), id]);
+    // PAR LE RELAIS : le poste ne joint jamais la mère en réseau local ; le code ne lui sert qu'avec la CLÉ D'APPAIRAGE (appairage par le relais seul, ADR-0010). Tant que la clé
+    // n'est pas émise et le code déclaré au relais, le code ne part pas (le poste ne tenterait pas un appairage local voué à l'échec).
+    final parRelais = r['origine'] == accesOrigineRelais;
+    final cleAppairage = parRelais && etat == daEtatApprouvee ? await mere.base.meta('cle_code:${r['code_ref']}') : null;
+    final codePret = !parRelais || ((cleAppairage ?? '').isNotEmpty && await mere.base.meta('acces_code_declare:${r['code_ref']}') == '1');
     return {
+      if (parRelais) 'par_relais': true,
+      if (etat == daEtatApprouvee && parRelais && codePret) 'cle': cleAppairage,
       'etat': etat,
       'cree_le': r['cree_le'],
       'expire_le': (r['cree_le'] as int) + v,
       'identifiant': r['identifiant'],
       'role': r['role_accorde'] ?? r['role'],
       if (r['motif'] != null && etat != daEtatApprouvee) 'motif': r['motif'],
-      if (etat == daEtatApprouvee) ...{'code': r['code'], 'utilisateur': r['utilisateur'], 'decide_le': r['decide_le']},
+      if (etat == daEtatApprouvee) ...{if (codePret) 'code': r['code'], 'utilisateur': r['utilisateur'], 'decide_le': r['decide_le']},
       if (etat == daEtatRefusee || etat == daEtatBloquee) 'decide_le': r['decide_le'],
     };
   }
@@ -468,7 +482,133 @@ class DemandesAccesMere {
         ref: '${d['id']}', appareil: '${d['poste']}', etiquette: d['poste_nom'], role: 'fileul', utilisateurLibelle: d['nom'], profil: d['role'], par: par, motif: motif);
     return {'ok': true};
   }
+
+  // -------------------------------------------------------------------------------------------------------------------------------------------
+  // PAR LE RELAIS (Direction, 24/11/2026 : « FAUT CRÉER CES ROUTES ») : un poste qui ne joint jamais la mère en réseau local dépose au relais ; la mère publie sa clé, relève, répond.
+  // -------------------------------------------------------------------------------------------------------------------------------------------
+
+  /// Ce que la mère publie au relais : la clé PUBLIQUE du canal, l'empreinte lisible, et les RÉGLAGES DATÉS en vigueur qui bornent le relais (validité, plafond des demandes en
+  /// attente, cadence par adresse) avec la taille maximale du chiffré. Jamais la clé privée, jamais une demande.
+  Future<Map<String, Object?>> publicationRelais() async {
+    final p = await paire();
+    final jour = DateTime.fromMillisecondsSinceEpoch(maintenantMs());
+    return mere.verrou.executer(() async => {
+          'v': accesVersion,
+          'kid': p.kid,
+          'cle': p.publiqueB64,
+          'empreinte': accesEmpreinteLisible(p.kid),
+          'reglages': {
+            'validite_heures': await seuilMere(mere.base, daCleValiditeHeures, jour),
+            'max_en_attente': await seuilMere(mere.base, daCleMaxEnAttente, jour),
+            'par_minute': await seuilMere(mere.base, daCleCadenceParMinute, jour),
+            'taille_max_chiffre': accesTailleMaxChiffre,
+          },
+        });
+  }
+
+  String _publie = '';
+  int _publieLe = 0;
+
+  /// Intervalle de rafraîchissement de la publication (un relais remis à neuf ou changé la retrouve) : technique, pas une règle de gestion.
+  static const int _rafraichirMs = 60000;
+
+  static const Set<String> _etatsClos = {daEtatApprouvee, daEtatRefusee, daEtatBloquee, daEtatExpiree, daEtatAnnulee, 'refus_depot'};
+
+  /// UN TOUR DU CANAL PAR LE RELAIS (appelé par [Pont.demarrer]) : publier la clé si elle a changé (ou périodiquement), relever les requêtes déposées et y répondre, puis publier
+  /// les décisions prises depuis à la console. Le réseau hors du verrou ; une panne du relais laisse tout en place pour le tour suivant (rejeu sans effet).
+  Future<void> tourRelais() async {
+    try {
+      await _tourRelais();
+      derniereErreurRelais = null;
+    } catch (e) {
+      derniereErreurRelais = '$e';
+      rethrow;
+    }
+  }
+
+  /// La dernière erreur d'un tour du canal par le relais (diagnostic ; `null` : le dernier tour a abouti).
+  String? derniereErreurRelais;
+
+  Future<void> _tourRelais() async {
+    final pont = mere.pont;
+    if (!pont.actif) return;
+    final pub = await publicationRelais();
+    final empreinte = '${mere.adresseRelais}|${enJson(pub)}';
+    if (empreinte != _publie || maintenantMs() - _publieLe > _rafraichirMs) {
+      await pont.rel('POST', '/mere/acces/cle', pub);
+      _publie = empreinte;
+      _publieLe = maintenantMs();
+    }
+    final rel = await pont.rel('GET', '/mere/acces/releve?limite=20');
+    for (final x in (rel['demandes'] as List? ?? const [])) {
+      final m = (x as Map).cast<String, Object?>();
+      final id = '${m['id']}';
+      final n = (m['n'] as num).toInt();
+      Map<String, Object?> corps;
+      try {
+        final (clair, chiffre) = await _traiter((m['enveloppe'] as Map).cast<String, Object?>(), origine: accesOrigineRelais);
+        final etat = '${clair['etat']}';
+        corps = {'id': id, 'n': n, 'reponse': chiffre, 'finale': _etatsClos.contains(etat) && !(etat == daEtatApprouvee && clair['code'] == null)};
+        // Une approbation dont le code n'est pas encore prêt (clé d'appairage, déclaration au relais) est publiée par l'étape suivante.
+        if (etat != 'refus_depot' && !(etat == daEtatApprouvee && clair['code'] == null)) {
+          await mere.verrou.executer(() => mere.base.exec('UPDATE demandes_acces SET relais_etat=? WHERE id=?', [etat, id]));
+        }
+      } on Err catch (e) {
+        // Enveloppe illisible, clé périmée, demande inconnue : le CODE seul part (rien de secret), la demande est close au relais.
+        corps = {'id': id, 'n': n, 'erreur': e.code, 'finale': true};
+      }
+      await pont.rel('POST', '/mere/acces/reponse', corps);
+    }
+    await _publierDecisions();
+  }
+
+  /// Les demandes venues par le relais dont l'état a changé depuis la dernière publication (approuvée, refusée, bloquée, expirée) : la réponse chiffrée pour le poste part au relais.
+  /// À l'approbation, la mère tire d'abord une CLÉ D'APPAIRAGE pour le code interne (rangée sous `cle_code:<ref>`, comme « code-relais ») et déclare l'empreinte du code au relais :
+  /// le poste s'appairera PAR LE RELAIS SEUL (ADR-0010, `Pont.helloPoste`), sans jamais joindre la mère en réseau local.
+  Future<void> _publierDecisions() async {
+    final pont = mere.pont;
+    final lignes = await mere.verrou.executer(() async {
+      await _initialiser();
+      await _noterExpirees();
+      return mere.base.select("SELECT id, etat, relais_etat, code, code_ref FROM demandes_acces WHERE origine=? AND (relais_etat IS NULL OR relais_etat<>etat)", [accesOrigineRelais]);
+    });
+    for (final l in lignes) {
+      final id = '${l['id']}';
+      if (l['etat'] == daEtatApprouvee) {
+        final ref = '${l['code_ref']}';
+        final code = await mere.verrou.executer(() async {
+          final c = await mere.base.select('SELECT code, utilise, expire FROM codes WHERE ref=?', [ref]);
+          if (c.isEmpty || (c.first['utilise'] as int) != 0) return null;
+          if ((await mere.base.meta('cle_code:$ref') ?? '').isEmpty) {
+            await mere.base.poserMeta('cle_code:$ref', base64.encode(List<int>.generate(32, (_) => Random.secure().nextInt(256))));
+          }
+          return c.first;
+        });
+        if (code != null && await mere.verrou.executer(() => mere.base.meta('acces_code_declare:$ref')) != '1') {
+          await pont.declarerCode(sha256hex('${code['code']}'), profil: 'poste', expireLe: code['expire'] as int);
+          await mere.verrou.executer(() => mere.base.poserMeta('acces_code_declare:$ref', '1'));
+        }
+      }
+      final p = await paire();
+      final (etat, chiffre) = await mere.verrou.executer(() async {
+        final r = (await mere.base.select('SELECT cle_poste FROM demandes_acces WHERE id=?', [id])).first;
+        final clair = await _etatPour(id, vu: false);
+        final clePoste = _deB64u('${r['cle_poste']}');
+        return ('${clair['etat']}', await accesChiffrer(clair, moi: p, autre: clePoste, kid: p.kid, id: id, sens: 'm', clePoste: clePoste, cleMere: p.publique));
+      });
+      try {
+        await pont.rel('POST', '/mere/acces/reponse', {'id': id, 'n': 0, 'reponse': chiffre, 'finale': _etatsClos.contains(etat)});
+      } on Err catch (e) {
+        // Le relais a nettoyé la demande (échue depuis la rétention) : il n'y a plus personne à prévenir.
+        if (e.statut != 404) rethrow;
+      }
+      await mere.verrou.executer(() => mere.base.exec('UPDATE demandes_acces SET relais_etat=? WHERE id=?', [etat, id]));
+    }
+  }
 }
+
+/// La provenance d'une demande venue par le relais (colonne `origine` de `demandes_acces` ; `local` : réseau local).
+const String accesOrigineRelais = 'relais';
 
 // =============================================================================================================================================
 // CÔTÉ POSTE
@@ -500,6 +640,9 @@ class DemandeAccesLocale {
     this.decideLe,
     this.expireLe,
     this.derniereErreur,
+    this.parRelais = false,
+    this.cleAppairage,
+    this.relevee = false,
   });
 
   final String id, poste, adresse, nom, identifiant, role, posteNom, empreinteAttendue;
@@ -511,11 +654,19 @@ class DemandeAccesLocale {
   String etat, motif;
   String? code, utilisateur, roleAccorde, derniereErreur;
 
-  /// L'adresse est-elle celle d'un RELAIS (https, ou un chemin) plutôt que celle de la mère en réseau local ? Le canal est le même ; seul le délai de la réponse change.
+  /// Le CHEMIN choisi à l'écran (comme pour l'appairage) : `false` l'adresse est celle de la mère en réseau local (réponse immédiate) ; `true` celle du RELAIS (la mère relève, la
+  /// réponse vient plus tard ; à l'approbation le poste s'appaire par le relais seul, avec la [cleAppairage] reçue chiffrée).
+  final bool parRelais;
+  String? cleAppairage;
+
+  /// Par le relais : la mère a-t-elle relevé la demande ?
+  bool relevee;
+
   Map<String, Object?> versJson() => {
         'id': id, 'poste': poste, 'adresse': adresse, 'nom': nom, 'identifiant': identifiant, 'role': role, 'poste_nom': posteNom, 'empreinte_attendue': empreinteAttendue,
         'paire': paire.versJson(), 'cree_le': creeLe, 'empreinte': ?empreinte, 'kid': ?kid, 'cle_mere': ?cleMere, 'envoyee_le': ?envoyeeLe, 'etat': etat, 'motif': motif,
         'code': ?code, 'utilisateur': ?utilisateur, 'role_accorde': ?roleAccorde, 'decide_le': ?decideLe, 'expire_le': ?expireLe, 'derniere_erreur': ?derniereErreur,
+        if (parRelais) 'par_relais': true, 'cle_appairage': ?cleAppairage, if (relevee) 'relevee': true,
       };
 
   static DemandeAccesLocale depuisJson(Map j) => DemandeAccesLocale(
@@ -541,8 +692,15 @@ class DemandeAccesLocale {
         decideLe: (j['decide_le'] as num?)?.toInt(),
         expireLe: (j['expire_le'] as num?)?.toInt(),
         derniereErreur: j['derniere_erreur'] as String?,
+        parRelais: j['par_relais'] == true,
+        cleAppairage: j['cle_appairage'] as String?,
+        relevee: j['relevee'] == true,
       );
 }
+
+/// Le JETON DE SUIVI d'une demande déposée au relais : dérivé de la clé privée du poste et de l'identifiant (rien de plus à garder) ; le relais n'en garde que l'empreinte SHA-256
+/// et l'exige pour lire l'état, la réponse, ou annuler (pas d'énumération).
+String accesJetonSuivi(DemandeAccesLocale d) => _b64u(c.Hmac(c.sha256, d.paire.privee).convert(utf8.encode('sigh-acces-relais|${d.id}')).bytes);
 
 /// Un refus du canal côté poste : nommé (code, motif, geste).
 class RefusDemandeAcces implements Exception {
@@ -613,6 +771,7 @@ class ClientDemandeAcces {
         't': t,
         if (op == 'deposer') ...{'nom': d.nom, 'identifiant': d.identifiant, 'role': d.role, 'empreinte': d.empreinte, 'poste_nom': d.posteNom},
       };
+      if (d.parRelais) return await _parRelais(d, op, t, clair, cleMere, maintenant);
       final env = await accesChiffrer(clair, moi: d.paire, autre: cleMere, kid: d.kid!, id: d.id, sens: 'p', clePoste: d.paire.publique, cleMere: cleMere);
       int s;
       Map<String, Object?> j;
@@ -644,25 +803,101 @@ class ClientDemandeAcces {
       if (r['etat'] == 'refus_depot') {
         throw RefusDemandeAcces(RefusAppairage('${r['code']}', '${r['motif']}', '${r['geste']}'));
       }
-      d.derniereErreur = null;
-      d.envoyeeLe ??= t;
-      d.etat = '${r['etat'] ?? d.etat}';
-      d.motif = '${r['motif'] ?? ''}';
-      d.expireLe = (r['expire_le'] as num?)?.toInt() ?? d.expireLe;
-      d.decideLe = (r['decide_le'] as num?)?.toInt() ?? d.decideLe;
-      d.roleAccorde = r['role'] as String? ?? d.roleAccorde;
-      if (d.etat == daEtatApprouvee) {
-        d.code = r['code'] as String?;
-        d.utilisateur = r['utilisateur'] as String?;
-      }
-      // La demande est à la clinique : l'empreinte n'a plus à rester sur le poste.
-      if (d.etat != daEtatNonEnvoyee) d.empreinte = null;
+      _appliquer(d, r, t);
     } on RefusDemandeAcces catch (e) {
       d.derniereErreur = e.refus.code;
       rethrow;
     } on FormatException catch (e) {
       d.derniereErreur = daCliniqueNonReconnue;
       throw RefusDemandeAcces(daRefus(daCliniqueNonReconnue, detail: e.message));
+    }
+  }
+
+  /// Une réponse DÉCHIFFRÉE de la mère appliquée à la demande (réseau local ou relais).
+  void _appliquer(DemandeAccesLocale d, Map<String, Object?> r, int t) {
+    d.derniereErreur = null;
+    d.envoyeeLe ??= t;
+    d.etat = '${r['etat'] ?? d.etat}';
+    d.motif = '${r['motif'] ?? ''}';
+    d.expireLe = (r['expire_le'] as num?)?.toInt() ?? d.expireLe;
+    d.decideLe = (r['decide_le'] as num?)?.toInt() ?? d.decideLe;
+    d.roleAccorde = r['role'] as String? ?? d.roleAccorde;
+    if (d.etat == daEtatApprouvee) {
+      d.code = r['code'] as String?;
+      d.utilisateur = r['utilisateur'] as String?;
+      if (r['cle'] is String) d.cleAppairage = r['cle'] as String;
+    }
+    // La demande est à la clinique : l'empreinte n'a plus à rester sur le poste.
+    if (d.etat != daEtatNonEnvoyee) d.empreinte = null;
+  }
+
+  /// LE CHEMIN PAR LE RELAIS (le poste ne joint jamais la mère en réseau local) : `POST /acces` (dépôt), `POST /acces/etat` (état et dernière réponse chiffrée pour ce poste),
+  /// `POST /acces/annuler`. Chaque appel porte le JETON DE SUIVI ([accesJetonSuivi]). La mère relève et répond à son rythme : un dépôt accepté laisse la demande « en attente » ;
+  /// une réponse arrivée est déchiffrée comme en réseau local. L'empreinte du mot de passe reste sur le poste jusqu'à la première réponse de la mère (un relais remis à neuf
+  /// reçoit alors le même dépôt, même identifiant : rejeu sans effet à la mère).
+  Future<void> _parRelais(DemandeAccesLocale d, String op, int t, Map<String, Object?> clair, List<int> cleMere, DateTime? maintenant) async {
+    final jeton = accesJetonSuivi(d);
+    Future<(int, Map<String, Object?>)> appel(String chemin, Map<String, Object?> corps) async {
+      try {
+        return await _http('POST', '${d.adresse}$chemin', corps);
+      } catch (e) {
+        throw RefusDemandeAcces(daRefus(daCliniqueInjoignable, detail: e.runtimeType.toString()));
+      }
+    }
+
+    RefusDemandeAcces refus(int s, Map<String, Object?> j) {
+      final code = '${j['code'] ?? 'erreur'}';
+      if (code == daCliniqueNonReconnue) {
+        d.kid = null;
+        d.cleMere = null;
+      }
+      return RefusDemandeAcces(daRefus(code, detail: '${j['motif'] ?? 'réponse $s'}'));
+    }
+
+    if (op == 'etat') {
+      final (s, j) = await appel('/acces/etat', {'id': d.id, 'jeton': jeton});
+      if (s == 404 && j['code'] == 'demande_inconnue' && d.empreinte != null) return _parRelais(d, 'deposer', t, {...clair, 'op': 'deposer', 'nom': d.nom, 'identifiant': d.identifiant, 'role': d.role, 'empreinte': d.empreinte, 'poste_nom': d.posteNom}, cleMere, maintenant);
+      if (s != 200) throw refus(s, j);
+      d.derniereErreur = null;
+      d.relevee = j['relevee'] == true;
+      if (j['reponse'] is Map) {
+        final r = await accesDechiffrer(j['reponse'] as Map, moi: d.paire, autre: cleMere, kid: d.kid!, sens: 'm', clePoste: d.paire.publique, cleMere: cleMere);
+        if (r['etat'] == 'refus_depot') {
+          // Refus au dépôt, rendu par la mère après sa relève : la demande est close, le motif s'affiche (« Nouvelle demande »).
+          d.etat = daEtatRefusee;
+          d.motif = '${r['motif'] ?? ''} ${r['geste'] ?? ''}'.trim();
+          d.decideLe = t;
+          d.empreinte = null;
+          return;
+        }
+        _appliquer(d, r, t);
+      } else if (j['erreur'] is String) {
+        final e = daRefus('${j['erreur']}');
+        if (j['erreur'] == daCliniqueNonReconnue) {
+          d.kid = null;
+          d.cleMere = null;
+        }
+        d.etat = daEtatRefusee;
+        d.motif = '${e.motif} ${e.geste}'.trim();
+        d.decideLe = t;
+      } else if (j['expiree'] == true) {
+        d.etat = daEtatExpiree;
+      } else {
+        d.expireLe = (j['expire_le'] as num?)?.toInt() ?? d.expireLe;
+      }
+      return;
+    }
+    final env = await accesChiffrer(clair, moi: d.paire, autre: cleMere, kid: d.kid!, id: d.id, sens: 'p', clePoste: d.paire.publique, cleMere: cleMere);
+    final corps = {...env, 'poste': d.poste, 'cle_poste': d.paire.publiqueB64, 'jeton': jeton};
+    final (s, j) = await appel(op == 'annuler' ? '/acces/annuler' : '/acces', corps);
+    if (s != 200) throw refus(s, j);
+    d.derniereErreur = null;
+    if (op == 'deposer') {
+      // Le RELAIS garde l'enveloppe : la mère la relèvera ; d'ici là la demande est « en attente » (sa réponse arrivera par `etat`).
+      d.envoyeeLe ??= t;
+      if (d.etat == daEtatNonEnvoyee) d.etat = daEtatEnAttente;
+    } else if (op == 'annuler') {
+      d.etat = daEtatAnnulee;
     }
   }
 }

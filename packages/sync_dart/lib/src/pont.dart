@@ -478,6 +478,9 @@ class Pont {
     if (((c['annule'] ?? 0) as int) != 0) return refuser('code_annule', 'Ce code a été annulé sur la mère.');
     if ((c['utilise'] as int) != 0) return refuser('code_utilise', 'Ce code a déjà servi (usage unique).');
     if (maintenantMs() > (c['expire'] as int)) return refuser('code_expire', 'Ce code a expiré.');
+    // Un code émis à l'APPROBATION d'une demande d'accès (déposée en réseau local ou par le relais) ne sert qu'au poste qui l'a déposée : présenté par un autre, il est inconnu.
+    final pour = '${c['pour_appareil'] ?? ''}';
+    if (pour.isNotEmpty && pour != uuid) return refuser('code_invalide', 'Code d’appairage inconnu.');
     try {
       await controlerEcartFileul(base, uuid, p['schema'] == null ? null : '${p['schema']}', DateTime.fromMillisecondsSinceEpoch(maintenantMs()));
     } on Err catch (e) {
@@ -791,6 +794,8 @@ class Pont {
     // Satisfaction en ligne : rien sans relais configuré ; publication à chaque tour, relève au plus chaque minute.
     tour(satisfaction.tour, 5000);
     tour(sms.tour, 5000);
+    // La DEMANDE D'ACCÈS par le relais (24/11/2026) : publier la clé du canal, relever les dépôts des postes non rattachés, publier les réponses et les décisions.
+    tour(mere.acces.tourRelais, 1000);
     // L'historique de l'écran « Synchronisation » : un relevé par intervalle réglé (10 min par défaut), les changements d'état seuls sont inscrits.
     tour(() async {
       await releverSynchronisation(mere);

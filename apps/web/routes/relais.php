@@ -50,3 +50,5 @@ Route::get('/banc/sauvegarde/tout', [SauvegardeController::class, 'bancTout']);
 require __DIR__.'/satisfaction.php';
 /* ADR-0009 : les SMS par le relais (fichier à part). */
 require __DIR__.'/relais-sms.php';
+/* Demande d'accès d'un poste non rattaché par le relais seul (24/11/2026, fichier à part). */
+require __DIR__.'/relais-acces.php';

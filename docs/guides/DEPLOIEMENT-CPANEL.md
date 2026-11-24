@@ -32,7 +32,7 @@ Téléverser le dossier `apps/web` sur l'hébergeur. La racine web du domaine do
    | `relais:sms-envoyer` | chaque minute (sans chevauchement) | envoie les SMS déposés par la mère (plafond du jour, cinq tentatives au plus), abandonne les périmés, puis **efface** leur numéro et leur texte ; purge les lignes terminées (ADR-0009) |
    | `relais:exporter` | chaque jour à 03:00 | export de la base du relais |
    | `relais:purger --oui` | chaque jour à 03:10 | purge du journal d'audit au-delà de la conservation (jamais des enveloppes) |
-   | `relais:nettoyer --oui` | chaque jour à 03:20 | ADR-0010 : retire des **boîtes d'appareil** (postes fileuls et téléphones) les enveloppes que la mère a **accusées** (`/mere/accuse`) et plus vieilles que `RELAIS_RETENTION_BOITES_JOURS` (7 d'attente) ; note le plancher ; jamais le journal de la mère ni une enveloppe non accusée |
+   | `relais:nettoyer --oui` | chaque jour à 03:20 | ADR-0010 : retire des **boîtes d'appareil** (postes fileuls et téléphones) les enveloppes que la mère a **accusées** (`/mere/accuse`) et plus vieilles que `RELAIS_RETENTION_BOITES_JOURS` (7 d'attente) ; note le plancher ; jamais le journal de la mère ni une enveloppe non accusée. Retire aussi les **demandes d'accès** échues (ou closes) depuis plus que cette rétention (`relais_demandes_acces` : enveloppes chiffrées, identifiants opaques, dates) |
    | `relais:totp-reinitialiser --fichier` | chaque minute (sans chevauchement) | lot K : secours de la double authentification ; ne fait rien tant que le fichier `storage/app/totp-reinitialiser.txt` n'existe pas (voir « Double authentification : secours ») |
 
    **Configuration du cron dans cPanel** (« Tâches Cron », réglage « Une fois par minute » : `* * * * *`). Exemple pour un relais installé dans `/home/<compte>/sighcbg/apps/web` (adresse d'exemple : `https://sighcbg.digitonpro.com`, saisie à l'activation de la mère) :
@@ -58,6 +58,22 @@ Téléverser le dossier `apps/web` sur l'hébergeur. La racine web du domaine do
    **Restaurer le relais** (base perdue ou corrompue) : le relais ne détient que du chiffré ; la vérité est à la mère. (a) Remettre le dernier export dans une base **neuve** : `php artisan relais:relire-export <export> --restaurer --base=<fichier-sqlite-neuf>` (tâche ponctuelle), puis pointer le `.env` dessus ; ou (b) repartir d'une base vide et faire « Changer de relais » vers la même adresse avec un secret neuf : la mère republie tout et les appareils se réappairent. Une **mère** perdue se restaure, elle, depuis le journal chiffré du relais (`--restaurer`, clé de clinique requise : manuel administrateur).
 
 5. **SMS (facultatif, ADR-0009)** : tant que `RELAIS_SMS_PILOTE=journal` (défaut), **aucun SMS ne part réellement** : le pilote d'essai marque le SMS envoyé et n'appelle aucun fournisseur. Cela ne concerne que les SMS : le reste du relais (synchronisation, indicateurs, alertes par courriel, satisfaction) fonctionne normalement. Pour envoyer pour de bon, renseigner dans le `.env` **du serveur seulement** le fournisseur choisi par la clinique : `RELAIS_SMS_PILOTE=vonage` (`RELAIS_SMS_VONAGE_CLE`, `RELAIS_SMS_VONAGE_SECRET`), `twilio` (`RELAIS_SMS_TWILIO_SID`, `RELAIS_SMS_TWILIO_TOKEN`, puis `RELAIS_SMS_EXPEDITEUR` ou `RELAIS_SMS_TWILIO_SERVICE`) ou `http` (pilote générique : `RELAIS_SMS_HTTP_URL`, `RELAIS_SMS_HTTP_CLE` et, selon le fournisseur, `RELAIS_SMS_HTTP_ENTETE_CLE`, `RELAIS_SMS_HTTP_PREFIXE_CLE`, `RELAIS_SMS_EXPEDITEUR`, `RELAIS_SMS_HTTP_CHAMP_*`), puis le plafond `RELAIS_SMS_PLAFOND_JOUR` et la durée de validité `RELAIS_SMS_VALIDITE_HEURES` (24 par défaut : un SMS en attente depuis plus longtemps, retenu par le plafond du jour ou par une panne, est abandonné au lieu de partir périmé le lendemain). Ces identifiants ne vont jamais dans le dépôt. Un paramètre manquant est nommé (sans sa valeur) au panneau superadmin, section « SMS du relais », et à l'écran « Passerelle SMS » de la mère. Côté poste, la passerelle s'ouvre à l'écran « Passerelle SMS » de la mère (fermée par défaut) ; un SMS ne part que pour un patient qui a accepté les SMS à son dossier. Les envois automatiques (rappel la veille d'un rendez-vous, vœux d'anniversaire) sont des réglages datés de la mère, fermés par défaut.
+
+## Demande d'accès d'un poste par le relais (24/11/2026)
+
+Un poste **non rattaché** qui ne joint jamais la mère en réseau local (« Demander l'accès », chemin « Par le relais (Internet) ») dépose sa demande **au relais** ; la mère la relève, la console décide, la réponse revient chiffrée pour ce poste, qui s'appaire ensuite **par le relais seul** (ADR-0010). Aucun réglage à poser au relais pour l'ouvrir : la mère **publie** elle-même, chaque minute et à chaque changement, la clé **publique** du canal, l'empreinte lisible de la clinique et ses réglages datés (validité d'une demande, plafond des demandes en attente, cadence par adresse, taille du chiffré). Tant que la mère n'a rien publié, le canal est fermé (`canal_acces_ferme`, 503).
+
+| Route | Qui | Rôle |
+|---|---|---|
+| `GET /acces/cle` | poste, sans compte | clé publique et empreinte publiées par la mère |
+| `POST /acces` | poste, sans compte | déposer une enveloppe chiffrée pour la mère (+ jeton de suivi) |
+| `POST /acces/etat` | poste, jeton de suivi | relevée ou non, dernière réponse chiffrée pour ce poste, échéance |
+| `POST /acces/annuler` | poste, jeton de suivi | annuler (jamais relevée : close au relais, la mère n'en saura rien) |
+| `POST /mere/acces/cle` | mère (`x-mere`) | publier ou rafraîchir clé, empreinte, réglages |
+| `GET /mere/acces/releve` | mère (`x-mere`) | requêtes non relevées (bornées) |
+| `POST /mere/acces/reponse` | mère (`x-mere`) | accuser une requête, publier une réponse chiffrée ou un code de refus, clore |
+
+Le relais ne garde que des enveloppes chiffrées, des identifiants opaques (demande, poste), l'empreinte SHA-256 du jeton de suivi, des rangs, des tailles et des dates ; jamais un nom, un identifiant de connexion, un rôle ni une empreinte de mot de passe. Refus nommés : `enveloppe_trop_grosse` (413), `enveloppe_invalide` (422, schéma fermé), `CLINIQUE_NON_RECONNUE` (409), `DEMANDE_DEJA_EN_ATTENTE` (409, une par poste), `TROP_DE_DEMANDES` (429, plafond), `trop_de_tentatives` (429, cadence par adresse, blocage journalisé), `demande_inconnue` (404, identique pour un identifiant inconnu et un jeton faux : aucune énumération), `DEMANDE_CLOSE` (409). Seul réglage du `.env` : `RELAIS_ACCES_CORPS_OCTETS_MAX` (16 Kio d'attente). Purge : `relais:nettoyer`.
 
 ## Sécurité du relais en production (consignes de la Direction du 24/11/2026, ADR-0010 §20)
 
@@ -88,6 +104,7 @@ Tout se règle dans le `.env` du serveur (gestionnaire de fichiers de cPanel, sa
 - [ ] `RELAIS_BANC=false` (crochets du banc fermés).
 - [ ] Débits de tentatives relus (`RELAIS_DEBIT_*`).
 - [ ] Boîtes : `RELAIS_ENVELOPPE_OCTETS_MAX` sous le `post_max_size` de PHP, `RELAIS_QUOTA_BOITE_OCTETS`, `RELAIS_RETENTION_BOITES_JOURS`.
+- [ ] Demande d'accès par le relais : `GET https://<relais>/acces/cle` rend l'empreinte affichée à la mère (« Demandes d'accès ») une minute après le démarrage de la mère ; `RELAIS_ACCES_CORPS_OCTETS_MAX` (16 Kio d'attente) au moins égal à la taille du chiffré publiée par la mère (8 Kio).
 - [ ] `php artisan migrate --force` passé ; compte superadmin créé (12 caractères au moins).
 - [ ] `RELAIS_TOTP_OBLIGATOIRE=true` ; chaque compte superadmin a activé sa double authentification et rangé ses codes de secours hors de l'ordinateur ; procédure du fichier de secours notée.
 - [ ] CSP : `RELAIS_CSP` sans `'unsafe-eval'` et `LIVEWIRE_CSP_SAFE=true` ; chaque page du panneau s'ouvre sans erreur dans la console du navigateur (F12).

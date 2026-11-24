@@ -43,13 +43,20 @@ class NettoyerBoites extends Command
                 });
             }
         }
+        // Demande d'accès par le relais (24/11/2026) : une demande ÉCHUE (ou close : son échéance a été repoussée d'une validité pour que le poste lise la décision) depuis plus que la
+        // rétention n'est plus que du transport périmé ; elle est retirée (enveloppes chiffrées, identifiants opaques, dates). La mère garde sa propre trace de la demande.
+        $acces = DB::table('relais_demandes_acces')->where('expire_le', '<', $limite);
+        $nAcces = (clone $acces)->count();
         if (! $this->option('oui')) {
-            $this->info("Simulation : $total enveloppe(s) accusée(s) de plus de $jours jour(s) seraient retirées. Relancer avec --oui.");
+            $this->info("Simulation : $total enveloppe(s) accusée(s) de plus de $jours jour(s) seraient retirées, et $nAcces demande(s) d'accès échue(s). Relancer avec --oui.");
 
             return self::SUCCESS;
         }
-        DB::table('relais_audit')->insert(['quand' => (int) (microtime(true) * 1000), 'acteur' => 'console', 'action' => 'boites_nettoyees', 'detail' => "$total enveloppe(s) accusée(s) de plus de $jours jour(s)"]);
-        $this->info("$total enveloppe(s) retirée(s).");
+        if ($nAcces > 0) {
+            $acces->delete();
+        }
+        DB::table('relais_audit')->insert(['quand' => (int) (microtime(true) * 1000), 'acteur' => 'console', 'action' => 'boites_nettoyees', 'detail' => "$total enveloppe(s) accusée(s) de plus de $jours jour(s), $nAcces demande(s) d'accès échue(s)"]);
+        $this->info("$total enveloppe(s) retirée(s), $nAcces demande(s) d'accès échue(s) retirée(s).");
 
         return self::SUCCESS;
     }

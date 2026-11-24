@@ -72,6 +72,8 @@ class ClientFaux extends ClientDemandeAcces {
       d.utilisateur = 'USR009';
       d.roleAccorde = 'caissier';
       d.decideLe = (maintenant ?? _auj).millisecondsSinceEpoch;
+      // Par le relais, la clé d'appairage arrive avec le code (chiffrée pour ce poste).
+      if (d.parRelais) d.cleAppairage = 'Q0xFLUQtQVBQQUlSQUdFLURFLUVTU0FJLTMyLU9DVEVUUw==';
     }
     if (d.etat != daEtatNonEnvoyee) d.empreinte = null;
   }
@@ -226,13 +228,67 @@ void main() {
     await _finPoste(t);
   });
 
+  testWidgets('FILEUL PAR LE RELAIS : chemin choisi à l’écran, demande déposée au relais ; approuvée → rattaché PAR LE RELAIS SEUL avec la clé reçue (attente de la mère dite sans erreur)', (t) async {
+    final m = ins.poste();
+    final service = ServiceInstallation.de(m);
+    await t.runAsync(() => service.attacher(StockageMemoire(), const ParametresPoste(uuidPoste: 'u')));
+    var localAppele = false;
+    service.rattacherMoteur = ({required adresse, required code}) async {
+      localAppele = true;
+      return null;
+    };
+    final appels = <(String, String, String)>[];
+    var valide = false;
+    service.rattacherParRelaisMoteur = ({required adresse, required code, required cle}) async {
+      appels.add((adresse, code, cle));
+      return valide;
+    };
+    final client = ClientFaux();
+    ServiceDemandeAcces.de(m)
+      ..stockage = StockageDemandeMemoire()
+      ..client = client
+      ..uuidPoste = (() => '0194f1a2-cccc-7bbb-8ccc-0123456789ab');
+    await _monterPoste(t, m);
+    await ins.toucher(t, find.byKey(const Key('ins:rejoindre')));
+    await ins.toucher(t, find.text('Demander l’accès'));
+    await ins.toucher(t, find.text('Par le relais (Internet)'));
+    expect(find.text('Adresse du relais'), findsOneWidget);
+    await ins.saisir(t, 'dac:nom', 'ESSAI Domicile');
+    await _choisirRole(t, caissier.libelle);
+    await ins.saisir(t, 'dac:identifiant', 'awa.domicile');
+    await ins.saisir(t, 'dac:motdepasse', _mdp);
+    await ins.saisir(t, 'dac:confirmation', _mdp);
+    await ins.saisir(t, 'dac:adresse', 'https://relais.exemple.bj');
+    await ins.toucher(t, find.byKey(const Key('dac:envoyer')));
+    await ins.calculer(t);
+    expect(client.deposees.single['par_relais'], isTrue, reason: 'le chemin choisi part avec la demande');
+    expect(t.widget<Text>(find.byKey(const Key('dac:chemin'))).data, 'Par le relais (Internet)');
+    expect(t.widget<Text>(find.byKey(const Key('dac:relevee'))).data, contains('pas encore'));
+
+    client.prochainEtat = daEtatApprouvee;
+    await ins.toucher(t, find.byKey(const Key('dac:renvoyer')));
+    await ins.calculer(t);
+    expect(appels.single.$1, 'https://relais.exemple.bj', reason: 'le rattachement passe par le relais, à l’adresse saisie');
+    expect(appels.single.$3, isNotEmpty, reason: 'avec la clé d’appairage reçue chiffrée');
+    expect(localAppele, isFalse, reason: 'jamais le réseau local');
+    expect(ServiceDemandeAcces.de(m).demande!.etat, daEtatApprouvee, reason: 'la mère n’a pas encore validé : on attend, sans refus');
+    expect(find.textContaining('rattachement repart'), findsNothing, reason: 'l’attente de la mère n’est pas un refus');
+    valide = true;
+    await ins.toucher(t, find.byKey(const Key('dac:renvoyer')));
+    await ins.calculer(t);
+    expect(service.rattache, isTrue);
+    expect(ServiceDemandeAcces.de(m).demande!.etat, daEtatRattache);
+    expect(ServiceDemandeAcces.de(m).demande!.cleAppairage, isNull, reason: 'la clé ne reste pas sur le poste');
+    await _finPoste(t);
+  });
+
   group('MÈRE : « Demandes d’accès »', () {
     Map<String, Object?> etat() => {
           'empreinte': '0123-4567-89AB-CDEF',
           'validite_s': 72 * 3600,
           'roles': [for (final r in roles) {'id': r.id, 'libelle': r.libelle}],
           'demandes': [
-            {'id': 'd-1', 'poste': 'u-1', 'poste_nom': 'CAISSE-2', 'nom': 'ESSAI Caisse', 'identifiant': 'awa.caisse', 'role': 'caissier', 'etat': daEtatEnAttente, 'cree_le': _auj.millisecondsSinceEpoch},
+            {'id': 'd-1', 'poste': 'u-1', 'poste_nom': 'CAISSE-2', 'nom': 'ESSAI Caisse', 'identifiant': 'awa.caisse', 'role': 'caissier', 'etat': daEtatEnAttente, 'cree_le': _auj.millisecondsSinceEpoch, 'origine': 'relais'},
             {'id': 'd-2', 'poste': 'u-2', 'poste_nom': 'DIR-ADJ', 'nom': 'DIR Adjoint', 'identifiant': 'dir.adjoint', 'role': 'direction', 'etat': daEtatEnAttente, 'cree_le': _auj.millisecondsSinceEpoch},
             {'id': 'd-3', 'poste': 'u-3', 'nom': 'Ancien Refus', 'identifiant': 'ancien.x', 'role': 'reception', 'etat': daEtatRefusee, 'motif': 'Inconnu', 'decide_par': 'Admin', 'cree_le': _auj.millisecondsSinceEpoch},
           ],
@@ -247,6 +303,8 @@ void main() {
       final s = source() as _SourceDemandes;
       await mra.monter(t, EcranDemandesAcces(source: s), donnees: _donnees, taille: const Size(1900, 1200));
       expect(find.text('ESSAI Caisse'), findsOneWidget);
+      expect(find.text('Relais (Internet)'), findsOneWidget, reason: 'la provenance de la demande déposée au relais');
+      expect(find.text('Réseau local'), findsNWidgets(2));
       expect(find.text('0123-4567-89AB-CDEF'), findsOneWidget, reason: 'l’empreinte de la clinique, à saisir sur le poste');
       expect(find.byKey(const Key('dac-approuver-d-1')), findsOneWidget);
       expect(find.byKey(const Key('dac-approuver-d-3')), findsNothing, reason: 'une demande tranchée n’a plus de commande');
