@@ -286,3 +286,16 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Module RH : réponses | Affectation de poste, rémunération | PLUSIEURS postes libres pour un agent ; GRILLE SALARIALE existante et RÉGLABLE (valeurs par défaut proposées en expert RH, « à valider ») ; prime d'ancienneté, seuil, congés éventuels, primes, ancienneté : tout PARAMÉTRABLE et RÉGLABLE ; ancienneté : une formule, sans déduction des interruptions ; validation d'une augmentation par RH, DAF ou Direction (jamais l'auteur) ; rétroactivité permise sauf sur une paie validée ; UN SEUL droit de consultation de la rémunération, réglable ; rôle RH ROUVERT |
 | Appairage | CRUD poste fileul et mobile | Vérifier que créer, lire, modifier, révoquer un appairage fonctionne et s'affiche dans la liste AVEC notification ; le modal « Appairer un poste » liste le champ « utilisateur système fileul » auquel le code est attribué ; une fois le fileul connecté, il télécharge sa configuration par la synchronisation (relais) |
 | Ruban Accueil | Déplacer depuis Hospitalisation (images 153 et 154) | Déplacer « Visites aux hospitalisés », « Sorties d'hospitalisation », « Sortie contre avis médical », « Plan des lits », « Chambres & lits » vers le ruban ACCUEIL ; les rôles qui font l'hospitalisation voient le ruban Accueil avec ces liens |
+
+## Module RH : réponses de la Direction du 24/11/2026
+
+| Sujet | Point | Décision |
+|---|---|---|
+| RH · postes | Un agent peut-il occuper plusieurs postes ? | OUI, PLUSIEURS postes libres (plusieurs affectations principales possibles) ; plusieurs titulaires par poste |
+| RH · grille salariale | Grille et échelons | La grille EXISTE et est RÉGLABLE : STRUCTURE proposée (catégories, échelons, coefficients relatifs, règles de passage d'échelon) « à valider », SANS montants inventés : le montant de base (valeur du point ou salaire minimum) est saisi par la clinique |
+| RH · ancienneté et primes | Taux, seuil, congés, primes | TOUT PARAMÉTRABLE et réglable (prime d'ancienneté, seuil, congés éventuels, primes) ; ancienneté : UNE formule, sans déduction des interruptions |
+| RH · augmentation | Validation, rétroactivité, rappels, comptabilité | Proposée par un rôle avec le droit paie, VALIDÉE par RH, DAF ou Direction (jamais son auteur) ; rétroactive permise SAUF sur une paie validée ; rappel de salaire PLUS TARD ; PAS d'écriture comptable propre (la paie comptabilise) |
+| RH · salaire de foi | Quel salaire fait foi | La LIGNE de rémunération validée en vigueur à la date de la paie (le champ du contrat devient un rappel aligné par migration) |
+| RH · droits | Consultation de la rémunération ; rôle RH | UN SEUL droit de consultation, réglable ; rôle RH ROUVERT (sans droit paie par défaut) |
+| RH · dossier du personnel | Champs et poste affiché | Date de naissance, date et motif de sortie FACULTATIFS ; le champ « Poste » est LU de l'affectation en cours (valeurs actuelles migrées en première affectation) |
+| RH · statistiques | Seuil et visibilité | Petit effectif : masquage sous 5 agents ; visibles par Direction, DAF, RH et administrateur (réglable) ; masse salariale et salaire moyen exigent en plus le droit de consultation de la rémunération |
