@@ -17,6 +17,7 @@ library;
 
 import '../format/format_fr.dart' show dateFR;
 import '../mere/ventilations_clinique.dart' show ventSeuilPetitEffectif;
+import '../organisation/services_clinique.dart' show cleDeService;
 import '../paie/pai_moteur.dart' show paiPeriodeLibelle;
 import '../rh/planning_rh.dart' show RefusRh;
 import '../rh/rha_regles.dart' show rhaFonctionLabel;
@@ -345,7 +346,7 @@ StatsRh statsRhCalculer(EntreeStatsRh e) {
 
   final tous = [
     for (final f in e.personnel)
-      if (e.service.isEmpty || '${f['service'] ?? ''}'.trim() == e.service) _Agent(f)
+      if (e.service.isEmpty || cleDeService(f['service']) == cleDeService(e.service)) _Agent(f)
   ];
   final aLaDate = [for (final a in tous) if (a.present(ref)) a];
   final parId = {for (final a in tous) a.id: a};
@@ -594,7 +595,7 @@ StatsRh statsRhCalculer(EntreeStatsRh e) {
     final vides = <(String, String, int)>[];
     for (final p in cibles) {
       final svc = '${p['service'] ?? ''}'.trim();
-      if (e.service.isNotEmpty && svc != e.service) continue;
+      if (e.service.isNotEmpty && cleDeService(svc) != cleDeService(e.service)) continue;
       final cible = (p['effectif'] as num).toInt();
       final occ = occupees['${p['id']}'] ?? 0;
       final l = par.putIfAbsent(svc, () => [0, 0, 0, 0]);

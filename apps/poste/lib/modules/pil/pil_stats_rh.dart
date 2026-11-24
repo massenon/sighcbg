@@ -249,7 +249,7 @@ class _EtatStatsRh extends State<EcranStatsRh> {
   ControleurFormulaire _controleur(ContexteEcran c) => _f ??= ControleurFormulaire([
         const ChampDef(nom: 'du', libelle: 'Période du', type: TypeChamp.date),
         const ChampDef(nom: 'au', libelle: 'au', type: TypeChamp.date),
-        ChampDef(nom: 'service', libelle: 'Service', type: TypeChamp.select, options: [const OptionChamp('', 'Tous les services'), for (final s in servicesStatsRh(c.magasin)) OptionChamp(s, s)]),
+        ChampDef(nom: 'service', libelle: 'Service', type: TypeChamp.select, options: [const OptionChamp('', 'Tous les services'), ...optionsServices(existants: servicesStatsRh(c.magasin))]),
         const ChampDef(nom: 'ref', libelle: 'Date de référence', type: TypeChamp.date),
       ], {
         'du': _isoJour(DateTime(c.aujourdhui.year, 1, 1)),

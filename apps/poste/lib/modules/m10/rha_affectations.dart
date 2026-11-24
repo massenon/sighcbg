@@ -356,7 +356,7 @@ class EcranAffectations extends StatelessWidget with EcranMaquette {
         ],
         lignes: lignes,
         filtres: [
-          FiltreTableau(nom: 'service', libelle: 'Service', options: [for (final s in services) OptionChamp(s)]),
+          filtreService(existants: services),
           FiltreTableau(nom: 'posteId', libelle: 'Poste', options: _optionsPostes(m)),
           FiltreTableau(nom: 'type', libelle: 'Type', options: [for (final e in libellesTypesAffectation.entries) OptionChamp(e.key.name, e.value)]),
           FiltreTableau(nom: 'etat', libelle: 'Statut', options: [for (final e in libellesEtatsAffectation.entries) OptionChamp(e.key, e.value)]),
