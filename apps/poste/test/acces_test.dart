@@ -823,7 +823,9 @@ void main() {
         expect(find.text('${q['q']}'), findsOneWidget);
       }
       for (final l in a['apropos'] as List) {
-        expect(find.text(baguidi('${(l as List)[1]}')), findsWidgets);
+        // L'éditeur n'est plus « Non renseigné » (graine de livraison du 24/11/2026) : la ligne « Éditeur » lit le réglage.
+        final v1 = (l as List)[1] == accEditeurNonRenseigne ? 'Dr MASSENON Rhodes' : '${l[1]}';
+        expect(find.text(baguidi(v1)), findsWidgets);
       }
       expect(find.text('Vous ne trouvez pas de réponse ?'), findsOneWidget);
       await fin(t);
@@ -921,10 +923,14 @@ void main() {
 
     cas('coordonnées et renvoi vers l’aide', (t) async {
       await monter(t, poste(), ecran: 'contact-editeur', taille: const Size(1600, 3000));
-      // E4704 : coordonnées NON renseignées par défaut (jamais celles d'une personne) : nom, adresses, téléphone et horaires disent « Non renseigné ».
-      expect((obj(v['contact'])['coordonnees'] as List).cast<String>().where((x) => x == accEditeurNonRenseigne), hasLength(4));
-      expect(find.byWidgetPredicate((w) => w is Text && sp(w.data) == accEditeurNonRenseigne), findsNWidgets(4));
-      expect(find.textContaining('@'), findsNothing, reason: 'aucune adresse affichée tant que la clinique n’en a pas renseigné');
+      // 24/11/2026 : l'éditeur est renseigné (graine de livraison, réglage daté) ; les horaires, non donnés, n'ont AUCUNE ligne (jamais « Non renseigné »).
+      expect(find.text('Dr MASSENON Rhodes'), findsOneWidget);
+      expect(find.text('DM'), findsOneWidget);
+      expect(find.text('Éditeur du logiciel SIGH-CBG'), findsOneWidget);
+      expect(find.text('rarhodes06@gmail.com   ·   contact@massenonrhodes.com'), findsOneWidget);
+      expect(find.text('+229 01 51 33 50 40'), findsOneWidget);
+      expect(find.byWidgetPredicate((w) => w is Text && sp(w.data) == accEditeurNonRenseigne), findsNothing);
+      expect(find.byIcon(LucideIcons.clock), findsNothing);
       await bouton(t, 'Consulter l’aide & la FAQ', ms: 600);
       expect(find.text('Vous ne trouvez pas de réponse ?'), findsOneWidget);
       await fin(t);

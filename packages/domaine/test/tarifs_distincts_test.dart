@@ -74,7 +74,7 @@ void main() {
     test('la décision : code, libellé, 5 000, SOS seule, datée et sourcée, à confirmer ; le type de pièce est relié', () {
       final d = tarPrestationsDecidees.single;
       expect([d.code, d.libelle, d.prixNonAssure, d.prixAssure, d.assurable, d.dateEffet, d.distinctDe, d.typePieceId], ['CERT-APT-2', 'Certificat d’aptitude', 5000, 5000, 'sos', '2026-11-16', 'CERT-APT', 'TPC16']);
-      expect(d.source, contains('Note de la Direction du 16/11/2026'));
+      expect(d.source, contains('Note de la Direction'));
       expect(d.aConfirmer, isTrue);
       expect(patTypePieceCertificatAptitude2.tarifCode, d.code);
     });

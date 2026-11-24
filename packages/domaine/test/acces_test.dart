@@ -175,14 +175,19 @@ void main() {
       expect([for (final l in a['apropos'] as List) (l as List)[1]],
           ['Prototype v1.0 — août 2026', 'Non renseigné', 'CLINIQUE BAGUIDI « L’AS DU CŒUR »', '3201001996110', 'RB/PKO/17 A 4240']);
       expect(accEditeur['version'], 'Prototype v1.0 — août 2026');
-      // E4704 : jamais de coordonnée de personne en valeur d'attente — vides, l'écran dit « Non renseigné », aucune adresse pour écrire.
-      expect([accEditeurAuteurSemence, accEditeurEmailsSemence, accEditeurTelephoneSemence, accEditeurHorairesSemence], everyElement(isEmpty));
-      expect(accEditeur['auteur'], accEditeurNonRenseigne);
-      expect(accEditeur['telephone'], accEditeurNonRenseigne);
-      expect(accEditeur['horaires'], accEditeurNonRenseigne);
-      expect(accEditeur['emails'], isEmpty);
-      expect(accEditeurAdressesAffichees, accEditeurNonRenseigne);
-      expect(accEditeurAdresseMessage, isNull);
+      // 24/11/2026 : l'identité de l'éditeur est une GRAINE de livraison (réglage daté, geste `reglage_editeur`) ; les horaires ne sont pas donnés : ligne ABSENTE, jamais « Non renseigné ».
+      expect(accEditeur['auteur'], 'Dr MASSENON Rhodes');
+      expect(accEditeur['fonction'], 'Éditeur du logiciel SIGH-CBG');
+      expect(accEditeur['telephone'], '+229 01 51 33 50 40');
+      expect(accEditeur['emails'], ['rarhodes06@gmail.com', 'contact@massenonrhodes.com']);
+      expect(accEditeurAdressesAffichees, 'rarhodes06@gmail.com   ·   contact@massenonrhodes.com');
+      expect(accEditeurAdresseMessage, 'rarhodes06@gmail.com');
+      expect(accEditeurHorairesSemence, isEmpty);
+      expect(accEditeur['horaires'], isEmpty);
+      expect([for (final l in accEditeurLignes) l.icone], ['mail', 'phone'], reason: 'aucune ligne d’horaires');
+      expect(accEditeurLignes.map((l) => l.texte).join(' '), isNot(contains(accEditeurNonRenseigne)));
+      expect(definitionDeParametre('support.editeurAuteur')!.geste, gesteReglageEditeur);
+      expect(gesteReserve(gesteReglageEditeur)!.rolesDefaut, ['admin']);
     });
 
     final c = obj(v['contact']);

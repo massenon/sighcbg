@@ -4,7 +4,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show ListesReference, Parametre, definitionDeParametre;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:sigh_domaine/sigh_domaine.dart' show ListesReference, accEditeurAdresseMessage, Parametre, definitionDeParametre;
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/sync/config_pair.dart';
@@ -274,22 +275,17 @@ void main() {
     expect(find.text('Message envoyé par courriel à l’éditeur.'), findsOneWidget);
   });
 
-  casM14('« Contactez l’éditeur » : adresse de l’éditeur NON renseignée (défaut) : le message est enregistré, AUCUN courriel n’est mis en file, et l’écran le dit', (t) async {
+  casM14('« Contactez l’éditeur » : l’adresse de l’éditeur est la graine de livraison (24/11/2026), jamais « Non renseigné » ; les horaires, non donnés, n’ont aucune ligne', (t) async {
     t.view.physicalSize = const Size(1600, 3000);
     final m = magasinM14();
-    ConfigSmtpPoste.ecrire(d.path, serveur: '127.0.0.1', port: 2525, chiffrement: 'aucun', expediteur: 'cnt@clinique.bj', delai: 3);
-    ConfigSmtpPoste.noterTest(d.path, ok: true);
     await ouvrirM14(t, m, 'contact-editeur');
     t.view.physicalSize = const Size(1600, 3000);
     await t.pump();
-    expect(find.text('Non renseigné'), findsWidgets);
-    await saisir(t, 'objet', 'Sans adresse');
-    await saisir(t, 'message', 'Texte');
-    await toucherM14(t, find.widgetWithText(BoutonSigh, 'Envoyer le message'));
-    await t.pump(const Duration(milliseconds: 300));
-    expect(EtatSmtpPoste.file?.messages ?? const [], isEmpty, reason: 'aucune adresse : rien ne part, rien n’est mis en file');
-    expect(find.text('Demande enregistrée, mais le courriel n’est pas parti.'), findsOneWidget);
-    expect(find.textContaining('Adresse de l’éditeur non renseignée'), findsOneWidget);
+    expect(find.text('Non renseigné'), findsNothing);
+    expect(find.textContaining('rarhodes06@gmail.com'), findsWidgets);
+    expect(find.text('+229 01 51 33 50 40'), findsOneWidget);
+    expect(find.byIcon(LucideIcons.clock), findsNothing);
+    expect(accEditeurAdresseMessage, 'rarhodes06@gmail.com');
   });
 
   casM14('« Contactez l’éditeur » : un serveur absent met le courriel EN FILE (heure du prochain essai dite, rien de perdu) ; un échec définitif propose « Renvoyer »', (t) async {

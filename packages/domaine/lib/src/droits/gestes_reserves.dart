@@ -472,9 +472,14 @@ const String gesteCertificatRediger = 'certificat_rediger_texte';
 /// jamais un certificat déjà délivré. Origine PROPOSÉE (à valider par la Direction) : le Directeur Médical et la Direction.
 const String gesteCertificatModelesRegler = 'certificat_modeles_regler';
 
+
 /// DÉCLENCHER LA SYNCHRONISATION à la main depuis l'icône de la barre supérieure (Direction, 24/11/2026) : « Envoyer », « Recevoir » et, à la mère seule, « Envoi sur tous les postes fileuls ». Sans ce geste,
 /// les boutons sont ABSENTS de la modale (l'état et « Actualiser » restent lisibles). Origine PROPOSÉE (à valider par la Direction) : l'administrateur, la DAF et la Direction.
 const String gesteSyncDeclencher = 'sync_declencher';
+
+
+/// RÉGLER LES COORDONNÉES DE L’ÉDITEUR du logiciel (nom, fonction, adresses, téléphone, horaires ; Direction, 24/11/2026) : lues par « Contactez l’éditeur » ET « Aide & À propos » (une source). Chaque modification est une version datée, synchronisée du poste vers le relais. Origine : l’administrateur seul.
+const String gesteReglageEditeur = 'reglage_editeur';
 
 /// Le référentiel des gestes réservés. Une donnée du domaine : le code l'interroge, il ne recopie jamais ses identifiants ni ses rôles d'origine.
 const List<GesteReserve> gestesReserves = [
@@ -1252,12 +1257,21 @@ const List<GesteReserve> gestesReserves = [
       rolesDefaut: ['dm', 'direction'],
       aide: 'Poser une nouvelle version datée (motif, auteur) du texte type d’un certificat. Une version ne se réécrit pas ; elle ne change jamais un certificat déjà délivré. Origine proposée, à valider par la Direction : le Directeur Médical et la Direction.'),
   GesteReserve(
+
       id: gesteSyncDeclencher,
       libelle: 'Déclencher la synchronisation à la main',
       module: '*',
       ecran: '',
       rolesDefaut: ['admin', 'da', 'direction'],
       aide: 'Les boutons « Envoyer », « Recevoir » et « Envoi sur tous les postes fileuls » de la fenêtre « Synchronisation » de la barre supérieure. Sans lui, ils sont absents ; l’état reste lisible. Origine proposée, à valider par la Direction : l’administrateur, la DAF et la Direction.'),
+  GesteReserve(
+
+      id: gesteReglageEditeur,
+      libelle: 'Régler les coordonnées de l’éditeur',
+      module: 'CFG',
+      ecran: 'cfg-systeme',
+      rolesDefaut: ['admin'],
+      aide: 'Nom, fonction, adresses e-mail, téléphone et horaires de l’éditeur du logiciel, affichés par « Contactez l’éditeur » et « Aide & À propos ». Chaque modification est une version datée. Les horaires vides ne sont pas affichés. Origine : l’administrateur.'),
 ];
 
 GesteReserve? gesteReserve(String id) {

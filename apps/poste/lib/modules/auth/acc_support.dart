@@ -493,14 +493,14 @@ class _EtatContact extends State<EcranContactEditeur> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('${accEditeur['auteur']}',
                     style: const TextStyle(color: JetonsShell.slate900, fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600)),
-                Text('Éditeur du logiciel ${IdentiteClinique.logiciel}', style: const TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
+                Text('${accEditeur['fonction']}', style: const TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
               ])),
             ]),
             const SizedBox(height: 12),
+            // Les horaires non renseignés ne donnent AUCUNE ligne (jamais « Non renseigné »).
             for (final l in [
-              (LucideIcons.mail, accEditeurAdressesAffichees),
-              (LucideIcons.phone, '${accEditeur['telephone']}'),
-              (LucideIcons.clock, '${accEditeur['horaires']}'),
+              for (final x in accEditeurLignes)
+                (switch (x.icone) { 'mail' => LucideIcons.mail, 'phone' => LucideIcons.phone, _ => LucideIcons.clock }, x.texte),
             ])
               Padding(
                   padding: const EdgeInsets.only(bottom: 12),

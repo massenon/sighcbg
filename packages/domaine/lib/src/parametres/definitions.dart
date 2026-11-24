@@ -20,14 +20,14 @@
 // de médical, rien de sensible, aucune famille réservée (RG-13). Toute autre définition reste `mobile: false` ; un test rapproche la liste blanche de ce que ce registre déclare.
 
 import '../mecef/imprimante_caisse.dart' show cleImprimanteModele, cleImprimanteLargeurPapier, cleImprimanteInterface, cleImprimanteIntegree, imprimanteLargeurDefautMm;
-import '../acces/acc_support.dart' show accEditeurAuteurSemence, accEditeurEmailsSemence, accEditeurTelephoneSemence, accEditeurHorairesSemence, accEditeurVersionSemence;
+import '../acces/acc_support.dart' show accEditeurAuteurSemence, accEditeurFonctionSemence, accEditeurEmailsSemence, accEditeurTelephoneSemence, accEditeurHorairesSemence, accEditeurVersionSemence;
 import '../mecef/mode.dart' show mecefModeleBoitierDefaut;
 import '../sauvegarde/sauvegarde_horssite.dart';
 import '../qualite/qual_points_collecte.dart' show qualClePointsCollecte, qualPointsCollecteSemence;
 import '../qualite/qual_rapports.dart' show qualCleThemesCommentaires, qualThemesSemence, qualCleCategoriesPersonnel, qualCategoriesPersonnelSemence, qualCleEffectifMinimal, qualEffectifMinimalPlancher, qualCleQuestionsPersonnel, qualQuestionsPersonnelSemence;
 import '../rh/pointage_vacation.dart' show clePointageToleranceRetard, clePointageToleranceDepart, clePointageSeuilHeuresSup, clePointageMajoration;
 import '../caisse/comptes_caisse.dart';
-import '../droits/gestes_reserves.dart' show gesteReglerParametresClinique, gesteReglageImprimanteCaisse, gesteReglageSms, gesteReglerLimiteExport, gestePtaRegler, gesteFiscalConfirmer, gesteFactureTiersEmettre, gesteCaisseParametres;
+import '../droits/gestes_reserves.dart' show gesteReglerParametresClinique, gesteReglageEditeur, gesteReglageImprimanteCaisse, gesteReglageSms, gesteReglerLimiteExport, gestePtaRegler, gesteFiscalConfirmer, gesteFactureTiersEmettre, gesteCaisseParametres;
 import '../mecef/facture_tiers_payeur.dart' show factureTiersCleSignataires;
 import '../comptabilite/tiers_payeurs.dart' show cleTiersModeMontantDu, tiersModes, tiersModeBasePlusAib, tiersModeAibSoustrait, cleTiersBalanceBorne1, cleTiersBalanceBorne2;
 import '../sauvegarde/maj_regles.dart' show cleMajSauvegardeMaxHeures, cleMajValiditeAutorisationHeures;
@@ -48,6 +48,7 @@ import '../validation/decisions_en_attente.dart' show cleDelaiAlerteMere;
 import '../mere/sms.dart' show cleSmsRappelRdvActif, cleSmsVoeuxAnniversaireActif, cleSmsHeureExecution, cleSmsDelaiRappelHeures;
 
 const String _reprise = 'Valeur de la graine du code (calendrier du comptable, réunion du 19/08/2026) : à confirmer par la Direction de Baguidi';
+const String _sourceEditeur = 'Identité de l’éditeur du logiciel remise à la livraison (24/11/2026) : donnée de livraison, modifiable par le geste réservé, jamais une donnée de la clinique';
 const String _attente = 'Valeur d\'attente reprise du code (littéral d\'avant le lot « seuils » de l\'inventaire des valeurs en dur, 17/11/2026) : à confirmer par la Direction de Baguidi';
 const String _decisions = 'Valeur d\'attente reprise de la réplique d\'origine : à confirmer par la Direction de Baguidi';
 
@@ -75,7 +76,7 @@ final List<DefinitionParametre> definitionsParametres = [
     defaut: mecefModeleBoitierDefaut,
     libelle: 'Modèle du boîtier MECeF',
     aide: 'Le modèle de l\'appareil de certification (mode « Boîtier physique »). Il nomme l\'appareil à l\'écran, sur la pièce et au journal MECeF ; il ne branche aucun protocole : l\'adaptateur reste non configuré tant que l\'éditeur du boîtier n\'a pas fourni son intégration.',
-    source: 'Décision de la Direction de Baguidi du 16/11/2026 (docs/prd/DECISIONS-16-11-ASSISTANT-AI-AK.md) : le boîtier MECeF de Baguidi est un ELTRADE CC300',
+    source: 'Le boîtier MECeF de Baguidi est un ELTRADE CC300',
     branche: true,
     appliquePar: 'Configuration MECeF, pièce et journal MECeF',
   ),
@@ -102,7 +103,7 @@ final List<DefinitionParametre> definitionsParametres = [
     defaut: '',
     libelle: 'Imprimante de caisse — modèle',
     aide: 'Le modèle de l\'imprimante du ticket de caisse, quand elle n\'est PAS le boîtier MECeF (réglage « intégrée au boîtier » décoché) ; sinon le modèle du boîtier fait foi. Aucun autre modèle n\'est fourni pour Baguidi : à renseigner par la clinique. Il décrit l\'appareil, il ne branche aucun pilote d\'impression.',
-    source: 'Décision de la Direction de Baguidi du 16/11/2026 (docs/prd/DECISIONS-16-11-ASSISTANT-AI-AK.md, §8) : aucun modèle fourni, valeur à renseigner, à valider',
+    source: 'Aucun modèle fourni, valeur à renseigner, à valider',
     branche: true,
     geste: gesteReglageImprimanteCaisse,
     appliquePar: 'Configuration fiscale (affiché)',
@@ -114,7 +115,7 @@ final List<DefinitionParametre> definitionsParametres = [
     defaut: imprimanteLargeurDefautMm,
     libelle: 'Imprimante de caisse — largeur du papier (mm)',
     aide: 'La largeur du rouleau, de 40 à 120 mm : l\'aperçu et le PDF du ticket de caisse la prennent. Hors de ces bornes, le ticket garde 80 mm et l\'écran le dit.',
-    source: 'Gabarit du ticket de caisse de la maquette (rouleau 80 mm, P.ticket) ; décision de la Direction de Baguidi du 16/11/2026 : valeur d\'attente, à valider par la clinique',
+    source: 'Gabarit du ticket de caisse de la maquette (rouleau 80 mm, P.ticket) ; valeur d\'attente, à valider par la clinique',
     branche: true,
     geste: gesteReglageImprimanteCaisse,
     appliquePar: 'Ticket de caisse 80 mm (aperçu et PDF)',
@@ -126,7 +127,7 @@ final List<DefinitionParametre> definitionsParametres = [
     defaut: '',
     libelle: 'Imprimante de caisse — interface',
     aide: 'Comment l\'imprimante est reliée au poste (par exemple USB, série, réseau), telle que la clinique la décrit. Aucune n\'est fournie pour Baguidi : à renseigner. Aucun pilote n\'est branché.',
-    source: 'Décision de la Direction de Baguidi du 16/11/2026 (docs/prd/DECISIONS-16-11-ASSISTANT-AI-AK.md, §8) : aucune interface fournie, valeur à renseigner, à valider',
+    source: 'Aucune interface fournie, valeur à renseigner, à valider',
     branche: true,
     geste: gesteReglageImprimanteCaisse,
     appliquePar: 'Configuration fiscale (affiché)',
@@ -621,7 +622,7 @@ final List<DefinitionParametre> definitionsParametres = [
     max: 730,
     libelle: 'Articles immobiles : durée sans sortie (jours)',
     aide: 'Un article en stock est « immobile » (ne tourne plus) quand il n\'a eu aucune sortie depuis ce nombre de jours. Entier de 1 à 730 ; une valeur hors bornes retombe sur 30. Lu par l\'assistant quand la question ne dit pas la durée ; versionné par date. Valeur d\'attente, à valider.',
-    source: 'Décision de la Direction du 16/11/2026 (relecture des questions d\'agents, DECISIONS-16-11) : 30 jours d\'attente, à valider',
+    source: 'Relecture des questions d\'agents : 30 jours d\'attente, à valider',
     branche: true,
     geste: gesteReglerParametresClinique,
     bornesStrictes: true,
@@ -793,7 +794,7 @@ final List<DefinitionParametre> definitionsParametres = [
     defaut: 0,
     libelle: 'Nombre maximal de lignes par export (0 = aucune limite)',
     aide: 'Par défaut AUCUNE limite : seul le droit d\'exporter compte (décision AK du 16/11/2026). Si la clinique fixe une limite (entier d\'au moins 1), un export au-delà est REFUSÉ en le disant, jamais tronqué en silence. 0 ou vide : aucune limite.',
-    source: 'Décision de la Direction du 16/11/2026 (AK) : pas de limite de lignes par défaut, seul le droit d\'export compte (remplace la valeur d\'attente de Q40, « à fixer sur la plus grande table réelle »)',
+    source: 'Pas de limite de lignes par défaut, seul le droit d\'export compte (remplace la valeur d\'attente de Q40, « à fixer sur la plus grande table réelle »)',
     branche: true,
     appliquePar: 'Chantier TABLEAUX (export)',
     // Section 7 (16/11/2026) : la limite se règle par un GESTE RÉSERVÉ, pas par le seul droit d'éditer l'écran des paramètres.
@@ -831,7 +832,7 @@ final List<DefinitionParametre> definitionsParametres = [
     defaut: 4,
     libelle: 'Décision en attente de la mère : délai d’alerte (heures)',
     aide: 'Une validation, une demande de prix ou une demande d’import déposée sur un fileul et que la mère n’a pas appliquée au-delà de ce délai déclenche une alerte vers le validateur concerné (rôles qui détiennent le geste, lus dans la matrice) et l’administrateur. Rien n’est bloqué, rien n’est validé à la place de la mère. Entier d’au moins 1.',
-    source: 'Décision de la Direction du 16/11/2026 (section AI) : 4 heures',
+    source: '4 heures',
     branche: true,
     appliquePar: 'Continuité des validations (pastille et alerte des décisions en attente de la mère)',
   ),
@@ -844,7 +845,7 @@ final List<DefinitionParametre> definitionsParametres = [
     defaut: false,
     libelle: 'Rappel automatique de rendez-vous par SMS',
     aide: 'Fermé par défaut. Ouvert, la mère dépose chaque jour, à l’heure réglée, UN SMS par patient ayant un rendez-vous le jour visé par le délai de rappel (jour, heure, clinique ; aucun nom, aucune donnée de santé). Rien ne part sans le consentement du patient, passerelle ouverte, plafond non atteint.',
-    source: 'Décision de principe de la Direction du 16/11/2026 (rappel la veille) ; l’ouverture est un geste de la clinique',
+    source: 'Rappel la veille ; l’ouverture est un geste de la clinique',
     branche: true,
     appliquePar: 'Service de la mère (envois automatiques de SMS)',
     geste: gesteReglageSms,
@@ -856,7 +857,7 @@ final List<DefinitionParametre> definitionsParametres = [
     defaut: false,
     libelle: 'Vœux d’anniversaire automatiques par SMS',
     aide: 'Fermé par défaut. Ouvert, la mère dépose chaque jour UN SMS de vœux par patient dont c’est l’anniversaire (modèle neutre, sans nom ni donnée de santé), sous les mêmes conditions que le rappel : consentement du patient, passerelle ouverte, plafond non atteint.',
-    source: 'Décision de principe de la Direction du 16/11/2026 (vœux d’anniversaire) ; l’ouverture est un geste de la clinique',
+    source: 'Vœux d’anniversaire ; l’ouverture est un geste de la clinique',
     branche: true,
     appliquePar: 'Service de la mère (envois automatiques de SMS)',
     geste: gesteReglageSms,
@@ -884,7 +885,7 @@ final List<DefinitionParametre> definitionsParametres = [
     max: 168,
     libelle: 'Rappel de rendez-vous par SMS : délai (heures)',
     aide: 'Entier de 1 à 168. Le rappel vise les rendez-vous du jour qui tombe ce nombre d’heures après le tour d’envoi : 24 = la veille, 48 = l’avant-veille. Hors bornes, la valeur d’attente de 24 h s’applique.',
-    source: 'Décision de principe de la Direction du 16/11/2026 (« la veille ») ; valeur d’attente à confirmer',
+    source: '« La veille » ; valeur d’attente à confirmer',
     branche: true,
     appliquePar: 'Service de la mère (envois automatiques de SMS)',
     geste: gesteReglageSms,
@@ -914,7 +915,7 @@ final List<DefinitionParametre> definitionsParametres = [
     defaut: false,
     libelle: 'Encaisser le reste d\'une facture qui a une ligne sans prix',
     aide: 'Non (par défaut) : tant qu\'une ligne de la facture attend son prix (prix à valoriser, prix assuré à définir), RIEN de la facture ne s\'encaisse et la pharmacie ne délivre rien. Oui : les autres lignes s\'encaissent, la ligne sans prix reste en attente, nommée, et la pharmacie délivre les lignes réglées.',
-    source: 'Décision de la Direction de Baguidi du 16/11/2026 (docs/prd/DECISIONS-16-11-ASSISTANT-AI-AK.md, §7) : rien ne s\'encaisse par défaut',
+    source: 'Rien ne s\'encaisse par défaut',
     branche: true,
     appliquePar: 'Caisse (m8-caisse) et délivrance',
   ),
@@ -970,7 +971,7 @@ final List<DefinitionParametre> definitionsParametres = [
     defaut: '',
     libelle: 'Postes signataires du plan de travail annuel et de son bilan',
     aide: 'Les POSTES de l\'organigramme (intitulé ou code, séparés par un point-virgule) dont la signature figure sur le plan et sur son bilan imprimés ; leur titulaire est lu à l\'organigramme, jamais saisi ici. Vide (défaut, décision AY du 23/11/2026) : la Directrice Administrative et le Directeur Médical signent (poste lu à l\'organigramme, titulaire lu au personnel à l\'impression). Un poste absent de l\'organigramme s\'imprime tel qu\'écrit, sans nom.',
-    source: 'Décision de la Direction de Baguidi du 16/11/2026 (docs/prd/DECISIONS-16-11-ASSISTANT-AI-AK.md, §9) : rien en dur, signataires lus à l\'organigramme',
+    source: 'Rien en dur, signataires lus à l\'organigramme',
     branche: true,
     appliquePar: 'Plan de travail annuel (m13-plan-annuel) : impression du plan et du bilan',
     geste: gestePtaRegler,
@@ -1010,7 +1011,7 @@ final List<DefinitionParametre> definitionsParametres = [
     defaut: '',
     libelle: 'Postes signataires de la facture à une entreprise',
     aide: 'Les POSTES de l\'organigramme (intitulé ou code, séparés par un point-virgule) dont la signature figure sur la facture à une entreprise imprimée ; leur titulaire est lu à l\'organigramme, jamais saisi ici. Vide : le poste qui coiffe l\'organigramme signe. Un poste absent de l\'organigramme s\'imprime tel qu\'écrit, sans nom. L\'acheteur signe toujours une ligne « Reçu le / Signature » : ce n\'est pas un poste de la clinique.',
-    source: 'Décision de la Direction de Baguidi du 16/11/2026 (docs/prd/DECISIONS-16-11-ASSISTANT-AI-AK.md, §9) : rien en dur, signataires lus à l\'organigramme ; pièce du point 2 du 17/11/2026',
+    source: 'Rien en dur, signataires lus à l\'organigramme ; pièce du point 2 du 17/11/2026',
     branche: true,
     appliquePar: 'Facture à une entreprise (m9-facture-mere) : impression de la pièce',
     geste: gesteFactureTiersEmettre,
@@ -2671,9 +2672,22 @@ final List<DefinitionParametre> definitionsParametres = [
     type: TypeParametre.texte,
     defaut: accEditeurAuteurSemence,
     libelle: 'Contact de l\'éditeur : nom',
-    aide: 'Le nom affiché à l\'écran « Aide et contact éditeur ». VIDE par défaut : une coordonnée de personne n\'est jamais une valeur d\'attente, elle est à renseigner par la clinique (version datée) ; tant qu\'elle est vide, l\'écran dit « Non renseigné ».',
-    source: _attente,
+    aide: 'Le nom affiché à l\'écran « Aide et contact éditeur ». Graine remise à la livraison par l\'éditeur ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l\'éditeur » (administrateur d\'origine).',
+    source: _sourceEditeur,
     branche: true,
+    geste: gesteReglageEditeur,
+    appliquePar: 'Aide et contact éditeur (acc_support)',
+  ),
+  DefinitionParametre(
+    cle: 'support.editeurFonction',
+    famille: 'support',
+    type: TypeParametre.texte,
+    defaut: accEditeurFonctionSemence,
+    libelle: 'Contact de l\'éditeur : fonction',
+    aide: 'La fonction affichée sous le nom de l\'éditeur (« Aide et contact éditeur »). Graine remise à la livraison par l\'éditeur ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l\'éditeur » (administrateur d\'origine).',
+    source: _sourceEditeur,
+    branche: true,
+    geste: gesteReglageEditeur,
     appliquePar: 'Aide et contact éditeur (acc_support)',
   ),
   DefinitionParametre(
@@ -2682,9 +2696,10 @@ final List<DefinitionParametre> definitionsParametres = [
     type: TypeParametre.texte,
     defaut: accEditeurEmailsSemence,
     libelle: 'Contact de l\'éditeur : adresses e-mail',
-    aide: 'Les adresses de l\'éditeur, séparées par un point-virgule (la première reçoit le message d\'aide). VIDE par défaut : une coordonnée de personne n\'est jamais une valeur d\'attente, elle est à renseigner par la clinique (version datée) ; tant qu\'elle est vide, l\'écran dit « Non renseigné ».',
-    source: _attente,
+    aide: 'Les adresses de l\'éditeur, séparées par un point-virgule (la première reçoit le message d\'aide). Graine remise à la livraison par l\'éditeur ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l\'éditeur » (administrateur d\'origine).',
+    source: _sourceEditeur,
     branche: true,
+    geste: gesteReglageEditeur,
     appliquePar: 'Aide et contact éditeur (acc_support)',
   ),
   DefinitionParametre(
@@ -2693,9 +2708,10 @@ final List<DefinitionParametre> definitionsParametres = [
     type: TypeParametre.texte,
     defaut: accEditeurTelephoneSemence,
     libelle: 'Contact de l\'éditeur : téléphone',
-    aide: 'Le numéro affiché à l\'écran « Aide et contact éditeur ». VIDE par défaut : une coordonnée de personne n\'est jamais une valeur d\'attente, elle est à renseigner par la clinique (version datée) ; tant qu\'elle est vide, l\'écran dit « Non renseigné ».',
-    source: _attente,
+    aide: 'Le numéro affiché à l\'écran « Aide et contact éditeur ». Graine remise à la livraison par l\'éditeur ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l\'éditeur » (administrateur d\'origine).',
+    source: _sourceEditeur,
     branche: true,
+    geste: gesteReglageEditeur,
     appliquePar: 'Aide et contact éditeur (acc_support)',
   ),
   DefinitionParametre(
@@ -2704,9 +2720,10 @@ final List<DefinitionParametre> definitionsParametres = [
     type: TypeParametre.texte,
     defaut: accEditeurHorairesSemence,
     libelle: 'Contact de l\'éditeur : horaires',
-    aide: 'Les horaires de l\'éditeur affichés à l\'écran « Aide et contact éditeur ». VIDE par défaut : une coordonnée de personne n\'est jamais une valeur d\'attente, elle est à renseigner par la clinique (version datée) ; tant qu\'elle est vide, l\'écran dit « Non renseigné ».',
-    source: _attente,
+    aide: 'Les horaires de l\'éditeur affichés à l\'écran « Aide et contact éditeur ». VIDE tant qu\'ils ne sont pas donnés : la ligne est alors ABSENTE de l\'écran (jamais « Non renseigné »). Graine remise à la livraison par l\'éditeur ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l\'éditeur » (administrateur d\'origine).',
+    source: _sourceEditeur,
     branche: true,
+    geste: gesteReglageEditeur,
     appliquePar: 'Aide et contact éditeur (acc_support)',
   ),
   DefinitionParametre(
