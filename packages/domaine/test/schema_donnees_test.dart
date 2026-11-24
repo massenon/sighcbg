@@ -100,13 +100,19 @@ void main() {
       expect(r.modifiees, isEmpty);
     });
 
+    // 24/11/2026 (module RH, lot 3) : le schéma passe à 3 (M003, reprise du dossier du personnel) ; la M002 reste jouée de 1 vers 2.
     test('schéma des données VERSION 2 : un magasin au schéma 1 migre vers 2 (M002), un magasin d’avant la chaîne passe 0 → 2', () {
-      expect(schemaDonneesCourant, 2);
-      final r = migrerDonnees(ancien(meta: {'formeConstantes': 2}), horloge: () => t0);
+      final r = migrerDonnees(ancien(meta: {'formeConstantes': 2}), cible: 2, horloge: () => t0);
       expect(r.schemaAvant, 1);
       expect(r.schemaApres, 2);
       expect(r.journal.single['nom'], 'champs-nuls-retires');
-      expect(migrerDonnees(ancien(), horloge: () => t0).journal.map((e) => e['numero']), [1, 2]);
+      expect(migrerDonnees(ancien(), cible: 2, horloge: () => t0).journal.map((e) => e['numero']), [1, 2]);
+    });
+
+    test('schéma des données VERSION 3 : un magasin d’avant la chaîne passe 0 → 3 (M001, M002, M003)', () {
+      expect(schemaDonneesCourant, 3);
+      expect(migrerDonnees(ancien(), horloge: () => t0).journal.map((e) => e['numero']), [1, 2, 3]);
+      expect(migrationsDonnees.last.collectionsAjoutees, {colAffectations, colLignesRemuneration});
     });
 
     test('un magasin NEUF (vide) naît au schéma courant, sans rien convertir', () {
