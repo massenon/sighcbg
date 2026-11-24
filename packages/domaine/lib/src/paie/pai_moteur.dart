@@ -17,6 +17,7 @@ import '../rh/rhb_regles.dart' show RhbPrimeDef, rhbNs131Reference, rhbNs132Refe
 import '../referentiels/versions_datees.dart' show isoJour, versionEnVigueur;
 import '../rh/planning_rh.dart' show regimeRhALaDate;
 import '../rh/rha_regles.dart' show rhaLibellesEnAttente;
+import '../rh/remuneration.dart' show LigneRemuneration, salairePourPaie;
 import '../rh/double_paiement_prime.dart' show chevauchementsPrimeLignesRh, doublePaiementLigneRh;
 import '../rh/regime_individuel.dart' show honoraireRegimeMoisRh;
 import '../numerotation/numerotation.dart';
@@ -395,7 +396,8 @@ class PaiEntrees {
       this.historiqueObligations = const [],
       this.regimesTravail = const [],
       this.regimesIndividuels,
-      this.parametres = const []});
+      this.parametres = const [],
+      this.lignesRemuneration = const []});
   final List<PaiFiche> planning, evaluations, avances, participations, grille, historique, heuresSup, prets;
 
   /// PLANNING INDIVIDUEL (16/11/2026) : les régimes de la catégorie (`regimesTravail`, actifs) et les versions de régime individuel (`regimesIndividuels`, actives).
@@ -417,6 +419,11 @@ class PaiEntrees {
   /// LES TAUX ET LE BARÈME DATÉS (lot 1) : les versions de la collection `parametres` (CNSS, VPS, barème ITS, [PaiTauxPaie.aLaDate]), lues au premier jour
   /// de la période du bulletin. Vide : les valeurs semées, celles d'avant le lot.
   final List<PaiFiche> parametres;
+
+  /// LOT 2 RH (Direction, 24/11/2026) : les LIGNES DE RÉMUNÉRATION (fiches de la collection `remunerations`). Le salaire de base du bulletin est celui de la ligne VALIDÉE en
+  /// vigueur au premier jour de la période (jamais l'horloge) ; sans ligne validée, REPLI sur le salaire du dossier, signalé « non validé » ([PaiCalcul.salaireSource]).
+  /// Vide : le comportement d'avant le lot (le salaire du dossier). POINT DE JONCTION : le lot 3 (persistance) branche `remunerations` dans `entreesPaie`.
+  final List<PaiFiche> lignesRemuneration;
 }
 
 // --- les deux activités de la paie pilotées depuis Paramètres système (PRD P0-5) ------------------------------------------------------------
@@ -594,7 +601,15 @@ class PaiCalcul {
       this.honorairesExclus = const [],
       this.chevauchementsPrimes = const [],
       this.vacationsEnAttente = const [],
-      this.tauxApplique});
+      this.tauxApplique,
+      this.salaireSource = 'dossier_non_valide',
+      this.salaireLigneId});
+
+  /// LOT 2 RH : d'où vient le salaire de base : `ligne_validee` (ligne de rémunération validée en vigueur à la période, [salaireLigneId]) ou `dossier_non_valide` (repli : aucune ligne
+  /// validée, salaire du dossier, à dire sur le bulletin).
+  final String salaireSource;
+  final String? salaireLigneId;
+  bool get salaireNonValide => salaireSource != 'ligne_validee';
   final PaiFiche employe;
   final String periode;
   final int annee, mois, gardes, permanences, anciennete;
@@ -718,7 +733,14 @@ PaiCalcul paiCalculer(PaiFiche employe, int annee, int mois, PaiEntrees e, DateT
   // Les taux EN VIGUEUR au PREMIER JOUR de la période (paramètres datés, lot 1) : une version datée du 1er janvier ne touche pas le bulletin de décembre.
   final taux = PaiTauxPaie.aLaDate(e.parametres, paiDateTauxBulletin(annee, mois));
   final ans = paiAnciennete(employe, aujourdhui);
-  final salaireBase = _n(employe['salaireBase']);
+  // LOT 2 RH : le salaire de base est celui de la LIGNE de rémunération VALIDÉE en vigueur au premier jour de la période ; sans ligne validée, le salaire du dossier, signalé
+  // « non validé » (`salaireSource`). Sans aucune ligne (`lignesRemuneration` vide), le résultat est celui d'avant le lot.
+  final lignesRem = <LigneRemuneration>[
+    for (final f in e.lignesRemuneration)
+      if (f['statut'] != 'archive' && LigneRemuneration.depuisFiche(f) != null) LigneRemuneration.depuisFiche(f)!
+  ];
+  final salaireLu = salairePourPaie(lignesRem, '$id',paiDateTauxBulletin(annee, mois), salaireDossier: nombreOuNul(employe['salaireBase']));
+  final salaireBase = (salaireLu.montant ?? 0).toDouble();
   final primeAnciennete = paiPrimeAnciennete(salaireBase, ans, taux);
 
   final periode = paiPeriodeLibelle(annee, mois);
@@ -774,6 +796,8 @@ PaiCalcul paiCalculer(PaiFiche employe, int annee, int mois, PaiEntrees e, DateT
       gardes: gardes,
       permanences: permanences,
       salaireBase: salaireBase,
+      salaireSource: salaireLu.source,
+      salaireLigneId: salaireLu.ligneId,
       anciennete: ans,
       primeAnciennete: primeAnciennete,
       lignesPrimes: lignesPrimes,

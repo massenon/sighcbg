@@ -1,0 +1,35 @@
+{
+  "_commentaire": "Lot 2 RH (24/11/2026) : prime et conges d'anciennete, parametres reglables. La graine est celle de la maquette (2 % par an des 2 ans), a valider.",
+  "graine": {"tauxParAnPct": 2, "seuilAns": 2, "plafondPct": null, "paliersConges": [], "aValider": true},
+  "prime": [
+    {"nom": "sous le seuil : zero du, calculable", "salaire": 100000, "ans": 1, "params": "graine", "montant": 0, "calculable": true},
+    {"nom": "au seuil", "salaire": 100000, "ans": 2, "params": "graine", "montant": 4000, "calculable": true},
+    {"nom": "dix ans, sans plafond", "salaire": 100000, "ans": 10, "params": "graine", "montant": 20000, "calculable": true},
+    {"nom": "plafond atteint", "salaire": 100000, "ans": 10, "params": {"tauxParAnPct": 2, "seuilAns": 2, "plafondPct": 15}, "montant": 15000, "calculable": true, "plafonnee": true},
+    {"nom": "plafond non atteint", "salaire": 100000, "ans": 5, "params": {"tauxParAnPct": 2, "seuilAns": 2, "plafondPct": 15}, "montant": 10000, "calculable": true, "plafonnee": false},
+    {"nom": "taux et seuil reglés", "salaire": 200000, "ans": 4, "params": {"tauxParAnPct": 1.5, "seuilAns": 3}, "montant": 12000, "calculable": true},
+    {"nom": "taux non parametre : non calculable", "salaire": 100000, "ans": 10, "params": {"tauxParAnPct": null, "seuilAns": 2}, "montant": null, "calculable": false},
+    {"nom": "seuil non parametre : non calculable", "salaire": 100000, "ans": 10, "params": {"tauxParAnPct": 2, "seuilAns": null}, "montant": null, "calculable": false},
+    {"nom": "salaire absent : non calculable", "salaire": null, "ans": 10, "params": "graine", "montant": null, "calculable": false},
+    {"nom": "salaire zero : non calculable", "salaire": 0, "ans": 10, "params": "graine", "montant": null, "calculable": false},
+    {"nom": "arrondi au franc", "salaire": 123457, "ans": 3, "params": "graine", "montant": 7407, "calculable": true}
+  ],
+  "paritePaie": {"salaires": [1, 99999, 123457, 200000, 1000000], "annees": [0, 1, 2, 3, 7, 25]},
+  "conges": [
+    {"nom": "aucun palier : non parametre", "ans": 12, "paliers": [], "jours": null},
+    {"nom": "palier non atteint", "ans": 4, "paliers": [{"ans": 5, "jours": 2}, {"ans": 10, "jours": 4}], "jours": 0},
+    {"nom": "premier palier", "ans": 5, "paliers": [{"ans": 5, "jours": 2}, {"ans": 10, "jours": 4}], "jours": 2},
+    {"nom": "palier le plus eleve atteint", "ans": 12, "paliers": [{"ans": 10, "jours": 4}, {"ans": 5, "jours": 2}], "jours": 4}
+  ],
+  "versions": {
+    "fiches": [
+      {"id": "V1", "dateEffet": "2027-01-01", "tauxParAnPct": 3, "seuilAns": 1, "plafondPct": 20, "paliersConges": [{"ans": 5, "jours": 2}], "aValider": false},
+      {"id": "V2", "dateEffet": "2028-01-01", "tauxParAnPct": 4, "seuilAns": 1, "statut": "archive"}
+    ],
+    "cas": [
+      {"date": "2026-12-31", "tauxParAnPct": 2, "seuilAns": 2},
+      {"date": "2027-01-01", "tauxParAnPct": 3, "seuilAns": 1},
+      {"date": "2029-01-01", "tauxParAnPct": 3, "seuilAns": 1}
+    ]
+  }
+}

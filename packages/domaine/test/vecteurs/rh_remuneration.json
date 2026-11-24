@@ -1,0 +1,69 @@
+{
+  "_commentaire": "Lot 2 RH (24/11/2026) : lignes de remuneration. Vecteurs ecrits a la main (aucun montant de clinique : montants d'essai).",
+  "aujourdhui": "2026-11-20",
+  "lignes": [
+    {"id": "L1", "agentId": "A1", "dateEffet": "2025-01-01", "motif": "embauche", "nouveauMontant": 100000, "auteur": "U1", "statut": "validee", "validateur": "U2", "dateValidation": "2025-01-02"},
+    {"id": "L2", "agentId": "A1", "dateEffet": "2026-01-01", "motif": "convention", "nouveauMontant": 120000, "ancienMontant": 100000, "auteur": "U1", "statut": "validee", "validateur": "U2", "dateValidation": "2026-01-05"},
+    {"id": "L3", "agentId": "A1", "dateEffet": "2026-06-01", "motif": "merite", "nouveauMontant": 150000, "auteur": "U1", "statut": "proposee"},
+    {"id": "L4", "agentId": "A1", "dateEffet": "2026-09-01", "motif": "promotion", "nouveauMontant": 160000, "ancienMontant": 120000, "auteur": "U1", "statut": "validee", "validateur": "U2", "dateValidation": "2026-08-20"},
+    {"id": "L5", "agentId": "A1", "dateEffet": "2026-12-01", "motif": "anciennete", "nouveauMontant": 170000, "auteur": "U1", "statut": "validee", "validateur": "U2", "dateValidation": "2026-11-10"},
+    {"id": "L6", "agentId": "A1", "type": "annulation", "annuleLigneId": "L5", "dateEffet": "2026-12-01", "motif": "autre", "precision": "Saisie erronee", "nouveauMontant": 170000, "auteur": "U1", "statut": "validee", "validateur": "U3", "dateValidation": "2026-11-12"},
+    {"id": "L7", "agentId": "A2", "dateEffet": "2026-01-01", "motif": "merite", "nouveauMontant": 90000, "auteur": "U1", "statut": "refusee"},
+    {"id": "L8", "agentId": "A4", "dateEffet": "2026-01-01", "motif": "convention", "nouveauMontant": 100, "auteur": "U1", "statut": "validee", "validateur": "U2", "dateValidation": "2026-01-02"},
+    {"id": "L9", "agentId": "A4", "dateEffet": "2026-01-01", "motif": "convention", "nouveauMontant": 110, "auteur": "U1", "statut": "validee", "validateur": "U2", "dateValidation": "2026-01-10"}
+  ],
+  "enVigueur": [
+    {"nom": "avant la premiere ligne", "agent": "A1", "date": "2024-12-31", "attendu": null},
+    {"nom": "jour d'effet de L1", "agent": "A1", "date": "2025-01-01", "attendu": "L1"},
+    {"nom": "veille de L2", "agent": "A1", "date": "2025-12-31", "attendu": "L1"},
+    {"nom": "jour d'effet de L2", "agent": "A1", "date": "2026-01-01", "attendu": "L2"},
+    {"nom": "L3 proposee n'est pas en vigueur", "agent": "A1", "date": "2026-07-01", "attendu": "L2"},
+    {"nom": "jour d'effet de L4", "agent": "A1", "date": "2026-09-01", "attendu": "L4"},
+    {"nom": "L5 annulee par L6", "agent": "A1", "date": "2026-12-15", "attendu": "L4"},
+    {"nom": "ligne refusee", "agent": "A2", "date": "2026-12-15", "attendu": null},
+    {"nom": "agent inconnu", "agent": "A3", "date": "2026-12-15", "attendu": null},
+    {"nom": "meme date d'effet : la plus tardivement validee", "agent": "A4", "date": "2026-02-01", "attendu": "L9"}
+  ],
+  "proposer": [
+    {"nom": "ok retroactive, ancien lu de la ligne en vigueur", "entree": {"agent": "A1", "montant": 180000, "motif": "anciennete", "dateEffet": "2026-11-01", "auteur": "U1", "peutProposer": true, "dateEmbauche": "2024-03-01", "montantDossier": 90000, "dernierePeriodeValidee": "2026-10"}, "attendu": {"ok": true, "ancien": 160000, "taux": 12.5, "retroactive": true, "statut": "proposee"}},
+    {"nom": "ok non retroactive", "entree": {"agent": "A1", "montant": 180000, "motif": "anciennete", "dateEffet": "2026-12-01", "auteur": "U1", "peutProposer": true, "dernierePeriodeValidee": "2026-10"}, "attendu": {"ok": true, "ancien": 160000, "retroactive": false}},
+    {"nom": "ancien repli sur le dossier", "entree": {"agent": "A5", "montant": 99000, "motif": "convention", "dateEffet": "2027-01-01", "auteur": "U1", "peutProposer": true, "montantDossier": 90000}, "attendu": {"ok": true, "ancien": 90000, "taux": 10}},
+    {"nom": "sans ancien : taux non calculable", "entree": {"agent": "A5", "montant": 99000, "motif": "embauche", "dateEffet": "2027-01-01", "auteur": "U1", "peutProposer": true}, "attendu": {"ok": true, "ancien": null, "taux": null}},
+    {"nom": "sans le geste", "entree": {"agent": "A1", "montant": 180000, "motif": "merite", "dateEffet": "2026-12-01", "auteur": "U1", "peutProposer": false}, "attendu": {"code": "GESTE_RESERVE"}},
+    {"nom": "montant zero", "entree": {"agent": "A1", "montant": 0, "motif": "merite", "dateEffet": "2026-12-01", "auteur": "U1", "peutProposer": true}, "attendu": {"code": "MONTANT_INVALIDE"}},
+    {"nom": "montant absent", "entree": {"agent": "A1", "montant": null, "motif": "merite", "dateEffet": "2026-12-01", "auteur": "U1", "peutProposer": true}, "attendu": {"code": "MONTANT_INVALIDE"}},
+    {"nom": "montant negatif", "entree": {"agent": "A1", "montant": -5, "motif": "merite", "dateEffet": "2026-12-01", "auteur": "U1", "peutProposer": true}, "attendu": {"code": "MONTANT_INVALIDE"}},
+    {"nom": "date illisible", "entree": {"agent": "A1", "montant": 180000, "motif": "merite", "dateEffet": "2026-13-45", "auteur": "U1", "peutProposer": true}, "attendu": {"code": "DATE_INVALIDE"}},
+    {"nom": "avant l'embauche", "entree": {"agent": "A1", "montant": 180000, "motif": "merite", "dateEffet": "2024-02-01", "auteur": "U1", "peutProposer": true, "dateEmbauche": "2024-03-01", "dernierePeriodeValidee": "2026-10"}, "attendu": {"code": "DATE_EFFET_ANTERIEURE_A_EMBAUCHE"}},
+    {"nom": "le jour de l'embauche est permis", "entree": {"agent": "A5", "montant": 80000, "motif": "embauche", "dateEffet": "2024-03-01", "auteur": "U1", "peutProposer": true, "dateEmbauche": "2024-03-01"}, "attendu": {"ok": true, "retroactive": true}},
+    {"nom": "motif absent", "entree": {"agent": "A1", "montant": 180000, "motif": null, "dateEffet": "2026-12-01", "auteur": "U1", "peutProposer": true}, "attendu": {"code": "MOTIF_REQUIS"}},
+    {"nom": "motif inconnu", "entree": {"agent": "A1", "montant": 180000, "motif": "caprice", "dateEffet": "2026-12-01", "auteur": "U1", "peutProposer": true}, "attendu": {"code": "MOTIF_REQUIS"}},
+    {"nom": "motif autre sans precision", "entree": {"agent": "A1", "montant": 180000, "motif": "autre", "dateEffet": "2026-12-01", "auteur": "U1", "peutProposer": true}, "attendu": {"code": "MOTIF_REQUIS"}},
+    {"nom": "baisse sans precision", "entree": {"agent": "A1", "montant": 150000, "motif": "convention", "dateEffet": "2026-12-01", "auteur": "U1", "peutProposer": true}, "attendu": {"code": "MOTIF_REQUIS"}},
+    {"nom": "baisse precisee", "entree": {"agent": "A1", "montant": 150000, "motif": "autre", "precision": "Changement de poste", "dateEffet": "2026-12-01", "auteur": "U1", "peutProposer": true}, "attendu": {"ok": true, "taux": -6.25}},
+    {"nom": "retroactive sur une paie validee", "entree": {"agent": "A1", "montant": 180000, "motif": "anciennete", "dateEffet": "2026-10-15", "auteur": "U1", "peutProposer": true, "dernierePeriodeValidee": "2026-10"}, "attendu": {"code": "PAIE_DEJA_VALIDEE", "periode": "2026-10"}},
+    {"nom": "retroactive sur une paie plus ancienne validee", "entree": {"agent": "A1", "montant": 180000, "motif": "anciennete", "dateEffet": "2026-03-01", "auteur": "U1", "peutProposer": true, "dernierePeriodeValidee": "2026-10"}, "attendu": {"code": "PAIE_DEJA_VALIDEE", "periode": "2026-03"}},
+    {"nom": "sans paie validee, la retroactivite est permise", "entree": {"agent": "A1", "montant": 180000, "motif": "anciennete", "dateEffet": "2026-03-01", "auteur": "U1", "peutProposer": true}, "attendu": {"ok": true, "retroactive": true}}
+  ],
+  "decider": [
+    {"nom": "validation par un second agent", "ligne": {"id": "P1", "agentId": "A1", "dateEffet": "2026-11-01", "motif": "merite", "nouveauMontant": 170000, "auteur": "U1", "statut": "proposee"}, "entree": {"valider": true, "valideur": "U2", "peutValider": true, "dernierePeriodeValidee": "2026-10"}, "attendu": {"ok": true, "statut": "validee", "validateur": "U2", "dateValidation": "2026-11-20"}},
+    {"nom": "sans le geste", "ligne": {"id": "P1", "agentId": "A1", "dateEffet": "2026-11-01", "motif": "merite", "nouveauMontant": 170000, "auteur": "U1", "statut": "proposee"}, "entree": {"valider": true, "valideur": "U2", "peutValider": false}, "attendu": {"code": "GESTE_RESERVE"}},
+    {"nom": "le valideur est l'auteur", "ligne": {"id": "P1", "agentId": "A1", "dateEffet": "2026-11-01", "motif": "merite", "nouveauMontant": 170000, "auteur": "U1", "statut": "proposee"}, "entree": {"valider": true, "valideur": "U1", "peutValider": true}, "attendu": {"code": "VALIDATEUR_EST_AUTEUR"}},
+    {"nom": "le valideur est l'auteur (casse et espaces)", "ligne": {"id": "P1", "agentId": "A1", "dateEffet": "2026-11-01", "motif": "merite", "nouveauMontant": 170000, "auteur": "Agent Un", "statut": "proposee"}, "entree": {"valider": true, "valideur": " agent un ", "peutValider": true}, "attendu": {"code": "VALIDATEUR_EST_AUTEUR"}},
+    {"nom": "refus motive", "ligne": {"id": "P1", "agentId": "A1", "dateEffet": "2026-11-01", "motif": "merite", "nouveauMontant": 170000, "auteur": "U1", "statut": "proposee"}, "entree": {"valider": false, "valideur": "U2", "peutValider": true, "motif": "Budget"}, "attendu": {"ok": true, "statut": "refusee", "motifDecision": "Budget"}},
+    {"nom": "refus sans motif", "ligne": {"id": "P1", "agentId": "A1", "dateEffet": "2026-11-01", "motif": "merite", "nouveauMontant": 170000, "auteur": "U1", "statut": "proposee"}, "entree": {"valider": false, "valideur": "U2", "peutValider": true}, "attendu": {"code": "MOTIF_REQUIS"}},
+    {"nom": "ligne deja validee", "ligne": {"id": "P1", "agentId": "A1", "dateEffet": "2026-11-01", "motif": "merite", "nouveauMontant": 170000, "auteur": "U1", "statut": "validee"}, "entree": {"valider": true, "valideur": "U2", "peutValider": true}, "attendu": {"code": "LIGNE_DEJA_TRAITEE"}},
+    {"nom": "ligne deja refusee", "ligne": {"id": "P1", "agentId": "A1", "dateEffet": "2026-11-01", "motif": "merite", "nouveauMontant": 170000, "auteur": "U1", "statut": "refusee"}, "entree": {"valider": false, "valideur": "U2", "peutValider": true, "motif": "x"}, "attendu": {"code": "LIGNE_DEJA_TRAITEE"}},
+    {"nom": "une paie a ete validee entre-temps", "ligne": {"id": "P1", "agentId": "A1", "dateEffet": "2026-11-01", "motif": "merite", "nouveauMontant": 170000, "auteur": "U1", "statut": "proposee"}, "entree": {"valider": true, "valideur": "U2", "peutValider": true, "dernierePeriodeValidee": "2026-11"}, "attendu": {"code": "PAIE_DEJA_VALIDEE", "periode": "2026-11"}},
+    {"nom": "refuser reste permis meme si la paie est validee", "ligne": {"id": "P1", "agentId": "A1", "dateEffet": "2026-11-01", "motif": "merite", "nouveauMontant": 170000, "auteur": "U1", "statut": "proposee"}, "entree": {"valider": false, "valideur": "U2", "peutValider": true, "motif": "Trop tard", "dernierePeriodeValidee": "2026-11"}, "attendu": {"ok": true, "statut": "refusee"}}
+  ],
+  "annuler": [
+    {"nom": "annulation d'une ligne validee", "entree": {"ligne": "L2", "motif": "Doublon", "auteur": "U1", "peutProposer": true}, "attendu": {"ok": true, "type": "annulation", "annuleLigneId": "L2", "statut": "proposee"}},
+    {"nom": "sans motif", "entree": {"ligne": "L2", "motif": "  ", "auteur": "U1", "peutProposer": true}, "attendu": {"code": "MOTIF_REQUIS"}},
+    {"nom": "sans le geste", "entree": {"ligne": "L2", "motif": "Doublon", "auteur": "U1", "peutProposer": false}, "attendu": {"code": "GESTE_RESERVE"}},
+    {"nom": "ligne proposee : se refuse, ne s'annule pas", "entree": {"ligne": "L3", "motif": "Doublon", "auteur": "U1", "peutProposer": true}, "attendu": {"code": "LIGNE_DEJA_TRAITEE"}},
+    {"nom": "ligne deja annulee", "entree": {"ligne": "L5", "motif": "Doublon", "auteur": "U1", "peutProposer": true}, "attendu": {"code": "LIGNE_DEJA_TRAITEE"}},
+    {"nom": "ligne introuvable", "entree": {"ligne": "L99", "motif": "Doublon", "auteur": "U1", "peutProposer": true}, "attendu": {"code": "LIGNE_INTROUVABLE"}},
+    {"nom": "ligne en vigueur sur une paie validee", "entree": {"ligne": "L4", "motif": "Erreur", "auteur": "U1", "peutProposer": true, "dernierePeriodeValidee": "2026-10"}, "attendu": {"code": "PAIE_DEJA_VALIDEE", "periode": "2026-09"}}
+  ]
+}
