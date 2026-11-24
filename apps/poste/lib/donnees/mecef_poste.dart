@@ -1,6 +1,7 @@
 import 'package:sigh_domaine/sigh_domaine.dart' as d;
 
 import '../core/service_parametres.dart';
+import 'boitier_usb_poste.dart';
 import 'magasin.dart';
 
 /// Le MODE de certification MECeF en vigueur à [maintenant] (lot L3, décision de la Direction du 09/11/2026) : le paramètre `mecef.mode` du registre du lot L0,
@@ -22,9 +23,10 @@ String? modeleBoitierDuPoste(Magasin m, DateTime maintenant) {
 
 /// L'adaptateur du mode en vigueur. Tant qu'aucun adaptateur réel n'existe (lot M3 : l'interface et le protocole du boîtier ELTRADE CC300, et le dossier
 /// d'interface e-MECeF de la DGI ne figurent dans aucun document remis), c'est l'adaptateur « non configuré » : il REFUSE en nommant (le modèle compris) et ne
-/// fabrique aucun numéro.
-d.AdaptateurMecef adaptateurDuPoste(Magasin m, DateTime maintenant) =>
-    d.adaptateurPourMode(modeMecefDuPoste(m, maintenant), modeleBoitier: modeleBoitierDuPoste(m, maintenant));
+/// fabrique aucun numéro. Depuis le 24/11/2026 (boîtier en USB), une liaison réglée (`mecef.boitier.voie`) rend l'adaptateur du boîtier USB : toujours non
+/// configuré pour l'émission (jeu de commandes non publié), il nomme la liaison et sait tester le boîtier ; la vente reste en attente de certification.
+d.AdaptateurMecef adaptateurDuPoste(Magasin m, DateTime maintenant) => d.adaptateurPourModeEtLiaison(modeMecefDuPoste(m, maintenant),
+    modeleBoitier: modeleBoitierDuPoste(m, maintenant), reglages: reglagesBoitierDuPoste(m, maintenant), sonde: sondeBoitierDuPoste());
 
 /// L'IMPRIMANTE DE CAISSE en vigueur à [maintenant] (décision de la Direction de Baguidi du 16/11/2026, E3761) : les réglages de clinique (modèle,
 /// largeur du papier, interface), LUS en base. Depuis le 17/11/2026, le boîtier ELTRADE CC300 est AUSSI l'imprimante de caisse : tant que le réglage

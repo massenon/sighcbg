@@ -84,3 +84,17 @@ build_windows.bat</pre>
 <li>Installer le <b>même installateur</b> sur chaque autre poste et choisir <b>Rejoindre une clinique existante</b> (2.9) avec le code émis par la mère. Le mode (mère ou fileul) se choisit après l’installation, jamais à la construction.</li>
 <li>Pour chaque téléphone, émettre un code d’appairage qui nomme son service (2.8) ; un téléphone déjà appairé sans service se réapparie (2.9).</li>
 </ol>
+
+<h2 id="installer-boitier-usb">1.8 Brancher le boîtier MECeF en USB</h2>
+<p>Le boîtier MECeF de la clinique (ELTRADE CC300) se branche en <b>USB</b> au poste de caisse (décision de la Direction du 24/11/2026). <b>Aucune spécification officielle du CC300 n’est publique</b> : le logiciel ne suppose ni identifiant USB, ni débit, ni jeu de commandes. Tout ce qui suit se relève sur place et se règle à l’écran ; chaque valeur proposée est marquée « à valider ».</p>
+<ol class="etapes">
+<li>Installer sur le poste de caisse le <b>pilote fourni par le distributeur agréé</b> du boîtier, puis brancher le câble USB et allumer le boîtier.</li>
+<li>Relever ce que le pilote a créé : soit une <b>adresse locale</b> (un service sur ce poste, de la forme <code>http://localhost:port</code>), soit un <b>port série virtuel</b> (COMn, visible dans le Gestionnaire de périphériques, rubrique « Ports (COM et LPT) »). Noter aussi l’identifiant matériel (VID/PID) affiché dans les propriétés du périphérique.</li>
+<li>Sur la mère, ouvrir <b>Configuration fiscale › Liaison USB du boîtier</b> (droit « configuration MECeF ») et choisir la voie : « USB par pilote local » (saisir l’adresse et la route de contrôle) ou « USB par port série virtuel » (« Détecter les ports », puis « Choisir COMn »). Régler le délai de réponse, puis « Enregistrer la liaison ». Chaque réglage est une version datée.</li>
+<li>Sur le poste de caisse, toucher <b>Tester le boîtier</b>. L’état est nommé et gardé au journal : <i>Boîtier branché et répond</i> (<code>BOITIER_BRANCHE</code>), <i>Boîtier non branché</i> (<code>BOITIER_DEBRANCHE</code>), <i>Port introuvable</i> (<code>BOITIER_PORT_INTROUVABLE</code>), <i>Pas de réponse</i> (<code>BOITIER_SANS_REPONSE</code>), <i>Réponse inattendue</i> (<code>BOITIER_REPONSE_INATTENDUE</code>), <i>Port présent, boîtier non interrogé</i> (<code>BOITIER_PROTOCOLE_NON_DOCUMENTE</code>) ; chacun dit le geste à faire.</li>
+</ol>
+<ul>
+<li>L’<b>émission des factures par le boîtier n’est pas branchée</b> tant que le constructeur n’a pas fourni son manuel d’intégration : une vente encaissée reste « en attente de certification » (<code>MECEF_NON_CONFIGURE</code>), sans numéro, quel que soit l’état du boîtier. Aucune facture n’est bloquée.</li>
+<li>L’adresse proposée par défaut est celle d’un pilote <b>non officiel</b> relevé le 24/11/2026 : à remplacer par celle du pilote livré. Une adresse qui n’est pas locale est refusée (<code>BOITIER_REGLAGE_INVALIDE</code>).</li>
+<li>Ce qu’il faut demander au distributeur et relever sur place : <code>docs/guides/MECEF-BOITIER-ELTRADE-CC300.md</code>.</li>
+</ul>
