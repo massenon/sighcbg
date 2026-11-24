@@ -232,5 +232,54 @@ void main() {
       expect((j as Map)['code'], 'code_utilise');
       expect(((await chez('GET', '/admin/etat'))['codes'] as List), isEmpty, reason: 'un code utilisé n\'est plus en attente');
     });
+
+    // LA QUESTION DE LA DIRECTION (24/11/2026) : « la mère configure le personnel et les utilisateurs système, émet un code attribué à un utilisateur ; une fois le fileul connecté,
+    // il télécharge ses réglages par la synchronisation ». Chaîne réelle : vraie mère, VRAI relais Laravel (`php -S`), vrai fileul, moteur du mobile.
+    test('APPAIRAGE ATTRIBUÉ de bout en bout : code poste attribué à un utilisateur, le fileul télécharge configuration, comptes, rôles, paramètres et référentiels ; mobile attribué via le relais ; journal et refus', () async {
+      // La configuration de la clinique, posée à la mère (comme la publie le poste mère) : comptes, identifiants hachés, rôles, paramètres, référentiel, identité.
+      var n = 0;
+      for (final (col, id, champs) in [
+        ('utilisateurs', 'USR002', {'nomComplet': 'Awa Caisse', 'role': 'caissier', 'statut': 'actif'}),
+        ('identifiants', 'USR002', {'hash': 'h', 'sel': 's'}),
+        ('rbac', 'caissier', {'role': 'caissier', 'droitsGestes': <String, Object?>{}}),
+        ('parametres', 'caisse.x@2026-01-01@1', {'cle': 'caisse.x', 'valeur': 1}),
+        ('specialites', 'S1', {'nom': 'Pharmacie'}),
+        ('installationClinique', 'identite', {'nom': 'Clinique d’essai'}),
+      ]) {
+        await mere.journaliser({'id': 'cfg-e2e-${n++}', 'collection': col, 'fiche': id, 'type': 'creer', 'hlc': 1}, champs, 'mere');
+      }
+      final code = await chez('POST', '/admin/code', {'etiquette': 'Caisse 2', 'role': 'fileul', 'profil': 'caissier', 'utilisateur': 'USR002', 'utilisateur_libelle': 'Awa Caisse (Caissier)', 'par': 'admin'});
+      expect(code['statut'], 200, reason: '$code');
+      final f = Fileul(ConfigFileul(port: 0, mere: 'http://127.0.0.1:${mere.portEcoute}', dbChemin: ':memory:'));
+      final (st, j) = await f.commande('POST /appairer', {'code': code['code']}, const {});
+      expect(st, 200, reason: '$j');
+      expect(f.utilisateurPoste, 'USR002', reason: 'le poste reçoit l’utilisateur système attribué : il n’ouvrira de session que pour lui');
+      expect(f.profilPoste, 'caissier');
+      // PREMIÈRE CONNEXION : le fileul tire de la MÈRE (HTTP en réseau local, `GET /sync/pull`) ; le relais n'est pas sur ce chemin.
+      await f.echangerMaintenant(tirerAussi: true);
+      final recus = {for (final r in f.base.select('SELECT collection FROM confirme')) r['collection']};
+      expect(recus, containsAll(['utilisateurs', 'identifiants', 'rbac', 'parametres', 'specialites', 'installationClinique']));
+      final ligne = await appareilDe(f.uuid);
+      expect(ligne!['utilisateur_libelle'], 'Awa Caisse (Caissier)');
+      // Un mobile : code attribué, déclaré au relais (empreinte seule), saisi sur le téléphone ; la mère le relève PAR LE RELAIS.
+      final cm = await chez('POST', '/admin/code-mobile', {'etiquette': 'Tel Inf', 'profil': 'soignant', 'fonction': 'infirmier', 'utilisateur': 'USR007', 'utilisateur_libelle': 'Ines Soins (Infirmier)'});
+      expect(cm['statut'], 200, reason: '$cm');
+      final m = Mobile(ConfigMobile(port: 0, relais: relais!.url, dbChemin: ':memory:'));
+      expect((await m.commande('POST /appairer', {'code': cm['code'], 'cle': cm['cle']}, const {})).$1, 200);
+      Map<String, Object?>? lm;
+      for (var i = 0; i < 20 && lm == null; i++) {
+        await m.cycle();
+        lm = await appareilDe(m.uuid);
+        if (lm == null) await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
+      expect(lm, isNotNull, reason: 'le mobile appairé figure au tableau (alertes mère=${mere.pont.alertes})');
+      expect(lm!['utilisateur_libelle'], 'Ines Soins (Infirmier)');
+      // Un second fileul qui rejoue le code : refus nommé ET journalisé.
+      final g = Fileul(ConfigFileul(port: 0, mere: 'http://127.0.0.1:${mere.portEcoute}', dbChemin: ':memory:'));
+      expect((await g.commande('POST /appairer', {'code': code['code']}, const {})).$1, 403);
+      final journal = [for (final e in ((await chez('GET', '/admin/appairage/journal'))['evenements'] as List)) (e as Map)['type']];
+      expect(journal, containsAllInOrder(['code_emis', 'appareil_appaire', 'code_emis', 'appareil_appaire', 'appairage_echec']));
+      expect(jsonEncode(await chez('GET', '/admin/appairage/journal')), isNot(contains('${code['code']}')));
+    });
   });
 }
