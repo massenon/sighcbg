@@ -126,4 +126,57 @@ void main() {
       expect(r.motif, isNot(contains('RG-')));
     }
   });
+
+  test('rôles demandables (image 161) : aucun rôle qui gère l’appairage ou administre le système, dérivé des gestes ; réglable par la fiche de rôle', () {
+    final g = gestesOrigine();
+    final demandables = daRolesDemandables(rolesMatrice, gestes: g).map((r) => r.id).toSet();
+    final reserves = {...gesteReserve(gesteGererAppairage)!.rolesDefaut, ...gesteReserve(gesteSystemeAdministrer)!.rolesDefaut};
+    expect(reserves, isNotEmpty);
+    expect(demandables.intersection(reserves), isEmpty, reason: 'ni l’administrateur système ni un rôle qui gère le système (listes d’origine des gestes, jamais recopiées ici)');
+    expect(demandables, isNotEmpty);
+    expect(demandables.length, proposes.length - proposes.where((r) => reserves.contains(r.id)).length);
+    for (final r in demandables) {
+      expect(daRoleReserveSysteme(r, g), isFalse);
+    }
+    // Une fiche de rôle qui RETIRE les deux gestes rend le rôle demandable ; une fiche qui en accorde un le retire de la liste.
+    final unReserve = reserves.first;
+    final ordinaire = demandables.first;
+    final regle = DroitsGestes(fiches: [
+      {'id': unReserve, 'role': unReserve, 'droitsGestes': {gesteGererAppairage: false, gesteSystemeAdministrer: false}},
+      {'id': ordinaire, 'role': ordinaire, 'droitsGestes': {gesteSystemeAdministrer: true}},
+    ]);
+    final apres = daRolesDemandables(rolesMatrice, gestes: regle).map((r) => r.id).toSet();
+    expect(apres, contains(unReserve));
+    expect(apres, isNot(contains(ordinaire)));
+  });
+
+  test('relance du poste : au plus une par délai réglé (RELANCE_TROP_RAPPROCHEE), jamais sur une demande close', () {
+    const delai = 30 * 60000;
+    expect(daControlerRelance(etat: daEtatEnAttente, maintenantMs: 1000, delaiMs: delai), isNull, reason: 'première relance');
+    final r = daControlerRelance(etat: daEtatEnAttente, derniereMs: 0, maintenantMs: 10 * 60000, delaiMs: delai);
+    expect(r?.code, daRelanceTropRapprochee);
+    expect(r!.motif, contains('dans 20 min'));
+    expect(r.geste, isNotEmpty);
+    expect(daControlerRelance(etat: daEtatEnAttente, derniereMs: 0, maintenantMs: delai, delaiMs: delai), isNull);
+    expect(daControlerRelance(etat: daEtatRefusee, maintenantMs: 1, delaiMs: delai)?.code, daDemandeClose);
+    final n = appNotification({'type': daEvtRelancee, 'utilisateur_libelle': 'DUPONT Jean', 'profil': 'caissier'});
+    expect(n.titre, contains('relancée'));
+    expect(appPrioriteNotification(daEvtRelancee), 'haute');
+    for (final c in [daCleRelanceDelaiMinutes, daCleRappelIntervalleMinutes, daCleRappelReportMinutes]) {
+      final d = definitionDeParametre(c);
+      expect(d, isNotNull, reason: c);
+      expect(d!.aide, contains('à valider'), reason: '$c : valeur proposée, à valider');
+    }
+  });
+
+  test('rappel à la mère : à l’ouverture de session, puis à intervalle ; « Plus tard » repousse ; rien sans demande en attente', () {
+    const iv = 60 * 60000;
+    expect(daRappelDu(enAttente: 0, maintenantMs: 0, intervalleMs: iv), isFalse);
+    expect(daRappelDu(enAttente: 2, maintenantMs: 0, intervalleMs: iv), isTrue, reason: 'jamais montré : ouverture de session');
+    expect(daRappelDu(enAttente: 2, dernierMs: 0, maintenantMs: iv - 1, intervalleMs: iv), isFalse);
+    expect(daRappelDu(enAttente: 2, dernierMs: 0, maintenantMs: iv, intervalleMs: iv), isTrue);
+    expect(daRappelDu(enAttente: 2, dernierMs: 0, reporteJusquaMs: 3 * iv, maintenantMs: 2 * iv, intervalleMs: iv), isFalse, reason: 'reporté');
+    expect(daTexteRappel(1), '1 demande d’accès attend votre décision');
+    expect(daTexteRappel(3), '3 demandes d’accès attendent votre décision');
+  });
 }

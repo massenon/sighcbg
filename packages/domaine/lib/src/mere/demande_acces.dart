@@ -8,7 +8,7 @@
 /// Ce fichier porte les RÈGLES (Dart pur, aucune horloge, aucun réseau) : refus nommés, rôles proposés, rôles à privilèges élevés, état d'une demande, textes de notification.
 library;
 
-import '../droits/gestes_reserves.dart' show DroitsGestes, gesteApprouverAccesEleve, gesteGererAppairage;
+import '../droits/gestes_reserves.dart' show DroitsGestes, gesteApprouverAccesEleve, gesteGererAppairage, gesteSystemeAdministrer;
 import 'appairage_crud.dart' show RefusAppairage, appRefusMotif;
 
 // --- Les réglages ------------------------------------------------------------------------------------------------------------------------------
@@ -22,6 +22,16 @@ const String daCleMaxEnAttente = 'mere.demandesAccesMaxEnAttente';
 
 /// La cadence maximale des enveloppes de demande d'accès reçues d'une même adresse, par minute (protection contre l'envoi en masse). Réglage daté.
 const String daCleCadenceParMinute = 'mere.demandesAccesParMinute';
+
+/// Le délai minimal (MINUTES) entre deux relances d'une même demande par le poste demandeur (« Relancer l'administrateur ») : plus tôt, refus nommé `RELANCE_TROP_RAPPROCHEE`.
+/// Réglage daté de la clinique (famille « mere »), défaut proposé, à valider ; la mère le rend au poste avec l'état de la demande.
+const String daCleRelanceDelaiMinutes = 'mere.relanceDemandeAccesMinutes';
+
+/// L'intervalle (MINUTES) de l'alerte de rappel « N demandes d'accès attendent votre décision » à la mère, tant qu'il en reste en attente. Réglage daté, défaut proposé, à valider.
+const String daCleRappelIntervalleMinutes = 'mere.rappelDemandesAccesMinutes';
+
+/// Le report (MINUTES) du bouton « Plus tard » de l'alerte de rappel. Réglage daté, défaut proposé, à valider.
+const String daCleRappelReportMinutes = 'mere.rappelDemandesAccesReportMinutes';
 
 // --- Les refus nommés --------------------------------------------------------------------------------------------------------------------------
 
@@ -41,6 +51,8 @@ const String daApprobationEleveeReservee = 'APPROBATION_ELEVEE_RESERVEE';
 const String daPremierAdministrateurLocal = 'PREMIER_ADMINISTRATEUR_LOCAL';
 const String daDemandeClose = 'DEMANDE_CLOSE';
 const String daCliniqueNonReconnue = 'CLINIQUE_NON_RECONNUE';
+const String daRelanceTropRapprochee = 'RELANCE_TROP_RAPPROCHEE';
+const String daAdresseCliniqueAbsente = 'ADRESSE_CLINIQUE_ABSENTE';
 
 /// Le refus nommé d'un code (motif lisible et geste de correction). [detail] précise le motif quand l'appelant le connaît (règles de mot de passe manquantes, motif d'un refus).
 RefusAppairage daRefus(String code, {String? detail}) {
@@ -73,7 +85,11 @@ RefusAppairage daRefus(String code, {String? detail}) {
         'Le premier administrateur de la clinique se crée sur le poste mère, à l’installation : jamais par une demande d’accès.', 'Créer l’administrateur à l’installation de la mère'),
     daDemandeClose => const RefusAppairage(daDemandeClose, 'Cette demande n’est plus en attente : elle a déjà été tranchée, annulée ou a expiré.', 'Actualiser la liste'),
     daCliniqueNonReconnue => const RefusAppairage(daCliniqueNonReconnue,
-        'L’empreinte de la clinique ne correspond pas à celle saisie : ce n’est peut-être pas la bonne clinique.', 'Vérifier l’adresse et l’empreinte affichée sur le poste mère'),
+        'L’empreinte de la clinique ne correspond pas à celle connue de ce poste : ce n’est peut-être pas la bonne clinique.', 'Vérifier l’adresse de la clinique avec l’administrateur'),
+    daRelanceTropRapprochee => RefusAppairage(daRelanceTropRapprochee,
+        d.isEmpty ? 'L’administrateur vient d’être relancé.' : 'L’administrateur vient d’être relancé : prochaine relance possible $d.', 'Patienter avant de relancer'),
+    daAdresseCliniqueAbsente => const RefusAppairage(daAdresseCliniqueAbsente, 'Ce poste n’a pas encore l’adresse de la clinique.',
+        'Demander l’adresse à l’administrateur, ou utiliser un code d’appairage'),
     _ => RefusAppairage(code, d.isEmpty ? 'Demande d’accès refusée.' : d, 'Voir avec l’administrateur de la clinique'),
   };
 }
@@ -94,6 +110,15 @@ List<DaRole> daRolesProposes(Iterable<Map<String, Object?>> roles, {Set<String> 
 /// Un rôle à PRIVILÈGES ÉLEVÉS : il détient (matrice en force) le geste réservé d'approbation des accès élevés ou celui de la gestion de l'appairage. La liste se DÉRIVE des droits ;
 /// d'origine : l'administrateur système, la Direction et la DAF.
 bool daRoleEleve(String role, DroitsGestes gestes) => gestes.peut(role, gesteApprouverAccesEleve) || gestes.peut(role, gesteGererAppairage);
+
+/// Un rôle qui GÈRE LE SYSTÈME : il détient (matrice en force) la gestion de l'appairage ou l'administration du système. Un tel rôle n'est JAMAIS proposé à une demande d'accès
+/// (Direction, 24/11/2026, image 161) ; il s'accorde à la mère, par l'approbation (geste réservé et confirmation renforcée) ou par l'écran des utilisateurs. Dérivé des droits, jamais
+/// d'une liste de noms.
+bool daRoleReserveSysteme(String role, DroitsGestes gestes) => gestes.peut(role, gesteGererAppairage) || gestes.peut(role, gesteSystemeAdministrer);
+
+/// LES RÔLES DEMANDABLES depuis un poste fileul : les rôles proposés ([daRolesProposes]) moins ceux qui gèrent le système ([daRoleReserveSysteme]).
+List<DaRole> daRolesDemandables(Iterable<Map<String, Object?>> roles, {Set<String> archives = const {}, required DroitsGestes gestes}) =>
+    [for (final r in daRolesProposes(roles, archives: archives)) if (!daRoleReserveSysteme(r.id, gestes)) r];
 
 // --- La saisie du poste ------------------------------------------------------------------------------------------------------------------------
 
@@ -239,8 +264,9 @@ const String daEvtApprouvee = 'demande_acces_approuvee';
 const String daEvtRefusee = 'demande_acces_refusee';
 const String daEvtBloquee = 'demande_acces_bloquee';
 const String daEvtAnnulee = 'demande_acces_annulee';
+const String daEvtRelancee = 'demande_acces_relancee';
 
-const List<String> daTypesEvenements = [daEvtRecue, daEvtApprouvee, daEvtRefusee, daEvtBloquee, daEvtAnnulee];
+const List<String> daTypesEvenements = [daEvtRecue, daEvtApprouvee, daEvtRefusee, daEvtBloquee, daEvtAnnulee, daEvtRelancee];
 
 String daLibelleEvenement(String type) => switch (type) {
       daEvtRecue => 'Demande d’accès reçue',
@@ -248,6 +274,7 @@ String daLibelleEvenement(String type) => switch (type) {
       daEvtRefusee => 'Demande d’accès refusée',
       daEvtBloquee => 'Expéditeur bloqué',
       daEvtAnnulee => 'Demande d’accès annulée',
+      daEvtRelancee => 'Demande d’accès relancée',
       _ => 'Demande d’accès',
     };
 
@@ -261,6 +288,7 @@ String daDetailNotification(String type, {required String demandeur, required St
     daEvtRefusee => 'La demande d’accès de $demandeur est refusée.$m$p',
     daEvtBloquee => 'Les demandes du poste de $demandeur sont bloquées.$m$p',
     daEvtAnnulee => 'Le poste a annulé la demande d’accès de $demandeur.',
+    daEvtRelancee => '$demandeur relance sa demande d’accès (rôle souhaité : $role). À approuver ou refuser à « Demandes d’accès ».',
     _ => 'Demande d’accès.$p',
   };
 }
@@ -277,3 +305,25 @@ String daPhraseEtatPoste(String etat, {String motif = ''}) => switch (etat) {
       daEtatBloquee => daRefus(daExpediteurBloque).motif,
       _ => 'État de la demande inconnu.',
     };
+
+// --- La relance ----------------------------------------------------------------------------------------------------------------------------------
+
+/// LA RELANCE d'une demande par le poste demandeur (« Relancer l'administrateur ») : au plus une par [delaiMs] (réglage [daCleRelanceDelaiMinutes]). [derniereMs] : la relance
+/// précédente, ou le dépôt (`null` : jamais). `null` : la relance peut partir ; sinon le refus nommé `RELANCE_TROP_RAPPROCHEE`, qui dit quand relancer.
+RefusAppairage? daControlerRelance({required String etat, int? derniereMs, required int maintenantMs, required int delaiMs}) {
+  if (etat != daEtatEnAttente && etat != daEtatNonEnvoyee) return daRefus(daDemandeClose);
+  if (derniereMs == null || maintenantMs >= derniereMs + delaiMs) return null;
+  final reste = ((derniereMs + delaiMs - maintenantMs) / 60000).ceil();
+  return daRefus(daRelanceTropRapprochee, detail: 'dans $reste min');
+}
+
+/// LE RAPPEL À LA MÈRE (« N demandes d'accès attendent votre décision ») : dû s'il reste des demandes en attente, que le report « Plus tard » est échu et que le dernier rappel date
+/// d'au moins [intervalleMs] (`null` : jamais montré, à l'ouverture de session).
+bool daRappelDu({required int enAttente, int? dernierMs, int? reporteJusquaMs, required int maintenantMs, required int intervalleMs}) {
+  if (enAttente <= 0) return false;
+  if (reporteJusquaMs != null && maintenantMs < reporteJusquaMs) return false;
+  return dernierMs == null || maintenantMs >= dernierMs + intervalleMs;
+}
+
+/// Le titre de l'alerte de rappel.
+String daTexteRappel(int enAttente) => enAttente <= 1 ? '1 demande d’accès attend votre décision' : '$enAttente demandes d’accès attendent votre décision';

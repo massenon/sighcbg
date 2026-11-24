@@ -9,7 +9,7 @@
 library;
 
 import '../parametres/definitions.dart' show definitionDeParametre;
-import 'demande_acces.dart' show daTypesEvenements, daLibelleEvenement, daDetailNotification, daEvtRecue, daEvtBloquee;
+import 'demande_acces.dart' show daTypesEvenements, daLibelleEvenement, daDetailNotification, daEvtRecue, daEvtBloquee, daEvtRelancee;
 import 'reprise_poste_regles.dart' show cleValiditeCodeAppairage;
 
 /// Un refus nommé de l'appairage : `code`, `motif`, `geste`.
@@ -126,7 +126,7 @@ String appLibelleType(String? role) => switch (role) {
 
 /// La priorité de la notification : une révocation et un échec se voient (haute), le reste est une information (normale).
 String appPrioriteNotification(String type) =>
-    type == appEvtAppareilRevoque || type == appEvtEchec || type == daEvtRecue || type == daEvtBloquee ? 'haute' : 'normale';
+    type == appEvtAppareilRevoque || type == appEvtEchec || type == daEvtRecue || type == daEvtBloquee || type == daEvtRelancee ? 'haute' : 'normale';
 
 // --- L'état d'une ligne du tableau ------------------------------------------------------------------------------------------------------------
 
