@@ -1,6 +1,6 @@
 {
  "_doc": "ENGENDRÉ par apps/poste/test/parite_ecrans_test.dart — ne pas éditer. Parité N1 (contenu) des écrans Flutter portés contre la maquette.",
- "ecrans_du_manifeste": 396,
+ "ecrans_du_manifeste": 401,
  "ecrans_portes": 393,
  "ecrans": [
   {
@@ -2803,9 +2803,12 @@
    "id": "mere-appareils",
    "mesure": true,
    "attendus": 19,
-   "presents": 19,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 17,
+   "taux": 0.895,
+   "manquants": [
+    "agent",
+    "dernier contact"
+   ]
   },
   {
    "id": "mere-base",

@@ -329,3 +329,11 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Relais : paquet de déploiement | Quand le préparer | APRÈS la fin du transport par le relais (une seule fois) ; le dépôt sur le serveur est fait par la Direction |
 | Relais : sécurité de production | Accès au panneau d'administration | OUI : consignes de sécurité du relais en production, dont la restriction de l'accès au panneau d'administration (adresses autorisées), HTTPS obligatoire, en-têtes de sécurité, limitation des tentatives |
 | Relais : interface | Synchronisation et appairage | Panneau du relais étendu aux postes fileuls et à la mère (réception, envoi, renvoi, échecs et statuts, relances, retard, dernier échange, file) ; codes créés à la mère, le relais lit et coupe ; relais OPAQUE (métadonnées seulement) |
+
+## Réponses de la Direction du 24/11/2026 (droits RH, réattribution)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| RH et rémunération | Droits d'origine du rôle RH | RH PROPOSE, VALIDE (jamais l'auteur) ET CONSULTE la rémunération d'origine ; réglable par la fiche de rôle |
+| Poste fileul attribué | Changement d'attribution | NOUVEAU CODE D'APPAIRAGE à usage unique pour le nouvel utilisateur, qui définit son mot de passe à sa première connexion |
+| Poste partagé (comptes) | Empreintes envoyées | Tous les comptes mais AUCUNE empreinte de compte archivé ni de compte attribué à un autre poste fileul (tranché par l'agent, confirmé) |
