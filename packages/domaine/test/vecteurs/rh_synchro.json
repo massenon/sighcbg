@@ -4,6 +4,7 @@
     {"nom": "même contenu, même identité (début ISO avec heure ignorée)", "a": ["AG1", "PO1", "2026-11-01", "principale"], "b": ["AG1", "PO1", "2026-11-01T08:00:00Z", "principale"], "egales": true},
     {"nom": "un autre type : une autre identité", "a": ["AG1", "PO1", "2026-11-01", "principale"], "b": ["AG1", "PO1", "2026-11-01", "interim"], "egales": false}
   ],
+  "origines": {"rh_affecter_poste": ["rh", "da", "direction"], "rh_cloturer_affectation": ["rh", "da", "direction"]},
   "droits": [
     {"nom": "ouverture : le geste d'affecter", "champs": {"version": 1, "roleAuteur": "R"}, "geste": "rh_affecter_poste"},
     {"nom": "clôture : le geste de clôturer", "champs": {"version": 2, "fin": "2026-12-31", "roleAuteur": "R"}, "geste": "rh_cloturer_affectation"},

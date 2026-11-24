@@ -22,6 +22,11 @@ void main() {
   });
 
   group('le geste relu par la mère', () {
+    test('les origines des vecteurs (lues par le banc Node) sont celles du référentiel', () {
+      for (final e in _m(v['origines']).entries) {
+        expect(gesteReserve(e.key)?.rolesDefaut, e.value, reason: e.key);
+      }
+    });
     for (final c in (v['droits'] as List).map(_m)) {
       test(c['nom'] as String, () => expect(rhGesteAffectation(_m(c['champs'])), c['geste']));
     }
