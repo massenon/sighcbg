@@ -230,3 +230,6 @@ Les captures d'écran envoyées avec les demandes du 21 et du 23/11/2026 sont co
 ## 24/11/2026 : jeux gardés, parc technique vidé, rechargement réel des classeurs
 
 - Grille de primes, barème NS 131 et objectifs de pilotage GARDÉS (modifiables à leur écran) ; catalogue des analyses et parc technique vidés (la semence de code du parc et du répertoire des ambulances ne s'applique plus sans jeu, `parc-technique.xlsx` exporté) ; les 16 classeurs d'import rechargés par le vrai moteur (deux défauts corrigés : création de la première prestation sur référentiel vide, secteurs d'import) ; bandeaux des images 140 à 144 et citations « Décision de la Direction … (docs/prd/…) » retirés des textes affichés. Détail : `docs/modifications/jeux-gardes-vides-rechargement-24-11.md`.
+## 24/11/2026 : cadrage RH (affectation de poste, rémunération, statistiques RH)
+
+- PRD et plan rédigés avec l'existant mesuré (fichier:ligne), sans code : `docs/prd/PRD-RH-affectation-poste-remuneration-statistiques.md` (EX-01 à EX-41, invariants INV-01 à INV-12, écarts C1 à C10, questions Q1 à Q16 pour la Direction) et `docs/plans/PLAN-RH-affectation-poste-remuneration-statistiques.md` (lots 1 à 6, dont 5a et 5b) ; les lots démarrent après les arbitrages (`tr-t28`).
