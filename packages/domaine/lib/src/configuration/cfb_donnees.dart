@@ -287,6 +287,9 @@ const cfbFichesDuJeuConservees = <String, String>{
   // Lot 3 du module RH (24/11/2026) : l'affectation et la ligne de rémunération reprises d'un agent fictif portent le même marquage.
   'affectations': 'fictif',
   'lignesRemuneration': 'fictif',
+  // Jeu d'affectations complet (24/11/2026) : le poste « Assistant de Direction » ajouté à l'organigramme du jeu est marqué fictif (absent de la fiche de la clinique) ; il ne part
+  // ni dans un build sans jeu ni dans une clinique en service. Les postes réels de l'organigramme (sans marquage) ne sont jamais touchés.
+  'postes': 'fictif',
 };
 
 /// Les collections d'ACTIVITÉ que le poste crée À L'USAGE, absentes de `Magasin.collectionsDuJeu` (aucun fichier de jeu à livrer) : sans cette liste, ni l'archivage
