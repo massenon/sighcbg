@@ -198,8 +198,13 @@ class EtatMere {
       this.aReappairerPin = const [],
       this.aReappairer = const {},
       this.relaisAdresse = '',
-      this.chemins = const {}});
+      this.chemins = const {},
+      this.silences = const {}});
   final int epoch;
+
+  /// ALERTE DE SILENCE PAR POSTE (24/11/2026, lot G) : les appareils que le relais dit silencieux au-delà du délai de leur type (uuid → délai en minutes et début), relevés par la
+  /// mère ; un appareil revenu en sort de lui-même.
+  final Map<String, ({int seuilMin, int? dernierSigne})> silences;
 
   /// Les téléphones appairés AVANT leur utilisateur attribué (24/11/2026) : ils gardent le code PIN, la console les dit « à réappairer ».
   final List<String> aReappairerPin;
@@ -260,6 +265,10 @@ class EtatMere {
         aReappairer: {for (final x in (j['a_reappairer'] as List? ?? const [])) '$x'},
         relaisAdresse: '${j['relais_adresse'] ?? ''}',
         chemins: {for (final x in ((j['chemins'] as Map?) ?? const {}).entries) '${x.key}': '${x.value}'},
+        silences: {
+          for (final s in ((j['silences'] as List?) ?? const []))
+            if (s is Map) '${s['appareil']}': (seuilMin: ((s['seuil_min'] ?? 0) as num).toInt(), dernierSigne: (s['dernier_signe'] as num?)?.toInt())
+        },
       );
 }
 
