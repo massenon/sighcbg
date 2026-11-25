@@ -102,7 +102,7 @@ List<String> assurerConsultationsSpecialites(Magasin m, {DateTime Function()? ho
   for (final s in specialitesActives(m)) {
     final code = '${s['code'] ?? ''}'.trim();
     if (code.isEmpty || codePrixDeSpecialite(h, s) != null) continue;
-    final prix = 'CONS-${code.toUpperCase()}';
+    final prix = codePrestationDeSpecialite(code);
     final libelle = 'Consultation — ${libelleSpec(s)}';
     try {
       if (h.parCode[prix] == null) {
@@ -141,6 +141,12 @@ List<String> assurerConsultationsSpecialites(Magasin m, {DateTime Function()? ho
     }
   }
   return ouverts;
+}
+
+/// Le code de la prestation de consultation ouverte pour la spécialité [code] : UNE règle, lue par l'ouverture automatique et par « Fixer le prix » de « Tarifs de consultation ».
+String codePrestationDeSpecialite(String code) {
+  final prix = 'CONS-${code.toUpperCase()}';
+  return prix;
 }
 
 /// Le type de valeur [valeur], s'il est offert.
@@ -209,8 +215,15 @@ class _Corps extends StatelessWidget {
     if (t.codePrix != null) {
       ouvrirPrixPrestation(ecran, c, code: t.codePrix, tarifs: poste);
     } else {
-      // Aucune prestation de prix n'est rattachée à la spécialité : la modale « Nouvelle prestation » s'ouvre préremplie (famille et libellé) ; le code reste à saisir.
-      ouvrirPrixPrestation(ecran, c, tarifs: poste, creation: {'libelle': t.libelle, 'famille': familleTarifConsultation, 'secteur': t.specialiteLibelle, 'specialite': t.specialite});
+      // Aucune prestation de prix n'est rattachée à la spécialité : la modale de PRIX (« Fixer le prix », jamais « Nouvelle prestation », Direction 25/11/2026) s'ouvre préremplie (code déduit
+      // comme à l'ouverture automatique, `CONS-<CODE>`, famille, libellé, spécialité) ; la prestation naît avec son prix et la spécialité s'y rattache.
+      ouvrirPrixPrestation(ecran, c, tarifs: poste, creation: {
+        if ((t.specialite ?? '').isNotEmpty) 'code': codePrestationDeSpecialite(t.specialite!),
+        'libelle': t.libelle,
+        'famille': familleTarifConsultation,
+        'secteur': t.specialiteLibelle,
+        'specialite': t.specialite,
+      });
     }
   }
 
@@ -305,7 +318,7 @@ class _Corps extends StatelessWidget {
         actionsLigne: (ctx, r) => [
           // La commande d'écriture est ABSENTE sans le geste (jamais grisée).
           if (peutProposer)
-            BoutonIcone(icone: LucideIcons.tag, libelle: 'Proposer / Modifier le prix', onPressed: () => _proposer(r['type'] as TypeConsultation)),
+            BoutonIcone(key: Key('tarifs-consultation:prix:${r['id']}'), icone: LucideIcons.tag, libelle: 'Proposer / Modifier le prix', onPressed: () => _proposer(r['type'] as TypeConsultation)),
         ],
       ),
     ]);

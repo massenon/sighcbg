@@ -32,7 +32,7 @@ class EditeurTexteRiche extends StatefulWidget {
     this.variables = const [],
   });
 
-  /// Le document Delta (JSON) ; vide : aucun texte. Un contenu illisible s'affiche vide (le refus nommé se dit à l'enregistrement, voir `texteRicheRefus`).
+  /// Le document Delta (JSON) ; vide : aucun texte. Un contenu qui n'est pas un document Delta (ancien texte brut) s'affiche comme texte simple, sans perte (voir `texteRicheDepuisTexte`).
   final String valeur;
   final ValueChanged<String>? onChanged;
   final bool lectureSeule;
@@ -68,7 +68,9 @@ class _EditeurTexteRicheState extends State<EditeurTexteRiche> {
   QuillController _creer(String json) {
     Document doc;
     try {
-      doc = (texteRicheRefus(json) == null && !texteRicheVide(json)) ? Document.fromJson(_ops(json)) : Document();
+      // RÉTRO-COMPATIBLE (25/11/2026) : un ancien TEXTE BRUT (champ multiligne d'avant l'éditeur riche) n'est pas un document Delta ; il s'ouvre tel quel, sans perte, et se réécrit en Delta.
+      final source = (json.trim().isNotEmpty && texteRicheRefus(json) != null) ? texteRicheDepuisTexte(json) : json;
+      doc = (texteRicheRefus(source) == null && !texteRicheVide(source)) ? Document.fromJson(_ops(source)) : Document();
     } catch (_) {
       doc = Document();
     }

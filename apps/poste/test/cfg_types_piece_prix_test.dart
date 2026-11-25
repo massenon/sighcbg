@@ -37,7 +37,9 @@ void main() {
     await chercher(t, 'prénuptial');
     expect(find.byTooltip('Tarifer'), findsOneWidget);
     await toucherM14(t, find.byTooltip('Tarifer'));
-    expect(find.text('Nouvelle prestation'), findsWidgets);
+    // Direction, 25/11/2026 : la modale de prix d'un type s'intitule « Fixer le prix », jamais « Nouvelle prestation ».
+    expect(find.text('Fixer le prix'), findsWidgets);
+    expect(find.text('Nouvelle prestation'), findsNothing);
     await saisir(t, 'prixNonAssure', '7000');
     await saisir(t, 'motif', 'Tarif du certificat prénuptial');
     await choisirM14(t, 'secteur', 'Médecine générale');

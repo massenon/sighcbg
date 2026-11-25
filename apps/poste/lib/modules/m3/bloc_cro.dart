@@ -54,7 +54,9 @@ class EcranCro extends StatelessWidget with EcranMaquette {
         const ChampDef(
             nom: 'cro',
             libelle: 'Compte rendu opératoire proprement dit',
-            type: TypeChamp.textarea,
+            // Un document rédigé : éditeur riche (audit du 25/11/2026), texte brut gardé sous `cro` (impression, export), Delta sous `croRiche`.
+            type: TypeChamp.texteRiche,
+            stockageTexte: true,
             lignes: 10,
             requis: true),
         ChampDef(
@@ -122,7 +124,9 @@ class EcranCro extends StatelessWidget with EcranMaquette {
         ..._rubrique('Diagnostic peropératoire', r['diagnosticPeroperatoire']),
         ..._rubrique('Intervention chirurgicale', r['intervention']),
         ..._rubrique('Anesthésie', r['anesthesie']),
-        ..._rubrique('Compte rendu opératoire', r['cro']),
+        // Le compte rendu proprement dit est rédigé à l'éditeur riche : il s'imprime avec sa mise en forme (titres, listes, gras), ou tel qu'il était saisi avant.
+        BlocTexte('Compte rendu opératoire'.toUpperCase(), gras: true),
+        blocTexteOuRiche(r, 'cro'),
       ],
       signatures: [
         Signature('L’opérateur', nom: '${r['operateur']}'),

@@ -136,6 +136,7 @@ void cfaSaisir(BuildContext ctx,
     String prefixeId = 'ID',
     bool Function(BuildContext ctx, Map<String, Object?> saisie, Fiche? existante)? avant,
     void Function(Fiche creee)? apres,
+    void Function(Fiche existante, Fiche modifiee)? apresModification,
     ValidationCrud? validation,
     SigleUnique? sigle}) {
   final c = ContexteEcran.of(ctx);
@@ -186,6 +187,7 @@ void cfaSaisir(BuildContext ctx,
                       apres?.call(r.fiche);
                     } else {
                       ToastsSigh.afficher(ctx, 'Modifications enregistrées.', type: TypeToast.succes, annuler: r.annuler);
+                      apresModification?.call(existante, f);
                     }
                     return;
                   }
@@ -201,6 +203,7 @@ void cfaSaisir(BuildContext ctx,
                   } else {
                     final annuler = col.mettreAJour(existante['id'], f);
                     ToastsSigh.afficher(ctx, 'Modifications enregistrées.', type: TypeToast.succes, annuler: annuler);
+                    apresModification?.call(existante, f);
                   }
                 }),
           ]);
@@ -253,6 +256,7 @@ class CfaTableau extends StatelessWidget {
     this.taille = TailleModale.lg,
     this.creer = true,
     this.apres,
+    this.apresModification,
     this.largeurTiroir = 672,
     this.validation,
     this.archivage,
@@ -302,6 +306,9 @@ class CfaTableau extends StatelessWidget {
   final TailleModale taille;
   final bool creer;
   final void Function(Fiche)? apres;
+
+  /// Après une MODIFICATION acceptée (la fiche d'avant, les valeurs écrites) : le texte en vigueur d'un type de pièce devient une nouvelle version datée.
+  final void Function(Fiche existante, Fiche modifiee)? apresModification;
   final double largeurTiroir;
 
   /// `validation: { famille, cible?, siChange? }` de `K.actionsLigne` : bouton Valider par ligne (moteur commun), et modifier remet « à valider ».
@@ -369,9 +376,22 @@ class CfaTableau extends StatelessWidget {
               ...?actionsLigneSup?.call(ctx2, f),
               if (modifiable && peutEditer)
                 BoutonIcone(
+                    key: Key('cfa:modifier:${f['id']}'),
                     icone: LucideIcons.pencil,
                     libelle: 'Modifier',
-                    onPressed: () => cfaSaisir(ctx2, col: col, champs: champs(f), fiche: _fiche, existante: f, titreCreation: titreCreation, entite: entite, taille: taille, avant: avant, preparer: preparer, validation: validation, sigle: sigle)),
+                    onPressed: () => cfaSaisir(ctx2,
+                        col: col,
+                        champs: champs(f),
+                        fiche: _fiche,
+                        existante: f,
+                        titreCreation: titreCreation,
+                        entite: entite,
+                        taille: taille,
+                        avant: avant,
+                        preparer: preparer,
+                        validation: validation,
+                        sigle: sigle,
+                        apresModification: apresModification)),
               if (archivable && peutArchiver) BoutonIcone(icone: LucideIcons.archive, libelle: 'Archiver', onPressed: () => (archivage ?? cfaArchiver)(ctx2, col, f)),
               ...?actionsLigneApres?.call(ctx2, f),
             ],

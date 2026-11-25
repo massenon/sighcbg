@@ -11,13 +11,13 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m1/commun_m1.dart' show dateFrM1;
-import '../m1/pieces.dart' show EcranPieces, typesPiece;
+import '../m1/pieces.dart' show EcranPieces, trameDuType, typesPiece;
 import 'cfa_commun.dart';
 import 'cfa_texte_vigueur.dart';
 import 'cft_tarifs.dart' show ouvrirPrixPrestation;
 
 /// Un acte de la GRILLE par son code (`D.tarif(code)`), au prix du RÉFÉRENTIEL en vigueur à [date] (PRD-TARIFS, lot T6).
-Fiche? _tarif(Magasin m, Object? code, DateTime date) => TarifsPoste.entreeGrille(m, code, aujourdhui: date);
+Fiche? _tarif(Magasin m, Object? code, DateTime date) => TarifsPoste.entreeGrille(m, code, aujourdhui: date, ouCode: true);
 
 // =============================================================================================================================================
 // cfg-types-piece
@@ -52,6 +52,8 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
           final collisions = rows.where((r) => enCollision.containsKey(cfaSigle(r['sigle']))).length;
           // Le texte en vigueur saisi à la CRÉATION d'un type : posé par `fiche` (qui lit la saisie), écrit comme première version par `apres` (qui lit la fiche créée). Le texte n'est jamais gardé sur le type.
           String? texteInitial;
+          // Le texte changé à la MODIFICATION d'un type, contrôlé par `avant`, écrit comme nouvelle version par `apresModification`.
+          ({String corps, String motif})? texteModifie;
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             cfaLectureSeule(c),
             cfaKpis(cfaKpisTypesPiece(types: rows.length, tarifes: rows.where((r) => cfaVrai(r['tarifCode'])).length, collisions: collisions, delivrees: pieces.actives.length)),
@@ -107,19 +109,32 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
                 // crée la prestation de la famille CERTIFICAT au besoin et y rattache le type.
                 const ChampDef(nom: 'exigeSignataire', libelle: 'Exige un médecin signataire', type: TypeChamp.case_, aide: 'Décoché : la pièce se délivre sans signataire et s’imprime sans bloc de signature.'),
                 const ChampDef(nom: 'delaiValiditeJours', libelle: 'Délai de validité (jours)', type: TypeChamp.nombre, aide: 'Facultatif : vide, la pièce n’expire pas. Sinon la pièce porte « Valable jusqu’au … ».'),
-                // Le texte en vigueur se saisit à la création ; ensuite il se modifie par « Texte en vigueur » (nouvelle version datée, motif obligatoire).
-                if (e == null)
+                // Le texte en vigueur, en ÉDITEUR RICHE, à la création ET à la modification (Direction, 25/11/2026 : il avait disparu de la modale de modification). À la modification, le texte
+                // en vigueur est prérempli ; le changer pose une NOUVELLE VERSION datée du jour (motif obligatoire, l'ancienne est conservée) ; sans le geste réservé, il se lit sans se modifier.
+                ChampDef(
+                    nom: 'texteVigueur',
+                    libelle: 'Texte en vigueur',
+                    type: TypeChamp.texteRiche,
+                    lignes: 8,
+                    col: ColChamp.plein,
+                    variables: variablesInsertables(),
+                    lectureSeule: e != null && !peutReglerTexteVigueur(c),
+                    aide: e == null
+                        ? 'Facultatif. Insérer une variable avec le bouton de la barre d’outils : elle est remplacée par la valeur réelle à la délivrance.'
+                        : (peutReglerTexteVigueur(c)
+                            ? 'Modifier le texte pose une nouvelle version, en vigueur dès aujourd’hui ; l’ancienne est conservée et aucun certificat délivré ne change.'
+                            : 'Lecture seule : régler le texte des certificats est un geste réservé.')),
+                if (e != null && peutReglerTexteVigueur(c))
                   ChampDef(
-                      nom: 'texteVigueur',
-                      libelle: 'Texte en vigueur',
-                      type: TypeChamp.texteRiche,
-                      lignes: 8,
+                      nom: 'motifTexte',
+                      libelle: 'Motif de la modification du texte',
+                      type: TypeChamp.textarea,
+                      lignes: 2,
                       col: ColChamp.plein,
-                      variables: variablesInsertables(),
-                      aide: 'Facultatif. Insérer une variable avec le bouton de la barre d’outils : elle est remplacée par la valeur réelle à la délivrance.'),
+                      requisSi: (v) => '${v['texteVigueur'] ?? ''}' != _texteEnVigueur(c, e)),
               ],
               valeursInitiales: () => const {'exigeSignataire': true},
-              preparer: (f) => {...f, if (f['exigeSignataire'] == null) 'exigeSignataire': true},
+              preparer: (f) => {...f, if (f['exigeSignataire'] == null) 'exigeSignataire': true, 'texteVigueur': _texteEnVigueur(c, f)},
               avant: (ctx2, s, e) {
                 final refus = patRefusTypePiece(s);
                 if (refus != null) {
@@ -127,6 +142,21 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
                   return false;
                 }
                 final texte = '${s['texteVigueur'] ?? ''}';
+                texteModifie = null;
+                if (e != null && s.containsKey('motifTexte') && texte != _texteEnVigueur(c, e)) {
+                  // Le texte modifié : une nouvelle version, mêmes refus que « Texte en vigueur » (geste relu, variable inconnue, texte vide ou illisible), AVANT toute écriture.
+                  if (!peutReglerTexteVigueur(c)) {
+                    ToastsSigh.afficher(ctx2, 'Texte refusé.',
+                        type: TypeToast.erreur, detail: 'GESTE_RESERVE — Le droit a été retiré à ce rôle. Demander à la Direction de le rétablir (fiche de droits).', duree: const Duration(seconds: 10));
+                    return false;
+                  }
+                  final r = patRefusModeleRiche(trameId: trameDuType(c.magasin, '${e['id']}'), corps: texte, motif: '${s['motifTexte'] ?? ''}', dateEffet: iso(c.aujourdhui), aujourdhui: iso(c.aujourdhui));
+                  if (r != null) {
+                    ToastsSigh.afficher(ctx2, 'Texte refusé.', type: TypeToast.erreur, detail: '${r.code} — ${r.motif} ${r.geste}', duree: const Duration(seconds: 10));
+                    return false;
+                  }
+                  texteModifie = (corps: texte, motif: '${s['motifTexte']}');
+                }
                 if (e == null && !texteRicheVide(texte)) {
                   // Le texte posé à la création est une version comme une autre : date d'effet aujourd'hui, mêmes refus (variable inconnue, trame, texte illisible). Le geste réservé s'applique aussi.
                   if (!peutReglerTexteVigueur(c)) {
@@ -149,7 +179,7 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
                 final delai = int.tryParse('${s['delaiValiditeJours'] ?? ''}'.trim());
                 return {
                   for (final k in s.entries)
-                    if (k.key != 'texteVigueur') k.key: k.value,
+                    if (k.key != 'texteVigueur' && k.key != 'motifTexte') k.key: k.value,
                   'exigeSignataire': s['exigeSignataire'] != false,
                   'delaiValiditeJours': delai,
                 };
@@ -159,6 +189,12 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
                 texteInitial = null;
                 if (t == null) return;
                 poserVersionTexte(c, '${creee['id']}', corps: t, motif: 'Texte initial à la création du type', dateEffet: iso(c.aujourdhui));
+              },
+              apresModification: (existante, _) {
+                final t = texteModifie;
+                texteModifie = null;
+                if (t == null) return;
+                poserVersionTexte(c, '${existante['id']}', corps: t.corps, motif: t.motif, dateEffet: iso(c.aujourdhui));
               },
               // Le PRIX ne se saisit plus dans la modale du type (il bloquait quand l'acte n'existait pas au catalogue) : « Tarifer » / « Modifier le prix » ouvre la modale de prix de « Tarifs et prix »
               // (création de la prestation comprise), et rattache le type à sa prestation.
@@ -208,6 +244,10 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
         });
   }
 }
+
+/// Le texte en vigueur AUJOURD'HUI du type [type], tel que l'éditeur riche l'ouvre (une ancienne version en texte simple est convertie sans perte) ; vide sans texte.
+String _texteEnVigueur(ContexteEcran c, Fiche type) =>
+    patCorpsPourEditeur(cleTexteType(c.magasin, '${type['id']}'), c.magasin.collection(colModelesCertificat).actives, iso(c.aujourdhui));
 
 /// Le champ qui fait qu'un même intitulé n'est pas la même pièce : l'émetteur du numéro de référence.
 const _champSens = 'direction';

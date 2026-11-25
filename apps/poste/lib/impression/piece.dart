@@ -54,6 +54,15 @@ class BlocRiche extends BlocPiece {
   final List<LigneRiche> lignes;
 }
 
+/// Le bloc d'un champ passé à l'éditeur riche avec `stockageTexte` (audit du 25/11/2026) : le document `<nom>Riche` rendu en lignes typées quand la fiche le porte, sinon le texte brut d'avant
+/// ([vide] quand il manque). Une fiche écrite avant l'éditeur riche s'imprime donc comme avant.
+BlocPiece blocTexteOuRiche(Map<String, Object?> fiche, String nom, {String vide = '—'}) {
+  final riche = '${fiche['${nom}Riche'] ?? ''}';
+  if (riche.trim().isNotEmpty && !texteRicheVide(riche)) return BlocRiche(texteRicheLignes(riche));
+  final t = '${fiche[nom] ?? ''}'.trim();
+  return BlocTexte(t.isEmpty ? vide : t);
+}
+
 class PieceA4 {
   PieceA4({
     required this.titre,

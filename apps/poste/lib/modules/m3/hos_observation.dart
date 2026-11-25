@@ -233,7 +233,9 @@ class EcranObservation extends StatelessWidget with EcranMaquette {
       ChampDef(
           nom: 'observation',
           libelle: 'Observation clinique',
-          type: TypeChamp.textarea,
+          // Une note clinique rédigée : éditeur riche (audit du 25/11/2026), texte brut gardé sous `observation`.
+          type: TypeChamp.texteRiche,
+          stockageTexte: true,
           lignes: 2,
           col: ColChamp.plein),
       ChampDef(nom: 'par', libelle: 'Relevé par', requis: true),

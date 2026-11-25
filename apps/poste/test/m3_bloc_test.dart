@@ -13,6 +13,7 @@ import 'package:sigh_poste/main.dart';
 import 'package:sigh_poste/modules/m3/bloc_cro.dart';
 
 import 'aide_polices.dart';
+import 'aide_texte_riche.dart';
 import 'parite/extracteur.dart';
 
 /// Le bloc, l'anesthésie, la fiche de demande d'examen du service, les bons de pansement et les sorties (M3) : huit écrans. Les règles sont rejouées
@@ -88,6 +89,7 @@ Future<void> toucher(WidgetTester t, Finder f) async {
 }
 
 Future<void> saisir(WidgetTester t, String champ, String valeur) async {
+  if (await poserSiRiche(t, champ, valeur)) return;
   await t.enterText(find.descendant(of: find.byKey(Key('kit:champ:$champ')), matching: find.byType(TextField)), valeur);
   await t.pump();
 }

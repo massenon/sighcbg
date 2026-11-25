@@ -1245,16 +1245,36 @@ void _recapitulatifLot(BuildContext ctx, ContexteEcran c, LotProvisoires lot, Ma
 /// OUVRE LA MODALE DE PRIX d'une prestation depuis un autre écran (types de pièces certifiantes) : celle d'un [code] existant (changement de prix, validation en un geste), ou la CRÉATION d'une
 /// prestation pré-remplie par [creation] (`code`, `libelle`, `famille`, `secteur`) ; [apres] reçoit le code de la prestation créée ou modifiée quand le moteur a accepté. Même modale, même moteur,
 /// mêmes refus nommés que « Tarifs et prix » : aucun prix ne s'écrit à côté.
+///
+/// CORRECTIF du 25/11/2026 (« Modifier le prix » ouvrait « Nouvelle prestation ») : un [code] se résout dans les QUATRE espaces de codes du référentiel (code et alias, acte, ligne de grille,
+/// analyse) — un type de pièce porte un code de GRILLE (`MT-FAP`), pas le code de la prestation (`MT04`). Un code qui ne se résout pas est un REFUS NOMMÉ, jamais une création silencieuse ;
+/// [apres] reçoit alors le code tel que l'appelant l'a donné (le rattachement ne change pas d'espace de codes). Une création demandée depuis un autre écran (un type encore sans prestation)
+/// s'ouvre sous le titre « Fixer le prix » et le nom de ce qu'on tarifie : le titre « Nouvelle prestation » reste celui du bouton de « Tarifs et prix ».
 void ouvrirPrixPrestation(BuildContext ctx, ContexteEcran c, {String? code, Map<String, Object?>? creation, void Function(String code)? apres, TarifsPoste? tarifs}) {
   if (code != null) {
-    final p = TarifsPoste.lire(c.magasin).parCode[code];
-    _modaleProposition(ctx, c, p == null ? null : {'code': code, 'libelle': p['libelle']}, apres: apres, poste: tarifs);
+    final p = prestationDuCode(TarifsPoste.lire(c.magasin), code);
+    if (p == null) {
+      ToastsSigh.afficher(ctx, 'Prestation de prix introuvable : « $code ».',
+          type: TypeToast.erreur,
+          detail: 'PRESTATION_INTROUVABLE — Ce code n’est ni un code, ni un alias, ni un acte, ni une ligne de grille du référentiel de prix. Vérifier le rattachement à « Tarifs et prix ».');
+      return;
+    }
+    _modaleProposition(ctx, c, {'code': '${p['code']}', 'libelle': p['libelle']}, apres: apres == null ? null : (_) => apres(code), poste: tarifs);
   } else {
-    _modaleProposition(ctx, c, null, creationInitiale: creation, apres: apres, poste: tarifs);
+    _modaleProposition(ctx, c, null,
+        creationInitiale: creation,
+        apres: apres,
+        poste: tarifs,
+        titre: 'Fixer le prix',
+        sousTitre: '${creation?['libelle'] ?? ''}'.isEmpty ? null : '${creation!['libelle']}');
   }
 }
 
-void _modaleProposition(BuildContext ctx, ContexteEcran c, Map<String, Object?>? ligne, {Map<String, Object?>? creationInitiale, void Function(String code)? apres, TarifsPoste? poste}) {
+/// La prestation d'un code dans les quatre espaces du référentiel : code ou alias, acte, ligne de grille, analyse ; `null` sinon.
+Map<String, Object?>? prestationDuCode(ReferentielTarifs h, String code) => h.parCode[code] ?? h.parActe[code] ?? h.parGrille[code] ?? h.parAnalyse[code];
+
+void _modaleProposition(BuildContext ctx, ContexteEcran c, Map<String, Object?>? ligne,
+    {Map<String, Object?>? creationInitiale, void Function(String code)? apres, TarifsPoste? poste, String? titre, String? sousTitre}) {
   final h = TarifsPoste.lire(c.magasin);
   final p = ligne == null ? null : h.parCode['${ligne['code']}'];
   final s = p == null ? null : h.instantane(p, _jour(c));
@@ -1361,8 +1381,8 @@ void _modaleProposition(BuildContext ctx, ContexteEcran c, Map<String, Object?>?
   }
 
   afficherModale<void>(ctx,
-      titre: ligne != null ? 'Proposer un changement de prix' : 'Nouvelle prestation',
-      sousTitre: ligne != null ? '${ligne['code']} : ${ligne['libelle']}' : null,
+      titre: ligne != null ? 'Proposer un changement de prix' : (titre ?? 'Nouvelle prestation'),
+      sousTitre: ligne != null ? '${ligne['code']} : ${ligne['libelle']}' : sousTitre,
       corps: cfaPile([
         // 23/11/2026 : les deux notes « créée sans prix… » et « Deux états, visibles… » sont retirées (texte seul ; le circuit Enregistrer / Valider est inchangé).
         if (ligne != null)

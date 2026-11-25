@@ -540,10 +540,11 @@
 <h3 id="cfg-pieces-tarifer">Tarifer un type de pièce</h3>
 <ol class="etapes">
   <li>Ouvrir <span class="ch">Système ➔ Configuration Clinique ➔ Types de pièces certifiantes</span> et chercher le type (par exemple « prénuptial »).</li>
-  <li>Cliquer sur <b>Tarifer</b> (repère 1). La fenêtre de prix de « Tarifs et prix » s’ouvre : la prestation CERTIFICAT est créée et <b>rattachée</b> au type ; plus aucun champ « Acte du catalogue ».</li>
+  <li>Cliquer sur <b>Tarifer</b> (repère 1). La fenêtre <b>« Fixer le prix »</b> s’ouvre au nom du type (jamais « Nouvelle prestation ») : la prestation CERTIFICAT est créée et <b>rattachée</b> au type ; plus aucun champ « Acte du catalogue ».</li>
   <li>Le code (CERT-…), le libellé, la famille « Certificats et attestations » et la colonne assurée « Prix unique » sont déjà proposés. Contrôler le <b>Secteur</b>, saisir le <b>Prix non assuré</b> et le <b>Motif</b>.</li>
   <li>Cliquer sur <b>Valider</b> (ou <b>Enregistrer</b> pour proposer seulement).</li>
-  <li>Le tarif de la ligne apparaît ; le type est rattaché à sa prestation (code CERT-…). Pour le changer plus tard : <b>Modifier le prix</b>.</li>
+  <li>Le tarif de la ligne apparaît ; le type est rattaché à sa prestation (code CERT-…). Pour le changer plus tard : <b>Modifier le prix</b>, qui ouvre « Proposer un changement de prix » sur la prestation rattachée (même quand le type la désigne par sa ligne de grille, par exemple MT-FAP).</li>
+  <li><b>Modifier</b> (le crayon) ouvre la fiche du type, préremplie, avec le <b>Texte en vigueur</b> dans l’éditeur de texte riche. Changer le texte pose une nouvelle version datée du jour : le <b>Motif de la modification du texte</b> est alors obligatoire ; l’ancienne version est conservée et aucun certificat délivré ne change. Sans le droit « Régler les modèles de texte des certificats », le texte se lit sans se modifier.</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-53-pieces-tarifer" data-recadrage="200,0,1040,760" data-cibles='[{"cle": "kit:champ:prixNonAssure", "de": "gauche", "num": 1}, {"bouton": "Valider", "de": "haut", "num": 2}]'>
 <figcaption>Tarifer le type « Certificat prénuptial » : la fenêtre « Proposer un changement de prix ».</figcaption>
@@ -590,7 +591,7 @@
 <p class="chapo">Chaque <b>type de consultation</b> (consultation généraliste, spécialiste, domicile… et une consultation par <b>spécialité</b> active) a son prix. Cet écran les liste avec leur code de prix, leur état et la date depuis laquelle ils sont en vigueur. À la création d’une consultation, le <b>tarif est une sélection</b> (jamais une saisie libre) : un type sans prix est refusé, avec un message qui renvoie ici.</p>
 <ul>
   <li><b>Colonnes</b> : type de consultation, origine (prestation ou spécialité), code de prix, prix non assuré, prix assuré, état, en vigueur depuis.</li>
-  <li><b>Bouton « Proposer / Modifier le prix »</b> : ouvre la fenêtre de prix de « Tarifs et prix » ; absent sans le geste <code>tarif_decider</code>.</li>
+  <li><b>Bouton « Proposer / Modifier le prix »</b> : ouvre la fenêtre de prix de « Tarifs et prix » : « Proposer un changement de prix » pour un type déjà tarifé, « Fixer le prix » (code CONS-…, famille et spécialité proposés) pour une spécialité qui n’a pas encore de prestation ; jamais « Nouvelle prestation ». Absent sans le geste <code>tarif_decider</code>.</li>
   <li><b>Spécialité créée</b> : à la création d’une spécialité, sa prestation de consultation <b>CONS-&lt;CODE&gt;</b> est créée <b>sans aucun prix</b> (« à valider », jamais zéro) et la DAF est notifiée.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-76-consultation-tarifs" data-recadrage="0,0,1440,900" data-cibles='[{"bouton": "Proposer / Modifier le prix", "de": "gauche", "num": 1}]'>

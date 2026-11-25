@@ -222,9 +222,10 @@ class TarifsPoste {
 
   /// L'entrée de GRILLE d'un code (imagerie, soins AMI, certificats) : libellé de la grille, famille, assurabilité et les deux colonnes EN VIGUEUR à [date], dans la forme que
   /// l'ancien catalogue tarifaire donnait à ses lecteurs. `null` : le code n'est pas une ligne de grille du référentiel.
-  static Map<String, Object?>? entreeGrille(Magasin m, Object? code, {required DateTime aujourdhui, Object? date}) {
+  /// [ouCode] : un code absent de la grille se cherche aussi parmi les codes de prestation (un type de pièce rattaché à une prestation créée par « Tarifer », qui n'a pas de ligne de grille).
+  static Map<String, Object?>? entreeGrille(Magasin m, Object? code, {required DateTime aujourdhui, Object? date, bool ouCode = false}) {
     final h = lire(m);
-    final p = h.parGrille['$code'];
+    final p = h.parGrille['$code'] ?? (ouCode ? h.parCode['$code'] : null);
     return p == null ? null : _entreeGrille(h, p, tarJourDe(date, tarIso(aujourdhui)));
   }
 

@@ -99,7 +99,8 @@ List<ChampDef> _champs(Magasin m, Fiche mod) {
                 valider: req ? (v, _) => v == true ? null : 'Ce champ est obligatoire.' : null)
           ];
         case 'zone':
-          return [ChampDef(nom: nom, libelle: lib, type: TypeChamp.textarea, requis: req)];
+          // Une zone rédigée d'un compte rendu de maternité : éditeur riche (audit du 25/11/2026), texte brut gardé sous son nom, Delta sous `<nom>Riche`.
+          return [ChampDef(nom: nom, libelle: lib, type: TypeChamp.texteRiche, stockageTexte: true, requis: req)];
         case 'nombre':
           return [ChampDef(nom: nom, libelle: lib, type: TypeChamp.nombre, requis: req)];
         case 'date':
