@@ -59,6 +59,9 @@ function pseudonyme(ligne) {
 const RACINES_NOMS = ['apps', 'packages', 'docs', 'tools'];
 // Le seul fichier qui porte les noms d'origine en clair, et le fichier d'empreintes.
 const BLANCHE_NOMS = new Set(['tools/baguidi/pseudonymiser.mjs', 'tools/baguidi/noms-origine.json']);
+// Graines PRIVÉES des coordonnées de l'éditeur (ignorées par git, écrites depuis le fichier privé par build_windows.bat et construire-livrables-prives.mjs) :
+// hors du dépôt versionné, elles relèvent de la troisième famille (contrôle de fuite vers git), pas de celle-ci.
+const GRAINES_PRIVEES = new Set(['apps/poste/installer/donnees-editeur.json', 'apps/web/storage/app/editeur.json']);
 // Le jeu LIVRÉ ne porte aucun pseudonyme de test.
 const JEU_LIVRE = 'apps/poste/assets/donnees/jeu';
 // CLIQUET « aucune personne en dur dans le code » (17/11/2026) : ces fichiers portent encore un NOM D'EXEMPLE (aide à la saisie, profils de démonstration du mobile,
@@ -96,7 +99,7 @@ function passeNoms(p) {
   if (SAUF.test(p) || !existsSync(p)) return;
   const st = statSync(p);
   if (st.isDirectory()) { for (const f of readdirSync(p)) passeNoms(join(p, f).replaceAll("\\", "/")); return; }
-  if (!EXT.test(p) || st.size > 16e6 || BLANCHE_NOMS.has(p)) return;
+  if (!EXT.test(p) || st.size > 16e6 || BLANCHE_NOMS.has(p) || GRAINES_PRIVEES.has(p)) return;
   lignesDe(p).forEach((l, i) => {
     const nom = nomDOrigine(l);
     if (nom) { nomsTrouves++; console.log(`${p}:${i + 1}: nom d'origine « ${nom} »`); return; }
