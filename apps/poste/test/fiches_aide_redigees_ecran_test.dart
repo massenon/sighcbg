@@ -46,7 +46,7 @@ void main() {
     expect(ficheAideCitable(col.parId('FAI-Q94')!), isFalse);
     final journal = validationsAuJournal(m);
     expect(journal.length, 8, reason: 'une ligne de journal par fiche validée');
-    expect(journal.every((x) => '${(x['apres'] as Map)['motif']}'.contains('Validation de la Direction du 25/11/2026') && (x['apres'] as Map)['validePar'] == 'Direction'), isTrue);
+    expect(journal.every((x) => '${(x['apres'] as Map)['motif']}'.contains('Validation livrée de la Direction') && (x['apres'] as Map)['validePar'] == 'Direction' && (x['apres'] as Map)['valideLe'] == '2026-11-25'), isTrue);
     expect(chargerFichesAideRedigees(m), 0, reason: 'idempotent');
     expect(col.toutes.length, 9);
     expect(validationsAuJournal(m).length, 8, reason: 'rejoué, rien de plus au journal');

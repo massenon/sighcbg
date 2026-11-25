@@ -129,7 +129,7 @@ class _OngletSecteurs extends StatelessWidget {
                     taille: TailleBouton.sm,
                     onPressed: () => cfaImprimer(context,
                         titre: 'Répartition des secteurs de la clinique',
-                        sousTitre: CfaNs145.reference,
+                        // Plus aucune référence de note de service sur une pièce imprimée (Direction, 25/11/2026).
                         cartouche: [
                           ('Objet', CfaNs145.objet),
                           ('Secteurs', nombre(rows.length)),

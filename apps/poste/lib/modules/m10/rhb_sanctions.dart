@@ -156,7 +156,7 @@ class EcranSanctions extends StatelessWidget with EcranMaquette {
             ],
             blocs: [
               BlocTexte(
-                  'À la suite de l’évaluation du rendement du mois de ${e['periode']}, et en application du barème $rhbNs131Reference, il est procédé à une retenue de ${e['prelevementPct']} % sur votre salaire brut, soit un montant de ${money(e['prelevementMontant'])}.'),
+                  'À la suite de l’évaluation du rendement du mois de ${e['periode']}, et en application du barème d’évaluation en vigueur, il est procédé à une retenue de ${e['prelevementPct']} % sur votre salaire brut, soit un montant de ${money(e['prelevementMontant'])}.'),
               BlocTableau(TableauEtat(colonnes: [
                 ColonneEtat(libelle: 'Élément d’évaluation', valeur: (r) => r['label']),
                 ColonneEtat(libelle: 'Résultat', valeur: (r) => r['res']),

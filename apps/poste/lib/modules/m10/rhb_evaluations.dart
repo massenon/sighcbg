@@ -360,7 +360,6 @@ void imprimerFiche(BuildContext ctx, ContexteEcran c, Fiche e) {
             ('Ancienneté', '${a.ans} ans ${a.mois} mois'),
             ('Catégorie / Échelon', '${e['categorie']}'),
             ('Service', '${e['service']}'),
-            ('Référence barème', rhbNs131Reference),
           ],
           tableaux: [
             TableauEtat(colonnes: [
@@ -389,9 +388,8 @@ void imprimerNoteNs131(BuildContext ctx, ContexteEcran c) {
       ctx,
       rhbPiece(c,
           titre: 'Note de service',
-          sousTitre: 'N/Réf. : $rhbNs131Reference',
+          // Plus aucune référence de note de service sur une pièce imprimée (Direction, 25/11/2026) : l'objet et les dates identifient la note ; la référence reste en donnée.
           cartouche: [
-            ('Référence', rhbNs131Reference),
             ('Objet', 'Évaluation du rendement'),
             ('Date de signature', dateFR(DateTime.parse(rhbNs131DateSignature))),
             ('Date d’effet', dateFR(DateTime.parse(rhbNs131DateEffet))),

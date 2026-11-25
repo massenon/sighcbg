@@ -50,7 +50,7 @@ const List<int> fichesAideValideesParLaDirection = [4, 29, 58, 64, 68, 80, 84, 9
 const String ficheAideValidationLivreeId = 'validation-direction-2026-11-25';
 const String ficheAideValidationLivreePar = 'Direction';
 const String ficheAideValidationLivreeLe = '2026-11-25';
-const String ficheAideValidationLivreeMotif = 'Validation de la Direction du 25/11/2026 (fiche livrée validée telle quelle)';
+const String ficheAideValidationLivreeMotif = 'Validation livrée de la Direction (fiche validée telle quelle, à la date portée sur la fiche)';
 
 /// Les champs de validation que porte une fiche livrée validée par la Direction.
 const Map<String, Object?> ficheAideValidationLivree = {

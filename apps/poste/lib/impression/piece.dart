@@ -63,23 +63,57 @@ BlocPiece blocTexteOuRiche(Map<String, Object?> fiche, String nom, {String vide 
   return BlocTexte(t.isEmpty ? vide : t);
 }
 
+/// AUCUNE MENTION DE NOTE DE SERVICE SUR UNE PIÈCE IMPRIMÉE (Direction, 25/11/2026 : « plus aucune mention à l'écran ni sur papier ») : le titre, le sous-titre, le cartouche, les filtres et
+/// les blocs de texte d'une pièce passent par `sansMentionNoteService`. Une ligne de cartouche qui ne portait que la référence d'une note disparaît. La donnée de base (référence de la note,
+/// source d'un barème, journal) reste entière : seul ce qui s'imprime est épuré.
+List<(String, String)> _lignesSansMentionNs(List<(String, String)> lignes) => [
+      for (final (l, v) in lignes)
+        if (sansMentionNoteService(v).isNotEmpty || v.trim().isEmpty) (l, sansMentionNoteService(v, siVide: v.trim().isEmpty ? v : ''))
+    ];
+
+BlocPiece _blocSansMentionNs(BlocPiece b) => b is BlocTexte ? BlocTexte(sansMentionNoteService(b.texte), gras: b.gras, italique: b.italique) : b;
+
 class PieceA4 {
   PieceA4({
-    required this.titre,
+    required String titre,
     required this.reference,
     required this.utilisateur,
     required this.edite,
-    this.sousTitre,
+    String? sousTitre,
     List<TableauEtat> tableaux = const [],
     List<BlocPiece> blocs = const [],
-    this.cartouche = const [],
-    this.filtres = const [],
+    List<(String, String)> cartouche = const [],
+    List<(String, String)> filtres = const [],
     this.signatures = const [],
     this.lieuDate = true,
     this.filigrane,
     this.identite,
     this.paysage = false,
-  }) : blocs = [...blocs, for (final t in tableaux) BlocTableau(t)];
+  })  : titre = sansMentionNoteService(titre, siVide: titre),
+        sousTitre = sousTitre == null || sansMentionNoteService(sousTitre).isEmpty ? null : sansMentionNoteService(sousTitre),
+        cartouche = _lignesSansMentionNs(cartouche),
+        filtres = _lignesSansMentionNs(filtres),
+        blocs = [for (final b in blocs) _blocSansMentionNs(b), for (final t in tableaux) BlocTableau(t)];
+
+  /// Les TEXTES que la pièce imprime (titre, sous-titre, cartouche, filtres, blocs de texte, lignes riches, en-têtes et cellules des tableaux, signatures) : ce que les tests relisent pour
+  /// refuser une mention de note de service sur le papier.
+  List<String> get textesImprimes => [
+        titre,
+        if (sousTitre != null) sousTitre!,
+        for (final (l, v) in [...cartouche, ...filtres]) ...[l, v],
+        for (final b in blocs)
+          ...switch (b) {
+            BlocTexte(:final texte) => [texte],
+            BlocRiche(:final lignes) => [for (final l in lignes) l.texte],
+            BlocTableau(:final tableau, :final titre) => [
+                if (titre != null) titre,
+                for (final c in tableau.colonnes) c.libelle,
+                for (final r in tableau.lignes)
+                  for (final c in tableau.colonnes) '${c.valeur(r) ?? ''}',
+              ],
+          },
+        for (final s in signatures) ...[s.role, s.nom ?? '', s.mention],
+      ];
 
   /// A4 en PAYSAGE (297 × 210 mm) pour un état dont les colonnes ne tiennent pas en portrait (le plan de travail annuel, lot PTA, 17/11/2026). Même en-tête légal unique,
   /// même pied normalisé : seule l'orientation de la feuille change, à l'aperçu comme au PDF.

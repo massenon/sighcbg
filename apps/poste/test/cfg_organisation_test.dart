@@ -64,6 +64,7 @@ void main() {
     final daf = paiSignataire(m.collection('personnel').actives, PaiQualite.daf);
     expect(daf, isNotNull);
     expect(find.textContaining(daf!), findsWidgets);
+    expect(find.textContaining(RegExp(r'\bNS (n° )?\d{3}')), findsNothing, reason: 'aucune référence de note de service sur la pièce (25/11/2026)');
   });
 
   casM14('création d’un secteur sans code : trois lettres, rang 15 ; avec code : le code saisi est GARDÉ', (t) async {
