@@ -33,7 +33,9 @@ void main() {
     await ouvrirM14(t, m, 'cfg-organisation');
     for (final k in (o['kpis'] as List).cast<List>()) {
       expect(find.text('${k[0]}'), findsOneWidget, reason: '${k[0]}');
-      expect(find.text('${k[1]}'), findsWidgets, reason: '${k[0]} = ${k[1]}');
+      // Décision du 25/11/2026 : le rôle « Responsable Bloc Opératoire » et son poste d'organigramme s'ajoutent aux 25 rôles de la maquette (écart voulu daté).
+      final attendu = const {'Rôles RBAC': '26'}['${k[0]}'] ?? '${k[1]}';
+      expect(find.text(attendu), findsWidgets, reason: '${k[0]} = $attendu');
     }
     expect(find.text('Secteurs'), findsOneWidget);
     expect(find.text('Organigramme'), findsOneWidget);

@@ -160,6 +160,8 @@ const rhbNs131Reference = 'NS 131/07/DM/DA/CBG/2026';
 /// « NS n° 132/… » ne s'affiche sur un écran. La donnée de base (référence de la note, source d'un barème, journal, pièces imprimées) reste entière ; seul l'affichage
 /// passe par cette fonction. Une référence seule devient [siVide].
 String sansMentionNoteService(String texte, {String siVide = ''}) {
+  // Un texte SANS mention reste EXACTEMENT ce qu'il est (« — aperçu — » garde ses tirets) : le nettoyage ne s'applique qu'à ce qui contenait une référence.
+  if (!_mentionNoteService.hasMatch(texte)) return texte.trim().isEmpty ? siVide : texte;
   final t = texte
       .replaceAll(_mentionNoteService, '')
       .replaceAll(RegExp(r' {2,}'), ' ')
