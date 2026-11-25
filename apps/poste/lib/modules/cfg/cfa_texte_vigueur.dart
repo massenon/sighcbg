@@ -22,7 +22,7 @@ bool peutGesteCertificat(ContexteEcran c, String geste) {
 bool peutReglerTexteVigueur(ContexteEcran c) => c.droit.editer && peutGesteCertificat(c, gesteCertificatModelesRegler);
 
 /// Le jeu fermé des variables, tel que le sélecteur de l'éditeur le propose (défini au domaine).
-List<VariableInsertable> variablesInsertables() => [for (final v in patVariablesCertificat) VariableInsertable(v.cle, v.libelle, v.groupe)];
+List<VariableInsertable> variablesInsertables() => [for (final v in patVariablesCertificat) VariableInsertable(v.cle, v.libelle, v.groupe, insere: v.insere, exemple: v.exemple)];
 
 /// La clé sous laquelle les versions du texte du type [typeId] sont rangées.
 String cleTexteType(Magasin m, String typeId) => patCleModele(typeId, trameDuType(m, typeId));

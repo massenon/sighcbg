@@ -64,6 +64,7 @@ class ChampDef {
     this.saisieLibre = false,
     this.suggestions = const [],
     this.variables = const [],
+    this.panneauVariables = false,
     this.lectureSeule = false,
     this.proposition,
     this.propositionDepend,
@@ -88,6 +89,7 @@ class ChampDef {
         saisieLibre = false,
         suggestions = const [],
         variables = const [],
+        panneauVariables = false,
         lectureSeule = false,
         proposition = null,
         propositionDepend = null,
@@ -126,6 +128,9 @@ class ChampDef {
 
   /// Texte riche : les variables insérables (sélecteur « Insérer une variable »), jeu fermé fourni par l'appelant.
   final List<VariableInsertable> variables;
+
+  /// Texte riche : sous le champ, le panneau « Variables à utiliser » (chaque variable, ce qu'elle insère, un exemple, « Insérer » à la position du curseur), lu de [variables].
+  final bool panneauVariables;
 
   /// Texte riche : affiché en LECTURE SEULE (sans barre d'outils) ; la valeur reste celle du formulaire.
   final bool lectureSeule;
@@ -371,6 +376,7 @@ class _Champ extends StatelessWidget {
           erreur: erreur != null,
           hauteur: (def.lignes * 22.0 + 60).clamp(160.0, 420.0),
           variables: def.variables,
+          panneauVariables: def.panneauVariables,
           lectureSeule: def.lectureSeule,
           onChanged: (v) => ctl.poser(def.nom, v)),
       _ => _Texte(ctl, def, erreur != null),

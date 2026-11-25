@@ -30,6 +30,7 @@ class EditeurTexteRiche extends StatefulWidget {
     this.libelle,
     this.erreur = false,
     this.variables = const [],
+    this.panneauVariables = false,
   });
 
   /// Le document Delta (JSON) ; vide : aucun texte. Un contenu qui n'est pas un document Delta (ancien texte brut) s'affiche comme texte simple, sans perte (voir `texteRicheDepuisTexte`).
@@ -48,6 +49,10 @@ class EditeurTexteRiche extends StatefulWidget {
   /// Les variables INSÉRABLES (sélecteur « Insérer une variable » de la barre d'outils) : un jeu FERMÉ défini par l'appelant (au domaine, jamais ici). Vide : pas de sélecteur.
   final List<VariableInsertable> variables;
 
+  /// L'EXPLICATION DES VARIABLES (Direction, 25/11/2026) : sous la zone d'écriture, le panneau « Variables à utiliser », REPLIÉ par défaut : pour chaque variable de [variables] (jeu fourni par
+  /// l'appelant, lu du moteur), le nom exact à écrire, ce qu'elle insère et un exemple de rendu, avec « Insérer » à la position du curseur (absent en lecture seule).
+  final bool panneauVariables;
+
   @override
   State<EditeurTexteRiche> createState() => _EditeurTexteRicheState();
 }
@@ -57,6 +62,7 @@ class _EditeurTexteRicheState extends State<EditeurTexteRiche> {
   final FocusNode _focus = FocusNode();
   final ScrollController _defile = ScrollController();
   String _dernier = '';
+  bool _panneauOuvert = false;
 
   @override
   void initState() {
@@ -215,10 +221,78 @@ class _EditeurTexteRicheState extends State<EditeurTexteRiche> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           if (!widget.lectureSeule) _barre(),
           zone,
+          if (widget.panneauVariables && widget.variables.isNotEmpty) _panneauVariables(),
         ]),
       ),
     );
   }
+
+  /// « Variables à utiliser » : un en-tête cliquable (replié par défaut), puis une ligne par variable.
+  Widget _panneauVariables() => Container(
+        key: const Key('kit:texte-riche:variables'),
+        decoration: const BoxDecoration(color: JetonsShell.slate50, border: Border(top: BorderSide(color: JetonsShell.slate200))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+          Semantics(
+            button: true,
+            expanded: _panneauOuvert,
+            label: 'Variables à utiliser',
+            excludeSemantics: true,
+            child: InkWell(
+              key: const Key('kit:texte-riche:variables:basculer'),
+              onTap: () => setState(() => _panneauOuvert = !_panneauOuvert),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                child: Row(children: [
+                  Icon(_panneauOuvert ? LucideIcons.chevronDown : LucideIcons.chevronRight, size: 16, color: JetonsShell.slate600),
+                  const SizedBox(width: 6),
+                  const Icon(LucideIcons.braces, size: 16, color: JetonsShell.navy700),
+                  const SizedBox(width: 6),
+                  Text('Variables à utiliser (${widget.variables.length})',
+                      style: const TextStyle(fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w600, color: JetonsShell.slate800)),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                      child: Text('Écrites entre doubles accolades, remplacées par la valeur réelle à la délivrance.',
+                          overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, height: 16 / 12, color: JetonsShell.slate500))),
+                ]),
+              ),
+            ),
+          ),
+          if (_panneauOuvert)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+                for (final v in widget.variables)
+                  Container(
+                    key: Key('kit:texte-riche:variables:${v.cle}'),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: JetonsShell.slate200))),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                          SelectableText(v.jeton,
+                              style: const TextStyle(fontFamily: 'LiberationMono', fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w600, color: JetonsShell.navy800)),
+                          const SizedBox(height: 2),
+                          Text(v.insere.isEmpty ? v.libelle : v.insere, style: const TextStyle(fontSize: 12, height: 16 / 12, color: JetonsShell.slate700)),
+                          if (v.exemple.isNotEmpty)
+                            Text('Exemple de rendu : ${v.exemple}', style: const TextStyle(fontSize: 12, height: 16 / 12, color: JetonsShell.slate500)),
+                        ]),
+                      ),
+                      if (!widget.lectureSeule) ...[
+                        const SizedBox(width: 8),
+                        BoutonSigh(
+                            key: Key('kit:texte-riche:inserer:${v.cle}'),
+                            libelle: 'Insérer',
+                            icone: LucideIcons.plus,
+                            variante: VarianteBouton.secondaire,
+                            taille: TailleBouton.sm,
+                            onPressed: () => _inserer(v.jeton)),
+                      ],
+                    ]),
+                  ),
+              ]),
+            ),
+        ]),
+      );
 
   Widget _barre() => Container(
         decoration: const BoxDecoration(color: JetonsShell.slate50, border: Border(bottom: BorderSide(color: JetonsShell.slate200))),
@@ -292,11 +366,17 @@ class _Outil extends StatelessWidget {
 
 /// Une variable insérable par le sélecteur « Insérer une variable » : [jeton] est ce qui s'écrit dans le texte (`{{cle}}`), [groupe] regroupe le sélecteur. Le jeu est défini par l'appelant.
 class VariableInsertable {
-  const VariableInsertable(this.cle, this.libelle, this.groupe) : jeton = '{{$cle}}';
+  const VariableInsertable(this.cle, this.libelle, this.groupe, {this.insere = '', this.exemple = ''}) : jeton = '{{$cle}}';
   final String cle;
   final String libelle;
   final String groupe;
   final String jeton;
+
+  /// Ce que la variable insère (panneau « Variables à utiliser ») ; vide : le libellé.
+  final String insere;
+
+  /// Un exemple de rendu (fictif).
+  final String exemple;
 }
 
 /// Le bouton « Insérer une variable » de la barre d'outils : icône et libellé visibles (une cible de 36 px de haut).

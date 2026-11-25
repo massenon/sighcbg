@@ -41,6 +41,16 @@ class PatVariableCertificat {
   final String groupe;
 
   String get jeton => '{{$cle}}';
+
+  /// CE QU'ELLE INSÈRE, dit à l'écran (panneau « Variables à utiliser ») : l'origine de la valeur, lue de ce jeu et jamais recopiée ailleurs.
+  String get insere => switch (origine) {
+        PatOrigineVariable.patient => '$libelle, lu(e) du dossier du patient à la délivrance.',
+        PatOrigineVariable.delivrance => '$libelle, la date portée par la pièce délivrée.',
+        PatOrigineVariable.medecin => '$libelle, lu(e) de la fiche du médecin signataire choisi à la délivrance.',
+        PatOrigineVariable.clinique => '$libelle, lu(e) de l’identité de la clinique.',
+        PatOrigineVariable.piece => '$libelle, attribué(e) par le registre à la délivrance.',
+        PatOrigineVariable.saisie => '$libelle, saisi(e) par l’agent à la délivrance (champ demandé seulement si le texte emploie la variable).',
+      };
 }
 
 /// LE JEU FERMÉ des variables (l'ordre est celui du sélecteur « Insérer une variable »).
@@ -98,14 +108,49 @@ List<String> patVariablesDuTexteRiche(String? json) {
   return vus;
 }
 
-/// Le refus `VARIABLE_INCONNUE` : une variable hors du jeu fermé (`null` : toutes connues).
+/// La distance d'édition (insertion, suppression, substitution) entre [a] et [b], casse ignorée.
+int _distance(String a, String b) {
+  final x = a.toLowerCase(), y = b.toLowerCase();
+  var prec = List<int>.generate(y.length + 1, (i) => i);
+  for (var i = 1; i <= x.length; i++) {
+    final cour = List<int>.filled(y.length + 1, 0)..[0] = i;
+    for (var j = 1; j <= y.length; j++) {
+      final cout = x[i - 1] == y[j - 1] ? 0 : 1;
+      final s = prec[j - 1] + cout, d = prec[j] + 1, ins = cour[j - 1] + 1;
+      cour[j] = s < d ? (s < ins ? s : ins) : (d < ins ? d : ins);
+    }
+    prec = cour;
+  }
+  return prec[y.length];
+}
+
+/// La variable du jeu fermé la PLUS PROCHE de [cle] (distance d'édition la plus courte ; à égalité, l'ordre du jeu), ou `null` si le jeu est vide.
+PatVariableCertificat? patVariableLaPlusProche(String cle) {
+  PatVariableCertificat? meilleure;
+  var dMin = 1 << 30;
+  for (final v in patVariablesCertificat) {
+    final d = _distance(cle, v.cle);
+    if (d < dMin) {
+      dMin = d;
+      meilleure = v;
+    }
+  }
+  return meilleure;
+}
+
+/// Le refus `VARIABLE_INCONNUE` : une variable hors du jeu fermé (`null` : toutes connues). Le motif NOMME chaque variable inconnue et propose la plus proche du jeu ; le geste rappelle la liste.
 PatRefusVariable? patRefusVariablesInconnues(String? json) {
   final inconnues = [for (final k in patVariablesDuTexteRiche(json)) if (patVariableCertificat(k) == null) k];
   if (inconnues.isEmpty) return null;
+  String proposition(String k) {
+    final p = patVariableLaPlusProche(k);
+    return p == null ? '{{$k}}' : '{{$k}} (la plus proche : ${p.jeton}, « ${p.libelle} »)';
+  }
+
   return (
     code: codeVariableInconnue,
-    motif: 'Variable(s) inconnue(s) : ${inconnues.map((k) => '{{$k}}').join(', ')}.',
-    geste: 'Employer seulement les variables du sélecteur « Insérer une variable » : ${patVariablesCertificat.map((v) => v.jeton).join(', ')}.'
+    motif: 'Variable(s) inconnue(s) : ${inconnues.map(proposition).join(', ')}.',
+    geste: 'Corriger la variable (voir « Variables à utiliser » sous le texte) ; seules celles du moteur sont permises : ${patVariablesCertificat.map((v) => v.jeton).join(', ')}.'
   );
 }
 
