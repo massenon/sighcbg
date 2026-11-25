@@ -30,7 +30,7 @@ import { resolve, join, dirname, basename } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
-import { lireCouverture, htmlGarde } from './couverture.mjs';
+import { lireCouverture, htmlGarde, textePied } from './couverture.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -42,7 +42,7 @@ if (!srcArg || !sortieArg) {
 }
 const src = resolve(srcArg);
 const sortie = resolve(sortieArg);
-const couverture = lireCouverture(process.argv.includes('--neutre'));
+const couverture = lireCouverture(process.argv.includes('--neutre'), sortie);
 const page_html = join(src, 'manuel.html');
 if (!existsSync(page_html)) {
   console.error(`Introuvable : ${page_html}`);
@@ -83,7 +83,7 @@ process.on('exit', () => rmSync(page_assemblee, { force: true }));
 const pied = (html.match(/<meta name="pied" content="([^"]*)"/) || [])[1] || 'SIGH-CBG';
 
 const piedTemplate = `<div style="width:100%;font-family:'Liberation Sans',Arial,sans-serif;font-size:16px;color:#475569;padding:0 20mm;display:flex;justify-content:space-between;">
-  <span>${pied}</span><span>Page <span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`;
+  <span>${textePied(pied, couverture)}</span><span>Page <span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`;
 
 /** Dans la page : annote les captures, pose les marqueurs de pagination. Rend la liste des erreurs. */
 function preparer({ reperes, references }) {
@@ -377,7 +377,8 @@ function paginer(pdf) {
   }
 }
 
-const navigateur = await chromium.launch();
+// CHROMIUM_EXE (même convention que tools/manuel/capturer-relais.mjs) : un Chromium désigné quand celui de Playwright manque (ex. ...\ms-playwright\chromium-1155\chrome-win\chrome.exe).
+const navigateur = await chromium.launch(process.env.CHROMIUM_EXE ? { executablePath: process.env.CHROMIUM_EXE } : {});
 try {
   let pdf = await rendre(navigateur, null);
   const p1 = paginer(pdf);

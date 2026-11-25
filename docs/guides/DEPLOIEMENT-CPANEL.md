@@ -11,6 +11,8 @@ composer install --no-dev --optimize-autoloader
 
 Téléverser le dossier `apps/web` sur l'hébergeur. La racine web du domaine doit pointer sur `public/`.
 
+**Paquet de déploiement et coordonnées de l'éditeur (25/11/2026).** `node tools/baguidi/preparer-paquet-relais.mjs` (option `--zip`) copie `apps/web` dans `livraison/relais/web/` (ignoré par git ; ni `.env`, ni `tests/`, ni base, journal, cache ou session) et y pose la graine `storage/app/editeur.json`, lue du fichier privé de la machine de construction : le pied du panneau affiche alors l'éditeur et la maîtrise d'œuvre. Sans graine, rien ne s'affiche. Téléverser le contenu de ce dossier. Voir `docs/guides/LIVRABLES-PRIVES.md`.
+
 **Dépendances du paquet `vendor` (mise à jour du 24/11/2026).** Aucune dépendance n'a été ajoutée par les corrections des limites du relais : le **code QR** de la double authentification est dessiné par le relais lui-même, en PHP pur (`app/Relais/QrCode.php`, SVG en ligne, sans bibliothèque ni service externe), et l'alerte de silence par poste n'utilise que Laravel. Le `vendor` produit par `composer install --no-dev --optimize-autoloader` reste celui de `composer.lock` (Laravel 12, Livewire, Twilio, Vonage) ; le téléverser tel quel.
 
 ## Sur le serveur

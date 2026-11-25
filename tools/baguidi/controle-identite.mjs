@@ -11,6 +11,10 @@
 //    portent les PSEUDONYMES de la table, jamais les noms d'origine ; le jeu LIVRÉ avec le poste ne porte NI les uns NI les autres (un pseudonyme est une
 //    donnée de test, pas une donnée de Baguidi).
 // Les PDF du dossier `presentation/` sont contrôlés à part (apps/poste/tool/specimens/controler.py), sur la même liste de motifs.
+// TROISIÈME FAMILLE (décision de la Direction du 25/11/2026) : les COORDONNÉES DE L'ÉDITEUR ET DE LA MAÎTRISE D'ŒUVRE ne sont jamais dans git. Elles ne sont pas
+// écrites ici : elles sont lues du fichier PRIVÉ de la machine (SIGH_COUVERTURE, sinon ~/.sigh-cbg/couverture.json) et cherchées dans les fichiers suivis par git
+// (et non suivis non ignorés) et les messages de commit (tools/baguidi/graine-editeur.mjs) ; seul le CHEMIN de la clé est affiché. Sans fichier privé, la
+// famille est dite non contrôlée (jamais un échec : une machine sans fichier privé n'a rien à divulguer).
 // Usage depuis la racine :  node tools/baguidi/controle-identite.mjs
 import { readFileSync, statSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,6 +22,7 @@ import { createHash } from 'node:crypto';
 import { inflateRawSync } from 'node:zlib';
 import { IDENTITE_ORIGINE, CE_FICHIER, PERIMETRE, SAUF, EXT } from './neutraliser-identite.mjs';
 import { lireZip } from './pseudonymiser.mjs';
+import { lireFichierPrive, controleFuite } from './graine-editeur.mjs';
 
 // Le texte d'un fichier : ses lignes, ou, pour un classeur .xlsx, les lignes de ses parties XML (chaînes partagées, feuilles).
 function lignesDe(p) {
@@ -103,5 +108,13 @@ function passeNoms(p) {
 }
 RACINES_NOMS.forEach(passeNoms);
 trouvailles += nomsTrouves;
+// Famille « coordonnées de l'éditeur » : valeurs du fichier privé, jamais affichées.
+const prive = lireFichierPrive();
+if (prive) {
+  const fuites = controleFuite(prive.donnees);
+  for (const x of fuites) console.log(`${x.ou}: coordonnée privée de l'éditeur (clé « ${x.cle} », valeur non affichée)`);
+  if (fuites.nonControles) console.log(`(coordonnées de l'éditeur : ${fuites.nonControles} PDF non contrôlé(s), pdftotext absent)`);
+  trouvailles += fuites.length;
+} else console.log("(coordonnées de l'éditeur : fichier privé absent, famille non contrôlée)");
 console.log(`${trouvailles} trace(s) hors liste blanche (liste blanche : ${CE_FICHIER} pour l'identité ; ${[...BLANCHE_NOMS].join(', ')} pour les noms).`);
 process.exit(trouvailles ? 1 : 0);
