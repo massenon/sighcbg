@@ -87,7 +87,7 @@ void main() {
     final g = DroitsGestes(fiches: const []);
     for (final r in donnees.matrice.rolesBruts.map((r) => '${r['id']}')) {
       final d = donnees.matrice.droit(r, DonneesNavigation.ecranImportGrilleSalariale);
-      // Validation de la Direction du 25/11/2026 : l'import de la grille relève du geste « Importer la grille salariale » (la RH et l'administrateur d'origine), pas de « Régler la grille ».
+      // Validation de la Direction du 25/11/2026 : l'import de la grille relève du geste « Importer la grille salariale » (la RH, la DAF et l'administrateur d'origine), pas de « Régler la grille ».
       expect(d.voir && d.editer, g.peut(r, gesteRhImporterGrille) && !donnees.matrice.estArchive(r), reason: 'import de la grille, $r');
     }
     expect(jeuImportParEcran(DonneesNavigation.ecranImportGrilleSalariale)?.id, 'grille-salariale');

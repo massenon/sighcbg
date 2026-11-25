@@ -101,14 +101,16 @@ void main() {
     });
   });
 
-  test('import de la grille salariale (validation de la Direction du 25/11/2026) : la RH l’importe, elle seule ; ni la DAF ni la Direction sans le geste ; la validation reste à la Direction', () {
+  test('import de la grille salariale (validations de la Direction du 25/11/2026) : la RH et la DAF l’importent, elle seule ; pas la Direction sans le geste ; la validation reste à la Direction', () {
     ProfilImport profil(String role, {DroitsGestes? gestes}) => ProfilImport(role: role, droitEcran: (e) => mat.droit(role, e), gesteDroit: (x) => (gestes ?? g).peut(role, x));
     final grille = jeuImportParEcran(DonneesNavigation.ecranImportGrilleSalariale)!;
     expect(profil('rh').peutImporterEcran(grille.ecran), isTrue, reason: 'la RH importe la grille');
     expect(profil('rh').peutImporterEcran(jeuPersonnel.ecran), isFalse, reason: 'la RH n’importe pas le personnel');
     expect([for (final j in jeuxImport) if (j.id != grille.id && profil('rh').peutImporterEcran(j.ecran)) j.id], isEmpty, reason: 'ni les autres jeux');
     expect(profil('direction').peutImporterEcran(grille.ecran), isFalse, reason: 'la Direction n’importe pas sans le geste');
-    expect(profil('da').peutImporterEcran(grille.ecran), isFalse);
+    // Décision du 25/11/2026 (suite) : la DAF garde le droit d'importer la grille (origine du geste : RH, DAF, administrateur), elle seule.
+    expect(profil('da').peutImporterEcran(grille.ecran), isTrue, reason: 'la DAF importe la grille');
+    expect(g.peut('da', gesteRhImporterGrille), isTrue);
     // Même si l'écran lui était ouvert, le moteur exige le geste (le bouton absent ne protège rien).
     expect(ProfilImport(role: 'direction', droitEcran: (_) => const Droit(voir: true, editer: true, annuler: false), gesteDroit: (x) => g.peut('direction', x)).peutImporterEcran(grille.ecran), isFalse);
     expect(g.peut('direction', gesteRhValiderRemuneration), isTrue, reason: 'la validation reste à la Direction (geste inchangé)');

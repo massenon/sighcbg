@@ -110,10 +110,10 @@ void main() {
         gesteDroit: (x) => (g ?? gestes).peut(role, x));
     const rh = 'rh', direction = 'direction';
 
-    test('le geste est au référentiel (module M10, écran du jeu), d’origine la RH et l’administrateur, la validation inchangée', () {
+    test('le geste est au référentiel (module M10, écran du jeu), d’origine la RH, la DAF (décision du 25/11/2026, suite) et l’administrateur, la validation inchangée', () {
       expect(ecransImportReservesAGeste[jeuGrilleSalariale.ecran], gesteRhImporterGrille);
       expect(gesteReserve(gesteRhImporterGrille)!.module, 'M10');
-      expect(gestes.rolesAvec(gesteRhImporterGrille, const ['admin', 'rh', 'da', 'direction', 'comptable']), ['admin', 'rh']);
+      expect(gestes.rolesAvec(gesteRhImporterGrille, const ['admin', 'rh', 'da', 'direction', 'comptable']), ['admin', 'rh', 'da']);
       expect(gestes.rolesAvec(gesteRhValiderRemuneration, const ['admin', 'rh', 'da', 'direction']), isNot(contains('admin')), reason: 'valider reste à la Direction (geste inchangé)');
     });
     test('la RH importe la grille ; elle n’importe ni le personnel ni les autres jeux', () {

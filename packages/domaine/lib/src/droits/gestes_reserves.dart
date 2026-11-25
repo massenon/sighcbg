@@ -522,7 +522,7 @@ const String gesteRhStatistiques = 'rh_statistiques';
 const String gesteRhReglerGrille = 'rh_regler_grille';
 
 /// IMPORTER LA GRILLE SALARIALE par classeur (écran `imp-grille-salariale`, jeu de la grille), ELLE SEULE : ni le personnel ni les autres jeux (validation de la Direction du 25/11/2026 :
-/// « le rôle RH reçoit le droit d'importer la grille salariale »). La validation d'une rémunération reste à la Direction (`rh_valider_remuneration`, inchangé). Origine : la RH et l'administrateur ;
+/// « le rôle RH reçoit le droit d'importer la grille salariale » ; la DAF le garde, décision du 25/11/2026). La validation d'une rémunération reste à la Direction (`rh_valider_remuneration`, inchangé). Origine : la RH, la DAF et l'administrateur ;
 /// réglable par la fiche de rôle. Sans ce geste, personne n'importe la grille, pas même le détenteur de `rh_regler_grille`.
 const String gesteRhImporterGrille = 'rh_importer_grille';
 
@@ -1393,8 +1393,8 @@ const List<GesteReserve> gestesReserves = [
       module: 'M10',
       // L'écran d'import est AJOUTÉ par le poste (absent du manifeste de base) : le geste suit son module, comme les autres gestes RH.
       ecran: '',
-      rolesDefaut: ['rh', 'admin'],
-      aide: 'Importer le classeur de la grille salariale (écran « Importation de la grille salariale »), elle seule : ni le personnel ni les autres jeux. La validation d’une rémunération reste à la Direction. Origine : la RH et l’administrateur ; réglable par la fiche de rôle.'),
+      rolesDefaut: ['rh', 'da', 'admin'],
+      aide: 'Importer le classeur de la grille salariale (écran « Importation de la grille salariale »), elle seule : ni le personnel ni les autres jeux. La validation d’une rémunération reste à la Direction. Origine : la RH, la DAF et l’administrateur ; réglable par la fiche de rôle.'),
 ];
 
 GesteReserve? gesteReserve(String id) {
