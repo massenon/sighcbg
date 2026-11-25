@@ -538,3 +538,9 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Types de pièces certifiantes : modifier | Texte | « Modifier » un type permet de modifier son TEXTE (éditeur riche, version datée, motif) ; à vérifier sur tous les types |
 | Types de pièces certifiantes : « Nouvelle pièce certifiante » | Variables | Le champ éditeur de texte du formulaire d'ajout est accompagné de l'EXPLICATION des variables utilisables (liste des variables, ce que chacune insère, exemple) ; la liste vient du moteur de variables, jamais d'un texte écrit en dur |
 | Écran « Certificats et attestations » (ruban Accueil) | Liste | L'écran liste toujours les types de pièces COURANTS : un type ajouté, modifié ou archivé à « Types de pièces certifiantes » apparaît ou disparaît AUTOMATIQUEMENT ; AUCUNE liste en dur dans le code ; avec un jeu vidé, l'écran est vide avec son état vide |
+
+## Décision du 25/11/2026 (rôle Responsable Bloc Opératoire)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Rôle du bloc opératoire | Professionnel du bloc | CRÉER le rôle « Responsable Bloc Opératoire » (`responsable_bloc`), sur le modèle du Responsable Radiologie et du Responsable Assurance : accueil, poste d'organigramme, fiche de droits ; il détient le geste `valider_ref_bloc` (check-listes d'entrée et de sortie, échelles, textes de consentement) et les écrans du bloc ; l'administrateur y affecte la personne nommée ; AUCUNE personne fictive ni compte créé d'office ; la fiche Q94 reste validée (décision du 25/11/2026) et ce rôle est celui qui la relit ; son manuel d'utilisation en PDF comme les autres rôles |
