@@ -231,7 +231,7 @@ class Fileul {
       final b = base.select('SELECT reste FROM baux WHERE article=?', [op['fiche']]);
       final qte = nb(champs['qte']);
       if (b.isEmpty || (b.first['reste'] as num) < qte) {
-        return {'refus': 'bail_insuffisant', 'motif': 'Quota local insuffisant pour ${op['fiche']} (reste ${b.isEmpty ? 0 : b.first['reste']}).'};
+        return {'refus': 'bail_insuffisant', 'motif': 'Quota local insuffisant pour ${op['fiche']} (reste ${b.isEmpty ? 0 : b.first['reste']}).', 'geste': 'Demander un bail plus grand à la mère (réseau local ou relais), ou vendre au plus le reste du quota local.'};
       }
       base.exec('UPDATE baux SET reste=reste-? WHERE article=?', [qte, op['fiche']]);
     }
