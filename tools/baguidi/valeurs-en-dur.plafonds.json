@@ -64,7 +64,7 @@
         "motif": "STRUCTUREL, justifié site par site (lot « famille D », 18/11/2026) : `_codesFamillesPrix` : l'ordre et les huit codes du modèle d'import des tarifs, sous-ensemble ORDONNÉ de `enumFamillesTarif` (UNE définition) ; libellés au réglage."
       },
       "packages/domaine/lib/src/patients/pat_pieces.dart": {
-        "plafond": 1,
+        "plafond": 0,
         "motif": "STRUCTUREL, justifié site par site (lot « famille D », 18/11/2026) : `patTypesPiece` (TPC08) : les SIX examens que le certificat prénuptial exige VALIDÉS avant délivrance — règle médico-légale tenue avec le catalogue des pièces certifiantes, que la collection `typesPiece` porte à l'amorçage ; ce sont des codes d'examen lus par la logique de délivrance, jamais du vocabulaire."
       },
       "packages/domaine/lib/src/qualite/qual_ged.dart": {
