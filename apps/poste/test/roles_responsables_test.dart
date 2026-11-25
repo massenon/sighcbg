@@ -223,7 +223,7 @@ void main() {
   }
 
   group('ouverture sous le rôle', () {
-    testWidgets('chacun ouvre sur SON tableau de bord, qui annonce ce que son profil ne voit pas', (t) async {
+    testWidgets('chacun ouvre sur SON tableau de bord (premier regard)', (t) async {
       for (final (r, titre) in [
         ('responsable_radiologie', 'Tableau de bord — Responsable Radiologie'),
         ('sage_femme', 'Tableau de bord — Responsable Maternité'),
@@ -231,7 +231,8 @@ void main() {
       ]) {
         await monter(t, poste(), role: r);
         expect(find.text(titre), findsWidgets, reason: r);
-        expect(find.text('Ce que votre profil ne voit pas'), findsOneWidget, reason: r);
+        // Les tableaux des Responsables Radiologie et Assurance n'ont plus de bandeau explicatif (Direction, 25/11/2026) ; celui de la maternité garde sa note.
+        expect(find.text('Ce que votre profil ne voit pas'), r == 'sage_femme' ? findsOneWidget : findsNothing, reason: r);
         expect(find.byKey(const Key('tbb:premier-regard')), findsOneWidget, reason: r);
         expect(find.byKey(const Key('ecran-a-porter')), findsNothing);
         await t.pump(const Duration(seconds: 10));
