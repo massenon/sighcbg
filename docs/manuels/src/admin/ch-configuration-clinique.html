@@ -524,7 +524,10 @@
   </ul>
 </div>
 <h2 id="cfg-pieces">3.11 Types de pièces certifiantes</h2>
-<p class="chapo">Les <b>pièces certifiantes</b> sont les certificats et attestations que la clinique délivre (certificat médical de décès, attestation de grossesse, certificat d’aptitude…). Chaque type porte un <b>sigle</b>, un <b>intitulé</b>, une <b>direction émettrice</b> et, quand il se facture, une <b>prestation CERTIFICAT</b> qui porte son prix.</p>
+<p class="chapo">Les <b>pièces certifiantes</b> sont les certificats et attestations que la clinique délivre (certificat médical de décès, attestation de grossesse, certificat d’aptitude…). Chaque type porte un <b>sigle</b>, un <b>intitulé</b>, une <b>direction émettrice</b>, au besoin une <b>trame</b> (les mentions saisies au cabinet : durée du repos, terme de la grossesse…) et, quand il se facture, une <b>prestation CERTIFICAT</b> qui porte son prix.</p>
+<div class="encadre info" data-titre="Un poste neuf n’a aucun type de pièce">
+<p>Le logiciel ne livre plus aucun type (décision de la Direction du 25/11/2026) : la liste est vide à l’installation. Les types se <b>créent</b> ici (« Nouveau type de pièce ») ou se <b>rechargent</b> par <b>Importer</b> : le classeur <code>docs/donnees-livrees/types-pieces-certifiantes.xlsx</code> porte les types livrés jusque-là (sigle, intitulé, direction, code de grille, trame, signataire, validité, « à valider ») et se recharge à l’identique. Le prix se règle ensuite par <b>Tarifer</b>. Tant qu’aucun type n’existe, « Certificats &amp; attestations » et « Tarifs des certificats &amp; attestations » affichent leur état vide et rien ne se délivre ; la fiche d’aptitude de la médecine du travail exige le type tarifé par la prestation <code>MT-FAP</code> (refus <code>TYPE_FICHE_APTITUDE_ABSENT</code> sinon).</p>
+</div>
 <ul>
   <li><b>Cartes chiffrées</b> : types de pièces ; tarifés au catalogue ; sigles en collision ; pièces délivrées.</li>
   <li><b>Mention « collision »</b> : deux types portent le même sigle. La collision est <b>calculée</b> : modifier l’un des deux sigles la lève d’elle-même. Un sigle en collision prête à confusion sur le papier : le corriger.</li>
@@ -569,6 +572,14 @@
 <figure class="capture" data-capture="captures/cfg-205-pieces-modifier-editeur-riche" data-recadrage="260,30,920,930" data-cibles='[]'>
 <figcaption>« Modifier » (rôle Direction) : le texte en vigueur dans l’éditeur de texte riche, avec « Insérer une variable ».</figcaption>
 </figure>
+<h3 id="cfg-pieces-variables">Écrire le texte d’une pièce : les variables</h3>
+<p>Le <b>Texte en vigueur</b> d’un type (fenêtres « Nouveau type de pièce » et « Modifier ») s’écrit dans l’éditeur de texte riche. Il peut porter des <b>variables</b>, écrites entre doubles accolades, que le logiciel remplace par la <b>valeur réelle</b> à la délivrance (le texte obtenu est copié sur la pièce et ne change plus).</p>
+<ol class="etapes">
+  <li>Sous le texte, ouvrir <b>Variables à utiliser</b> (replié par défaut). Chaque ligne dit le <b>nom exact</b> à écrire (par exemple <code>{{patient_nom_complet}}</code>), <b>ce qu’elle insère</b> (lu du dossier du patient, de la fiche du médecin signataire, de l’identité de la clinique, attribué par le registre, ou saisi à la délivrance) et un <b>exemple de rendu</b>, fictif.</li>
+  <li>Placer le curseur dans le texte, puis cliquer sur <b>Insérer</b> en face de la variable : elle s’écrit à cet endroit. Le bouton « Insérer une variable » de la barre d’outils fait de même.</li>
+  <li>Une variable <b>saisie à la délivrance</b> (motif, durée d’arrêt, date de l’examen) ajoute son champ au formulaire de délivrance, obligatoire seulement si le texte l’emploie.</li>
+</ol>
+<p>La liste vient du <b>moteur des variables</b> du logiciel : une variable qui n’y figure pas est <b>refusée</b> à l’enregistrement, avec le refus <code>VARIABLE_INCONNUE</code> qui la nomme et propose la plus proche (par exemple <code>{{medecin_signatair}}</code> : « la plus proche : <code>{{medecin_signataire}}</code> »). À la délivrance, une variable dont la donnée manque refuse la pièce (<code>VARIABLE_SANS_VALEUR</code>) : rien n’est inventé. Pour un type à trame, les mentions de la trame s’écrivent entre accolades simples (<code>{duree}</code>, <code>{praticien}</code>…) et doivent toutes figurer dans le texte.</p>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
     <li><b>« Collision » sur un sigle.</b> Modifier l’un des deux sigles (crayon). La collision disparaît d’elle-même.</li>
@@ -580,7 +591,7 @@
 <p class="chapo">Cet écran <b>génère, numérote et archive</b> les certificats délivrés. Un certificat est un acte engageant : il porte l’en-tête officiel, le nom du praticien signataire, un numéro unique, et reste archivé au dossier du patient ; <b>un certificat délivré s’annule par archivage motivé, il ne s’efface pas</b>.</p>
 <ul>
   <li><b>Cartes chiffrées</b> : certificats délivrés, types au catalogue, délivrés ce mois, praticiens signataires.</li>
-  <li><b>« Types de certificats — cliquer pour rédiger »</b> : une carte par type ; cliquer sur la carte ouvre la rédaction du certificat sur la trame du type.</li>
+  <li><b>« Types de certificats — cliquer pour rédiger »</b> : une carte par type COURANT de « Types de pièces certifiantes » (la liste suit d’elle-même un type ajouté, modifié, archivé ou restauré) ; cliquer sur la carte ouvre le registre « Certificats &amp; attestations » et son formulaire de délivrance, ce type déjà choisi (absent sans le droit d’écrire). Sans aucun type, la carte affiche « Aucun type de pièce certifiante. ».</li>
   <li><b>« Registre des certificats délivrés »</b> : tableau de tous les certificats, avec recherche, filtre par type, colonnes et export.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-62-certificats-types" data-recadrage="0,0,1440,900" data-cibles='[]'>
@@ -588,7 +599,7 @@
 </figure>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
-    <li><b>Un type de certificat manque.</b> Il se crée dans « Types de pièces certifiantes ».</li>
+    <li><b>Un type de certificat manque.</b> Il se crée, ou s’importe (classeur des types), dans « Types de pièces certifiantes ».</li>
   </ul>
 </div>
 <h2 id="cfg-consultation">3.13 Tarifs de consultation</h2>
