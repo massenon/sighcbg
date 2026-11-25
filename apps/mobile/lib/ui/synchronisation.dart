@@ -6,6 +6,7 @@ import 'package:sigh_domaine/sigh_domaine.dart'
         mobErrCleTournee,
         mobGesteErreurSync,
         mobMessageReappairage,
+        mobExplicationSansService,
         mobGesteReappairage,
         mobPhraseCanal,
         mobPhraseDerniereSynchro,
@@ -153,6 +154,9 @@ class BandeauReappairage extends StatelessWidget {
         decoration: BoxDecoration(color: ThemeSigh.dangerFond, borderRadius: BorderRadius.circular(8)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('$mobMessageReappairage.', key: const Key('reappairage-message'), style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: ThemeSigh.danger, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          // Essai piloté du 25/11/2026 : ce qui marche encore et ce qui manque (le téléphone n'est pas « inutilisable » : seul « Mon service » est vide).
+          Text(mobExplicationSansService, key: const Key('reappairage-explication')),
           const SizedBox(height: 4),
           Text(mobGesteReappairage, key: const Key('reappairage-geste')),
           const SizedBox(height: 8),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show IdentiteClinique, RefusMobile, mobMessageReappairage;
+import 'package:sigh_domaine/sigh_domaine.dart' show IdentiteClinique, RefusMobile, mobCleSansEspaces, mobLireTexteQr, mobMessageReappairage;
 
 import '../moteur/moteur_mobile.dart';
 
@@ -41,10 +41,34 @@ class _EcranAppairageState extends State<EcranAppairage> {
   final _cle = TextEditingController();
   late final TextEditingController _agent = TextEditingController(text: widget.agentInitial);
   final _relais = TextEditingController();
+  final _texteQr = TextEditingController();
   String? _erreur;
+  String? _qrLu;
+
+  /// LE TEXTE DU QR COLLÉ (essai piloté du 25/11/2026) : l'application n'a pas de lecteur de QR ; le texte lu par l'appareil photo se colle ici et remplit le code, la clé et le relais.
+  /// Un texte qui n'est pas un QR d'appairage SIGH ne remplit rien et le dit.
+  void _collerQr(String texte) {
+    if (texte.trim().isEmpty) {
+      setState(() => _qrLu = null);
+      return;
+    }
+    final l = mobLireTexteQr(texte);
+    setState(() {
+      if (l == null) {
+        _qrLu = 'Ce texte n’est pas un QR d’appairage de la clinique : saisir le code et la clé à la main.';
+        return;
+      }
+      _code.text = l.code;
+      _cle.text = l.cle;
+      if (l.relais != null && !widget.reappairage) _relais.text = l.relais!;
+      _qrLu = 'QR lu : code, clé${l.relais != null && !widget.reappairage ? ' et adresse du relais' : ''} remplis.';
+    });
+  }
   bool _en = false;
 
   Future<void> _valider() async {
+    // La clé se recopie souvent par groupes de 4 (fenêtre du code de la mère) : les espaces ne font pas partie de la clé.
+    _cle.text = mobCleSansEspaces(_cle.text);
     if (_code.text.trim().isEmpty || _cle.text.trim().isEmpty) {
       setState(() => _erreur = 'Le code d’appairage et la clé de clinique sont obligatoires.');
       return;
@@ -82,6 +106,16 @@ class _EcranAppairageState extends State<EcranAppairage> {
       body: ListView(padding: const EdgeInsets.all(16), children: [
         if (widget.reappairage) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text('$mobMessageReappairage.', key: const Key('reappairage-titre'), style: const TextStyle(fontWeight: FontWeight.w700))),
         const Text('Demandez un code à la mère (DAF / administrateur) : il ne sert qu’une fois. Le profil du téléphone et la fonction du soignant sont fixés par ce code : ils ne se choisissent pas ici.'),
+        const SizedBox(height: 12),
+        TextField(
+            key: const Key('texte-qr'),
+            controller: _texteQr,
+            autocorrect: false,
+            onChanged: _collerQr,
+            decoration: const InputDecoration(
+                labelText: 'Texte du QR (facultatif)',
+                helperText: 'Lire le QR de la fenêtre du code avec l’appareil photo, copier le texte et le coller ici : le code, la clé et le relais se remplissent.')),
+        if (_qrLu != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(_qrLu!, key: const Key('texte-qr-lu'))),
         const SizedBox(height: 12),
         TextField(key: const Key('code'), controller: _code, decoration: const InputDecoration(labelText: 'Code d’appairage')),
         const SizedBox(height: 12),

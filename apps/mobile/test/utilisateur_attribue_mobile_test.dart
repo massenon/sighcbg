@@ -119,7 +119,9 @@ void main() {
     expect(find.text('Choisissez un code à 4 chiffres.'), findsNothing);
     expect(find.byKey(const Key('attribue-nom')), findsOneWidget);
     expect(t.widget<Text>(find.byKey(const Key('attribue-nom'))).data, 'Inès Soins');
-    expect(t.widget<Text>(find.byKey(const Key('attribue-role'))).data, 'Inès Soins (Infirmier)');
+    // Essai piloté du 25/11/2026 : le nom UNE seule fois ; la sous-ligne est le rôle.
+    expect(t.widget<Text>(find.byKey(const Key('attribue-role'))).data, 'Infirmier');
+    expect(find.textContaining('Inès Soins'), findsOneWidget, reason: 'le nom de l’utilisateur ne se répète pas sous « Téléphone attribué à »');
     await t.enterText(find.byKey(const Key('premiere-code')), 'ZZZZ9999');
     await _toucher(t, 'premiere-valider-code');
     expect(_message(t, 'premiere-message'), contains('Code d’appairage invalide'));

@@ -157,6 +157,7 @@ void main() {
       await ouvrir(t, service: '');
       expect(find.byKey(const Key('reappairage-requis')), findsOneWidget);
       expect(find.text('Cet appareil doit être réapparié : demandez un nouveau code qui nomme votre service.'), findsOneWidget);
+      expect(find.text(mobExplicationSansService), findsOneWidget, reason: 'essai du 25/11/2026 : le téléphone dit ce qui marche encore et ce qui manque');
       expect(find.byKey(const Key('saisir-nouveau-code')), findsOneWidget);
       expect(find.byKey(const Key('onglet-mon-service')), findsNothing);
       expect(find.byKey(const Key('onglet-dossiers')), findsOneWidget, reason: 'les autres fonctions restent');
@@ -183,6 +184,34 @@ void main() {
       expect(m.reappairage, {'code': 'ABCD2345', 'cle': 'cle-clinique', 'agent': 'Awa K.'});
       expect(find.byKey(const Key('reappairage-requis')), findsNothing);
       expect(find.byKey(const Key('onglet-mon-service')), findsOneWidget);
+    });
+
+    testWidgets('ESSAI DU 25/11/2026 : le TEXTE DU QR collé remplit le code et la clé exacte (aucun lecteur de QR dans l’application) ; un autre texte ne remplit rien', (t) async {
+      final m = await ouvrir(t, service: '');
+      await t.tap(find.byKey(const Key('saisir-nouveau-code')));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('texte-qr')), 'n’importe quoi');
+      await t.pump();
+      expect(t.widget<Text>(find.byKey(const Key('texte-qr-lu'))).data, contains('pas un QR d’appairage'));
+      expect(t.widget<TextField>(find.byKey(const Key('code'))).controller!.text, isEmpty);
+      await t.enterText(find.byKey(const Key('texte-qr')), mobTexteQrAppairage(code: 'abcd2345', cle: 'Il1O 0oQ+ xyz=', relais: 'https://relais.exemple.bj'));
+      await t.pump();
+      expect(t.widget<TextField>(find.byKey(const Key('code'))).controller!.text, 'ABCD2345');
+      expect(t.widget<TextField>(find.byKey(const Key('cle'))).controller!.text, 'Il1O0oQ+xyz=');
+      await t.tap(find.byKey(const Key('appairer')));
+      await t.pumpAndSettle();
+      expect(m.reappairage, {'code': 'ABCD2345', 'cle': 'Il1O0oQ+xyz=', 'agent': 'Awa K.'});
+    });
+
+    testWidgets('une clé recopiée par groupes de 4 : les espaces ne font pas partie de la clé', (t) async {
+      final m = await ouvrir(t, service: '');
+      await t.tap(find.byKey(const Key('saisir-nouveau-code')));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('code')), 'ABCD2345');
+      await t.enterText(find.byKey(const Key('cle')), 'Il1O 0oQ+ xyz=');
+      await t.tap(find.byKey(const Key('appairer')));
+      await t.pumpAndSettle();
+      expect(m.reappairage?['cle'], 'Il1O0oQ+xyz=');
     });
 
     testWidgets('un code refusé : la phrase se lit sans jargon, rien ne change (le message reste)', (t) async {

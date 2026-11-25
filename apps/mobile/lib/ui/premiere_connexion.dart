@@ -13,16 +13,19 @@ class EnteteAttribue extends StatelessWidget {
   final UtilisateurAttribueMobile utilisateur;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-        container: true,
-        label: 'Utilisateur attribué ${utilisateur.nom}',
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text('Téléphone attribué à', style: TextStyle(fontSize: 12)),
-          Text(utilisateur.nom, key: const Key('attribue-nom'), textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-          if ((utilisateur.libelle ?? utilisateur.role ?? '').isNotEmpty)
-            Text(utilisateur.libelle ?? utilisateur.role!, key: const Key('attribue-role'), textAlign: TextAlign.center),
-        ]),
-      );
+  Widget build(BuildContext context) {
+    // Essai piloté du 25/11/2026 : le nom s'affichait deux fois (en gras, puis dans le libellé « nom (rôle) ») ; la sous-ligne est le RÔLE seul (règle du domaine).
+    final role = appSousLigneAttribue(nom: utilisateur.nom, libelle: utilisateur.libelle, role: utilisateur.role);
+    return Semantics(
+      container: true,
+      label: 'Utilisateur attribué ${utilisateur.nom}',
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        const Text('Téléphone attribué à', style: TextStyle(fontSize: 12)),
+        Text(utilisateur.nom, key: const Key('attribue-nom'), textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+        if (role != null) Text(role, key: const Key('attribue-role'), textAlign: TextAlign.center),
+      ]),
+    );
+  }
 }
 
 Future<MobPinCompteur> _echec(CoffrePin coffre, DateTime maintenant) async {
