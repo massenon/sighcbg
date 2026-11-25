@@ -48,7 +48,8 @@ const etapesBesoin = [
   EtatBesoin('brouillon', 'Brouillon', 'neutral'),
   EtatBesoin('soumis', 'Soumis', 'info'),
   EtatBesoin('controle_stock', 'Contrôle stock', 'info'),
-  EtatBesoin('validation_da', 'Validation DA', 'warning'),
+  // Libellé « Validation Direction » (Direction, 25/11/2026, images 187 et 188 : « DA » remplacé à l'écran) ; l'identifiant technique `validation_da` ne change pas.
+  EtatBesoin('validation_da', 'Validation Direction', 'warning'),
   EtatBesoin('accorde', 'Quantité accordée', 'navy'),
   EtatBesoin('prepare', 'Préparation', 'navy'),
   EtatBesoin('livre', 'Livré', 'success'),
@@ -227,7 +228,7 @@ _Bon bonEnregistre(
       saisie['etape'] != existant?['etape'] &&
       !bonDejaValide(existant)) {
     throw RefusAchat(
-        'L’étape « ${etatBesoin(saisie['etape']).libelle} » suppose l’arbitrage du bon, geste réservé « Valider les achats » (d’origine : la Directrice Administrative) que ce rôle ne détient pas. Laisser le bon en « Validation DA » : il s’arbitre depuis la vue d’arbitrage.');
+        'L’étape « ${etatBesoin(saisie['etape']).libelle} » suppose l’arbitrage du bon, geste réservé « Valider les achats » (d’origine : la Directrice Administrative) que ce rôle ne détient pas. Laisser le bon en « Validation Direction » : il s’arbitre depuis la vue d’arbitrage.');
   }
   final v = {...saisie};
   v['lignes'] = lignes;

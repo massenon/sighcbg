@@ -210,6 +210,104 @@ void main() {
     expect(find.byKey(const Key('heros:m10-grille-salariale:nouveau')), findsNothing);
     expect(find.text('Masqué'), findsWidgets);
   });
+
+  // ---- 25/11/2026 : la colonne Actions de la grille (Modifier = nouvelle version datée ; Valider, Rejeter avec motif ; jamais par l'auteur ; absentes sans droit) ----
+  Map<String, Object?> proposer(Magasin m, {String auteur = 'Autre Personne', String date = '2026-12-01'}) {
+    final s = RemunerationsPoste(m);
+    final g = grilleAvecLigne(s.grilleALaDate(auj).grille, categorie: 'C1', rang: 5, coefficient: 115, dateEffet: date);
+    expect(s.enregistrerVersionGrille(peut: true, grille: g, motif: 'Revalorisation C1', auteur: auteur), isEmpty);
+    return s.versionsGrille().firstWhere((v) => v['dateEffet'] == date);
+  }
+
+  String roleGrille(Magasin m, {required bool regler, required bool valider}) {
+    final g = DroitsGestes(fiches: m.collection('rbac').actives);
+    return donnees.matrice.rolesBruts.map((r) => '${r['id']}').firstWhere((r) =>
+        !donnees.matrice.estArchive(r) &&
+        donnees.matrice.peutVoir(r, DonneesNavigation.ecranGrilleSalariale) &&
+        g.peut(r, gesteRhReglerGrille) == regler &&
+        g.peut(r, gesteRhValiderRemuneration) == valider);
+  }
+
+  cas('grille (rôle RH : règle la grille) : « Modifier » à chaque ligne ouvre l’ÉDITION d’une NOUVELLE VERSION datée ; la version naît proposée, son auteur n’a ni Valider ni Rejeter', (t) async {
+    final m = magasin();
+    // Le rôle RH (actif dans cette clinique) : règle la grille et valide les rémunérations.
+    const role = 'rh';
+    expect(roleGrille(m, regler: true, valider: true), isNotEmpty);
+    await monter(t, m, role: role, ecran: DonneesNavigation.ecranGrilleSalariale);
+    expect(find.text('ACTIONS'), findsWidgets);
+    expect(find.byKey(const Key('grille:modifier:C1-5')), findsOneWidget);
+    await t.ensureVisible(find.byKey(const Key('grille:modifier:C1-5')));
+    await attendre(t);
+    await t.tap(find.byKey(const Key('grille:modifier:C1-5')));
+    await attendre(t);
+    expect(find.byKey(const Key('grille:enregistrer-ligne')), findsOneWidget);
+    expect(find.text('Modifier la ligne C1, échelon 5'), findsOneWidget);
+    // Date d'effet : celle du jour, proposée par la modale.
+    await t.enterText(find.descendant(of: find.byKey(const Key('kit:champ:coefficient')), matching: find.byType(TextField)), '118');
+    await t.enterText(find.descendant(of: find.byKey(const Key('kit:champ:motif')), matching: find.byType(TextField)), 'Revalorisation de la catégorie C1');
+    await t.pump();
+    await t.tap(find.byKey(const Key('grille:enregistrer-ligne')));
+    await attendre(t);
+    final versions = RemunerationsPoste(m).versionsGrille();
+    expect(versions, hasLength(1), reason: 'une NOUVELLE version, jamais une réécriture');
+    final v = versions.single;
+    expect(v['aValider'], isTrue);
+    expect(GrilleSalariale.depuisFiche(v).categorie('C1')!.echelon(5)!.coefficient, 118);
+    expect(GrilleSalariale.depuisFiche(v).categorie('C1')!.echelon(4)!.coefficient, grilleParDefaut().categorie('C1')!.echelon(4)!.coefficient);
+    await t.ensureVisible(onglet('Versions datées'));
+    await attendre(t);
+    await t.tap(onglet('Versions datées'));
+    await attendre(t);
+    expect(find.text('Proposée'), findsOneWidget);
+    expect(find.byKey(Key('grille:modifier-version:${v['id']}')), findsOneWidget);
+    expect(find.byKey(Key('grille:valider:${v['id']}')), findsNothing, reason: 'le validateur n’est jamais l’auteur');
+    expect(find.byKey(Key('grille:rejeter:${v['id']}')), findsNothing);
+  });
+
+  cas('grille (Direction) : Valider et Rejeter (motif) une version proposée par un autre ; la version rejetée sort de la vigueur ; « Propositions à valider » la porte aussi', (t) async {
+    final m = magasin();
+    final v = proposer(m, date: '2026-11-01');
+    await monter(t, m, role: 'direction', ecran: DonneesNavigation.ecranRemunerationsAValider);
+    expect(find.byKey(const Key('rem:grilles-a-valider')), findsOneWidget);
+    expect(find.byKey(Key('grille:valider:${v['id']}')), findsOneWidget);
+    await monter(t, m, role: 'direction', ecran: DonneesNavigation.ecranGrilleSalariale);
+    await t.tap(onglet('Versions datées'));
+    await attendre(t);
+    expect(find.byKey(Key('grille:valider:${v['id']}')), findsOneWidget);
+    await t.tap(find.byKey(Key('grille:rejeter:${v['id']}')));
+    await attendre(t);
+    await t.enterText(find.byType(TextField).last, 'Coefficient non conforme');
+    await t.pump();
+    await t.tap(find.widgetWithText(BoutonSigh, 'Rejeter').last);
+    await attendre(t);
+    final f = m.collection(colGrillesSalariales).parId(v['id'])!;
+    expect(f['decision'], decisionGrilleRejetee);
+    expect(f['motifDecision'], 'Coefficient non conforme');
+    expect(RemunerationsPoste(m).grilleALaDate(auj).proposition, isTrue, reason: 'la version rejetée n’est jamais en vigueur');
+    expect(find.byKey(Key('grille:valider:${v['id']}')), findsNothing, reason: 'une version décidée ne se redécide pas');
+    // Une seconde proposition, validée.
+    final w = proposer(m, date: '2026-11-15');
+    await attendre(t);
+    await t.tap(find.byKey(Key('grille:valider:${w['id']}')));
+    await attendre(t);
+    await t.tap(find.widgetWithText(BoutonSigh, 'Valider').last);
+    await attendre(t);
+    expect(m.collection(colGrillesSalariales).parId(w['id'])!['decision'], decisionGrilleValidee);
+    expect(RemunerationsPoste(m).grilleALaDate(auj).grille.aValider, isFalse);
+  });
+
+  cas('grille (rôle sans droit) : aucune commande dans la colonne Actions, ni Modifier ni Valider ni Rejeter (absentes, jamais grisées)', (t) async {
+    final m = magasin();
+    final v = proposer(m);
+    final role = roleGrille(m, regler: false, valider: false);
+    await monter(t, m, role: role, ecran: DonneesNavigation.ecranGrilleSalariale);
+    expect(find.byKey(const Key('grille:modifier:C1-5')), findsNothing);
+    await t.tap(onglet('Versions datées'));
+    await attendre(t);
+    expect(find.byKey(Key('grille:modifier-version:${v['id']}')), findsNothing);
+    expect(find.byKey(Key('grille:valider:${v['id']}')), findsNothing);
+    expect(find.byKey(Key('grille:rejeter:${v['id']}')), findsNothing);
+  });
 }
 
 /// Le nom de l'agent de la session, lu au contexte de l'écran (celui que l'écran inscrit comme auteur).

@@ -848,6 +848,12 @@ class ServiceValidationsDeposees {
           final fiche = (v['grille'] as Map?)?.cast<String, Object?>() ?? const <String, Object?>{};
           final refus = service.enregistrerVersionGrille(peut: g.peut(role, gesteRhReglerGrille), grille: GrilleSalariale.depuisFiche(fiche), motif: '${v['motif'] ?? ''}', auteur: acteur);
           if (refus.isNotEmpty) refuser(refus.first.code, refus.first.motif, refus.first.geste);
+        case rhActionDeciderGrille:
+          // Décision d'une version PROPOSÉE de la grille (25/11/2026) : geste `rh_valider_remuneration` de l'auteur relu dans la matrice de la mère ; jamais par l'auteur de la version.
+          if (magasin.collection(colGrillesSalariales).parId(d['cible']) == null && _maintenant.difference(quand) < delaiPieceAbsente) return false;
+          final refus = service.deciderVersionGrille(
+              peut: g.peut(role, gesteRhValiderRemuneration), ficheId: '${d['cible']}', valider: v['valider'] == true, valideur: acteur, aujourdhui: quand, motif: v['motif'] as String?);
+          if (refus.isNotEmpty) refuser(refus.first.code, refus.first.motif, refus.first.geste);
         default:
           refuser('ACTION_INCONNUE', 'Geste de rémunération inconnu de la mère : $action.', 'Refaire le geste depuis l’écran de la rémunération');
       }

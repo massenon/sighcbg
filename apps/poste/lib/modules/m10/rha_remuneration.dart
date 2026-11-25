@@ -10,6 +10,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
 import '../../sync/service_validations_deposees.dart';
+import 'rha_grille_salariale.dart' show commandesVersionGrille;
 
 /// MODULE RH, lot 4 (Direction, 24/11/2026) : la RÉMUNÉRATION d'un agent (onglet de la fiche du personnel), les PROPOSITIONS À VALIDER (`m10-remunerations-a-valider`) et la modale
 /// « Proposer une augmentation ». Aucune règle ici : le domaine contrôle (`remuneration.dart`), le magasin garde (une ligne ne se réécrit jamais, jamais validée par son auteur),
@@ -342,10 +343,13 @@ class EcranRemunerationsAValider extends StatelessWidget with EcranMaquette {
     final c = ContexteEcran.of(context);
     final m = c.magasin;
     return ListenableBuilder(
-        listenable: Listenable.merge([m.collection(colLignesRemuneration), m.collection('personnel')]),
+        listenable: Listenable.merge([m.collection(colLignesRemuneration), m.collection('personnel'), m.collection(colGrillesSalariales)]),
         builder: (context, _) {
           final voit = voitMontantsRemuneration(c);
           final lignes = lignesAValider(m);
+          // Les versions PROPOSÉES de la grille salariale (25/11/2026) : décidées ici aussi, avec les mêmes commandes que l'écran de la grille.
+          final grilles = [for (final v in RemunerationsPoste(m).versionsGrille()) if (grilleEstProposition(v)) v]
+            ..sort((a, b) => '${a['dateEffet'] ?? ''}'.compareTo('${b['dateEffet'] ?? ''}'));
           final moi = auteurSession(c);
           final retro = lignes.where((l) => l.retroactive).length;
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -386,6 +390,24 @@ class EcranRemunerationsAValider extends StatelessWidget with EcranMaquette {
               ],
               actionsLigne: (ctx, r) => commandesDecision(context, c, r['_l'] as LigneRemuneration),
             ),
+            if (grilles.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              TableauSigh(
+                key: const Key('rem:grilles-a-valider'),
+                titre: 'Versions de la grille salariale à valider',
+                nomExport: 'grille-salariale-a-valider',
+                recherche: false,
+                colonnes: const [
+                  ColonneTableau(cle: 'effet', libelle: 'Date d’effet', sansCoupure: true),
+                  ColonneTableau(cle: 'motif', libelle: 'Motif'),
+                  ColonneTableau(cle: 'auteur', libelle: 'Proposée par'),
+                ],
+                lignes: [
+                  for (final v in grilles) {'id': '${v['id']}', 'effet': _dateFr('${v['dateEffet'] ?? ''}'), 'motif': '${v['motif'] ?? '—'}', 'auteur': '${v['auteur'] ?? '—'}', '_v': v}
+                ],
+                actionsLigne: (ctx, r) => commandesVersionGrille(context, c, r['_v'] as Map<String, Object?>),
+              ),
+            ],
           ]);
         });
   }

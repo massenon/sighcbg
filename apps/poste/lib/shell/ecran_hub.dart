@@ -32,7 +32,10 @@ class ModuleHub {
     final tous = <String>[];
     for (final r in m.rangees) {
       if (r.alias || r.code != code) continue;
-      tous.addAll(r.ecrans);
+      // Un écran cité par deux rangées du module (« Statistiques RH », 25/11/2026) n'a qu'UNE carte.
+      for (final e in r.ecrans) {
+        if (!tous.contains(e)) tous.add(e);
+      }
       if (r.secondaire || canonique != null) continue;
       canonique = r;
     }

@@ -147,6 +147,31 @@ void main() {
     expect(find.widgetWithText(BoutonSigh, 'Ouvrir le catalogue des analyses'), findsNothing);
   });
 
+  casM14('image 183 : catalogue « Tarifs et prix » VIDE, aucun bandeau « sans tarif » (rien à comparer) ; pas d\'explication de fin', (t) async {
+    final m = magasinM14();
+    m.collection(tarCollectionTarifs).remplacerContenu(const []);
+    m.collection(tarCollectionVersions).remplacerContenu(const []);
+    expect(TarifsPoste.lire(m).vide, isTrue);
+    await ouvrirM14(t, m, 'cfg-tarifs', role: 'da');
+    expect(find.textContaining('sans tarif au catalogue'), findsNothing);
+    expect(find.textContaining('Une pièce non tarifée se délivre'), findsNothing);
+  });
+
+  casM14('image 183 : catalogue rempli, le bandeau compte et nomme les types réellement sans tarif (liste calculée, état court)', (t) async {
+    final m = magasinM14();
+    final h = TarifsPoste.lire(m);
+    final sans = [
+      for (final r in m.collection('typesPiece').actives)
+        if (r['tarifCode'] == null || r['tarifCode'] == '' || h.parCode['${r['tarifCode']}'] == null) '${r['libelle']}'
+    ];
+    await ouvrirM14(t, m, 'cfg-tarifs', role: 'da');
+    expect(find.textContaining('${sans.length} type(s) de pièce sans tarif au catalogue'), findsOneWidget);
+    for (final l in sans) {
+      expect(find.textContaining(l), findsWidgets);
+    }
+    expect(find.textContaining('Une pièce non tarifée se délivre'), findsNothing);
+  });
+
   casM14('« Imprimer la grille » : l\'état porte les prix en vigueur ; une prestation sans prix n\'est jamais imprimée à zéro, le cartouche la COMPTE', (t) async {
     final m = magasinM14();
     await ouvrirM14(t, m, 'cfg-tarifs', role: 'da');

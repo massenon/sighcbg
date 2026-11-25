@@ -227,6 +227,35 @@ void main() {
       expect(accEditeurRenseigne, isFalse, reason: 'un contact sans nom ne suffit pas');
     });
 
+    test('graine de l’installation (25/11/2026, image 184 ; graine FICTIVE) : réglages tirés de la structure du fichier privé, rien de vide, graines du dépôt vides', () {
+      for (final s in [accEditeurAdditionnelSemence, accMaitriseOeuvreNomSemence, accMaitriseOeuvreDescriptionSemence, accMaitriseOeuvreProjetSemence]) {
+        expect(s, isEmpty, reason: 'le dépôt public ne contient aucune coordonnée');
+      }
+      final r = accReglagesDepuisGraineEditeur({
+        'editeur': {'titre': 'ÉDITEUR', 'nom': 'Éditeur Fictif', 'fonction': 'Fonction fictive', 'telephones': ['+000 00 00 00 01', ' ', '+000 00 00 00 02'], 'courriels': ['a@exemple.invalid', 'b@exemple.invalid']},
+        'editeurAdditionnel': {'titre': 'ÉDITEUR (avec)', 'nom': 'Associé Fictif'},
+        'maitriseOeuvre': {'titre': 'MAÎTRISE D’ŒUVRE', 'nom': 'Structure Fictive', 'description': 'Description fictive.', 'projet': 'Projet fictif'},
+        'version': 'ignorée',
+      });
+      expect(r, {
+        'support.editeurAuteur': 'Éditeur Fictif',
+        'support.editeurFonction': 'Fonction fictive',
+        'support.editeurEmails': 'a@exemple.invalid; b@exemple.invalid',
+        'support.editeurTelephone': '+000 00 00 00 01 / +000 00 00 00 02',
+        'support.editeurAdditionnel': 'Associé Fictif',
+        'support.maitriseOeuvreNom': 'Structure Fictive',
+        'support.maitriseOeuvreDescription': 'Description fictive.',
+        'support.maitriseOeuvreProjet': 'Projet fictif',
+      });
+      for (final k in r.keys) {
+        expect(definitionDeParametre(k)?.geste, gesteReglageEditeur, reason: k);
+      }
+      expect(accReglagesDepuisGraineEditeur({'editeur': {'nom': '  '}}), isEmpty);
+      expect(accReglagesDepuisGraineEditeur('pas un objet'), isEmpty);
+      expect(accReglagesDepuisGraineEditeur(null), isEmpty);
+      expect(accFichierGraineEditeur, 'donnees-editeur.json');
+    });
+
     final c = obj(v['contact']);
     test('contrôles et toasts', () {
       expect(accControlerMessage('', 'x'), fl(c['refusMessage']).single['titre']);

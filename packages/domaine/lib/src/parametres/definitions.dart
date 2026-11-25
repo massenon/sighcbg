@@ -20,7 +20,7 @@
 // de médical, rien de sensible, aucune famille réservée (RG-13). Toute autre définition reste `mobile: false` ; un test rapproche la liste blanche de ce que ce registre déclare.
 
 import '../mecef/imprimante_caisse.dart' show cleImprimanteModele, cleImprimanteLargeurPapier, cleImprimanteInterface, cleImprimanteIntegree, imprimanteLargeurDefautMm;
-import '../acces/acc_support.dart' show accEditeurAuteurSemence, accEditeurFonctionSemence, accEditeurEmailsSemence, accEditeurTelephoneSemence, accEditeurHorairesSemence, accEditeurVersionSemence;
+import '../acces/acc_support.dart' show accEditeurAuteurSemence, accEditeurFonctionSemence, accEditeurEmailsSemence, accEditeurTelephoneSemence, accEditeurHorairesSemence, accEditeurVersionSemence, accEditeurAdditionnelSemence, accMaitriseOeuvreNomSemence, accMaitriseOeuvreDescriptionSemence, accMaitriseOeuvreProjetSemence;
 import '../mecef/mode.dart' show mecefModeleBoitierDefaut;
 import '../mecef/boitier_usb.dart';
 import '../sauvegarde/sauvegarde_horssite.dart';
@@ -2997,6 +2997,55 @@ final List<DefinitionParametre> definitionsParametres = [
     defaut: accEditeurHorairesSemence,
     libelle: 'Contact de l\'éditeur : horaires',
     aide: 'Les horaires de l\'éditeur affichés à l\'écran « Aide et contact éditeur ». VIDE tant qu\'ils ne sont pas donnés : la ligne est alors ABSENTE de l\'écran (jamais « Non renseigné »). Graine VIDE : saisi à l\'installation (assistant de première installation) ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l\'éditeur » (administrateur d\'origine).',
+    source: _sourceEditeur,
+    branche: true,
+    geste: gesteReglageEditeur,
+    appliquePar: 'Aide et contact éditeur (acc_support)',
+  ),
+  // Coordonnées complémentaires (Direction, 25/11/2026, image 184) : l'éditeur associé et la maîtrise d'œuvre. Graines VIDES (dépôt public) ; préremplies par la graine de l'installation.
+  DefinitionParametre(
+    cle: 'support.editeurAdditionnel',
+    famille: 'support',
+    type: TypeParametre.texte,
+    defaut: accEditeurAdditionnelSemence,
+    libelle: 'Contact de l\'éditeur : éditeur associé',
+    aide: 'Le nom de l\'éditeur associé (« avec »), affiché sous les coordonnées de l\'éditeur. Graine VIDE : prérempli par la graine de l\'installation, ou saisi ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l\'éditeur » (administrateur d\'origine).',
+    source: _sourceEditeur,
+    branche: true,
+    geste: gesteReglageEditeur,
+    appliquePar: 'Aide et contact éditeur (acc_support)',
+  ),
+  DefinitionParametre(
+    cle: 'support.maitriseOeuvreNom',
+    famille: 'support',
+    type: TypeParametre.texte,
+    defaut: accMaitriseOeuvreNomSemence,
+    libelle: 'Maîtrise d\'œuvre : nom',
+    aide: 'Le nom de la structure de maîtrise d\'œuvre, affiché avec les coordonnées de l\'éditeur. Graine VIDE : prérempli par la graine de l\'installation, ou saisi ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l\'éditeur ».',
+    source: _sourceEditeur,
+    branche: true,
+    geste: gesteReglageEditeur,
+    appliquePar: 'Aide et contact éditeur (acc_support)',
+  ),
+  DefinitionParametre(
+    cle: 'support.maitriseOeuvreDescription',
+    famille: 'support',
+    type: TypeParametre.texte,
+    defaut: accMaitriseOeuvreDescriptionSemence,
+    libelle: 'Maîtrise d\'œuvre : description',
+    aide: 'La description de la structure de maîtrise d\'œuvre. Graine VIDE : prérempli par la graine de l\'installation, ou saisi ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l\'éditeur ».',
+    source: _sourceEditeur,
+    branche: true,
+    geste: gesteReglageEditeur,
+    appliquePar: 'Aide et contact éditeur (acc_support)',
+  ),
+  DefinitionParametre(
+    cle: 'support.maitriseOeuvreProjet',
+    famille: 'support',
+    type: TypeParametre.texte,
+    defaut: accMaitriseOeuvreProjetSemence,
+    libelle: 'Maîtrise d\'œuvre : projet',
+    aide: 'Le projet d\'accompagnement dans lequel intervient la maîtrise d\'œuvre. Graine VIDE : prérempli par la graine de l\'installation, ou saisi ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l\'éditeur ».',
     source: _sourceEditeur,
     branche: true,
     geste: gesteReglageEditeur,

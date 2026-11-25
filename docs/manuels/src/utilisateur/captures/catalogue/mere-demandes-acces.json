@@ -1,0 +1,17 @@
+{
+ "id": "mere-demandes-acces",
+ "titre": "Demandes d’accès",
+ "libelle": "Demandes d’accès",
+ "domaine": "Poste mère",
+ "module": "MERE",
+ "moduleLibelle": "Exploitation de la synchronisation",
+ "role": "admin",
+ "mode": "mère",
+ "capture": true,
+ "ecransAffiches": [
+  "mere-demandes-acces"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 583
+}

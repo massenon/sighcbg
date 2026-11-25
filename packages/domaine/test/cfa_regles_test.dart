@@ -153,10 +153,28 @@ void main() {
       expect(compte, attendu);
       expect(cfaFiltresTarifActe.map((o) => o.$2).toList(), [for (final f in liste(t['filtres'])) f['libelle']]);
     });
-    test('onglet des certificats : les pièces sans tarif sont nommées', () {
-      final n = cfaNoteSansTarif(actives('typesPiece'));
-      expect(s(n), s((t['notesCertificats'] as List)[1]));
-      expect(cfaNoteSansTarif([]), isNull);
+    test('onglet des certificats : les pièces sans tarif sont nommées (état court, sans l’explication de fin)', () {
+      final types = actives('typesPiece');
+      final codes = {for (final x in types) if (cfaVrai(x['tarifCode'])) '${x['tarifCode']}'};
+      final n = cfaNoteSansTarif(types, codesCatalogue: codes);
+      // La liste du vecteur reste la référence ; seule la phrase explicative de fin est retirée (image 183, 25/11/2026).
+      expect(s((t['notesCertificats'] as List)[1]).startsWith(s(n)), isTrue, reason: '$n');
+      expect(n, isNot(contains('se délivre')));
+      expect(cfaNoteSansTarif([], codesCatalogue: codes), isNull);
+    });
+    test('image 183 : catalogue vide, aucun bandeau ; catalogue rempli, seuls les types réellement sans tarif ; la liste est calculée', () {
+      final types = [
+        {'libelle': 'Pièce fictive A', 'tarifCode': 'TA'},
+        {'libelle': 'Pièce fictive B', 'tarifCode': null},
+        {'libelle': 'Pièce fictive C', 'tarifCode': 'TC'},
+      ];
+      expect(cfaNoteSansTarif(types, codesCatalogue: const {}), isNull, reason: 'catalogue vide : rien à comparer');
+      expect(cfaNoteSansTarif(types, codesCatalogue: const {'TA'}), '2 type(s) de pièce sans tarif au catalogue : Pièce fictive B, Pièce fictive C.');
+      expect(cfaNoteSansTarif(types, codesCatalogue: const {'TA', 'TC'}), '1 type(s) de pièce sans tarif au catalogue : Pièce fictive B.');
+      // Jamais un texte en dur : un libellé inventé à l'instant figure dans le bandeau.
+      final libre = 'Type ${DateTime.now().microsecondsSinceEpoch}';
+      expect(cfaNoteSansTarif([{'libelle': libre}], codesCatalogue: const {'TA'}), contains(libre));
+      expect(cfaNoteSansTarif([{'libelle': 'X', 'tarifCode': 'TA'}], codesCatalogue: const {'TA'}), isNull);
     });
     test('créations : RG-02 sur le médicament, code PRD, analyse toujours provisoire, acte sans prix = absent', () {
       final c = obj(v['tarifsCreations']);

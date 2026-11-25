@@ -516,10 +516,13 @@ class _EtatReleve extends State<EcranReleveAssureur> {
                     ton: TonSigh.attention),
               ]),
               const SizedBox(height: 16),
+              // État vide DANS une carte, comme les autres écrans du kit (Direction, 25/11/2026, image 189) : jamais posé à nu sur le fond de la page.
               if (groupes.isEmpty)
-                const VideSigh(
-                    'Aucune prestation assurée pour cette compagnie sur le mois choisi.',
-                    icone: LucideIcons.files)
+                const CarteSigh(
+                    key: Key('releve:vide'),
+                    child: VideSigh(
+                        'Aucune prestation assurée pour cette compagnie sur le mois choisi.',
+                        icone: LucideIcons.files))
               else
                 OngletsSigh(onglets: [
                   OngletDef(

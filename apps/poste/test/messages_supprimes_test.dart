@@ -152,6 +152,14 @@ const _supprimesLe25112026 = <String>[
   'il est analysé en entier avant toute écriture, puis validé par le Gestionnaire de Stock',
 ];
 
+/// Demandes de la Direction du 25/11/2026 (suite 2, images 183 et 186) : l'explication de fin du bandeau « type(s) de pièce sans tarif » et le bandeau des effectifs
+/// (« Prescripteurs & exécutants de soins »). Texte seul : les règles restent. Détail : `docs/modifications/ecrans-tarifs-editeur-grille-25-11.md`.
+const _supprimesLe25112026Suite2 = <String>[
+  'Une pièce non tarifée se délivre, elle ne se facture pas',
+  'Les effectifs énoncés par la Direction',
+  '3 médecins, 3 sages-femmes, 7 infirmiers',
+];
+
 /// Les références des notes de service (Direction, 25/11/2026, images 179 et 181) ne sont lues, dans `lib/`, que par les PIÈCES IMPRIMÉES (fiche d'évaluation, note
 /// de service, notification de sanction, état des primes, répartition des secteurs : valeur réglementaire) et par le JOURNAL ; tout écran passe par
 /// `sansMentionNoteService`. Nombre d'usages bruts permis par fichier.
@@ -200,7 +208,7 @@ void main() {
     for (final racine in ['lib', '../../packages/domaine/lib']) {
       for (final f in Directory(racine).listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
         for (final t in litteraux(f.readAsStringSync())) {
-          for (final x in [..._supprimesLe23112026, ..._supprimesLe24112026, ..._supprimesLe24112026Suite, ..._supprimesLe24112026Suite2, ..._supprimesLe24112026Acces, ..._supprimesLe24112026Console, ..._supprimesLe24112026Mere, ..._supprimesLe25112026]) {
+          for (final x in [..._supprimesLe23112026, ..._supprimesLe24112026, ..._supprimesLe24112026Suite, ..._supprimesLe24112026Suite2, ..._supprimesLe24112026Acces, ..._supprimesLe24112026Console, ..._supprimesLe24112026Mere, ..._supprimesLe25112026, ..._supprimesLe25112026Suite2]) {
             if (t.contains(x)) fautes.add('${f.path} : $x');
           }
         }

@@ -56,7 +56,7 @@ void main() {
     final bons = liste(vues['bons']);
     const libelles = {
       'miennes': 'Mes demandes',
-      'arbitrage': 'Arbitrage & validation DAF',
+      'arbitrage': 'Arbitrage & validation DAF', // libellé de la maquette (vecteur) ; à l'écran : « Arbitrage & validation Direction » (25/11/2026)
       'achats': 'Besoins validés — achats & logistique',
       'tous': 'Tous les bons',
     };
@@ -103,8 +103,9 @@ void main() {
         ]);
         // Le ruban du circuit.
         final circuit = compteCircuit(bons);
+        // Écart voulu (Direction, 25/11/2026, images 187 et 188) : « Validation DA » de la maquette s'écrit « Validation Direction » à l'écran ; le compte est celui du vecteur.
         expect([for (final (e, n) in circuit) [e.libelle, n]],
-            [for (final x in (c['circuit'] as List)) x]);
+            [for (final x in (c['circuit'] as List)) [('${(x as List)[0]}').replaceAll('Validation DA', 'Validation Direction'), x[1]]]);
       });
     }
     test('un profil qui n\'achète ni n\'arbitre ne voit que ses demandes', () {

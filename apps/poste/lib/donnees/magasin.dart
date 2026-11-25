@@ -917,7 +917,7 @@ class Magasin {
         // Tenus AU MOTEUR : masquer un bouton ne protège rien. La réception d'une fiche de la mère (`appliquerDistante`) ne passe pas par les gardes. Identifiants préfixés par l'étiquette du poste.
         if (nom == colAffectations) c.garder((op, f) => gardeAffectationRh(op, f, contexte: () => contexteAffectations(this)));
         if (nom == colLignesRemuneration) c.garder((op, f) => gardeLigneRemunerationRh(op, f, c.parId(f['id'])));
-        if (nom == colGrillesSalariales) c.garder((op, f) => gardeGrilleSalarialeRh(op, f));
+        if (nom == colGrillesSalariales) c.garder((op, f) => gardeGrilleSalarialeRh(op, f, c.parId(f['id'])));
         if (collectionsRhCarriere.contains(nom)) c.prefixePoste = () => etiquettePoste;
         // Lot L0 : une version de paramètre ne se réécrit jamais (on en ajoute une, avec sa date d'effet) et un usage est un journal : seule l'insertion passe, tenue
         // AU MOTEUR (masquer un bouton ne protège rien). La réception d'une fiche de la mère (`appliquerDistante`) ne passe pas par les gardes.

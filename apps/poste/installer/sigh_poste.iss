@@ -94,6 +94,14 @@ Source: "{#OcrDir}\*"; DestDir: "{app}\ocr"; Flags: ignoreversion recursesubdirs
 #else
   #pragma message "ATTENTION : installer\ocr\tesseract.exe absent : installateur construit SANS moteur de lecture des scans."
 #endif
+; GRAINE DE L'INSTALLATION des coordonnees de l'editeur (decision de la Direction, 25/11/2026) : installer\donnees-editeur.json, ecrit par build_windows.bat depuis le fichier
+; PRIVE hors depot %USERPROFILE%\.sigh-cbg\couverture.json (jamais dans le depot, ignore par git). Pose a cote de l'executable ; la mere en fait des reglages dates au premier demarrage.
+#define GraineEditeur AddBackslash(SourcePath) + "donnees-editeur.json"
+#if FileExists(GraineEditeur)
+Source: "{#GraineEditeur}"; DestDir: "{app}"; Flags: ignoreversion
+#else
+  #pragma message "ATTENTION : installer\donnees-editeur.json absent : coordonnees de l'editeur 'A saisir' a l'installation."
+#endif
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"

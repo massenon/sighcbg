@@ -156,6 +156,21 @@ void main() {
     expect((j['modules'] as List).where((x) => (x as Map)['label'] == DonneesNavigation.libelleRangeeStatsRh && x['domaine'] == 'Pilotage'), hasLength(1));
   });
 
+  test('25/11/2026 (image 185) : « Statistiques RH » AUSSI au méga-menu « Pilotage & analyse » (rangée principale PIL), même écran, même droit ; sa rangée propre reste « Pilotage RH »', () {
+    final pil = donnees.manifeste.rangees.firstWhere((r) => r.code == 'PIL' && !r.alias && !r.secondaire);
+    expect(pil.label, 'Pilotage & analyse');
+    expect(pil.ecrans.last, DonneesNavigation.ecranStatsRh);
+    expect(pil.ecrans.where((x) => x == DonneesNavigation.ecranStatsRh), hasLength(1));
+    expect(donnees.manifeste.rangees.where((r) => r.label == DonneesNavigation.libelleRangeeStatsRh).single.ecrans, [DonneesNavigation.ecranStatsRh]);
+    expect(donnees.manifeste.rangeeDe(DonneesNavigation.ecranStatsRh)!.label, DonneesNavigation.libelleRangeeStatsRh, reason: 'fil d’Ariane inchangé');
+    // Le même droit dans les deux rangées : un seul écran, réservé au geste rh_statistiques.
+    expect(donnees.matrice.peutVoir('caissier', DonneesNavigation.ecranStatsRh), isFalse);
+    expect(donnees.matrice.peutVoir('direction', DonneesNavigation.ecranStatsRh), isTrue);
+    final j = DonneesNavigation.adapterManifesteJson(DonneesNavigation.adapterManifesteJson((jsonDecodeFichier('assets/donnees/manifeste.json'))));
+    final p = (j['modules'] as List).cast<Map>().firstWhere((m) => m['code'] == 'PIL' && m['alias'] != true && m['secondaire'] != true);
+    expect((p['ecrans'] as List).where((x) => x == DonneesNavigation.ecranStatsRh), hasLength(1), reason: 'idempotent');
+  });
+
   test('héros : le personnel, les affectations, le pilotage RH (chacun absent si son écran est fermé au rôle)', () {
     final l = boutonsHerosEcran(DonneesNavigation.ecranStatsRh);
     expect(l.map((b) => b.cible), ['m10-personnel', 'm10-affectations', 'dash-rh']);

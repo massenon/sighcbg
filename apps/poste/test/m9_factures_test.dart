@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/kit/kit.dart';
@@ -46,6 +47,9 @@ void main() {
       await regler(t, 'ASK ASSURANCE BENIN', 7);
       expect(kpis(t), ['0', '0', '0 FCFA', '0 FCFA']);
       expect(find.text('Aucune prestation assurée pour cette compagnie sur le mois choisi.'), findsOneWidget);
+      // Design du kit (Direction, 25/11/2026, image 189) : l'état vide est un VideSigh DANS une CarteSigh, comme sur les autres écrans.
+      expect(find.descendant(of: find.byKey(const Key('releve:vide')), matching: find.byType(VideSigh)), findsOneWidget);
+      expect(find.ancestor(of: find.byType(VideSigh), matching: find.byType(CarteSigh)), findsWidgets);
       await toucher(t, find.text('Éditer le relevé'));
       expect(find.text('Aucune prestation à relever sur ce mois.'), findsOneWidget);
       await toucher(t, find.text('Éditer la facture mensuelle'));

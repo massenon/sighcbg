@@ -7,6 +7,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
+import 'package:sigh_poste/core/graine_editeur_poste.dart';
+import 'package:sigh_poste/core/service_parametres.dart';
 import 'package:sigh_poste/core/identifiants.dart';
 import 'package:sigh_poste/core/jetons_shell.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
@@ -939,6 +941,29 @@ void main() {
       expect(find.byIcon(LucideIcons.clock), findsNothing);
       await bouton(t, 'Consulter l’aide & la FAQ', ms: 600);
       expect(find.text('Vous ne trouvez pas de réponse ?'), findsOneWidget);
+      await fin(t);
+    });
+
+    cas('graine de l’installation (25/11/2026, image 184 ; graine FICTIVE) : l’écran montre l’éditeur, l’éditeur associé et la maîtrise d’œuvre déjà saisis', (t) async {
+      final m = poste()..horloge = () => auj;
+      final dossier = Directory.systemTemp.createTempSync('graine-editeur-');
+      addTearDown(() => dossier.deleteSync(recursive: true));
+      File('${dossier.path}/$accFichierGraineEditeur').writeAsStringSync(jsonEncode({
+        'editeur': {'nom': 'Éditeur Fictif', 'fonction': 'Fonction fictive', 'courriels': ['editeur@exemple.invalid'], 'telephones': ['+000 00 00 00 01']},
+        'editeurAdditionnel': {'nom': 'Associé Fictif'},
+        'maitriseOeuvre': {'nom': 'Structure Fictive', 'description': 'Description fictive.', 'projet': 'Projet fictif'},
+      }));
+      serviceParametres(m, auteur: () => 'Poste mère').semerDefauts();
+      expect(GraineEditeurPoste.appliquer(m, dossierExecutable: dossier.path), 8);
+      ListesReference.brancher(() => m.collection(parCollectionParametres).toutes, horloge: () => auj);
+      addTearDown(ListesReference.debrancher);
+      await monter(t, m, ecran: 'contact-editeur', taille: const Size(1600, 3000));
+      expect(find.byKey(const Key('acces:editeur-attendu')), findsNothing);
+      for (final x in ['Éditeur Fictif', 'Fonction fictive', 'Associé Fictif', 'Structure Fictive', 'Description fictive.', 'Projet fictif']) {
+        expect(find.text(x), findsOneWidget, reason: x);
+      }
+      expect(find.byKey(const Key('acces:maitrise-oeuvre')), findsOneWidget);
+      expect(find.byKey(const Key('acces:editeur-associe')), findsOneWidget);
       await fin(t);
     });
   });

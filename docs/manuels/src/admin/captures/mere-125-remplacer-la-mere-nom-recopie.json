@@ -1,0 +1,860 @@
+{
+ "nom": "mere-125-remplacer-la-mere-nom-recopie",
+ "ecran": "ins-activation",
+ "role": "admin",
+ "taille": [
+  1440.0,
+  1100.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Supervision",
+   "rect": [
+    810.6,
+    141.0,
+    136.2,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Synchronisation",
+   "rect": [
+    954.9,
+    141.0,
+    166.0,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Exploitation de la synchronisation",
+   "rect": [
+    1128.9,
+    141.0,
+    287.1,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Activer la mère",
+   "rect": [
+    309.0,
+    252.0,
+    156.3,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Clore l’assistant",
+   "rect": [
+    292.0,
+    637.0,
+    856.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fermer",
+   "rect": [
+    1068.9,
+    702.0,
+    79.1,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Remplacer la mère",
+   "rect": [
+    404.0,
+    611.0,
+    632.0,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Annuler",
+   "rect": [
+    842.5,
+    678.0,
+    84.1,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Activer",
+   "rect": [
+    934.6,
+    678.0,
+    101.4,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Annuler",
+   "rect": [
+    728.3,
+    328.0,
+    84.1,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Remplacer",
+   "rect": [
+    820.4,
+    328.0,
+    103.6,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Fermer",
+   "icone": true,
+   "rect": [
+    1112.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fermer",
+   "icone": true,
+   "rect": [
+    1000.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fermer",
+   "icone": true,
+   "rect": [
+    888.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-mere": [
+   0.0,
+   0.0,
+   1440.0,
+   1100.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1100.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   270.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   294.0,
+   10.0,
+   249.1,
+   36.0
+  ],
+  "barre-actions": [
+   794.1,
+   10.0,
+   99.4,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   897.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-installation": [
+   943.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-synchro": [
+   1092.9,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1117.9,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1132.9,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1152.9,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1178.9,
+   0.0,
+   212.0,
+   56.0
+  ],
+  "nom-courant": [
+   1224.9,
+   14.5,
+   144.0,
+   14.0
+  ],
+  "role-courant": [
+   1224.9,
+   28.5,
+   122.8,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   105.4,
+   36.0
+  ],
+  "domaine-Soins": [
+   113.4,
+   60.0,
+   92.2,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   205.7,
+   60.0,
+   156.9,
+   36.0
+  ],
+  "domaine-Logistique": [
+   362.5,
+   60.0,
+   126.2,
+   36.0
+  ],
+  "domaine-Finances": [
+   488.7,
+   60.0,
+   116.4,
+   36.0
+  ],
+  "domaine-RH": [
+   605.1,
+   60.0,
+   74.0,
+   36.0
+  ],
+  "domaine-Administration": [
+   679.1,
+   60.0,
+   154.7,
+   36.0
+  ],
+  "domaine-Système": [
+   833.8,
+   60.0,
+   113.9,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   947.7,
+   60.0,
+   132.0,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   1079.7,
+   60.0,
+   110.2,
+   36.0
+  ],
+  "raccourci-Patients": [
+   1206.9,
+   60.0,
+   99.1,
+   36.0
+  ],
+  "raccourci-Consultations": [
+   1307.9,
+   60.0,
+   137.3,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "hub-mere|mere": [
+   0.0,
+   100.0,
+   1440.0,
+   971.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   357.8,
+   28.0
+  ],
+  "hub": [
+   24.0,
+   233.0,
+   1392.0,
+   1068.0
+  ],
+  "hub-carte:mere-supervision": [
+   24.0,
+   233.0,
+   456.0,
+   96.0
+  ],
+  "kit:carte-acces-titre": [
+   92.0,
+   249.0,
+   83.5,
+   20.0
+  ],
+  "kit:carte-acces-description": [
+   92.0,
+   273.0,
+   344.0,
+   40.0
+  ],
+  "hub-carte:mere-synchronisation": [
+   492.0,
+   233.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-appareils": [
+   960.0,
+   233.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-demandes-acces": [
+   24.0,
+   341.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-reprise-poste": [
+   492.0,
+   341.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-conflits": [
+   960.0,
+   341.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-a-traiter": [
+   24.0,
+   449.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-journal-operations": [
+   492.0,
+   449.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-plages-baux": [
+   960.0,
+   449.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-lots-tournee": [
+   24.0,
+   557.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-journal-technique": [
+   492.0,
+   557.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-sauvegardes": [
+   960.0,
+   557.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-cle-clinique": [
+   24.0,
+   665.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-cle-restauration": [
+   492.0,
+   665.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-integrite": [
+   960.0,
+   665.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-reinit": [
+   24.0,
+   773.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-relais": [
+   492.0,
+   773.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-indicateurs": [
+   960.0,
+   773.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-sms-passerelle": [
+   24.0,
+   881.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-sms-journal": [
+   492.0,
+   881.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-service": [
+   960.0,
+   881.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-base": [
+   24.0,
+   989.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-reseau": [
+   492.0,
+   989.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-planificateur": [
+   960.0,
+   989.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-notifications": [
+   24.0,
+   1097.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-mise-en-service": [
+   492.0,
+   1097.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-mises-a-jour": [
+   960.0,
+   1097.0,
+   456.0,
+   96.0
+  ],
+  "pied-legal": [
+   0.0,
+   1071.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   1078.0,
+   1392.0,
+   16.0
+  ],
+  "kit:modale-panneau": [
+   272.0,
+   48.0,
+   896.0,
+   704.0
+  ],
+  "kit:modale-entete": [
+   272.0,
+   48.0,
+   896.0,
+   75.0
+  ],
+  "kit:modale-titre": [
+   292.0,
+   64.0,
+   312.2,
+   24.0
+  ],
+  "kit:modale-corps": [
+   272.0,
+   123.0,
+   896.0,
+   566.0
+  ],
+  "ins:progression": [
+   292.0,
+   139.0,
+   856.0,
+   16.0
+  ],
+  "ins:etape-mere": [
+   292.0,
+   167.0,
+   856.0,
+   150.0
+  ],
+  "ins:motif-mere": [
+   309.0,
+   208.0,
+   822.0,
+   32.0
+  ],
+  "ins:activer": [
+   309.0,
+   252.0,
+   156.3,
+   36.0
+  ],
+  "ins:etape-configurations": [
+   292.0,
+   317.0,
+   856.0,
+   86.0
+  ],
+  "ins:motif-configurations": [
+   309.0,
+   358.0,
+   482.0,
+   16.0
+  ],
+  "ins:etape-comptes": [
+   292.0,
+   403.0,
+   856.0,
+   86.0
+  ],
+  "ins:motif-comptes": [
+   309.0,
+   444.0,
+   482.0,
+   16.0
+  ],
+  "ins:etape-appairages": [
+   292.0,
+   489.0,
+   856.0,
+   86.0
+  ],
+  "ins:motif-appairages": [
+   309.0,
+   530.0,
+   482.0,
+   16.0
+  ],
+  "ins:refus-cloture": [
+   292.0,
+   579.0,
+   856.0,
+   50.0
+  ],
+  "kit:note": [
+   292.0,
+   579.0,
+   856.0,
+   50.0
+  ],
+  "ins:cloturer": [
+   292.0,
+   637.0,
+   856.0,
+   36.0
+  ],
+  "kit:modale-pied": [
+   272.0,
+   689.0,
+   896.0,
+   63.0
+  ],
+  "ins:modale-fermer": [
+   1068.9,
+   702.0,
+   79.1,
+   38.0
+  ],
+  "kit:formulaire": [
+   404.0,
+   133.0,
+   632.0,
+   404.0
+  ],
+  "kit:champ:relais": [
+   404.0,
+   133.0,
+   632.0,
+   96.0
+  ],
+  "kit:champ:secret": [
+   404.0,
+   245.0,
+   632.0,
+   98.0
+  ],
+  "form:secret:oeil": [
+   996.0,
+   267.0,
+   40.0,
+   40.0
+  ],
+  "kit:champ:cle": [
+   404.0,
+   359.0,
+   632.0,
+   82.0
+  ],
+  "form:cle:oeil": [
+   996.0,
+   381.0,
+   40.0,
+   40.0
+  ],
+  "kit:champ:nom": [
+   404.0,
+   457.0,
+   632.0,
+   80.0
+  ],
+  "ins:erreur-activation": [
+   404.0,
+   549.0,
+   632.0,
+   50.0
+  ],
+  "ins:remplacer-mere": [
+   404.0,
+   611.0,
+   632.0,
+   38.0
+  ],
+  "ins:activer-valider": [
+   934.6,
+   678.0,
+   101.4,
+   36.0
+  ],
+  "ins:remplacer-confirmation": [
+   516.0,
+   243.0,
+   408.0,
+   56.0
+  ],
+  "ins:remplacer-valider": [
+   820.4,
+   328.0,
+   103.6,
+   38.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    794.1,
+    10.0,
+    99.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    897.6,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Configurations à faire avant l’utilisation",
+   "rect": [
+    943.6,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1092.9,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "1 alerte(s) en attente",
+   "rect": [
+    1132.9,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1178.9,
+    0.0,
+    212.0,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Fermer",
+   "rect": [
+    1112.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fermer",
+   "rect": [
+    1000.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Afficher le mot de passe",
+   "rect": [
+    1000.0,
+    271.0,
+    32.0,
+    32.0
+   ]
+  },
+  {
+   "message": "Afficher le mot de passe",
+   "rect": [
+    1000.0,
+    385.0,
+    32.0,
+    32.0
+   ]
+  },
+  {
+   "message": "Fermer",
+   "rect": [
+    888.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}

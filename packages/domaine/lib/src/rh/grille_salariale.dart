@@ -138,12 +138,70 @@ GrilleSalariale? grilleEnVigueur(Iterable<Map<String, Object?>> versions, String
   final d = date.length > 10 ? date.substring(0, 10) : date;
   final candidates = [
     for (final v in versions)
-      if (v['statut'] != 'archive' && ((v['dateEffet'] == null || '${v['dateEffet']}'.isEmpty) || '${v['dateEffet']}'.substring(0, 10).compareTo(d) <= 0)) v
+      if (v['statut'] != 'archive' && !grilleRejetee(v) && ((v['dateEffet'] == null || '${v['dateEffet']}'.isEmpty) || '${v['dateEffet']}'.substring(0, 10).compareTo(d) <= 0)) v
   ];
   if (candidates.isEmpty) return null;
   candidates.sort((a, b) => ('${a['dateEffet'] ?? ''}').compareTo('${b['dateEffet'] ?? ''}'));
   return GrilleSalariale.depuisFiche(candidates.last);
 }
+
+// --- la décision d'une version proposée (Direction, 25/11/2026) ---------------------------------------------------------------------------------
+/// Une version de grille enregistrée (« Nouvelle version », « Modifier » une ligne) est une PROPOSITION ([GrilleSalariale.aValider]) tant qu'aucune décision ne s'y est inscrite. Elle se
+/// VALIDE (geste `rh_valider_remuneration`) ou se REJETTE avec un motif, jamais par son auteur. Une version rejetée reste lisible (RG-14) mais n'est plus jamais en vigueur.
+const String decisionGrilleValidee = 'validee', decisionGrilleRejetee = 'rejetee';
+
+/// Les seuls champs qu'une décision écrit sur la version (la garde du magasin refuse tout autre changement).
+const Set<String> champsDecisionGrille = {'decision', 'aValider', 'validateur', 'dateDecision', 'motifDecision'};
+
+/// La version (fiche) est-elle une proposition en attente de décision ?
+bool grilleEstProposition(Map<String, Object?> f) => f['aValider'] != false && '${f['decision'] ?? ''}'.isEmpty && f['statut'] != 'archive';
+
+/// La version (fiche) a-t-elle été rejetée ? Elle n'est alors jamais en vigueur.
+bool grilleRejetee(Map<String, Object?> f) => f['decision'] == decisionGrilleRejetee;
+
+/// Contrôle la décision de [valideur] sur la version [fiche] : refus nommés `GESTE_RESERVE`, `VERSION_INTROUVABLE`, `VERSION_DEJA_DECIDEE`, `VALIDATEUR_EST_AUTEUR`, `MOTIF_REQUIS`.
+List<RefusRh> controlerDecisionGrille({required Map<String, Object?>? fiche, required bool peutValider, required bool valider, required String valideur, String? motif}) {
+  if (!peutValider) {
+    return const [RefusRh('GESTE_RESERVE', 'Valider une version de la grille salariale est réservé aux rôles qui détiennent ce droit.', 'Demander à la Direction le geste « rh_valider_remuneration ».')];
+  }
+  if (fiche == null) return const [RefusRh('VERSION_INTROUVABLE', 'Cette version de la grille n’existe pas.', 'Choisir une version de la liste.')];
+  if (!grilleEstProposition(fiche)) {
+    return const [RefusRh('VERSION_DEJA_DECIDEE', 'Cette version de la grille n’est pas une proposition en attente : elle a déjà été décidée.', 'Proposer une nouvelle version datée.')];
+  }
+  if (valideur.trim().toLowerCase() == '${fiche['auteur'] ?? ''}'.trim().toLowerCase()) {
+    return const [RefusRh('VALIDATEUR_EST_AUTEUR', 'Le valideur ne peut pas être l’auteur de la version proposée.', 'Faire valider la version par un autre agent habilité.')];
+  }
+  if (!valider && (motif == null || motif.trim().isEmpty)) return const [RefusRh('MOTIF_REQUIS', 'Un rejet se motive.', 'Écrire le motif du rejet.')];
+  return const [];
+}
+
+/// Les champs qu'écrit la décision (validée : la version n'est plus « à valider » ; rejetée : elle reste marquée, et sort de la vigueur).
+Map<String, Object?> champsDecisionGrilleDe({required bool valider, required String valideur, required String date, String? motif}) => {
+      'decision': valider ? decisionGrilleValidee : decisionGrilleRejetee,
+      'aValider': !valider,
+      'validateur': valideur,
+      'dateDecision': date,
+      if (motif != null && motif.trim().isNotEmpty) 'motifDecision': motif.trim(),
+    };
+
+/// La grille [g] où l'échelon [rang] de la catégorie [categorie] prend le coefficient [coefficient] (et la catégorie le libellé [libelle] s'il est donné) : la base de « Modifier » une ligne,
+/// qui enregistre une NOUVELLE VERSION datée (proposition), jamais une réécriture.
+GrilleSalariale grilleAvecLigne(GrilleSalariale g, {required String categorie, required int rang, required num coefficient, String? libelle, required String dateEffet}) => GrilleSalariale(
+      dateEffet: dateEffet,
+      valeurReference: g.valeurReference,
+      uniteReference: g.uniteReference,
+      dureeEchelonMois: g.dureeEchelonMois,
+      aValider: true,
+      source: g.source,
+      categories: [
+        for (final c in g.categories)
+          c.code != categorie
+              ? c
+              : CategorieGrille(c.code, (libelle == null || libelle.trim().isEmpty) ? c.libelle : libelle.trim(), [
+                  for (final e in c.echelons) e.rang == rang ? EchelonGrille(rang, coefficient) : e,
+                ])
+      ],
+    );
 
 /// Le résultat d'un calcul de salaire de grille : [montant] nul = NON CALCULABLE ([motif] le dit).
 class SalaireGrille {

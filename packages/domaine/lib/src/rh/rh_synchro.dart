@@ -48,7 +48,10 @@ const String valGenreRhRemuneration = 'rh_remuneration';
 const String rhActionProposer = 'proposer';
 const String rhActionDecider = 'decider';
 const String rhActionGrille = 'grille';
-const List<String> rhActionsRemuneration = [rhActionProposer, rhActionDecider, rhActionGrille];
+
+/// La décision (valider, rejeter avec motif) d'une version PROPOSÉE de la grille (Direction, 25/11/2026) : la mère la rejoue sous le geste `rh_valider_remuneration` de l'auteur.
+const String rhActionDeciderGrille = 'grille_decider';
+const List<String> rhActionsRemuneration = [rhActionProposer, rhActionDecider, rhActionGrille, rhActionDeciderGrille];
 
 typedef RefusRhSync = ({String code, String motif, String geste});
 
@@ -261,7 +264,7 @@ VerdictDepot rhRemunerationDeposer({
     'genre': valGenreRhRemuneration,
     'famille': 'rh_remuneration_$action',
     'action': action,
-    'collection': action == rhActionGrille ? colGrillesSalariales : colLignesRemuneration,
+    'collection': action == rhActionGrille || action == rhActionDeciderGrille ? colGrillesSalariales : colLignesRemuneration,
     'cible': cible,
     'libelle': libelle,
     'etat': valDepotDeposee,

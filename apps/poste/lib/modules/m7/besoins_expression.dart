@@ -17,7 +17,7 @@ import 'besoins_commun.dart';
 
 const _libellesVues = {
   'miennes': 'Mes demandes',
-  'arbitrage': 'Arbitrage & validation DAF',
+  'arbitrage': 'Arbitrage & validation Direction',
   'achats': 'Besoins validés — achats & logistique',
   'tous': 'Tous les bons',
 };
@@ -84,7 +84,7 @@ class EcranBesoins extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Tout agent exprime un besoin — papier, produits d’entretien, fournitures, petit matériel : l’écran est ouvert à tous les postes, chacun sur SA vue. La DAF arbitre (valider, rejeter avec motif, demander un complément) ; sa validation informe le comptable et le gestionnaire de stock, qui transforment le besoin en commande puis en distribution. Le bon distingue la quantité demandée de la quantité accordée, et le circuit reste : brouillon → soumis → contrôle stock → validation DA → accordé → préparation → livraison → clôture. Un bon rejeté n’est pas archivé : le service doit pouvoir en lire le motif.';
+      'Tout agent exprime un besoin — papier, produits d’entretien, fournitures, petit matériel : l’écran est ouvert à tous les postes, chacun sur SA vue. La Direction arbitre (valider, rejeter avec motif, demander un complément) ; sa validation informe le comptable et le gestionnaire de stock, qui transforment le besoin en commande puis en distribution. Le bon distingue la quantité demandée de la quantité accordée, et le circuit reste : brouillon → soumis → contrôle stock → validation Direction → accordé → préparation → livraison → clôture. Un bon rejeté n’est pas archivé : le service doit pouvoir en lire le motif.';
 
   @override
   Widget build(BuildContext context) {
@@ -112,7 +112,7 @@ class EcranBesoins extends StatelessWidget with EcranMaquette {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const NoteSigh(
-                        'Exprimez ici vos besoins de fournitures — papier, produits d’entretien, stylos, petit matériel. La DAF arbitre, puis l’achat et la distribution suivent : vous voyez l’avancement sans avoir à le demander.',
+                        'Exprimez ici vos besoins de fournitures — papier, produits d’entretien, stylos, petit matériel. La Direction arbitre, puis l’achat et la distribution suivent : vous voyez l’avancement sans avoir à le demander.',
                         icone: LucideIcons.clipboardPen),
                     const SizedBox(height: 16),
                     tableau('Mes demandes', miennes, 'miennes'),
@@ -133,7 +133,7 @@ class EcranBesoins extends StatelessWidget with EcranMaquette {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const NoteSigh(
-                        'Ces besoins sont accordés par la DAF. Ils deviennent un bon de commande fournisseur ou une distribution directe si l’article est déjà au magasin.',
+                        'Ces besoins sont accordés par la Direction. Ils deviennent un bon de commande fournisseur ou une distribution directe si l’article est déjà au magasin.',
                         ton: TonSigh.succes,
                         icone: LucideIcons.packageCheck),
                     const SizedBox(height: 16),
@@ -154,7 +154,7 @@ class EcranBesoins extends StatelessWidget with EcranMaquette {
                     icone: LucideIcons.userPen,
                     indice: '${nombre(actifs.length)} bon(s) au registre'),
                 KpiSigh(
-                    libelle: 'En attente d’arbitrage DAF',
+                    libelle: 'En attente d’arbitrage Direction',
                     valeur: nombre(aArbitrer.length),
                     icone: LucideIcons.hourglass,
                     ton: TonSigh.attention),
@@ -529,7 +529,7 @@ class _EtatModaleArbitrage extends State<_ModaleArbitrage> {
           requis: !valider,
           col: ColChamp.plein,
           aide: valider
-              ? 'Ce que la DAF souhaite porter à la connaissance de l’achat.'
+              ? 'Ce que la Direction souhaite porter à la connaissance de l’achat.'
               : 'Le service doit pouvoir lire POURQUOI : sans motif, la même demande revient à l’identique.')
     ]);
   }
@@ -738,7 +738,7 @@ class _EtatModaleBon extends State<_ModaleBon> {
           type: TypeChamp.textarea,
           lignes: 2,
           col: ColChamp.plein,
-          aide: 'À quoi cela va servir : c’est ce que la DAF lit pour arbitrer.'),
+          aide: 'À quoi cela va servir : c’est ce que la Direction lit pour arbitrer.'),
     ], r ?? {
       'date': iso(c.aujourdhui),
       'etape': etapeParDefaut(pilote: pilote),

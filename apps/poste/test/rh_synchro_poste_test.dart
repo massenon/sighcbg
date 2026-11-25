@@ -287,5 +287,38 @@ void main() {
       expect(v['auteur'], 'Agent A');
       expect('${v['dateEffet']}', startsWith('2027-01-01'));
     });
+
+    test('25/11/2026 : la DÉCISION d’une version proposée de la grille se dépose ; la mère refuse l’auteur et applique la validation d’un second agent', () async {
+      final rem = RemunerationsPoste(f1, deposer: s1.deposeurRemuneration(role: 'rh', acteur: 'Agent A'));
+      expect(rem.enregistrerVersionGrille(peut: true, grille: GrilleSalariale.depuisFiche({...grilleParDefaut().toFiche(), 'dateEffet': '2027-01-01'}), motif: 'proposée', auteur: 'Agent A'), isEmpty);
+      await tour();
+      sm.traiter();
+      await tour();
+      diffuser();
+      final id = '${mm.collection(colGrillesSalariales).toutes.single['id']}';
+      expect(grilleEstProposition(mm.collection(colGrillesSalariales).parId(id)!), isTrue);
+      // Demande FORGÉE par l'auteur : refusée à la mère.
+      f1.collection(valCollectionDepots).ajouterSansJournal({
+        ...rhRemunerationDeposer(
+                action: rhActionDeciderGrille, cible: id, libelle: 'forgée', role: 'rh', acteur: 'Agent A', poste: 'F1', maintenant: jour, depots: const [], nouvelId: () => 'VDP-FORGE-G', valeurs: {'valider': true})
+            .fiche!
+      });
+      await tour();
+      sm.traiter();
+      final forge = mm.collection(valCollectionDepots).toutes.firstWhere((d) => d['libelle'] == 'forgée');
+      expect(forge['resultatCode'], 'VALIDATEUR_EST_AUTEUR');
+      expect(forge['collection'], colGrillesSalariales);
+      // La DAF (F2) valide : appliqué à la mère, rien d'écrit sur le fileul.
+      final r = RemunerationsPoste(f2, deposer: s2.deposeurRemuneration(role: 'da', acteur: 'Agent B'))
+          .deciderVersionGrille(peut: true, ficheId: id, valider: true, valideur: 'Agent B', aujourdhui: jour);
+      expect(r, isEmpty);
+      expect(f2.collection(colGrillesSalariales).parId(id)!['decision'], isNull, reason: 'rien n’est écrit sur le fileul');
+      await tour();
+      sm.traiter();
+      final g = mm.collection(colGrillesSalariales).parId(id)!;
+      expect(g['decision'], decisionGrilleValidee);
+      expect(g['validateur'], 'Agent B');
+      expect(g['aValider'], isFalse);
+    });
   });
 }

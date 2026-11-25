@@ -208,5 +208,38 @@ void main() {
       expect(gardeGrilleSalarialeRh('modifier', g), startsWith('GRILLE_VERSION_IMMUABLE'));
       expect(gardeGrilleSalarialeRh('archiver', g), startsWith('GRILLE_VERSION_IMMUABLE'));
     });
+
+    test('grille salariale (25/11/2026) : seule la DÉCISION d’une version proposée s’inscrit, jamais par son auteur ; une version rejetée n’est jamais en vigueur', () {
+      final p = {...grilleParDefaut(dateEffet: '2026-12-01').toFiche(), 'id': 'G1', 'auteur': 'Agent RH', 'statut': 'actif'};
+      expect(grilleEstProposition(p), isTrue);
+      final ok = {...p, ...champsDecisionGrilleDe(valider: true, valideur: 'La Direction', date: '2026-11-25')};
+      expect(gardeGrilleSalarialeRh('modifier', ok, p), isNull);
+      expect(grilleEstProposition(ok), isFalse);
+      expect(ok['aValider'], isFalse);
+      expect(gardeGrilleSalarialeRh('modifier', {...p, ...champsDecisionGrilleDe(valider: true, valideur: 'agent rh', date: '2026-11-25')}, p), startsWith('VALIDATEUR_EST_AUTEUR'));
+      expect(gardeGrilleSalarialeRh('modifier', {...ok, 'valeurReference': 10}, p), startsWith('GRILLE_VERSION_IMMUABLE'), reason: 'rien d’autre que la décision');
+      expect(gardeGrilleSalarialeRh('modifier', {...ok, 'decision': 'rejetee'}, ok), startsWith('GRILLE_VERSION_IMMUABLE'), reason: 'une version décidée ne se redécide pas');
+      // Contrôles nommés.
+      expect(controlerDecisionGrille(fiche: p, peutValider: false, valider: true, valideur: 'X').single.code, 'GESTE_RESERVE');
+      expect(controlerDecisionGrille(fiche: null, peutValider: true, valider: true, valideur: 'X').single.code, 'VERSION_INTROUVABLE');
+      expect(controlerDecisionGrille(fiche: p, peutValider: true, valider: true, valideur: 'Agent RH').single.code, 'VALIDATEUR_EST_AUTEUR');
+      expect(controlerDecisionGrille(fiche: p, peutValider: true, valider: false, valideur: 'X', motif: ' ').single.code, 'MOTIF_REQUIS');
+      expect(controlerDecisionGrille(fiche: ok, peutValider: true, valider: true, valideur: 'X').single.code, 'VERSION_DEJA_DECIDEE');
+      expect(controlerDecisionGrille(fiche: p, peutValider: true, valider: false, valideur: 'X', motif: 'Coefficients trop bas'), isEmpty);
+      // Rejetée : hors vigueur, la version d'avant s'applique.
+      final avant = {...grilleParDefaut(dateEffet: '2026-01-01').toFiche(), 'dureeEchelonMois': 12};
+      final rejetee = {...p, ...champsDecisionGrilleDe(valider: false, valideur: 'X', date: '2026-11-25', motif: 'non')};
+      expect(grilleRejetee(rejetee), isTrue);
+      expect(grilleEnVigueur([avant, rejetee], '2026-12-15')!.dureeEchelonMois, 12);
+      // « Modifier » une ligne : nouvelle version proposée, seule la ligne change.
+      final g = grilleParDefaut();
+      final n = grilleAvecLigne(g, categorie: 'C2', rang: 3, coefficient: 140, libelle: 'Exécution', dateEffet: '2027-01-01');
+      expect(n.aValider, isTrue);
+      expect(n.dateEffet, '2027-01-01');
+      expect(n.categorie('C2')!.echelon(3)!.coefficient, 140);
+      expect(n.categorie('C2')!.libelle, 'Exécution');
+      expect(n.categorie('C2')!.echelon(2)!.coefficient, g.categorie('C2')!.echelon(2)!.coefficient);
+      expect(n.categorie('C1')!.libelle, g.categorie('C1')!.libelle);
+    });
   });
 }
