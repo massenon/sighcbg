@@ -1160,7 +1160,7 @@ const List<GesteReserve> gestesReserves = [
       module: 'M3',
       ecran: 'm3-bloc-programmation',
       rolesDefaut: ['dm', 'chirurgien', 'responsable_bloc'],
-      aide: 'Valider (avec la date et le nom du validateur) un texte de consentement rédigé en brouillon : sans cela, aucun patient ne peut le signer. Une version validée ne se réécrit pas, on en ajoute une nouvelle. Origine : le médecin responsable (Directeur Médical) et le chirurgien (décision du 23/11/2026), le Responsable Bloc Opératoire (décision du 25/11/2026).'),
+      aide: 'Valider (avec la date et le nom du validateur) un texte de consentement rédigé en brouillon : sans cela, aucun patient ne peut le signer. Une version validée ne se réécrit pas, on en ajoute une nouvelle. Origine : le médecin responsable (Directeur Médical), le chirurgien (décision du 23/11/2026) et le Responsable Bloc Opératoire (décision du 25/11/2026).'),
   GesteReserve(
       id: gesteConsulterServiceMobile,
       libelle: 'Consulter « Mon service » sur un téléphone',

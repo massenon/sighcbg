@@ -815,7 +815,9 @@ void main() {
       final derives = [c.modules, c.ecrans, c.regles, c.profils];
       for (final (i, k) in fl(a['kpis']).indexed) {
         final w = t.widget<KpiSigh>(find.byWidgetPredicate((w) => w is KpiSigh && w.libelle == k['label']));
-        expect(sp(w.valeur), i < 2 ? sp('${derives[i]}') : sp(k['valeur']), reason: '${k['label']}');
+        // Profils : ceux de la maquette, plus le rôle créé par la Direction le 25/11/2026 (Responsable Bloc Opératoire).
+        final attendu = i < 2 ? '${derives[i]}' : (i == 3 ? '${int.parse(sp(k['valeur'] as String)) + 1}' : k['valeur'] as String);
+        expect(sp(w.valeur), sp(attendu), reason: '${k['label']}');
       }
       for (final mo in fl(a['modules'])) {
         expect(find.text('${mo['resume']}'), findsWidgets, reason: '${mo['titre']}');
