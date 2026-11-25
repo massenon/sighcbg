@@ -64,7 +64,8 @@ void main() {
       for (final tb in lm(tir['tables'])) {
         for (final l in tb['lignes'] as List) {
           for (final cel in (l as List)) {
-            expect(tt, contains('$cel'), reason: 'cellule « $cel »');
+            // Décision du 25/11/2026 : plus aucune mention de note de service à l'écran (« Primes NS 132 » s'affiche « Primes ») ; la maquette, elle, la garde.
+            expect(tt, contains('$cel'.contains('NS') ? sansMentionNoteService('$cel') : '$cel'), reason: 'cellule « $cel »');
           }
         }
       }

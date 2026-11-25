@@ -240,8 +240,19 @@ void main() {
       await a.activer(relais: relais!.url, secretMere: _secretMere, cleClinique: _cleClinique, nomPoste: 'Ancien serveur');
       final (b, sb) = poste('nouvelle');
       addTearDown(sb.arreter);
-      await Future<void>.delayed(const Duration(milliseconds: 600)); // l'ancienne a battu
-      final refus = await refusDe(b.activer(relais: relais!.url, secretMere: _secretMere, cleClinique: _cleClinique, nomPoste: 'Nouveau serveur'));
+      // L'ancienne a battu : attente sur l'ÉTAT (un échange réussi avec le relais), jamais un délai fixe qui dépend de la charge de la machine.
+      final limite = DateTime.now().add(const Duration(seconds: 60));
+      while (sa.mere!.pont.dernierEchangeRelaisMs == 0 && DateTime.now().isBefore(limite)) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+      expect(sa.mere!.pont.dernierEchangeRelaisMs, greaterThan(0), reason: 'l’ancienne mère a échangé avec le relais');
+      // Le relais voit l'ancienne mère VIVANTE : on attend cet état (jamais un instant supposé), avec une échéance large.
+      Object? refus;
+      for (var i = 0; i < 120; i++) {
+        refus = await refusDe(b.activer(relais: relais!.url, secretMere: _secretMere, cleClinique: _cleClinique, nomPoste: 'Nouveau serveur'));
+        if (refus is ActivationRefusee && !refus.remplacementPossible) break;
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
       expect(refus, isA<ActivationRefusee>().having((e) => e.code, 'code', 'mere_deja_active').having((e) => e.etiquetteActuelle, 'ancienne', 'Ancien serveur'));
       expect((refus as ActivationRefusee).remplacementPossible, isFalse, reason: 'l’ancienne mère bat encore : pas de remplacement offert');
       final vivante = await refusDe(b.activer(relais: relais!.url, secretMere: _secretMere, cleClinique: _cleClinique, nomPoste: 'Nouveau serveur', remplacer: true, confirmation: 'Ancien serveur')
