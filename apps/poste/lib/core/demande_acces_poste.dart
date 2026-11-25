@@ -106,7 +106,7 @@ class ServiceDemandeAcces extends ChangeNotifier {
   static String? controlerAdresse(String saisie) {
     final a = accesNormaliserAdresse(saisie);
     if (a.isEmpty) return daRefus(daAdresseCliniqueAbsente).motif;
-    if (!accesAdresseValide(a)) return 'Adresse invalide : saisissez l’adresse de la mère (ex. http://192.168.1.10:9000) ou celle du relais (ex. https://relais.exemple.bj).';
+    if (!accesAdresseValide(a)) return 'Adresse invalide : saisissez l’adresse de la mère avec son port (le port de la mère, 9000 par défaut ; ex. http://192.168.1.10:9000) ou celle du relais (ex. https://relais.exemple.bj).';
     return null;
   }
 

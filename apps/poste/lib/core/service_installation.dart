@@ -178,7 +178,7 @@ class ServiceInstallation extends ChangeNotifier {
   static String? controlerAdresse(String saisie) {
     final a = saisie.trim();
     if (a.isEmpty) return 'L’adresse de la mère est obligatoire.';
-    if (!_adresse.hasMatch(a)) return 'Adresse invalide : saisissez http://adresse:port (ex. http://192.168.1.10:9000).';
+    if (!_adresse.hasMatch(a)) return 'Adresse invalide : saisissez http://adresse:port, avec le port de la mère (9000 par défaut ; ex. http://192.168.1.10:9000).';
     return null;
   }
 

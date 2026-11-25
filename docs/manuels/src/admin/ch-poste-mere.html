@@ -156,7 +156,7 @@
 <div class="encadre info"><span class="titre">Retrouver l’assistant</span><p>Si vous fermez la fenêtre, la petite icône « liste de contrôle » de la barre du haut (info-bulle « Configurations à faire avant l’utilisation ») la rouvre. Tant que l’assistant n’est pas clos, elle reste visible pour l’administrateur. Une fois clos, l’assistant ne se rouvre plus tout seul.</p></div>
 <div class="encadre attention"><span class="titre">Ne faites pas</span><p>Ne fermez pas l’assistant en laissant des étapes à moitié faites sans le noter : il vous les rappellera, mais personne d’autre que l’administrateur ne le voit. Et ne saisissez pas de configuration avant d’avoir activé (ou reporté) l’étape 1 : l’assistant refuse d’ouvrir les étapes suivantes tant que la mère n’est pas réglée.</p></div>
 <h2 id="mere-activer">3.5 Étape 1 : activer la mère</h2>
-<p>Activer la mère, c’est faire de ce poste le poste principal : le logiciel démarre le <b>service de synchronisation</b> (sur le port 9000 du réseau local) et <b>déclare la mère au relais</b>. Le relais n’accepte qu’une seule mère par clinique : une seconde activation est refusée en nommant la mère déjà déclarée.</p>
+<p>Activer la mère, c’est faire de ce poste le poste principal : le logiciel démarre le <b>service de synchronisation</b> (sur le port de la mère du réseau local, 9000 par défaut, réglé à l’installation : 2.4) et <b>déclare la mère au relais</b>. Le relais n’accepte qu’une seule mère par clinique : une seconde activation est refusée en nommant la mère déjà déclarée.</p>
 <h3>Où trouver les trois informations</h3>
 <table class="tableau">
 <thead><tr><th style="width:20%">Information</th><th>À quoi elle ressemble</th><th>Où la trouver</th></tr></thead>
@@ -390,7 +390,7 @@
 <p>Un poste fileul se rattache à la mère avec un <b>code d’appairage</b> : 8 caractères, utilisables <b>une seule fois</b>, et qui expirent après la durée que la mère annonce en les affichant (15 minutes par défaut). La procédure se fait en deux temps : d’abord sur la mère (générer le code), ensuite sur le poste neuf (saisir le code).</p>
 <div class="encadre info"><span class="titre">Ce qu’il faut avoir sous la main</span><ul>
   <li>La <b>mère allumée</b>, avec le logiciel ouvert et le service en marche (écran « Service et démarrage »).</li>
-  <li>L’<b>adresse de la mère</b> sur le réseau de la clinique, de la forme <code>http://192.168.1.10:9000</code> : l’adresse de la machine mère (écran « Réseau local ») suivie du port <code>9000</code>.</li>
+  <li>L’<b>adresse de la mère</b> sur le réseau de la clinique, de la forme <code>http://192.168.1.10:9000</code> : l’adresse de la machine mère (écran « Réseau local ») suivie du port de la mère (<code>9000</code> par défaut).</li>
   <li>Le poste neuf, avec le logiciel installé et jamais lancé en « Première installation ».</li>
 </ul></div>
 <div class="encadre info"><span class="titre">Par où passe la synchronisation d’un fileul</span><p>La clinique a un <b>réseau local</b> où les PC communiquent autour d’un PC central, la mère. Un poste fileul se synchronise donc <b>d’abord par le réseau local</b> : il parle directement à la mère quand elle répond sur le réseau de la clinique (instantané, sans Internet). Quand elle n’y répond pas (poste à distance, panne du réseau local), il passe <b>en secours par le relais web</b> (ADR-0010) : il y dépose ses saisies <b>chiffrées</b> et y relève ce que la mère publie pour lui. Dès que le réseau local revient, il y retourne seul. Le relais ne voit que du chiffré et des tailles ; chaque poste a sa propre clé, que le relais ne connaît pas. Juste après l’appairage, le poste demande ses « lettres de créance » du relais à la mère, sans geste de votre part. Une saisie n’est jamais appliquée deux fois, même si le poste change de chemin au milieu d’un échange.</p>
@@ -401,7 +401,7 @@
   <li><b>Réseau local seul</b> : jamais le relais.</li>
 </ul>
 <p>Le <b>chemin du dernier échange</b> se lit dans la fenêtre « Synchronisation » de la barre supérieure du poste (« Réseau local », « Relais » ou « Hors ligne ») et à la console de la mère, colonne <b>Chemin</b> du tableau des appareils.</p>
-<p><b>Pare-feu :</b> le port <b>9000</b> du PC central (la mère) <b>doit rester ouvert</b> au pare-feu Windows pour le réseau de la clinique : c’est le chemin ordinaire des postes sur site. Le relais n’est qu’un secours pour eux ; il reste le chemin des <b>téléphones</b> et de la <b>copie hors site</b>. Les scans (fichiers numérisés) passent encore par le réseau local seulement. Un poste appairé avant le 24/11/2026, ou une mère sans relais, reste sur le réseau local tant que ses lettres de créance ne sont pas obtenues (il les redemande seul chaque minute quand il joint la mère).</p>
+<p><b>Pare-feu :</b> le port de la mère (<b>9000</b> par défaut) du PC central <b>doit rester ouvert</b> au pare-feu Windows pour le réseau de la clinique : c’est le chemin ordinaire des postes sur site. Le relais n’est qu’un secours pour eux ; il reste le chemin des <b>téléphones</b> et de la <b>copie hors site</b>. Les scans (fichiers numérisés) passent encore par le réseau local seulement. Un poste appairé avant le 24/11/2026, ou une mère sans relais, reste sur le réseau local tant que ses lettres de créance ne sont pas obtenues (il les redemande seul chaque minute quand il joint la mère).</p>
 <p>Deux autres réglages datés (famille « mere ») bornent le volume au relais : <b>enveloppes d’avance par poste fileul</b> (<code>sync.fenetreRelaisFileul</code>, 20 d’attente) et <b>opérations par tranche</b> (<code>sync.trancheRelaisFileul</code>, 300 d’attente : un hébergement mutualisé limite la taille d’une requête). Valeurs d’attente, à valider.</p></div>
 <h3 id="mere-hors-batiment">Appairer un poste hors du bâtiment (par le relais seul)</h3>
 <p>Un poste qui ne peut <b>jamais</b> joindre la mère en réseau local (annexe, domicile d’un médecin) s’appaire par le relais. Il faut un relais configuré à l’activation de la mère.</p>
@@ -417,20 +417,21 @@
 
 <h3 id="mere-changer-relais">Changer de relais</h3>
 <p>Pour déplacer le relais vers un autre hébergement : installer le nouveau relais (guide de déploiement), puis sur la mère, écran <b>Appareils et appairage</b>, <b>Changer de relais</b> : saisir l’adresse du nouveau relais et son secret de la mère (<code>RELAIS_SECRET_MERE</code> de son fichier <code>.env</code>), confirmer. La mère éprouve d’abord le nouveau relais : s’il refuse, rien ne change. Ensuite, chaque appareil passé par le relais est <b>À réappairer</b> (colonne « État » et encadré au-dessus du tableau) ; <b>ses données locales sont gardées</b>. Les postes qui joignent la mère en réseau local se relient seuls ; un téléphone ou un poste hors du bâtiment reçoit un <b>nouveau code</b> (et, pour le poste, une nouvelle clé). Sur un tel poste, la fenêtre « Synchronisation » dit : « Ce poste doit être réappairé : demandez un nouveau code à l’administrateur ». Redémarrer ensuite le service de la mère. Le changement est inscrit au journal d’appairage et annoncé à la cloche.</p>
-<div class="encadre info"><span class="titre">La mère écoute le réseau local</span><p>Dès l’activation, le service de la mère répond sur <b>tout le réseau local</b> de la clinique (port 9000) : un poste installé sur une <b>autre machine</b> peut donc la joindre, à deux conditions : le pare-feu de Windows laisse passer le port 9000, et vous connaissez l’adresse de la mère. Les deux procédures qui suivent expliquent comment faire. Chaque demande reste protégée par les codes et les secrets de la clinique. Si le programme a été construit avec la variable <code>SIGH_ECOUTE=local</code>, la mère ne répond qu’à sa propre machine : l’écran « Réseau local » l’annonce alors par une alerte rouge.</p></div>
-<h3 id="proc-pare-feu">Ouvrir le port 9000 dans le pare-feu Windows</h3>
-<p>À faire <b>une seule fois</b>, sur la machine mère, avant de rattacher le premier fileul : l’installateur ne pose aucune règle. Sans elle, Windows bloque les autres postes et ils affichent « La mère n’a pas répondu ». La procédure complète, avec la vérification du profil réseau, est en 2.6.</p>
+<div class="encadre info"><span class="titre">La mère écoute le réseau local</span><p>Dès l’activation, le service de la mère répond sur <b>tout le réseau local</b> de la clinique (port de la mère, 9000 par défaut) : un poste installé sur une <b>autre machine</b> peut donc la joindre, à deux conditions : le pare-feu de Windows laisse passer ce port, et vous connaissez l’adresse de la mère. Les deux procédures qui suivent expliquent comment faire. Chaque demande reste protégée par les codes et les secrets de la clinique. Si le programme a été construit avec la variable <code>SIGH_ECOUTE=local</code>, la mère ne répond qu’à sa propre machine : l’écran « Réseau local » l’annonce alors par une alerte rouge.</p></div>
+<h3 id="proc-pare-feu">Ouvrir le port de la mère dans le pare-feu Windows</h3>
+<p>L’installateur pose la règle sur un poste mère quand la case <b>Autoriser les autres postes de la clinique à joindre cette mère</b> est cochée (règle « SIGH-CBG, poste mère (port 9000) », profil Privé, retirée à la désinstallation) ; la voir : <code>Get-NetFirewallRule -DisplayName "SIGH-CBG, poste mère*"</code>. Si la case a été décochée, la poser <b>une seule fois</b> à la main, sur la machine mère, avant de rattacher le premier fileul. Sans elle, Windows bloque les autres postes et ils affichent « La mère n’a pas répondu ». La procédure complète, avec la vérification du profil réseau, est en 2.6.</p>
 <ol class="etapes">
   <li>Ouvrir une invite de commandes <b>en administrateur</b> (Démarrer, taper <b>cmd</b>, clic droit, <b>Exécuter en tant qu’administrateur</b>).</li>
   <li>Saisir la commande, ou la copier depuis la carte <b>Pare-feu Windows du serveur</b> de l’écran <b>Réseau local</b> (bouton <b>Copier</b>) :
-<pre>netsh advfirewall firewall add rule name="SIGH-CBG mere" dir=in action=allow protocol=TCP localport=9000 profile=private</pre></li>
+<pre>netsh advfirewall firewall add rule name="SIGH-CBG, poste mère (port 9000)" dir=in action=allow protocol=TCP localport=9000 profile=private</pre>
+(9000 : le port de la mère par défaut ; la carte de l’écran y met le port en service.)</li>
   <li>Windows répond « Ok. ». Le réseau du serveur doit être classé « Privé » (2.6).</li>
-  <li>Depuis un autre poste : <code>Test-NetConnection &lt;adresse du serveur&gt; -Port 9000</code> doit dire <code>TcpTestSucceeded : True</code> (2.7).</li>
+  <li>Depuis un autre poste : <code>Test-NetConnection &lt;adresse du serveur&gt; -Port 9000</code> (avec le port de la mère) doit dire <code>TcpTestSucceeded : True</code> (2.7).</li>
 </ol>
-<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>« Accès refusé » ➔ l’invite de commandes n’a pas été ouverte en administrateur : recommencer l’étape 1.</li><li>Les fileuls affichent toujours « La mère n’a pas répondu » ➔ vérifier l’adresse (procédure suivante), que la mère est allumée avec son logiciel ouvert, que le réseau du serveur est « Privé », et que les deux machines sont sur le même réseau (2.11).</li><li>Une autre protection (antivirus avec pare-feu intégré) bloque encore le port 9000 ➔ y autoriser le même port.</li></ul></div>
-<div class="encadre attention"><span class="titre">Ce qu’il ne faut pas faire</span><ul><li>Ne <b>jamais</b> faire suivre le port 9000 de la box Internet vers la mère : il est réservé aux postes de la clinique.</li></ul></div>
+<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>« Accès refusé » ➔ l’invite de commandes n’a pas été ouverte en administrateur : recommencer l’étape 1.</li><li>Les fileuls affichent toujours « La mère n’a pas répondu » ➔ vérifier l’adresse (procédure suivante), que la mère est allumée avec son logiciel ouvert, que le réseau du serveur est « Privé », et que les deux machines sont sur le même réseau (2.11).</li><li>Une autre protection (antivirus avec pare-feu intégré) bloque encore le port de la mère ➔ y autoriser le même port.</li></ul></div>
+<div class="encadre attention"><span class="titre">Ce qu’il ne faut pas faire</span><ul><li>Ne <b>jamais</b> faire suivre le port de la mère depuis la box Internet vers la mère : il est réservé aux postes de la clinique.</li></ul></div>
 <h3 id="proc-adresse-mere">Trouver l’adresse de la mère</h3>
-<p>Les fileuls ont besoin de l’adresse de la mère sous la forme <code>http://192.168.1.10:9000</code> : l’adresse de la machine suivie de <code>:9000</code>.</p>
+<p>Les fileuls ont besoin de l’adresse de la mère sous la forme <code>http://192.168.1.10:9000</code> : l’adresse de la machine suivie du port de la mère (<code>:9000</code> par défaut).</p>
 <ol class="etapes">
   <li>Sur la mère, ouvrir <b>Poste mère ➔ Plateforme locale ➔ Réseau local</b>. Le tableau <b>Adresse à saisir sur les autres postes</b> donne, pour chaque adresse IPv4 de la machine, l’<b>adresse complète</b> à saisir ; le bouton <b>Copier</b> la met dans le presse-papiers.</li>
   <li>Choisir la ligne de la carte <b>Ethernet</b> branchée à la baie. La colonne <b>Origine</b> dit si l’adresse est fixe ou « non fixe (DHCP) » : une adresse non fixe doit être réservée au routeur (2.3).</li>
@@ -490,7 +491,7 @@
 <h3 id="proc-rejoindre">Côté poste neuf : saisir le code (écran « Rejoindre une clinique »)</h3>
 <ol class="etapes">
   <li>Sur le poste neuf, au premier lancement, cliquer sur <b>Rejoindre une clinique existante</b> (jamais sur « Première installation »).</li>
-  <li>Saisir l’<b>Adresse de la mère</b>, par exemple <code>http://192.168.1.10:9000</code>. Le champ contient déjà « http:// » : complétez-le.</li>
+  <li>Saisir l’<b>Adresse de la mère</b>, par exemple <code>http://192.168.1.10:9000</code> (l’adresse du serveur suivie du port de la mère, 9000 par défaut). Le champ contient déjà « http:// » : complétez-le.</li>
   <li>Saisir le <b>Code d’appairage ou de reprise</b> reçu (les minuscules sont acceptées).</li>
   <li>Cliquer sur <b>Rejoindre</b>.</li>
   <li>L’écran <b>Réception de la configuration</b> s’affiche : la mère diffuse sa configuration et les comptes de la clinique, cela prend quelques secondes.</li>
@@ -562,7 +563,7 @@
 <table class="tableau">
 <thead><tr><th style="width:34%">Message affiché</th><th>Ce que cela veut dire</th><th>Que faire</th></tr></thead>
 <tbody>
-<tr><td>« Adresse invalide : saisissez http://adresse:port (ex. http://192.168.1.10:9000). »</td><td>L’adresse n’a pas la forme attendue (il manque « http:// », ou le port).</td><td>Recopier l’adresse de la mère avec son port, sans espace.</td></tr>
+<tr><td>« Adresse invalide : saisissez http://adresse:port, avec le port de la mère (9000 par défaut ; ex. http://192.168.1.10:9000). »</td><td>L’adresse n’a pas la forme attendue (il manque « http:// », ou le port).</td><td>Recopier l’adresse de la mère avec son port, sans espace.</td></tr>
 <tr><td>« Ce code d’appairage a expiré. Demandez-en un nouveau sur la mère. »</td><td>Le code n’est plus valable (durée dépassée).</td><td>Générer un nouveau code sur la mère et le saisir tout de suite.</td></tr>
 <tr><td>« Ce code d’appairage a déjà servi. Demandez-en un nouveau sur la mère. »</td><td>Un code ne sert qu’une fois.</td><td>Générer un nouveau code. Si ce poste n’a pas servi, vérifier qu’un autre poste ne l’a pas utilisé.</td></tr>
 <tr><td>« Code d’appairage inconnu. Vérifiez-le ou demandez-en un nouveau sur la mère. »</td><td>Le code ne correspond à aucun code émis.</td><td>Vérifier chaque caractère (confusions O et 0, I et 1), sinon en demander un nouveau.</td></tr>
@@ -1275,7 +1276,7 @@
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
-  <li>Quatre indicateurs : <b>Mode de ce poste</b> (« Poste mère » ou « Poste fileul »), <b>Service</b> (« En marche », « Arrêté » ou « Démarré, ne répond pas »), <b>Démarrage automatique</b> (« non disponible » : le service ne démarre pas avec Windows, il tourne tant que le logiciel est ouvert), <b>Port</b> (9000).</li>
+  <li>Quatre indicateurs : <b>Mode de ce poste</b> (« Poste mère » ou « Poste fileul »), <b>Service</b> (« En marche », « Arrêté » ou « Démarré, ne répond pas »), <b>Démarrage automatique</b> (« À l’ouverture de session (lancé réduit) » quand la tâche planifiée « SIGH-CBG, poste mère » a lancé le logiciel ; sinon « non disponible » : l’écran n’interroge pas la tâche, qui se voit par <code>Get-ScheduledTask</code>, 2.13 ; le service tourne tant que le logiciel est ouvert), <b>Port</b> (le port de la mère en service, 9000 par défaut, et sa source).</li>
   <li>Le tableau <b>Configuration</b> : nom du poste, identifiant, relais, date d’activation, adresse d’administration, adresse d’écoute (0.0.0.0 : tout le réseau local ; 127.0.0.1 seulement si le programme a été construit avec la variable <code>SIGH_ECOUTE=local</code>), base de dépôt.</li>
 </ul>
 <p><b>Les boutons, un par un.</b></p>
@@ -1326,10 +1327,11 @@
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
-  <li>Quatre indicateurs : <b>Port</b> (9000), <b>Service</b> (« À l’écoute », « N’écoute pas » avec le refus <code>mere_injoignable</code>, ou « À l’écoute sur cette machine seulement » en rouge), <b>Adresses IPv4</b> (nombre d’adresses de la machine ; « non disponible » avec <code>AUCUNE_ADRESSE_RESEAU</code> sans interface), <b>Postes joignables</b> (d’après le dernier contact, moins de 30 minutes, pas un test réseau).</li>
+  <li>Quatre indicateurs : <b>Port</b> (le port de la mère en service, 9000 par défaut, avec sa source : « réglé par l’installation » ou « par défaut, à valider »), <b>Service</b> (« À l’écoute », « N’écoute pas » avec le refus <code>mere_injoignable</code>, ou « À l’écoute sur cette machine seulement » en rouge), <b>Adresses IPv4</b> (nombre d’adresses de la machine ; « non disponible » avec <code>AUCUNE_ADRESSE_RESEAU</code> sans interface), <b>Postes joignables</b> (d’après le dernier contact, moins de 30 minutes, pas un test réseau).</li>
+  <li>Un refus nommé du port, en rouge, avec son geste : <code>PORT_OCCUPE</code> (un autre programme tient le port au démarrage de la mère ; le logiciel réessaie chaque minute) ou <code>PORT_INVALIDE</code> (la clé <code>"port"</code> de <code>config-clinique.json</code> est ignorée, 9000 s’applique) (2.4, 2.11).</li>
   <li>Une alerte rouge n’apparaît que si le programme a été construit pour n’écouter que la machine mère (<code>SIGH_ECOUTE=local</code>) : aucun autre poste ne peut alors la joindre.</li>
-  <li>Le tableau <b>Adresse à saisir sur les autres postes</b> : interface, adresse IPv4, adresse complète <code>http://adresse:9000</code>, origine (« Adresse fixe », « Adresse non fixe (DHCP) », « Adresse automatique : aucun serveur DHCP joint », ou « non détectée » quand Windows ne la dit pas) et un bouton <b>Copier</b> par adresse.</li>
-  <li>La carte <b>Pare-feu Windows du serveur</b> : la commande <code>netsh</code> à lancer en administrateur (profil Privé), avec <b>Copier</b>.</li>
+  <li>Le tableau <b>Adresse à saisir sur les autres postes</b> : interface, adresse IPv4, adresse complète <code>http://adresse:port</code> (le port de la mère), origine (« Adresse fixe », « Adresse non fixe (DHCP) », « Adresse automatique : aucun serveur DHCP joint », ou « non détectée » quand Windows ne la dit pas) et un bouton <b>Copier</b> par adresse.</li>
+  <li>La carte <b>Pare-feu Windows du serveur</b> : la commande <code>netsh</code> à lancer en administrateur si la case du pare-feu a été décochée à l’installation (règle « SIGH-CBG, poste mère (port N) », profil Privé), avec <b>Copier</b>.</li>
 </ul>
 <p><b>Les boutons, un par un.</b></p>
 <ul>
@@ -1338,7 +1340,7 @@
 </ul>
 <p><b>Après un clic.</b> Le test affiche « Joignable » ou « Injoignable » pour chaque adresse.</p>
 <div class="encadre attention"><span class="titre">Ce qu’il ne faut pas faire</span><ul>
-  <li>Ne pas ouvrir le port 9000 à Internet : il est réservé aux postes de la clinique.</li>
+  <li>Ne pas ouvrir le port de la mère à Internet : il est réservé aux postes de la clinique.</li>
 </ul></div>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>« Postes joignables 3 sur 4 » ➔ voir quel poste est en retard à « Appareils et appairage ».</li><li>Un fileul d’une autre machine ne se connecte pas ➔ règle de pare-feu, profil réseau et adresse : voir 2.6, 2.7 et 2.11.</li></ul></div>
 <h3 id="ecran-planificateur">Planificateur</h3>

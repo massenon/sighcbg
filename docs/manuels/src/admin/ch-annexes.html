@@ -1007,7 +1007,7 @@
 <h1 class="chap annexe" id="ann-e"><span class="no">E.</span> Mère, fileuls et continuité de service</h1>
 <p class="chapo">Une validation à faire n’empêche jamais un fileul de travailler. Le validateur valide depuis n’importe quel poste ; la mère applique.</p>
 <h2 id="mere-service">E.1 Le service de la mère</h2>
-<p>Le service de synchronisation démarre à l’activation, puis à chaque lancement du poste mère. Il écoute sur le port <code>9000</code> du réseau local.</p>
+<p>Le service de synchronisation démarre à l’activation, puis à chaque lancement du poste mère. Il écoute sur le port de la mère du réseau local (<code>9000</code> par défaut, réglé à l’installation : 2.4). Sur le serveur, la tâche planifiée « SIGH-CBG, poste mère » relance le logiciel à l’ouverture de session (2.13).</p>
 <ul>
 <li><b>Arrêter</b> le service suspend la synchronisation : les postes gardent leurs gestes en file et les renvoient au redémarrage.</li>
 <li><b>Désactiver le mode mère</b> arrête le service, libère la place de mère au relais et rend au poste le mode fileul. Les données sont conservées.</li>
@@ -1045,7 +1045,7 @@
 </ul>
 <div class="encadre info" data-titre="Secours : l’appel direct à la mère">
 <p>L’appel au service local de la mère, avec son secret d’administration, reste possible si l’écran est indisponible. <b>Il ne passe par aucune des gardes de l’écran</b> : pas de contrôle du geste réservé, pas de ligne au journal d’audit du poste. La mère refuse néanmoins <code>deja_repris</code> à l’émission.</p>
-<pre>curl.exe -X POST http://&lt;adresse-de-la-mère&gt;:9000/admin/code ^
+<pre>curl.exe -X POST http://&lt;adresse-de-la-mère&gt;:&lt;port de la mère, 9000 par défaut&gt;/admin/code ^
   -H "x-admin: &lt;secret d’administration&gt;" -H "content-type: application/json" ^
   -d "{\"etiquette\":\"Caisse principale\",\"reprise\":\"&lt;identifiant de l’ancien poste&gt;\"}"</pre>
 </div>
