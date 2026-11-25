@@ -287,7 +287,7 @@
   <li>Saisir le <b>Motif du changement</b> (obligatoire) : d’où vient ce prix (« Grille tarifaire reçue de la Direction »).</li>
   <li>Cliquer sur <b>Enregistrer</b> pour <b>proposer</b> le prix (repère 2), ou sur <b>Valider</b> pour le <b>mettre en vigueur</b> tout de suite (repère 3, si vous décidez les prix).</li>
 </ol>
-<figure class="capture" data-capture="captures/cfg-08-tarifs-tarifer-vide" data-recadrage="200,0,1040,760" data-cibles='[{"cle": "kit:champ:prixNonAssure", "de": "gauche", "num": 1}, {"cle": "kit:champ:motif", "de": "gauche", "num": 2}, {"bouton": "Enregistrer", "de": "haut", "num": 3}, {"bouton": "Valider", "de": "haut", "num": 4}]'>
+<figure class="capture" data-capture="captures/cfg-08-tarifs-tarifer-vide" data-recadrage="200,0,1040,910" data-cibles='[{"cle": "kit:champ:prixNonAssure", "de": "gauche", "num": 1}, {"cle": "kit:champ:motif", "de": "gauche", "num": 2}, {"bouton": "Enregistrer", "de": "haut", "num": 3}, {"bouton": "Valider", "de": "haut", "num": 4}]'>
 <figcaption>La fenêtre « Proposer un changement de prix » pour la consultation généraliste (MG01). Le secteur est déjà posé.</figcaption>
 </figure>
 <ul class="legende-fleches">
@@ -296,13 +296,13 @@
 <li><span class="num-rouge">3</span>Dépose la proposition (rien ne change avant le Oui).</li>
 <li><span class="num-rouge">4</span>Met le prix en vigueur à sa date d’effet.</li>
 </ul>
-<figure class="capture" data-capture="captures/cfg-09-tarifs-tarifer-refus" data-recadrage="200,0,1240,760" data-cibles='[{"cle": "kit:champ:prixNonAssure", "de": "gauche", "num": 1}]'>
+<figure class="capture" data-capture="captures/cfg-09-tarifs-tarifer-refus" data-recadrage="200,0,1240,950" data-cibles='[{"cle": "kit:champ:prixNonAssure", "de": "gauche", "num": 1}]'>
 <figcaption>Refus nommé : sans prix ni motif, « Le formulaire comporte des erreurs » ; chaque champ en cause dit « Ce champ est obligatoire ». Rien n’est enregistré.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Champ en erreur.</li>
 </ul>
-<figure class="capture" data-capture="captures/cfg-10-tarifs-tarifer-rempli" data-recadrage="200,0,1040,760" data-cibles='[{"bouton": "Enregistrer", "de": "haut", "num": 1}, {"bouton": "Valider", "de": "haut", "num": 2}]'>
+<figure class="capture" data-capture="captures/cfg-10-tarifs-tarifer-rempli" data-recadrage="200,0,1040,910" data-cibles='[{"bouton": "Enregistrer", "de": "haut", "num": 1}, {"bouton": "Valider", "de": "haut", "num": 2}]'>
 <figcaption>La fenêtre remplie : 5 000 FCFA non assuré, 3 000 FCFA assuré, motif saisi.</figcaption>
 </figure>
 <ul class="legende-fleches">
@@ -546,14 +546,14 @@
   <li>Le tarif de la ligne apparaît ; le type est rattaché à sa prestation (code CERT-…). Pour le changer plus tard : <b>Modifier le prix</b>, qui ouvre « Proposer un changement de prix » sur la prestation rattachée (même quand le type la désigne par sa ligne de grille, par exemple MT-FAP).</li>
   <li><b>Modifier</b> (le crayon) ouvre la fiche du type, préremplie, avec le <b>Texte en vigueur</b> dans l’éditeur de texte riche. Changer le texte pose une nouvelle version datée du jour : le <b>Motif de la modification du texte</b> est alors obligatoire ; l’ancienne version est conservée et aucun certificat délivré ne change. Sans le droit « Régler les modèles de texte des certificats », le texte se lit sans se modifier.</li>
 </ol>
-<figure class="capture" data-capture="captures/cfg-53-pieces-tarifer" data-recadrage="200,0,1040,760" data-cibles='[{"cle": "kit:champ:prixNonAssure", "de": "gauche", "num": 1}, {"bouton": "Valider", "de": "haut", "num": 2}]'>
-<figcaption>Tarifer le type « Certificat prénuptial » : la fenêtre « Proposer un changement de prix ».</figcaption>
+<figure class="capture" data-capture="captures/cfg-53-pieces-tarifer" data-recadrage="370,40,700,1020" data-cibles='[{"cle": "kit:champ:prixNonAssure", "de": "gauche", "num": 1}, {"bouton": "Valider", "de": "haut", "num": 2}]'>
+<figcaption>Tarifer le type « Certificat prénuptial » : la fenêtre « Fixer le prix ».</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Prix du certificat.</li>
 <li><span class="num-rouge">2</span>Met le prix en vigueur.</li>
 </ul>
-<figure class="capture" data-capture="captures/cfg-54-pieces-tarifer-rempli" data-recadrage="200,0,1040,760" data-cibles='[]'>
+<figure class="capture" data-capture="captures/cfg-54-pieces-tarifer-rempli" data-recadrage="370,40,700,1020" data-cibles='[]'>
 <figcaption>Prix et motif saisis.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-55-pieces-tarife" data-recadrage="0,0,1440,700" data-cibles='[]'>
@@ -564,6 +564,9 @@
 </figure>
 <figure class="capture" data-capture="captures/cfg-57-pieces-collision" data-recadrage="0,0,1440,700" data-cibles='[]'>
 <figcaption>Recherche « CMA » : deux types portent le sigle CMA, la mention « collision » les signale.</figcaption>
+</figure>
+<figure class="capture" data-capture="captures/cfg-205-pieces-modifier-editeur-riche" data-recadrage="260,30,920,930" data-cibles='[]'>
+<figcaption>« Modifier » (rôle Direction) : le texte en vigueur dans l’éditeur de texte riche, avec « Insérer une variable ».</figcaption>
 </figure>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
@@ -600,7 +603,7 @@
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Poser ou changer le prix du type.</li>
 </ul>
-<figure class="capture" data-capture="captures/cfg-78-consultation-proposer" data-recadrage="200,0,1040,760" data-cibles='[]'>
+<figure class="capture" data-capture="captures/cfg-78-consultation-proposer" data-recadrage="200,0,1040,910" data-cibles='[]'>
 <figcaption>La fenêtre de prix ouverte depuis la ligne.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-77-consultation-tarifs-apres" data-recadrage="0,0,1440,900" data-cibles='[]'>
@@ -1511,7 +1514,7 @@
 <tr><td><code>caisse.compteProduitAvoir</code></td><td>706000</td><td>Compte débité par un avoir (produit ou rabais).</td></tr>
 </table>
 <div class="encadre attention" data-titre="Attention : comptes à valider par le comptable">
-<p>Les cinq comptes ci-dessus sont des <b>valeurs de départ « à valider »</b>. Les comptes <b>4191, 471, 658 et 758 ne figurent pas au plan comptable semé du jeu</b> : le comptable les crée dans le plan ou remplace les paramètres. Un avoir ou un crédit antérieur à la décision de la Direction du 23 novembre 2026, écrit au compte 411, se reclasse à la main vers le 4191.</p>
+<p>Les cinq comptes ci-dessus sont des <b>valeurs de départ « à valider »</b>. Les comptes <b>4191, 471, 658 et 758 ne figurent pas au plan comptable semé du jeu</b> : le comptable les crée dans le plan ou remplace les paramètres. Un avoir ou un crédit antérieur au 23 novembre 2026, écrit au compte 411, se reclasse à la main vers le 4191.</p>
 </div>
 <h3>Comment la caisse écrit : écritures du crédit patient et de l’écart</h3>
 <table class="simple">

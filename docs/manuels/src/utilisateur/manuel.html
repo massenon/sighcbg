@@ -151,7 +151,7 @@
 <h2 id="ins-rejoindre">Rejoindre une clinique existante</h2>
 <div class="tache">
 <p class="but">Vous reliez ce poste à la mère de la clinique.</p>
-<p class="prerequis">l’adresse de la mère et un <strong>code d’appairage</strong> affiché sur la console de la mère. Si ce poste en <strong>remplace un autre</strong>, c’est un <strong>code de reprise</strong> (voir « Remplacer un poste fileul : la reprise d’un poste »).</p>
+<p class="prerequis">l’adresse de la mère et un <strong>code d’appairage</strong> remis par l’administrateur (il le génère sur la mère, écran « Appareils et appairage »). Si ce poste en <strong>remplace un autre</strong>, c’est un <strong>code de reprise</strong> (voir « Remplacer un poste fileul : la reprise d’un poste »).</p>
 <p class="chemin">Installation du poste ➔ Rejoindre une clinique existante</p>
 <ol class="etapes">
   <li>Saisissez l’<strong>Adresse de la mère</strong>, sous la forme http://adresse:port (par exemple http://192.168.1.10:9000).</li>
@@ -174,7 +174,7 @@
 <ol class="etapes">
   <li>Saisissez votre <strong>Nom complet</strong>.</li>
   <li>Choisissez votre <strong>Rôle souhaité</strong> dans la liste (les rôles de la clinique, sauf ceux qui gèrent le système, qui ne se demandent pas ; l’administrateur peut vous en accorder un autre).</li>
-  <li>Saisissez l’<strong>Identifiant</strong> que vous souhaitez (forme <em>prenom.nom</em>), puis votre <strong>Mot de passe</strong> et sa <strong>confirmation</strong> : les règles s’affichent sous le champ. Ce mot de passe reste le vôtre : il est chiffré sur ce poste et ne voyage jamais en clair.</li>
+  <li>Saisissez l’<strong>Identifiant</strong> que vous souhaitez (forme <em>prenom.nom</em>), puis votre <strong>Mot de passe</strong> et sa <strong>confirmation</strong> : les règles s’affichent sous le champ. Ce mot de passe reste le vôtre : seule son empreinte part vers la clinique.</li>
   <li>Cliquez sur <strong>Envoyer la demande</strong>. L’écran <strong>En attente de rattachement</strong> s’affiche : statut, date d’envoi, rôle souhaité, date limite de la demande.</li>
   <li>Attendez la décision : l’écran s’actualise seul ; <strong>Actualiser l’état</strong> interroge la clinique tout de suite (<strong>Renvoyer</strong> fait repartir une demande pas encore arrivée). Si la réponse tarde, <strong>Relancer l’administrateur</strong> : la mère reçoit la relance comme une notification ; une relance par délai réglé par la clinique (30 minutes proposées, à valider), sinon le refus « L’administrateur vient d’être relancé : prochaine relance possible dans … min ». Une fois approuvée, le poste se rattache sans saisie de code et reçoit la configuration : cliquez sur <strong>Aller à la connexion</strong> et connectez-vous avec l’identifiant et le mot de passe choisis.</li>
 </ol>
@@ -1427,7 +1427,7 @@
   <li>Dans <strong>RÉMUNÉRATION ET COUVERTURE SOCIALE</strong>, le <strong>Salaire de base (FCFA)</strong> est obligatoire. Le <strong>Numéro CNSS</strong> est facultatif.</li>
   <li>Cliquez sur <strong>Créer</strong>.</li>
 </ol>
-<figure class="capture" data-capture="captures/160-personnel-nouveau" data-recadrage="270,40,900,1050" data-cibles='[{"cle":"kit:champ:dateEmbauche","de":"droite","long":60,"num":3},{"cle":"kit:champ:salaireBase","de":"droite","long":60,"num":4},{"bouton":"Créer","de":"haut","long":50,"num":5}]'>
+<figure class="capture" data-capture="captures/160-personnel-nouveau" data-recadrage="270,40,900,1260" data-cibles='[{"cle":"kit:champ:dateEmbauche","de":"droite","long":60,"num":3},{"cle":"kit:champ:salaireBase","de":"droite","long":60,"num":4},{"bouton":"Créer","de":"haut","long":50,"num":5}]'>
   <figcaption>La fenêtre <strong>Nouvel agent</strong> (les listes <strong>Fonction</strong> et <strong>Service</strong> présélectionnent leur première entrée : vérifiez-les).</figcaption>
 </figure>
 </div>
@@ -2239,7 +2239,7 @@
 <figure class="capture" data-capture="captures/191-reprise-modale" data-recadrage="300,40,840,400" data-cibles='[{"cle":"rep:etiquette","de":"gauche","long":50,"num":1},{"cle":"rep:confirmer","de":"gauche","long":50,"num":2}]'>
   <figcaption>La fenêtre <strong>Reprendre l’identité de « … »</strong> : <span class="pastille">1</span> le nom du poste neuf, <span class="pastille">2</span> <strong>Générer le code</strong>.</figcaption>
 </figure>
-<figure class="capture" data-capture="captures/192-reprise-code" data-recadrage="300,40,840,320" data-cibles='[{"cle":"rep:copier","de":"gauche","long":50,"num":1}]'>
+<figure class="capture" data-capture="captures/192-reprise-code" data-recadrage="300,40,840,350" data-cibles='[{"cle":"rep:copier","de":"gauche","long":50,"num":1}]'>
   <figcaption>Le <strong>Code de reprise</strong>, affiché une seule fois, avec sa durée de validité : <span class="pastille">1</span> <strong>Copier le code</strong>. Le code de la capture est un code d’exemple.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/193-reprise-emis" data-recadrage="0,230,1440,230">

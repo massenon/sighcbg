@@ -209,6 +209,25 @@
   <li><b>Elle bat encore</b> (elle tourne sur un autre poste) : rien n’est proposé. Le geste affiché : arrêter d’abord l’ancienne mère (Désactiver le mode mère sur ce poste), puis recommencer. Un remplacement forcé serait refusé <code>mere_vivante</code>.</li>
   <li><b>Elle ne bat plus</b> (poste réinstallé, disque changé, reprise après sinistre) : le bouton <b>Remplacer la mère</b> apparaît. Une confirmation renforcée demande de <b>recopier le nom de l’ancienne mère</b> ; un autre nom est refusé (<code>confirmation_remplacement_invalide</code>), à l’écran puis au relais. Le remplacement, comme chaque refus, est inscrit au journal du relais (<code>mere_remplacee</code>, <code>mere_remplacement_refuse</code>).</li>
 </ul>
+<ol class="etapes">
+  <li>Dans la fenêtre <b>Activer la mère</b>, saisir l’adresse du relais, le secret de la mère et la clé de clinique, puis cliquer sur <b>Activer</b>.</li>
+  <li>Le refus <code>mere_deja_active</code> s’affiche avec le nom de l’ancienne mère ; si elle ne bat plus, cliquer sur <b>Remplacer la mère</b>.</li>
+  <li>Dans la fenêtre <b>Remplacer la mère</b>, recopier le nom de l’ancienne mère tel qu’il est affiché, puis cliquer sur <b>Remplacer</b>.</li>
+</ol>
+<figure class="capture" data-capture="captures/mere-123-activation-mere-silencieuse" data-recadrage="370,40,700,700" data-cibles='[{"cle": "ins:erreur-activation", "de": "gauche", "long": 60, "num": 1}, {"cle": "ins:remplacer-mere", "de": "gauche", "long": 60, "num": 2}]'>
+  <figcaption>Une mère silencieuse est déjà déclarée : le bouton « Remplacer la mère » apparaît.</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">1</span>Le refus nommé, avec le nom de l’ancienne mère (exemple).</li>
+  <li><span class="num-rouge">2</span><b>Remplacer la mère</b>.</li>
+</ul>
+<figure class="capture" data-capture="captures/mere-125-remplacer-la-mere-nom-recopie" data-recadrage="386,0,668,400" data-cibles='[{"cle": "ins:remplacer-confirmation", "de": "gauche", "long": 60, "num": 1}, {"cle": "ins:remplacer-valider", "de": "bas", "long": 50, "num": 2}]'>
+  <figcaption>La confirmation renforcée : le nom de l’ancienne mère est recopié avant « Remplacer ».</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">1</span>Le nom de l’ancienne mère, recopié.</li>
+  <li><span class="num-rouge">2</span><b>Remplacer</b>.</li>
+</ul>
 <p>Le même bouton existe à l’écran « Ce poste » (Système ➔ Ce poste), avec la même confirmation.</p>
 <figure class="capture" data-capture="captures/mere-12-activation-secret-refuse" data-recadrage="162,0,1116,812" data-cibles='[]'>
   <figcaption>Secret refusé : « Le secret de la mère est refusé par le relais. »</figcaption>
@@ -374,10 +393,10 @@
   <li>L’<b>adresse de la mère</b> sur le réseau de la clinique, de la forme <code>http://192.168.1.10:9000</code> : l’adresse de la machine mère (écran « Réseau local ») suivie du port <code>9000</code>.</li>
   <li>Le poste neuf, avec le logiciel installé et jamais lancé en « Première installation ».</li>
 </ul></div>
-<div class="encadre info"><span class="titre">Par où passe la synchronisation d’un fileul (décisions du 24/11/2026)</span><p>La clinique a un <b>réseau local</b> où les PC communiquent autour d’un PC central, la mère. Un poste fileul se synchronise donc <b>d’abord par le réseau local</b> : il parle directement à la mère quand elle répond sur le réseau de la clinique (instantané, sans Internet). Quand elle n’y répond pas (poste à distance, panne du réseau local), il passe <b>en secours par le relais web</b> (ADR-0010) : il y dépose ses saisies <b>chiffrées</b> et y relève ce que la mère publie pour lui. Dès que le réseau local revient, il y retourne seul. Le relais ne voit que du chiffré et des tailles ; chaque poste a sa propre clé, que le relais ne connaît pas. Juste après l’appairage, le poste demande ses « lettres de créance » du relais à la mère, sans geste de votre part. Une saisie n’est jamais appliquée deux fois, même si le poste change de chemin au milieu d’un échange.</p>
+<div class="encadre info"><span class="titre">Par où passe la synchronisation d’un fileul</span><p>La clinique a un <b>réseau local</b> où les PC communiquent autour d’un PC central, la mère. Un poste fileul se synchronise donc <b>d’abord par le réseau local</b> : il parle directement à la mère quand elle répond sur le réseau de la clinique (instantané, sans Internet). Quand elle n’y répond pas (poste à distance, panne du réseau local), il passe <b>en secours par le relais web</b> (ADR-0010) : il y dépose ses saisies <b>chiffrées</b> et y relève ce que la mère publie pour lui. Dès que le réseau local revient, il y retourne seul. Le relais ne voit que du chiffré et des tailles ; chaque poste a sa propre clé, que le relais ne connaît pas. Juste après l’appairage, le poste demande ses « lettres de créance » du relais à la mère, sans geste de votre part. Une saisie n’est jamais appliquée deux fois, même si le poste change de chemin au milieu d’un échange.</p>
 <p>Le chemin se règle pour toute la clinique par le paramètre <b>Synchronisation : chemin des postes fileuls vers la mère</b> (<code>sync.cheminFileul</code>, famille « mere », écran des paramètres, nouvelle version datée) :</p>
 <ul>
-  <li><b>Les deux</b> (défaut, décision de la Direction du 24/11/2026) : le réseau local d’abord, le relais en secours, sans geste de l’utilisateur.</li>
+  <li><b>Les deux</b> (défaut) : le réseau local d’abord, le relais en secours, sans geste de l’utilisateur.</li>
   <li><b>Par le relais</b> : le relais seul (un poste qui ne doit jamais joindre la mère en réseau local).</li>
   <li><b>Réseau local seul</b> : jamais le relais.</li>
 </ul>
@@ -436,37 +455,41 @@
 <ol class="etapes">
   <li>Sur la mère, ouvrir le menu <b>Poste mère ➔ Exploitation de la synchronisation ➔ Appareils et appairage</b>.</li>
   <li>Cliquer sur <b>Appairer un poste</b>.</li>
-  <li>Saisir le <b>Nom de l’appareil</b> : l’étiquette qui le désignera partout (exemples : « Caisse principale », « Réception », « Salle de soins »).</li>
+  <li>Saisir le <b>Nom du poste</b> : l’étiquette qui le désignera partout (exemples : « Caisse principale », « Réception », « Salle de soins »). Choisir au besoin le <b>Profil du poste partagé</b>, l’<b>Utilisateur système</b> à qui le code est attribué et la <b>Durée de validité du code (minutes)</b>.</li>
   <li>Cliquer sur <b>Générer le code</b>.</li>
-  <li>Lire le code de 8 caractères et la durée de validité affichée sous le code, puis communiquer le code <b>à la personne qui installe le poste neuf</b>, de vive voix ou sur papier.</li>
-  <li>Cliquer sur <b>Fermer</b>. Le code ne se réaffiche pas : au besoin, en générer un autre.</li>
+  <li>La fenêtre <b>Code d’appairage</b> s’ouvre et reste à l’écran jusqu’à ce que vous la fermiez : elle affiche le code de 8 caractères, sa validité, l’utilisateur attribué et le profil du poste. Le noter, ou cliquer sur <b>Copier</b> (le code part dans le presse-papiers) ou sur <b>Imprimer</b> (une fiche A4 avec le code, l’appareil et la validité), puis le communiquer <b>à la personne qui installe le poste neuf</b>, de vive voix ou sur papier.</li>
+  <li>Cliquer sur <b>Fermer</b>. Le code ne se réaffiche pas : la mère n’en garde que l’empreinte. La ligne du tableau passe à « Code émis (expire …) » et le compteur <b>Codes en attente</b> augmente.</li>
 </ol>
-<figure class="capture" data-capture="captures/mere-59-appairer-poste-rempli" data-recadrage="386,0,668,332" data-cibles='[]'>
-  <figcaption>Le nom saisi, avant « Générer le code ».</figcaption>
-</figure>
-<figure class="capture" data-capture="captures/mere-58-appairer-poste-vide" data-recadrage="386,0,668,332" data-cibles='[{"cle": "kit:champ:etiquette", "de": "gauche", "long": 60, "num": 1}, {"bouton": "Générer le code", "de": "haut", "long": 50, "num": 2}]'>
-  <figcaption>La fenêtre « Appairer un poste ».</figcaption>
+<p>Si la fenêtre du code se ferme sans que vous ayez cliqué sur <b>Copier</b>, <b>Imprimer</b> ou <b>Fermer</b>, une fenêtre <b>Le code n’a pas été lu</b> propose <b>Réémettre un code</b> : l’ancien code est annulé (il reste au registre, état « Code annulé ») et un nouveau s’affiche, avec la même attribution. <b>Plus tard</b> laisse l’ancien code en attente. Si la fenêtre ne peut pas s’ouvrir du tout, le refus est nommé (<code>code_non_affiche</code>) avec le même bouton <b>Réémettre un code</b>.</p>
+<figure class="capture" data-capture="captures/mere-58-appairer-poste-vide" data-recadrage="386,0,668,480" data-cibles='[{"cle": "kit:champ:etiquette", "de": "gauche", "long": 60, "num": 1}, {"cle": "kit:champ:utilisateur", "de": "gauche", "long": 60, "num": 2}, {"bouton": "Générer le code", "de": "haut", "long": 50, "num": 3}]'>
+  <figcaption>La fenêtre « Appairer un poste » : nom, utilisateur système, durée de validité.</figcaption>
 </figure>
 <ul class="legende-fleches">
-  <li><span class="num-rouge">1</span><b>Nom de l’appareil</b>.</li>
-  <li><span class="num-rouge">2</span><b>Générer le code</b>.</li>
+  <li><span class="num-rouge">1</span><b>Nom du poste</b>.</li>
+  <li><span class="num-rouge">2</span><b>Utilisateur système</b> (obligatoire ; « Poste partagé » fait apparaître le profil du poste).</li>
+  <li><span class="num-rouge">3</span><b>Générer le code</b>.</li>
 </ul>
-<figure class="capture" data-capture="captures/mere-60-appairer-poste-code" data-recadrage="386,0,668,338" data-cibles='[{"cle": "mra-code", "de": "droite", "long": 80, "num": 1}, {"cle": "mra-validite", "de": "droite", "long": 80, "num": 2}, {"bouton": "Fermer", "de": "haut", "long": 50, "num": 3}]'>
-  <figcaption>Le code est généré.</figcaption>
+<figure class="capture" data-capture="captures/mere-59-appairer-poste-rempli" data-recadrage="386,0,668,480" data-cibles='[]'>
+  <figcaption>Le nom et l’utilisateur système choisis, avant « Générer le code ».</figcaption>
+</figure>
+<figure class="capture" data-capture="captures/mere-60-appairer-poste-code" data-recadrage="386,0,668,360" data-cibles='[{"cle": "mra-code", "de": "droite", "long": 80, "num": 1}, {"cle": "mra-validite", "de": "droite", "long": 80, "num": 2}, {"cle": "mra-copier", "de": "bas", "long": 40, "num": 3}, {"cle": "mra-imprimer", "de": "bas", "long": 40, "num": 4}, {"bouton": "Fermer", "de": "bas", "long": 40, "num": 5}]'>
+  <figcaption>La fenêtre « Code d’appairage » : le code, sa validité, Copier, Imprimer et Fermer.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span>Le <b>code d’appairage</b> (8 caractères). Celui de l’image est un exemple.</li>
   <li><span class="num-rouge">2</span>La <b>validité</b> annoncée par la mère : « À usage unique, valable 15 minutes. »</li>
-  <li><span class="num-rouge">3</span><b>Fermer</b>.</li>
+  <li><span class="num-rouge">3</span><b>Copier</b> : le code part dans le presse-papiers.</li>
+  <li><span class="num-rouge">4</span><b>Imprimer</b> : une fiche A4 avec le code, l’appareil et la validité.</li>
+  <li><span class="num-rouge">5</span><b>Fermer</b> : le code ne se réaffiche plus.</li>
 </ul>
-<div class="encadre info"><span class="titre">Un téléphone ?</span><p>Pour un téléphone, cliquer sur <b>Appairer un mobile</b> à la place : la fenêtre demande en plus le <b>profil du téléphone</b> et la <b>fonction du soignant</b> (ils sont fixés par le code, le téléphone ne peut plus les changer). Elle affiche ensuite le code et la <b>clé de la clinique</b> à saisir sur le téléphone. Le QR à scanner se génère à l’écran « Clé de clinique » (voir plus bas).</p></div>
-<figure class="capture" data-capture="captures/mere-62-appairer-mobile-rempli" data-recadrage="386,0,668,520" data-cibles='[]'>
-  <figcaption>Le nom du téléphone saisi.</figcaption>
+<div class="encadre info"><span class="titre">Un téléphone ?</span><p>Pour un téléphone, cliquer sur <b>Appairer un mobile</b> à la place : la fenêtre demande en plus le <b>Profil du téléphone</b>, la <b>Fonction du soignant</b>, le <b>Service du soignant</b> et l’<b>Utilisateur système</b> (le téléphone ne peut plus les changer). La même fenêtre <b>Code d’appairage</b> affiche ensuite le code, la <b>clé de la clinique</b> à saisir sur le téléphone, avec <b>Copier</b>, <b>Imprimer</b> et <b>Fermer</b>. Le QR à scanner se génère à l’écran « Clé de clinique » (voir plus bas).</p></div>
+<figure class="capture" data-capture="captures/mere-61-appairer-mobile-vide" data-recadrage="386,0,668,710" data-cibles='[]'>
+  <figcaption>La fenêtre « Appairer un mobile » : nom, utilisateur, profil, fonction et service.</figcaption>
 </figure>
-<figure class="capture" data-capture="captures/mere-61-appairer-mobile-vide" data-recadrage="386,0,668,520" data-cibles='[]'>
-  <figcaption>La fenêtre « Appairer un mobile » : nom, profil et fonction.</figcaption>
+<figure class="capture" data-capture="captures/mere-62-appairer-mobile-rempli" data-recadrage="386,0,668,710" data-cibles='[]'>
+  <figcaption>Le nom du téléphone et son utilisateur saisis.</figcaption>
 </figure>
-<figure class="capture" data-capture="captures/mere-63-appairer-mobile-code" data-recadrage="386,0,668,443" data-cibles='[{"cle": "mra-cle", "de": "droite", "long": 80, "num": 1}]'>
+<figure class="capture" data-capture="captures/mere-63-appairer-mobile-code" data-recadrage="386,0,668,450" data-cibles='[{"cle": "mra-cle", "de": "droite", "long": 80, "num": 1}]'>
   <figcaption>Le code d’un téléphone, avec la clé à saisir.</figcaption>
 </figure>
 <ul class="legende-fleches">
@@ -509,8 +532,24 @@
   <li>À l’approbation, le compte est créé avec le mot de passe choisi par l’agent, le poste est appairé et attribué à ce compte, sans saisie de code ; il reçoit sa configuration (filtrée pour lui) à son prochain échange.</li>
   <li><b>Refuser</b> exige un motif, rendu au poste ; <b>Bloquer l’expéditeur</b> refuse la demande et toutes les suivantes de ce poste.</li>
 </ol>
+<figure class="capture" data-capture="captures/mere-121-demandes-acces" data-recadrage="0,0,1440,640" data-cibles='[{"cle": "dac-copier-empreinte", "de": "bas", "long": 50, "num": 1}, {"cle": "dac-approuver-d-1", "de": "bas", "long": 50, "num": 2}, {"cle": "dac-refuser-d-1", "de": "bas", "long": 70, "num": 3}, {"cle": "dac-bloquer-d-1", "de": "haut", "long": 50, "num": 4}]'>
+  <figcaption>L’écran « Demandes d’accès » : une demande arrivée par le relais, une par le réseau local, une refusée.</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">1</span><b>Copier l’empreinte</b> de la clinique.</li>
+  <li><span class="num-rouge">2</span><b>Approuver</b>.</li>
+  <li><span class="num-rouge">3</span><b>Refuser</b> (motif obligatoire).</li>
+  <li><span class="num-rouge">4</span><b>Bloquer l’expéditeur</b>.</li>
+</ul>
+<figure class="capture" data-capture="captures/mere-122-demandes-acces-approuver" data-recadrage="386,0,668,660" data-cibles='[{"cle": "kit:champ:role", "de": "gauche", "long": 60, "num": 1}, {"cle": "kit:champ:agent", "de": "gauche", "long": 60, "num": 2}, {"cle": "dac-approuver-ok", "de": "bas", "long": 40, "num": 3}]'>
+  <figcaption>La fenêtre « Approuver » : rôle accordé, agent du personnel, motif facultatif.</figcaption>
+</figure>
+<ul class="legende-fleches">
+  <li><span class="num-rouge">1</span>Le <b>rôle accordé</b> (le rôle souhaité est présélectionné).</li>
+  <li><span class="num-rouge">2</span>L’<b>agent du personnel</b> rattaché au compte.</li>
+  <li><span class="num-rouge">3</span><b>Approuver</b>.</li>
+</ul>
 <p><b>Un poste qui ne joint jamais la mère en réseau local</b> (annexe, domicile) choisit le chemin <b>Par le relais (Internet)</b> et saisit l’adresse du relais : la demande est déposée au relais, chiffrée pour la mère ; la mère la relève toute seule (aucun geste) et la colonne <b>Provenance</b> de l’écran « Demandes d’accès » indique « Relais (Internet) » (ou « Réseau local »). Vous décidez de la même façon. À l’approbation, la mère émet le code et une clé d’appairage, les publie chiffrés pour ce seul poste, et le poste se rattache <b>par le relais seul</b>, sans saisie. Le relais ne voit jamais le nom, l’identifiant, le rôle ni le mot de passe : il borne seulement la taille, la cadence par adresse et le nombre de demandes en attente, selon les réglages ci-dessous que la mère lui publie. Une demande annulée avant que la mère ne l’ait relevée ne lui parvient jamais.</p>
-<p>Réglages datés de la clinique (famille « mere », valeurs proposées, à valider) : durée de validité d’une demande (72 h), nombre maximal de demandes en attente (20), enveloppes reçues d’une même adresse par minute (30). Le <b>premier administrateur</b> de la clinique se crée toujours à l’installation de la mère, jamais par une demande. Chaque demande, approbation, refus, blocage et annulation est écrit au journal d’appairage et à l’audit, sans aucun secret.</p>
 <p>Réglages datés de la clinique (famille « mere », valeurs proposées, à valider) : durée de validité d’une demande (72 h), nombre maximal de demandes en attente (20), enveloppes reçues d’une même adresse par minute (30), délai entre deux relances d’un poste (30 minutes), intervalle de l’alerte de rappel (60 minutes) et son report « Plus tard » (120 minutes). Le <b>premier administrateur</b> de la clinique se crée toujours à l’installation de la mère, jamais par une demande. Chaque demande, approbation, refus, blocage et annulation est écrit au journal d’appairage et à l’audit, sans aucun secret.</p>
 <figure class="capture" data-capture="captures/mere-46-rejoindre-attente-ordinaire" data-recadrage="790,20,650,700" data-cibles='[]'>
   <figcaption>Le rattachement a réussi : le poste attend la configuration de la mère.</figcaption>
@@ -568,13 +607,14 @@
   <li>Ouvrir <b>Poste mère ➔ Exploitation de la synchronisation ➔ Appareils et appairage</b>.</li>
   <li>Repérer la ligne de l’appareil (son nom, son type, son dernier contact).</li>
   <li>Cliquer sur <b>Révoquer</b> au bout de la ligne.</li>
-  <li>Lire la fenêtre de confirmation et cliquer sur <b>Révoquer</b> pour confirmer. L’appareil passe à l’état « Révoqué » et la ligne n’a plus de bouton.</li>
+  <li>Saisir le <b>Motif</b> dans la fenêtre de confirmation et cliquer sur <b>Révoquer</b> pour confirmer. L’appareil passe à l’état « Révoqué » et la ligne n’a plus de bouton.</li>
 </ol>
-<figure class="capture" data-capture="captures/mere-64-revoquer-confirmer" data-recadrage="386,0,668,332" data-cibles='[{"bouton": "Révoquer", "de": "haut", "long": 50, "n": 5, "num": 1}]'>
-  <figcaption>La confirmation avant de révoquer un appareil.</figcaption>
+<figure class="capture" data-capture="captures/mere-64-revoquer-confirmer" data-recadrage="386,0,668,420" data-cibles='[{"cle": "kit:champ:motif", "de": "gauche", "long": 60, "num": 1}, {"cle": "mra-motif-ok", "de": "bas", "long": 40, "num": 2}]'>
+  <figcaption>La confirmation avant de révoquer un appareil : le motif est obligatoire.</figcaption>
 </figure>
 <ul class="legende-fleches">
-  <li><span class="num-rouge">1</span>Le bouton de confirmation de la fenêtre.</li>
+  <li><span class="num-rouge">1</span>Le <b>Motif</b> de la révocation (obligatoire).</li>
+  <li><span class="num-rouge">2</span>Le bouton de confirmation de la fenêtre.</li>
 </ul>
 <div class="encadre attention"><span class="titre">Ne faites pas</span><p>La révocation est immédiate. Un poste révoqué ne se « rallume » pas : il doit être rattaché de nouveau avec un <b>nouveau code</b>. Ne révoquez pas un poste dont vous avez besoin sans avoir prévenu son utilisateur ; pour <b>remplacer</b> un poste en panne, utilisez plutôt la reprise (section suivante).</p></div>
 <div class="encadre info"><span class="titre">Révocation d’un poste qui passe par le relais</span><p>La révocation coupe le poste <b>aux deux bouts</b> : la mère ignore ses dépôts et ne lui publie plus rien, et le relais refuse son jeton (« appareil révoqué ») ; le poste se suspend à son échange suivant. Sa clé d’appareil n’ouvre que sa propre boîte au relais, déjà fermée. En cas de doute sur un poste <b>non</b> révoqué (clé peut-être copiée), la mère sait lui remettre une <b>clé neuve</b> (route d’administration <code>/admin/appareil/tourner-cle</code> ; le bouton de la console reste à ajouter) : rien ne se perd, la bascule se fait à un rang annoncé.</p></div>
@@ -666,7 +706,7 @@
 </table>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Le poste neuf refuse le code de reprise ➔ voir le tableau ci-dessus ; un code ne sert qu’une fois et expire après la durée annoncée (15 minutes par défaut, réglable de 1 à 120).</li><li>Après la reprise, des saisies sont refusées en nommant une plage (<code>numero_hors_plage</code>) ➔ la reprise n’a pas été faite : le poste neuf s’est appairé avec un code d’appairage ordinaire. Générer un code de reprise et recommencer.</li><li>Je n’ai plus l’ancien poste ni son export ➔ la reprise fonctionne quand même (plages et baux repris) ; seules les saisies jamais envoyées par l’ancien poste sont perdues.</li></ul></div>
 <h2 id="mere-ecrans">2.10 Les écrans du domaine « Poste mère »</h2>
-<p>Le domaine <b>Poste mère</b> du ruban regroupe 27 écrans, rangés en cinq rangées. Il n’existe que sur le poste mère et il est réservé à l’administrateur système et à la DAF. Ces écrans n’affichent que ce que le moteur de synchronisation annonce : ce qu’il ne fournit pas est écrit « non disponible », jamais remplacé par une valeur supposée. « non disponible » n’est donc pas un zéro : la mère ne le dit pas. Quand le service de la mère refuse une lecture ou ne répond pas, une bannière rouge le nomme (par exemple « admin_requis », « mere_sans_reponse ») avec le geste à faire ; « Actualiser » le redit au lieu d’annoncer « actualisé ».</p>
+<p>Le domaine <b>Poste mère</b> du ruban regroupe 27 écrans, rangés en cinq rangées. Il est propre au poste mère et réservé à l’administrateur système et à la DAF. Ces écrans n’affichent que ce que le moteur de synchronisation annonce : ce qu’il ne fournit pas est écrit « non disponible », jamais remplacé par une valeur supposée. « non disponible » n’est donc pas un zéro : la mère ne le dit pas. Quand le service de la mère refuse une lecture ou ne répond pas, une bannière rouge le nomme (par exemple « admin_requis », « mere_sans_reponse ») avec le geste à faire ; « Actualiser » le redit au lieu d’annoncer « actualisé ».</p>
 <h3 id="ecran-ruban">Le ruban « Poste mère »</h3>
 <p><b>À quoi sert cet écran.</b> En cliquant sur <b>Poste mère</b> dans la barre des domaines, un méga-menu s’ouvre et montre toutes les rangées. Cliquer sur un écran l’ouvre. Un autre clic sur <b>Poste mère</b> (ou sur la flèche à droite de la barre) referme le menu.</p>
 <figure class="capture" data-capture="captures/mere-54-ruban-poste-mere" data-cibles='[{"cle": "domaine-Poste mère", "de": "bas", "long": 60, "num": 1}]'>
@@ -734,23 +774,25 @@
 </ul>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
-  <li>Quatre indicateurs : <b>Appareils actifs</b>, <b>Postes fileuls</b>, <b>Mobiles</b> et <b>Codes en attente</b>. Un appareil dont l’horloge dérive se lit dans la colonne <b>Horloge</b> et dans la note qui le nomme (le compteur « Horloge à vérifier » a été retiré de cet écran le 24/11/2026).</li>
-  <li>Le tableau : <b>Appareil</b> (le nom choisi à l’appairage), <b>Type</b> (Poste fileul ou Mobile), <b>Fonction</b> (celle du soignant pour un téléphone), <b>Agent</b> et <b>Version</b> (« non disponible » : la mère ne tient ni l’agent connecté ni la version de l’application de chaque appareil), <b>Dernier contact</b> (« il y a 4 min »), <b>Retard</b> (le nombre d’opérations de la mère que l’appareil n’a pas encore reçues), <b>Horloge</b> (« Conforme » ou « Horloge à vérifier ») et <b>État</b> (Actif, Révoqué, Bloqué).</li>
-  <li>Un encadré <b>Gestes</b> qui rappelle ce que fait chaque bouton.</li>
+  <li>Quatre indicateurs, à la même hauteur : <b>Appareils actifs</b>, <b>Postes fileuls</b>, <b>Mobiles</b> et <b>Codes en attente</b>. Un appareil dont l’horloge dérive de plus de 2 minutes est nommé dans une note au-dessus du tableau et dans la colonne <b>Horloge</b>, qui donne l’écart en minutes.</li>
+  <li>Le tableau <b>Appairage des postes et des mobiles</b> montre par défaut <b>sept colonnes</b> : <b>Appareil</b> (le nom choisi à l’appairage), <b>Type</b> (Poste fileul ou Mobile), <b>Utilisateur système</b> (« Aucun (partagé) » pour un poste partagé), <b>Profil et fonction</b>, <b>État</b> (Code émis, Appairé, Révoqué, Bloqué, Silencieux, À réappairer, Code annulé avec son motif sous l’état), <b>Dernier échange</b> (« il y a 4 min ») et <b>Retard</b> (le nombre d’opérations de la mère que l’appareil n’a pas encore reçues).</li>
+  <li>Le bouton <b>Colonnes</b> du tableau ajoute au choix les autres colonnes : <b>Code émis le</b>, <b>Appairé le</b>, <b>Première connexion</b>, <b>Mot de passe défini</b>, <b>Échéance ou motif</b>, <b>Chemin</b> (Réseau local ou Relais), <b>Horloge</b> et <b>Version</b>. <b>Exporter</b> enregistre le tableau.</li>
+  <li>Un code émis et pas encore saisi a sa ligne dès l’émission (« Code émis (expire …) ») ; le code lui-même n’y figure jamais.</li>
 </ul>
 <p><b>Les boutons, un par un.</b></p>
 <ul>
-  <li><b>Appairer un poste</b> : génère le code d’appairage d’un poste fileul.</li>
-  <li><b>Appairer un mobile</b> : génère le code d’un téléphone et la clé de clinique à saisir dessus.</li>
+  <li><b>Appairer un poste</b> : génère le code d’appairage d’un poste fileul et l’affiche dans la fenêtre <b>Code d’appairage</b> (Copier, Imprimer, Fermer).</li>
+  <li><b>Appairer un mobile</b> : génère le code d’un téléphone et la clé de clinique à saisir dessus, dans la même fenêtre.</li>
   <li><b>Renvoyer vers tous</b> : demande à chaque poste de refaire un tirage complet et de l’acquitter.</li>
-  <li><b>Révoquer</b> : au bout de chaque ligne active : coupe la synchronisation de l’appareil ; ses données locales sont conservées (RG-14, aucune suppression).</li>
+  <li><b>Changer de relais</b> : voir « Changer de relais » plus haut.</li>
+  <li><b>Révoquer</b> : au bout de chaque ligne active : coupe la synchronisation de l’appareil ; ses données locales sont conservées (aucune suppression).</li>
   <li><b>Débloquer</b> : apparaît sur un appareil bloqué : voir « Intégrité et altérations ».</li>
 </ul>
-<p><b>Après un clic.</b> Chaque bouton ouvre une fenêtre qui demande une confirmation ou un nom, jamais une action immédiate.</p>
+<p><b>Après un clic.</b> Chaque bouton ouvre une fenêtre qui demande une confirmation ou un nom, jamais une action immédiate. Après « Générer le code », le code reste affiché jusqu’à « Fermer » ; une fenêtre fermée sans lecture propose <b>Réémettre un code</b>.</p>
 <div class="encadre attention"><span class="titre">Ce qu’il ne faut pas faire</span><ul>
   <li>Ne pas révoquer un appareil par réflexe : un poste révoqué doit être rattaché de nouveau avec un nouveau code.</li>
 </ul></div>
-<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Un appareil « Horloge à vérifier » ➔ corriger la date et l’heure de Windows sur ce poste.</li><li>Un appareil au « Retard » qui grandit ➔ il n’est plus joint ; vérifier qu’il est allumé et sur le réseau.</li><li>Le bouton <b>Révoquer</b> est absent ➔ l’appareil est déjà révoqué, ou votre rôle n’a pas le droit.</li></ul></div>
+<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Un appareil dont la colonne « Horloge » signale un écart ➔ corriger la date et l’heure de Windows sur ce poste.</li><li>Une colonne utile n’apparaît pas ➔ l’ajouter par le bouton <b>Colonnes</b> du tableau.</li><li>Un appareil au « Retard » qui grandit ➔ il n’est plus joint ; vérifier qu’il est allumé et sur le réseau.</li><li>Le bouton <b>Révoquer</b> est absent ➔ l’appareil est déjà révoqué, ou votre rôle n’a pas le droit.</li></ul></div>
 <h3 id="ecran-synchronisation">Synchronisation</h3>
 <p><b>But.</b> Répondre en un coup d’œil à : les fileuls, les téléphones et la mère sont-ils à jour, et sinon pourquoi ? Chaque état est jugé par des seuils <b>réglés en base</b>, jamais par des constantes du programme.</p>
 <p><b>Qui y a accès par défaut :</b> les rôles de la rangée « Supervision » (administrateur système et Directrice de l’Administration et des Finances) ; réglable dans <b>Rôles et permissions</b> (annexe B).</p>
@@ -857,7 +899,7 @@
 <p class="chemin">Menu : Poste mère ➔ Exploitation de la synchronisation ➔ Journal des opérations</p>
 <p><b>À quoi sert cet écran.</b> Explorer le journal de la mère : chaque geste d’écriture, dans l’ordre posé par la mère (la « séquence »), jamais par l’horloge d’un poste.</p>
 <figure class="capture" data-capture="captures/mere-73-journal-operations-non-disponible" data-cibles='[]'>
-  <figcaption>Capture antérieure aux routes du 24/11/2026 (« non disponible ») : à régénérer. L’écran lit désormais le journal de la mère.</figcaption>
+  <figcaption>L’écran lit le journal de la mère (poste de démonstration : aucune opération encore).</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-74-journal-operations-exemple-source-simulee" data-cibles='[]'>
   <figcaption><b>Exemple de lignes</b> telles qu’elles s’affichent lorsque la mère fournit cette lecture. Les noms et les valeurs sont inventés.</figcaption>
@@ -881,7 +923,7 @@
 <p class="chemin">Menu : Poste mère ➔ Exploitation de la synchronisation ➔ Plages de numéros et baux de stock</p>
 <p><b>À quoi sert cet écran.</b> Voir les codes patients réservés à chaque appareil pour travailler hors ligne (plages), et les quotas de stock alloués par article (baux).</p>
 <figure class="capture" data-capture="captures/mere-75-plages-baux-non-disponible" data-cibles='[]'>
-  <figcaption>Capture antérieure aux routes du 24/11/2026 (« non disponible ») : à régénérer. L’écran lit désormais les plages et les baux de la mère.</figcaption>
+  <figcaption>L’écran lit les plages et les baux de la mère (poste de démonstration).</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-76-plages-baux-exemple-source-simulee" data-cibles='[]'>
   <figcaption><b>Exemple de lignes</b> telles qu’elles s’affichent lorsque la mère fournit cette lecture. Les noms et les valeurs sont inventés.</figcaption>
@@ -896,7 +938,7 @@
 <ul>
   <li><b>Colonnes / Exporter</b> : choisir les colonnes, exporter.</li>
 </ul>
-<p><b>Après un clic.</b> Aucune plage ne s’alloue et aucun bail ne s’accorde depuis la console : la mère le fait à la demande de l’appareil (le bail dans la limite du stock non déjà réservé, RG-03).</p>
+<p><b>Après un clic.</b> Aucune plage ne s’alloue et aucun bail ne s’accorde depuis la console : la mère le fait à la demande de l’appareil (le bail dans la limite du stock non déjà réservé : le stock n’est jamais négatif).</p>
 <div class="encadre attention"><span class="titre">Ce qu’il ne faut pas faire</span><ul>
   <li>Ne pas conclure que « non disponible » veut dire « zéro » : cela veut dire que la mère ne tient pas ce chiffre.</li>
 </ul></div>
@@ -904,7 +946,7 @@
 <p class="chemin">Menu : Poste mère ➔ Exploitation de la synchronisation ➔ Lots de tournée (mobiles)</p>
 <p><b>À quoi sert cet écran.</b> Composer et suivre les lots de dossiers déposés chaque jour sur le téléphone d’un soignant : leur validité et ce qui n’est pas encore remonté.</p>
 <figure class="capture" data-capture="captures/mere-77-lots-tournee-non-disponible" data-cibles='[]'>
-  <figcaption>Capture antérieure aux routes du 24/11/2026 (« non disponible ») : à régénérer. L’écran lit désormais les lots déposés par la mère.</figcaption>
+  <figcaption>L’écran lit les lots déposés par la mère (poste de démonstration).</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/mere-78-lots-tournee-exemple-source-simulee" data-cibles='[]'>
   <figcaption><b>Exemple de lignes</b> telles qu’elles s’affichent lorsque la mère fournit cette lecture. Les noms et les valeurs sont inventés.</figcaption>
@@ -1602,7 +1644,7 @@
 </ul></div>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>« Mise à jour BLOQUÉE » ➔ faire « Préparer la mise à jour » (ou lever le blocage en force majeure), puis relancer l’installateur.</li><li><code>META_ILLISIBLE</code> au démarrage ➔ ne rien supprimer, ne pas relancer en boucle : rien n’a été modifié. Réunir l’export portable le plus récent, la clé de la clinique sous scellé, puis restaurer le fichier de méta depuis une sauvegarde ou importer l’export sur un poste qui démarre.</li></ul></div>
 <h3 id="proc-production">Mettre la clinique en production : archiver le jeu de démonstration</h3>
-<p>Les données livrées avec le logiciel sont des données de démonstration. Le geste de mise en production les <b>archive</b> (rien n’est supprimé, RG-14).</p>
+<p>Les données livrées avec le logiciel sont des données de démonstration. Le geste de mise en production les <b>archive</b> (rien n’est supprimé).</p>
 <ol class="etapes">
   <li>Faire une sauvegarde de la mère et vérifier la dernière (voir plus haut).</li>
   <li>Ouvrir <b>Poste mère ➔ Sécurité et continuité ➔ Réinitialisation de production</b>.</li>
