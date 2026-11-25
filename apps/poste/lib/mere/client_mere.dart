@@ -323,8 +323,11 @@ class EvenementJournal {
 /// Un code de reprise tel que la mère l'émet : le code (à usage unique), l'instant où il expire et sa durée de validité, que la mère annonce (jamais supposée par la console).
 /// Le code ne figure dans AUCUNE représentation texte : un journal ou un message d'erreur qui afficherait cet objet ne le divulguerait pas.
 class CodeReprise {
-  const CodeReprise({required this.code, this.expireMs, this.validiteSecondes});
+  const CodeReprise({required this.code, this.expireMs, this.validiteSecondes, this.ref});
   final String code;
+
+  /// La référence du code (jamais le code) : elle sert à l'annuler s'il n'a pas été lu à son affichage (25/11/2026).
+  final String? ref;
   final int? expireMs;
   final int? validiteSecondes;
   @override
@@ -347,8 +350,11 @@ class CodeEmis {
 
 /// Un code d'appairage de MOBILE tel que la mère l'émet : le code, la clé de la clinique (réservée au QR et à la saisie sur le téléphone) et la durée de validité annoncée par la mère.
 class CodeMobileEmis {
-  const CodeMobileEmis({required this.code, required this.cle, this.expireMs, this.validiteSecondes});
+  const CodeMobileEmis({required this.code, required this.cle, this.expireMs, this.validiteSecondes, this.ref});
   final String code;
+
+  /// La référence du code (jamais le code) : elle sert à l'annuler s'il n'a pas été lu à son affichage (25/11/2026).
+  final String? ref;
   final String cle;
   final int? expireMs;
   final int? validiteSecondes;
@@ -452,7 +458,8 @@ class ClientMere {
     return CodeReprise(
         code: '${r['code']}',
         expireMs: r['expire'] is num ? (r['expire'] as num).toInt() : null,
-        validiteSecondes: r['validite_s'] is num ? (r['validite_s'] as num).toInt() : null);
+        validiteSecondes: r['validite_s'] is num ? (r['validite_s'] as num).toInt() : null,
+        ref: r['ref'] == null ? null : '${r['ref']}');
   }
 
   /// Code d'appairage d'un MOBILE : rend aussi la clé de clinique (QR à scanner sur le téléphone).
@@ -475,7 +482,8 @@ class ClientMere {
       // Le SERVICE (aile) d'un soignant, fixé par le code (23/11/2026) : le périmètre de « Mon service » sur son téléphone.
       if (service != null && service.isNotEmpty) 'service': service
     });
-    return CodeMobileEmis(code: '${r['code']}', cle: '${r['cle']}', expireMs: _entierOuNul(r['expire']), validiteSecondes: _entierOuNul(r['validite_s']));
+    return CodeMobileEmis(
+        code: '${r['code']}', cle: '${r['cle']}', expireMs: _entierOuNul(r['expire']), validiteSecondes: _entierOuNul(r['validite_s']), ref: r['ref'] == null ? null : '${r['ref']}');
   }
 
   Future<void> revoquer(String uuid) =>

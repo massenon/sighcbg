@@ -10,8 +10,10 @@ import '../../kit/kit.dart';
 import '../../mere/client_mere.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
+import 'affichage_code.dart';
 import 'mra_affectation.dart';
 import 'mra_commun.dart';
+import 'mra_source.dart' show SourceMra;
 
 /// Les trois écrans « santé et appareils » de la console mère : supervision (M-01), appareils et appairage (M-02), conflits et doublons (M-03).
 /// Ils ajoutent à la console existante (`lib/mere/console.dart`) la mise en page de la coque, les en-têtes de la fiche de parité et la
@@ -267,6 +269,7 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
     if (m == null || !mounted) return;
     final s = source;
     if (s == null) return;
+    final aff = AffichageCodeStable.capturer(context);
     try {
       final r = await s.appairage('POST', '/admin/appareil/modifier', {
         'uuid': a.uuid,
@@ -275,19 +278,18 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
         // Un profil de poste change seulement s'il est donné : pour un utilisateur attribué, son rôle ; sinon le profil choisi du poste partagé.
         if (a.role == 'fileul' && (m.utilisateur == null || m.utilisateur!.role.isNotEmpty)) 'profil': m.profil ?? '',
       });
-      if (!mounted) return;
       // RÉATTRIBUTION D'UN POSTE FILEUL (Direction, 24/11/2026) : la mère a émis un code de première connexion à usage unique pour le nouvel utilisateur ; il ne s'affiche qu'ici, une fois.
       final code = r['code'];
       if (code is String && code.isNotEmpty) {
-        ToastsSigh.afficher(context, 'Poste réattribué : l’ancien utilisateur n’y est plus reconnu à son prochain échange.', type: TypeToast.succes);
+        if (mounted) ToastsSigh.afficher(context, 'Poste réattribué : l’ancien utilisateur n’y est plus reconnu à son prochain échange.', type: TypeToast.succes);
         final exp = r['expire'];
-        await _afficherCode(
+        await _afficherCode(aff,
             etiquette: m.etiquette,
             code: code,
             validite: exp is num ? ((exp.toInt() - DateTime.now().millisecondsSinceEpoch) / 1000).round() : null,
             profilPoste: m.profil ?? a.profil,
             utilisateur: m.utilisateur?.libelle);
-      } else {
+      } else if (mounted) {
         ToastsSigh.afficher(context, 'Appareil modifié : la nouvelle version lui parvient à son prochain échange.', type: TypeToast.succes);
       }
     } catch (e) {
@@ -320,22 +322,40 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
   Future<void> _regenerer(CodeEnAttente c) async {
     final s = source;
     if (s == null) return;
+    final aff = AffichageCodeStable.capturer(context);
+    final par = _par;
     try {
       if (!c.annule && c.expire.isAfter(DateTime.now())) {
-        await s.appairage('POST', '/admin/code/annuler', {'ref': c.ref, 'motif': 'Code régénéré', 'par': _par});
+        await s.appairage('POST', '/admin/code/annuler', {'ref': c.ref, 'motif': 'Code régénéré', 'par': par});
       }
-      final att = corpsAttribution(utilisateur: _attribue(c.utilisateur, c.utilisateurLibelle, c.profil), par: _par);
-      if (c.role == 'mobile') {
-        final r = await s.codeMobileEmis(c.etiquette, profil: c.profil ?? 'soignant', fonction: c.fonction, service: c.service, attribution: att);
-        if (mounted) await _afficherCode(etiquette: c.etiquette, code: r.code, cle: r.cle, validite: r.validiteSecondes, profil: c.profil ?? '', fonction: c.fonction, utilisateur: c.utilisateurLibelle);
-      } else {
-        final r = await s.codeAppareilEmis(c.etiquette, profil: c.profil, attribution: att);
-        if (mounted) await _afficherCode(etiquette: c.etiquette, code: r.code, validite: r.validiteSecondes, profilPoste: c.profil, utilisateur: c.utilisateurLibelle);
+      final att = corpsAttribution(utilisateur: _attribue(c.utilisateur, c.utilisateurLibelle, c.profil), par: par);
+      Future<void> emettre() async {
+        if (c.role == 'mobile') {
+          final r = await s.codeMobileEmis(c.etiquette, profil: c.profil ?? 'soignant', fonction: c.fonction, service: c.service, attribution: att);
+          await _afficherCode(aff, etiquette: c.etiquette, code: r.code, cle: r.cle, validite: r.validiteSecondes, profil: c.profil ?? '', fonction: c.fonction, utilisateur: c.utilisateurLibelle,
+              reemettre: () => _reemettre(s, aff, r.ref, par, emettre, mobile: true));
+        } else {
+          final r = await s.codeAppareilEmis(c.etiquette, profil: c.profil, attribution: att);
+          await _afficherCode(aff, etiquette: c.etiquette, code: r.code, validite: r.validiteSecondes, profilPoste: c.profil, utilisateur: c.utilisateurLibelle,
+              reemettre: () => _reemettre(s, aff, r.ref, par, emettre, mobile: false));
+        }
       }
+
+      await emettre();
     } catch (e) {
-      if (mounted) ToastsSigh.afficher(context, phraseRefusAppairage(e), type: TypeToast.erreur);
+      if (aff.disponible) await afficherRefusEmissionCode(aff.contexte, e, mobile: c.role == 'mobile');
     }
     await actualiser();
+  }
+
+  /// RÉÉMETTRE un code non lu (25/11/2026) : l'ancien est annulé (il reste au registre, RG-14), un nouveau est émis avec la même attribution et affiché ; jamais l'ancien.
+  Future<void> _reemettre(SourceMra s, AffichageCodeStable aff, String? ref, String par, Future<void> Function() emettre, {required bool mobile}) async {
+    try {
+      if (ref != null) await s.appairage('POST', '/admin/code/annuler', {'ref': ref, 'motif': 'Code non lu à son affichage : réémis', 'par': par});
+      await emettre();
+    } catch (e) {
+      if (aff.disponible) await afficherRefusEmissionCode(aff.contexte, e, mobile: mobile);
+    }
   }
 
   /// LOT F (ADR-0010) : la CLÉ D'APPAIRAGE d'un poste HORS DU BÂTIMENT (il ne joint jamais la mère en réseau local). La mère la tire pour un code de poste en attente et déclare le
@@ -490,32 +510,45 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
         return;
       }
     }
-    final att = corpsAttribution(utilisateur: utilisateur, validiteMinutes: validite, par: _par);
-    try {
+    final par = _par;
+    final att = corpsAttribution(utilisateur: utilisateur, validiteMinutes: validite, par: par);
+    // Capturé AVANT l'émission (25/11/2026) : l'écran peut être rafraîchi pendant que la mère émet (un mobile attend le relais) ; le code s'affiche quand même.
+    final aff = AffichageCodeStable.capturer(context);
+    Future<void> emettre() async {
       if (mobile) {
         final r = await s.codeMobileEmis(etiquette, profil: profil, fonction: fonction, service: service, attribution: att);
-        if (mounted) await _afficherCode(etiquette: etiquette, code: r.code, cle: r.cle, validite: r.validiteSecondes, profil: profil, fonction: fonction, utilisateur: utilisateur?.libelle);
+        await _afficherCode(aff, etiquette: etiquette, code: r.code, cle: r.cle, validite: r.validiteSecondes, profil: profil, fonction: fonction, utilisateur: utilisateur?.libelle,
+            reemettre: () => _reemettre(s, aff, r.ref, par, emettre, mobile: true));
       } else {
         final r = await s.codeAppareilEmis(etiquette, profil: profilPoste, attribution: att);
-        if (mounted) await _afficherCode(etiquette: etiquette, code: r.code, validite: r.validiteSecondes, profilPoste: profilPoste, utilisateur: utilisateur?.libelle, ref: r.ref);
+        await _afficherCode(aff, etiquette: etiquette, code: r.code, validite: r.validiteSecondes, profilPoste: profilPoste, utilisateur: utilisateur?.libelle, ref: r.ref,
+            reemettre: () => _reemettre(s, aff, r.ref, par, emettre, mobile: false));
       }
+    }
+
+    try {
+      await emettre();
       await actualiser();
     } catch (e) {
       // Le refus reste à l'écran (code, motif, geste) ; le tableau est relu pour que la ligne d'un code annulé s'affiche avec son motif, jamais muette.
-      if (mounted) await afficherRefusEmissionCode(context, e, mobile: mobile);
+      if (aff.disponible) await afficherRefusEmissionCode(aff.contexte, e, mobile: mobile);
       await actualiser();
     }
   }
 
   /// L'AFFICHAGE UNIQUE du code (il ne se relit jamais ensuite : la mère n'en garde que la référence au tableau), avec Copier et Imprimer.
-  Future<void> _afficherCode(
-      {required String etiquette, required String code, String? cle, int? validite, String profil = '', String? fonction, String? profilPoste, String? utilisateur, String? ref}) async {
-    final matrice = ContexteEcran.of(context).donnees?.matrice;
-    final c = ContexteEcran.of(context);
-    await afficherModale<void>(context,
+  /// 25/11/2026 : la fenêtre s'ouvre depuis [aff], capturé AVANT l'émission (navigateur racine) : un écran rafraîchi pendant l'émission ne la fait plus sauter en silence.
+  Future<void> _afficherCode(AffichageCodeStable aff,
+      {required String etiquette, required String code, String? cle, int? validite, String profil = '', String? fonction, String? profilPoste, String? utilisateur, String? ref, Future<void> Function()? reemettre}) async {
+    final c = aff.contexteEcran;
+    final matrice = c?.donnees?.matrice;
+    final par = c == null ? '' : (c.utilisateur.isNotEmpty ? c.utilisateur : c.role);
+    final aujourdhui = c?.aujourdhui ?? DateTime.now();
+    final relais = (_etat.valeur?.relaisAdresse ?? '').isNotEmpty;
+    await aff.afficher(
         titre: 'Code d’appairage',
         sousTitre: etiquette,
-        taille: TailleModale.sm,
+        reemettre: reemettre,
         corps: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SelectableText(code, key: const Key('mra-code'), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700, letterSpacing: 4)),
           Text(repPhraseValiditeCode(validite), key: const Key('mra-validite'), style: styleMraPetit),
@@ -533,45 +566,58 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
             const Text('QR de la clé : $nonDisponible, la clé s’affiche en texte.', style: styleMraPetit),
           ],
         ]),
-        pied: (fermer) => [
+        // Copier, Imprimer et Fermer disent que le code a été LU ; ils agissent depuis le contexte de la fenêtre (jamais celui de l'écran, qui a pu être rafraîchi).
+        pied: (noter) => [
               // Lot F : un POSTE hors du bâtiment s'appaire par le relais seul ; la clé d'appairage se demande ici, une fois (relais configuré).
-              if (cle == null && ref != null && (_etat.valeur?.relaisAdresse ?? '').isNotEmpty)
+              if (cle == null && ref != null && relais)
                 BoutonSigh(
                     key: const Key('mra-hors-batiment'),
                     libelle: 'Poste hors du bâtiment',
                     icone: LucideIcons.globe,
                     variante: VarianteBouton.secondaire,
                     onPressed: () => _cleHorsBatiment(ref: ref, etiquette: etiquette, code: code)),
-              BoutonSigh(
-                  key: const Key('mra-copier'),
-                  libelle: 'Copier',
-                  icone: LucideIcons.copy,
-                  variante: VarianteBouton.secondaire,
-                  onPressed: () async {
-                    await Clipboard.setData(ClipboardData(text: code));
-                    if (context.mounted) ToastsSigh.afficher(context, 'Code copié.', type: TypeToast.succes);
-                  }),
-              BoutonSigh(
-                  key: const Key('mra-imprimer'),
-                  libelle: 'Imprimer',
-                  icone: LucideIcons.printer,
-                  variante: VarianteBouton.secondaire,
-                  onPressed: () => afficherApercu(
-                      context,
-                      PieceA4(
-                          titre: 'Code d’appairage',
-                          sousTitre: etiquette,
-                          reference: PieceA4.reference_(c.aujourdhui, ImpressionPoste.prochainNumero()),
-                          utilisateur: _par,
-                          edite: c.aujourdhui,
-                          cartouche: [
-                            ('Appareil', etiquette),
-                            ('Type', cle == null ? 'Poste fileul' : 'Mobile'),
-                            if (utilisateur != null) ('Utilisateur système', utilisateur),
-                            ('Validité', repPhraseValiditeCode(validite)),
-                          ],
-                          blocs: [BlocTexte(code, gras: true), const BlocTexte('Code à usage unique, à saisir sur l’appareil (« Rejoindre une clinique » pour un poste). Ne pas le transmettre par messagerie.')]))),
-              BoutonSigh(libelle: 'Fermer', onPressed: fermer),
+              Builder(
+                  builder: (ctx) => BoutonSigh(
+                      key: const Key('mra-copier'),
+                      libelle: 'Copier',
+                      icone: LucideIcons.copy,
+                      variante: VarianteBouton.secondaire,
+                      onPressed: () async {
+                        noter();
+                        await Clipboard.setData(ClipboardData(text: code));
+                        if (ctx.mounted) ToastsSigh.afficher(ctx, 'Code copié.', type: TypeToast.succes);
+                      })),
+              Builder(
+                  builder: (ctx) => BoutonSigh(
+                      key: const Key('mra-imprimer'),
+                      libelle: 'Imprimer',
+                      icone: LucideIcons.printer,
+                      variante: VarianteBouton.secondaire,
+                      onPressed: () {
+                        noter();
+                        afficherApercu(
+                            ctx,
+                            PieceA4(
+                                titre: 'Code d’appairage',
+                                sousTitre: etiquette,
+                                reference: PieceA4.reference_(aujourdhui, ImpressionPoste.prochainNumero()),
+                                utilisateur: par,
+                                edite: aujourdhui,
+                                cartouche: [
+                                  ('Appareil', etiquette),
+                                  ('Type', cle == null ? 'Poste fileul' : 'Mobile'),
+                                  if (utilisateur != null) ('Utilisateur système', utilisateur),
+                                  ('Validité', repPhraseValiditeCode(validite)),
+                                ],
+                                blocs: [BlocTexte(code, gras: true), const BlocTexte('Code à usage unique, à saisir sur l’appareil (« Rejoindre une clinique » pour un poste). Ne pas le transmettre par messagerie.')]));
+                      })),
+              Builder(
+                  builder: (ctx) => BoutonSigh(
+                      libelle: 'Fermer',
+                      onPressed: () {
+                        noter();
+                        Navigator.of(ctx).pop();
+                      })),
             ]);
   }
 

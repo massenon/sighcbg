@@ -84,6 +84,13 @@ void main() {
       expect(appPrioriteNotification(appEvtAppareilRevoque), 'haute');
       expect(appPrioriteNotification(appEvtCodeEmis), 'normale');
     });
+
+    test('25/11/2026 : la cloche d’un code émis n’invite pas à chercher un code introuvable : elle dit qu’il ne se relit pas et comment en régénérer un', () {
+      final d = appNotification({'type': appEvtCodeEmis, 'etiquette': 'Téléphone accueil', 'role': 'mobile'}).detail;
+      expect(d, contains('ne se relit nulle part'));
+      expect(d, contains('régénérer'));
+      expect(d, isNot(contains('affiché qu’une fois')));
+    });
   });
 
   test('le geste « gérer l’appairage » est un geste réservé de l’écran des appareils', () {
