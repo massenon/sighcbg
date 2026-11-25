@@ -478,6 +478,39 @@ class MrbSourceClient extends MrbSource {
     final r = await client.codeMobileEmis(etiquette, profil: profil, fonction: fonction, service: service);
     return MrbCodeMobile(code: r.code, payloadQr: mrbPayloadQrMobile(code: r.code, cleBase64: r.cle), validiteSecondes: r.validiteSecondes);
   }
+
+  // ESSAIS DE PARCOURS DU 25/11/2026 : trois lectures que le service de la mère sait rendre, et que la console disait « non disponible ».
+
+  /// L'empreinte SHA-256 de la clé de clinique (jamais la clé). Un service d'une version antérieure, sans cette route : `null` (« non disponible »).
+  @override
+  Future<String?> empreinteCle() async {
+    try {
+      final e = '${(await _get('/admin/cle/empreinte'))['empreinte'] ?? ''}';
+      return e.isEmpty ? null : e;
+    } on ErreurMere catch (e) {
+      if (e.statut == 404) return null;
+      rethrow;
+    }
+  }
+
+  /// Le dernier échange réussi avec le relais (battement, relève ou dépôt), tel que la barre supérieure le lit.
+  @override
+  Future<DateTime?> dernierBattement() async {
+    try {
+      final j = await _get('/admin/synchro/liaison');
+      return j['dernierEchange'] is num ? DateTime.fromMillisecondsSinceEpoch(_entier(j['dernierEchange'])) : null;
+    } on ErreurMere catch (e) {
+      if (e.statut == 404) return null; // service d'une version antérieure : « non disponible »
+      rethrow;
+    }
+  }
+
+  /// « Tester la liaison » : la mère bat MAINTENANT au relais puis lui remet ce qui attend (`POST /admin/synchro/envoyer`). Un relais injoignable, muet ou qui refuse le secret
+  /// lève un refus NOMMÉ (code, motif, geste) que l'écran affiche.
+  @override
+  Future<void> testerLiaison() async {
+    await client.brut('POST', '/admin/synchro/envoyer');
+  }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------

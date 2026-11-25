@@ -931,17 +931,21 @@ void main() {
       final r = await s.reinitialiser(confirmation: IdentiteClinique.confirmationReinit, second: 'X', motif: 'Mise en production');
       expect((r.sauvegarde, r.epoch, r.mode, r.totalArchivees), ('/s/avant.db', 4, 'archiver', 2));
       expect(r.archivees, {'patients': 2});
-      // Ce que le service n'expose pas : non disponible, sans appel réseau.
+      // Essais de parcours du 25/11/2026 : l'empreinte de la clé et le dernier battement se DEMANDENT au service ; un service d'une version antérieure (route
+      // inconnue, 404) les laisse « non disponible ». « Tester la liaison » est branché (`POST /admin/synchro/envoyer`) : le refus du service remonte nommé.
       appels.clear();
       expect(await s.empreinteCle(), isNull);
+      expect(await s.dernierBattement(), isNull);
+      expect(appels, ['GET /admin/cle/empreinte', 'GET /admin/synchro/liaison']);
+      await expectLater(s.testerLiaison(), throwsA(isA<ErreurMere>().having((e) => e.code, 'code', 'route_inconnue')));
+      // Ce que le service n'expose pas : non disponible, sans appel réseau.
+      appels.clear();
       expect(await s.sauvegardes(), isNull);
       expect(await s.echanges(), isNull);
-      expect(await s.dernierBattement(), isNull);
       expect(await s.cleCreeeLe(), isNull);
       await expectLater(s.tournerCle(), throwsA(isA<MrbIndisponible>()));
       await expectLater(s.imprimerCopiePapier(), throwsA(isA<MrbIndisponible>()));
       await expectLater(s.verifierDerniereSauvegarde(), throwsA(isA<MrbIndisponible>()));
-      await expectLater(s.testerLiaison(), throwsA(isA<MrbIndisponible>()));
       await expectLater(s.tournerSecretMere(), throwsA(isA<MrbIndisponible>()));
       expect(appels, isEmpty);
     });
