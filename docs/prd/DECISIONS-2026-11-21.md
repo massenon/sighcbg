@@ -346,7 +346,7 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Poste fileul | Écriture d'une affectation | À CORRIGER : un fileul écrit des affectations (lot 6 : synchronisation du module RH) |
 | Rôle RH | Droits | TOUS les droits du domaine RH dans son rôle (écrans M10 et paie M11, tous les gestes rh_*, droit paie), réglable |
 | Réattribution et téléphones | Nouveau code ; anciens téléphones | Confirmé : réappairage avec un NOUVEAU CODE ; les téléphones appairés avant le lot gardent le code PIN jusqu'à un réappairage |
-| Manuels | Par rôle, général simplifié, page de garde | LANCER les manuels d'utilisation PAR RÔLE et le manuel général simplifié (100 pages maximum) ; la PREMIÈRE PAGE (garde) porte : ÉDITEUR (nom, fonction, deux téléphones, deux courriels : valeurs du fichier local) + l'ingénieur KOWI Alfred, MAÎTRISE D'ŒUVRE (FAGUEZ SARL, cabinet d'accompagnement des PME dans le cadre du PAEB, Projet d'Appui à l'Entrepreneuriat au Bénin) et « Version 1.0.0 — Novembre 2026 » ; les coordonnées viennent d'un fichier LOCAL non versionné (dépôt public) |
+| Manuels | Par rôle, général simplifié, page de garde | LANCER les manuels d'utilisation PAR RÔLE et le manuel général simplifié (100 pages maximum) ; la PREMIÈRE PAGE (garde) porte : ÉDITEUR (nom, fonction, deux téléphones, deux courriels : valeurs du fichier local) + l'éditeur additionnel, MAÎTRISE D'ŒUVRE (valeurs du fichier local) et « Version 1.0.0 — Novembre 2026 » ; les coordonnées viennent d'un fichier LOCAL non versionné (dépôt public) |
 
 ## Décisions du 24/11/2026 (garde-fou de couverture, chemin par défaut des fileuls)
 
