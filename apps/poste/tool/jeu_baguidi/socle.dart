@@ -97,6 +97,7 @@ void _conserverLesGeneriques(Contexte ctx) {
   ]);
   _rouvrirLePharmacien(ctx);
   _rouvrirLeRh(ctx);
+  _creerLeResponsableBloc(ctx);
   ctx.note('socle : ${collectionsGeneriques.length} collections génériques recopiées du jeu de référence');
 }
 
@@ -243,6 +244,92 @@ void _rouvrirLeRh(Contexte ctx) {
         }
       else
         f,
+  ]);
+}
+
+/// LE RÔLE « RESPONSABLE BLOC OPÉRATOIRE » (`responsable_bloc`), CRÉÉ sur décision de la Direction du 25/11/2026, sur le modèle du Responsable Radiologie et du
+/// Responsable Assurance : une fiche de rôle CRÉÉE (`nouveau`, `RBAC28`, datée, motivée) et sa fiche de base (`rolesBase`). Aucune personne fictive, aucun compte
+/// créé d'office : l'administrateur y affecte la personne nommée.
+///
+/// PÉRIMÈTRE (ce sont des CASES de la fiche, réglables dans « Rôles et permissions ») :
+///  * les écrans du bloc (module M3) : la consultation pré-anesthésique et les deux écrans que le poste range autour d'elle et dont ils reçoivent les droits (« Programmation du bloc »,
+///    avec ses textes de consentement, et « Dossier opératoire »), les check-listes du bloc, en écriture ; les comptes rendus opératoires et d'anesthésie, les statistiques du bloc, en lecture ;
+///  * les dossiers des patients en LECTURE (répertoire, profil, antécédents et allergies, dossier médical), le planning des gardes en lecture, la liste des validations en lecture ;
+///  * l'accueil : son tableau de bord (`dash-responsable-bloc`, écran AJOUTÉ par le poste, demande de la Direction du 25/11/2026), qui reçoit les droits du tableau du chirurgien ;
+///  * les gestes viennent de leur ORIGINE (`gestes_reserves.dart`) : valider les check-listes du bloc, programmer et annuler une intervention, faire signer le
+///    consentement, valider un texte de consentement.
+/// Tout le reste est FERMÉ : aucun module n'est ouvert en entier (caisse, comptabilité, paie, RH, stock, laboratoire, paramétrage et administration du système restent fermés).
+void _creerLeResponsableBloc(Contexte ctx) {
+  const ferme = {'voir': false, 'editer': false, 'annuler': false};
+  const lecture = {'voir': true, 'editer': false, 'annuler': false};
+  const ecriture = {'voir': true, 'editer': true, 'annuler': false};
+  const role = 'responsable_bloc';
+  final fiche = <String, Object?>{
+    'id': 'RBAC28',
+    'role': role,
+    'statut': 'actif',
+    'nouveau': true,
+    'libelle': 'Responsable Bloc Opératoire',
+    'libelleCourt': 'Resp. Bloc',
+    'couleur': 'success',
+    'accueil': 'dash-responsable-bloc',
+    'droits': {
+      for (final m in const ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'MECEF', 'M10', 'M11', 'M12', 'M13', 'GED', 'RAP', 'M14', 'CFG']) m: ferme,
+    },
+    'droitsEcrans': {
+      // Le tableau du chirurgien est le MODÈLE des droits de son accueil (`dash-responsable-bloc`, droits dérivés) : il le lit aussi.
+      'dash-chirurgien': ecriture,
+      'm3-cpa': ecriture,
+      'm3-bloc-checklist': ecriture,
+      'm3-bloc-cro': lecture,
+      'm3-cr-anesthesie': lecture,
+      'm3-stats-bloc': lecture,
+      'm1-patients': lecture,
+      'm1-patient-profil': lecture,
+      'm1-antecedents': lecture,
+      'm1-dossier-medical': lecture,
+      'm10-planning': lecture,
+      'adm-validations': lecture,
+    },
+    'definiLe': '2026-11-25',
+    'definiPar': 'Direction',
+    'motif': 'Responsable Bloc Opératoire, rôle créé sur décision de la Direction du 25/11/2026 (sur le modèle du Responsable Radiologie et du Responsable Assurance). Il tient le bloc : '
+        'programmation des interventions et textes de consentement, dossier opératoire, check-listes d’entrée et de sortie (il les valide), consultation pré-anesthésique ; il relit les comptes '
+        'rendus opératoires et d’anesthésie, les dossiers des patients et le planning des gardes sans les modifier. Aucun accès financier, RH, de paramétrage ni d’administration du système. '
+        'Aucune personne n’y est affectée d’office : l’administrateur y affecte la personne nommée.',
+  };
+  // Idempotent : la référence des tests (`test/fixtures/jeu_reference`) porte déjà cette fiche, recopiée du jeu livré ; elle est remplacée, jamais doublée.
+  ctx.remplacer('rbac', [for (final f in ctx.fiches('rbac')) if (f['role'] != role) f, fiche]);
+  // La fiche de base : ses `ecrans` sont ceux que la matrice EN FORCE lui ouvre réellement (même moteur que le poste, écrans ajoutés compris), plus les pages communes à tout rôle actif.
+  final matrice = DonneesNavigation.depuisDossier().aChaud(Magasin({'rbac': ctx.fiches('rbac'), 'modulesActifs': ctx.fiches('modulesActifs')}));
+  final ecrans = <String, List<int>>{
+    for (final e in matrice.manifeste.tousLesEcrans)
+      if (matrice.matrice.peutVoir(role, e.id))
+        e.id: [1, matrice.matrice.peutEditer(role, e.id) ? 1 : 0, matrice.matrice.peutAnnuler(role, e.id) ? 1 : 0],
+    for (final e in const ['index', 'auth-forgot', 'auth-reset', 'auth-2fa', 'auth-lock', 'error-404', 'error-403', 'plan-du-site', 'aide-apropos', 'contact-editeur', 'sup-assistant', 'enquete-publique', 'parametres-hub']) e: const [1, 1, 1],
+  };
+  // Les modules : ceux d'un rôle créé de la même façon (le Responsable Radiologie), tous fermés sauf le pilotage et les tableaux de bord (ouverts à l'origine à tout rôle créé).
+  final modele = ctx.fiches('rolesBase').firstWhere((f) => f['id'] == 'responsable_radiologie');
+  ctx.remplacer('rolesBase', [
+    for (final f in ctx.fiches('rolesBase')) if (f['id'] != role) f,
+    {
+      'id': role,
+      'label': fiche['libelle'],
+      'short': fiche['libelleCourt'],
+      'color': fiche['couleur'],
+      'home': fiche['accueil'],
+      'labelOrigine': fiche['libelle'],
+      'shortOrigine': fiche['libelleCourt'],
+      'archive': false,
+      'modules': {
+        for (final e in (modele['modules'] as Map).entries)
+          '${e.key}': switch ('${e.key}') {
+            'PIL' || 'DASH' || 'AUTH' || 'SUP' => e.value,
+            _ => const [0, 0, 0],
+          },
+      },
+      'ecrans': {for (final id in ecrans.keys.toList()..sort()) id: ecrans[id]},
+    },
   ]);
 }
 
@@ -445,12 +532,13 @@ void _assureursEtEntreprises(Contexte ctx) {
 /// Un poste de l'organigramme réel avec sa place dans le graphe imprimé. `parent` est le RANG (1 = premier poste) du rattachement, 0 pour le sommet.
 class _PosteOrg {
   const _PosteOrg(this.code, this.codeLegende, this.libelle, this.role, this.parent, this.niveau, this.cx, this.cy, this.l, this.h,
-      {this.titulaire = '', this.lien, this.barre, this.coude});
+      {this.titulaire = '', this.lien, this.barre, this.coude, this.effectif = 1});
   final String code, libelle, role, titulaire;
   final String? codeLegende, lien;
   final int parent, niveau, cx, cy, l, h;
   final int? barre;
   final (int, int)? coude;
+  final int effectif;
 }
 
 /// Les six secteurs que portent les neuf personnes (libellés en casse normale, comme les services saisis au personnel : une seule écriture par service, 24/11/2026). Rien n'est repris de l'organigramme de la clinique d'origine. Le responsable n'est nommé que lorsqu'il
@@ -507,9 +595,12 @@ void _organisation(Contexte ctx) {
     _PosteOrg('RI', 'RI', 'Responsable informatique', 'admin', 5, 6, 885, 785, 60, 36, barre: 722, coude: (487, 453)),
     // POSTE FICTIF de démonstration (24/11/2026) : le second agent de la Direction n'a pas de poste à la fiche FCH_GRH_006. Sans code ni légende, accolé au Directeur Général ; marqué fictif.
     _PosteOrg('', null, 'Assistant de Direction', 'direction', 1, 1, 570, 97, 122, 34, lien: 'accole'),
+    // POSTE CRÉÉ par décision de la Direction du 25/11/2026 (rôle « Responsable Bloc Opératoire ») : absent de la fiche FCH_GRH_006, rattaché à la Direction médicale comme RR et RA.
+    // EFFECTIF 0 : aucune personne n'y est affectée d'office (l'administrateur y affecte la personne nommée). Niveau 4, dans un espace libre du graphe (aucun trait ne croise un cadre).
+    _PosteOrg('RBO', 'RBO', 'Responsable Bloc Opératoire', 'responsable_bloc', 1, 4, 1265, 558, 96, 52, barre: 258, effectif: 0),
   ];
-  // La légende suit l'ordre du document (RSI avant RA, AES avant CVA/ AIM) : ce n'est pas l'ordre du graphe.
-  const ordreLegende = ['DG/ MC', 'SM', 'MG', 'MP', 'CARH', 'RE', 'RM', 'RR', 'RL', 'RSI', 'RA', 'AR', 'FC', 'ADS', 'AE', 'CVA/ AIM', 'AS', 'RI'];
+  // La légende suit l'ordre du document (RSI avant RA, AES avant CVA/ AIM) : ce n'est pas l'ordre du graphe. RBO, créé après le document (25/11/2026), ferme la légende.
+  const ordreLegende = ['DG/ MC', 'SM', 'MG', 'MP', 'CARH', 'RE', 'RM', 'RR', 'RL', 'RSI', 'RA', 'AR', 'FC', 'ADS', 'AE', 'CVA/ AIM', 'AS', 'RI', 'RBO'];
   String idPoste(int n) => 'PST${n.toString().padLeft(3, '0')}';
   var p = 0;
   ctx.remplacer('postes', [
@@ -522,7 +613,7 @@ void _organisation(Contexte ctx) {
         if (x.code.isNotEmpty) 'code': x.code,
         if (x.codeLegende != null && x.codeLegende != x.code) 'codeLegende': x.codeLegende,
         if (x.code.isNotEmpty) 'ordreLegende': ordreLegende.indexOf(x.code) + 1,
-        'effectif': 1,
+        'effectif': x.effectif,
         'titulaire': x.titulaire,
         'chef': false,
         'role': x.role,
@@ -534,7 +625,11 @@ void _organisation(Contexte ctx) {
         if (x.lien != null) 'lien': x.lien,
         if (x.barre != null) 'barre': x.barre,
         if (x.coude != null) ...{'coudeX': x.coude!.$1, 'coudeY': x.coude!.$2},
-        'source': x.libelle == 'Assistant de Direction' ? 'Poste fictif de démonstration (24/11/2026), à confirmer par la Direction : absent de la fiche FCH_GRH_006' : sourcePoste,
+        'source': x.libelle == 'Assistant de Direction'
+            ? 'Poste fictif de démonstration (24/11/2026), à confirmer par la Direction : absent de la fiche FCH_GRH_006'
+            : x.code == 'RBO'
+                ? 'Poste créé par décision de la Direction du 25/11/2026 (rôle Responsable Bloc Opératoire), absent de la fiche FCH_GRH_006 : place dans le graphe à confirmer'
+                : sourcePoste,
         if (x.libelle == 'Assistant de Direction') 'fictif': true,
       }
   ]);

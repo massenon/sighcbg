@@ -33,6 +33,18 @@ test('RH : actif, la fiche du personnel et le domaine RH (M10, paie M11, tableau
   for (const mod of ['M1', 'M6', 'M8', 'M9', 'M12', 'MECEF', 'M14', 'CFG']) assert.equal(rbac.matriceModules.rh[mod].voir, false, mod);
   for (const mod of ['M10', 'M11']) assert.equal(rbac.matriceModules.rh[mod].editer, true, mod);
 });
+// CLIQUET (Direction, 25/11/2026 : rôle « Responsable Bloc Opératoire » créé) : reporté de sa fiche de base par `tools/baguidi/reporter-role-rouvert.mjs --role=responsable_bloc`.
+// Son accueil (`dash-responsable-bloc`) est un écran AJOUTÉ par le poste (droits dérivés du tableau du chirurgien) : il n'a pas d'entrée dans la matrice.
+test('Responsable Bloc Opératoire : les écrans du bloc, les dossiers en lecture, rien de financier, de RH, de paramétrage ni d’administration', () => {
+  const r = rbac.roles.find((x) => x.id === 'responsable_bloc');
+  assert.ok(r && r.archive === false);
+  assert.equal(r.home, 'dash-responsable-bloc');
+  assert.equal(r.short, 'Resp. Bloc');
+  for (const id of ['m3-cpa', 'm3-bloc-checklist', 'dash-chirurgien']) assert.deepEqual(droit('responsable_bloc', id), [1, 1, 0], id);
+  for (const id of ['m3-bloc-cro', 'm3-cr-anesthesie', 'm3-stats-bloc', 'm1-patients', 'm1-patient-profil', 'm1-antecedents', 'm1-dossier-medical', 'm10-planning']) assert.deepEqual(droit('responsable_bloc', id), [1, 0, 0], id);
+  for (const id of Object.keys(rbac.parRole.responsable_bloc)) assert.ok(!/^(m[2456789]|m11|m12|m13|m14|cfg|mecef|mere|rls|imp|ged|rapports)-/.test(id) || id === 'm7-besoins', id);
+  for (const [mod, d] of Object.entries(rbac.matriceModules.responsable_bloc)) if (!['PIL', 'DASH', 'AUTH', 'SUP'].includes(mod)) assert.equal(d.voir, false, mod);
+});
 test('caissier : ni stock en gros, ni dépenses ; avoir en lecture seule ; caisse en écriture sans annulation', () => {
   assert.equal(droit('caissier', 'm6-stock-gros'), null);
   assert.equal(droit('caissier', 'm12-depenses'), null);

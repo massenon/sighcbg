@@ -250,6 +250,16 @@
    "labelOrigine": "Responsable Assurance",
    "shortOrigine": "Resp. Assurance",
    "archive": false
+  },
+  {
+   "id": "responsable_bloc",
+   "label": "Responsable Bloc Opératoire",
+   "short": "Resp. Bloc",
+   "color": "success",
+   "home": "dash-responsable-bloc",
+   "labelOrigine": "Responsable Bloc Opératoire",
+   "shortOrigine": "Resp. Bloc",
+   "archive": false
   }
  ],
  "matriceModules": {
@@ -3315,6 +3325,129 @@
     "voir": false,
     "editer": false,
     "annuler": false
+   },
+   "DASH": {
+    "voir": true,
+    "editer": true,
+    "annuler": true
+   },
+   "AUTH": {
+    "horsMatrice": true
+   },
+   "SUP": {
+    "horsMatrice": true
+   }
+  },
+  "responsable_bloc": {
+   "M2": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M1": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M3": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M4": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M5": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M6": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M7": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M8": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M9": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "MECEF": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M12": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M10": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M11": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M13": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "GED": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "RAP": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M14": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "CFG": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "IMP": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "MERE": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "RLS": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "PIL": {
+    "voir": true,
+    "editer": true,
+    "annuler": true
    },
    "DASH": {
     "voir": true,
@@ -15192,6 +15325,148 @@
     1,
     1,
     1
+   ],
+   "m1-patient-nouveau": [
+    1,
+    0,
+    0
+   ],
+   "m10-propositions-planning": [
+    1,
+    1,
+    0
+   ],
+   "m10-mes": [
+    1,
+    1,
+    0
+   ]
+  },
+  "responsable_bloc": {
+   "m1-patients": [
+    1,
+    0,
+    0
+   ],
+   "m1-patient-profil": [
+    1,
+    0,
+    0
+   ],
+   "m1-antecedents": [
+    1,
+    0,
+    0
+   ],
+   "m3-cpa": [
+    1,
+    1,
+    0
+   ],
+   "m3-bloc-cro": [
+    1,
+    0,
+    0
+   ],
+   "m3-cr-anesthesie": [
+    1,
+    0,
+    0
+   ],
+   "m3-bloc-checklist": [
+    1,
+    1,
+    0
+   ],
+   "m7-besoins": [
+    1,
+    1,
+    0
+   ],
+   "m10-planning": [
+    1,
+    0,
+    0
+   ],
+   "adm-validations": [
+    1,
+    0,
+    0
+   ],
+   "m3-stats-bloc": [
+    1,
+    0,
+    0
+   ],
+   "dash-chirurgien": [
+    1,
+    1,
+    0
+   ],
+   "index": [
+    1,
+    1,
+    1
+   ],
+   "auth-forgot": [
+    1,
+    1,
+    1
+   ],
+   "auth-reset": [
+    1,
+    1,
+    1
+   ],
+   "auth-2fa": [
+    1,
+    1,
+    1
+   ],
+   "auth-lock": [
+    1,
+    1,
+    1
+   ],
+   "error-404": [
+    1,
+    1,
+    1
+   ],
+   "error-403": [
+    1,
+    1,
+    1
+   ],
+   "plan-du-site": [
+    1,
+    1,
+    1
+   ],
+   "aide-apropos": [
+    1,
+    1,
+    1
+   ],
+   "parametres-hub": [
+    1,
+    1,
+    1
+   ],
+   "contact-editeur": [
+    1,
+    1,
+    1
+   ],
+   "sup-assistant": [
+    1,
+    1,
+    1
+   ],
+   "m1-dossier-medical": [
+    1,
+    0,
+    0
    ],
    "m1-patient-nouveau": [
     1,

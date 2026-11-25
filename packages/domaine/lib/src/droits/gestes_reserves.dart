@@ -311,7 +311,7 @@ const String gesteValiderRefPathologies = 'valider_ref_pathologies';
 /// Valider le catalogue de l'imagerie (examens et variables). Origine : le technicien d'échographie, le Responsable Radiologie et le Directeur Médical.
 const String gesteValiderRefImagerie = 'valider_ref_imagerie';
 
-/// Valider les check-listes du bloc et les échelles ASA et Mallampati. Origine : le chirurgien et l'anesthésiste.
+/// Valider les check-listes du bloc et les échelles ASA et Mallampati. Origine : le Responsable Bloc Opératoire (décision de la Direction du 25/11/2026), le chirurgien et l'anesthésiste.
 const String gesteValiderRefBloc = 'valider_ref_bloc';
 
 /// Valider la répartition fixe et variable des charges. Origine : le Comptable, la Direction, la DAF et l'administrateur.
@@ -366,17 +366,17 @@ const String gesteRhPlanningPersonnalise = 'rh_planning_personnalise';
 const String gesteSiglesResoudreCollisions = 'sigles_resoudre_collisions';
 
 /// PROGRAMMER UNE INTERVENTION AU BLOC (Direction, 23/11/2026) : choisir salle, horaire et équipe, et les modifier tant que l'intervention n'est ni terminée ni annulée. Origine PROPOSÉE (à valider par la
-/// Direction) : le chirurgien, le surveillant et l'administrateur ; une fiche de rôle accorde ou retire. Sans lui, la commande est ABSENTE.
+/// Direction) : le chirurgien, le surveillant et l'administrateur, et le Responsable Bloc Opératoire (décision du 25/11/2026) ; une fiche de rôle accorde ou retire. Sans lui, la commande est ABSENTE.
 const String gesteBlocProgrammer = 'bloc_programmer';
 
-/// ANNULER UNE INTERVENTION PROGRAMMÉE (motif obligatoire, la fiche est gardée : RG-14) : un geste DISTINCT de programmer. Origine PROPOSÉE (à valider) : le chirurgien, le surveillant, la Direction et l'administrateur.
+/// ANNULER UNE INTERVENTION PROGRAMMÉE (motif obligatoire, la fiche est gardée : RG-14) : un geste DISTINCT de programmer. Origine PROPOSÉE (à valider) : le chirurgien, le surveillant, la Direction et l'administrateur, et le Responsable Bloc Opératoire (25/11/2026).
 const String gesteBlocAnnuler = 'bloc_annuler';
 
-/// FAIRE SIGNER LE CONSENTEMENT ÉCLAIRÉ d'une intervention (signature du patient ou de son représentant, empreinte) et le révoquer. Origine PROPOSÉE (à valider) : le chirurgien, l'anesthésiste, le médecin et l'infirmier.
+/// FAIRE SIGNER LE CONSENTEMENT ÉCLAIRÉ d'une intervention (signature du patient ou de son représentant, empreinte) et le révoquer. Origine PROPOSÉE (à valider) : le chirurgien, l'anesthésiste, le médecin et l'infirmier, et le Responsable Bloc Opératoire (25/11/2026).
 const String gesteBlocSignerConsentement = 'bloc_signer_consentement';
 
 /// VALIDER UN TEXTE DE CONSENTEMENT ÉCLAIRÉ (Direction, 23/11/2026) : les textes sont rédigés et validés par le MÉDECIN RESPONSABLE ; un texte non validé ne peut pas être signé par un patient. Origine : le Directeur
-/// Médical (médecin responsable de la clinique) et le chirurgien ; la fiche de rôle accorde ou retire. Sans lui, la commande « Valider » est ABSENTE. Distinct de [gesteBlocSignerConsentement].
+/// Médical (médecin responsable de la clinique) et le chirurgien, et le Responsable Bloc Opératoire (décision du 25/11/2026 : il valide les textes de consentement) ; la fiche de rôle accorde ou retire. Sans lui, la commande « Valider » est ABSENTE. Distinct de [gesteBlocSignerConsentement].
 const String gesteBlocValiderTexteConsentement = 'bloc_valider_texte_consentement';
 
 /// CONSULTER « MON SERVICE » SUR LE TÉLÉPHONE (Direction, 23/11/2026) : recevoir de la mère, par le canal chiffré, les seules données du SERVICE (aile) du soignant : constantes récentes, soins dus, traitements à
@@ -1040,8 +1040,8 @@ const List<GesteReserve> gestesReserves = [
       libelle: 'Valider les check-listes du bloc',
       module: '*',
       ecran: '',
-      rolesDefaut: ['chirurgien', 'anesthesiste'],
-      aide: 'Check-listes d’entrée et de sortie, échelles ASA et Mallampati. Origine : le chirurgien et l’anesthésiste.'),
+      rolesDefaut: ['responsable_bloc', 'chirurgien', 'anesthesiste'],
+      aide: 'Check-listes d’entrée et de sortie, échelles ASA et Mallampati. Origine : le Responsable Bloc Opératoire, le chirurgien et l’anesthésiste.'),
   GesteReserve(
       id: gesteValiderRefRepartition,
       libelle: 'Valider la répartition fixe et variable des charges',
@@ -1138,29 +1138,29 @@ const List<GesteReserve> gestesReserves = [
       libelle: 'Programmer une intervention au bloc',
       module: 'M3',
       ecran: 'm3-bloc-programmation',
-      rolesDefaut: ['chirurgien', 'surveillant', 'admin'],
+      rolesDefaut: ['chirurgien', 'surveillant', 'admin', 'responsable_bloc'],
       aide: 'Choisir la salle, l’horaire et l’équipe d’une intervention, et les modifier tant qu’elle n’est ni terminée ni annulée ; une salle ou une personne ne peut pas être sur deux interventions qui se chevauchent. Origine proposée, à valider par la Direction.'),
   GesteReserve(
       id: gesteBlocAnnuler,
       libelle: 'Annuler une intervention programmée',
       module: 'M3',
       ecran: 'm3-bloc-programmation',
-      rolesDefaut: ['chirurgien', 'surveillant', 'direction', 'admin'],
+      rolesDefaut: ['chirurgien', 'surveillant', 'direction', 'admin', 'responsable_bloc'],
       aide: 'Annuler une intervention programmée ou en cours en disant pourquoi ; la fiche est gardée avec son motif et libère la salle et l’équipe. Origine proposée, à valider par la Direction.'),
   GesteReserve(
       id: gesteBlocSignerConsentement,
       libelle: 'Faire signer le consentement éclairé d’une intervention',
       module: 'M3',
       ecran: 'm3-bloc-dossier',
-      rolesDefaut: ['chirurgien', 'anesthesiste', 'medecin', 'infirmier'],
+      rolesDefaut: ['chirurgien', 'anesthesiste', 'medecin', 'infirmier', 'responsable_bloc'],
       aide: 'Enregistrer la signature du patient ou de son représentant (nom, date, empreinte du texte lu) au dossier opératoire, ou la révoquer avec un motif. Origine proposée, à valider par la Direction.'),
   GesteReserve(
       id: gesteBlocValiderTexteConsentement,
       libelle: 'Valider un texte de consentement éclairé',
       module: 'M3',
       ecran: 'm3-bloc-programmation',
-      rolesDefaut: ['dm', 'chirurgien'],
-      aide: 'Valider (avec la date et le nom du validateur) un texte de consentement rédigé en brouillon : sans cela, aucun patient ne peut le signer. Une version validée ne se réécrit pas, on en ajoute une nouvelle. Origine : le médecin responsable (Directeur Médical) et le chirurgien (décision du 23/11/2026).'),
+      rolesDefaut: ['dm', 'chirurgien', 'responsable_bloc'],
+      aide: 'Valider (avec la date et le nom du validateur) un texte de consentement rédigé en brouillon : sans cela, aucun patient ne peut le signer. Une version validée ne se réécrit pas, on en ajoute une nouvelle. Origine : le médecin responsable (Directeur Médical), le chirurgien (décision du 23/11/2026) et le Responsable Bloc Opératoire (décision du 25/11/2026).'),
   GesteReserve(
       id: gesteConsulterServiceMobile,
       libelle: 'Consulter « Mon service » sur un téléphone',

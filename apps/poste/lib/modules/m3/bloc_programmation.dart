@@ -436,7 +436,7 @@ class _Textes extends StatelessWidget {
                   onPressed: () async {
                     final ok = await confirmerSigh(ctx,
                         titre: 'Valider ce texte de consentement ?',
-                        message: 'Vous attestez, comme médecin responsable, avoir lu le texte « ${r['code']} » version ${r['version']}. Une version validée ne se réécrit plus : un patient pourra la signer.',
+                        message: 'Vous attestez, comme détenteur du geste « Valider un texte de consentement éclairé », avoir lu le texte « ${r['code']} » version ${r['version']}. Une version validée ne se réécrit plus : un patient pourra la signer.',
                         libelleOk: 'Valider');
                     if (!ok || !ctx.mounted) return;
                     final refus = BlocProgrammationPoste.validerTexte(c.magasin, r, role: c.role);

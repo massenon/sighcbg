@@ -15,6 +15,7 @@ import 'tbb_bloc.dart';
 import 'tbb_maternite.dart';
 import 'tbb_patient.dart';
 import 'tbb_postes.dart';
+import 'tbb_responsable_bloc.dart';
 import 'tbb_responsables.dart';
 
 typedef ConstruireEcran = Widget Function(BuildContext contexte, ConfigPoste config);
@@ -44,6 +45,7 @@ final Map<String, ConstruireEcran> ecransDASH = {
   'dash-responsable-radiologie': (c, cfg) => const EcranDashResponsableRadiologie(),
   'dash-sage-femme': (c, cfg) => const EcranDashSageFemme(),
   'dash-responsable-assurance': (c, cfg) => const EcranDashResponsableAssurance(),
+  'dash-responsable-bloc': (c, cfg) => const EcranDashResponsableBloc(),
   'dash-maternite': (c, cfg) => const EcranDashMaternite(),
   'dash-patient': (c, cfg) => const EcranDashPatient(),
 };

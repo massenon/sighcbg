@@ -17,6 +17,7 @@ Un manuel PDF par profil de poste : première connexion, journée type pas à pa
 | Administration | Agent Administratif | Administration & Ambulance ; Gestion documentaire ; Patients & Dossier médical ; Achats & Fournisseurs ; Hospitalisation | 40 | `Manuel-Administration-SIGH-CBG.pdf` |
 | Responsable Radiologie | Responsable Radiologie | Imagerie médicale ; Laboratoire ; RDV, Visites & Consultations ; Patients & Dossier médical ; Configuration Clinique | 37 | `Manuel-Responsable-Radiologie-SIGH-CBG.pdf` |
 | Responsable Assurance | Responsable Assurance | Assurances & Créances ; Facturation & Caisse ; Patients & Dossier médical ; Achats & Fournisseurs | 45 | `Manuel-Responsable-Assurance-SIGH-CBG.pdf` |
+| Responsable Bloc Opératoire | Responsable Bloc Opératoire | Hospitalisation ; Patients & Dossier médical ; Achats & Fournisseurs ; Ressources humaines ; Administration & Ambulance | 41 | `Manuel-Responsable-Bloc-Operatoire-SIGH-CBG.pdf` |
 | **Guide général simplifié** | Tous les métiers (découverte) | Connexion, navigation, journée type de chaque métier, gestes de base, glossaire | 36 (plafond 100) | `Guide-general-simplifie-SIGH-CBG.pdf` |
 
 ## Produire les PDF
