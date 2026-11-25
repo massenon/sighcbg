@@ -544,3 +544,10 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Sujet | Point | Décision |
 |---|---|---|
 | Rôle du bloc opératoire | Professionnel du bloc | CRÉER le rôle « Responsable Bloc Opératoire » (`responsable_bloc`), sur le modèle du Responsable Radiologie et du Responsable Assurance : accueil, poste d'organigramme, fiche de droits ; il détient le geste `valider_ref_bloc` (check-listes d'entrée et de sortie, échelles, textes de consentement) et les écrans du bloc ; l'administrateur y affecte la personne nommée ; AUCUNE personne fictive ni compte créé d'office ; la fiche Q94 reste validée (décision du 25/11/2026) et ce rôle est celui qui la relit ; son manuel d'utilisation en PDF comme les autres rôles |
+
+## Demandes du 25/11/2026 (réseau local, tableaux de bord des trois responsables)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Réseau local | Mise en réseau de la clinique | DÉCRIRE dans un MANUEL (chapitre de l'administrateur, aussi résumé dans le guide d'installation) : sur QUELLE MACHINE s'installe le poste mère (le serveur de la clinique, allumé en permanence, adresse IP fixe), comment CONNAÎTRE le port utilisé (9000 par défaut) et l'ADRESSE à saisir sur les autres postes, la règle de pare-feu, le test, la bascule vers le relais, les refus et leurs gestes ; l'écran « Réseau local » de la mère montre l'adresse complète à saisir (avec « Copier ») |
+| Tableaux de bord | Responsables Radiologie, Assurance et Bloc Opératoire | CRÉER le tableau de bord de chacun des trois responsables (accueil du rôle) : indicateurs du métier, liste du jour, alertes, accès rapides ; aucune valeur inventée ; mêmes composants du kit que les autres tableaux de bord |
