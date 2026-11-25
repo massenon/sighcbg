@@ -214,7 +214,7 @@ void main() {
 
       final fileulOps = await recues('fileul', {});
       expect(fileulOps, containsAll(['garanties', 'couverturesAssurance']), reason: 'un fileul reçoit les deux');
-      final mobileOps = await recues('mobile', {'profil': 'soignant', 'fonction': 'infirmier'});
+      final mobileOps = await recues('mobile', {'profil': 'soignant', 'fonction': 'infirmier', 'service': 'Aile A — Médecine'});
       expect(mobileOps, isNotEmpty, reason: 'le téléphone lit bien le journal : l\'absence est une EXCLUSION, pas un journal vide');
       expect(mobileOps, isNot(contains('garanties')), reason: 'les taux conventionnés ne partent jamais vers un téléphone');
       expect(mobileOps, isNot(contains('couverturesAssurance')), reason: 'quelle compagnie couvre quel patient : donnée nominative');

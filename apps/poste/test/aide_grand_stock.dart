@@ -215,7 +215,7 @@ Future<List<({String collection, String fiche})>> collectionsRecuesParUnMobile(i
   }
 
   try {
-    final c = (await appel('POST', '/admin/code', corps: {'etiquette': 'mobile', 'role': 'mobile', 'profil': 'soignant', 'fonction': 'infirmier'}, entetes: {'x-admin': 'secret-test'}))['code'];
+    final c = (await appel('POST', '/admin/code', corps: {'etiquette': 'mobile', 'role': 'mobile', 'profil': 'soignant', 'fonction': 'infirmier', 'service': 'Aile A — Médecine'}, entetes: {'x-admin': 'secret-test'}))['code'];
     final jetons = await appel('POST', '/appairage', corps: {'code': c, 'uuid': 'dev-mobile-$port-${DateTime.now().microsecondsSinceEpoch}', 'plateforme': 'test'});
     final noms = <({String collection, String fiche})>[];
     var depuis = 0;

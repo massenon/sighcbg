@@ -184,7 +184,7 @@ void main() {
     }
 
     expect(await recues('fileul', {}), contains('prestataires'), reason: 'un fileul reçoit les prestataires');
-    final mobile = await recues('mobile', {'profil': 'soignant', 'fonction': 'infirmier'});
+    final mobile = await recues('mobile', {'profil': 'soignant', 'fonction': 'infirmier', 'service': 'Aile A — Médecine'});
     expect(mobile, isNotEmpty, reason: 'le téléphone lit bien le journal : l\'absence des prestataires est une EXCLUSION, pas un journal vide');
     expect(mobile, isNot(contains('prestataires')), reason: 'la rémunération d\'un prestataire ne part jamais vers un téléphone (RG-13)');
     svcM.arreter();

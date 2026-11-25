@@ -156,7 +156,7 @@ void main() {
       // La mère a écrit les versions, et les demandes ont voyagé : le journal les porte bien (un fileul les reçoit).
       final fileulOps = await recues('fileul', {});
       expect(fileulOps, containsAll(['tarifs', 'versionsTarif', 'propositionsTarif']), reason: 'un fileul reçoit tout');
-      final mobileOps = await recues('mobile', {'profil': 'soignant', 'fonction': 'infirmier'});
+      final mobileOps = await recues('mobile', {'profil': 'soignant', 'fonction': 'infirmier', 'service': 'Aile A — Médecine'});
       expect(mobileOps, isNotEmpty, reason: 'le téléphone lit bien le journal (le reste de la configuration lui est servi) : l\'absence des prix est une EXCLUSION, pas un journal vide');
       expect(mobileOps, isNot(contains('tarifs')), reason: 'le référentiel de prix ne part jamais vers un téléphone');
       expect(mobileOps, isNot(contains('versionsTarif')));

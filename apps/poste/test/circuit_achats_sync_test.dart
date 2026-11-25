@@ -319,7 +319,7 @@ void main() {
       }
 
       expect(await recues('fileul', {}), containsAll(['besoins', 'commandes', 'validationsDeposees']));
-      final mobile = await recues('mobile', {'profil': 'soignant', 'fonction': 'infirmier'});
+      final mobile = await recues('mobile', {'profil': 'soignant', 'fonction': 'infirmier', 'service': 'Aile A — Médecine'});
       expect(mobile, isNotEmpty);
       expect(mobile, isNot(contains('besoins')));
       expect(mobile, isNot(contains('commandes')));

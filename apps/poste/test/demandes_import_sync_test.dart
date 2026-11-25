@@ -186,7 +186,7 @@ void main() {
       return (jsonDecode(await utf8.decoder.bind(rep).join()) as Map).cast<String, Object?>();
     }
 
-    final c = (await appel('POST', '/admin/code', corps: {'etiquette': 'mobile', 'role': 'mobile', 'profil': 'soignant', 'fonction': 'infirmier'}, entetes: {'x-admin': 'secret-test'}))['code'];
+    final c = (await appel('POST', '/admin/code', corps: {'etiquette': 'mobile', 'role': 'mobile', 'profil': 'soignant', 'fonction': 'infirmier', 'service': 'Aile A — Médecine'}, entetes: {'x-admin': 'secret-test'}))['code'];
     final jetons = await appel('POST', '/appairage', corps: {'code': c, 'uuid': 'dev-mobile', 'plateforme': 'test'});
     final noms = <String>[];
     var depuis = 0;
