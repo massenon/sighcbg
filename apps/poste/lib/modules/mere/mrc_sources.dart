@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:sigh_domaine/sigh_domaine.dart';
 
@@ -256,40 +257,25 @@ class MrcSourcesReelles extends MrcSources {
     }
   }
 
-  /// L'origine des adresses (DHCP ou fixe) telle que le SYSTÈME la dit ; une commande absente ou muette rend une table vide (l'écran ne conclut rien).
+  /// L'origine des adresses (DHCP ou fixe) telle que le SYSTÈME la dit ; une commande absente ou muette rend une table vide (l'écran ne conclut rien). La commande tourne dans
+  /// un isolat : ses attentes ne pèsent jamais sur la boucle de l'écran (ni minuterie restée en suspens à sa fermeture).
   Future<Map<String, String>> _origines() async {
     try {
-      if (Platform.isWindows) {
-        final r = await Process.run('powershell', [
-          '-NoProfile',
-          '-NonInteractive',
-          '-Command',
-          r'Get-NetIPAddress -AddressFamily IPv4 | ForEach-Object { "$($_.IPAddress);$($_.PrefixOrigin)" }'
-        ]).timeout(const Duration(seconds: 8));
-        return r.exitCode == 0 ? mrcOriginesWindows('${r.stdout}') : const {};
-      }
-      if (Platform.isLinux) {
-        final r = await Process.run('ip', ['-4', '-o', 'addr', 'show']).timeout(const Duration(seconds: 5));
-        return r.exitCode == 0 ? mrcOriginesLinux('${r.stdout}') : const {};
-      }
-    } catch (_) {/* commande absente : origine non détectée */}
-    return const {};
+      return await Isolate.run(_originesSysteme);
+    } catch (_) {
+      return const {};
+    }
   }
 
   /// Le service de la mère répond-il ? `GET /acces/cle`, la route PUBLIQUE de la mère (aucun secret) : elle rend l'empreinte de la clinique. Un autre programme sur ce port n'y répond pas.
+  /// L'appel tourne dans un isolat (mêmes raisons que [_origines]).
   @override
   Future<MrcResultat> testerService(String hote, int port) async {
-    final h = HttpClient()..connectionTimeout = const Duration(seconds: 3);
     try {
-      final req = await h.getUrl(Uri(scheme: 'http', host: hote, port: port, path: '/acces/cle')).timeout(const Duration(seconds: 3));
-      final rep = await req.close().timeout(const Duration(seconds: 3));
-      final corps = await utf8.decoder.bind(rep).join().timeout(const Duration(seconds: 3));
-      if (rep.statusCode == 200 && corps.contains('"kid"')) return MrcResultat.ok('$hote:$port répond : c’est le service de la mère.');
-      return MrcResultat.refus('$hote:$port répond, mais ce n’est pas le service de la mère (HTTP ${rep.statusCode})');
+      final (ok, message) = await Isolate.run(() => _appelerService(hote, port));
+      return ok ? MrcResultat.ok(message) : MrcResultat.refus(message);
     } catch (e) {
       return MrcResultat.refus('$hote:$port ne répond pas depuis ce poste (${e.runtimeType})');
-    } finally {
-      h.close(force: true);
     }
   }
 
@@ -428,5 +414,41 @@ class MrcSourcesReelles extends MrcSources {
       'etat': 'importé',
     }, prefixe: 'LOT');
     return MrcResultat.ok('Lot $reference importé : ${fiches.length} ligne(s) dans « ${profil.collection} », validé par $par.');
+  }
+}
+
+/// Lit l'origine des adresses IPv4 auprès du système (Windows : `Get-NetIPAddress` ; Linux : `ip -4 -o addr show`).
+Future<Map<String, String>> _originesSysteme() async {
+  try {
+    if (Platform.isWindows) {
+      final r = await Process.run('powershell', [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'Get-NetIPAddress -AddressFamily IPv4 | ForEach-Object { "$($_.IPAddress);$($_.PrefixOrigin)" }'
+      ]).timeout(const Duration(seconds: 8));
+      return r.exitCode == 0 ? mrcOriginesWindows('${r.stdout}') : const {};
+    }
+    if (Platform.isLinux) {
+      final r = await Process.run('ip', ['-4', '-o', 'addr', 'show']).timeout(const Duration(seconds: 5));
+      return r.exitCode == 0 ? mrcOriginesLinux('${r.stdout}') : const {};
+    }
+  } catch (_) {/* commande absente : origine non détectée */}
+  return const {};
+}
+
+/// `GET http://hote:port/acces/cle` : (vrai, motif) si le service de la mère répond, (faux, motif nommé) sinon.
+Future<(bool, String)> _appelerService(String hote, int port) async {
+  final h = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+  try {
+    final req = await h.getUrl(Uri(scheme: 'http', host: hote, port: port, path: '/acces/cle')).timeout(const Duration(seconds: 3));
+    final rep = await req.close().timeout(const Duration(seconds: 3));
+    final corps = await utf8.decoder.bind(rep).join().timeout(const Duration(seconds: 3));
+    if (rep.statusCode == 200 && corps.contains('"kid"')) return (true, '$hote:$port répond : c’est le service de la mère.');
+    return (false, '$hote:$port répond, mais ce n’est pas le service de la mère (HTTP ${rep.statusCode})');
+  } catch (e) {
+    return (false, '$hote:$port ne répond pas depuis ce poste (${e.runtimeType})');
+  } finally {
+    h.close(force: true);
   }
 }

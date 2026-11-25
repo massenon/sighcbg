@@ -3456,7 +3456,7 @@ final List<DefinitionParametre> definitionsParametres = [
     max: 90,
     libelle: 'Tableau de bord de la radiologie : demande sans compte rendu rendu, alerte après (jours)',
     aide: 'Une demande d\'imagerie payée ou exécutée dont le compte rendu n\'est pas rendu au prescripteur depuis ce nombre de jours (ou plus) est signalée en alerte au tableau de bord du Responsable Radiologie. Entier de 1 à 90 ; hors bornes, la valeur d\'attente de 7 s\'applique. Proposition à valider par la Direction.',
-    source: 'Proposition à valider : aucun document ne fixe ce délai (demande de la Direction du 25/11/2026)',
+    source: 'Proposition à valider : aucun document ne fixe ce délai',
     branche: true,
     appliquePar: 'Tableau de bord du Responsable Radiologie (alertes)',
   ),

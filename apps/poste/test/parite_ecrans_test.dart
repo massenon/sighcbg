@@ -329,6 +329,9 @@ const Map<String, Set<String>> _retiresParDecision = {
   // 24/11/2026 (routes de la console, bandeaux) : la note d'explication « Débloquer remet l'appareil… ; Révoquer le retire… » quitte l'écran Intégrité. Les commandes Débloquer et
   // Révoquer restent sur chaque ligne d'appareil bloqué : sans appareil bloqué (jeu de mesure), leur nom n'est plus à l'écran ; écart voulu.
   'mere-integrite': {'débloquer', 'révoquer'},
+  // 25/11/2026 (réseau local) : le compteur « Adresse locale » devient le TABLEAU des adresses IPv4 (adresse complète à saisir, « Copier » par adresse) et « Tester depuis un poste »
+  // devient « Tester depuis cette machine » (le test part de la mère) ; écart voulu.
+  'mere-reseau': {'adresse locale', 'tester depuis un poste'},
   // 24/11/2026 : la carte « Lot de migration » (système d'origine, référence du lot, date de tirage) quitte l'écran de reprise de stock : plus aucune mention du logiciel tiers ; écart voulu.
   'm6-import-grand-stock': {'lot de migration'},
   // 16/11/2026 (section 8) : la facture d'un PATIENT est normalisée MECeF sans acheteur ni AIB — le bloc « FACTURE NORMALISÉE » quitte l'écran.
