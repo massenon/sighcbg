@@ -138,7 +138,8 @@ void main() {
       final d = carte(sorties()['dashboard']);
       verifierKpis(t, d);
       for (final n in (d['notes']! as List)) {
-        expect(find.text('$n'), findsOneWidget);
+        // ÉCART VOULU DATÉ 25/11/2026 (confirmation de la Direction, « Textes DAF et DA restants ») : « validation DA requise » s'écrit « validation Direction requise ».
+        expect(find.text('$n'.replaceAll('(validation DA requise)', '(validation Direction requise)')), findsOneWidget);
       }
       final lignes = (carte((d['tableaux']! as List).first)['lignes']! as List);
       // la 4ᵉ colonne du tableau est la désignation d'un produit en stock 0 : chaque ligne est celle que la maquette a lue

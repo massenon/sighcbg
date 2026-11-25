@@ -1116,7 +1116,7 @@ ReponseAst _i13Etat(ContexteAst cx, String q) {
   }
   final enCours = l.where((c) => !const ['livree', 'soldee'].contains(c['statutCommande'])).length;
   return _rep('I13', '${l.length} commande(s)${reactifs ? ' de réactifs' : ''} au registre, dont $enCours en cours', [
-    'L’état est celui du registre des commandes ; une commande « en attente de validation DA » n’est pas partie chez le fournisseur.',
+    'L’état est celui du registre des commandes ; une commande « en attente de validation Direction » n’est pas partie chez le fournisseur.',
   ], src, tableau: TableauAst(['Commande', 'Fournisseur', 'Date', 'État'], [for (final c in l.take(10)) ['${c['reference'] ?? '—'}', '${c['fournisseurNom'] ?? c['fournisseur']}', _d(c['date']), libelleCommande(c['statutCommande'])]]));
 }
 

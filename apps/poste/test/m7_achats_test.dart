@@ -383,7 +383,7 @@ void main() {
       commande(m, 'BC-TEST-1', 'attente_validation');
       await ouvrir(t, m, 'm7-commandes', role: 'da');
       expect(find.textContaining('en attente de validation par la Directrice Administrative'), findsOneWidget);
-      await toucher(t, find.byTooltip('Valider (DA)').first);
+      await toucher(t, find.byTooltip('Valider (Direction)').first);
       expect(find.text('Valider la commande BC-TEST-1 ?'), findsOneWidget);
       await toucher(t, bouton('Valider la commande'));
       final c = m.collection('commandes').toutes.firstWhere((x) => x['reference'] == 'BC-TEST-1');
@@ -402,7 +402,7 @@ void main() {
       commande(m, 'BC-TEST-2', 'attente_validation');
       await ouvrir(t, m, 'm7-commandes', role: 'comptable');
       expect(find.text('BC-TEST-2'), findsOneWidget);
-      expect(find.byTooltip('Valider (DA)'), findsNothing);
+      expect(find.byTooltip('Valider (Direction)'), findsNothing);
       expect(find.byTooltip('Modifier'), findsNothing);
       expect(bouton('Nouvelle commande'), findsNothing);
       expect(find.byTooltip('Consulter'), findsWidgets);
@@ -410,13 +410,13 @@ void main() {
 
     // Direction de Baguidi, 16/11/2026 : valider les achats est le GESTE RÉSERVÉ « Valider les achats », la Directrice Administrative SEULE d'origine (RG-04). L'administrateur système
     // ne l'a plus ; la Direction l'étend par une décision de la fiche RBAC (« Rôles et permissions › Gestes réservés »).
-    cas('l\'administrateur système n\'a plus le geste : ni « Valider (DA) », ni la vue d\'arbitrage', (t) async {
+    cas('l\'administrateur système n\'a plus le geste : ni « Valider (Direction) », ni la vue d\'arbitrage', (t) async {
       final m = magasin();
       commande(m, 'BC-TEST-ADM', 'attente_validation');
       poserBon(m, 'BEB-TEST-ADM', 'validation_da');
       await ouvrir(t, m, 'm7-commandes', role: 'admin');
       expect(find.text('BC-TEST-ADM'), findsOneWidget);
-      expect(find.byTooltip('Valider (DA)'), findsNothing);
+      expect(find.byTooltip('Valider (Direction)'), findsNothing);
       await ouvrir(t, m, 'm7-besoins', role: 'admin');
       expect(ong('arbitrage'), findsNothing);
       expect(ong('tous'), findsOneWidget, reason: 'il garde le registre : seul le geste lui est retiré');
@@ -433,13 +433,13 @@ void main() {
         rbac.mettreAJour(fiche['id'], {'droitsGestes': {...((fiche['droitsGestes'] as Map?) ?? const {}), gesteValiderAchats: true}});
       }
       await ouvrir(t, m, 'm7-commandes', role: 'admin');
-      expect(find.byTooltip('Valider (DA)'), findsWidgets, reason: 'accordé par décision');
+      expect(find.byTooltip('Valider (Direction)'), findsWidgets, reason: 'accordé par décision');
       await ouvrir(t, m, 'm7-besoins', role: 'admin');
       expect(ong('arbitrage'), findsOneWidget);
       // Retiré à la DAF : elle ne valide plus (la décision l'emporte sur l'origine).
       rbac.inserer({'role': 'da', 'statut': 'actif', 'droitsGestes': {gesteValiderAchats: false}});
       await ouvrir(t, m, 'm7-commandes', role: 'da');
-      expect(find.byTooltip('Valider (DA)'), findsNothing);
+      expect(find.byTooltip('Valider (Direction)'), findsNothing);
     });
 
     cas('une commande créée porte la série BC-2026 à la suite de l\'existante et son montant est la somme de ses lignes',

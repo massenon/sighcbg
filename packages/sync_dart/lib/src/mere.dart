@@ -1984,7 +1984,7 @@ class Mere {
     if (mode != 'archiver' && mode != 'supprimer') throw Err(422, 'mode_invalide', 'Mode de réinitialisation inconnu : $mode (archiver ou supprimer).');
     if (!await reinitOuverte()) throw Err(403, 'reinit_fermee', 'La réinitialisation est fermée : l’administrateur doit ouvrir la fenêtre.');
     if (b['confirmation'] != _clinique) throw Err(422, 'confirmation_invalide', 'Saisir le nom de la clinique pour confirmer.');
-    if (b['second'] == null || b['second'] == '' || b['second'] == false) throw Err(422, 'second_profil_requis', 'Un second profil (DAF ou Direction) doit confirmer.');
+    if (b['second'] == null || b['second'] == '' || b['second'] == false) throw Err(422, 'second_profil_requis', 'Un second profil (Direction) doit confirmer.');
     final motif = '${b['motif'] ?? ''}'.trim();
     if (mode == 'archiver' && motif.isEmpty) throw Err(422, 'motif_requis', 'Un motif est obligatoire pour archiver le jeu de démonstration (journalisé, RG-12).');
     if (mode == 'supprimer' && b['suppression_physique'] != true) {

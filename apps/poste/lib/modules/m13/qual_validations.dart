@@ -32,7 +32,7 @@ class EcranValidations extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Cet écran oriente, il ne valide jamais en masse : la validation est un geste humain, porté à son poste, le biologiste au laboratoire, le comptable au journal, la DA sur le bon, la Direction à l’écran du référentiel. Les comptes de la liste des référentiels sont relus dans le magasin à chaque affichage ; chaque profil n’y voit que les familles de son ressort, et la Direction ne signe jamais à la place d’un professionnel nommé.';
+      'Cet écran oriente, il ne valide jamais en masse : la validation est un geste humain, porté à son poste, le biologiste au laboratoire, le comptable au journal, la Direction sur le bon, la Direction à l’écran du référentiel. Les comptes de la liste des référentiels sont relus dans le magasin à chaque affichage ; chaque profil n’y voit que les familles de son ressort, et la Direction ne signe jamais à la place d’un professionnel nommé.';
 
   // Les profils qui ouvraient déjà le centre gardent tout ce qu'ils y voyaient (geste réservé `validations_centre_elargi`, origine : les sept profils d'avant) ; le
   // biologiste, l'échographiste et les praticiens du bloc n'y voient QUE les familles de référentiels de leur rôle.
@@ -264,7 +264,7 @@ class EcranValidations extends StatelessWidget with EcranMaquette {
             'Identité légale à valider (première configuration)',
             attente(ei),
             'cfg-fiscalite',
-            'IFU, RCCM, forme, autorisation, adresse fiscale, devise et régime de TVA s’impriment sur toutes les pièces : la Direction, la DAF ou l’administrateur les vérifie et valide à l’écran Paramètres fiscaux.'),
+            'IFU, RCCM, forme, autorisation, adresse fiscale, devise et régime de TVA s’impriment sur toutes les pièces : la Direction ou l’administrateur les vérifie et valide à l’écran Paramètres fiscaux.'),
       if (eo.etat != 'valide')
         _LigneConfiguration(
             'obligations',

@@ -204,7 +204,7 @@ class EcranCommandes extends StatelessWidget with EcranMaquette {
                   else if (x['statutCommande'] == 'attente_validation' && c.droit.editer && _estValidateur(c))
                     BoutonIcone(
                         icone: LucideIcons.shieldCheck,
-                        libelle: 'Valider (DA)',
+                        libelle: 'Valider (Direction)',
                         onPressed: () => _valider(context, x)),
                   BoutonIcone(
                       icone: LucideIcons.printer,
@@ -311,7 +311,7 @@ void _consulter(BuildContext ecran, Fiche cm) {
       pied: (fermer) => [
             if (cm['statutCommande'] == 'attente_validation' && c.droit.editer && _estValidateur(c))
               BoutonSigh(
-                  libelle: 'Valider (DA)',
+                  libelle: 'Valider (Direction)',
                   icone: LucideIcons.shieldCheck,
                   variante: VarianteBouton.succes,
                   onPressed: () {

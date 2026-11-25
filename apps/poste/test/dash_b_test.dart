@@ -22,6 +22,9 @@ final donnees = DonneesNavigation.depuisDossier();
 final auj = DateTime(2026, 10, 30, 10);
 final v = (jsonDecode(File('../../packages/domaine/test/vecteurs/tbb_dash.json').readAsStringSync()) as Map).cast<String, Object?>();
 
+/// ÉCART VOULU DATÉ 25/11/2026 (confirmation de la Direction, « Textes DAF et DA restants ») : la validation « reste au Comptable principal et à la Direction ».
+String _ecartDirection(String s) => s.replaceAll('Comptable principal et à la DAF', 'Comptable principal et à la Direction');
+
 typedef M = Map<String, Object?>;
 M obj(Object? o) => (o as Map).cast<String, Object?>();
 List<M> liste(Object? o) => [for (final x in (o as List)) obj(x)];
@@ -142,13 +145,13 @@ void verifierEcran(WidgetTester t, String id, M lu) {
       for (final s in spans) {
         if (s != label && s != '— fermé à votre profil') expect(textes, contains(s), reason: '$id : pastille de poste « $s »');
       }
-      if (e['detail'] != null) expect(textes, contains(e['detail']));
+      if (e['detail'] != null) expect(textes, contains(_ecartDirection('${e['detail']}')));
     }
   }
   expect(find.text('— fermé à votre profil').evaluate().length, fermees, reason: '$id : mentions « fermé à votre profil »');
   // 5. Les notes de périmètre.
   for (final n in (lu['notes'] as List)) {
-    expect(find.byWidgetPredicate((w) => w is Text && w.data != null && sp(w.data!) == sp('$n')), findsOneWidget, reason: '$id : note');
+    expect(find.byWidgetPredicate((w) => w is Text && w.data != null && sp(w.data!) == sp(_ecartDirection('$n'))), findsOneWidget, reason: '$id : note');
   }
   // 6. Les tableaux : en-têtes, nombre de lignes, cellules.
   final tables = find.byType(MiniTableauSigh).evaluate().map((e) => e.widget as MiniTableauSigh).toList();

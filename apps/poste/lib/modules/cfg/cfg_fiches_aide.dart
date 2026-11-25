@@ -607,7 +607,7 @@ class _EtatFichesAide extends State<EcranFichesAide> {
           else if (!peutValider)
             const Padding(
                 padding: EdgeInsets.only(bottom: 12),
-                child: NoteSigh('Vous pouvez rédiger, pas valider : valider une fiche est le geste réservé « Valider une fiche d’aide de l’assistant » (Direction et DAF d’origine, réglable dans « Rôles et permissions › Gestes réservés »).',
+                child: NoteSigh('Vous pouvez rédiger, pas valider : valider une fiche est le geste réservé « Valider une fiche d’aide de l’assistant » (Direction d’origine, réglable dans « Rôles et permissions › Gestes réservés »).',
                     key: Key('aide:sans-geste'), ton: TonSigh.info, icone: LucideIcons.lock)),
           _attendues(c, fiches, peutRediger),
           const SizedBox(height: 16),

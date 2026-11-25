@@ -20,7 +20,7 @@ class StatutCommande {
 
 const statutsCommande = [
   StatutCommande('brouillon', 'Brouillon', 'neutral'),
-  StatutCommande('attente_validation', 'En attente de validation DA', 'warning'),
+  StatutCommande('attente_validation', 'En attente de validation Direction', 'warning'),
   StatutCommande('validee', 'Validée', 'info'),
   StatutCommande('transmise', 'Transmise au fournisseur', 'navy'),
   StatutCommande('livree', 'Livrée', 'success'),
@@ -112,7 +112,7 @@ _Commande commandeEnregistree(
       saisie['statutCommande'] != existante?['statutCommande'] &&
       !dejaValideeAvant) {
     throw RefusAchat(
-        'Le statut « ${libelleCommande(saisie['statutCommande'])} » suppose la validation de la commande, geste réservé « Valider les achats » (d’origine : la Directrice Administrative) que ce rôle ne détient pas. Laisser la commande « En attente de validation DA ».');
+        'Le statut « ${libelleCommande(saisie['statutCommande'])} » suppose la validation de la commande, geste réservé « Valider les achats » (d’origine : la Directrice Administrative) que ce rôle ne détient pas. Laisser la commande « En attente de validation Direction ».');
   }
   final v = {...saisie};
   final four =

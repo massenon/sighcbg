@@ -1420,7 +1420,7 @@ Future<void> _decider(BuildContext ctx, ContexteEcran c, Map<String, Object?> v,
     ToastsSigh.afficher(
         ctx,
         r.proposition
-            ? 'Votre Oui est enregistré comme PROPOSITION : la décision revient à la DAF ou à la Direction sur la mère.'
+            ? 'Votre Oui est enregistré comme PROPOSITION : la décision revient à la Direction sur la mère.'
             : (r.depose ? 'Demande de décision déposée à la mère : elle l’applique et le verdict revient ici.' : ok),
         type: TypeToast.succes);
     EcranTarifsEtPrix.versOnglet.value = 'alertes';

@@ -983,7 +983,7 @@ class _EtatJeuxDeTest extends State<_JeuxDeTest> {
                   const SizedBox(height: 12),
                   TextField(key: const Key('cfb:supprimer:clinique'), controller: nom, decoration: deco('Nom de la clinique, à l’identique *'), onChanged: (_) => erreur.value = null),
                   const SizedBox(height: 8),
-                  TextField(key: const Key('cfb:supprimer:second'), controller: second, decoration: deco('Second profil (DAF ou Direction), une autre personne *'), onChanged: (_) => erreur.value = null),
+                  TextField(key: const Key('cfb:supprimer:second'), controller: second, decoration: deco('Second profil (Direction), une autre personne *'), onChanged: (_) => erreur.value = null),
                   const SizedBox(height: 8),
                   TextField(key: const Key('cfb:supprimer:motif'), controller: motif, minLines: 2, maxLines: 3, decoration: deco('Motif *'), onChanged: (_) => erreur.value = null),
                   if (e != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(e, key: const Key('cfb:supprimer:erreur'), style: const TextStyle(color: JetonsShell.danger600, fontSize: 12, height: 16 / 12))),

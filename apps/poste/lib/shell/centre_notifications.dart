@@ -253,7 +253,7 @@ final List<_Source> _sources = [
                 'besoin:${b['id']}',
                 'important',
                 'Bon de besoins à valider${_v(b['reference']) ? ' : ${b['reference']}' : ''}',
-                '${_ou(b['service'], 'Service')}${_v(b['motif']) ? ' : ${b['motif']}' : ''}. La validation est un geste de la DAF.',
+                '${_ou(b['service'], 'Service')}${_v(b['motif']) ? ' : ${b['motif']}' : ''}. La validation est un geste de la Direction.',
                 'm7-besoins',
                 null,
                 geste: gesteAlertesBesoinsAValider),
@@ -297,7 +297,7 @@ final List<_Source> _sources = [
       // dont le début est le plus récent. Une ligne par patient, jamais bloquante.
       for (final g in assCouverturesEnConflit([for (final f in m.collection('couverturesAssurance').actives) if (f['couvertureEnConflit'] == true) f]))
         _Ligne('dbl-cov:${g.first['patientId']}', 'important', 'Conflit de couverture à arbitrer : ${ou(g.first['patientCode'], g.first['patient'])}',
-            'Deux couvertures sont ouvertes pour le même patient (${assLibelleConflitCouverture(g)}). La plus récente s’applique en attendant ; la DAF clôt l’une des deux, avec un motif, au centre des validations.',
+            'Deux couvertures sont ouvertes pour le même patient (${assLibelleConflitCouverture(g)}). La plus récente s’applique en attendant ; la Direction clôt l’une des deux, avec un motif, au centre des validations.',
             'adm-validations', null,
             geste: gesteConflitsTrancher),
       ...par('produits', 'stockNegatifDetecte', 'dbl-stk', 'Stock négatif détecté', 'Deux postes ont sorti le dernier exemplaire hors ligne : régulariser par un inventaire.', 'm6-stock-detail', (f) => ou(f['designation'], f['id']), 'critique'),
@@ -334,7 +334,7 @@ final List<_Source> _sources = [
         for (final c in m.collection('conflitsPair').actives)
           _Ligne('pair:${c['collection']}:${c['fiche']}:${c['champ']}', 'important',
               'Conflit à trancher : ${_ou(c['libelle'], '${c['collection']} / ${c['champ']}')}',
-              'Valeurs en présence : ${_ou(c['valeurs'], '')}. Le conflit reste marqué tant que la Direction ou la DAF ne tranche pas.',
+              'Valeurs en présence : ${_ou(c['valeurs'], '')}. Le conflit reste marqué tant que la Direction ne tranche pas.',
               _v(c['ecran']) ? '${c['ecran']}' : 'pair-trancher', null,
               geste: gesteConflitsTrancher),
       ]),

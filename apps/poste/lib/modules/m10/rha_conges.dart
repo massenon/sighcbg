@@ -64,7 +64,7 @@ class EcranConges extends StatelessWidget with EcranMaquette {
                       final x = rhaDecisionsConge['${r['statutConge']}'] ?? ('—', 'neutral');
                       return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                         BadgeSigh(x.$1, ton: matTon(x.$2)),
-                        if (etatValidationRh('conges', r) == 'valide_surveillant') const Text('Surveillant : validé, DAF attendue', style: TextStyle(color: JetonsShell.info700, fontSize: 12, height: 16 / 12)),
+                        if (etatValidationRh('conges', r) == 'valide_surveillant') const Text('Surveillant : validé, Direction attendue', style: TextStyle(color: JetonsShell.info700, fontSize: 12, height: 16 / 12)),
                         if (r['motifRefus'] != null && r['motifRefus'] != '') Text('Motif : ${r['motifRefus']}', style: const TextStyle(color: JetonsShell.danger700, fontSize: 12, height: 16 / 12)),
                       ]);
                     }),

@@ -315,7 +315,7 @@ String? cpdControlerVersionAib(Map<String, Object?> saisie, CpdFiche? record, It
   final effet = _jour(saisie['dateEffet']);
   if (role != null && arrete && !(record != null && cpdEstArretee(record)) && !(gestes ?? gestesOrigine()).peut(role, gesteFiscalConfirmer)) {
     return 'AIB_ARRET_RESERVE : arrêter une version du barème de l\'AIB est le geste réservé « Confirmer un taux fiscal et arrêter un barème de l\'AIB » que votre rôle ne détient pas — '
-        'le demander au comptable ou à la DAF, ou faire accorder le geste au rôle dans « Rôles et permissions › Gestes réservés ».';
+        'le demander au comptable ou à la Direction, ou faire accorder le geste au rôle dans « Rôles et permissions › Gestes réservés ».';
   }
   if (arrete) {
     if (effet.isEmpty) return 'AIB_DATE_INVALIDE : une version arrêtée exige sa date d\'effet.';

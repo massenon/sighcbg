@@ -351,7 +351,7 @@ VerdictFicheAide validerFicheAide({
   if (fiche['statut'] == ficheAideValidee) return non('DEJA_VALIDEE', 'Cette fiche est déjà validée.', 'Aucun.');
   if (!gestes.peut(role, gesteFichesAideValider)) {
     return non('GESTE_RESERVE', 'Valider une fiche d’aide est le geste réservé « Valider une fiche d’aide de l’assistant » : votre rôle ne le détient pas.',
-        'Demander à la Direction ou à la DAF, ou faire accorder le geste au rôle dans « Rôles et permissions › Gestes réservés ».');
+        'Demander à la Direction, ou faire accorder le geste au rôle dans « Rôles et permissions › Gestes réservés ».');
   }
   if (!_plein(validateurId) || !_plein(validateurNom)) return non('VALIDATEUR_ABSENT', 'Aucune action anonyme : la validation porte le nom du validateur.', 'Ouvrir une session nominative.');
   if (!_plein(fiche['auteurId'])) {
