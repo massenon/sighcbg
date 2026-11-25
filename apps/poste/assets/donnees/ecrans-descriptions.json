@@ -1527,7 +1527,7 @@
   },
   "dash-responsable-radiologie": {
    "titre": "Tableau de bord — Responsable Radiologie",
-   "description": "Demandes d’imagerie à exécuter, comptes rendus à rendre et activité par modalité — sans prescription ni accès financier."
+   "description": "Demandes d’imagerie à exécuter, comptes rendus à rédiger et à rendre, délai de rendu, activité par modalité et alertes — sans prescription ni accès financier."
   },
   "dash-sage-femme": {
    "titre": "Tableau de bord — Responsable Maternité",
@@ -1535,7 +1535,7 @@
   },
   "dash-responsable-assurance": {
    "titre": "Tableau de bord — Responsable Assurance",
-   "description": "Créances des assureurs, cartes à renouveler, factures assureur et relances à faire — sans comptabilité ni dossier médical."
+   "description": "Prises en charge du jour, cartes expirées, créances des assureurs par ancienneté, factures à un tiers, relevés à émettre et règlements du mois — sans comptabilité ni dossier médical."
   }
  }
 }

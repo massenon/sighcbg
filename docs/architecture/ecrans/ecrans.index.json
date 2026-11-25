@@ -2993,8 +2993,8 @@
    "id": "dash-responsable-radiologie",
    "acces": "ouvert",
    "titre": "Tableau de bord — Responsable Radiologie",
-   "kpis": 4,
-   "tableaux": 0,
+   "kpis": 8,
+   "tableaux": 2,
    "onglets": 0,
    "commandes": 1
   },
@@ -3011,8 +3011,8 @@
    "id": "dash-responsable-assurance",
    "acces": "ouvert",
    "titre": "Tableau de bord — Responsable Assurance",
-   "kpis": 4,
-   "tableaux": 0,
+   "kpis": 8,
+   "tableaux": 4,
    "onglets": 0,
    "commandes": 1
   },
