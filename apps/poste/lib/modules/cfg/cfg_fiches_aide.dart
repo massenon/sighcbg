@@ -399,7 +399,7 @@ class _EtatFichesAide extends State<EcranFichesAide> {
     final validees = statuts.values.where((s) => s == attendueValidee).length;
     final total = fichesAideAttendues.length;
     final redigees = proposees + validees;
-    final texte = 'Sur les $total fiches attendues : $redigees rédigée(s), $validees validée(s). '
+    final texte = 'Sur les $total fiches attendues : $redigees ${redigees > 1 ? 'rédigées' : 'rédigée'}, $validees ${validees > 1 ? 'validées' : 'validée'}. '
         '${aEcrire > 0 ? '$aEcrire reste(nt) à écrire. ' : ''}'
         'Tant qu’une fiche n’est pas validée, l’assistant répond « pas de fiche validée » à sa question (jamais de mémoire).';
     return CarteSigh(
