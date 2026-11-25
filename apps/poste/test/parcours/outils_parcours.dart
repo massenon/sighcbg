@@ -167,7 +167,8 @@ class RelaisPhp {
 class Mandataire {
   Mandataire._(this._serveur, this.cible);
   final HttpServer _serveur;
-  final String cible;
+  /// Mutable : une mère redémarrée écoute sur un autre port, le poste garde la même adresse (celle du mandataire).
+  String cible;
   bool coupe = false;
   int requetes = 0;
   final HttpClient _c = HttpClient();
