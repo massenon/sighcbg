@@ -394,6 +394,11 @@ class _EtatFichesAide extends State<EcranFichesAide> {
 
   Widget _attendues(ContexteEcran c, List<Map<String, Object?>> fiches, bool peutRediger) {
     final statuts = {for (final a in fichesAideAttendues) a.numero: statutFicheAttendue(a, fiches)};
+    // Une fiche citée qui engage un professionnel sans porter son nom (Q94, validation livrée de la Direction du 25/11/2026) : l'information « relue par le professionnel nommé : à confirmer ».
+    final aConfirmer = {
+      for (final f in fiches)
+        if (f['statut'] != ficheAideArchivee && ficheAideRelectureProAConfirmer(f)) '${f['questionAttendue']}'
+    };
     final aEcrire = statuts.values.where((s) => s == attendueAEcrire).length;
     final proposees = statuts.values.where((s) => s == attendueProposee).length;
     final validees = statuts.values.where((s) => s == attendueValidee).length;
@@ -412,7 +417,11 @@ class _EtatFichesAide extends State<EcranFichesAide> {
           ColonneMini('Posée par', (f) => '${f['role']}'),
           ColonneMini('Texte de la question', (f) => '${f['question']}'),
           ColonneMini('Intention', (f) => f['type'] == ficheAideTypeAide ? 'Aide (I26)' : 'Définition (I27)'),
-          ColonneMini('Validation', (f) => f['pro'] == true ? 'Professionnel nommé' : 'Direction'),
+          ColonneMini('Validation', (f) => f['pro'] != true
+              ? 'Direction'
+              : aConfirmer.contains('${f['numero']}')
+                  ? 'Direction · $ficheAideRelectureProLibelle'
+                  : 'Professionnel nommé'),
           ColonneMini('État', (f) => '', rendu: (f) => _badgeAttendue('${f['statut']}')),
           ColonneMini('', (f) => '', rendu: (f) {
             if (!peutRediger || f['statut'] != attendueAEcrire) return const SizedBox.shrink();

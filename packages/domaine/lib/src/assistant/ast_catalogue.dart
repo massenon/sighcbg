@@ -488,10 +488,10 @@ const List<IntentionAst> catalogueAstDefaut = [
     groupe: 'Aide',
     libelle: 'Procédures : comment faire, où saisir, qui valide',
     ecransLecture: [],
-    sources: ['collection `fichesAide` (type aide : titre, motsCles, etapes, ecrans, roles facultatif, statut validee, validePar, valideLe) — les neuf fiches attendues sont livrées RÉDIGÉES (`fichesAideRedigees`) : huit VALIDÉES par la Direction, la check-liste du bloc (Q94) en attente du professionnel nommé (écran `aide-apropos` : texte fixe sur l’éditeur et le support)'],
+    sources: ['collection `fichesAide` (type aide : titre, motsCles, etapes, ecrans, roles facultatif, statut validee, validePar, valideLe) — les neuf fiches attendues sont livrées RÉDIGÉES (`fichesAideRedigees`) : toutes les neuf VALIDÉES par la Direction, la check-liste du bloc (Q94) comprise (relecture du professionnel nommé : à confirmer) (écran `aide-apropos` : texte fixe sur l’éditeur et le support)'],
     statut: 'petit_lot',
     raison: 'Reconnue et LIVRÉE pour dire « pas de fiche » (décision du 16/11/2026) : le contenu des procédures n’existe pas, l’inventer serait précisément ce que l’assistant s’interdit. '
-        'Le MÉCANISME est prêt (fiche validée citée avec son validateur, fiche réservée à des rôles, fiche proposée jamais citée) ; les huit fiches validées par la Direction sont citées ; pour une question sans fiche validée (la check-liste du bloc tant que le professionnel nommé ne l’a pas validée), la réponse est « pas de fiche validée », jamais un mode d’emploi improvisé.',
+        'Le MÉCANISME est prêt (fiche validée citée avec son validateur, fiche réservée à des rôles, fiche proposée jamais citée) ; les neuf fiches validées par la Direction sont citées ; pour une question sans fiche validée, la réponse est « pas de fiche validée », jamais un mode d’emploi improvisé.',
     indices: [('comment faire', 6), ('comment', 4), ('ou je saisis', 5), ('ou saisir', 5), ('procedure', 4), ('mode d emploi', 6), ('ou je note', 6), ('ou on note', 6), ('ou noter', 6)],
     refus: ['PAS_DE_FICHE'],
     exemple: 'Comment enregistrer une sortie contre avis médical ?',

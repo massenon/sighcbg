@@ -3,10 +3,10 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import 'magasin.dart';
 
 /// LE CHARGEMENT DES NEUF FICHES D'AIDE RÉDIGÉES (Direction, 24/11/2026 ; validations du 25/11/2026) : au démarrage, le poste pose dans la collection `fichesAide` les fiches que le logiciel livre.
-/// Les huit fiches que la Direction a VALIDÉES le 25/11/2026 (Q4, Q29, Q58, Q64, Q68, Q80, Q84, Q99) arrivent « validées » (validée par : Direction, le 25/11/2026) et l'assistant les cite ; la
-/// check-liste du bloc (Q94) arrive « proposée » : seule la validation du professionnel nommé la rend citable.
+/// Les NEUF fiches, toutes VALIDÉES par la Direction le 25/11/2026 (Q4, Q29, Q58, Q64, Q68, Q80, Q84, Q94, Q99 ; la check-liste du bloc par la décision du 25/11/2026, suite), arrivent « validées »
+/// (validée par : Direction, le 25/11/2026) et l'assistant les cite. La Q94 garde son domaine professionnel, à titre d'information (« relue par le professionnel nommé : à confirmer »).
 ///
-/// Un poste DÉJÀ chargé avec ces huit fiches « proposées » les voit PASSER à « validées » (migration non destructive : seuls les champs de validation sont écrits). Une fiche que la Direction a
+/// Un poste DÉJÀ chargé avec ces fiches « proposées » (la Q94 comprise) les voit PASSER à « validées » (migration non destructive : seuls les champs de validation sont écrits). Une fiche que la Direction a
 /// archivée, modifiée ou révisée n'est jamais touchée. Chaque validation livrée est tracée au journal d'audit comme la validation de la Direction du 25/11/2026 (une ligne par fiche).
 ///
 /// Déterministe (identifiant fixe, date de validation fixe, aucune opération émise) : la mère et chaque fileul aboutissent au même état. Idempotent : rejoué, il ne fait rien. Rend le nombre de

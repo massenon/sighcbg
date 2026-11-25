@@ -306,7 +306,7 @@ Future<void> main() async {
   // (ou un poste autonome) reconstruit les collections de lecture ; un fileul les reçoit avec la configuration.
   TarifsPoste.reprendre(magasin, fileul: params.rejoint && params.mode != ModePoste.mere);
   ServiceInstallation.de(magasin).modeFileul = params.mode == ModePoste.fileul;
-  // LES NEUF FICHES D'AIDE RÉDIGÉES (Direction, 24/11/2026) : huit chargées « validées » par la Direction (25/11/2026, tracées au journal), Q94 « proposée » ; un poste déjà chargé voit les huit
+  // LES NEUF FICHES D'AIDE RÉDIGÉES (Direction, 24/11/2026) : toutes chargées « validées » par la Direction (25/11/2026, tracées au journal), Q94 comprise ; un poste déjà chargé les voit
   // passer à « validées » (migration non destructive). La mère et chaque fileul posent les mêmes (identifiant fixe, date fixe).
   chargerFichesAideRedigees(magasin);
   // LE PRIX D'ACHAT DES PRODUITS (circuit des produits) : chaque article actif reçoit sa version 1 (« reprise », sans date inventée) ; la fiche suit ensuite la version en vigueur. La mère seule écrit.
