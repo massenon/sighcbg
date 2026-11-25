@@ -18,6 +18,9 @@ String mobTexteQrAppairage({required String code, required String cle, String? r
 /// Relit un texte de QR collé sur le téléphone. `null` : ce n'est pas un texte d'appairage SIGH (le champ reste tel quel, rien n'est inventé).
 ({String code, String cle, String? relais})? mobLireTexteQr(String texte) {
   final t = texte.trim();
+  // La forme d'avant (écran « Clé de clinique », avant le 25/11/2026) : `sigh-mobile:1:<code>:<clé>` (une clé base64 ne contient pas « : »).
+  final ancien = RegExp(r'^sigh-mobile:1:([^:]+):([^:]+)$').firstMatch(t);
+  if (ancien != null) return (code: ancien.group(1)!.trim().toUpperCase(), cle: mobCleSansEspaces(ancien.group(2)!), relais: null);
   if (!t.startsWith('$mobQrEntete|')) return null;
   final p = t.split('|');
   if (p.length < 3) return null;

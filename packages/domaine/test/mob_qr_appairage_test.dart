@@ -17,6 +17,12 @@ void main() {
     expect(l.relais, isNull);
   });
 
+  test('une seule forme : le QR de l’écran « Clé de clinique » est celui de la fenêtre du code ; l’ancienne forme se relit encore', () {
+    expect(mrbPayloadQrMobile(code: 'ABCD2345', cleBase64: cle), mobTexteQrAppairage(code: 'ABCD2345', cle: cle));
+    final l = mobLireTexteQr('sigh-mobile:1:ABCD2345:$cle')!;
+    expect((l.code, l.cle, l.relais), ('ABCD2345', cle, null));
+  });
+
   test('un autre texte n’est pas lu : rien n’est inventé', () {
     expect(mobLireTexteQr(cle), isNull);
     expect(mobLireTexteQr('SIGHAPP2|ABCD2345|$cle|'), isNull);

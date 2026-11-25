@@ -3,6 +3,7 @@
 /// `packages/sync_dart`, banc `packages/sync/banc`). Une valeur sans source reste `null` : l'écran dit « non disponible », jamais zéro.
 library;
 
+import '../mobile/mob_qr_appairage.dart' show mobTexteQrAppairage;
 import '../parametres/parametres_clinique.dart' show seuilSeme;
 import 'synchro_fileuls.dart';
 
@@ -102,7 +103,8 @@ String? mrbEmpreinteCourte(String? hex) {
 
 /// Le contenu du QR d'appairage d'un mobile : le code à usage unique ET la clé de clinique (le téléphone en a besoin pour chiffrer). C'est le SEUL
 /// endroit où la clé quitte le serveur sous une forme exploitable, et seulement sous forme de QR : jamais en caractères lisibles à l'écran.
-String mrbPayloadQrMobile({required String code, required String cleBase64}) => 'sigh-mobile:1:$code:$cleBase64';
+/// UNE SEULE FORME (25/11/2026) : celle de la fenêtre du code d'appairage ([mobTexteQrAppairage]), que le téléphone relit ([mobLireTexteQr]).
+String mrbPayloadQrMobile({required String code, required String cleBase64, String? relais}) => mobTexteQrAppairage(code: code, cle: cleBase64, relais: relais);
 
 /// Retire la clé de tout texte destiné à un message, un toast ou un journal. À appliquer aux messages d'erreur qui pourraient citer la requête.
 String mrbSansCle(String texte, String? cleBase64) {
