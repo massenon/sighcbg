@@ -1391,7 +1391,8 @@ const List<GesteReserve> gestesReserves = [
       id: gesteRhImporterGrille,
       libelle: 'Importer la grille salariale',
       module: 'M10',
-      ecran: 'imp-grille-salariale',
+      // L'écran d'import est AJOUTÉ par le poste (absent du manifeste de base) : le geste suit son module, comme les autres gestes RH.
+      ecran: '',
       rolesDefaut: ['rh', 'admin'],
       aide: 'Importer le classeur de la grille salariale (écran « Importation de la grille salariale »), elle seule : ni le personnel ni les autres jeux. La validation d’une rémunération reste à la Direction. Origine : la RH et l’administrateur ; réglable par la fiche de rôle.'),
 ];

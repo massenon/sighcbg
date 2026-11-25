@@ -112,7 +112,7 @@ void main() {
 
     test('le geste est au référentiel (module M10, écran du jeu), d’origine la RH et l’administrateur, la validation inchangée', () {
       expect(ecransImportReservesAGeste[jeuGrilleSalariale.ecran], gesteRhImporterGrille);
-      expect(gesteReserve(gesteRhImporterGrille)!.ecran, jeuGrilleSalariale.ecran);
+      expect(gesteReserve(gesteRhImporterGrille)!.module, 'M10');
       expect(gestes.rolesAvec(gesteRhImporterGrille, const ['admin', 'rh', 'da', 'direction', 'comptable']), ['admin', 'rh']);
       expect(gestes.rolesAvec(gesteRhValiderRemuneration, const ['admin', 'rh', 'da', 'direction']), isNot(contains('admin')), reason: 'valider reste à la Direction (geste inchangé)');
     });
