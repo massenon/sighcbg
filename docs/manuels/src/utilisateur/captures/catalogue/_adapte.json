@@ -625,6 +625,7 @@
     "mere-supervision",
     "mere-synchronisation",
     "mere-appareils",
+    "mere-demandes-acces",
     "mere-reprise-poste",
     "mere-conflits",
     "mere-a-traiter",
@@ -732,7 +733,7 @@
   },
   {
    "code": "PIL",
-   "label": "RH",
+   "label": "Pilotage RH",
    "domaine": "Pilotage",
    "alias": false,
    "secondaire": true,
@@ -7122,7 +7123,7 @@
    "id": "pil-stats-rh",
    "label": "Statistiques RH",
    "module": "PIL",
-   "moduleLabel": "RH",
+   "moduleLabel": "Pilotage RH",
    "domaine": "Pilotage",
    "hub": false,
    "standalone": false,
@@ -7555,6 +7556,20 @@
    ]
   },
   {
+   "id": "mere-demandes-acces",
+   "label": "Demandes d’accès",
+   "module": "MERE",
+   "moduleLabel": "Exploitation de la synchronisation",
+   "domaine": "Poste mère",
+   "hub": false,
+   "standalone": false,
+   "universel": false,
+   "roles": [
+    "admin",
+    "da"
+   ]
+  },
+  {
    "id": "imp-grille-salariale",
    "label": "Importation de la grille salariale",
    "module": "IMP",
@@ -7628,7 +7643,7 @@
   {
    "id": "rh",
    "label": "Responsable RH",
-   "archive": true
+   "archive": false
   },
   {
    "id": "reception",
@@ -9813,6 +9828,11 @@
     true,
     true
    ],
+   "mere-demandes-acces": [
+    true,
+    true,
+    false
+   ],
    "imp-grille-salariale": [
     false,
     false,
@@ -11935,6 +11955,11 @@
     false,
     false
    ],
+   "mere-demandes-acces": [
+    true,
+    true,
+    false
+   ],
    "imp-grille-salariale": [
     true,
     true,
@@ -14053,6 +14078,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "mere-demandes-acces": [
     false,
     false,
     false
@@ -16179,6 +16209,11 @@
     true,
     true
    ],
+   "mere-demandes-acces": [
+    false,
+    false,
+    false
+   ],
    "imp-grille-salariale": [
     true,
     true,
@@ -18297,6 +18332,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "mere-demandes-acces": [
     false,
     false,
     false
@@ -20423,6 +20463,11 @@
     false,
     false
    ],
+   "mere-demandes-acces": [
+    false,
+    false,
+    false
+   ],
    "imp-grille-salariale": [
     false,
     false,
@@ -22541,6 +22586,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "mere-demandes-acces": [
     false,
     false,
     false
@@ -24667,6 +24717,11 @@
     false,
     false
    ],
+   "mere-demandes-acces": [
+    false,
+    false,
+    false
+   ],
    "imp-grille-salariale": [
     false,
     false,
@@ -26785,6 +26840,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "mere-demandes-acces": [
     false,
     false,
     false
@@ -28911,6 +28971,11 @@
     false,
     false
    ],
+   "mere-demandes-acces": [
+    false,
+    false,
+    false
+   ],
    "imp-grille-salariale": [
     false,
     false,
@@ -31033,6 +31098,11 @@
     false,
     false
    ],
+   "mere-demandes-acces": [
+    false,
+    false,
+    false
+   ],
    "imp-grille-salariale": [
     false,
     false,
@@ -31571,8 +31641,8 @@
     false
    ],
    "m7-besoins": [
-    false,
-    false,
+    true,
+    true,
     false
    ],
    "m7-commandes": [
@@ -31881,134 +31951,134 @@
     false
    ],
    "m10-fiches-poste": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-dashboard": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-personnel": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-employe-profil": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-contrats": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-badges": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-badges-verification": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-badges-modeles": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-badges-impression": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-planning": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-propositions-planning": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-mes": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-stats-gardes": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-stats-permanences": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-stats-presence": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-presences": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-conges": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-missions": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-evaluations": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-sanctions": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-primes": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-evenements": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-participations": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-assurance-personnel": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-prestataires": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-securite-entretien": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "hub-m11": [
     false,
@@ -32016,49 +32086,49 @@
     false
    ],
    "m11-prets-etudes": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m11-dashboard": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m11-calcul": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m11-bulletins": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m11-cotisations": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m11-heures-sup": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m11-avances": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m11-ortb": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m11-validation": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "hub-m13": [
     false,
@@ -32146,9 +32216,9 @@
     false
    ],
    "rapports-bibliotheque": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "rapports-direction": [
     false,
@@ -32726,9 +32796,9 @@
     false
    ],
    "m10-cout-agent": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m12-rentabilite-groupes": [
     false,
@@ -32791,9 +32861,9 @@
     false
    ],
    "dash-rh": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "dash-receptionniste": [
     false,
@@ -32871,64 +32941,64 @@
     false
    ],
    "index": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "auth-forgot": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "auth-reset": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "auth-2fa": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "auth-lock": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "error-404": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "error-403": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "plan-du-site": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "aide-apropos": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "parametres-hub": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "contact-editeur": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "sup-assistant": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m1-dossier-medical": [
     false,
@@ -33011,23 +33081,23 @@
     false
    ],
    "m10-affectations": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-remunerations-a-valider": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "m10-grille-salariale": [
-    false,
-    false,
-    false
+    true,
+    true,
+    true
    ],
    "pil-stats-rh": [
-    false,
-    false,
+    true,
+    true,
     false
    ],
    "cfg-operateurs-gsm": [
@@ -33155,9 +33225,14 @@
     false,
     false
    ],
+   "mere-demandes-acces": [
+    false,
+    false,
+    false
+   ],
    "imp-grille-salariale": [
-    false,
-    false,
+    true,
+    true,
     false
    ]
   },
@@ -35273,6 +35348,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "mere-demandes-acces": [
     false,
     false,
     false
@@ -37399,6 +37479,11 @@
     false,
     false
    ],
+   "mere-demandes-acces": [
+    false,
+    false,
+    false
+   ],
    "imp-grille-salariale": [
     false,
     false,
@@ -39517,6 +39602,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "mere-demandes-acces": [
     false,
     false,
     false
@@ -41643,6 +41733,11 @@
     false,
     false
    ],
+   "mere-demandes-acces": [
+    false,
+    false,
+    false
+   ],
    "imp-grille-salariale": [
     false,
     false,
@@ -43761,6 +43856,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "mere-demandes-acces": [
     false,
     false,
     false
@@ -45887,6 +45987,11 @@
     false,
     false
    ],
+   "mere-demandes-acces": [
+    false,
+    false,
+    false
+   ],
    "imp-grille-salariale": [
     false,
     false,
@@ -48005,6 +48110,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "mere-demandes-acces": [
     false,
     false,
     false
@@ -50131,6 +50241,11 @@
     false,
     false
    ],
+   "mere-demandes-acces": [
+    false,
+    false,
+    false
+   ],
    "imp-grille-salariale": [
     false,
     false,
@@ -52249,6 +52364,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "mere-demandes-acces": [
     false,
     false,
     false
@@ -54375,6 +54495,11 @@
     false,
     false
    ],
+   "mere-demandes-acces": [
+    false,
+    false,
+    false
+   ],
    "imp-grille-salariale": [
     false,
     false,
@@ -56493,6 +56618,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "mere-demandes-acces": [
     false,
     false,
     false
@@ -58619,6 +58749,11 @@
     false,
     false
    ],
+   "mere-demandes-acces": [
+    false,
+    false,
+    false
+   ],
    "imp-grille-salariale": [
     false,
     false,
@@ -60737,6 +60872,11 @@
     false
    ],
    "cfg-synchronisation": [
+    false,
+    false,
+    false
+   ],
+   "mere-demandes-acces": [
     false,
     false,
     false
