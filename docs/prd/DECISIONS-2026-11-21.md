@@ -527,3 +527,14 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 | Éditeur de texte riche | Champs de texte libre restants | PASSENT à l'éditeur riche : tous les documents rédigés, cliniques (anesthésie, consultation pré-anesthésique, laboratoire, TOUTES les spécialités) et administratifs (procès-verbaux, fiches de poste, notes de service, etc.) ; les champs courts, motifs et libellés restent simples |
 | Coordonnées de l'éditeur et de la maîtrise d'œuvre | Où elles apparaissent | À METTRE dans le LOGICIEL POSTE, le RELAIS WEB, l'APPLICATION MOBILE et TOUS LES MANUELS, mais JAMAIS dans git ; pas de clé « maîtrise d'ouvrage » séparée : le texte de la maîtrise d'œuvre porte lui-même la mention du projet ; données lues du fichier privé `~/.sigh-cbg/couverture.json` à la construction de chaque livrable |
 | Journal des modifications | Exhaustivité | ACTUALISER `docs/baguidi/JOURNAL-MODIFICATIONS.md` de TOUTES les actions et tâches de la session, sans en oublier aucune (contrôle contre l'historique git) |
+
+## Décisions du 25/11/2026 (suite : grille DAF, fiches toutes validées, types de pièces certifiantes)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| RH : import de la grille salariale | DAF | OUI : la DAF garde aussi le droit d'importer la grille (origine du geste `rh_importer_grille` : RH, DAF, administrateur ; réglable par la fiche de rôle) |
+| Assistant : fiches d'aide | TOUTES validées | TOUT DOIT ÊTRE VALIDÉ, AUCUNE fiche « proposée à valider » : la Q94 (check-liste du bloc) est livrée validée comme les huit autres (validée par la Direction le 25/11/2026) ; l'écran dit « 9 rédigées, 9 validées » |
+| Types de pièces certifiantes | Jeu livré | EXPORTER les types de pièces (et leurs textes) en classeur dans `docs/donnees-livrees/` puis VIDER le jeu livré ; le mécanisme d'importation reste ; aucune liste de types en dur dans le code |
+| Types de pièces certifiantes : modifier | Texte | « Modifier » un type permet de modifier son TEXTE (éditeur riche, version datée, motif) ; à vérifier sur tous les types |
+| Types de pièces certifiantes : « Nouvelle pièce certifiante » | Variables | Le champ éditeur de texte du formulaire d'ajout est accompagné de l'EXPLICATION des variables utilisables (liste des variables, ce que chacune insère, exemple) ; la liste vient du moteur de variables, jamais d'un texte écrit en dur |
+| Écran « Certificats et attestations » (ruban Accueil) | Liste | L'écran liste toujours les types de pièces COURANTS : un type ajouté, modifié ou archivé à « Types de pièces certifiantes » apparaît ou disparaît AUTOMATIQUEMENT ; AUCUNE liste en dur dans le code ; avec un jeu vidé, l'écran est vide avec son état vide |
