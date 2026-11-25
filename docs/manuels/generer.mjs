@@ -305,7 +305,7 @@ async function rendre(navigateur, numeros, masquer = false) {
     // GARDE-FOU DES LÉGENDES (Direction, 25/11/2026) : une légende de figure s'étend sur la largeur de son image, sur une à deux lignes ; jamais resserrée sur son mot le
     // plus long (« un mot par ligne »). Chaque légende est mesurée au premier rendu ; les écarts sont nommés à la console.
     const legendes = await page.evaluate(() => {
-      const res = { n: 0, plusDeDeux: 0, ecarts: [] };
+      const res = { n: 0, plusDeDeux: 0, ecarts: [], longues: [] };
       for (const cap of document.querySelectorAll('main figure > figcaption')) {
         const fig = cap.parentElement;
         const rc = cap.getBoundingClientRect();
@@ -316,7 +316,7 @@ async function rendre(navigateur, numeros, masquer = false) {
         const lh = parseFloat(getComputedStyle(cap).lineHeight) || parseFloat(getComputedStyle(cap).fontSize) * 1.4;
         const lignes = Math.max(1, Math.round(rc.height / lh));
         const mots = (getComputedStyle(cap, '::before').content.replace(/^none$|^"|"$/g, '') + ' ' + cap.textContent).trim().split(/\s+/).length;
-        if (lignes > 2) res.plusDeDeux++;
+        if (lignes > 2) { res.plusDeDeux++; if (res.longues.length < 12) res.longues.push(`« ${cap.textContent.trim().slice(0, 60)} » (${lignes} lignes)`); }
         const etroite = rc.width < 0.9 * ref - 1;
         const motParLigne = lignes >= 3 && mots / lignes < 3;
         if ((etroite || motParLigne) && res.ecarts.length < 8) {
@@ -326,6 +326,7 @@ async function rendre(navigateur, numeros, masquer = false) {
       return res;
     });
     console.log(`Légendes de figure : ${legendes.n} mesurée(s), ${legendes.plusDeDeux} sur plus de deux lignes.`);
+    if (legendes.longues.length) console.warn("ATTENTION légendes de plus de deux lignes : " + legendes.longues.join(" ; "));
     if (legendes.ecarts.length) console.warn('ATTENTION légendes : ' + legendes.ecarts.join(' ; '));
   }
   if (numeros) {
@@ -377,7 +378,8 @@ function paginer(pdf) {
   }
 }
 
-const navigateur = await chromium.launch();
+// CHROMIUM_EXE (même convention que tools/manuel/capturer-relais.mjs) : un Chromium désigné quand celui de Playwright manque (ex. ...\ms-playwright\chromium-1155\chrome-win\chrome.exe).
+const navigateur = await chromium.launch(process.env.CHROMIUM_EXE ? { executablePath: process.env.CHROMIUM_EXE } : {});
 try {
   let pdf = await rendre(navigateur, null);
   const p1 = paginer(pdf);
