@@ -19,8 +19,9 @@ void main() {
         enAttente: 3,
         depuis: maintenant.subtract(const Duration(minutes: 12)));
     await t.pump();
-    expect(
-        find.text('Hors ligne · depuis 12 min · 3 en attente'), findsOneWidget);
+    // Essai piloté du 25/11/2026 : la pastille reste compacte ; la durée est dans l'infobulle (et la fenêtre « Synchronisation »).
+    expect(find.text('Hors ligne · 3 en attente'), findsOneWidget);
+    expect(t.widget<Tooltip>(find.byType(Tooltip)).message, 'Hors ligne · depuis 12 min · 3 en attente');
 
     source.value = EtatSync(
         niveau: NiveauSync.enRetard,
@@ -28,8 +29,8 @@ void main() {
         aTraiter: 2,
         depuis: maintenant.subtract(const Duration(seconds: 40)));
     await t.pump();
-    expect(find.text('En retard · depuis 40 s · 1 en attente · 2 à traiter'),
-        findsOneWidget);
+    expect(find.text('En retard · 1 en attente · 2 à traiter'), findsOneWidget);
+    expect(t.widget<Tooltip>(find.byType(Tooltip)).message, 'En retard · depuis 40 s · 1 en attente · 2 à traiter');
 
     source.value = const EtatSync(niveau: NiveauSync.suspendu);
     await t.pump();
@@ -38,7 +39,8 @@ void main() {
     // Décision du 24/11/2026 : un fileul appairé sans échange réussi n'affiche pas « Synchronisé ».
     source.value = EtatSync(niveau: NiveauSync.premierEchange, liaison: LiaisonPoste.fileul, depuis: maintenant.subtract(const Duration(seconds: 20)));
     await t.pump();
-    expect(find.text('En attente du premier échange · depuis 20 s'), findsOneWidget);
+    expect(find.text('En attente du premier échange'), findsOneWidget);
+    expect(t.widget<Tooltip>(find.byType(Tooltip)).message, 'En attente du premier échange · depuis 20 s');
     expect(find.textContaining('Synchronisé'), findsNothing);
   });
 

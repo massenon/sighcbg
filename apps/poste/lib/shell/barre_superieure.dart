@@ -14,7 +14,29 @@ import 'modal_synchronisation.dart' show iconeVoyant;
 
 /// Sous ces largeurs (pixels logiques), la recherche ne montre que sa loupe et le profil que son avatar : loupe + texte + « Ctrl K », avatar + nom + chevron n'y tiennent pas.
 const double _largeurRechercheComplete = 80;
-const double _largeurProfilComplet = 72;
+
+/// ESSAI PILOTÉ DU 25/11/2026 (« Rechercher un p… », « Administrateu… » tronqués pendant la synchronisation) : l'invite de la recherche n'est jamais coupée. La phrase entière
+/// quand elle tient (mesurée dans la police de la barre), sinon sa forme courte « Rechercher… ».
+const String inviteRechercheLongue = 'Rechercher un patient, un produit, un employé, un écran…';
+const String inviteRechercheCourte = 'Rechercher…';
+const TextStyle _styleInvite = TextStyle(color: JetonsShell.navy200, fontSize: 14);
+
+/// L'invite pour une case de recherche de [largeur] (intérieur de la case) : loupe (16), écart (8), « Ctrl K » (environ 44) déduits.
+String inviteRecherche(double largeur, {TextStyle style = _styleInvite}) {
+  final p = TextPainter(text: TextSpan(text: inviteRechercheLongue, style: style), textDirection: TextDirection.ltr, maxLines: 1)..layout();
+  final tient = p.width <= largeur - 16 - 8 - 48;
+  p.dispose();
+  return tient ? inviteRechercheLongue : inviteRechercheCourte;
+}
+
+/// Sous cette largeur de BARRE (téléphone), le profil ne garde que son avatar ; au-dessus, le nom et le rôle gardent leur place (jamais rognés par la pastille).
+const double largeurBarreCompacte = 900;
+
+/// Sous cette largeur de barre, « Actions » ne garde que son icône (infobulle « Actions rapides ») et la marque se resserre : la place va à la recherche et au profil.
+const double largeurBarreEtroite = 1440;
+
+/// La largeur maximale du nom et du rôle dans le bloc du profil.
+const double largeurNomProfil = 160;
 
 /// Barre supérieure de la maquette (`#app-topbar`, 56 px, fond navy-950) : marque, recherche globale (Ctrl K), Actions, plein écran, pastille d'état,
 /// cloche, profil. Même ordre, mêmes gabarits. Chaque bouton AGIT : la barre ne décide de rien, elle appelle ce que la coque lui donne (recherche,
@@ -79,16 +101,23 @@ class BarreSuperieure extends StatelessWidget {
   final ValueListenable<bool>? pleinEcran;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Container(
+        key: const Key('barre-superieure'),
+        height: 56,
+        color: JetonsShell.navy950,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: LayoutBuilder(builder: (_, cs) => _rangee(cs.maxWidth)),
+      );
+
+  /// La rangée de la barre pour une largeur donnée. La RECHERCHE prend la place qui reste (jusqu'à 448 px) ; le PROFIL garde sa largeur naturelle (nom et rôle entiers, jusqu'à
+  /// [largeurNomProfil]) ; la PASTILLE est bornée ([largeurMaxPastilleSync]) et dit le reste dans son infobulle.
+  Widget _rangee(double largeur) {
     final nom = nomAgent ?? config.nomPoste;
-    return Container(
-      key: const Key('barre-superieure'),
-      height: 56,
-      color: JetonsShell.navy950,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Row(children: [
+    final compacte = largeur < largeurBarreCompacte;
+    final etroite = largeur < largeurBarreEtroite;
+    return Row(children: [
         ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 270),
+          constraints: BoxConstraints(maxWidth: compacte ? 60 : (etroite ? 220 : 270)),
           child: InkWell(
             key: const Key('barre-marque'),
             onTap: surAccueil,
@@ -106,6 +135,8 @@ class BarreSuperieure extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
                   child: const LogoClinique(largeur: 46, hauteur: 32),
                 ),
+                // Largeur d'un téléphone : le logo seul (le nom de la clinique reste au tableau de bord).
+                if (!compacte) ...[
                 const SizedBox(width: 10),
                 Flexible(
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -120,14 +151,18 @@ class BarreSuperieure extends StatelessWidget {
                         overflow: TextOverflow.ellipsis, style: const TextStyle(color: JetonsShell.navy300, fontSize: 11, height: 1.2)),
                   ]),
                 ),
+                ],
               ]),
             ),
           ),
         ),
         const SizedBox(width: 12),
-        Flexible(
+        Expanded(
+          child: Align(
+          alignment: Alignment.centerLeft,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 448),
+            // 448 px (maquette) ; sur un grand écran, la place qui reste permet la phrase entière de l'invite (essai du 25/11/2026).
+            constraints: BoxConstraints(maxWidth: largeur >= 1700 ? 500 : 448),
             child: Semantics(
               button: true,
               label: 'Recherche globale',
@@ -142,14 +177,18 @@ class BarreSuperieure extends StatelessWidget {
                       color: const Color(0x1AFFFFFF), border: Border.all(color: const Color(0x26FFFFFF)), borderRadius: BorderRadius.circular(8)),
                   // À la largeur d'un téléphone (barre chargée : synchronisation, demandes d'accès), la place manque : la loupe seule reste, la recherche s'ouvre toujours d'un geste.
                   child: LayoutBuilder(
-                    builder: (_, cs) => cs.maxWidth < _largeurRechercheComplete
+                    builder: (ctx, cs) => cs.maxWidth < _largeurRechercheComplete
                         ? const Align(alignment: Alignment.centerLeft, child: Icon(LucideIcons.search, size: 16, color: JetonsShell.navy200))
                         : Row(children: [
                             const Icon(LucideIcons.search, size: 16, color: JetonsShell.navy200),
                             const SizedBox(width: 8),
-                            const Expanded(
-                                child: Text('Rechercher un patient, un produit, un employé, un écran…',
-                                    overflow: TextOverflow.ellipsis, style: TextStyle(color: JetonsShell.navy200, fontSize: 14))),
+                            Expanded(
+                                child: Text(inviteRecherche(cs.maxWidth, style: DefaultTextStyle.of(ctx).style.merge(_styleInvite)),
+                                    key: const Key('recherche-invite'),
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: _styleInvite)),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                               decoration: BoxDecoration(border: Border.all(color: const Color(0x33FFFFFF)), borderRadius: BorderRadius.circular(4)),
@@ -161,10 +200,10 @@ class BarreSuperieure extends StatelessWidget {
               ),
             ),
           ),
-        ),
-        const Spacer(),
+        )),
+        const SizedBox(width: 8),
         if (selecteurExercice != null) selecteurExercice!,
-        _Outil(cle: 'barre-actions', icone: LucideIcons.zap, libelle: 'Actions', info: 'Actions rapides', surTap: surActions),
+        _Outil(cle: 'barre-actions', icone: LucideIcons.zap, libelle: etroite ? null : 'Actions', info: 'Actions rapides', surTap: surActions),
         if (pleinEcran != null)
           ValueListenableBuilder<bool>(
               valueListenable: pleinEcran!,
@@ -194,7 +233,7 @@ class BarreSuperieure extends StatelessWidget {
         if (surSynchro != null) _IconeSynchro(source: etatSync, surTap: surSynchro),
         _Cloche(centre: centre, repli: nombreAlertes, surTap: surNotifications),
         const SizedBox(width: 8),
-        Flexible(child: Tooltip(
+        Tooltip(
           message: 'Profil utilisateur',
           child: InkWell(
             key: const Key('barre-profil'),
@@ -203,35 +242,41 @@ class BarreSuperieure extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
               // Trop étroit pour le nom, le rôle et le chevron (téléphone) : l'avatar seul, le menu du profil s'ouvre toujours.
-              child: LayoutBuilder(
-                  builder: (_, cs) => cs.maxWidth < _largeurProfilComplet
-                      ? CircleAvatar(
-                        radius: 17,
-                        backgroundColor: JetonsShell.navy700,
-                        child: Text(initialesDe(nom), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)))
-                      : Row(mainAxisSize: MainAxisSize.min, children: [
-                    CircleAvatar(
-                        radius: 17,
-                        backgroundColor: JetonsShell.navy700,
-                        child: Text(initialesDe(nom), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700))),
-                    const SizedBox(width: 8),
-                    Flexible(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              child: compacte
+                  ? CircleAvatar(
+                      radius: 17,
+                      backgroundColor: JetonsShell.navy700,
+                      child: Text(initialesDe(nom), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)))
+                  : Row(mainAxisSize: MainAxisSize.min, children: [
+                      CircleAvatar(
+                          radius: 17,
+                          backgroundColor: JetonsShell.navy700,
+                          child: Text(initialesDe(nom), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700))),
+                      const SizedBox(width: 8),
+                      // Le nom et le rôle gardent leur largeur naturelle (jusqu'à [largeurNomProfil]) : la pastille ne les rogne plus (essai du 25/11/2026).
                       ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 160),
-                          child: Text(nom,
-                              key: const Key('nom-courant'),
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600, height: 1.2))),
-                      Text(nomRole, key: const Key('role-courant'), overflow: TextOverflow.ellipsis, style: const TextStyle(color: JetonsShell.navy300, fontSize: 10.5, height: 1.2)),
-                    ])),
-                    const SizedBox(width: 4),
-                    const Icon(LucideIcons.chevronDown, size: 14, color: JetonsShell.navy300),
-                  ])),
+                          constraints: const BoxConstraints(maxWidth: largeurNomProfil),
+                          child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(nom,
+                                key: const Key('nom-courant'),
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600, height: 1.2)),
+                            Text(nomRole,
+                                key: const Key('role-courant'),
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: JetonsShell.navy300, fontSize: 10.5, height: 1.2)),
+                          ])),
+                      const SizedBox(width: 4),
+                      const Icon(LucideIcons.chevronDown, size: 14, color: JetonsShell.navy300),
+                    ]),
             ),
           ),
-        )),
-      ]),
-    );
+        ),
+      ]);
   }
 }
 
