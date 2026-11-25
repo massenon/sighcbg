@@ -276,12 +276,17 @@ class Manifeste {
     return i < 0 ? [...ecrans, ...nouveaux] : [...ecrans.sublist(0, i + 1), ...nouveaux, ...ecrans.sublist(i + 1)];
   }
 
-  /// La rangée (non alias) qui porte l'écran [id], ou `null`.
+  /// La rangée (non alias) qui porte l'écran [id], ou `null`. Un écran cité par DEUX rangées (« Statistiques RH » : sa rangée « Pilotage RH » et le méga-menu « Pilotage & analyse »,
+  /// Direction, 25/11/2026) a pour rangée PROPRE celle qui porte son libellé de module ; à défaut, la première.
   RangeeManifeste? rangeeDe(String id) {
+    final propre = _ecrans[id]?.moduleLabel;
+    RangeeManifeste? premiere;
     for (final r in rangees) {
-      if (!r.alias && r.ecrans.contains(id)) return r;
+      if (r.alias || !r.ecrans.contains(id)) continue;
+      if (propre != null && r.label == propre) return r;
+      premiere ??= r;
     }
-    return null;
+    return premiere;
   }
 
   EcranNav? ecran(String id) => _ecrans[id];

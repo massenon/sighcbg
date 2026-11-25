@@ -641,6 +641,13 @@ class DonneesNavigation {
         'ecrans': [ecranStatsRh],
       });
     }
+    // 9. « Statistiques RH » AUSSI au méga-menu « Pilotage & analyse » (Direction, 25/11/2026, image 185), en plus de sa rangée « Pilotage RH » : le même écran (mêmes droits, geste
+    //    `rh_statistiques`), cité par la rangée principale du module PIL, en dernier. Idempotent.
+    final pilPrincipal = modules.indexWhere((m) => m['code'] == 'PIL' && m['alias'] != true && m['secondaire'] != true);
+    if (pilPrincipal >= 0 && ecrans.any((e) => e['id'] == ecranStatsRh)) {
+      final l = [for (final x in (modules[pilPrincipal]['ecrans'] as List? ?? const [])) '$x'];
+      if (!l.contains(ecranStatsRh)) modules[pilPrincipal] = {...modules[pilPrincipal], 'ecrans': [...l, ecranStatsRh]};
+    }
     return {...j, 'domaines': domaines, 'modules': modules, 'ecrans': ecrans};
   }
 
