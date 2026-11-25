@@ -60,6 +60,8 @@ import 'mere/client_mere.dart';
 import 'mere/notifications_appairage.dart';
 import 'mere/suivi_demandes_acces.dart';
 import 'core/config_clinique.dart';
+import 'core/lancement_poste.dart';
+import 'core/port_mere.dart';
 import 'modules/auth/acc_session.dart';
 import 'modules/registre.dart';
 import 'shell/coque.dart';
@@ -87,8 +89,10 @@ import 'core/numerotation_poste.dart';
 /// de développement d'un poste NEUF (aucun réglage encore écrit).
 const String modeAmorcage =
     String.fromEnvironment('SIGH_MODE', defaultValue: 'fileul');
-const String adresseMere =
-    String.fromEnvironment('SIGH_MERE', defaultValue: 'http://127.0.0.1:9000');
+/// `SIGH_MERE` : DÉVELOPPEMENT. L'adresse de la mère d'un poste jamais rattaché et de la console locale ; absente, celle du service de CETTE machine sur le port
+/// en service (`config-clinique.json`, clé `port`, sinon le défaut 9000 : `PortMerePoste`).
+const String adresseMereSurcharge = String.fromEnvironment('SIGH_MERE');
+String get adresseMere => adresseMereSurcharge.isNotEmpty ? adresseMereSurcharge : PortMerePoste.adresseLocale;
 const String secretAdmin =
     String.fromEnvironment('SIGH_ADMIN', defaultValue: '');
 /// UNE SEULE lecture du secret d'administration (repli de développement compris) ; la garde de production est dans `core/secret_admin.dart`.
@@ -137,8 +141,10 @@ String dossierDonnees = 'donnees-poste';
 SessionPoste? sessionDemarrage({String connexion = connexionExigee, DateTime Function()? horloge}) =>
     connexion != 'non' ? SessionPoste(exigeConnexion: true, horloge: horloge) : null;
 
-Future<void> main() async {
+Future<void> main(List<String> arguments) async {
   WidgetsFlutterBinding.ensureInitialized();
+  // `--reduit` (tâche planifiée « SIGH-CBG, poste mère », à l'ouverture de session) : la fenêtre démarre réduite ; ni les droits ni la session ne changent.
+  LancementPoste.reduit = demarrageReduit(arguments);
   try {
     dossierDonnees = await preparerDossierDonnees(
         resoudreDossierDonnees(surcharge: donneesSurcharge, env: Platform.environment, windows: Platform.isWindows));
@@ -161,14 +167,19 @@ Future<void> main() async {
   try {
     await windowManager.ensureInitialized();
     fenetre = FenetreSysteme();
-    if (pleinEcranAuDemarrage != 'non') {
+    if (pleinEcranAuDemarrage != 'non' && !LancementPoste.reduit) {
       // Le plein écran n'est demandé qu'APRÈS la première image dessinée (voir `demarrerPleinEcran`).
       pleinEcranApresPremiereImage = fenetre.demarrerPleinEcran;
     } else {
       await windowManager.waitUntilReadyToShow(WindowOptions(title: IdentiteClinique.logiciel), () async {
         await windowManager.maximize();
         await windowManager.show();
-        await windowManager.focus();
+        // RÉDUITE dans la barre des tâches (`--reduit`) : la mère démarre sans prendre l'écran ; restaurée, la fenêtre revient maximisée.
+        if (LancementPoste.reduit) {
+          await windowManager.minimize();
+        } else {
+          await windowManager.focus();
+        }
       });
     }
   } catch (_) {}
@@ -189,7 +200,8 @@ Future<void> main() async {
   }
   // La mère démarre avant le magasin du poste : ses droits d'échange entre pairs sont posés plus bas (`configMere.droitsPair`), adossés à la matrice EN FORCE.
   final configMere = ConfigMere(
-      port: 9000,
+      // LE PORT DU SERVICE (25/11/2026) : lu de config-clinique.json (clé `port`, posée par l'installateur), sinon le défaut 9000 ; jamais écrit en dur.
+      port: PortMerePoste.port,
       dbChemin: '$dossierDonnees/mere.db',
       admin: secretAdminMere,
       cleStockage: cleSqlite,
@@ -202,6 +214,7 @@ Future<void> main() async {
       versionApplication: const String.fromEnvironment('SIGH_VERSION', defaultValue: '0.1.0'));
   final activation = ActivationMere(
     stockage: stockage,
+    portMere: PortMerePoste.port,
     service: ServiceMereLocal(configMere, garde: () => verifierSecretAdmin(secretAdmin)),
     relaisPour: (relais, secret) => RelaisMereHttp(
         base: Uri.parse(relais), secretMere: secret, client: http.Client()),
@@ -217,9 +230,15 @@ Future<void> main() async {
       config: ConfigPoste(
           mode: params.mode, role: roleDev, nomPoste: params.nomPoste));
   if (params.mode == ModePoste.mere) {
-    // Redémarrage d'une mère : le service repart (la place au relais est déjà la sienne).
+    // Redémarrage d'une mère DÉJÀ ACTIVÉE : le service repart SANS l'assistant (la place au relais est déjà la sienne ; relais et secret sont relus de sa base).
+    // Un port invalide ou déjà pris est un refus NOMMÉ (`PORT_INVALIDE`, `PORT_OCCUPE`) dit à l'écran « Réseau local » et au journal technique, jamais un échec muet :
+    // le poste reste utilisable en autonome et le service est RELANCÉ chaque minute (instance précédente qui se ferme, coupure).
     try {
-      await activation.service.demarrer();
+      final refusPort = await demarrerServiceMereNomme(activation.service);
+      if (refusPort != null) {
+        debugPrint(refusPort.texte);
+        relancerServiceMere(() => activation.service.demarrer(), surSucces: PortMerePoste.serviceDemarre);
+      }
     } on SecretAdminRefuse catch (e) {
       // Version de production sans secret d'administration solide : refus nommé, la mère ne démarre pas.
       runApp(MaterialApp(
@@ -278,7 +297,7 @@ Future<void> main() async {
       // Tant que la migration n'est pas faite, ce poste déclare à la mère le format de SON magasin (celui d'avant), pas celui du logiciel.
       final formeLue = e.refus.plus['schemaLu'];
       if (formeLue is int) moteur.schemaDonnees = () => formeLue;
-      final clientMaj = ClientMere(base: Uri.parse('http://127.0.0.1:9000'), secretAdmin: secretAdminMere);
+      final clientMaj = ClientMere(base: Uri.parse(PortMerePoste.adresseLocale), secretAdmin: secretAdminMere);
       runApp(EcranMigrationDemarrage(
           migration: migration,
           refus: e.refus,
@@ -403,7 +422,7 @@ Future<void> main() async {
       ServiceCircuitAchats.de(magasin).demarrer();
       // « MON SERVICE » SUR LES TÉLÉPHONES DES SOIGNANTS (23/11/2026) : la vue de chaque service est établie ici et remise au service de la mère, qui la livre au seul téléphone de ce service (RG-13), sous le
       // geste réservé, en suivant l'interrupteur de publication.
-      ServiceMonServiceMere(magasin: magasin, envoyer: envoyerVersMereLocale(port: 9000, admin: secretAdminMere)).demarrer();
+      ServiceMonServiceMere(magasin: magasin, envoyer: envoyerVersMereLocale(port: PortMerePoste.port, admin: secretAdminMere)).demarrer();
       // INSTANTANÉ DATÉ DU STOCK (AC, 23/11/2026) : le lot du soir de la mère fige le stock par article et par lot ; les fileuls reçoivent l'instantané, aucun ne le lance.
       ServiceInstantanesStock.de(magasin).demarrer();
       // AI (16/11/2026) : une décision reçue et non appliquée au-delà du délai réglé s'alerte (validateur concerné et administrateur), sans rien bloquer.
@@ -411,7 +430,7 @@ Future<void> main() async {
         ..matrice = (() => matriceVive.matrice)
         ..demarrer();
       // APPAIRAGE (24/11/2026) : chaque événement du journal d'appairage de la mère devient une entrée d'audit et une notification à la cloche des rôles qui gèrent l'appairage.
-      final consoleAppairage = ClientMere(base: Uri.parse('http://127.0.0.1:9000'), secretAdmin: secretAdminMere);
+      final consoleAppairage = ClientMere(base: Uri.parse(PortMerePoste.adresseLocale), secretAdmin: secretAdminMere);
       notificationsAppairage ??= NotificationsAppairage(
           magasin: magasin,
           lireJournal: (depuis) async => [
@@ -428,13 +447,13 @@ Future<void> main() async {
             ].length)
         ..demarrer();
       publicateur ??= PublicateurConfiguration(
-          magasin, publierVersMereLocale(port: 9000, admin: secretAdminMere))
+          magasin, publierVersMereLocale(port: PortMerePoste.port, admin: secretAdminMere))
         ..demarrer();
     }
     // L'ACTIVITÉ et les mots de passe voyagent dans les deux sens (pont magasin / journal, E2130 à E2134).
     PontActivite? pontMere, pontFileul;
     void demarrerPontMere() {
-      final transport = TransportMereLocale(port: 9000, admin: secretAdminMere);
+      final transport = TransportMereLocale(port: PortMerePoste.port, admin: secretAdminMere);
       // La mère prend ses numéros de dossier dans le même carnet que les fileuls (RG-01).
       PlagesCodes.de(magasin).obtenir = (taille, minimum, annee) => transport.plage(taille, minimum, annee: annee);
       PlagesNumeros.de(magasin).obtenir = (nom, taille, minimum, {annee}) => transport.plage(taille, minimum, nom: nom, annee: annee);
@@ -495,7 +514,7 @@ Future<void> main() async {
       await ConfigCliniquePoste.completer(ConfigClinique.depuisJson({'relais': relais}));
     };
     // La détection de l'étape « appairages » : combien d'appareils la mère connaît (sa console, sur le port local de son service).
-    final consoleMere = ClientMere(base: Uri.parse('http://127.0.0.1:9000'), secretAdmin: secretAdminMere);
+    final consoleMere = ClientMere(base: Uri.parse(PortMerePoste.adresseLocale), secretAdmin: secretAdminMere);
     installation.compterAppareils = () async => (await consoleMere.etat()).appareils.length;
     installation.rattacherMoteur = ({required adresse, required code}) => moteur.rattacher(adresse, code);
 
@@ -559,7 +578,7 @@ Future<void> main() async {
   ServiceTranscriptionMobile(magasin: magasin, source: moteur.pieces).demarrer();
   // LES SCANS : la mère range les fichiers (taille maximale lue au réglage de la clinique), un fileul les dépose et les lit chez elle par le canal scellé.
   configMere.tailleMaxFichier = () => ServiceFichiers.de(magasin).tailleMax();
-  final consoleScans = ClientMere(base: Uri.parse('http://127.0.0.1:9000'), secretAdmin: secretAdminMere);
+  final consoleScans = ClientMere(base: Uri.parse(PortMerePoste.adresseLocale), secretAdmin: secretAdminMere);
   brancherFichiers(
       magasin: magasin,
       estMere: () => controleur.config.estMere,
@@ -576,7 +595,7 @@ Future<void> main() async {
   HorsSitePoste(magasin,
           estFileul: () => params.rejoint && params.mode != ModePoste.mere,
           estMere: () => controleur.config.estMere,
-          source: SourceHorsSiteHttp(base: Uri.parse('http://127.0.0.1:9000'), admin: secretAdminMere))
+          source: SourceHorsSiteHttp(base: Uri.parse(PortMerePoste.adresseLocale), admin: secretAdminMere))
       .installer();
   // S (23/11/2026) : la mère surveille l'état de la copie ; une destination qui disparaît s'alerte au centre de notifications (administrateur et DAF), sans attendre l'ouverture de l'écran.
   HorsSitePoste.de(magasin)?.demarrerSurveillance();

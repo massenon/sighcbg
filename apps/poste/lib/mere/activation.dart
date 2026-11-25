@@ -6,6 +6,9 @@ import 'package:sigh_sync/sigh_sync.dart';
 
 import '../core/config_poste.dart';
 import '../core/parametres_poste.dart';
+import '../core/port_mere.dart';
+
+export '../core/port_mere.dart' show portMereParDefaut;
 
 /// Refus nommé de l'activation : le message dit POURQUOI et ce qui reste possible. Jamais une exception muette.
 class ActivationRefusee implements Exception {
@@ -131,8 +134,29 @@ class ServiceMereLocal implements ServiceMere {
     if (_mere != null) return;
     garde?.call();
     final m = await Mere.creer(config, relaisActive: relais, secretActive: secretRelais);
-    await m.demarrer();
+    try {
+      await m.demarrer();
+    } catch (e) {
+      // UN PORT PRIS (ou réservé) N'EST PAS UN ÉCHEC MUET (25/11/2026) : refus nommé `PORT_OCCUPE`, écrit au journal technique de la mère, base refermée proprement.
+      final refus = refusDemarrageDe(e, config.port);
+      if (refus == null) {
+        await _fermerSansServeur(m);
+        rethrow;
+      }
+      try {
+        await m.evenement('erreur', 'reseau', refus.texte);
+      } catch (_) {/* journal illisible : le refus reste dit à l'écran */}
+      await _fermerSansServeur(m);
+      throw refus;
+    }
     _mere = m;
+  }
+
+  /// Referme une mère dont le serveur n'a pas démarré (base comprise) ; un échec de fermeture ne masque pas le refus.
+  static Future<void> _fermerSansServeur(Mere m) async {
+    try {
+      await m.arreter();
+    } catch (_) {}
   }
 
   @override
@@ -141,6 +165,26 @@ class ServiceMereLocal implements ServiceMere {
     _mere = null;
     await m?.arreter();
   }
+}
+
+/// LE DÉMARRAGE DU SERVICE D'UNE MÈRE DÉJÀ ACTIVÉE (lancement du logiciel, tâche « à l'ouverture de session ») : un refus du port est NOMMÉ et RENDU, jamais levé — le poste
+/// reste utilisable en autonome et l'écran « Réseau local » le dit. Un `PORT_INVALIDE` (valeur ignorée, défaut appliqué) est écrit au journal technique une fois le service en
+/// marche. Les autres refus (secret d'administration faible, base d'une version plus récente) remontent tels quels : ils empêchent la mère de démarrer.
+Future<RefusPortMere?> demarrerServiceMereNomme(ServiceMere service) async {
+  try {
+    await service.demarrer();
+  } on RefusPortMere catch (r) {
+    PortMerePoste.signaler(r);
+    return r;
+  }
+  PortMerePoste.serviceDemarre();
+  final avertissement = PortMerePoste.valeur.value.refus;
+  if (avertissement != null && service is ServiceMereLocal) {
+    try {
+      await service.mere?.evenement('avertissement', 'reseau', avertissement.texte);
+    } catch (_) {/* le refus reste dit à l'écran */}
+  }
+  return null;
 }
 
 /// Un nom de site (`xxx.yyy`), `localhost` ou une adresse IP : « pas-une-adresse » n'en est pas une.
@@ -154,8 +198,8 @@ String normaliserAdresseRelais(String saisie) {
   return RegExp(r'^[a-zA-Z][a-zA-Z0-9+.-]*://').hasMatch(s) ? s : 'https://$s';
 }
 
-/// Le port du service de la mère sur ce poste (`ConfigMere.port`, 9000 par défaut).
-const int portMereParDefaut = 9000;
+// Le port du service de la mère (`ConfigMere.port`) : réglable depuis le 25/11/2026 (`config-clinique.json`, clé `port`), `portMereParDefaut` (9000) à défaut.
+// Il vit dans `core/port_mere.dart` (lu aussi par la configuration de la clinique) ; exporté ici pour les appelants de l'activation.
 
 /// L'adresse saisie est-elle celle de CE poste (boucle locale, `localhost`, ou l'une de ses adresses réseau) ? [locales] : les adresses réseau de la machine.
 bool adresseDeCePoste(String hote, Iterable<String> locales) {
@@ -254,8 +298,11 @@ class ActivationMere {
       } catch (_) {
         /* le relais est peut-être injoignable : la déclaration expirera avec le silence de la mère */
       }
+      if (e is RefusPortMere) {
+        throw ActivationRefusee('service_non_demarre', 'Le service de synchronisation n’a pas pu démarrer sur ce poste (${e.code} : ${e.motif}) Le poste reste fileul.', geste: e.geste);
+      }
       throw ActivationRefusee('service_non_demarre',
-          'Le service de synchronisation n’a pas pu démarrer sur ce poste (le port est peut-être déjà pris par un autre programme). Le poste reste fileul ; fermez l’autre programme puis recommencez.');
+          'Le service de synchronisation n’a pas pu démarrer sur ce poste (le port de la mère est peut-être déjà pris par un autre programme). Le poste reste fileul ; fermez l’autre programme puis recommencez.');
     }
     final apres = p.avec(
         mode: ModePoste.mere,
