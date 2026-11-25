@@ -302,6 +302,31 @@ async function rendre(navigateur, numeros, masquer = false) {
         .map(({ e, r }) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : '') + ' dépasse de ' + Math.round(r.right - gauche - maxi) + ' px');
     });
     if (largeur.length) console.warn('ATTENTION largeur : ' + largeur.join(' ; '));
+    // GARDE-FOU DES LÉGENDES (Direction, 25/11/2026) : une légende de figure s'étend sur la largeur de son image, sur une à deux lignes ; jamais resserrée sur son mot le
+    // plus long (« un mot par ligne »). Chaque légende est mesurée au premier rendu ; les écarts sont nommés à la console.
+    const legendes = await page.evaluate(() => {
+      const res = { n: 0, plusDeDeux: 0, ecarts: [] };
+      for (const cap of document.querySelectorAll('main figure > figcaption')) {
+        const fig = cap.parentElement;
+        const rc = cap.getBoundingClientRect();
+        if (rc.width === 0 || rc.height === 0) continue;
+        res.n++;
+        const visuel = fig.querySelector(':scope > svg, :scope > img');
+        const ref = Math.min((visuel || fig).getBoundingClientRect().width || rc.width, fig.getBoundingClientRect().width);
+        const lh = parseFloat(getComputedStyle(cap).lineHeight) || parseFloat(getComputedStyle(cap).fontSize) * 1.4;
+        const lignes = Math.max(1, Math.round(rc.height / lh));
+        const mots = (getComputedStyle(cap, '::before').content.replace(/^none$|^"|"$/g, '') + ' ' + cap.textContent).trim().split(/\s+/).length;
+        if (lignes > 2) res.plusDeDeux++;
+        const etroite = rc.width < 0.9 * ref - 1;
+        const motParLigne = lignes >= 3 && mots / lignes < 3;
+        if ((etroite || motParLigne) && res.ecarts.length < 8) {
+          res.ecarts.push(`« ${cap.textContent.trim().slice(0, 50)} » : ${Math.round(rc.width)} px pour une image de ${Math.round(ref)} px, ${lignes} ligne(s)`);
+        }
+      }
+      return res;
+    });
+    console.log(`Légendes de figure : ${legendes.n} mesurée(s), ${legendes.plusDeDeux} sur plus de deux lignes.`);
+    if (legendes.ecarts.length) console.warn('ATTENTION légendes : ' + legendes.ecarts.join(' ; '));
   }
   if (numeros) {
     await page.evaluate((num) => {

@@ -56,12 +56,9 @@ Widget mrbKpi(String libelle, String? valeur, {String? indice, TonSigh ton = Ton
       icone: icone,
     );
 
-/// Grille d'indicateurs : jusqu'à quatre colonnes selon la largeur, espace 12.
-Widget mrbGrilleKpi(List<Widget> kpis) => LayoutBuilder(builder: (_, c) {
-      final n = c.maxWidth >= 1024 ? kpis.length.clamp(1, 4) : (c.maxWidth >= 640 ? 2 : 1);
-      final l = (c.maxWidth - 12 * (n - 1)) / n;
-      return Wrap(spacing: 12, runSpacing: 12, children: [for (final k in kpis) SizedBox(width: l, child: k)]);
-    });
+/// Grille d'indicateurs : jusqu'à quatre colonnes selon la largeur, espace 12. C'est la grille du KIT (25/11/2026, image 182) : l'ancienne `Wrap`
+/// laissait une carte à sous-texte plus haute que ses voisines ; toutes les cartes d'une rangée ont désormais la même hauteur.
+Widget mrbGrilleKpi(List<Widget> kpis) => KpiGrilleSigh(kpis: kpis, selonNombre: true);
 
 /// Bandeau d'indisponibilité du service : la cause, et ce que l'écran montre en attendant (rien d'inventé).
 Widget mrbBandeauPanne(String? panne) => panne == null
