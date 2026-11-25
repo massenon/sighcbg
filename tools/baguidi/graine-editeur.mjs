@@ -35,9 +35,29 @@ export function graineDe(donnees) {
   return g;
 }
 
+/**
+ * L'ADRESSE DU RELAIS de la clinique (clé `relais` du fichier privé ; Direction, 25/11/2026 : le relais est sur l'hébergement de la clinique et son adresse n'est écrite
+ * NULLE PART dans git). Rend l'adresse normalisée (`https://hôte[:port]`, sans barre finale) ou `null` (clé absente) ; une adresse qui n'est pas en https:// lève une
+ * erreur qui ne cite pas la valeur.
+ */
+export function relaisDe(donnees) {
+  const brut = donnees?.relais;
+  if (brut == null || (typeof brut === 'string' && !brut.trim())) return null;
+  const v = typeof brut === 'string' ? brut.trim().replace(/\/+$/, '') : '';
+  if (!/^https:\/\/[^\s/:?#]+(:\d{1,5})?$/i.test(v)) throw new Error('clé « relais » du fichier privé invalide : une adresse https:// complète est attendue (https://hôte, sans chemin)');
+  return v;
+}
+
 /** Les valeurs privées à ne jamais retrouver dans git, avec le chemin de leur clé. Les titres génériques (« ÉDITEUR »…) et les textes courts sont écartés. */
 export function valeursPrivees(donnees) {
   const out = [];
+  // L'adresse du relais : l'adresse complète ET le nom d'hôte seul (un domaine cité sans « https:// » est aussi une fuite).
+  const relais = typeof donnees?.relais === 'string' ? donnees.relais.trim().replace(/\/+$/, '') : '';
+  if (relais) {
+    out.push({ cle: 'relais', valeur: relais });
+    const hote = relais.replace(/^[a-z]+:\/\//i, '').replace(/[:/].*$/, '');
+    if (hote.length >= 5 && hote !== relais) out.push({ cle: 'relais (nom d’hôte)', valeur: hote });
+  }
   const visiter = (v, chemin) => {
     if (typeof v === 'string') {
       const t = v.trim();

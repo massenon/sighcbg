@@ -283,7 +283,7 @@
   <li>Choisir le <b>Secteur</b> (obligatoire) : il range la prestation dans les points de vente, le coût d’activité et le pilotage.</li>
   <li>Saisir le <b>Prix non assuré (FCFA)</b> : un montant entier, strictement positif.</li>
   <li>Choisir la <b>Colonne assurée</b> : « Un montant » (puis saisir le <b>Prix assuré</b>), « NON COUVERT par les assurances », « Non renseignée » (ligne non facturable à l’assuré) ou « Prix unique ».</li>
-  <li>Vérifier la <b>Date d’effet</b> (au plus tôt aujourd’hui ; une date antérieure se coche en dessous et se motive, réservée à la DAF et à la Direction).</li>
+  <li>Vérifier la <b>Date d’effet</b> (au plus tôt aujourd’hui ; une date antérieure se coche en dessous et se motive, réservée à la Direction).</li>
   <li>Saisir le <b>Motif du changement</b> (obligatoire) : d’où vient ce prix (« Grille tarifaire reçue de la Direction »).</li>
   <li>Cliquer sur <b>Enregistrer</b> pour <b>proposer</b> le prix (repère 2), ou sur <b>Valider</b> pour le <b>mettre en vigueur</b> tout de suite (repère 3, si vous décidez les prix).</li>
 </ol>
@@ -607,7 +607,7 @@
 <ul>
   <li><b>Colonnes</b> : type de consultation, origine (prestation ou spécialité), code de prix, prix non assuré, prix assuré, état, en vigueur depuis.</li>
   <li><b>Bouton « Proposer / Modifier le prix »</b> : ouvre la fenêtre de prix de « Tarifs et prix » : « Proposer un changement de prix » pour un type déjà tarifé, « Fixer le prix » (code CONS-…, famille et spécialité proposés) pour une spécialité qui n’a pas encore de prestation ; jamais « Nouvelle prestation ». Absent sans le geste <code>tarif_decider</code>.</li>
-  <li><b>Spécialité créée</b> : à la création d’une spécialité, sa prestation de consultation <b>CONS-&lt;CODE&gt;</b> est créée <b>sans aucun prix</b> (« à valider », jamais zéro) et la DAF est notifiée.</li>
+  <li><b>Spécialité créée</b> : à la création d’une spécialité, sa prestation de consultation <b>CONS-&lt;CODE&gt;</b> est créée <b>sans aucun prix</b> (« à valider », jamais zéro) et la Direction est notifiée.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-76-consultation-tarifs" data-recadrage="0,0,1440,900" data-cibles='[{"bouton": "Proposer / Modifier le prix", "de": "gauche", "num": 1}]'>
 <figcaption>Tarifs de consultation sur le jeu livré : aucun type n’a de prix.</figcaption>
@@ -787,7 +787,7 @@
 <figcaption>Règles métier versionnées.</figcaption>
 </figure>
 <h2 id="cfg-fiscalite">4.19 Paramètres fiscaux (IFU / RCCM)</h2>
-<p class="chapo">L’<b>identité légale</b> de la clinique (celle qui s’imprime sur les factures et les états), la <b>numérotation des pièces</b> et le calendrier des documents. Elle se valide à la première configuration, puis se modifie <b>par versions datées</b> : une pièce émise garde l’en-tête de sa date. La validation appartient à la Direction, à la DAF ou à l’administrateur système, et est journalisée.</p>
+<p class="chapo">L’<b>identité légale</b> de la clinique (celle qui s’imprime sur les factures et les états), la <b>numérotation des pièces</b> et le calendrier des documents. Elle se valide à la première configuration, puis se modifie <b>par versions datées</b> : une pièce émise garde l’en-tête de sa date. La validation appartient à la Direction ou à l’administrateur système, et est journalisée.</p>
 <ul>
   <li><b>Bandeau d’état</b> : orange « Identité légale à valider (première configuration) » tant que la validation n’est pas faite ; vert une fois validée.</li>
   <li><b>Carte « Identification fiscale de l’établissement »</b> : dénomination sociale, forme juridique, <b>IFU (13 chiffres)</b>, <b>RCCM</b>, autorisation d’ouverture, adresse fiscale, devise (FCFA) et son code ISO (XOF), <b>régime de TVA</b> et <b>régime d’imposition</b>.</li>
@@ -832,7 +832,7 @@
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
     <li><b>L’IFU est refusé.</b> Il doit compter 13 chiffres : le relire sur le document officiel.</li>
-    <li><b>Les boutons Enregistrer et Valider sont absents.</b> Lecture seule, ou profil sans droit de valider (Direction, DAF, administrateur système).</li>
+    <li><b>Les boutons Enregistrer et Valider sont absents.</b> Lecture seule, ou profil sans droit de valider (Direction, administrateur système).</li>
   </ul>
 </div>
 <h3 id="cfg-numerotation">Numérotation des pièces</h3>
@@ -1071,7 +1071,7 @@
 <figcaption>Le formulaire de rédaction d’une fiche.</figcaption>
 </figure>
 <h3 id="cfg-fiche-valider">Valider une fiche avec un autre compte</h3>
-<p>L’<b>auteur ne valide jamais sa propre fiche</b> : c’est la règle des quatre yeux. Une autre personne qui détient le geste <code>fiches_aide_valider</code> (l’administrateur système, la Direction ou la DAF) relit la fiche et la valide. Les captures suivantes montrent la fiche d’un premier agent, validée par la Direction ; la dernière montre le refus donné à un auteur qui tente de valider la sienne.</p>
+<p>L’<b>auteur ne valide jamais sa propre fiche</b> : c’est la règle des quatre yeux. Une autre personne qui détient le geste <code>fiches_aide_valider</code> (l’administrateur système ou la Direction) relit la fiche et la valide. Les captures suivantes montrent la fiche d’un premier agent, validée par la Direction ; la dernière montre le refus donné à un auteur qui tente de valider la sienne.</p>
 <ol class="etapes">
   <li>L’auteur a enregistré sa fiche : elle est <b>Proposée</b> dans le tableau « Fiches écrites », avec son nom dans la colonne <b>Auteur</b>.</li>
   <li>La personne qui valide se connecte avec <b>son propre compte</b> et ouvre <span class="ch">Système ➔ Configuration Clinique ➔ Fiches d’aide de l’assistant</span>.</li>

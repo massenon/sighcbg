@@ -86,6 +86,19 @@ void main() {
     expect(GraineEditeurPoste.appliquer(m, dossierExecutable: dossier.path), 0);
   });
 
+  test('adresse du relais (clé relais, valeur FICTIVE) : proposée seulement sans adresse déjà réglée ; jamais un réglage support ; graine sans relais : rien', () {
+    poser({..._graineFictive, 'relais': 'https://relais.exemple.bj/'});
+    expect(GraineEditeurPoste.relaisParDefaut(relaisDejaRegle: '', dossier: dossier.path), 'relais.exemple.bj');
+    expect(GraineEditeurPoste.relaisParDefaut(relaisDejaRegle: 'https://deja.exemple.bj', dossier: dossier.path), isNull, reason: 'une adresse réglée n’est jamais remplacée');
+    expect(GraineEditeurPoste.lire(dossier.path)!.keys.where((k) => k.contains('relais')), isEmpty);
+    poser({..._graineFictive, 'relais': 'http://relais.exemple.bj'});
+    expect(GraineEditeurPoste.relaisParDefaut(relaisDejaRegle: '', dossier: dossier.path), isNull, reason: 'jamais une adresse hors https');
+    poser(_graineFictive);
+    expect(GraineEditeurPoste.relaisParDefaut(relaisDejaRegle: '', dossier: dossier.path), isNull);
+    poser('{ illisible');
+    expect(GraineEditeurPoste.relaisParDefaut(relaisDejaRegle: '', dossier: dossier.path), isNull);
+  });
+
   test('le dépôt ne porte aucune graine réelle : le fichier est ignoré par git et absent de l’installateur versionné', () {
     final ignore = File('../../.gitignore').readAsStringSync();
     expect(ignore, contains('apps/poste/installer/donnees-editeur.json'));

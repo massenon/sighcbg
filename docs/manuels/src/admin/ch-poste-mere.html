@@ -269,7 +269,7 @@
 <thead><tr><th style="width:24%">Ligne de l’assistant</th><th>Ce que l’on règle</th><th>Valeurs ou règles à connaître</th></tr></thead>
 <tbody>
 <tr><td><b>Papier à en-tête officiel</b></td><td>Le logo, la devise et les coordonnées imprimés en tête de chaque pièce.</td><td>Un seul en-tête pour toute la clinique : une modification s’applique aux pièces émises à partir de sa date d’effet, les pièces déjà émises gardent leur en-tête.</td></tr>
-<tr><td><b>Paramètres fiscaux (IFU / RCCM)</b></td><td>Dénomination sociale, IFU (13 chiffres), RCCM, adresse fiscale, devise, régime de TVA, régime d’imposition, numérotation des pièces.</td><td>L’identité légale se <b>vérifie et se valide</b> à la première configuration (par la Direction, la DAF ou l’administrateur système) ; la validation est journalisée et ne change aucune valeur. Valeurs du jeu livré : IFU 3201001996110, RCCM RB/PKO/17 A 4240, adresse 02 BP : 105 PARAKOU (Rép. du Bénin).</td></tr>
+<tr><td><b>Paramètres fiscaux (IFU / RCCM)</b></td><td>Dénomination sociale, IFU (13 chiffres), RCCM, adresse fiscale, devise, régime de TVA, régime d’imposition, numérotation des pièces.</td><td>L’identité légale se <b>vérifie et se valide</b> à la première configuration (par la Direction ou l’administrateur système) ; la validation est journalisée et ne change aucune valeur. Valeurs du jeu livré : IFU 3201001996110, RCCM RB/PKO/17 A 4240, adresse 02 BP : 105 PARAKOU (Rép. du Bénin).</td></tr>
 <tr><td><b>Activité des modules</b></td><td>Ouvrir ou fermer un module que la clinique exerce ou non.</td><td>Fermer un module le retire du ruban et de la recherche pour tous les rôles, rien n’est supprimé. Le noyau (CFG et tableaux de bord) ne se ferme pas.</td></tr>
 <tr><td><b>Tarifs et prix</b></td><td>Les prix des actes, analyses, produits, certificats.</td><td>Un prix provisoire se valide avec un motif et un secteur ; rien n’est inventé : un prix sans source officielle reste « à valider ».</td></tr>
 <tr><td><b>Natures de facture</b></td><td>Les natures de facture, les types et modalités de versement.</td><td>Voir le chapitre sur la configuration clinique.</td></tr>
@@ -326,7 +326,7 @@
   <li><span class="num-rouge">1</span>Toutes les lignes sont faites : l’étape 2 est <b>Faite</b> toute seule.</li>
   <li><span class="num-rouge">2</span>La progression : 2 étapes sur 4.</li>
 </ul>
-<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Une ligne reste « À valider » ➔ l’identité légale ou les obligations fiscales n’ont pas été <b>validées</b> : ouvrir l’écran et cliquer sur la commande de validation. « Rien à changer » ne suffit pas pour ces deux lignes.</li><li>La commande de validation est absente ➔ votre rôle n’a pas le droit de valider (la validation appartient à la Direction, à la DAF ou à l’administrateur système) ; faire valider par l’une de ces personnes.</li><li>Un écran de la liste est grisé ➔ il est fermé à votre rôle ; la ligne reste visible pour montrer qu’elle existe.</li><li>Vous avez fermé la fenêtre et ne la retrouvez pas ➔ cliquer sur l’icône « liste de contrôle » de la barre du haut.</li></ul></div>
+<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Une ligne reste « À valider » ➔ l’identité légale ou les obligations fiscales n’ont pas été <b>validées</b> : ouvrir l’écran et cliquer sur la commande de validation. « Rien à changer » ne suffit pas pour ces deux lignes.</li><li>La commande de validation est absente ➔ votre rôle n’a pas le droit de valider (la validation appartient à la Direction ou à l’administrateur système) ; faire valider par l’une de ces personnes.</li><li>Un écran de la liste est grisé ➔ il est fermé à votre rôle ; la ligne reste visible pour montrer qu’elle existe.</li><li>Vous avez fermé la fenêtre et ne la retrouvez pas ➔ cliquer sur l’icône « liste de contrôle » de la barre du haut.</li></ul></div>
 <h2 id="mere-comptes">3.7 Étape 3 : créer les comptes des agents</h2>
 <p>Un compte par agent, jamais de compte partagé : chaque action est écrite au journal avec le nom de la personne. Pour <b>clore l’assistant</b>, il faut au moins <b>deux administrateurs actifs</b> ayant chacun un mot de passe : le second évite qu’un seul oubli de mot de passe bloque toute la clinique.</p>
 <h3 id="proc-comptes">Procédure : créer un compte</h3>
@@ -1136,7 +1136,7 @@
 <ul>
   <li>Un état de la <b>fenêtre de réinitialisation</b> (« Fermée » ou ouverte avec son échéance).</li>
   <li>Les listes <b>Ce qui est conservé</b>, <b>Conservé par le moteur de synchronisation</b> et <b>Archivé (par défaut)</b>.</li>
-  <li>Une fois la fenêtre ouverte : les champs <b>Tapez le nom de la clinique pour confirmer</b> (le mot à taper, « BAGUIDI », est écrit entre parenthèses dans l’intitulé), <b>Second profil confirmant (DAF ou Direction)</b> et <b>Motif de l’archivage (obligatoire)</b>.</li>
+  <li>Une fois la fenêtre ouverte : les champs <b>Tapez le nom de la clinique pour confirmer</b> (le mot à taper, « BAGUIDI », est écrit entre parenthèses dans l’intitulé), <b>Second profil confirmant (Direction)</b> et <b>Motif de l’archivage (obligatoire)</b>.</li>
 </ul>
 <p><b>Les boutons, un par un.</b></p>
 <ul>
@@ -1150,7 +1150,7 @@
   <li>Ne jamais utiliser <b>Suppression physique</b> pour une mise en production : elle est irréversible.</li>
   <li>Ne pas laisser la fenêtre ouverte : elle se referme à l’échéance, mais fermez-la vous-même dès que vous avez fini.</li>
 </ul></div>
-<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Un message « Réinitialisation refusée : … » s’affiche ➔ il manque le mot de confirmation, le second profil ou le motif : lire la raison et compléter.</li><li>Refus « Saisir le nom de la clinique, à l’identique, pour confirmer » ➔ taper exactement le mot entre parenthèses dans l’intitulé du champ.</li><li>Refus nommant le second profil ➔ il faut un profil DAF ou Direction différent de l’auteur.</li></ul></div>
+<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Un message « Réinitialisation refusée : … » s’affiche ➔ il manque le mot de confirmation, le second profil ou le motif : lire la raison et compléter.</li><li>Refus « Saisir le nom de la clinique, à l’identique, pour confirmer » ➔ taper exactement le mot entre parenthèses dans l’intitulé du champ.</li><li>Refus nommant le second profil ➔ il faut un profil Direction différent de l’auteur.</li></ul></div>
 <h2 id="mere-rangee-3">3.13 Rangée « Liaison avec le relais »</h2>
 <h3 id="ecran-relais">Relais en ligne</h3>
 <p class="chemin">Menu : Poste mère ➔ Liaison avec le relais ➔ Relais en ligne</p>
@@ -1639,7 +1639,7 @@
   <li>Ouvrir <b>Poste mère ➔ Sécurité et continuité ➔ Réinitialisation de production</b>.</li>
   <li>Cliquer sur <b>Ouvrir la fenêtre (30 min)</b>. Le nombre de minutes est celui du réglage <code>mere.fenetreReinitMinutes</code> (30 par défaut, de 1 à 120).</li>
   <li>Saisir le <b>mot de confirmation</b> écrit entre parenthèses dans l’intitulé du champ (« BAGUIDI »), à l’identique.</li>
-  <li>Saisir le <b>Second profil confirmant (DAF ou Direction)</b> : une personne différente de l’auteur.</li>
+  <li>Saisir le <b>Second profil confirmant (Direction)</b> : une personne différente de l’auteur.</li>
   <li>Saisir le <b>Motif de l’archivage (obligatoire)</b>, par exemple « Mise en production de la clinique ».</li>
   <li>Cliquer sur <b>Archiver le jeu de démonstration</b>, puis confirmer. Une sauvegarde chiffrée est faite avant.</li>
   <li>Relire le bilan : fiches archivées par collection, dont les brouillons.</li>

@@ -13,13 +13,15 @@
 //   livraison/manuels/            les 16 manuels à couverture réelle (node docs/manuels/generer-tous.mjs --livraison)
 //   apps/poste/installer/donnees-editeur.json   graine de l'installateur du poste (même format que build_windows.bat, qui la réécrit à la construction)
 //   livraison/relais/editeur.json graine du relais (à poser dans storage/app/ du relais téléversé ; --paquet-relais le fait dans le paquet)
-//   livraison/mobile/editeur-define.json        graine du mobile : `flutter build apk --dart-define-from-file=<ce fichier>` (constante SIGH_EDITEUR)
+//   livraison/mobile/editeur-define.json        graine du mobile : `flutter build apk --dart-define-from-file=<ce fichier>` (constantes SIGH_EDITEUR et, avec la clé relais, SIGH_RELAIS)
+//   livraison/relais/.env.modele  (clé `relais` du fichier privé) modèle de .env du relais avec APP_URL = adresse du relais, secrets vides
+// La clé `relais` (adresse https complète du relais de la clinique) va aussi dans la graine du poste : défaut du champ relais de « Activer la mère ».
 // Code de sortie : 0 si tout est fait et le contrôle propre ; 1 au moindre manquement ; 2 sans fichier privé.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { racineDepot, cheminPrive, lireFichierPrive, graineDe, controleFuite, estIgnore } from './graine-editeur.mjs';
-import { ecrireGraineRelais, copierPaquet, dossierPaquet } from './preparer-paquet-relais.mjs';
+import { racineDepot, cheminPrive, lireFichierPrive, graineDe, controleFuite, estIgnore, relaisDe } from './graine-editeur.mjs';
+import { ecrireGraineRelais, copierPaquet, dossierPaquet, ecrireEnvModele } from './preparer-paquet-relais.mjs';
 
 const arg = (a) => process.argv.includes(a);
 let echec = false;
@@ -39,6 +41,16 @@ if (!prive) {
 }
 console.log(`Fichier privé : ${prive.chemin} (valeurs non affichées)`);
 const graine = graineDe(prive.donnees);
+// L'ADRESSE DU RELAIS de la clinique (clé `relais`, Direction 25/11/2026) : préremplie dans le poste (assistant « Activer la mère »), le paquet du relais (.env.modele)
+// et le mobile (relais par défaut de l'appairage). Absente : ignorée, avec un message. Invalide : échec nommé (sans la valeur).
+let relais = null;
+try {
+  relais = relaisDe(prive.donnees);
+} catch (e) {
+  console.error(`ÉCHEC : ${e.message}`);
+  process.exit(1);
+}
+console.log(relais ? 'Adresse du relais : présente (clé « relais », valeur non affichée)' : 'Adresse du relais : clé « relais » absente du fichier privé, ignorée (rien n’est prérempli ; l’adresse se saisit à l’activation de la mère)');
 
 /** Écrit `contenu` à `rel` (relatif au dépôt) seulement si git ignore ce chemin. */
 function ecrireHorsGit(rel, contenu) {
@@ -53,7 +65,7 @@ function ecrireHorsGit(rel, contenu) {
 }
 
 if (!arg('--controle')) {
-  if (!Object.keys(graine).length) ko('le fichier privé ne porte aucune des clés editeur, editeurAdditionnel, maitriseOeuvre');
+  if (!Object.keys(graine).length && !relais) ko('le fichier privé ne porte aucune des clés editeur, editeurAdditionnel, maitriseOeuvre, relais');
 
   // 1. Les manuels : TOUS (administrateur, utilisateur, 13 profils dont Responsables Radiologie et Assurance, guide général), couverture réelle, livraison/manuels/.
   if (!arg('--sans-manuels')) {
@@ -68,7 +80,9 @@ if (!arg('--controle')) {
 
   // 2. La graine du poste (format de build_windows.bat : les trois clés du fichier privé, JSON UTF-8 sans BOM).
   console.log('\n[2/4] Graine du poste -> apps/poste/installer/donnees-editeur.json');
-  if (ecrireHorsGit('apps/poste/installer/donnees-editeur.json', JSON.stringify(graine, null, 2))) ok('graine du poste écrite (build_windows.bat la réécrit à la construction de l’installateur)');
+  // Clé `relais` en plus : le poste la propose comme adresse PAR DÉFAUT du relais dans « Activer la mère » (jamais si une adresse est déjà réglée).
+  const grainePoste = relais ? { ...graine, relais } : graine;
+  if (ecrireHorsGit('apps/poste/installer/donnees-editeur.json', JSON.stringify(grainePoste, null, 2))) ok(`graine du poste écrite${relais ? ' (avec l’adresse du relais)' : ''} (build_windows.bat la réécrit à la construction de l’installateur)`);
 
   // 3. La graine du relais.
   console.log('\n[3/4] Graine du relais -> livraison/relais/editeur.json');
@@ -79,11 +93,22 @@ if (!arg('--controle')) {
     if (ecrireGraineRelais(dossierPaquet, prive) === 'ecrite') ok(`paquet du relais prêt : ${relative(racineDepot, dossierPaquet)} (graine dans storage/app/editeur.json)`);
     else ko('graine du paquet du relais non écrite');
   }
+  // Le modèle de .env du relais : APP_URL = adresse du relais, secrets vides (à côté de la graine, et à la racine du paquet s'il est construit).
+  if (relais) {
+    if (!estIgnore('livraison/relais/.env.modele')) ko('livraison/relais/.env.modele ne serait pas ignoré par git : rien n’est écrit');
+    else {
+      ecrireEnvModele(join(racineDepot, 'livraison', 'relais'), prive);
+      if (arg('--paquet-relais')) ecrireEnvModele(dossierPaquet, prive);
+      ok(`modèle .env du relais écrit : livraison/relais/.env.modele${arg('--paquet-relais') ? ' (et à la racine du paquet)' : ''} (APP_URL renseignée, secrets à saisir sur le serveur)`);
+    }
+  } else console.log('  ATTENTION : pas de clé « relais » : aucun .env.modele (APP_URL se saisit sur le serveur)');
 
   // 4. La graine du mobile : une constante de compilation (dart-define), jamais un fichier du dépôt.
   console.log('\n[4/4] Graine du mobile -> livraison/mobile/editeur-define.json');
-  if (ecrireHorsGit('livraison/mobile/editeur-define.json', `${JSON.stringify({ SIGH_EDITEUR: JSON.stringify(graine) }, null, 2)}\n`)) {
-    ok('graine du mobile écrite. Construire l’APK depuis apps/mobile avec : flutter build apk --release --dart-define-from-file=../../livraison/mobile/editeur-define.json --dart-define=SIGH_RELAIS=<adresse du relais> --dart-define=SIGH_VERSION=<version>');
+  // SIGH_RELAIS en plus : le relais par défaut du téléphone (champ « Adresse du relais » laissé vide à l'appairage = le relais de la clinique).
+  const defines = { SIGH_EDITEUR: JSON.stringify(graine), ...(relais ? { SIGH_RELAIS: relais } : {}) };
+  if (ecrireHorsGit('livraison/mobile/editeur-define.json', `${JSON.stringify(defines, null, 2)}\n`)) {
+    ok(`graine du mobile écrite${relais ? ' (avec le relais par défaut)' : ''}. Construire l’APK depuis apps/mobile avec : flutter build apk --release --dart-define-from-file=../../livraison/mobile/editeur-define.json${relais ? '' : ' --dart-define=SIGH_RELAIS=<adresse du relais>'} --dart-define=SIGH_VERSION=<version>`);
   }
 }
 

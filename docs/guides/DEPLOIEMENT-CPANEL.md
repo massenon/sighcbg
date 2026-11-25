@@ -13,12 +13,14 @@ Téléverser le dossier `apps/web` sur l'hébergeur. La racine web du domaine do
 
 **Paquet de déploiement et coordonnées de l'éditeur (25/11/2026).** `node tools/baguidi/preparer-paquet-relais.mjs` (option `--zip`) copie `apps/web` dans `livraison/relais/web/` (ignoré par git ; ni `.env`, ni `tests/`, ni base, journal, cache ou session) et y pose la graine `storage/app/editeur.json`, lue du fichier privé de la machine de construction : le pied du panneau affiche alors l'éditeur et la maîtrise d'œuvre. Sans graine, rien ne s'affiche. Téléverser le contenu de ce dossier. Voir `docs/guides/LIVRABLES-PRIVES.md`.
 
+**Adresse du relais préremplie (25/11/2026).** Le relais est déposé sur l'hébergement de la clinique ; son adresse n'est écrite nulle part dans le dépôt. Quand le fichier privé de la machine de construction porte la clé `relais`, le paquet reçoit à sa racine un fichier `.env.modele` (hors git) : le modèle `production.env.exemple` avec `APP_URL` déjà renseignée, tous les secrets vides. **Utiliser ce fichier à l'étape 2 ci-dessous.** Sans lui (clé absente), partir du modèle versionné et saisir `APP_URL`.
+
 **Dépendances du paquet `vendor` (mise à jour du 24/11/2026).** Aucune dépendance n'a été ajoutée par les corrections des limites du relais : le **code QR** de la double authentification est dessiné par le relais lui-même, en PHP pur (`app/Relais/QrCode.php`, SVG en ligne, sans bibliothèque ni service externe), et l'alerte de silence par poste n'utilise que Laravel. Le `vendor` produit par `composer install --no-dev --optimize-autoloader` reste celui de `composer.lock` (Laravel 12, Livewire, Twilio, Vonage) ; le téléverser tel quel.
 
 ## Sur le serveur
 
 1. Créer la base PostgreSQL et son utilisateur dans cPanel.
-2. Copier `apps/web/production.env.exemple` en `.env` à la racine du dossier téléversé (jamais dans le dépôt). Renseigner `APP_URL`, `APP_KEY`, `DB_*` et `RELAIS_SECRET_MERE` (texte long et aléatoire).
+2. Copier le `.env.modele` du paquet (adresse du relais déjà renseignée), à défaut `apps/web/production.env.exemple`, en `.env` à la racine du dossier téléversé (jamais dans le dépôt). Renseigner `APP_KEY`, `DB_*` et `RELAIS_SECRET_MERE` (texte long et aléatoire), et `APP_URL` si le modèle versionné a servi.
 3. Migrer la base et créer le compte du panneau (terminal cPanel ou tâche ponctuelle) :
    ```bash
    php artisan migrate --force

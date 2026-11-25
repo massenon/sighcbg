@@ -7,14 +7,15 @@
 //   node tools/baguidi/preparer-paquet-relais.mjs              copie + graine (sans fichier privé : paquet SANS graine, le panneau n'affiche rien)
 //   node tools/baguidi/preparer-paquet-relais.mjs --graine-seule   n'écrit que la graine dans un paquet déjà copié
 //   node tools/baguidi/preparer-paquet-relais.mjs --zip        produit aussi livraison/relais/relais-web.zip (tar de Windows 10+ ou zip)
+// Avec la clé `relais` du fichier privé, le paquet reçoit aussi `.env.modele` (APP_URL = adresse du relais de la clinique, secrets vides) : voir ecrireEnvModele.
 //
 // Avant : `cd apps/web && composer install --no-dev --optimize-autoloader` (le vendor/ copié est celui de l'arbre de travail ; sans vendor/, le script le dit).
 // Ce qui n'est PAS copié : .env et .env.* (sauf les modèles), tests/, node_modules/, .phpunit.cache/, bases *.sqlite, journaux, caches et sessions de storage/.
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync, readdirSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { racineDepot, lireFichierPrive, graineDe, estIgnore } from './graine-editeur.mjs';
+import { racineDepot, lireFichierPrive, graineDe, estIgnore, relaisDe } from './graine-editeur.mjs';
 
 const source = join(racineDepot, 'apps', 'web');
 export const dossierPaquet = join(racineDepot, 'livraison', 'relais', 'web');
@@ -46,6 +47,36 @@ export function ecrireGraineRelais(paquet = dossierPaquet, prive = lireFichierPr
   const rel = relative(racineDepot, cible);
   if (!rel.startsWith('..') && !estIgnore(rel)) throw new Error(`la graine du relais serait suivie par git : ${rel}`);
   return 'ecrite';
+}
+
+/**
+ * LE MODÈLE DE .env DU RELAIS AVEC SON ADRESSE (Direction, 25/11/2026 : le relais est déposé sur l'hébergement de la clinique ; son adresse ne vit que dans le fichier
+ * privé, clé `relais`). Écrit `<dossier>/.env.modele` : le modèle versionné `apps/web/production.env.exemple` avec `APP_URL=<adresse du relais>`, toutes les clés
+ * secrètes restant VIDES (APP_KEY, DB_PASSWORD, RELAIS_SECRET_MERE, MAIL_PASSWORD, identifiants SMS) : à copier en `.env` sur le serveur, puis compléter.
+ * Rend 'ecrit' | 'sans-fichier-prive' | 'sans-relais'. Une clé `relais` invalide lève une erreur (sans la valeur).
+ */
+export function ecrireEnvModele(dossier, prive = lireFichierPrive()) {
+  const cible = join(dossier, '.env.modele');
+  rmSync(cible, { force: true });
+  if (!prive) return 'sans-fichier-prive';
+  const relais = relaisDe(prive.donnees);
+  if (!relais) return 'sans-relais';
+  const modele = readFileSync(join(source, 'production.env.exemple'), 'utf8');
+  const entete = [
+    '# .env.modele : ÉCRIT HORS GIT par tools/baguidi/construire-livrables-prives.mjs (adresse du relais tirée du fichier privé de la machine de construction).',
+    '# Sur le serveur : copier ce fichier en `.env` à la racine du dossier téléversé, puis renseigner APP_KEY, DB_*, RELAIS_SECRET_MERE, RELAIS_PANNEAU_ADRESSES et MAIL_PASSWORD.',
+    '# APP_URL est déjà l’adresse du relais de la clinique. Aucun secret n’est écrit ici.',
+    '',
+  ].join('\n');
+  const corps = modele.split(/\r?\n/).filter((l, i) => !(i === 0 && l.startsWith('#'))).map((l) => (/^APP_URL=/.test(l) ? `APP_URL=${relais}` : l)).join('\n');
+  mkdirSync(dossier, { recursive: true });
+  writeFileSync(cible, `${entete}${corps}`);
+  const rel = relative(racineDepot, cible);
+  if (!rel.startsWith('..') && !estIgnore(rel)) {
+    rmSync(cible, { force: true });
+    throw new Error(`le modèle .env du relais serait suivi par git : ${rel}`);
+  }
+  return 'ecrit';
 }
 
 export function copierPaquet() {
@@ -82,6 +113,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     'sans-fichier-prive': '  ATTENTION : fichier privé des coordonnées absent : paquet SANS graine (le panneau n’affichera aucune coordonnée)',
     'sans-cle': '  ATTENTION : le fichier privé ne porte aucune des clés editeur, editeurAdditionnel, maitriseOeuvre : paquet SANS graine',
   }[etat]);
+  const env = ecrireEnvModele(dossierPaquet);
+  console.log({
+    ecrit: '  OK : .env.modele écrit à la racine du paquet (APP_URL = adresse du relais du fichier privé ; secrets à renseigner sur le serveur)',
+    'sans-fichier-prive': '  ATTENTION : fichier privé absent : aucun .env.modele (copier apps/web/production.env.exemple et saisir APP_URL)',
+    'sans-relais': '  ATTENTION : le fichier privé ne porte pas la clé « relais » : aucun .env.modele (copier apps/web/production.env.exemple et saisir APP_URL)',
+  }[env]);
   if (process.argv.includes('--zip')) {
     const z = zipper();
     console.log(z ? `  OK : ${relative(racineDepot, z)}` : '  ÉCHEC : archive non produite (tar indisponible) ; téléverser le dossier.');

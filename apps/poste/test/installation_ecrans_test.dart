@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'package:sigh_poste/core/config_clinique.dart';
 import 'package:sigh_poste/core/config_poste.dart';
+import 'package:sigh_poste/core/graine_editeur_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/core/etat_installation.dart';
 import 'package:sigh_poste/core/identifiants.dart';
@@ -264,6 +266,33 @@ void mainModale() {
         await t.pump(const Duration(milliseconds: 100));
       }
     }
+
+    testWidgets('ADRESSE DU RELAIS PRÉREMPLIE (25/11/2026, graine FICTIVE) : proposée par la graine si rien n’est réglé, modifiable ; jamais si une adresse est déjà réglée', (t) async {
+      final dossier = Directory.systemTemp.createTempSync('graine-relais-');
+      File('${dossier.path}/$accFichierGraineEditeur').writeAsStringSync(jsonEncode({'relais': 'https://relais.exemple.bj'}));
+      GraineEditeurPoste.dossierExecutable = dossier.path;
+      final avant = ConfigCliniquePoste.valeur.value;
+      ConfigCliniquePoste.valeur.value = const ConfigClinique();
+      addTearDown(() {
+        GraineEditeurPoste.dossierExecutable = null;
+        ConfigCliniquePoste.valeur.value = avant;
+        dossier.deleteSync(recursive: true);
+      });
+      String saisie() => (t.widget(find.descendant(of: find.byKey(const Key('kit:champ:relais')), matching: find.byType(TextField))) as TextField).controller!.text;
+      await installeEtConnecte(t);
+      await toucher(t, find.byKey(const Key('ins:activer')));
+      expect(saisie(), 'relais.exemple.bj', reason: 'la graine propose l’adresse, sans « https:// »');
+      await champ(t, 'relais', 'autre.exemple.bj');
+      expect(saisie(), 'autre.exemple.bj', reason: 'le champ reste modifiable');
+      await fin(t);
+
+      // Une adresse déjà réglée (config-clinique.json ou activation) : la graine ne propose rien.
+      ConfigCliniquePoste.valeur.value = const ConfigClinique(relais: 'https://deja.exemple.bj');
+      await installeEtConnecte(t);
+      await toucher(t, find.byKey(const Key('ins:activer')));
+      expect(saisie(), isEmpty);
+      await fin(t);
+    });
 
     testWidgets('les étapes B, C, D sont verrouillées avec leur motif tant que la mère n’est pas réglée ; l’activation échoue en le disant, puis se reporte', (t) async {
       final (_, _, service) = await installeEtConnecte(t);

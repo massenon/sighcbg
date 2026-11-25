@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../core/config_clinique.dart' show ConfigCliniquePoste;
 import '../../core/etat_installation.dart';
+import '../../core/graine_editeur_poste.dart';
 import '../../core/jetons_shell.dart';
 import '../../core/service_installation.dart';
 import '../../donnees/magasin.dart';
@@ -223,6 +225,9 @@ class _EtatCorps extends State<_Corps> {
   }
 
   void _modaleActivation(BuildContext context) {
+    // ADRESSE DU RELAIS PRÉREMPLIE (Direction, 25/11/2026) : la graine de l'installation la propose si le poste n'a encore AUCUNE adresse de relais réglée
+    // (ni config-clinique.json, ni activation) ; champ modifiable, rien n'est écrit avant « Activer ».
+    final relaisPropose = GraineEditeurPoste.relaisParDefaut(relaisDejaRegle: ConfigCliniquePoste.valeur.value.relais);
     final f = ControleurFormulaire(const [
       ChampDef(
           nom: 'relais',
@@ -246,7 +251,7 @@ class _EtatCorps extends State<_Corps> {
           col: ColChamp.plein,
           aide: 'À ranger sur papier, sous scellé : sans elle, rien de ce qui quitte le serveur ne peut être restauré.'),
       ChampDef(nom: 'nom', libelle: 'Nom de ce poste (facultatif)', col: ColChamp.plein, aide: 'Ce que le panneau du relais affichera, par exemple « Poste principal, bureau de la Direction ».'),
-    ], {});
+    ], {if (relaisPropose != null) 'relais': relaisPropose});
     // Le DERNIER REFUS du relais, nommé (code, motif, geste) ; `mere_deja_active` d'une mère silencieuse propose le REMPLACEMENT (confirmation renforcée).
     final etat = ValueNotifier<ActivationRefusee?>(null);
     var occupe = false;

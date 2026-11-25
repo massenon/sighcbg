@@ -82,6 +82,7 @@ Si la règle ou la tâche ne peut pas être posée, l’installation continue et
 </tbody>
 </table>
 <p>Dans les deux cas, l’adresse du relais se saisit à l’activation de la mère (3.5). Le champ « Adresse du relais web » attend <b>le site du relais</b> (hébergé sur Internet, ou un relais local d’essai), <b>pas l’adresse de l’ordinateur ni celle de la mère</b> : saisir l’adresse de ce poste avec le port de la mère (9000 par défaut) est refusé avant toute requête, avec le refus nommé <code>relais_adresse_de_la_mere</code> (geste : saisir l’adresse du site du relais web). Un relais local d’essai sur un autre port n’est pas touché.</p>
+<p><b>L’adresse du relais est préremplie à la construction.</b> Quand l’installateur a été construit avec l’adresse du relais de la clinique (fichier privé de l’ordinateur de construction, jamais publié), le champ « Adresse du relais web » de « Activer la mère » la propose déjà, sans « https:// ». Vérifier l’adresse, la corriger au besoin, puis activer. Rien n’est proposé si le poste a déjà une adresse de relais réglée (page de l’installateur ou activation précédente) : elle n’est jamais remplacée.</p>
 
 <h2 id="installer-ordre">1.7 L’ordre à suivre pour une clinique neuve</h2>
 <ol class="etapes">
