@@ -3446,6 +3446,20 @@ final List<DefinitionParametre> definitionsParametres = [
     branche: true,
     appliquePar: 'Statistiques de l\'imagerie médicale (PIL)',
   ),
+  // LE DÉLAI D'ALERTE « DEMANDE D'IMAGERIE SANS COMPTE RENDU » du tableau de bord du Responsable Radiologie (demande de la Direction du 25/11/2026 : « N est un réglage daté »).
+  DefinitionParametre(
+    cle: 'imagerie.alerteSansCompteRenduJours',
+    famille: 'imagerie',
+    type: TypeParametre.entier,
+    defaut: 7,
+    min: 1,
+    max: 90,
+    libelle: 'Tableau de bord de la radiologie : demande sans compte rendu rendu, alerte après (jours)',
+    aide: 'Une demande d\'imagerie payée ou exécutée dont le compte rendu n\'est pas rendu au prescripteur depuis ce nombre de jours (ou plus) est signalée en alerte au tableau de bord du Responsable Radiologie. Entier de 1 à 90 ; hors bornes, la valeur d\'attente de 7 s\'applique. Proposition à valider par la Direction.',
+    source: 'Proposition à valider : aucun document ne fixe ce délai (demande de la Direction du 25/11/2026)',
+    branche: true,
+    appliquePar: 'Tableau de bord du Responsable Radiologie (alertes)',
+  ),
   ...mobDefinitionsBornes(),
 ];
 

@@ -118,14 +118,10 @@ PilVue pilStatsExamens(Iterable<PilFiche> demandes, Iterable<PilFiche> patients,
 /// La clé du délai d'ABERRATION (jours) : un délai demande → rendu qui l'atteint est écarté de la moyenne (réglage daté, borné ; défaut semé de la définition).
 const String pilCleDelaiAberrationImagerie = 'imagerie.delaiAberrationJours';
 
-/// [delaiAberrationJours] : le réglage en vigueur (le poste le lit à la base) ; absent, la valeur d'attente semée.
-PilVue pilStatsImagerie(Iterable<PilFiche> demandes, Iterable<PilFiche> comptesRendus, {int? delaiAberrationJours}) {
-  final aberrationH = 24 * (delaiAberrationJours ?? seuilSeme(pilCleDelaiAberrationImagerie));
-  final crs = comptesRendus.toList();
-  final rendus = crs.where((r) => r['statut'] == 'rendu').toList();
-  final obst = crs.where((r) => RegExp('OBS').hasMatch(pilVrai(r['examenCode']) ? '${r['examenCode']}' : '')).length;
+/// Le délai demande → rendu (HEURES) de chaque compte rendu RENDU dont la demande est TRACÉE (`demandeImagerieId`, `dateHeure` de la demande, `renduLe` du compte rendu) ;
+/// un délai négatif ou qui atteint [aberrationHeures] est écarté (donnée mal liée). Une seule règle, lue par les statistiques et par le tableau de bord du Responsable Radiologie.
+List<double> pilDelaisDemandeRendu(Iterable<PilFiche> demandes, Iterable<PilFiche> rendus, {required num aberrationHeures}) {
   final parId = <Object?, PilFiche>{for (final d in demandes) d['id']: d};
-  // Le délai demande → rendu, sur les seules paires TRACÉES.
   final delais = <double>[];
   for (final r in rendus) {
     if (!pilVrai(r['demandeImagerieId'])) continue;
@@ -134,8 +130,18 @@ PilVue pilStatsImagerie(Iterable<PilFiche> demandes, Iterable<PilFiche> comptesR
     final a = DateTime.tryParse('${d['dateHeure']}'), b = DateTime.tryParse('${r['renduLe']}');
     if (a == null || b == null) continue;
     final h = b.difference(a).inMilliseconds / 36e5;
-    if (h >= 0 && h < aberrationH) delais.add(h);
+    if (h >= 0 && h < aberrationHeures) delais.add(h);
   }
+  return delais;
+}
+
+/// [delaiAberrationJours] : le réglage en vigueur (le poste le lit à la base) ; absent, la valeur d'attente semée.
+PilVue pilStatsImagerie(Iterable<PilFiche> demandes, Iterable<PilFiche> comptesRendus, {int? delaiAberrationJours}) {
+  final aberrationH = 24 * (delaiAberrationJours ?? seuilSeme(pilCleDelaiAberrationImagerie));
+  final crs = comptesRendus.toList();
+  final rendus = crs.where((r) => r['statut'] == 'rendu').toList();
+  final obst = crs.where((r) => RegExp('OBS').hasMatch(pilVrai(r['examenCode']) ? '${r['examenCode']}' : '')).length;
+  final delais = pilDelaisDemandeRendu(demandes, rendus, aberrationHeures: aberrationH);
   final delaiMoyen = delais.isNotEmpty ? arrondiJs(delais.fold(0.0, (a, x) => a + x) / delais.length).toInt() : null;
   final v = PilVue(kpis: [
     PilKpi('Comptes rendus émis', nombre(crs.length), ton: 'navy'),
