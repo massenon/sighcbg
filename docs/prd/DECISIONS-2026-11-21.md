@@ -551,3 +551,11 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 |---|---|---|
 | Réseau local | Mise en réseau de la clinique | DÉCRIRE dans un MANUEL (chapitre de l'administrateur, aussi résumé dans le guide d'installation) : sur QUELLE MACHINE s'installe le poste mère (le serveur de la clinique, allumé en permanence, adresse IP fixe), comment CONNAÎTRE le port utilisé (9000 par défaut) et l'ADRESSE à saisir sur les autres postes, la règle de pare-feu, le test, la bascule vers le relais, les refus et leurs gestes ; l'écran « Réseau local » de la mère montre l'adresse complète à saisir (avec « Copier ») |
 | Tableaux de bord | Responsables Radiologie, Assurance et Bloc Opératoire | CRÉER le tableau de bord de chacun des trois responsables (accueil du rôle) : indicateurs du métier, liste du jour, alertes, accès rapides ; aucune valeur inventée ; mêmes composants du kit que les autres tableaux de bord |
+
+## Décisions du 25/11/2026 (réseau : port réglable, pare-feu, démarrage automatique)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Réseau local : port de la mère | Port 9000 écrit en dur | RÉGLABLE : le port du service de la mère se règle (réglage lu de `config-clinique.json` et saisi à la page de l'installateur « Port du service de la mère », défaut 9000 proposé « à valider ») ; un port invalide ou déjà pris est refusé avec un refus nommé et le geste ; les postes fileuls le lisent dans l'adresse de la mère (`http://ip:port`) |
+| Réseau local : pare-feu | Règle du pare-feu Windows | D'ACCORD : l'installateur POSE la règle de pare-feu entrante pour le port de la mère, profil Privé seulement, à la demande de l'administrateur (case à cocher « Autoriser les autres postes de la clinique à joindre cette mère », décochée sur un poste fileul), nommée et supprimée à la désinstallation ; la commande exacte reste documentée |
+| Réseau local : démarrage de la mère | Service qui démarre seul | SUIT LA RECOMMANDATION : DÉMARRAGE AUTOMATIQUE de la mère à l'ouverture de session de la machine du serveur (tâche planifiée « à l'ouverture de session » posée par l'installateur, option cochée sur le poste mère, relance en cas d'arrêt, fenêtre réduite), avec dans le manuel la connexion automatique de la session du serveur et l'onduleur ; le vrai service Windows (mère sans interface) reste un chantier de réserve, noté dans les décisions |
