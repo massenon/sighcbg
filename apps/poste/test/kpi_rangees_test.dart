@@ -13,6 +13,7 @@ import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
 import 'package:sigh_poste/mere/activation.dart';
 import 'package:sigh_poste/mere/client_mere.dart';
+import 'package:sigh_poste/modules/auth/ins_modale.dart' show ouvrirModaleInstallation;
 
 import 'activation_test.dart' show FauxService;
 import 'aide_etat_maquette.dart';
@@ -44,6 +45,15 @@ const ecransControles = <String>[
   'm14-utilisateurs', 'cfg-systeme',
 ];
 
+/// Les écrans de la console de la mère (et du relais vu par la mère) dont on contrôle les bords gauche et droit des blocs.
+const ecransConsoleMere = <String>[
+  'mere-supervision', 'mere-synchronisation', 'mere-appareils', 'mere-demandes-acces', 'mere-conflits', 'mere-a-traiter', 'mere-journal-operations',
+  'mere-plages-baux', 'mere-lots-tournee', 'mere-journal-technique', 'mere-sauvegardes', 'mere-cle-clinique', 'mere-cle-restauration', 'mere-integrite',
+  'mere-reinit', 'mere-relais', 'mere-indicateurs', 'mere-sms-passerelle', 'mere-sms-journal', 'mere-service', 'mere-base', 'mere-reseau',
+  'mere-planificateur', 'mere-notifications', 'mere-mise-en-service', 'mere-mises-a-jour', 'mere-import', 'mere-reprise-poste',
+  'rls-tableau', 'rls-appareils', 'rls-boites', 'rls-codes', 'rls-indicateurs',
+];
+
 const _tolerance = 0.5;
 
 /// Un écart du rythme du kit (à la tolérance près).
@@ -52,6 +62,41 @@ bool _auRythme(double ecart) => EspaceSigh.rythme.any((j) => (ecart - j).abs() <
 Rect _rect(Element e) {
   final ro = e.renderObject! as RenderBox;
   return ro.localToGlobal(Offset.zero) & ro.size;
+}
+
+bool _dans(Element e, bool Function(Widget w) test) {
+  var trouve = false;
+  e.visitAncestorElements((a) {
+    if (test(a.widget)) {
+      trouve = true;
+      return false;
+    }
+    return true;
+  });
+  return trouve;
+}
+
+/// BORDS ALIGNÉS : les blocs de premier niveau d'un écran (bandeaux d'état, cartes, rangées de compteurs) partagent le même bord gauche et le même bord droit.
+/// Un bloc décalé de quelques pixels (0,5 à 48 px) est un écart ; au-delà, c'est une seconde colonne voulue (deux cartes côte à côte).
+List<String> mesurerBords(WidgetTester t) {
+  bool aTaille(Element e) => e.renderObject is RenderBox && (e.renderObject! as RenderBox).hasSize && (e.renderObject! as RenderBox).attached;
+  final blocs = <(String, Rect)>[
+    for (final e in find.byKey(const Key('kit:note')).evaluate())
+      if (aTaille(e) && !_dans(e, (w) => w is CarteSigh || w is KpiSigh)) ('bandeau', _rect(e)),
+    for (final e in find.byType(CarteSigh).evaluate())
+      if (aTaille(e) && !_dans(e, (w) => w is CarteSigh)) ('carte « ${(e.widget as CarteSigh).titre ?? 'sans titre'} »', _rect(e)),
+    for (final e in find.byType(KpiGrilleSigh).evaluate())
+      if (aTaille(e) && !_dans(e, (w) => w is CarteSigh)) ('rangée de compteurs', _rect(e)),
+  ];
+  if (blocs.length < 2) return const [];
+  final g = blocs.map((b) => b.$2.left).reduce((a, b) => a < b ? a : b);
+  final d = blocs.map((b) => b.$2.right).reduce((a, b) => a > b ? a : b);
+  return [
+    for (final (nom, r) in blocs) ...[
+      if (r.left - g > _tolerance && r.left - g < 48) '$nom : bord gauche décalé de ${(r.left - g).toStringAsFixed(1)} px',
+      if (d - r.right > _tolerance && d - r.right < 48) '$nom : bord droit décalé de ${(d - r.right).toStringAsFixed(1)} px',
+    ],
+  ];
 }
 
 /// Mesure les rangées de compteurs dessinées : la liste des écarts trouvés (vide = conforme), et le nombre de rangées mesurées.
@@ -153,26 +198,73 @@ void main() {
     });
   });
 
+  Future<void> monterEcran(WidgetTester t, String id) async {
+    final mere = id.startsWith('mere-') || id.startsWith('rls-');
+    t.view.physicalSize = const Size(1440, 900);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    final ctl = ControleurPoste(
+        activation: ActivationMere(stockage: StockageMemoire(), service: FauxService(), relaisPour: (_, __) => throw StateError('hors sujet')),
+        config: ConfigPoste(mode: mere ? ModePoste.mere : ModePoste.fileul, role: 'admin', nomPoste: 'Test'));
+    await t.pumpWidget(SighPoste(
+        donnees: donnees,
+        controleur: ctl,
+        client: ClientMere(base: Uri.parse('http://x'), secretAdmin: 's', client: MockClient((r) async => http.Response('{"code":"INDISPONIBLE","motif":"service arrêté"}', 503))),
+        ecranInitial: id,
+        horloge: () => DateTime(2026, 10, 30, 10),
+        magasin: magasin));
+    for (var i = 0; i < 4; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  group('bords alignés : console de la mère', () {
+    for (final id in ecransConsoleMere) {
+      testWidgets(id, (t) async {
+        await monterEcran(t, id);
+        final ecarts = mesurerBords(t);
+        expect(ecarts, isEmpty, reason: '$id :\n${ecarts.join('\n')}');
+      });
+    }
+  });
+
+  testWidgets('bords alignés : assistant « Configurations à faire avant l’utilisation »', (t) async {
+    t.view.physicalSize = const Size(1440, 1100);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    await t.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: Builder(
+                builder: (c) => TextButton(
+                    key: const Key('ouvrir'),
+                    onPressed: () => ouvrirModaleInstallation(c, magasin: magasin, aller: (_) {}, estMere: true, ouvert: (_) => true),
+                    child: const Text('ouvrir'))))));
+    await t.tap(find.byKey(const Key('ouvrir')));
+    for (var i = 0; i < 4; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    // Le cadre dessiné de chaque étape (la clé porte le Container, marge comprise : on mesure sa décoration).
+    final etapes = [
+      for (final e in find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('ins:etape-')).evaluate())
+        t.getRect(find.descendant(of: find.byWidget(e.widget), matching: find.byType(DecoratedBox)).first)
+    ];
+    expect(etapes.length, greaterThanOrEqualTo(4));
+    final progression = t.getRect(find.byKey(const Key('ins:progression')));
+    for (final r in etapes) {
+      expect((r.left - etapes.first.left).abs(), lessThanOrEqualTo(_tolerance), reason: 'étape au bord gauche décalé : $r');
+      expect((r.right - etapes.first.right).abs(), lessThanOrEqualTo(_tolerance), reason: 'étape au bord droit décalé : $r');
+    }
+    expect((progression.left - etapes.first.left).abs(), lessThanOrEqualTo(_tolerance), reason: 'la progression n’est pas alignée sur les étapes');
+    for (var i = 1; i < etapes.length; i++) {
+      expect(_auRythme(etapes[i].top - etapes[i - 1].bottom), isTrue, reason: 'écart entre étapes hors du rythme : ${etapes[i].top - etapes[i - 1].bottom}');
+    }
+    await t.pumpWidget(const SizedBox());
+  });
+
   group('écrans à rangée de compteurs', () {
     for (final id in ecransControles) {
       testWidgets(id, (t) async {
-        final mere = id.startsWith('mere-') || id.startsWith('rls-') || id == 'cfg-synchronisation';
-        t.view.physicalSize = const Size(1440, 900);
-        t.view.devicePixelRatio = 1;
-        addTearDown(t.view.resetPhysicalSize);
-        final ctl = ControleurPoste(
-            activation: ActivationMere(stockage: StockageMemoire(), service: FauxService(), relaisPour: (_, __) => throw StateError('hors sujet')),
-            config: ConfigPoste(mode: mere && id != 'cfg-synchronisation' ? ModePoste.mere : ModePoste.fileul, role: 'admin', nomPoste: 'Test'));
-        await t.pumpWidget(SighPoste(
-            donnees: donnees,
-            controleur: ctl,
-            client: ClientMere(base: Uri.parse('http://x'), secretAdmin: 's', client: MockClient((r) async => http.Response('{"code":"INDISPONIBLE","motif":"service arrêté"}', 503))),
-            ecranInitial: id,
-            horloge: () => DateTime(2026, 10, 30, 10),
-            magasin: magasin));
-        for (var i = 0; i < 4; i++) {
-          await t.pump(const Duration(milliseconds: 100));
-        }
+        await monterEcran(t, id);
         final (ecarts, n) = mesurerRangees(t);
         if (n == 0) {
           final textes = [for (final e in find.byType(RichText).evaluate()) (e.widget as RichText).text.toPlainText()].join(' | ');
