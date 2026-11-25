@@ -121,7 +121,7 @@ const FICHES_AIDE_VALIDEES_DIRECTION = [4, 29, 58, 64, 68, 80, 84, 99];
 function estValidationLivreeDirection(champs, actuelle) {
   const v = (k) => (Object.prototype.hasOwnProperty.call(champs, k) ? champs[k] : actuelle ? actuelle[k] : undefined);
   const plein = (x) => x != null && String(x).trim() !== '';
-  if (String(v('validateurId')) !== 'validation-direction-2026-11-25' || String(v('validePar')) !== 'Direction' || String(v('valideLe')) !== '2026-11-25') return false;
+  if (String(v('validateurId')) !== 'validation-livree-direction' || String(v('validePar')) !== 'Direction' || String(v('valideLe')) !== '2026-11-25') return false;
   if (String(v('statut')) !== 'validee' || String(v('auteurId')) !== 'redaction-livree') return false;
   if (plein(v('professionnel')) || plein(v('professionnelLe')) || plein(v('domainePro'))) return false;
   return FICHES_AIDE_VALIDEES_DIRECTION.some((n) => String(n) === String(v('questionAttendue')));

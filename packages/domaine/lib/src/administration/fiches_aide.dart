@@ -47,18 +47,21 @@ const String ficheAideRedigeeAuteurNom = 'Rédaction livrée avec le logiciel';
 /// questions Q4, Q29, Q58, Q64, Q68, Q80, Q84 et Q99. Elles sont livrées à l'état `validee`, avec un validateur NOMMÉ (« Direction ») et la date de sa validation ; le validateur est une mention
 /// (aucun compte), distincte de l'auteur (« l'auteur ne valide pas » tient). La fiche Q94 (check-liste du bloc) n'en fait PAS partie : seul le professionnel nommé la rend citable.
 const List<int> fichesAideValideesParLaDirection = [4, 29, 58, 64, 68, 80, 84, 99];
-const String ficheAideValidationLivreeId = 'validation-direction-2026-11-25';
+const String ficheAideValidationLivreeId = 'validation-livree-direction';
 const String ficheAideValidationLivreePar = 'Direction';
-const String ficheAideValidationLivreeLe = '2026-11-25';
+
+/// Le jour de la validation de la Direction : une MÉTADONNÉE de la décision (portée sur la fiche, citée par l'assistant), jamais une règle de calcul.
+final DateTime ficheAideValidationLivreeJourValideLe = DateTime.utc(2026, 11, 25);
+final String ficheAideValidationLivreeLe = _iso(ficheAideValidationLivreeJourValideLe);
 const String ficheAideValidationLivreeMotif = 'Validation livrée de la Direction (fiche validée telle quelle, à la date portée sur la fiche)';
 
 /// Les champs de validation que porte une fiche livrée validée par la Direction.
-const Map<String, Object?> ficheAideValidationLivree = {
+final Map<String, Object?> ficheAideValidationLivree = Map.unmodifiable({
   'statut': ficheAideValidee,
   'validateurId': ficheAideValidationLivreeId,
   'validePar': ficheAideValidationLivreePar,
   'valideLe': ficheAideValidationLivreeLe,
-};
+});
 
 /// L'écriture porte-t-elle EXACTEMENT la validation livrée de la Direction, sur une fiche livrée (auteur = la rédaction livrée) d'une des huit questions ? C'est la seule validation qu'un poste
 /// rattaché écrit sans dépôt : chaque poste la pose à l'identique au chargement (déterministe), elle n'est l'acte d'aucun agent du poste. [champs] : ce que l'opération écrit ; [actuelle] : la
