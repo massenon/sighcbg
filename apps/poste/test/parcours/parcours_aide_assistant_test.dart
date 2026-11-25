@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/core/service_assistant.dart';
-import 'package:sigh_poste/core/service_parametres.dart';
 import 'package:sigh_poste/donnees/fiches_aide_redigees_poste.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
@@ -72,7 +71,7 @@ void main() {
     m.collection(colFichesAide).mettreAJour('FAI-Q99', {'statut': ficheAideValidee, 'validateurId': 'U-VAL', 'validePar': 'Valideur Fictif', 'valideLe': '2026-11-24'}, journaliser: false);
     await ouvrirM14(t, m, 'sup-assistant', role: validateur);
     await _demander(t, q99);
-    var tx = _textes(t);
+    final tx = _textes(t);
     expect(tx, contains('annule ou réduit une facture déjà émise'));
     expect(tx, contains('Fiche validée par Valideur Fictif le 24/11/2026'));
     final voitAvoirs = donneesNav.matrice.droit(validateur, 'm8-facture-avoir').voir;
@@ -84,7 +83,7 @@ void main() {
       await t.pumpWidget(const SizedBox());
       await ouvrirM14(t, m, 'sup-assistant', role: sansAvoirs);
       await _demander(t, q99);
-      tx = _textes(t);
+      expect(_textes(t), isNot(contains("Ouvrir l’écran : Factures d’avoir")));
       expect(find.byKey(const Key('assistant:source-m8-facture-avoir')), findsNothing, reason: '$sansAvoirs ne voit pas « Factures d’avoir » : aucun lien');
     }
   });

@@ -38,7 +38,6 @@ Future<void> _attendre(WidgetTester t, {int tours = 30}) async {
 }
 
 String _kpi(WidgetTester t, String libelle) => t.widget<KpiSigh>(find.byWidgetPredicate((w) => w is KpiSigh && w.libelle == libelle)).valeur;
-String? _indice(WidgetTester t, String libelle) => t.widget<KpiSigh>(find.byWidgetPredicate((w) => w is KpiSigh && w.libelle == libelle)).indice;
 
 void main() {
   final raison = RelaisPhp.indisponible();

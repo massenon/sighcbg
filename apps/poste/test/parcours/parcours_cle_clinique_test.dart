@@ -13,7 +13,6 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/core/theme.dart';
 import 'package:sigh_poste/donnees/cle_clinique_poste.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
-import 'package:sigh_poste/donnees/persistance.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/mere/client_mere.dart';
 import 'package:sigh_poste/modules/mere/mrb_cle.dart';
