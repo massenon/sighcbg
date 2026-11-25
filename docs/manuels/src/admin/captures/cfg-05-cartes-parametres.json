@@ -57,47 +57,59 @@
   "recherche-globale": [
    294.0,
    10.0,
-   310.6,
+   264.4,
    36.0
   ],
   "barre-actions": [
-   917.2,
+   824.8,
    10.0,
    99.4,
    36.0
   ],
   "barre-plein-ecran": [
-   1020.6,
+   928.2,
    10.0,
    36.0,
    36.0
   ],
+  "barre-synchro": [
+   1077.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1102.6,
+   14.0,
+   9.0,
+   9.0
+  ],
   "barre-cloche": [
-   1170.0,
+   1117.6,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1190.0,
+   1137.6,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1216.0,
+   1163.6,
    0.0,
    212.0,
    56.0
   ],
   "nom-courant": [
-   1262.0,
+   1209.6,
    14.5,
    144.0,
    14.0
   ],
   "role-courant": [
-   1262.0,
+   1209.6,
    28.5,
    122.8,
    13.0
@@ -226,13 +238,13 @@
    24.0,
    233.0,
    1392.0,
-   2272.0
+   2144.0
   ],
   "hub-carte:m14-utilisateurs": [
    24.0,
    261.0,
    339.0,
-   116.0
+   96.0
   ],
   "kit:carte-acces-titre": [
    92.0,
@@ -250,377 +262,365 @@
    375.0,
    261.0,
    339.0,
-   116.0
+   96.0
   ],
   "hub-carte:m14-roles": [
    726.0,
    261.0,
    339.0,
-   116.0
-  ],
-  "hub-carte:m14-soignants": [
-   1077.0,
-   261.0,
-   339.0,
-   116.0
-  ],
-  "hub-carte:m14-soignant-fiche": [
-   24.0,
-   389.0,
-   339.0,
    96.0
   ],
   "hub-carte:m14-sessions": [
-   375.0,
-   389.0,
+   1077.0,
+   261.0,
    339.0,
    96.0
   ],
   "hub-carte:m14-audit": [
-   726.0,
-   389.0,
+   24.0,
+   369.0,
    339.0,
    96.0
   ],
   "hub-carte:m14-sauvegardes": [
-   1077.0,
-   389.0,
+   375.0,
+   369.0,
    339.0,
    96.0
   ],
   "hub-carte:m14-taches": [
-   24.0,
-   497.0,
+   726.0,
+   369.0,
    339.0,
    96.0
   ],
   "hub-carte:cfg-organisation": [
    24.0,
-   641.0,
+   513.0,
    339.0,
    96.0
   ],
   "hub-carte:cfg-branding": [
    375.0,
-   641.0,
+   513.0,
    339.0,
    96.0
   ],
   "hub-carte:cfg-tarifs": [
    726.0,
-   641.0,
+   513.0,
    339.0,
    96.0
   ],
   "hub-carte:cfg-analyse-fiche": [
    1077.0,
-   641.0,
+   513.0,
    339.0,
    96.0
   ],
   "hub-carte:cfg-acte-fiche": [
    24.0,
-   749.0,
+   621.0,
    339.0,
    96.0
   ],
   "hub-carte:cfg-catalogue": [
    375.0,
-   749.0,
+   621.0,
    339.0,
    96.0
   ],
   "hub-carte:cfg-imagerie-catalogue": [
    726.0,
-   749.0,
+   621.0,
    339.0,
    96.0
   ],
   "hub-carte:cfg-entetes": [
    1077.0,
-   749.0,
+   621.0,
    339.0,
    96.0
   ],
   "hub-carte:cfg-types-piece": [
    24.0,
-   857.0,
+   729.0,
    339.0,
    96.0
   ],
   "hub-carte:cfg-rappels": [
    375.0,
-   857.0,
+   729.0,
    339.0,
    96.0
   ],
   "hub-carte:cfg-certificats": [
    726.0,
-   857.0,
+   729.0,
    339.0,
    96.0
   ],
   "hub-carte:cfg-natures-facture": [
    1077.0,
-   857.0,
+   729.0,
    339.0,
    96.0
   ],
   "hub-carte:cfg-operateurs-gsm": [
    24.0,
-   965.0,
+   837.0,
    339.0,
    116.0
   ],
   "hub-carte:cfg-centres-couts": [
    375.0,
-   965.0,
+   837.0,
    339.0,
    116.0
   ],
   "hub-carte:cfg-regles": [
    726.0,
-   965.0,
+   837.0,
    339.0,
    116.0
   ],
   "hub-carte:cfg-fiscalite": [
    1077.0,
-   965.0,
+   837.0,
    339.0,
    116.0
   ],
   "hub-carte:cfg-comptabilite": [
    24.0,
-   1093.0,
+   965.0,
    339.0,
    116.0
   ],
   "hub-carte:cfg-validations-aib": [
    375.0,
-   1093.0,
+   965.0,
    339.0,
    116.0
   ],
   "hub-carte:cfg-notifications": [
    726.0,
-   1093.0,
+   965.0,
    339.0,
    116.0
   ],
   "hub-carte:cfg-fiches-aide": [
    1077.0,
-   1093.0,
+   965.0,
    339.0,
    116.0
   ],
   "hub-carte:cfg-compte": [
    24.0,
-   1221.0,
+   1093.0,
    339.0,
    96.0
   ],
   "hub-carte:cfg-modules": [
    375.0,
-   1221.0,
+   1093.0,
    339.0,
    96.0
   ],
   "hub-carte:cfg-systeme": [
    726.0,
-   1221.0,
+   1093.0,
    339.0,
    96.0
   ],
   "hub-carte:cfg-poste": [
    1077.0,
-   1221.0,
+   1093.0,
    339.0,
    96.0
   ],
   "hub-carte:cfg-synchronisation": [
    24.0,
-   1329.0,
+   1201.0,
    339.0,
    116.0
   ],
   "hub-carte:cfg-pair": [
    375.0,
-   1329.0,
+   1201.0,
    339.0,
    116.0
   ],
   "hub-carte:cfg-smtp": [
    726.0,
-   1329.0,
+   1201.0,
    339.0,
    116.0
   ],
   "hub-carte:cfg-base-portable": [
    1077.0,
-   1329.0,
+   1201.0,
    339.0,
    116.0
   ],
   "hub-carte:m2-tarifs-consultation": [
    24.0,
-   1457.0,
+   1329.0,
    339.0,
    96.0
   ],
   "hub-carte:imp-accueil": [
    24.0,
-   1601.0,
+   1473.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-patients": [
    375.0,
-   1601.0,
+   1473.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-personnel": [
    726.0,
-   1601.0,
+   1473.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-actes": [
    1077.0,
-   1601.0,
+   1473.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-analyses": [
    24.0,
-   1729.0,
+   1601.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-fournisseurs": [
    375.0,
-   1729.0,
+   1601.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-assureurs": [
    726.0,
-   1729.0,
+   1601.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-souscripteurs": [
    1077.0,
-   1729.0,
+   1601.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-plan-comptable": [
    24.0,
-   1857.0,
+   1729.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-soldes-ouverture": [
    375.0,
-   1857.0,
+   1729.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-produits": [
    726.0,
-   1857.0,
+   1729.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-stock-detail": [
    1077.0,
-   1857.0,
+   1729.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-transferts": [
    24.0,
-   1985.0,
+   1857.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-inventaire": [
    375.0,
-   1985.0,
+   1857.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-emplacements": [
    726.0,
-   1985.0,
+   1857.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-courriers": [
    1077.0,
-   1985.0,
+   1857.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-natures-facture": [
    24.0,
-   2113.0,
+   1985.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-centres-couts": [
    375.0,
-   2113.0,
+   1985.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-unites-labo": [
    726.0,
-   2113.0,
+   1985.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-catalogue-imagerie": [
    1077.0,
-   2113.0,
+   1985.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-prestataires": [
    24.0,
-   2241.0,
+   2113.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-immobilisations": [
    375.0,
-   2241.0,
+   2113.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-budgets": [
    726.0,
-   2241.0,
+   2113.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-garanties": [
    1077.0,
-   2241.0,
+   2113.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-couvertures-assurance": [
    24.0,
-   2369.0,
+   2241.0,
    339.0,
    116.0
   ],
   "hub-carte:imp-tarifs-produits": [
    375.0,
-   2369.0,
+   2241.0,
    339.0,
    116.0
   ],
@@ -641,7 +641,7 @@
   {
    "message": "Actions rapides",
    "rect": [
-    917.2,
+    824.8,
     10.0,
     99.4,
     36.0
@@ -650,7 +650,16 @@
   {
    "message": "Plein écran (F11)",
    "rect": [
-    1020.6,
+    928.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1077.6,
     10.0,
     36.0,
     36.0
@@ -659,7 +668,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1170.0,
+    1117.6,
     10.0,
     36.0,
     36.0
@@ -668,7 +677,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1216.0,
+    1163.6,
     0.0,
     212.0,
     56.0

@@ -151,7 +151,7 @@
 <h2 id="ins-rejoindre">Rejoindre une clinique existante</h2>
 <div class="tache">
 <p class="but">Vous reliez ce poste à la mère de la clinique.</p>
-<p class="prerequis">l’adresse de la mère et un <strong>code d’appairage</strong> affiché sur la console de la mère. Si ce poste en <strong>remplace un autre</strong>, c’est un <strong>code de reprise</strong> (voir « Remplacer un poste fileul : la reprise d’un poste »).</p>
+<p class="prerequis">l’adresse de la mère et un <strong>code d’appairage</strong> remis par l’administrateur (il le génère sur la mère, écran « Appareils et appairage »). Si ce poste en <strong>remplace un autre</strong>, c’est un <strong>code de reprise</strong> (voir « Remplacer un poste fileul : la reprise d’un poste »).</p>
 <p class="chemin">Installation du poste ➔ Rejoindre une clinique existante</p>
 <ol class="etapes">
   <li>Saisissez l’<strong>Adresse de la mère</strong>, sous la forme http://adresse:port (par exemple http://192.168.1.10:9000).</li>
@@ -174,7 +174,7 @@
 <ol class="etapes">
   <li>Saisissez votre <strong>Nom complet</strong>.</li>
   <li>Choisissez votre <strong>Rôle souhaité</strong> dans la liste (les rôles de la clinique, sauf ceux qui gèrent le système, qui ne se demandent pas ; l’administrateur peut vous en accorder un autre).</li>
-  <li>Saisissez l’<strong>Identifiant</strong> que vous souhaitez (forme <em>prenom.nom</em>), puis votre <strong>Mot de passe</strong> et sa <strong>confirmation</strong> : les règles s’affichent sous le champ. Ce mot de passe reste le vôtre : il est chiffré sur ce poste et ne voyage jamais en clair.</li>
+  <li>Saisissez l’<strong>Identifiant</strong> que vous souhaitez (forme <em>prenom.nom</em>), puis votre <strong>Mot de passe</strong> et sa <strong>confirmation</strong> : les règles s’affichent sous le champ. Ce mot de passe reste le vôtre : seule son empreinte part vers la clinique.</li>
   <li>Cliquez sur <strong>Envoyer la demande</strong>. L’écran <strong>En attente de rattachement</strong> s’affiche : statut, date d’envoi, rôle souhaité, date limite de la demande.</li>
   <li>Attendez la décision : l’écran s’actualise seul ; <strong>Actualiser l’état</strong> interroge la clinique tout de suite (<strong>Renvoyer</strong> fait repartir une demande pas encore arrivée). Si la réponse tarde, <strong>Relancer l’administrateur</strong> : la mère reçoit la relance comme une notification ; une relance par délai réglé par la clinique (30 minutes proposées, à valider), sinon le refus « L’administrateur vient d’être relancé : prochaine relance possible dans … min ». Une fois approuvée, le poste se rattache sans saisie de code et reçoit la configuration : cliquez sur <strong>Aller à la connexion</strong> et connectez-vous avec l’identifiant et le mot de passe choisis.</li>
 </ol>
@@ -325,8 +325,9 @@
   <li>Lisez le message qui s’affiche : il donne la <strong>référence</strong> de votre demande. Elle reste ensuite consultable sous les formulaires, dans <strong>Demandes enregistrées</strong>.</li>
 </ol>
 <figure class="capture" data-capture="captures/202-contact-editeur" data-recadrage="0,120,1440,560" data-cibles='[{"cle":"support:sans-messagerie:message","de":"bas","long":50,"num":1},{"rect":[958,234,458,242],"de":"gauche","long":70,"num":2}]'>
-  <figcaption>L’écran <strong>Contactez l’éditeur</strong>. <span class="pastille">1</span> La note dit que la demande sera seulement enregistrée tant que la messagerie n’est pas configurée. <span class="pastille">2</span> Les coordonnées de l’éditeur : nom, fonction, adresses et téléphone ; la ligne des horaires n’apparaît que si l’éditeur les a donnés. Les mêmes coordonnées figurent dans <strong>Aide &amp; À propos</strong>.</figcaption>
+  <figcaption>L’écran <strong>Contactez l’éditeur</strong> : <span class="pastille">1</span> la note sur la messagerie ; <span class="pastille">2</span> les coordonnées de l’éditeur.</figcaption>
 </figure>
+<p>La note <span class="pastille">1</span> dit que la demande sera seulement enregistrée tant que la messagerie n’est pas configurée. Les coordonnées <span class="pastille">2</span> donnent le nom, la fonction, les adresses et le téléphone ; la ligne des horaires n’apparaît que si l’éditeur les a donnés. Les mêmes coordonnées figurent dans <strong>Aide &amp; À propos</strong>.</p>
 </div>
 <ul>
   <li><strong>« Non renseigné » n’est pas une panne.</strong> Le nom, l’adresse e-mail, le téléphone et les horaires de l’éditeur sont des réglages de la <strong>clinique</strong> (famille « Contact de l’éditeur » des Paramètres système). Tant que la clinique ne les a pas saisis, l’écran le dit au lieu d’afficher une coordonnée inventée.</li>
@@ -652,8 +653,9 @@
   <li>Le bouton <strong>Éditer l’état d’avancement</strong> imprime la situation. Le graphique <strong>Cadence de numérisation</strong> compte les fichiers déposés par mois.</li>
 </ol>
 <figure class="capture" data-capture="captures/204-numerisation" data-recadrage="0,100,1440,740" data-cibles='[{"bouton":"Éditer l’état d’avancement","de":"bas","long":50,"num":1}]'>
-  <figcaption>Le <strong>Plan de numérisation</strong> sur le jeu de démonstration : <span class="pastille">1</span> <strong>Éditer l’état d’avancement</strong>. Le lot « Patients suivis (chroniques) » affiche <strong>non calculable</strong>. Les pourcentages sont minuscules parce que très peu de dossiers du jeu portent un fichier : c’est la vérité du jeu, pas un défaut.</figcaption>
+  <figcaption>Le <strong>Plan de numérisation</strong> sur le jeu de démonstration : <span class="pastille">1</span> <strong>Éditer l’état d’avancement</strong>.</figcaption>
 </figure>
+<p>Le lot « Patients suivis (chroniques) » affiche <strong>non calculable</strong>. Les pourcentages sont minuscules parce que très peu de dossiers du jeu portent un fichier : c’est la vérité du jeu, pas un défaut.</p>
 </div>
 <ul>
   <li><strong>« Non calculable » n’est pas zéro.</strong> Aucun champ de la fiche patient ne marque une affection chronique : le lot « Patients suivis (chroniques) » dit <em>non calculable</em> et donne sa raison. Il en est de même d’un critère de lot inconnu.</li>
@@ -741,8 +743,8 @@
   <li>Renseignez le <strong>Dossier patient</strong>, le <strong>Lit</strong>, l’<strong>Infirmier référent</strong>, la <strong>Date d’entrée</strong>, le <strong>Type de prise en charge</strong>, le <strong>Diagnostic d’entrée</strong> et les <strong>Symptômes constatés</strong>.</li>
   <li>Enregistrez. Le lit apparaît occupé sur le <strong>Plan des lits</strong>.</li>
 </ol>
-<figure class="capture" data-capture="captures/24-admissions" data-recadrage="0,120,1440,620" data-cibles='[{"bouton":"Nouveau","de":"bas","long":60,"num":1},{"bouton":"Mon service (poste de soins)","de":"bas","long":60,"num":2}]'>
-  <figcaption>L’écran <strong>Admissions</strong> : <span class="pastille">1</span> <strong>Nouveau</strong> ; <span class="pastille">2</span> le raccourci vers <strong>Mon service (poste de soins)</strong>. L’onglet de la liste s’intitule <strong>Toutes les admissions</strong>.</figcaption>
+<figure class="capture" data-capture="captures/24-admissions" data-recadrage="0,120,1440,620" data-cibles='[{"bouton":"Nouveau","de":"bas","long":60,"num":1}]'>
+  <figcaption>L’écran <strong>Admissions</strong> : <span class="pastille">1</span> <strong>Nouveau</strong>. L’onglet de la liste s’intitule <strong>Toutes les admissions</strong>.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/217-admission-nouvelle" data-recadrage="270,40,900,720" data-cibles='[{"bouton":"Créer","de":"haut","long":50,"num":3}]'>
   <figcaption>La fenêtre <strong>Nouvelle admission</strong>. Pour corriger une admission, l’icône crayon d’une ligne ouvre <strong>Modifier l’admission</strong>.</figcaption>
@@ -1382,8 +1384,9 @@
   <figcaption>Une pièce émise, <strong>En attente de certification</strong> : <span class="pastille">1</span> l’aperçu, <span class="pastille">2</span> l’avoir, <span class="pastille">3</span> la transmission. La société et les montants sont fictifs.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/175-facture-entreprise-apercu" data-recadrage="140,40,1160,1340" data-cibles='[{"bouton":"Enregistrer en PDF","de":"haut","long":40,"num":1}]' style="width:66%">
-  <figcaption>L’aperçu de la <strong>facture à une entreprise — normalisée</strong>. Tant que la pièce n’est pas certifiée, elle porte la mention « DEMO : pièce non normalisée » et ni code MECeF, ni QR, ni compteurs.</figcaption>
+  <figcaption>L’aperçu de la <strong>facture à une entreprise — normalisée</strong>.</figcaption>
 </figure>
+<p>Tant que la pièce n’est pas certifiée, elle porte la mention « DEMO : pièce non normalisée » et ni code MECeF, ni QR, ni compteurs.</p>
 <figure class="capture" style="width:62%" data-capture="captures/176-facture-entreprise-avoir" data-recadrage="370,30,700,460" data-cibles='[{"bouton":"Émettre l’avoir","de":"haut","long":40,"num":2}]'>
   <figcaption>La fenêtre <strong>Avoir</strong> sur la pièce.</figcaption>
 </figure>
@@ -1427,8 +1430,8 @@
   <li>Dans <strong>RÉMUNÉRATION ET COUVERTURE SOCIALE</strong>, le <strong>Salaire de base (FCFA)</strong> est obligatoire. Le <strong>Numéro CNSS</strong> est facultatif.</li>
   <li>Cliquez sur <strong>Créer</strong>.</li>
 </ol>
-<figure class="capture" data-capture="captures/160-personnel-nouveau" data-recadrage="270,40,900,1050" data-cibles='[{"cle":"kit:champ:dateEmbauche","de":"droite","long":60,"num":3},{"cle":"kit:champ:salaireBase","de":"droite","long":60,"num":4},{"bouton":"Créer","de":"haut","long":50,"num":5}]'>
-  <figcaption>La fenêtre <strong>Nouvel agent</strong> (les listes <strong>Fonction</strong> et <strong>Service</strong> présélectionnent leur première entrée : vérifiez-les).</figcaption>
+<figure class="capture" data-capture="captures/160-personnel-nouveau" data-recadrage="260,40,920,1250" data-cibles='[{"cle":"kit:champ:dateEmbauche","de":"droite","long":60,"num":3},{"bouton":"Créer","de":"haut","long":50,"num":4}]'>
+  <figcaption>La fenêtre <strong>Nouvel agent</strong> : <strong>Fonction</strong> et <strong>Service</strong> présélectionnent leur première entrée, vérifiez-les.</figcaption>
 </figure>
 </div>
 <div class="encadre info"><span class="titre">Information</span><p><strong>Valeur d’attente.</strong> Le <strong>salaire</strong>, la <strong>date d’embauche</strong>, la <strong>catégorie</strong> et le <strong>numéro CNSS</strong> ne reçoivent jamais de valeur par défaut. Les deux premiers sont exigés. Une catégorie ou un numéro CNSS laissé vide est marqué « <strong>à renseigner</strong> ». Un salaire ou une date saisis sans pièce justificative restent marqués « <strong>provisoire</strong> » (icône sablier) au registre, à la fiche et sur les pièces imprimées (bulletin, fiche individuelle), champ par champ, jusqu’à ce que la valeur soit arrêtée.</p></div>
@@ -1444,7 +1447,7 @@
   <li>En face de la valeur concernée, cliquez sur <strong>Confirmer</strong>.</li>
   <li>Écrivez le <strong>motif</strong> (obligatoire : il est journalisé) puis validez. Le marquage tombe ; le message permet d’annuler.</li>
 </ol>
-<figure class="capture" data-capture="captures/161-fiche-attente" data-recadrage="0,230,1440,850" data-cibles='[{"bouton":"Confirmer","de":"gauche","long":60,"num":2}]'>
+<figure class="capture" data-capture="captures/161-fiche-attente" data-recadrage="0,230,1440,850" data-cibles='[]'>
   <figcaption>La <strong>Fiche employé</strong> d’un agent aux valeurs d’attente (agent fictif).</figcaption>
 </figure>
 </div>
@@ -1674,8 +1677,9 @@
   <li>Cliquez sur <strong>Importer ce document</strong>. Le message donne la version créée ; elle apparaît dans le tableau des versions, à l’état <strong>Fait foi</strong>, la précédente passant à <strong>Antérieure</strong>.</li>
 </ol>
 <figure class="capture" data-capture="captures/194-liasse-import" data-recadrage="0,300,1440,950" data-cibles='[{"cle":"liasse:fichier","de":"gauche","long":50,"num":1},{"cle":"liasse:verifier","de":"gauche","long":50,"num":2}]'>
-  <figcaption>L’écran <strong>Import de la liasse fiscale</strong> : <span class="pastille">1</span> le fichier à choisir, <span class="pastille">2</span> <strong>Vérifier le fichier (sans rien écrire)</strong>. La liasse et le classeur en force sont ceux du <strong>jeu de démonstration</strong> (code DEMO) : l’écran porte la mention « Données de démonstration, à remplacer par la liasse réellement déposée par la clinique ».</figcaption>
+  <figcaption>L’écran <strong>Import de la liasse fiscale</strong> : <span class="pastille">1</span> le fichier à choisir, <span class="pastille">2</span> <strong>Vérifier le fichier (sans rien écrire)</strong>.</figcaption>
 </figure>
+<p>La liasse et le classeur en force sont ceux du <strong>jeu de démonstration</strong> (code DEMO) : l’écran porte la mention « Données de démonstration, à remplacer par la liasse réellement déposée par la clinique ».</p>
 <figure class="capture" data-capture="captures/195-liasse-verifiee" data-recadrage="0,520,1440,520" data-cibles='[{"cle":"liasse:importer","de":"droite","long":60,"num":1}]'>
   <figcaption>Un fichier vérifié : la note donne les lignes de chaque formulaire, puis <span class="pastille">1</span> <strong>Importer ce document</strong>.</figcaption>
 </figure>
@@ -1914,8 +1918,9 @@
 
 <h3>Quelques réponses, à l’écran</h3>
 <figure class="capture" data-capture="captures/182-assistant-recettes" data-recadrage="0,575,1440,610">
-  <figcaption>Pour la Direction : « Recettes du mois dernier par secteur, comparées au mois d’avant ». La réponse donne <strong>les deux chiffres</strong>, encaissé et facturé, chacun nommé, puis la ventilation par <strong>secteur</strong> et la période comparée. Ce qui ne se classe dans aucun secteur est dit « hors secteur ».</figcaption>
+  <figcaption>Pour la Direction : « Recettes du mois dernier par secteur, comparées au mois d’avant ».</figcaption>
 </figure>
+<p>La réponse donne <strong>les deux chiffres</strong>, encaissé et facturé, chacun nommé, puis la ventilation par <strong>secteur</strong> et la période comparée. Ce qui ne se classe dans aucun secteur est dit « hors secteur ».</p>
 <ul>
   <li><strong>Recettes par secteur ou par mode.</strong> Écrivez « par secteur » (les six secteurs) ou « par mode de paiement ». « Comparées à la semaine d’avant » compare à l’unité de même nature qui précède. Le facturé ne se ventile pas par mode de paiement : il n’y a pas de mode sur une facture non réglée.</li>
   <li><strong>Deux chiffres pour les dettes fournisseurs.</strong> Quand vous demandez ce qu’on doit à un fournisseur, l’Assistant donne <strong>deux chiffres, chacun avec sa définition</strong> : les factures fournisseurs non payées, et le solde comptable du compte du fournisseur. Il donne aussi l’<strong>écart</strong>, ou dit « non calculable — il faut les deux chiffres » si l’un des deux manque. Les deux définitions ne sont jamais fondues.</li>
@@ -2115,8 +2120,9 @@
   <li>Rangez le fichier d’export <strong>hors de la machine</strong> (clé USB, autre poste), puis lancez l’installeur.</li>
 </ol>
 <figure class="capture" data-capture="captures/112-base-portable" data-recadrage="0,100,1440,1070" data-cibles='[{"cle":"base:exporter","de":"droite","long":60,"num":1},{"cle":"maj:preparer","de":"droite","long":90,"num":2}]'>
-  <figcaption>L’écran <strong>Export, import et mise à jour</strong> sur un poste qui n’a encore ni sauvegarde ni export : <span class="pastille">1</span> l’export, <span class="pastille">2</span> la préparation. La note rouge nomme ce qui manque : <strong>SAUVEGARDE_ABSENTE</strong> et <strong>EXPORT_ABSENT</strong>. Le dossier de destination affiché est celui du poste de capture.</figcaption>
+  <figcaption>L’écran <strong>Export, import et mise à jour</strong> sur un poste qui n’a encore ni sauvegarde ni export : <span class="pastille">1</span> l’export, <span class="pastille">2</span> la préparation.</figcaption>
 </figure>
+<p>La note rouge nomme ce qui manque : <strong>SAUVEGARDE_ABSENTE</strong> et <strong>EXPORT_ABSENT</strong>. Le dossier de destination affiché est celui du poste de capture.</p>
 </div>
 <div class="encadre attention"><span class="titre">Attention</span><p>Sans autorisation valide, l’installeur <strong>refuse</strong> de mettre à jour une machine qui porte déjà des données : « Mise à jour BLOQUÉE : AUTORISATION_ABSENTE » (ou <strong>AUTORISATION_EXPIREE</strong>, <strong>AUTORISATION_ILLISIBLE</strong>). Recommencez la préparation. Sur une première installation, aucune condition n’est posée. L’ancienneté maximale (24 heures) et la durée de l’autorisation (4 heures) sont des <strong>valeurs d’attente</strong>, à valider par la Direction ; l’ancienneté se règle (de 1 à 168 heures) dans les réglages de la famille « Mise à jour du logiciel ».</p></div>
 <p><strong>Force majeure.</strong> Le bouton <strong>Lever le blocage (force majeure)</strong> exige le geste réservé « Lever le blocage d’une mise à jour (force majeure) » et un <strong>Motif de la levée</strong> d’au moins 10 caractères. L’auteur, la date et le motif sont écrits au journal d’audit.</p>
@@ -2234,12 +2240,13 @@
   <li><strong>Sur le poste neuf</strong>, ouvrez <strong>Rejoindre une clinique</strong>, saisissez l’adresse de la mère et le code dans <strong>Code d’appairage ou de reprise</strong>, puis cliquez sur <strong>Rejoindre</strong>. L’écran confirme la reprise et dit combien de plages et de baux ont été passés.</li>
 </ol>
 <figure class="capture" data-capture="captures/190-reprise-liste" data-recadrage="0,120,1440,900" data-cibles='[{"cle":"rep:generer:3f9c1e7a-5b2d-4c68-9a10-7d2e8b6f4a01","de":"gauche","long":50,"num":1}]'>
-  <figcaption>L’écran <strong>Reprise d’un poste</strong> : <span class="pastille">1</span> <strong>Générer un code de reprise</strong> sur la ligne de l’ancien poste. Les postes et leurs identifiants sont ceux d’une démonstration. L’ancien poste du laboratoire, <strong>Révoqué</strong>, reste listé : un poste perdu et révoqué par prudence peut encore être repris.</figcaption>
+  <figcaption>L’écran <strong>Reprise d’un poste</strong> : <span class="pastille">1</span> <strong>Générer un code de reprise</strong> sur la ligne de l’ancien poste.</figcaption>
 </figure>
+<p>Les postes et leurs identifiants sont ceux d’une démonstration. L’ancien poste du laboratoire, <strong>Révoqué</strong>, reste listé : un poste perdu et révoqué par prudence peut encore être repris.</p>
 <figure class="capture" data-capture="captures/191-reprise-modale" data-recadrage="300,40,840,400" data-cibles='[{"cle":"rep:etiquette","de":"gauche","long":50,"num":1},{"cle":"rep:confirmer","de":"gauche","long":50,"num":2}]'>
   <figcaption>La fenêtre <strong>Reprendre l’identité de « … »</strong> : <span class="pastille">1</span> le nom du poste neuf, <span class="pastille">2</span> <strong>Générer le code</strong>.</figcaption>
 </figure>
-<figure class="capture" data-capture="captures/192-reprise-code" data-recadrage="300,40,840,320" data-cibles='[{"cle":"rep:copier","de":"gauche","long":50,"num":1}]'>
+<figure class="capture" data-capture="captures/192-reprise-code" data-recadrage="300,40,840,350" data-cibles='[{"cle":"rep:copier","de":"gauche","long":50,"num":1}]'>
   <figcaption>Le <strong>Code de reprise</strong>, affiché une seule fois, avec sa durée de validité : <span class="pastille">1</span> <strong>Copier le code</strong>. Le code de la capture est un code d’exemple.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/193-reprise-emis" data-recadrage="0,230,1440,230">
@@ -2509,7 +2516,7 @@
   <li>Appuyez sur <strong>Fait</strong> ou <strong>Administrer</strong> : le téléphone <strong>dépose une demande signée</strong> que le poste applique avec les mêmes gestes et les mêmes refus nommés que sur le poste.</li>
 </ol>
 <figure class="capture telephone" data-capture="captures/m21-mon-service" data-recadrage="0,0,412,1100">
-  <figcaption>L’écran <strong>Mon service</strong> du téléphone d’un infirmier (patient et service d’exemple).</figcaption>
+  <figcaption><strong>Mon service</strong> d’un infirmier (exemple).</figcaption>
 </figure>
 </div>
 <div class="encadre info"><span class="titre">Information</span><p>Les commandes <strong>Fait</strong> et <strong>Administrer</strong> sont <strong>absentes</strong> sans le droit d’exécuter. Quand la clinique <strong>suspend la publication</strong> vers les téléphones, l’écran affiche la notice « publication suspendue » et ne dépose plus rien. Les cibles tactiles font au moins 48 points.</p></div>
@@ -2534,7 +2541,7 @@
   <figcaption><span class="pastille">1</span> Le message de réappairage et son bouton.</figcaption>
 </figure>
 <figure class="capture telephone" data-capture="captures/m24-reappairage-saisie" data-recadrage="0,0,412,720">
-  <figcaption>La saisie du nouveau code : code, clé de clinique et nom d’appairage.</figcaption>
+  <figcaption>Nouveau code, clé de clinique, nom.</figcaption>
 </figure>
 </div>
 </div>

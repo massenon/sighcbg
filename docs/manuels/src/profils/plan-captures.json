@@ -215,14 +215,14 @@
     "originale": "@accueil",
     "type": "accueil",
     "sortie": "rh--accueil",
-    "role": "da",
+    "role": "rh",
     "ecran": "m10-dashboard"
    },
    {
     "originale": "04-ruban-accueil",
     "type": "ruban",
     "sortie": "rh--ruban",
-    "role": "da",
+    "role": "rh",
     "ecran": "m10-dashboard",
     "domaine": "RH"
    },
@@ -230,133 +230,133 @@
     "originale": "07-profil",
     "type": "profil",
     "sortie": "rh--profil",
-    "role": "da",
+    "role": "rh",
     "ecran": "m10-dashboard"
    },
    {
     "originale": "202-contact-editeur",
     "sortie": "rh--202-contact-editeur",
-    "role": "da",
+    "role": "rh",
     "ecran": "contact-editeur"
    },
    {
     "originale": "160-personnel-nouveau",
     "sortie": "rh--160-personnel-nouveau",
-    "role": "da",
+    "role": "rh",
     "ecran": "m10-personnel"
    },
    {
     "originale": "161-fiche-attente",
     "sortie": "rh--161-fiche-attente",
-    "role": "da",
+    "role": "rh",
     "ecran": "m10-employe-profil"
    },
    {
     "originale": "162-fiche-surveillant",
     "sortie": "rh--162-fiche-surveillant",
-    "role": "da",
+    "role": "rh",
     "ecran": "m10-employe-profil"
    },
    {
     "originale": "@ecran-m10-affectations",
     "type": "ecran",
     "sortie": "rh--ecran-m10-affectations",
-    "role": "da",
+    "role": "rh",
     "ecran": "m10-affectations"
    },
    {
     "originale": "@ecran-m10-remunerations-a-valider",
     "type": "ecran",
     "sortie": "rh--ecran-m10-remunerations-a-valider",
-    "role": "da",
+    "role": "rh",
     "ecran": "m10-remunerations-a-valider"
    },
    {
     "originale": "@ecran-m10-grille-salariale",
     "type": "ecran",
     "sortie": "rh--ecran-m10-grille-salariale",
-    "role": "da",
+    "role": "rh",
     "ecran": "m10-grille-salariale"
    },
    {
     "originale": "72-conges",
     "sortie": "rh--72-conges",
-    "role": "da",
+    "role": "rh",
     "ecran": "m10-conges"
    },
    {
     "originale": "130-planning-individuel",
     "sortie": "rh--130-planning-individuel",
-    "role": "da",
+    "role": "rh",
     "ecran": "m10-employe-profil"
    },
    {
     "originale": "131-planning-deroger",
     "sortie": "rh--131-planning-deroger",
-    "role": "da",
+    "role": "rh",
     "ecran": "m10-employe-profil"
    },
    {
     "originale": "132-planning-surveillant",
     "sortie": "rh--132-planning-surveillant",
-    "role": "da",
+    "role": "rh",
     "ecran": "m10-employe-profil"
    },
    {
     "originale": "133-planning-a-valider",
     "sortie": "rh--133-planning-a-valider",
-    "role": "da",
+    "role": "rh",
     "ecran": "m10-employe-profil"
    },
    {
     "originale": "210-planning-registre-refusee",
     "sortie": "rh--210-planning-registre-refusee",
-    "role": "da",
+    "role": "rh",
     "ecran": "m10-planning"
    },
    {
     "originale": "246-pointage-ecarts",
     "sortie": "rh--246-pointage-ecarts",
-    "role": "da",
+    "role": "rh",
     "ecran": "m10-stats-presence"
    },
    {
     "originale": "@ecran-m10-conges",
     "type": "ecran",
     "sortie": "rh--ecran-m10-conges",
-    "role": "da",
+    "role": "rh",
     "ecran": "m10-conges"
    },
    {
     "originale": "74-paie-calcul",
     "sortie": "rh--74-paie-calcul",
-    "role": "da",
+    "role": "rh",
     "ecran": "m11-calcul"
    },
    {
     "originale": "209-paie-vacations-attente",
     "sortie": "rh--209-paie-vacations-attente",
-    "role": "da",
+    "role": "rh",
     "ecran": "m11-calcul"
    },
    {
     "originale": "172-taux-cotisations",
     "sortie": "rh--172-taux-cotisations",
-    "role": "da",
+    "role": "rh",
     "ecran": "m11-cotisations"
    },
    {
     "originale": "@ecran-pil-stats-rh",
     "type": "ecran",
     "sortie": "rh--ecran-pil-stats-rh",
-    "role": "da",
+    "role": "rh",
     "ecran": "pil-stats-rh"
    },
    {
     "originale": "05-recherche",
     "type": "recherche",
     "sortie": "rh--recherche",
-    "role": "da",
+    "role": "rh",
     "ecran": "m10-dashboard"
    },
    {

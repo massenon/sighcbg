@@ -1,7 +1,7 @@
 {
  "nom": "rh--202-contact-editeur",
  "ecran": "contact-editeur",
- "role": "da",
+ "role": "rh",
  "taille": [
   1440.0,
   1100.0
@@ -124,19 +124,19 @@
   "barre-profil": [
    1163.6,
    0.0,
-   264.4,
+   166.0,
    56.0
   ],
   "nom-courant": [
    1209.6,
    14.5,
-   160.0,
+   98.0,
    14.0
   ],
   "role-courant": [
    1209.6,
    28.5,
-   196.4,
+   84.7,
    13.0
   ],
   "onglets-domaines": [
@@ -145,76 +145,28 @@
    1392.0,
    40.0
   ],
-  "domaine-Accueil": [
-   8.0,
-   60.0,
-   105.4,
-   36.0
-  ],
-  "domaine-Soins": [
-   113.4,
-   60.0,
-   92.2,
-   36.0
-  ],
   "domaine-Logistique": [
-   205.7,
+   8.0,
    60.0,
    126.2,
    36.0
   ],
-  "domaine-Finances": [
-   331.9,
-   60.0,
-   116.4,
-   36.0
-  ],
   "domaine-RH": [
-   448.3,
+   134.2,
    60.0,
    74.0,
    36.0
   ],
   "domaine-Administration": [
-   522.3,
+   208.2,
    60.0,
    154.7,
    36.0
   ],
-  "domaine-Système": [
-   676.9,
-   60.0,
-   113.9,
-   36.0
-  ],
   "domaine-Pilotage": [
-   790.8,
+   362.9,
    60.0,
    110.2,
-   36.0
-  ],
-  "raccourci-Patients": [
-   918.0,
-   60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   1019.1,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1158.4,
-   60.0,
-   115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1276.2,
-   60.0,
-   120.7,
    36.0
   ],
   "ruban-bascule": [
@@ -373,7 +325,7 @@
    ]
   },
   {
-   "message": "9 alerte(s) en attente",
+   "message": "1 alerte(s) en attente",
    "rect": [
     1117.6,
     10.0,
@@ -386,7 +338,7 @@
    "rect": [
     1163.6,
     0.0,
-    264.4,
+    166.0,
     56.0
    ]
   },

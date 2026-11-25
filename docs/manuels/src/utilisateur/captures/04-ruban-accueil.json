@@ -12,7 +12,7 @@
    "libelle": "Espace patient",
    "rect": [
     1007.6,
-    337.0,
+    378.0,
     156.7,
     38.0
    ]
@@ -21,7 +21,7 @@
    "libelle": "Tableaux de bord par poste",
    "rect": [
     1172.3,
-    337.0,
+    378.0,
     243.7,
     38.0
    ]
@@ -73,41 +73,53 @@
   "recherche-globale": [
    294.0,
    10.0,
-   324.1,
+   264.4,
    36.0
   ],
   "barre-actions": [
-   944.2,
+   824.8,
    10.0,
    99.4,
    36.0
   ],
   "barre-plein-ecran": [
-   1047.7,
+   928.2,
    10.0,
    36.0,
    36.0
   ],
+  "barre-synchro": [
+   1077.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1102.6,
+   14.0,
+   9.0,
+   9.0
+  ],
   "barre-cloche": [
-   1197.0,
+   1117.6,
    10.0,
    36.0,
    36.0
   ],
   "barre-profil": [
-   1243.0,
+   1163.6,
    0.0,
    185.0,
    56.0
   ],
   "nom-courant": [
-   1289.0,
+   1209.6,
    14.5,
    117.0,
    14.0
   ],
   "role-courant": [
-   1289.0,
+   1209.6,
    28.5,
    100.8,
    13.0
@@ -194,7 +206,7 @@
    0.0,
    100.0,
    1440.0,
-   196.0
+   237.0
   ],
   "pastille-m2-agenda": [
    248.0,
@@ -256,119 +268,137 @@
    195.2,
    32.0
   ],
-  "pastille-m1-patients": [
+  "pastille-m3-visites-patients": [
    248.0,
    177.0,
+   206.7,
+   32.0
+  ],
+  "pastille-m3-sorties": [
+   456.7,
+   177.0,
+   211.0,
+   32.0
+  ],
+  "pastille-m3-sortie-avis-medical": [
+   669.7,
+   177.0,
+   224.8,
+   32.0
+  ],
+  "pastille-m3-plan-lits": [
+   896.6,
+   177.0,
+   129.3,
+   32.0
+  ],
+  "pastille-m3-chambres": [
+   1027.9,
+   177.0,
+   154.0,
+   32.0
+  ],
+  "pastille-m1-patients": [
+   248.0,
+   218.0,
    206.2,
    32.0
   ],
   "pastille-m1-constantes": [
    456.2,
-   177.0,
+   218.0,
    196.6,
    32.0
   ],
   "pastille-m1-externe": [
    654.8,
-   177.0,
+   218.0,
    150.8,
    32.0
   ],
   "pastille-m13-courriers": [
    248.0,
-   218.0,
+   259.0,
    232.4,
    32.0
   ],
   "pastille-m13-repertoire-ambulances": [
    482.4,
-   218.0,
+   259.0,
    233.9,
    32.0
   ],
   "pastille-cfg-tarifs": [
    248.0,
-   259.0,
+   300.0,
    133.2,
    32.0
   ],
   "pastille-cfg-catalogue": [
    383.2,
-   259.0,
+   300.0,
    173.9,
    32.0
   ],
   "pastille-cfg-certificats": [
    559.1,
-   259.0,
-   188.5,
+   300.0,
+   284.8,
    32.0
   ],
   "dash-receptionniste|fileul": [
    0.0,
-   296.0,
+   337.0,
    1440.0,
-   575.0
+   534.0
   ],
   "fil-ariane": [
    24.0,
-   312.0,
+   353.0,
    1392.0,
    17.0
   ],
   "fil-lien:0": [
    24.0,
-   312.0,
+   353.0,
    43.6,
    17.0
   ],
   "fil-lien:2": [
    163.4,
-   312.0,
+   353.0,
    162.3,
    17.0
   ],
   "titre-page": [
    24.0,
-   337.0,
+   378.0,
    279.8,
    28.0
   ],
   "tba:premier-regard": [
    24.0,
-   429.0,
+   470.0,
    1392.0,
    116.0
   ],
   "kit:carte-entete": [
    25.0,
-   566.0,
+   607.0,
    1390.0,
    49.0
   ],
   "kit:carte-titre": [
    45.0,
-   580.0,
+   621.0,
    1350.0,
    20.0
   ],
   "kit:carte-corps": [
    25.0,
-   615.0,
+   656.0,
    1390.0,
    192.0
-  ],
-  "tba:parcours:Nouveau patient": [
-   45.0,
-   898.0,
-   667.0,
-   260.0
-  ],
-  "tba:parcours:Rendez-vous de consultation": [
-   728.0,
-   898.0,
-   667.0,
-   272.0
   ],
   "pied-legal": [
    0.0,
@@ -387,7 +417,7 @@
   {
    "message": "Actions rapides",
    "rect": [
-    944.2,
+    824.8,
     10.0,
     99.4,
     36.0
@@ -396,7 +426,16 @@
   {
    "message": "Plein écran (F11)",
    "rect": [
-    1047.7,
+    928.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1077.6,
     10.0,
     36.0,
     36.0
@@ -405,7 +444,7 @@
   {
    "message": "Notifications : aucune alerte en attente",
    "rect": [
-    1197.0,
+    1117.6,
     10.0,
     36.0,
     36.0
@@ -414,7 +453,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1243.0,
+    1163.6,
     0.0,
     185.0,
     56.0

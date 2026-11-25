@@ -8,11 +8,13 @@
 // Les PDF des profils et le guide sont aussi gardés dans docs/manuels/profils/ (même fichier, copié à plat par generer-profils.mjs : une seule génération).
 // Le catalogue des écrans (docs/manuels/src/utilisateur/catalogue.html) n'est PAS régénéré ici : voir generer-catalogue.mjs (il dépend des captures).
 // En fin de course, CONTRÔLE FINAL des 16 PDF à plat : présents, nombre de pages, aucune page blanche, aucune image manquante dans les sources, guide général de 100 pages au plus ;
+// aucun texte interdit dans le texte extrait (tools/manuel/controle-textes-interdits.mjs : « NS 131 », « (NS », « RG- », « SAGE », « décision de la Direction du », textes retirés des écrans) ;
 // le tableau des pages est écrit dans docs/manuels/pages.json (hors livraison). Le code de sortie est 1 au moindre manquement.
 import { spawnSync, execFileSync } from 'node:child_process';
 import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { controler as textesInterdits } from '../../tools/manuel/controle-textes-interdits.mjs';
 
 const ici = dirname(fileURLToPath(import.meta.url));
 const racine = resolve(ici, '..', '..');
@@ -81,6 +83,8 @@ for (const [, fichier, src, max] of attendus) {
   if (blanches.length) pb.push(`pages blanches ${blanches.join(',')}`);
   if (manquantes.length) pb.push(`images manquantes ${manquantes.slice(0, 5).join(',')}`);
   if (max && n > max) pb.push(`plafond ${max} dépassé`);
+  const interdits = textesInterdits(pdf);
+  if (interdits.length) pb.push(`textes interdits ${interdits.map((x) => `« ${x.libelle} » ×${x.n}`).join(', ')}`);
   console.log(`  ${pb.length ? 'ÉCHEC' : 'ok   '} ${fichier} : ${n} pages${max ? ` (plafond ${max})` : ''}${pb.length ? ` : ${pb.join(' ; ')}` : ''}`);
   if (pb.length) ok = false;
 }

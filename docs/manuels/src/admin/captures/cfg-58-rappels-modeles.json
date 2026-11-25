@@ -66,6 +66,15 @@
    ]
   },
   {
+   "libelle": "Tout valider (6)",
+   "rect": [
+    736.9,
+    623.0,
+    137.0,
+    30.0
+   ]
+  },
+  {
    "libelle": "Valider",
    "rect": [
     1237.4,
@@ -566,47 +575,59 @@
   "recherche-globale": [
    294.0,
    10.0,
-   310.6,
+   264.4,
    36.0
   ],
   "barre-actions": [
-   917.2,
+   824.8,
    10.0,
    99.4,
    36.0
   ],
   "barre-plein-ecran": [
-   1020.6,
+   928.2,
    10.0,
    36.0,
    36.0
   ],
+  "barre-synchro": [
+   1077.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1102.6,
+   14.0,
+   9.0,
+   9.0
+  ],
   "barre-cloche": [
-   1170.0,
+   1117.6,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1190.0,
+   1137.6,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1216.0,
+   1163.6,
    0.0,
    212.0,
    56.0
   ],
   "nom-courant": [
-   1262.0,
+   1209.6,
    14.5,
    144.0,
    14.0
   ],
   "role-courant": [
-   1262.0,
+   1209.6,
    28.5,
    122.8,
    13.0
@@ -821,6 +842,12 @@
    320.0,
    38.0
   ],
+  "val:masse:modeles_messages": [
+   736.9,
+   623.0,
+   137.0,
+   30.0
+  ],
   "kit:tableau-table": [
    25.0,
    670.0,
@@ -839,6 +866,30 @@
    233.6,
    57.0
   ],
+  "cfa:modifier:MSG00010": [
+   1327.0,
+   719.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modifier:MSG00009": [
+   1327.0,
+   778.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modifier:MSG00008": [
+   1327.0,
+   837.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modifier:MSG00007": [
+   1327.0,
+   898.0,
+   36.0,
+   36.0
+  ],
   "val:badge:modeles_messages:MSGxmvvr380uoimae": [
    1091.3,
    967.0,
@@ -850,6 +901,12 @@
    963.0,
    85.6,
    28.0
+  ],
+  "cfa:modifier:MSGxmvvr380uoimae": [
+   1327.0,
+   959.0,
+   36.0,
+   36.0
   ],
   "val:badge:modeles_messages:MSGxmvvr380uvj0h1": [
    1091.3,
@@ -863,6 +920,12 @@
    85.6,
    28.0
   ],
+  "cfa:modifier:MSGxmvvr380uvj0h1": [
+   1327.0,
+   1020.0,
+   36.0,
+   36.0
+  ],
   "val:badge:modeles_messages:MSGxmvvr380u03dxv": [
    1091.3,
    1089.0,
@@ -874,6 +937,12 @@
    1085.0,
    85.6,
    28.0
+  ],
+  "cfa:modifier:MSGxmvvr380u03dxv": [
+   1327.0,
+   1081.0,
+   36.0,
+   36.0
   ],
   "val:badge:modeles_messages:MSGxmvvr380u6jsbi": [
    1091.3,
@@ -887,6 +956,12 @@
    85.6,
    28.0
   ],
+  "cfa:modifier:MSGxmvvr380u6jsbi": [
+   1327.0,
+   1140.0,
+   36.0,
+   36.0
+  ],
   "val:badge:modeles_messages:MSGxmvvr380up7y45": [
    1091.3,
    1205.0,
@@ -899,6 +974,12 @@
    85.6,
    28.0
   ],
+  "cfa:modifier:MSGxmvvr380up7y45": [
+   1327.0,
+   1197.0,
+   36.0,
+   36.0
+  ],
   "val:badge:modeles_messages:MSGxmvvr380utzh6t": [
    1091.3,
    1264.0,
@@ -910,6 +991,12 @@
    1260.0,
    85.6,
    28.0
+  ],
+  "cfa:modifier:MSGxmvvr380utzh6t": [
+   1327.0,
+   1256.0,
+   36.0,
+   36.0
   ],
   "kit:tableau-pied": [
    25.0,
@@ -934,7 +1021,7 @@
   {
    "message": "Actions rapides",
    "rect": [
-    917.2,
+    824.8,
     10.0,
     99.4,
     36.0
@@ -943,7 +1030,16 @@
   {
    "message": "Plein écran (F11)",
    "rect": [
-    1020.6,
+    928.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1077.6,
     10.0,
     36.0,
     36.0
@@ -952,7 +1048,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1170.0,
+    1117.6,
     10.0,
     36.0,
     36.0
@@ -961,7 +1057,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1216.0,
+    1163.6,
     0.0,
     212.0,
     56.0

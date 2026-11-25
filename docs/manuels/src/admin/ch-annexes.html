@@ -479,7 +479,7 @@
 <tr><td><code>mere.supervisionPosteRetardOperations</code></td><td>Retard d’un poste, en opérations du journal de la mère, au-delà duquel il passe en attention.</td><td>opérations</td><td>500</td><td>1 à 1 000 000</td></tr>
 <tr><td><code>mere.supervisionRelaisRetardAttention</code></td><td>Opérations en attente d’envoi au relais à partir desquelles la liaison passe en attention. Strictement inférieur au seuil d’alerte.</td><td>opérations</td><td>50</td><td>1 à 1 000 000</td></tr>
 <tr><td><code>mere.supervisionRelaisRetardAlerte</code></td><td>Opérations en attente d’envoi au relais à partir desquelles la liaison passe en alerte.</td><td>opérations</td><td>2 000</td><td>1 à 1 000 000</td></tr>
-<tr><td><code>mere.supervisionDeriveHorlogeMinutes</code></td><td>Dérive d’horloge d’un poste, par rapport à la mère, à signaler (« Horloge à vérifier »).</td><td>min</td><td>2</td><td>1 à 60</td></tr>
+<tr><td><code>mere.supervisionDeriveHorlogeMinutes</code></td><td>Dérive d’horloge d’un poste, par rapport à la mère, à signaler (écart d’horloge nommé à la console).</td><td>min</td><td>2</td><td>1 à 60</td></tr>
 <tr><td><code>mere.fenetreJournalAlterationsJours</code></td><td>Fenêtre de comptage des altérations du journal (déjà présent à l’édition précédente).</td><td>jours</td><td>30</td><td>1 à 365</td></tr>
 </tbody>
 </table>
@@ -592,7 +592,7 @@
 </ul>
 <h3>Le barème des garanties du régime employeur</h3>
 <p>Le barème des conditions de prise en charge (document du 18/06/2026 : vingt garanties, quatorze actes exclus, vingt-trois produits exclus, quinze accords préalables) n’est plus transcrit en constante : c’est le <b>référentiel <code>garanties</code> du jeu livré</b>, daté (version, date et source du document), versé au socle à l’amorçage. Les écrans de M9 le lisent. <b>Sans référentiel, le barème est vide et l’écran le dit</b> (« Aucun barème de référence n’est installé sur ce poste : la grille se saisit ligne à ligne ») : on n’invente pas une grille. La collection des conventions signées reste vide à l’amorçage, faute de convention signée.</p>
-<h2 id="param-versements">C.19 Le règlement en plusieurs versements : types, modalités et comptes de trésorerie</h2>
+<h2 id="param-versements">C.19 Règlement en plusieurs versements : types, modalités, trésorerie</h2>
 <p>Une facture se règle en <b>autant de versements que nécessaire</b>, de modes différents (par exemple 5 000 F en Mobile Money, puis 3 000 F en espèces). Le règlement porte sur la part du <b>patient</b>, assuré ou non. Il se fait <b>le même jour</b> : la facture ne se solde pas sur plusieurs jours, et la règle des restes dus d’un autre jour n’est pas étendue. <b>Aucun type de versement n’est écrit dans une règle</b> : la liste des modes se règle ici.</p>
 <h3>Ce qu’est un versement</h3>
 <ul>
@@ -982,7 +982,7 @@
 <li><b>Des versions, jamais un écrasement</b> : un import <b>ajoute</b> une fiche (genre, exercice, date de dépôt, source, instant d’import, auteur). La plus récente <b>fait foi</b> (« Fait foi », « Antérieure », « Archivée »). Un dépôt rectifié le même jour est une version de plus.</li>
 <li><b>Archiver</b> une version exige un <b>motif</b> ; la fiche reste lisible, la précédente reprend si elle était la plus récente.</li>
 <li><b>Le droit</b> est le geste réservé <code>documents_fiscaux_importer</code> (comptable et DAF d’origine, réglable en fiche de rôle). Sans lui l’écran est en lecture seule et les commandes d’import et d’archivage sont absentes.</li>
-<li><b>Depuis un poste rattaché</b>, le détenteur du geste <b>importe aussi</b> : voir ci-dessous. L’<b>archivage</b> d’une version reste à la mère. La collection reste de famille R (la mère seule écrit : un fileul qui l’écrirait serait refusé <code>droit_refuse</code>) et ne part <b>jamais vers un téléphone</b> (donnée financière, RG-13).</li>
+<li><b>Depuis un poste rattaché</b>, le détenteur du geste <b>importe aussi</b> : voir ci-dessous. L’<b>archivage</b> d’une version reste à la mère. La collection reste de famille R (la mère seule écrit : un fileul qui l’écrirait serait refusé <code>droit_refuse</code>) et ne part <b>jamais vers un téléphone</b> (donnée financière, cloisonnée).</li>
 <li><b>Le journal d’audit</b> garde l’identité, la source et des <b>nombres de lignes</b> par formulaire, jamais un montant, un compte ni un libellé du document.</li>
 </ul>
 <h3>Importer depuis un poste rattaché</h3>
@@ -1825,7 +1825,7 @@ node tests/rendu/capturer.cjs /tmp/rendu /tmp/rendu-png                         
 <tbody>
 <tr><td><b>Mère coupée</b></td><td>Les fileuls affichent « mère injoignable » et la pastille « hors ligne ». Les décisions restent « en attente de la mère ».</td><td>Redémarrer l’application sur la mère. Les files repartent seules. Ne réinitialiser aucun fileul.</td></tr>
 <tr><td><b>Fileul hors ligne</b></td><td>Pastille « hors ligne » sur le poste ; dernier contact ancien sur <b>Appareils et appairage</b>.</td><td>Vérifier le réseau et l’adresse de la mère (<b>Réseau local</b>). Le poste continue de saisir ; sa file repart au retour.</td></tr>
-<tr><td><b>Horloge décalée</b></td><td>« Horloge à vérifier » sur la supervision.</td><td>Corriger l’heure de Windows du poste concerné.</td></tr>
+<tr><td><b>Horloge décalée</b></td><td>Écart d’horloge signalé sur la supervision ou au tableau des appareils (colonne « Horloge »).</td><td>Corriger l’heure de Windows du poste concerné.</td></tr>
 <tr><td><b>Disque plein</b></td><td>Contrôle « Disque » en alerte sur la supervision ; sauvegarde refusée.</td><td>Libérer de la place sur la mère. Ne jamais supprimer le dossier des données ni les sauvegardes récentes.</td></tr>
 <tr><td><b>Conflit</b></td><td>Compteur de <b>Conflits et doublons</b> non nul.</td><td>Ouvrir l’écran, comparer les deux valeurs et trancher.</td></tr>
 <tr><td><b>Code d’appairage refusé</b></td><td>« Code inconnu », « déjà servi » ou « expiré ».</td><td>Émettre un nouveau code sur la mère (usage unique, durée de validité réglée à la mère : 15 minutes par défaut).</td></tr>

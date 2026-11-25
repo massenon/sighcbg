@@ -807,4 +807,7 @@ List<Cap> _nouveautes2411() => [
       Cap('fiche-prescripteur', 'm14-soignant-fiche', taille: Size(1440, 1000)),
       Cap('fiche-analyse', 'cfg-analyse-fiche', taille: Size(1440, 1000)),
       Cap('import-grille-salariale', 'imp-grille-salariale', role: 'direction', taille: Size(1440, 1000)),
+      // 25/11/2026 : « Modifier » d'un type de pièce ouvre la fiche avec le texte en vigueur dans l'éditeur riche (en fin de liste : aucun numéro ne bouge).
+      // Rôle Direction : il détient d'origine « Régler les modèles de texte des certificats » (l'administrateur lit le texte sans le modifier).
+      Cap('pieces-modifier-editeur-riche', 'cfg-types-piece', role: 'direction', taille: Size(1440, 1300), gestes: [rechercher('prénuptial'), toucherIconeN('Modifier', 0)]),
     ];

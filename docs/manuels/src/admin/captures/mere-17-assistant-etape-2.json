@@ -108,10 +108,19 @@
    ]
   },
   {
+   "libelle": "Coordonnées de l’éditeur du logiciel",
+   "rect": [
+    309.0,
+    567.0,
+    303.3,
+    38.0
+   ]
+  },
+  {
    "libelle": "Comptes utilisateurs",
    "rect": [
     309.0,
-    673.0,
+    719.0,
     196.4,
     38.0
    ]
@@ -120,7 +129,7 @@
    "libelle": "Appareils et appairage",
    "rect": [
     309.0,
-    825.0,
+    871.0,
     210.3,
     38.0
    ]
@@ -129,7 +138,7 @@
    "libelle": "Clore l’assistant",
    "rect": [
     292.0,
-    954.0,
+    1000.0,
     856.0,
     36.0
    ]
@@ -138,7 +147,7 @@
    "libelle": "Fermer",
    "rect": [
     1068.9,
-    1019.0,
+    1034.0,
     79.1,
     38.0
    ]
@@ -200,53 +209,65 @@
   "recherche-globale": [
    294.0,
    10.0,
-   287.6,
+   249.1,
    36.0
   ],
   "barre-actions": [
-   871.2,
+   794.1,
    10.0,
    99.4,
    36.0
   ],
   "barre-plein-ecran": [
-   974.6,
+   897.6,
    10.0,
    36.0,
    36.0
   ],
   "barre-installation": [
-   1020.6,
+   943.6,
    10.0,
    36.0,
    36.0
   ],
+  "barre-synchro": [
+   1092.9,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1117.9,
+   14.0,
+   9.0,
+   9.0
+  ],
   "barre-cloche": [
-   1170.0,
+   1132.9,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1190.0,
+   1152.9,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1216.0,
+   1178.9,
    0.0,
    212.0,
    56.0
   ],
   "nom-courant": [
-   1262.0,
+   1224.9,
    14.5,
    144.0,
    14.0
   ],
   "role-courant": [
-   1262.0,
+   1224.9,
    28.5,
    122.8,
    13.0
@@ -375,7 +396,7 @@
    24.0,
    233.0,
    1392.0,
-   960.0
+   1068.0
   ],
   "hub-carte:mere-supervision": [
    24.0,
@@ -407,145 +428,145 @@
    456.0,
    96.0
   ],
-  "hub-carte:mere-reprise-poste": [
+  "hub-carte:mere-demandes-acces": [
    24.0,
+   341.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:mere-reprise-poste": [
+   492.0,
    341.0,
    456.0,
    96.0
   ],
   "hub-carte:mere-conflits": [
-   492.0,
+   960.0,
    341.0,
    456.0,
    96.0
   ],
   "hub-carte:mere-a-traiter": [
-   960.0,
-   341.0,
+   24.0,
+   449.0,
    456.0,
    96.0
   ],
   "hub-carte:mere-journal-operations": [
-   24.0,
+   492.0,
    449.0,
    456.0,
    96.0
   ],
   "hub-carte:mere-plages-baux": [
-   492.0,
+   960.0,
    449.0,
    456.0,
    96.0
   ],
   "hub-carte:mere-lots-tournee": [
-   960.0,
-   449.0,
+   24.0,
+   557.0,
    456.0,
    96.0
   ],
   "hub-carte:mere-journal-technique": [
-   24.0,
+   492.0,
    557.0,
    456.0,
    96.0
   ],
   "hub-carte:mere-sauvegardes": [
-   492.0,
+   960.0,
    557.0,
    456.0,
    96.0
   ],
   "hub-carte:mere-cle-clinique": [
-   960.0,
-   557.0,
+   24.0,
+   665.0,
    456.0,
    96.0
   ],
   "hub-carte:mere-cle-restauration": [
-   24.0,
+   492.0,
    665.0,
    456.0,
    96.0
   ],
   "hub-carte:mere-integrite": [
-   492.0,
+   960.0,
    665.0,
    456.0,
    96.0
   ],
   "hub-carte:mere-reinit": [
-   960.0,
-   665.0,
+   24.0,
+   773.0,
    456.0,
    96.0
   ],
   "hub-carte:mere-relais": [
-   24.0,
+   492.0,
    773.0,
    456.0,
    96.0
   ],
   "hub-carte:mere-indicateurs": [
-   492.0,
+   960.0,
    773.0,
    456.0,
    96.0
   ],
   "hub-carte:mere-sms-passerelle": [
-   960.0,
-   773.0,
+   24.0,
+   881.0,
    456.0,
    96.0
   ],
   "hub-carte:mere-sms-journal": [
-   24.0,
+   492.0,
    881.0,
    456.0,
    96.0
   ],
   "hub-carte:mere-service": [
-   492.0,
+   960.0,
    881.0,
    456.0,
    96.0
   ],
   "hub-carte:mere-base": [
-   960.0,
-   881.0,
+   24.0,
+   989.0,
    456.0,
    96.0
   ],
   "hub-carte:mere-reseau": [
-   24.0,
+   492.0,
    989.0,
    456.0,
    96.0
   ],
   "hub-carte:mere-planificateur": [
-   492.0,
-   989.0,
-   456.0,
-   96.0
-  ],
-  "hub-carte:mere-notifications": [
    960.0,
    989.0,
    456.0,
    96.0
   ],
-  "hub-carte:mere-mise-en-service": [
+  "hub-carte:mere-notifications": [
    24.0,
    1097.0,
    456.0,
    96.0
   ],
-  "hub-carte:mere-mises-a-jour": [
+  "hub-carte:mere-mise-en-service": [
    492.0,
    1097.0,
    456.0,
    96.0
   ],
-  "hub-carte:mere-import": [
+  "hub-carte:mere-mises-a-jour": [
    960.0,
    1097.0,
    456.0,
@@ -567,7 +588,7 @@
    272.0,
    48.0,
    896.0,
-   1021.0
+   1036.0
   ],
   "kit:modale-entete": [
    272.0,
@@ -585,7 +606,7 @@
    272.0,
    123.0,
    896.0,
-   883.0
+   898.0
   ],
   "ins:progression": [
    292.0,
@@ -609,7 +630,7 @@
    292.0,
    298.0,
    856.0,
-   290.0
+   336.0
   ],
   "ins:motif-configurations": [
    309.0,
@@ -713,75 +734,87 @@
    97.1,
    29.0
   ],
+  "ins:ouvrir-cfg-systeme": [
+   309.0,
+   567.0,
+   303.3,
+   38.0
+  ],
+  "ins:a-saisir-cfg-systeme": [
+   618.3,
+   577.5,
+   44.1,
+   17.0
+  ],
   "ins:etape-comptes": [
    292.0,
-   588.0,
+   634.0,
    856.0,
    152.0
   ],
   "ins:motif-comptes": [
    309.0,
-   629.0,
+   675.0,
    822.0,
    32.0
   ],
   "ins:ouvrir-m14-utilisateurs": [
    309.0,
-   673.0,
+   719.0,
    196.4,
    38.0
   ],
   "ins:etape-appairages": [
    292.0,
-   740.0,
+   786.0,
    856.0,
    152.0
   ],
   "ins:motif-appairages": [
    309.0,
-   781.0,
+   827.0,
    822.0,
    32.0
   ],
   "ins:ouvrir-mere-appareils": [
    309.0,
-   825.0,
+   871.0,
    210.3,
    38.0
   ],
   "ins:appareils": [
    527.3,
-   825.0,
+   871.0,
    142.1,
    17.0
   ],
   "ins:refus-cloture": [
    292.0,
-   896.0,
+   942.0,
    856.0,
    50.0
   ],
   "kit:note": [
    292.0,
-   896.0,
+   942.0,
    856.0,
    50.0
   ],
   "ins:cloturer": [
    292.0,
-   954.0,
+   1000.0,
    856.0,
    36.0
   ],
   "kit:modale-pied": [
    272.0,
-   1006.0,
+   1021.0,
    896.0,
    63.0
   ],
   "ins:modale-fermer": [
    1068.9,
-   1019.0,
+   1034.0,
    79.1,
    38.0
   ]
@@ -790,7 +823,7 @@
   {
    "message": "Actions rapides",
    "rect": [
-    871.2,
+    794.1,
     10.0,
     99.4,
     36.0
@@ -799,7 +832,7 @@
   {
    "message": "Plein écran (F11)",
    "rect": [
-    974.6,
+    897.6,
     10.0,
     36.0,
     36.0
@@ -808,7 +841,16 @@
   {
    "message": "Configurations à faire avant l’utilisation",
    "rect": [
-    1020.6,
+    943.6,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1092.9,
     10.0,
     36.0,
     36.0
@@ -817,7 +859,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1170.0,
+    1132.9,
     10.0,
     36.0,
     36.0
@@ -826,7 +868,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1216.0,
+    1178.9,
     0.0,
     212.0,
     56.0

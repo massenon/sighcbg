@@ -6,7 +6,7 @@ Un manuel PDF par profil de poste : première connexion, journée type pas à pa
 |---|---|---|---|---|
 | Comptable | Comptable | Comptabilité SYSCOHADA ; Facturation & Caisse ; Assurances & Créances ; Pharmacie & Stocks ; Paie & Primes | 55 | `Manuel-Comptable-SIGH-CBG.pdf` |
 | Gestionnaire de stock | Gestionnaire de Stock | Pharmacie & Stocks ; Achats & Fournisseurs ; Facturation & Caisse | 36 | `Manuel-Gestionnaire-de-stock-SIGH-CBG.pdf` |
-| Ressources humaines | Responsable RH ; Directrice de l’Administration et des Finances (DAF) | Ressources humaines ; Paie & Primes | 62 | `Manuel-RH-SIGH-CBG.pdf` |
+| Ressources humaines | Responsable RH ; Directrice de l’Administration et des Finances (DAF) | Ressources humaines ; Paie & Primes | 63 | `Manuel-RH-SIGH-CBG.pdf` |
 | Direction | Direction / Gérance | Configuration Clinique ; Ressources humaines ; Administration & Ambulance ; Hospitalisation ; Comptabilité SYSCOHADA | 55 | `Manuel-Direction-SIGH-CBG.pdf` |
 | Accueil | Réception / Accueil | Hospitalisation ; Patients & Dossier médical ; RDV, Visites & Consultations ; Imagerie médicale ; Administration & Ambulance | 36 | `Manuel-Accueil-SIGH-CBG.pdf` |
 | Caisse-Pharmacie | Caissier — Dispensaire (Pharmacie) | Facturation & Caisse ; Pharmacie & Stocks ; Assurances & Créances ; MECeF — Facture normalisée ; Patients & Dossier médical | 58 | `Manuel-Caisse-Pharmacie-SIGH-CBG.pdf` |

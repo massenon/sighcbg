@@ -12,7 +12,7 @@
    "libelle": "Première installation de la clinique",
    "rect": [
     874.4,
-    392.5,
+    384.5,
     448.0,
     44.0
    ]
@@ -21,7 +21,7 @@
    "libelle": "Rejoindre une clinique existante",
    "rect": [
     874.4,
-    500.5,
+    492.5,
     448.0,
     46.0
    ]
@@ -78,19 +78,19 @@
   ],
   "acces:carte": [
    874.4,
-   290.5,
+   282.5,
    448.0,
-   296.0
+   312.0
   ],
   "ins:premiere": [
    874.4,
-   392.5,
+   384.5,
    448.0,
    44.0
   ],
   "ins:rejoindre": [
    874.4,
-   500.5,
+   492.5,
    448.0,
    46.0
   ],
