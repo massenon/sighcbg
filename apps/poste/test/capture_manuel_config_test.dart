@@ -378,6 +378,8 @@ List<Cap> _caisseEtVerrou() => [
       Cap('verrou-mot-de-passe-faux', 'aide-apropos', taille: Size(1440, 900), preparer: _comptePourVerrou, sessionPour: (m) => _sessionVerrou!, gestes: [_verrouEtEchecs(1)]),
       Cap('verrou-dix-echecs', 'aide-apropos', taille: Size(1440, 900), preparer: _comptePourVerrou, sessionPour: (m) => _sessionVerrou!, gestes: [_verrouEtEchecs(10)]),
       Cap('parametre-verrou', 'cfg-systeme', mere: true, taille: Size(1440, 3800), gestes: [onglet('parametres'), vers('Mots de passe erronés au verrou avant déconnexion complète')]),
+      // 25/11/2026 : « Modifier » d'un type de pièce ouvre la fiche avec le texte en vigueur dans l'éditeur riche (ajoutée en fin de liste : aucun numéro ne bouge).
+      Cap('pieces-modifier-editeur-riche', 'cfg-types-piece', taille: Size(1440, 1300), gestes: [rechercher('prénuptial'), toucherIconeN('Modifier', 0)]),
     ];
 // @@BLOCS
 /// Les services d'export, de mise à jour et de clé que le poste branche au démarrage : sur un dossier de données d'exemple.

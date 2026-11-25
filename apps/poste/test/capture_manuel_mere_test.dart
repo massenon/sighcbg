@@ -25,8 +25,9 @@ import 'package:sigh_poste/shell/contexte_ecran.dart';
 import 'package:sigh_poste/modules/mere/mrb_source.dart';
 import 'package:sigh_poste/modules/mere/mrc_commun.dart';
 import 'package:sigh_poste/modules/mere/mrd_reprise_poste.dart';
+import 'package:sigh_poste/modules/mere/mrd_demandes_acces.dart';
 import 'package:sigh_poste/shell/coque.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show Droit, DroitsGestes, IdentiteClinique, MrbLigneJournal, cleEmpreinteAffichee, cleLireTexte;
+import 'package:sigh_domaine/sigh_domaine.dart' show Droit, DroitsGestes, IdentiteClinique, MrbLigneJournal, cleEmpreinteAffichee, cleLireTexte, daEtatEnAttente, daEtatRefusee;
 import 'package:sigh_poste/donnees/cle_clinique_poste.dart';
 import 'package:sigh_poste/core/etat_installation.dart' show EtapeEtat;
 
@@ -99,6 +100,14 @@ Future<void> _champ(WidgetTester t, String nom, String texte) async {
   if (f.evaluate().isEmpty) throw TestFailure('champ du kit introuvable : $nom');
   await t.enterText(f.first, texte);
   await _pomper(t, 2);
+}
+
+/// Le champ « Utilisateur système » des fenêtres d'appairage (obligatoire depuis le 24/11/2026) : ouvre la liste et choisit le dernier compte proposé (« nom (rôle) »).
+Future<void> _choisirUtilisateur(WidgetTester t) async {
+  await _toucher(t, find.descendant(of: find.byKey(const Key('kit:champ:utilisateur')), matching: find.byType(InkWell)).first);
+  final comptes = find.byWidgetPredicate((w) => w is Text && RegExp(r'^[^()]+ \([^()]+\)$').hasMatch(w.data ?? '') && !(w.data ?? '').startsWith('Nom '));
+  if (comptes.evaluate().isEmpty) throw TestFailure('aucun compte proposé au champ « Utilisateur système »');
+  await _toucher(t, comptes.last);
 }
 
 Future<void> _fermerModales(WidgetTester t) async {
@@ -619,6 +628,7 @@ void main() {
     await _toucher(t, _bouton('Appairer un poste'));
     await _snap(t, 'appairer-poste-vide', 'mere-appareils');
     await _champ(t, 'etiquette', 'Salle de soins');
+    await _choisirUtilisateur(t);
     await _snap(t, 'appairer-poste-rempli', 'mere-appareils');
     await _toucher(t, _bouton('Générer le code'));
     await _attendre(t, 4);
@@ -627,6 +637,7 @@ void main() {
     await _toucher(t, _bouton('Appairer un mobile'));
     await _snap(t, 'appairer-mobile-vide', 'mere-appareils');
     await _champ(t, 'etiquette', 'Téléphone du bloc');
+    await _choisirUtilisateur(t);
     await _snap(t, 'appairer-mobile-rempli', 'mere-appareils');
     await _toucher(t, _bouton('Générer le code'));
     await _attendre(t, 4);
@@ -846,4 +857,72 @@ void main() {
     await _monterMere(t, 'mere-synchronisation', taille: const Size(1440, 1300));
     await _snap(t, 'synchronisation', 'mere-synchronisation');
   });
+
+  // =========================================================================================================================================================
+  // 6. AJOUTS DU 25/11/2026 (numérotés après les précédents : les noms existants ne bougent pas).
+  // =========================================================================================================================================================
+  // Demandes d'accès : une demande arrivée par le relais, une par le réseau local, une déjà refusée (source de démonstration, noms fictifs).
+  scenario('demandes d’accès', (t) async {
+    await _monterBrut(t, 'mere-demandes-acces', EcranDemandesAcces(source: _SourceDemandesDemo()), taille: const Size(1440, 1000), magasin: await jeuDemo(t));
+    await _snap(t, 'demandes-acces', 'mere-demandes-acces');
+    await _toucher(t, _cle('dac-approuver-d-1'));
+    await _snap(t, 'demandes-acces-approuver', 'mere-demandes-acces');
+  });
+
+  // Remplacer la mère : le relais connaît une mère qui ne bat plus ; la confirmation exige de recopier son nom.
+  scenario('remplacer la mère silencieuse', (t) async {
+    final (m, _, _) = await _posteNeuf(t);
+    final service = ServiceInstallation.de(m);
+    await t.runAsync(() => service.creerPremierAdministrateur(
+        identifiant: 'e.zinsou', nom: 'ZINSOU Estelle', motDePasse: 'Clinique#Parakou26', confirmation: 'Clinique#Parakou26', maintenant: maintenantDemo.subtract(const Duration(days: 2))));
+    service.activerMere = ({required relais, required secretMere, required cleClinique, nomPoste, remplacer = false, confirmation}) async {
+      if (!remplacer) {
+        throw ActivationRefusee('mere_deja_active', 'Une mère est déjà active pour cette clinique : « Ancien poste principal ».',
+            geste: 'Elle ne bat plus : la remplacer, en recopiant son nom', etiquetteActuelle: 'Ancien poste principal', silencieuse: true);
+      }
+    };
+    await _taillerFenetre(t, const Size(1440, 1100));
+    mrbSourceInjectee = MereDemoB();
+    await _monter(t, ecran: 'hub-mere', magasin: m, client: clientDemo());
+    await _toucher(t, _cle('barre-installation'));
+    await _toucher(t, _cle('ins:activer'));
+    await _champ(t, 'relais', adresseRelaisDemo);
+    await _champ(t, 'secret', secretMereDemo);
+    await _champ(t, 'cle', 'Cle-de-la-clinique-2026');
+    await _champ(t, 'nom', 'Poste principal, bureau de la Direction');
+    await _toucher(t, _cle('ins:activer-valider'));
+    await _attendre(t, 4);
+    await _snap(t, 'activation-mere-silencieuse', 'ins-activation');
+    await _toucher(t, _cle('ins:remplacer-mere'));
+    await _attendre(t, 2);
+    await _snap(t, 'remplacer-la-mere-confirmation', 'ins-activation');
+    await _saisir(t, 'ins:remplacer-confirmation', 'Ancien poste principal');
+    await _snap(t, 'remplacer-la-mere-nom-recopie', 'ins-activation');
+    await _fermerModales(t);
+  });
+}
+
+/// La lecture « Demandes d'accès » de démonstration (noms et identifiants fictifs ; l'empreinte est un exemple).
+class _SourceDemandesDemo extends SourceMraSimulee {
+  @override
+  Future<Map<String, Object?>> appairage(String methode, String chemin, [Map<String, Object?>? corps]) async {
+    if (methode == 'GET' && chemin == '/admin/acces/demandes') {
+      final auj = maintenantDemo.millisecondsSinceEpoch;
+      return {
+        'empreinte': '0123-4567-89AB-CDEF',
+        'validite_s': 72 * 3600,
+        'roles': const [
+          {'id': 'caissier', 'libelle': 'Caissier(ère)'},
+          {'id': 'reception', 'libelle': 'Réception'},
+          {'id': 'infirmier', 'libelle': 'Infirmier(ère)'},
+        ],
+        'demandes': [
+          {'id': 'd-1', 'poste': 'u-1', 'poste_nom': 'CAISSE-2', 'nom': 'DÉMO Caisse', 'identifiant': 'demo.caisse', 'role': 'caissier', 'etat': daEtatEnAttente, 'cree_le': auj - 3600000, 'origine': 'relais'},
+          {'id': 'd-2', 'poste': 'u-2', 'poste_nom': 'ACCUEIL-2', 'nom': 'DÉMO Accueil', 'identifiant': 'demo.accueil', 'role': 'reception', 'etat': daEtatEnAttente, 'cree_le': auj - 7200000},
+          {'id': 'd-3', 'poste': 'u-3', 'nom': 'DÉMO Inconnu', 'identifiant': 'demo.inconnu', 'role': 'infirmier', 'etat': daEtatRefusee, 'motif': 'Inconnu du service', 'decide_par': 'Administrateur système', 'cree_le': auj - 86400000},
+        ],
+      };
+    }
+    return super.appairage(methode, chemin, corps);
+  }
 }
