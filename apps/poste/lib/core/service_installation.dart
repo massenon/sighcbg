@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
@@ -77,10 +79,37 @@ class ServiceInstallation extends ChangeNotifier {
         return m == null ? null : 'Retirer ce mot de passe $m';
       });
     }
+    _suivreMagasin();
     notifyListeners();
   }
 
   bool _gardePosee = false;
+  bool _suiviPose = false;
+  bool _detectionPrevue = false;
+
+  /// Les collections dont une écriture peut faire avancer l'assistant : le JOURNAL (toute configuration enregistrée y écrit, validation comprise), les comptes et les paramètres datés
+  /// (coordonnées de l'éditeur). Aucune collection n'est créée pour l'écoute : celles-ci existent sur tout poste.
+  static const Set<String> collectionsSuivies = {'audit', 'utilisateurs', 'identifiants', parCollectionParametres};
+
+  /// ESSAI PILOTÉ DU 25/11/2026 : l'assistant « Configurations à faire » ne se mettait pas à jour quand un écran était réglé (la détection ne tournait que modale ouverte). Il écoute
+  /// désormais le MAGASIN : chaque écriture d'une collection suivie relance la détection (une fois par tour, regroupée), tant que l'assistant est en cours. La pastille de la barre et
+  /// la modale, qui écoutent ce service, se recalculent d'elles-mêmes.
+  void _suivreMagasin() {
+    if (_suiviPose) return;
+    _suiviPose = true;
+    for (final n in collectionsSuivies) {
+      _magasin.collection(n).addListener(_changementMagasin);
+    }
+  }
+
+  void _changementMagasin() {
+    if (!enCours || _detectionPrevue) return;
+    _detectionPrevue = true;
+    scheduleMicrotask(() {
+      _detectionPrevue = false;
+      unawaited(detecter().catchError((Object _) {}));
+    });
+  }
 
   /// Le geste réel d'activation de la mère (posé par `main`, qui détient le contrôleur du poste). `null` : l'activation n'est pas disponible sur ce poste.
   Future<void> Function({required String relais, required String secretMere, required String cleClinique, String? nomPoste, bool remplacer, String? confirmation})? activerMere;
