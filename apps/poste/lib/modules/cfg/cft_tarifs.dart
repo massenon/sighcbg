@@ -389,9 +389,11 @@ class _OngletPrestations extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Les certificats sont une famille de ce tableau (couverture « SOS seule » lue de la grille) ; les types de pièce qui n'ont AUCUNE prestation tarifée sont NOMMÉS : une
-    // pièce non tarifée se délivre, elle ne se facture pas (note reprise de l'ancien onglet « Certificats et Attestations »).
-    final sansTarif = familles.contains('CERTIFICAT') ? cfaNoteSansTarif(c.magasin.collection('typesPiece').actives) : null;
+    // Les certificats sont une famille de ce tableau (couverture « SOS seule » lue de la grille) ; les types de pièce qui n'ont AUCUNE prestation au catalogue sont NOMMÉS.
+    // Image 183 (25/11/2026) : catalogue « Tarifs et prix » vide, aucun bandeau (rien à comparer).
+    final sansTarif = familles.contains('CERTIFICAT')
+        ? cfaNoteSansTarif(c.magasin.collection('typesPiece').actives, codesCatalogue: TarifsPoste.lire(c.magasin).parCode.keys.toSet())
+        : null;
     return cfaPile([
       NoteSigh(note),
       if (sansTarif != null) NoteSigh(sansTarif, ton: TonSigh.attention, icone: LucideIcons.triangleAlert),

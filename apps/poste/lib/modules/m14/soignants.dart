@@ -280,11 +280,7 @@ class _VueSoignantsState extends State<_VueSoignants> {
             ton: TonSigh.neutre,
             indice: 'les sages-femmes'),
       ]),
-      const SizedBox(height: 16),
-      const NoteSigh(
-          'Les effectifs énoncés par la Direction — 3 médecins, 3 sages-femmes, 7 infirmiers — se retrouvent exactement dès lors qu’on met à part les deux agents qui ne sont ni prescripteurs ni exécutants : l’Infirmier — Surveillant Général, qui supervise les soins (c’est l’IG de la description de poste du 26/10/2023), et l’Échographiste, qui réalise des examens sans prescrire.',
-          ton: TonSigh.info,
-          icone: LucideIcons.users),
+      // Bandeau des effectifs supprimé (Direction, 25/11/2026, image 186) : texte seul, les indicateurs restent calculés.
       const SizedBox(height: 16),
       OngletsSigh(onglets: [
         OngletDef(

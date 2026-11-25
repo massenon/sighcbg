@@ -43,7 +43,8 @@ void main() {
       expect(find.text(e), findsOneWidget, reason: e);
     }
     expect(find.text('Nouveau soignant'), findsOneWidget);
-    expect(find.textContaining('3 médecins, 3 sages-femmes, 7 infirmiers'), findsOneWidget);
+    // Bandeau des effectifs supprimé (Direction, 25/11/2026, image 186).
+    expect(find.textContaining('Les effectifs énoncés par la Direction'), findsNothing);
   });
 
   casM14('création : la fiche reprend le nom et le poste du dossier RH, les indicateurs se recalculent, l\'annulation ARCHIVE', (t) async {

@@ -394,11 +394,14 @@ List<({String texte, String ton})> cfaNotesActes(Iterable<CfaFiche> actes) {
   ];
 }
 
-/// L'onglet « Certificats et Attestations » : les types de pièce sans tarif au catalogue (une pièce non tarifée se délivre, elle ne se facture pas).
-String? cfaNoteSansTarif(Iterable<CfaFiche> typesActifs) {
-  final sans = typesActifs.where((t) => !cfaVrai(t['tarifCode'])).toList();
+/// L'onglet « Certificats et Attestations » : les types de pièce sans tarif au catalogue, CALCULÉS (jamais un texte écrit en dur) à partir des types actifs et des codes du
+/// catalogue « Tarifs et prix » ([codesCatalogue]). Image 183 (Direction, 25/11/2026) : un catalogue VIDE n'a rien à comparer, aucun bandeau ; un catalogue rempli ne nomme que les types
+/// réellement sans tarif (pas de prestation rattachée, ou une prestation absente du catalogue). État court : l'explication de fin du bandeau est retirée.
+String? cfaNoteSansTarif(Iterable<CfaFiche> typesActifs, {required Set<String> codesCatalogue}) {
+  if (codesCatalogue.isEmpty) return null;
+  final sans = typesActifs.where((t) => !cfaVrai(t['tarifCode']) || !codesCatalogue.contains('${t['tarifCode']}')).toList();
   if (sans.isEmpty) return null;
-  return '${nombre(sans.length)} type(s) de pièce sans tarif au catalogue : ${sans.map((t) => t['libelle']).join(', ')}. Une pièce non tarifée se délivre, elle ne se facture pas — rattacher son acte depuis « Types de pièces certifiantes ».';
+  return '${nombre(sans.length)} type(s) de pièce sans tarif au catalogue : ${sans.map((t) => t['libelle']).join(', ')}.';
 }
 
 /// Tri par défaut du catalogue des actes : secteur, ordre naturel français.
