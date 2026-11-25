@@ -11,6 +11,10 @@ import 'package:sigh_poste/donnees/magasin.dart';
 import 'clinique_base.dart';
 import 'clinique_patients.dart';
 import 'clinique_scenarios.dart';
+import 'types_piece_historiques.dart';
+
+/// Les types de pièce des pièces fictives du jeu (outil : la liste d'avant le 25/11/2026).
+final List<d.PatTypePiece> _typesHistoriques = d.patTypesPieceDe(typesPieceHistoriques());
 
 /// Un passage d'un patient à la clinique : le jour, le tableau clinique, ce qui sera prescrit, ce que la caisse en fera.
 class Passage {
@@ -504,7 +508,8 @@ Fiche? delivrerPiece(Jeu j, PatientJeu pp, String typeId, DateTime quand,
     {bool impaye = false, required String medecin, String? contenu, String? remisA}) {
   j.horloge = quand;
   final pat = pp.fiche(j);
-  final type = d.patTypesPiece.firstWhere((x) => x.id == typeId);
+  // Les pièces FICTIVES du jeu gardent les types d'avant le 25/11/2026 (outil seulement : le jeu livré ne porte plus aucun type).
+  final type = _typesHistoriques.firstWhere((x) => x.id == typeId);
   final pieces = j.ctx.collection('pieces');
   final num = d.patNumeroter(type, pieces.toutes, quand.year);
   final pr = type.tarifCode == null ? null : d.csTarifPrix(j.stock, type.tarifCode, false);

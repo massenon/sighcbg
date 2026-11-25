@@ -36,7 +36,8 @@ const Map<String, Tolerance> _tolerances = {
   'modules/m10/rha_affectations.dart': (champs: 3, motif: _motifs),
   'modules/m10/rha_conges.dart': (champs: 1, motif: _motifs),
   'modules/m10/rha_fiche_employe.dart': (champs: 1, motif: _gestion),
-  'modules/m10/rha_grille_salariale.dart': (champs: 1, motif: _motifs),
+  // 25/11/2026 : deux motifs de version (régler la grille, poser la valeur de référence), ajoutés par le lot de la grille (commandes Modifier, Valider) sans mise à jour de cette liste.
+  'modules/m10/rha_grille_salariale.dart': (champs: 2, motif: _motifs),
   'modules/m10/rha_missions.dart': (champs: 3, motif: 'court : simple — objet d’une mission (libellé long), observation, motif'),
   'modules/m10/rha_planning_individuel.dart': (champs: 1, motif: _motifs),
   'modules/m10/rha_planning_perso.dart': (champs: 1, motif: _motifs),

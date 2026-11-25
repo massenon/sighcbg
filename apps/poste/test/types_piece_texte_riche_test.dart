@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
-import 'package:sigh_poste/modules/m1/pieces.dart' show amorcerTypesCertificatsDirection;
+import 'aide_types_piece.dart';
 
 import 'aide_polices.dart';
 import 'm14_aide.dart';
@@ -20,7 +20,7 @@ ControleurFormulaire formulaireOuvert(WidgetTester t) => t.widget<FormulaireSigh
 
 Magasin magasin() {
   final m = magasinM14();
-  amorcerTypesCertificatsDirection(m);
+  poserTypesPieceDeTest(m);
   return m;
 }
 

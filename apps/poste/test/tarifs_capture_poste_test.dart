@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'aide_prix.dart';
+import 'aide_types_piece.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/modules/m2/cs_commun.dart';
 import 'package:sigh_poste/donnees/tarifs_poste.dart';
@@ -19,6 +20,11 @@ void main() {
   test('capture des prix', () {
     final maintenant = DateTime(2026, 10, 30, 10);
     final m = jeuLivreAvecGrille();
+    // Le jeu livré ne porte plus aucun type de pièce (Direction, 25/11/2026) : les quinze types du relevé d'avant sont posés par le test (référence de test + fiche d'aptitude).
+    m.collection('typesPiece').remplacerContenu([
+      for (final x in jsonDecode(File('test/fixtures/jeu_reference/typesPiece.json').readAsStringSync()) as List) (x as Map).cast<String, Object?>(),
+      for (final t in typesPieceDeTest) if (t['id'] == 'TPC15') {...t},
+    ]);
     final s = StockMagasin(m, () => maintenant);
     const session = SessionCs(role: 'admin', fonction: 'direction');
     final ref = (jsonDecode(File('assets/donnees/jeu/referentiels.json').readAsStringSync()) as Map).cast<String, Object?>();

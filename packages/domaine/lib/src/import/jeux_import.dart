@@ -21,7 +21,10 @@ import '../labo/cat_regles.dart' show catDomainesUnite;
 import '../rh/rha_regles.dart' show rhaSpecialitesPrestataire;
 import '../stock/emplacements.dart' show temperaturesConservation, zonesEmplacement;
 import '../stock/mouvements_stock.dart' show controlerBonAvantEcriture, emettreTransfert;
-import '../droits/gestes_reserves.dart' show gesteDeciderPrix;
+import '../droits/gestes_reserves.dart' show gesteCertificatModelesRegler, gesteDeciderPrix;
+import '../patients/pat_certificat_texte.dart' show colModelesCertificat, patCleModele, patFicheModele, patRefusModeleRiche;
+import '../patients/pat_trames.dart' show patTrameDuType, patTramesProposees;
+import '../patients/pat_types_piece.dart' show patDelaiValiditeJours, patExigeSignataire;
 import '../referentiels/regles.dart' show codePatient, reCodePatient;
 import '../tarifs/tarifs.dart';
 import '../sync/gestion_synchronisee.dart' show gestionReferenceSuivante;
@@ -36,6 +39,7 @@ part 'jeux_import_prix_produits.dart';
 part 'jeux_import_referentiels.dart';
 part 'jeux_import_assurance.dart';
 part 'jeux_import_rh.dart';
+part 'jeux_import_types_piece.dart';
 
 typedef _V = Map<String, Object?>;
 
@@ -1019,6 +1023,8 @@ final List<JeuImport> jeuxImport = [
   jeuTarifsProduits,
   // Module RH, lot 4 (24/11/2026) : la grille salariale (catégories, échelons, coefficients ; aucun montant), restreinte, son écran `imp-grille-salariale` ajouté par le poste.
   jeuGrilleSalariale,
+  // 25/11/2026 (Direction : le jeu des types de pièces certifiantes est vidé, le mécanisme d'importation reste) : les types et leurs textes, écran `imp-types-piece` ajouté par le poste.
+  jeuTypesPiece,
 ];
 
 /// Les anciens identifiants de jeu qui survivent à une refonte (un fichier ou une demande d'avant : `actes` devient `tarifs`).

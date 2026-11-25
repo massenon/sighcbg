@@ -4,13 +4,15 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/tarifs_poste.dart';
 import 'package:sigh_poste/kit/kit.dart';
-import 'package:sigh_poste/modules/m1/pieces.dart' show amorcerTypesCertificatsDirection, trameDuType, typesPiece;
+import 'package:sigh_poste/modules/m1/pieces.dart' show reprendreTramesTypesPiece, trameDuType, typesPiece;
 
 import 'aide_polices.dart';
+import 'aide_types_piece.dart';
 import 'm14_aide.dart';
 
-/// Direction, 23/11/2026 : les types « Certificat de repos », « Certificat initial » et « Certificat de guérison » entrent au registre unique des types de pièce (à valider, prix à valider, aucun
-/// prix inventé) avec leur modèle de trame ; le réglage du terme maximal d'un certificat de grossesse est BRANCHÉ sur la délivrance de l'attestation de grossesse.
+/// Direction, 23/11/2026 : les types à trame (repos, initial, guérison) au registre unique des types de pièce (prix à valider, aucun prix inventé) ; le réglage du terme maximal d'un certificat de
+/// grossesse est BRANCHÉ sur la délivrance de l'attestation de grossesse. Depuis le 25/11/2026, AUCUN type n'est amorcé par le code : les tests fabriquent les leurs (`aide_types_piece.dart`),
+/// et la trame se lit de la fiche du type (reprise non destructive pour l'attestation de grossesse d'un poste déjà chargé).
 void main() {
   setUpAll(chargerPolices);
   tearDown(ToastsSigh.viderPourTests);
@@ -25,27 +27,22 @@ void main() {
   String medecin(Magasin m) => '${m.collection('personnel').actives.firstWhere((a) => a['fonction'] == 'medecin')['nomComplet']}';
   String patient(Magasin m) => '${m.collection('patients').actives.first['code']}';
 
-  group('l\'amorce des trois types', () {
-    test('trois types « à valider », sans aucun prix ; trois prestations de grille « jamais tarifées » ; rejouable', () {
+  group('les types viennent de la collection, la trame de la fiche', () {
+    test('types de test posés : prestations de grille « jamais tarifées » ; la trame se lit de la fiche ; la reprise donne sa trame à l’attestation de grossesse d’un poste déjà chargé, une fois', () {
       final m = magasinM14();
       final avant = typesPiece(m).length;
-      expect(amorcerTypesCertificatsDirection(m), 6);
-      expect(typesPiece(m).length, avant + 3);
-      for (final id in ['TPC17', 'TPC18', 'TPC19']) {
-        final f = m.collection('typesPiece').parId(id)!;
-        expect(f['aValider'], isTrue, reason: id);
-        expect('${f['motifAValider']}', contains('à valider'));
-        expect(f['trame'], isNotNull);
-        expect(f.keys.where((k) => k.toLowerCase().contains('prix')), isEmpty, reason: 'aucun prix inventé');
-      }
+      poserTypesPieceDeTest(m);
       expect(typesPiece(m).map((t) => t.libelle), containsAll(['Certificat de repos', 'Certificat initial', 'Certificat de guérison']));
+      expect(typesPiece(m).length, greaterThan(avant));
       for (final code in ['CERT-REP', 'CERT-INI', 'CERT-GUE']) {
         final g = TarifsPoste.entreeGrille(m, code, aujourdhui: aujourdhui);
         expect(g, isNotNull, reason: code);
         expect(g!['prixNonAssure'], isNull, reason: 'prix à valider, pas zéro');
         expect(g['prixAValider'], isTrue);
       }
-      expect(amorcerTypesCertificatsDirection(m), 0, reason: 'rejouable : rien n\'est recréé ni écrasé');
+      expect(trameDuType(m, 'TPC01'), isNull, reason: 'avant la reprise : plus aucune trame par identifiant dans le code');
+      expect(reprendreTramesTypesPiece(m), 1);
+      expect(reprendreTramesTypesPiece(m), 0, reason: 'rejouable : rien n\'est réécrit');
       expect([trameDuType(m, 'TPC17'), trameDuType(m, 'TPC18'), trameDuType(m, 'TPC19'), trameDuType(m, 'TPC01'), trameDuType(m, 'TPC02')], ['repos', 'initial', 'guerison', 'grossesse', null]);
     });
   });
@@ -53,7 +50,7 @@ void main() {
   group('la délivrance d\'un type à trame', () {
     casM14('« Certificat de repos » : la trame est composée des mentions saisies, le prix est « à valider », aucune pièce de caisse', (t) async {
       final m = magasinM14();
-      amorcerTypesCertificatsDirection(m);
+      poserTypesPieceDeTest(m);
       final ctl = await ouvrirDelivrance(t, m);
       expect(find.byKey(const Key('kit:champ:trame_duree')), findsNothing, reason: 'sans type, aucune mention de trame');
       ctl.poser('typeId', 'TPC17');
@@ -79,7 +76,7 @@ void main() {
 
     casM14('une mention de la trame laissée vide : refus, rien n\'est écrit', (t) async {
       final m = magasinM14();
-      amorcerTypesCertificatsDirection(m);
+      poserTypesPieceDeTest(m);
       final avant = m.collection('pieces').toutes.length;
       final ctl = await ouvrirDelivrance(t, m);
       ctl.poser('typeId', 'TPC19');
@@ -93,6 +90,7 @@ void main() {
 
     casM14('attestation de grossesse : le TERME est borné par le réglage daté (45 par défaut) ; 46 est refusé et nommé, 40 passe', (t) async {
       final m = magasinM14();
+      reprendreTramesTypesPiece(m);
       final avant = m.collection('pieces').toutes.length;
       final ctl = await ouvrirDelivrance(t, m);
       ctl.poser('typeId', 'TPC01');

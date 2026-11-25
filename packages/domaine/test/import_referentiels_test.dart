@@ -211,9 +211,10 @@ void main() {
     test('sept jeux de plus, identifiants et écrans uniques, tous au manifeste',
         () {
       // + 24/11/2026 (module RH, lot 4) : la grille salariale ; son écran `imp-grille-salariale` est ajouté par le poste (absent du manifeste engendré).
-      expect(jeuxImport, hasLength(27));
-      expect({for (final j in jeuxImport) j.id}, hasLength(27));
-      expect({for (final j in jeuxImport) j.ecran}, hasLength(27));
+      // + 25/11/2026 : les types de pièces certifiantes ; leur écran `imp-types-piece` est ajouté par le poste (le jeu livré des types est vidé, l'import reste).
+      expect(jeuxImport, hasLength(28));
+      expect({for (final j in jeuxImport) j.id}, hasLength(28));
+      expect({for (final j in jeuxImport) j.ecran}, hasLength(28));
       final manifeste = (jsonDecode(
               File('../referentiels/data/manifeste.json').readAsStringSync())
           as Map)['ecrans'] as List;

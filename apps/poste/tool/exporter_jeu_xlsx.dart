@@ -17,6 +17,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/import/classeur_xlsx.dart';
 
+import 'jeu_baguidi/types_piece_historiques.dart';
+
 typedef _Fiche = Map<String, Object?>;
 
 /// Un classeur à écrire.
@@ -225,6 +227,10 @@ List<ClasseurJeu> classeursDuJeu(String dossierJeu) {
         _ => null,
       }));
 
+  // --- Types de pièces certifiantes (Direction, 25/11/2026) : exportés AVEC leurs textes, puis vidés du jeu livré. La source est la liste d'avant le 25/11/2026 (outil), le jeu n'en portant plus ;
+  // les textes en vigueur sont les versions en base (`modelesCertificat` du jeu : aucune) ; une trame garde son gabarit. Le classeur se recharge À L'IDENTIQUE (test `types_piece_classeur_test.dart`).
+  out.add(classeurTypesPiece(typesPieceHistoriques(), l('modelesCertificat')));
+
   // --- Logistique, RH, pilotage ---
   // Parc technique (24/11/2026) : la collection `materiel` du jeu est vide, le parc que l'écran proposait venait d'une semence du domaine (`admAmorcerMateriel`, 18 équipements déduits des documents,
   // marque, n° de série et mise en service NON relevés) : c'est cette semence qui est exportée (date fixe : export déterministe) ; l'écran ne la sème plus dans un build sans jeu.
@@ -239,6 +245,15 @@ List<ClasseurJeu> classeursDuJeu(String dossierJeu) {
   out.add(_propre('objectifs-pilotage', 'Objectifs chiffrés du pilotage (cibles et seuils d’alerte, à valider)', 'objectifsPilotage', l('objectifsPilotage'),
       'SAUVEGARDE : les objectifs sont GARDÉS par le build sans jeu (Direction, 24/11/2026). Les cibles et seuils se modifient à l’écran des objectifs de pilotage (arrêt par un rôle habilité, motif si le chiffre change). Pas d’import.'));
   return out;
+}
+
+/// Le classeur des types de pièces certifiantes (format de l'import « types-piece ») : une ligne par type, valeurs de [lignesImportTypePiece] (une seule définition, relue par l'import), le texte
+/// en vigueur au jour de l'export tiré des [versions] (`modelesCertificat`).
+ClasseurJeu classeurTypesPiece(List<_Fiche> types, List<_Fiche> versions, {String jour = '2026-11-25'}) {
+  String? texte(_Fiche t) => patModeleEnVigueur(patCleModele('${t['id']}', patTrameDuType('${t['id']}', t)), versions, jour)?['corps'] as String?;
+  final lignes = {for (final t in types) '${t['id']}': lignesImportTypePiece(t, texte: texte(t))};
+  return _import('types-pieces-certifiantes', 'Types de pièces certifiantes et leurs textes en vigueur', 'typesPiece, modelesCertificat (jeu livré jusqu’au 25/11/2026, puis vidé)', 'types-piece',
+      types, (c, f) => lignes['${f['id']}']![c]);
 }
 
 /// Les octets d'un classeur : « Données » puis « Notice ».
@@ -295,7 +310,7 @@ String lisezMoi(List<ClasseurJeu> classeurs) {
     ..writeln('## Ce qu\'il GARDE (configuration structurelle sans valeur chiffrée de clinique)')
     ..writeln()
     ..writeln('Rôles et droits (`rbac`, `rolesBase`), modules (`modulesManifeste`, `modulesActifs`), plan comptable SYSCOHADA (`comptes`), taxes et paramètres fiscaux officiels (`paramFiscal`, `baremeAib`, `situationsAib`, `parametresAib`, `obligationsFiscales`), ')
-    ..writeln('modèles de documents (`modelesBadge`, `modelesMessage`, `modelesCertificat`, `fichesDocumentaires`), types de pièces (`typesPiece`), natures de facture, types et modalités de versement, ')
+    ..writeln('modèles de documents (`modelesBadge`, `modelesMessage`, `modelesCertificat`, `fichesDocumentaires`), natures de facture, types et modalités de versement, ')
     ..writeln('coupures, banques et caisse, centres de coûts, secteurs, spécialités, postes de l\'organigramme, régimes de travail, unités de laboratoire, pathologies, axes et états du plan d\'action (`pta*`), ')
     ..writeln('enquêtes, identité légale, types de chambre (libellés sans prix), et, GARDÉS sur décision de la Direction du 24/11/2026 (modifiables à leur écran), la grille des primes (`grillePrimes`), le barème des sanctions NS 131 (`baremeNS131`) et les objectifs de pilotage (`objectifsPilotage`) : leurs classeurs servent de sauvegarde. ')
     ..writeln()

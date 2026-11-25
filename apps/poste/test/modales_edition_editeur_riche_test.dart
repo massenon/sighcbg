@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/kit/kit.dart';
-import 'package:sigh_poste/modules/m1/pieces.dart' show amorcerTypesCertificatsDirection;
+import 'aide_types_piece.dart';
 
 import 'aide_polices.dart';
 import 'm14_aide.dart';
@@ -26,7 +26,7 @@ void main() {
   group('(B) Types de pièces certifiantes : « Modifier le prix » ouvre la modale de PRIX', () {
     casM14('un type rattaché par un code de GRILLE (MT-FAP / CONS-GEN) ouvre « Proposer un changement de prix », jamais « Nouvelle prestation »', (t) async {
       final m = magasinM14();
-      amorcerTypesCertificatsDirection(m);
+      poserTypesPieceDeTest(m);
       // Le jeu livré rattache « FAP » à la ligne de grille `MT-FAP` (prestation `MT04`) : le code du type n'est PAS le code de la prestation. Même cas ici avec une ligne de grille du jeu de test.
       m.collection('typesPiece').inserer({'id': 'TPCZ', 'statut': 'actif', 'sigle': 'AAZ', 'libelle': 'Aa attestation de grille', 'direction': 'DA', 'tarifCode': 'CONS-GEN'});
       await ouvrirM14(t, m, 'cfg-types-piece', role: 'direction');
@@ -40,7 +40,7 @@ void main() {
 
     casM14('un type sans prestation (« Tarifer ») ouvre « Fixer le prix » au nom du type, prérempli', (t) async {
       final m = magasinM14();
-      amorcerTypesCertificatsDirection(m);
+      poserTypesPieceDeTest(m);
       m.collection('typesPiece').inserer({'id': 'TPCY', 'statut': 'actif', 'sigle': 'AAY', 'libelle': 'Aa attestation sans prix', 'direction': 'DA'});
       await ouvrirM14(t, m, 'cfg-types-piece', role: 'direction');
       await toucherM14(t, find.byKey(const Key('cfa:prix-type:TPCY')));
@@ -76,7 +76,7 @@ void main() {
   group('(C) Types de pièces certifiantes : l’éditeur riche dans la modale de MODIFICATION', () {
     casM14('« Modifier » : titre d’édition, champs préremplis, éditeur riche prérempli du texte en vigueur ; le changer pose une version datée (motif exigé)', (t) async {
       final m = magasinM14();
-      amorcerTypesCertificatsDirection(m);
+      poserTypesPieceDeTest(m);
       m.collection('typesPiece').inserer({'id': 'TPCX1', 'statut': 'actif', 'sigle': 'ATX', 'libelle': 'Attestation de test', 'direction': 'DA'});
       m.collection(colModelesCertificat).inserer({'statut': 'actif', 'trame': 'TPCX1', 'version': 1, 'dateEffet': '2026-01-01', 'corps': delta('Texte V1 de {{patient_nom}}.'), 'motif': 'Texte initial', 'auteur': 'Test', 'creeLe': '2026-01-01T00:00:00Z'});
       await ouvrirM14(t, m, 'cfg-types-piece', role: 'direction');
@@ -108,7 +108,7 @@ void main() {
 
     casM14('une ancienne version en TEXTE SIMPLE s’ouvre dans l’éditeur riche sans perte', (t) async {
       final m = magasinM14();
-      amorcerTypesCertificatsDirection(m);
+      poserTypesPieceDeTest(m);
       m.collection('typesPiece').inserer({'id': 'TPCX2', 'statut': 'actif', 'sigle': 'ATY', 'libelle': 'Attestation ancienne', 'direction': 'DA'});
       m.collection(colModelesCertificat).inserer({'statut': 'actif', 'trame': 'TPCX2', 'version': 1, 'dateEffet': '2026-01-01', 'corps': 'Ancien texte simple.', 'motif': 'Texte initial', 'auteur': 'Test', 'creeLe': '2026-01-01T00:00:00Z'});
       await ouvrirM14(t, m, 'cfg-types-piece', role: 'direction');

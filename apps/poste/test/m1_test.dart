@@ -421,6 +421,8 @@ void main() {
           p('K4', 'CBG/4/26', {'externe': true}),
         ],
         'pieces': posees,
+        // Les types viennent du VECTEUR (la collection de la maquette) : le code ne porte plus aucune liste de types (Direction, 25/11/2026).
+        'typesPiece': [for (final x in (d['types'] as List)) {...(x as Map).cast<String, Object?>(), 'statut': 'actif'}],
         'factures': [
           {'id': 'F1', 'statut': 'actif', 'numero': 'FC-2026-00001', 'lignes': [{'statutPaiement': 'paye'}], 'reliquat': 0},
           {'id': 'F2', 'statut': 'actif', 'numero': 'FC-2026-00002', 'lignes': [{'statutPaiement': 'du'}], 'reliquat': 7000, 'partPatient': 7000},

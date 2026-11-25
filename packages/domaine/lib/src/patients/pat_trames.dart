@@ -1,64 +1,33 @@
-/// M1 — TYPES DE PIÈCE CERTIFIANTE ET MODÈLES DE TRAME (Direction, 23/11/2026).
+/// M1 — TYPES DE PIÈCE CERTIFIANTE ET MODÈLES DE TRAME (Direction, 23/11/2026 ; 25/11/2026 : le jeu des types est vidé, aucune liste de types en dur).
 ///
-/// Une SEULE source des types de certificat : la collection `typesPiece` (« Certificats & attestations »). Les gabarits de texte (trames : repos, initial, guérison, grossesse…) restent écrits
-/// dans `cfa_regles.dart` ; ce fichier les RELIE aux types de pièce : un type porte (champ `trame`, sinon le défaut ci-dessous) la trame qui pré-remplit le corps de la pièce.
+/// Une SEULE source des types de certificat : la collection `typesPiece` (« Types de pièces certifiantes »). Les gabarits de texte (trames : repos, initial, guérison, grossesse…) restent écrits
+/// dans `cfa_regles.dart` (configuration du logiciel, pas du jeu) ; ce fichier les RELIE aux types de pièce : un type porte, dans son champ `trame` (en base, choisi à l'écran ou importé), la trame
+/// qui pré-remplit le corps de la pièce. Aucun type n'a plus de trame « par défaut » écrite dans le code.
 ///
-///  * trois types sont ajoutés, marqués « à valider » (sigle, direction : propositions ; prix : à valider, AUCUN prix inventé) : « Certificat de repos », « Certificat initial » (constatation
-///    initiale) et « Certificat de guérison » ;
 ///  * l'attestation de grossesse lit sa trame ET le réglage daté du terme maximal (`consultation.termeMaxCertificatSemaines`) : un terme hors de 1 à ce maximum est un refus nommé.
 library;
 
 import '../configuration/cfa_regles.dart';
 import '../format/format_fr.dart';
-import 'pat_pieces.dart';
 
-/// Le motif porté par la fiche amorcée de chacun des trois types : ce qui reste à valider.
-const String patMotifTypesCertificatsAValider =
-    'Type de pièce créé (le gabarit de texte existait sans type de pièce) : sigle et direction proposés, prix à valider ; aucun prix n’a été inventé. À valider par la Direction.';
-
-/// Les trois types créés le 23/11/2026. Le sigle et la direction sont des PROPOSITIONS ; la prestation de grille (`tarifCode`) est ouverte SANS PRIX (« à valider »).
-const patTypesPieceCertificatsDirection = <PatTypePiece>[
-  PatTypePiece('TPC17', 'CRP', 'Certificat de repos', 'DG/DE', 'CERT-REP', null, null),
-  PatTypePiece('TPC18', 'CIN', 'Certificat initial', 'DG/DE', 'CERT-INI', null, null),
-  PatTypePiece('TPC19', 'CGU', 'Certificat de guérison', 'DG/DE', 'CERT-GUE', null, null),
-];
-
-/// La trame (identifiant de `cfaTypesCertificat`) de chaque type qui en porte une PAR DÉFAUT : l'attestation de grossesse (TPC01) et les trois types créés. Une fiche `typesPiece` qui porte
-/// `trame` l'emporte (donnée en base).
-const patTramesParDefaut = <String, String>{
-  'TPC01': 'grossesse',
-  'TPC17': 'repos',
-  'TPC18': 'initial',
-  'TPC19': 'guerison',
-};
-
-/// L'identifiant de la trame du type [typeId] (fiche [fiche] du type si on l'a), ou `null` : le corps de la pièce est alors un texte libre.
+/// L'identifiant de la trame du type [typeId] (fiche [fiche] du type), ou `null` : le corps de la pièce est alors un texte libre. La trame se lit du champ `trame` de la fiche, jamais d'une
+/// table du code ; une trame inconnue des gabarits est ignorée.
 String? patTrameDuType(String typeId, [Map<String, Object?>? fiche]) {
-  final f = '${fiche?['trame'] ?? ''}'.trim();
-  final id = f.isNotEmpty ? f : patTramesParDefaut[typeId];
-  return id != null && cfaTypeCertificat(id) != null ? id : null;
+  final id = '${fiche?['trame'] ?? ''}'.trim();
+  return id.isNotEmpty && cfaTypeCertificat(id) != null ? id : null;
 }
 
-/// La fiche `typesPiece` d'un des trois types, à amorcer, ou `null` si elle existe déjà (même identifiant ou même prestation) ou si son sigle est pris par un autre type.
-Map<String, Object?>? patFicheTypeCertificatAAmorcer(PatTypePiece t, Iterable<Map<String, Object?>> typesPiece) {
-  final f = patFicheTypePieceAAmorcer(t, typesPiece, motifAValider: patMotifTypesCertificatsAValider);
-  if (f == null) return null;
-  return {...f, 'trame': patTramesParDefaut[t.id], 'source': 'Décision de la Direction'};
-}
+/// Les trames proposées à l'écran et à l'import d'un type : les gabarits de `cfa_regles.dart` (identifiant, libellé).
+List<(String, String)> patTramesProposees() => [for (final t in cfaTypesCertificat) (t.id, t.libelle)];
 
-/// La prestation de grille d'un des trois types : identité SEULE, aucune version de prix (« jamais tarifé » : le prix est à valider, par « Tarifs et prix »).
-Map<String, Object?> patPrestationTypeCertificat(PatTypePiece t) => {
-      'id': t.tarifCode,
-      'code': t.tarifCode,
-      'codeGrille': t.tarifCode,
-      'codesAlias': [t.tarifCode],
-      'libelle': t.libelle,
-      'famille': 'CERTIFICAT',
-      'statut': 'actif',
-      'typePieceId': t.id,
-      'aValider': true,
-      'source': 'Type de pièce créé le 23/11/2026 : prestation sans prix, prix à valider (aucun prix proposé par le logiciel).',
+/// LA REPRISE DES TRAMES D'AVANT LE 25/11/2026 (migration non destructive) : jusque-là, l'attestation de grossesse livrée (`TPC01`) recevait sa trame d'une table du code, sans la porter en
+/// base. Un poste déjà chargé garde ce comportement : la fiche `TPC01` SANS champ `trame` reçoit `trame: grossesse`, une fois. Une fiche qui porte déjà `trame` (même vide : choix de la
+/// clinique) n'est jamais touchée ; rejouée, la reprise ne rend rien. Rend, par identifiant, le patch à écrire.
+Map<String, Map<String, Object?>> patTramesAReprendre(Iterable<Map<String, Object?>> types) => {
+      for (final t in types)
+        if (t['id'] == _typeTrameHeritee.$1 && !t.containsKey('trame')) '${t['id']}': {'trame': _typeTrameHeritee.$2}
     };
+const _typeTrameHeritee = ('TPC01', 'grossesse');
 
 /// Les champs à saisir pour la trame [trameId] (clés de `cfaChampsCertificat`), dans l'ordre de la trame.
 List<String> patChampsTrame(String trameId) => cfaTypeCertificat(trameId)?.champs ?? const [];

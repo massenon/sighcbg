@@ -171,7 +171,7 @@ void main() {
     });
   });
 
-  group('AJ (note de la Direction du 16/11/2026) : CERT-APT-2 amorcé, type de pièce relié', () {
+  group('AJ (note de la Direction du 16/11/2026) : CERT-APT-2 amorcé (le type de pièce n’est plus amorcé depuis le 25/11/2026)', () {
     test('la mère amorce CERT-APT-2 (5 000, SOS seule, version datée « à confirmer ») ; CERT-APT reste à 7 000 ; aucune facture réécrite ; rejouée, rien de plus', () {
       final m = jeu();
       final factures = [for (final f in m.collection('factures').toutes) '$f'];
@@ -188,9 +188,9 @@ void main() {
       expect(m.collection('catalogueTarifs').parId('TAR147')!['code'], 'CERT-APT');
       expect(TarifsPoste.doublonsPrix(m).where((x) => x.code == 'CERT-APT'), isEmpty, reason: 'le doublon est résolu par la décision');
       expect([for (final f in m.collection('factures').toutes) '$f'], factures, reason: 'aucune pièce émise n’est relue ni réécrite');
-      final tp = m.collection('typesPiece').parId('TPC16')!;
-      expect([tp['sigle'], tp['tarifCode'], tp['aValider']], ['CAP', 'CERT-APT-2', true]);
-      expect(m.collection('typesPiece').toutes.where((t) => t['sigle'] == 'CAP'), hasLength(1), reason: 'sigle libre, sans collision');
+      // Direction, 25/11/2026 : aucun type de pièce n'est plus amorcé par le code (le jeu des types est vidé ; « CAP » est au classeur des types, rechargé par l'import).
+      expect(m.collection('typesPiece').parId('TPC16'), isNull);
+      expect(m.collection('typesPiece').toutes.where((t) => t['sigle'] == 'CAP'), isEmpty, reason: 'aucun type amorcé');
       expect(TarifsPoste.parites(m, jour), isEmpty);
       expect(TarifsPoste.amorcerDecisionsDirection(m, horloge: () => jour), 0, reason: 'rejouable : rien n’est écrasé');
     });

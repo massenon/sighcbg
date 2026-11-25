@@ -344,6 +344,9 @@ const cfbCollectionsLivreesVides = <String>[
   'ambulances',
   'materiel',
   'emplacements',
+  // 25/11/2026 (Direction : « exporter les types de pièces et leurs textes, puis VIDER le jeu livré ») : un poste neuf n'a AUCUN type de pièce certifiante ; ils se rechargent par l'import
+  // « types-piece » (classeur `docs/donnees-livrees/types-pieces-certifiantes.xlsx`). Le jeu complet du dépôt n'en porte plus non plus.
+  'typesPiece',
   // GARDÉS (Direction, 24/11/2026, « on les garde, on peut les modifier ») : `grillePrimes` et `historiquePrimes`, `baremeNS131` et `historiqueBareme`, `objectifsPilotage`
   // restent livrés ; ils se modifient à leur écran (versionné daté, motif, geste réservé). Ils ne sont plus dans cette table.
 ];

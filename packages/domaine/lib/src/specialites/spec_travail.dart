@@ -12,7 +12,7 @@ import '../parametres/elements_reference.dart' show refCle, refCodeNature, refLi
 import '../parametres/listes_reference.dart' show ListesReference;
 import '../format/format_fr.dart';
 import '../parametres/parametres_clinique.dart' show seuilSeme;
-import '../patients/pat_pieces.dart' show PatTypePiece;
+import '../patients/pat_pieces.dart' show PatTypePiece, patTypesPieceDe;
 import '../referentiels/regles.dart' show joursEntre;
 import '../numerotation/numerotation.dart';
 
@@ -167,9 +167,23 @@ List<String> get mdtAptitudes => ListesReference.valeurs('listes.m2.aptitudesMed
 /// Périodicité des visites périodiques par défaut, en mois (la convention la fixe pour l'entreprise).
 const mdtPeriodiciteDefaut = 12;
 
-/// La fiche d'aptitude comme pièce certifiante (type TPC15 de `typesPiece`), tarifée par la caisse sur la grille MT-FAP. Elle porte le sigle FAP : aucune
-/// des collisions de sigle des sources (CMA, CMD) n'est reproduite.
-const mdtTypePiece = PatTypePiece('TPC15', 'FAP', 'Fiche d’aptitude (médecine du travail)', 'DM/DA', 'MT-FAP', null, null);
+/// La fiche d'aptitude est une pièce certifiante COMME LES AUTRES : son type se LIT de la collection `typesPiece` (Direction, 25/11/2026 : aucune liste de types en dur ; le jeu livré n'en
+/// porte plus). Le type retenu est celui que la clinique tarife par la prestation de la fiche d'aptitude de la grille ([mdtCodeTarifFicheAptitude]) ; sans lui, la fiche ne se délivre pas et
+/// le refus le dit ([mdtRefusTypeFicheAptitude]) : rien n'est inventé.
+const mdtCodeTarifFicheAptitude = 'MT-FAP';
+
+/// Le type de pièce de la fiche d'aptitude parmi [types] (fiches de `typesPiece`, archivées ignorées), ou `null`.
+PatTypePiece? mdtTypePieceFicheAptitude(Iterable<Map<String, Object?>> types) =>
+    patTypesPieceDe(types).where((t) => t.tarifCode == mdtCodeTarifFicheAptitude).firstOrNull;
+
+/// Le refus nommé d'une fiche d'aptitude sans type de pièce (`null` : un type existe).
+({String code, String motif, String geste})? mdtRefusTypeFicheAptitude(Iterable<Map<String, Object?>> types) => mdtTypePieceFicheAptitude(types) != null
+    ? null
+    : (
+        code: 'TYPE_FICHE_APTITUDE_ABSENT',
+        motif: 'Aucun type de pièce certifiante n’est tarifé par la prestation $mdtCodeTarifFicheAptitude (fiche d’aptitude) : la fiche ne peut pas être numérotée.',
+        geste: 'Créer ou importer ce type à « Types de pièces certifiantes » (code de grille $mdtCodeTarifFicheAptitude), ou enregistrer la visite sans fiche.'
+      );
 
 /// `valableJusqua` d'une fiche : douze mois après la visite, sauf inaptitude définitive (aucune validité : le salarié n'est pas apte à ce poste).
 String? mdtValiditeFiche(DateTime visite, String aptitude) {

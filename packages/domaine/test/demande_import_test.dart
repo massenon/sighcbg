@@ -33,8 +33,8 @@ void main() {
   group('quels jeux passent par une demande', () {
     test('les jeux non restreints dont une cible est de la configuration de la mère — le Grand Stock y compris (lot IMP-E) ; jamais un jeu restreint', () {
       final demandables = {for (final j in jeuxImport) if (regime.exigeLaMere(j)) j.id};
-      expect(demandables, {'analyses', 'fournisseurs', 'assureurs', 'souscripteurs', 'plan-comptable', 'produits', 'emplacements', 'grand-stock', 'natures-facture', 'centres-couts', 'unites-labo', 'catalogue-imagerie', 'prestataires', 'garanties', 'personnel'},
-          reason: 'mesuré : les jeux non restreints dont une cible est de la configuration de la mère, plus le PERSONNEL (P 4, 23/11/2026 : il voyage sous le droit paie de l’auteur)');
+      expect(demandables, {'analyses', 'fournisseurs', 'assureurs', 'souscripteurs', 'plan-comptable', 'produits', 'emplacements', 'grand-stock', 'natures-facture', 'centres-couts', 'unites-labo', 'catalogue-imagerie', 'prestataires', 'garanties', 'personnel', 'types-piece'},
+          reason: 'mesuré : les jeux non restreints dont une cible est de la configuration de la mère, plus le PERSONNEL (P 4, 23/11/2026 : il voyage sous le droit paie de l’auteur) ; + les types de pièces certifiantes (25/11/2026, configuration)');
       for (final jamais in ['patients', 'soldes-ouverture', 'stock-detail', 'transferts', 'inventaire', 'courriers', 'tarifs', 'immobilisations', 'budgets', 'couvertures-assurance']) {
         expect(demandables.contains(jamais), isFalse, reason: '$jamais ne passe jamais par une demande');
       }

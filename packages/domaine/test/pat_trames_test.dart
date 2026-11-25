@@ -1,47 +1,40 @@
-// Direction, 23/11/2026 : trois types de certificat au registre unique (repos, initial, guérison), « à valider », sans prix inventé, avec leur modèle de trame ; le terme maximal d'un certificat de
-// grossesse est branché sur la trame de l'attestation de grossesse.
+// Direction, 23/11/2026 : les types de certificat à trame (repos, initial, guérison, grossesse) ; le terme maximal d'un certificat de grossesse est branché sur la trame. Depuis le 25/11/2026,
+// AUCUN type n'est écrit dans le code (le jeu livré est vidé) : la trame d'un type se lit de SA fiche, jamais d'une table par identifiant.
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('les trois types : sigles libres, aucune collision, prestation de grille propre', () {
-    final ids = [for (final t in patTypesPieceCertificatsDirection) t.id];
-    expect(ids, ['TPC17', 'TPC18', 'TPC19']);
-    final existants = [for (final t in patTypesPiece) {'id': t.id, 'sigle': t.sigle, 'tarifCode': t.tarifCode}];
-    for (final t in patTypesPieceCertificatsDirection) {
-      expect(patSigleLibre(t.sigle, existants), isTrue, reason: t.sigle);
-      expect(patFicheTypeCertificatAAmorcer(t, existants), isNotNull);
-    }
-    final f = patFicheTypeCertificatAAmorcer(patTypesPieceCertificatsDirection.first, existants)!;
-    expect(f['aValider'], isTrue);
-    expect(f['trame'], 'repos');
-    expect(f['statut'], 'actif');
+  test('les types ne viennent que de la collection : la fabrique lit les fiches, ignore les archivées, n’invente rien', () {
+    expect(patTypesPieceDe(const []), isEmpty, reason: 'un poste neuf n’a aucun type');
+    final t = patTypesPieceDe([
+      {'id': 'TPC-T1', 'sigle': 'TST', 'libelle': 'Type de test', 'direction': 'DG/DE', 'tarifCode': 'CERT-TST', 'statut': 'actif'},
+      {'id': 'TPC-T2', 'sigle': 'ARC', 'libelle': 'Archivé', 'direction': 'DA', 'statut': 'archive'},
+      {'id': 'TPC-T3', 'sigle': 'PNU', 'libelle': 'Avec examens', 'direction': 'CN', 'tarifCode': '', 'examens': ['LAB-A', 'LAB-B']},
+    ]);
+    expect([for (final x in t) x.id], ['TPC-T1', 'TPC-T3']);
+    expect(t.first.tarifCode, 'CERT-TST');
+    expect(t.last.tarifCode, isNull, reason: 'un code vide n’est pas un tarif');
+    expect(t.last.examens, ['LAB-A', 'LAB-B']);
+    expect(patSigleLibre('tst', [{'sigle': 'TST'}]), isFalse);
+    expect(patSigleLibre('NEW', [{'sigle': 'TST'}]), isTrue);
   });
 
-  test('une fiche déjà présente (même identifiant) n\'est pas recréée ; un sigle pris n\'est jamais dupliqué', () {
-    final t = patTypesPieceCertificatsDirection.first;
-    expect(patFicheTypeCertificatAAmorcer(t, [{'id': 'TPC17', 'sigle': 'XXX'}]), isNull);
-    expect(patFicheTypeCertificatAAmorcer(t, [{'id': 'TPC99', 'sigle': 'crp'}]), isNull);
-  });
-
-  test('la prestation de grille est une identité SANS PRIX : jamais tarifée, « à valider »', () {
-    for (final t in patTypesPieceCertificatsDirection) {
-      final p = patPrestationTypeCertificat(t);
-      expect(p['codeGrille'], t.tarifCode);
-      expect(p['famille'], 'CERTIFICAT');
-      expect(p.keys.where((k) => k.toLowerCase().startsWith('prix')), isEmpty);
-      expect(tarMesurerSansPrix(ReferentielTarifs([p], const []), '2026-11-23').nombre('jamais_tarife'), 1);
-    }
+  test('la trame d\'un type : SEUL le champ de sa fiche la donne ; aucune trame par identifiant ; une trame inconnue n\'en est pas une', () {
+    expect(patTrameDuType('TPC01'), isNull, reason: 'plus aucune table de trames par identifiant dans le code');
+    expect(patTrameDuType('TPC01', {'trame': 'grossesse'}), 'grossesse');
+    expect(patTrameDuType('X', {'trame': 'repos'}), 'repos');
+    expect(patTrameDuType('X', {'trame': 'inexistante'}), isNull);
+    expect([for (final t in patTramesProposees()) t.$1], [for (final t in cfaTypesCertificat) t.id]);
     expect(patTextePrixType(tarife: true, prix: null), 'prix à valider');
     expect(patTextePrixType(tarife: false, prix: null), 'non tarifé');
   });
 
-  test('la trame d\'un type : le champ de la fiche l\'emporte, sinon le défaut ; une trame inconnue n\'en est pas une', () {
-    expect(patTrameDuType('TPC01'), 'grossesse');
-    expect(patTrameDuType('TPC18'), 'initial');
-    expect(patTrameDuType('TPC02'), isNull);
-    expect(patTrameDuType('TPC02', {'trame': 'repos'}), 'repos');
-    expect(patTrameDuType('TPC02', {'trame': 'inexistante'}), isNull);
+  test('reprise des trames d’avant (non destructive) : la fiche TPC01 sans champ trame reçoit « grossesse », une fois ; un choix de la clinique n’est jamais touché', () {
+    expect(patTramesAReprendre([{'id': 'TPC01', 'sigle': 'ATG'}]), {'TPC01': {'trame': 'grossesse'}});
+    expect(patTramesAReprendre([{'id': 'TPC01', 'trame': ''}]), isEmpty, reason: 'champ présent, même vide : choix de la clinique');
+    expect(patTramesAReprendre([{'id': 'TPC01', 'trame': 'repos'}]), isEmpty);
+    expect(patTramesAReprendre([{'id': 'TPC02'}]), isEmpty);
+    expect(patTramesAReprendre(const []), isEmpty, reason: 'poste neuf : rien');
   });
 
   test('composer : la trame se remplit des mentions, le texte libre suit', () {

@@ -1,6 +1,6 @@
 {
  "_doc": "ENGENDRÉ par apps/poste/test/parite_ecrans_test.dart — ne pas éditer. Parité N1 (contenu) des écrans Flutter portés contre la maquette.",
- "ecrans_du_manifeste": 402,
+ "ecrans_du_manifeste": 403,
  "ecrans_portes": 393,
  "ecrans": [
   {
@@ -211,8 +211,8 @@
   {
    "id": "cfg-regles",
    "mesure": true,
-   "attendus": 35,
-   "presents": 35,
+   "attendus": 34,
+   "presents": 34,
    "taux": 1.0,
    "manquants": []
   },
@@ -277,8 +277,8 @@
   {
    "id": "dash-admin-agent",
    "mesure": true,
-   "attendus": 13,
-   "presents": 13,
+   "attendus": 12,
+   "presents": 12,
    "taux": 1.0,
    "manquants": []
   },
@@ -1106,8 +1106,8 @@
   {
    "id": "m10-dashboard",
    "mesure": true,
-   "attendus": 22,
-   "presents": 22,
+   "attendus": 21,
+   "presents": 21,
    "taux": 1.0,
    "manquants": []
   },
@@ -2503,9 +2503,12 @@
    "id": "m7-besoins",
    "mesure": true,
    "attendus": 14,
-   "presents": 14,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 12,
+   "taux": 0.857,
+   "manquants": [
+    "en attente d’arbitrage daf",
+    "arbitrage & validation daf"
+   ]
   },
   {
    "id": "m7-commandes",

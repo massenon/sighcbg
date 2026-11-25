@@ -16,7 +16,8 @@ import 'contexte.dart';
 /// (analyses, imagerie, pathologies), barèmes réglementaires, modèles, formats. Les champs `_cree*` sont retirés à la lecture.
 const List<String> collectionsGeneriques = [
   'rolesBase', 'modulesManifeste', 'rbac', 'modulesActifs',
-  'naturesFacture', 'typesPiece', 'centresCouts',
+  // `typesPiece` n'est PLUS recopié (Direction, 25/11/2026 : le jeu livré des types de pièces certifiantes est VIDÉ ; classeur de sauvegarde et import « types-piece »).
+  'naturesFacture', 'centresCouts',
   'examensLabo', 'unitesLabo', 'variablesLabo', 'plagesReactif',
   'examensImagerie', 'variablesImagerie', 'pathologies',
   'regimesTravail', 'grillePrimes', 'historiquePrimes', 'baremeNS131', 'historiqueBareme',

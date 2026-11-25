@@ -23,51 +23,24 @@ bool peutRedigerTexteCertificat(ContexteEcran c) {
       AccesSensible.de(c).peut('notes_consultation');
 }
 
-/// Les types de pièce : la collection `typesPiece` si le jeu la porte, sinon les quatorze du référentiel du domaine (extraits du magasin de la
-/// maquette — le jeu du poste ne porte pas encore cette collection).
-List<PatTypePiece> typesPiece(Magasin m) {
-  final l = m.collection('typesPiece').actives;
-  final base = l.isEmpty
-      ? patTypesPiece
-      : [
-          for (final t in l)
-            PatTypePiece('${t['id']}', '${t['sigle']}', '${t['libelle']}', '${t['direction']}', t['tarifCode'] as String?,
-                t['collision'] as String?, (t['examens'] as List?)?.cast<String>())
-        ];
-  // La fiche d'aptitude de la médecine du travail (TPC15) est une pièce certifiante comme les autres : un poste dont le jeu d'origine ne la porte pas la
-  // reçoit ici, sans quoi sa délivrance échouerait sur un type inconnu.
-  return base.any((t) => t.id == mdtTypePiece.id) ? base : [...base, mdtTypePiece];
-}
+/// Les types de pièce COURANTS : la collection `typesPiece` (types actifs) et RIEN d'autre (Direction, 25/11/2026 : aucune liste de types en dur ; le jeu livré n'en porte plus). Un poste neuf
+/// n'a aucun type : les écrans le disent par leur état vide ; un type ajouté, modifié, archivé ou restauré à « Types de pièces certifiantes » apparaît ou disparaît aussitôt (les écrans
+/// écoutent la collection).
+List<PatTypePiece> typesPiece(Magasin m) => patTypesPieceDe(m.collection('typesPiece').actives);
 
 /// La TRAME du type [typeId] : le champ `trame` de sa fiche (en base) ou le défaut du domaine (attestation de grossesse, repos, initial, guérison) ; `null` : corps libre.
 String? trameDuType(Magasin m, String typeId) => patTrameDuType(typeId, m.collection('typesPiece').parId(typeId));
 
-/// Les types de certificat créés par la Direction le 23/11/2026 (repos, initial, guérison) : la fiche `typesPiece` (« à valider ») et la prestation de grille SANS PRIX (« prix à valider »),
-/// amorcées une fois, sans rien écraser ni réécrire. Sans collection `typesPiece` semée (poste neuf) rien n'est écrit : les quatorze types d'origine ne doivent pas disparaître derrière trois fiches.
-/// La prestation s'ouvre sur la MÈRE (le référentiel des prix s'y écrit seul). Rend le nombre de fiches écrites.
-int amorcerTypesCertificatsDirection(Magasin m) {
-  final types = m.collection('typesPiece');
-  if (types.toutes.isEmpty) return 0;
-  final h = TarifsPoste.lire(m);
-  final pris = h.vide ? <String>{} : TarifsPoste.codesPris(m);
-  var n = 0;
-  final ouverts = <String>[];
-  for (final t in patTypesPieceCertificatsDirection) {
-    final fiche = patFicheTypeCertificatAAmorcer(t, types.toutes);
-    if (fiche != null) {
-      types.ajouterSansJournal(fiche);
-      n++;
-      ouverts.add('${t.id} (${t.sigle})');
-    }
-    if (!h.vide && !pris.contains(t.tarifCode)) {
-      m.collection(tarCollectionTarifs).ajouterSansJournal(patPrestationTypeCertificat(t));
-      n++;
-    }
+/// LA REPRISE DES TRAMES d'un poste déjà chargé (avant le 25/11/2026, l'attestation de grossesse livrée recevait sa trame d'une table du code) : non destructive, une fois, journalisée
+/// (`patTramesAReprendre`). Les types créés le 23/11/2026 (repos, initial, guérison) ne sont plus amorcés : ils sont au classeur des types, rechargé par l'import. Rend le nombre de fiches reprises.
+int reprendreTramesTypesPiece(Magasin m) {
+  final col = m.collection('typesPiece');
+  final patchs = patTramesAReprendre(col.toutes);
+  for (final e in patchs.entries) {
+    col.mettreAJour(e.key, e.value, journaliser: false);
+    m.journaliser('Reprise de la trame d’un type de pièce', 'CFG', 'typesPiece', e.key, null, {...e.value, 'motif': 'Trame portée en base (elle venait d’une table du code avant le 25/11/2026)'});
   }
-  if (n > 0) {
-    m.journaliser('Types de pièce certifiante créés (à valider)', 'CFG', 'typesPiece', 'TPC17-TPC19', null, {'types': ouverts.join(', '), 'source': 'Décision de la Direction'});
-  }
-  return n;
+  return patchs.length;
 }
 
 /// La ligne de GRILLE d'un type de pièce, au prix du RÉFÉRENTIEL en vigueur à [date] (la date de délivrance : le prix d'une pièce est celui de sa date).
@@ -183,15 +156,25 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
 
   // Le bandeau d'aide de cet écran (« Chaque pièce reçoit un numéro d'ordre dans l'année… ») est SUPPRIMÉ (Direction, 24/11/2026) : le texte seul, les règles restent.
 
-  /// La commande « Nouvelle pièce » du héros : ouvre le formulaire de délivrance du registre affiché ; ABSENTE (`null`) sans le droit d'écrire l'écran.
+  /// La commande « Nouvelle pièce » du héros : ouvre le formulaire de délivrance du registre affiché ; ABSENTE (`null`) sans le droit d'écrire l'écran, et sans AUCUN type de pièce courant
+  /// (on ne délivre qu'une pièce d'un type existant : l'écran dit alors où les créer).
   @override
   VoidCallback? commandeNouveau(BuildContext context) {
     final c = ContexteEcran.maybeOf(context);
-    if (c == null || !c.droit.editer) return null;
+    if (c == null || !c.droit.editer || typesPiece(c.magasin).isEmpty) return null;
     return () => _controleurNouveau.ouvrir();
   }
 
   static final ControleurNouveauM1 _controleurNouveau = ControleurNouveauM1();
+
+  /// Le type CHOISI ailleurs (carte d'un type à « Tarifs des certificats & attestations ») : la délivrance part de lui. Consommé à l'ouverture du formulaire.
+  static String? _typeDemande;
+
+  /// Délivrer une pièce du type [typeId] : ouvre ce registre et son formulaire de délivrance, le type déjà choisi. Rien sans le droit d'écrire (la commande est absente en amont).
+  static void delivrerDepuisType(ContexteEcran c, String typeId) {
+    _typeDemande = typeId;
+    c.aller('m1-pieces');
+  }
 
   /// Les types dont le texte en vigueur est un texte RICHE à la date [jour], et leur texte : seuls ceux-ci proposent l'éditeur riche à la délivrance.
   static Map<String, String> _textesRiches(Magasin m, String jour) {
@@ -542,9 +525,16 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
     final c = ContexteEcran.of(context);
     final m = c.magasin;
     final col = m.collection('pieces');
+    // Une délivrance demandée depuis un type (autre écran) : le formulaire s'ouvre, une fois, après le premier rendu.
+    if (_typeDemande != null && c.droit.editer) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_typeDemande != null) _controleurNouveau.ouvrir();
+      });
+    }
     return ListenableBuilder(
-        listenable: Listenable.merge([col, m.collection('factures'), m.collection('patients'), m.collection('rbac')]),
+        listenable: Listenable.merge([col, m.collection('typesPiece'), m.collection('factures'), m.collection('patients'), m.collection('rbac')]),
         builder: (context, _) {
+          final aucunType = typesPiece(m).isEmpty;
           final patients = m.collection('patients').toutes;
           final factures = m.collection('factures').toutes;
           final rows = col.actives;
@@ -557,12 +547,16 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
                 archive: archive,
                 entite: 'Pièce',
                 lignes: (_, __) => trierPar(l, (r) => r['dateDelivrance']).reversed.toList(),
-                controleurNouveau: archive ? null : _controleurNouveau,
-                libelleNouveau: 'Délivrer une pièce',
+                controleurNouveau: archive || aucunType ? null : _controleurNouveau,
+                libelleNouveau: aucunType ? null : 'Délivrer une pièce',
                 titreNouveau: 'Délivrer un certificat ou une attestation',
                 messageVide: archive ? 'Aucune pièce archivée.' : 'Aucune pièce délivrée.',
                 champs: champs,
-                valeursInitiales: (cc) => {'dateDelivrance': iso(cc.aujourdhui), 'patientCode': ''},
+                valeursInitiales: (cc) {
+                  final demande = _typeDemande;
+                  _typeDemande = null;
+                  return {'dateDelivrance': iso(cc.aujourdhui), 'patientCode': '', if (demande != null && typesPiece(cc.magasin).any((t) => t.id == demande)) 'typeId': demande};
+                },
                 refuser: _refuser,
                 transformer: transformerPiece,
                 etat: _imprimer,
@@ -675,6 +669,10 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
                   indice: k.sansPiece > 0 ? '${nombre(k.sansPiece)} pièce(s) sans pièce de caisse liée' : null),
             ]),
             const SizedBox(height: 16),
+            // Aucun type de pièce courant (poste neuf, jeu des types vidé le 25/11/2026) : rien ne se délivre, l'écran dit où les créer ; les pièces déjà délivrées restent lisibles.
+            if (aucunType)
+              const NoteSigh('Aucun type de pièce certifiante : créez-les ou importez leur classeur à « Types de pièces certifiantes » (Configuration). La délivrance part d’un type existant.',
+                  key: Key('pieces:aucun-type'), icone: LucideIcons.fileBadge),
             // Le bandeau « L'assurance ne couvre pas les certificats… » est SUPPRIMÉ (Direction, 24/11/2026) : le texte seul, la règle (aucune couverture hors SOS, motif porté par la pièce de caisse) reste.
             if (k.sansPiece > 0) ...[
               const SizedBox(height: 16),
