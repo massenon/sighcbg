@@ -69,6 +69,53 @@ String? get accEditeurAdresseMessage {
   return l.isEmpty ? null : '${l.first}';
 }
 
+/// Graines (VIDES) des coordonnées complémentaires : l'éditeur associé et la maîtrise d'œuvre (Direction, 25/11/2026, image 184). Le dépôt public n'en contient rien : les valeurs
+/// arrivent par la GRAINE DE L'INSTALLATION ([accFichierGraineEditeur]), écrite à la construction de l'installateur depuis un fichier privé hors dépôt.
+const String accEditeurAdditionnelSemence = '';
+const String accMaitriseOeuvreNomSemence = '';
+const String accMaitriseOeuvreDescriptionSemence = '';
+const String accMaitriseOeuvreProjetSemence = '';
+
+/// L'éditeur associé (« avec ») : un nom, vide tant que rien n'est saisi (aucune ligne à l'écran).
+String get accEditeurAdditionnel => ListesReference.texte('support.editeurAdditionnel').trim();
+
+/// La maîtrise d'œuvre : nom, description, projet ; chaque champ vide reste vide (aucune ligne à l'écran).
+({String nom, String description, String projet}) get accMaitriseOeuvre => (
+      nom: ListesReference.texte('support.maitriseOeuvreNom').trim(),
+      description: ListesReference.texte('support.maitriseOeuvreDescription').trim(),
+      projet: ListesReference.texte('support.maitriseOeuvreProjet').trim(),
+    );
+
+/// LA GRAINE DE L'INSTALLATION des coordonnées de l'éditeur (Direction, 25/11/2026) : un fichier posé par l'installateur à côté de l'exécutable, construit par `build_windows.bat` à
+/// partir du fichier PRIVÉ `%USERPROFILE%\.sigh-cbg\couverture.json` (jamais dans le dépôt). Le poste le lit au premier démarrage de la mère et en fait des RÉGLAGES DATÉS, modifiables.
+const String accFichierGraineEditeur = 'donnees-editeur.json';
+
+/// Le motif des versions écrites depuis la graine (la source dite au registre des paramètres).
+const String accMotifGraineEditeur = 'Graine de l’installation';
+
+/// Les réglages `support.*` tirés de la graine [j] (structure du fichier privé : `editeur` {nom, fonction, telephones, courriels}, `editeurAdditionnel` {nom},
+/// `maitriseOeuvre` {nom, description, projet}). Une valeur absente ou vide ne donne AUCUN réglage ; les listes se joignent (courriels « ; », téléphones « / »).
+Map<String, String> accReglagesDepuisGraineEditeur(Object? j) {
+  Map<String, Object?> bloc(String k) => j is Map && j[k] is Map ? Map<String, Object?>.from(j[k] as Map) : const {};
+  String texte(Object? v) => v is String ? v.trim() : '';
+  String liste(Object? v, String sep) => v is List ? v.map(texte).where((x) => x.isNotEmpty).join(sep) : texte(v);
+  final e = bloc('editeur');
+  final a = bloc('editeurAdditionnel');
+  final mo = bloc('maitriseOeuvre');
+  final r = <String, String>{
+    'support.editeurAuteur': texte(e['nom']),
+    'support.editeurFonction': texte(e['fonction']),
+    'support.editeurEmails': liste(e['courriels'], '; '),
+    'support.editeurTelephone': liste(e['telephones'], ' / '),
+    'support.editeurAdditionnel': texte(a['nom']),
+    'support.maitriseOeuvreNom': texte(mo['nom']),
+    'support.maitriseOeuvreDescription': texte(mo['description']),
+    'support.maitriseOeuvreProjet': texte(mo['projet']),
+  };
+  r.removeWhere((_, v) => v.isEmpty);
+  return r;
+}
+
 /// Ce que fait chaque module, en une phrase (`RESUMES`).
 const Map<String, String> accResumesModules = {
   'DASH': 'Un tableau de bord par profil : indicateurs, alertes et accès rapides propres au poste de travail.',

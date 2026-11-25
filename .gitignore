@@ -61,3 +61,7 @@ apps/poste/installer/ocr/
 # ---- couverture des manuels et exemplaires de livraison (données personnelles de l'éditeur : jamais versionnées) ----
 docs/manuels/couverture.local.json
 livraison/
+
+# ---- graine des coordonnées de l'éditeur : écrite par build_windows.bat depuis un fichier PRIVÉ hors dépôt, jamais committée ----
+apps/poste/installer/donnees-editeur.json
+donnees-editeur.json

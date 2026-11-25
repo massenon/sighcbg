@@ -512,6 +512,8 @@ class _EtatContact extends State<EcranContactEditeur> {
                     const SizedBox(width: 10),
                     Expanded(child: Text(l.$2, style: const TextStyle(color: JetonsShell.slate700, fontSize: 14, height: 20 / 14))),
                   ])),
+            // Coordonnées complémentaires (25/11/2026, image 184) : l'éditeur associé et la maîtrise d'œuvre, quand ils sont saisis (graine de l'installation ou saisie). Un champ vide : aucune ligne.
+            ..._complements(),
           ])),
       const SizedBox(height: 16),
       CarteSigh(
@@ -541,6 +543,29 @@ class _EtatContact extends State<EcranContactEditeur> {
       ]);
     });
   }
+}
+
+/// L'éditeur associé et la maîtrise d'œuvre sous les coordonnées de l'éditeur : des réglages datés (`support.*`), jamais des littéraux ; rien quand ils sont vides.
+List<Widget> _complements() {
+  final associe = accEditeurAdditionnel;
+  final mo = accMaitriseOeuvre;
+  const libelle = TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w600, letterSpacing: 0.6);
+  const corps = TextStyle(color: JetonsShell.slate700, fontSize: 14, height: 20 / 14);
+  return [
+    if (associe.isNotEmpty) ...[
+      const Text('ÉDITEUR ASSOCIÉ', key: Key('acces:editeur-associe'), style: libelle),
+      const SizedBox(height: 4),
+      Text(associe, style: corps.copyWith(fontWeight: FontWeight.w600, color: JetonsShell.slate900)),
+      const SizedBox(height: 12),
+    ],
+    if (mo.nom.isNotEmpty || mo.description.isNotEmpty || mo.projet.isNotEmpty) ...[
+      const Text('MAÎTRISE D’ŒUVRE', key: Key('acces:maitrise-oeuvre'), style: libelle),
+      const SizedBox(height: 4),
+      if (mo.nom.isNotEmpty) Text(mo.nom, style: corps.copyWith(fontWeight: FontWeight.w600, color: JetonsShell.slate900)),
+      if (mo.description.isNotEmpty) Text(mo.description, style: corps),
+      if (mo.projet.isNotEmpty) Text(mo.projet, style: const TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
+    ],
+  ];
 }
 
 /// Initiales (`C.initials`).

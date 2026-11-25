@@ -7,6 +7,7 @@ import 'package:sigh_domaine/sigh_domaine.dart' show DroitsGestes, IdentiteClini
 import 'core/profil_poste.dart';
 import 'core/secret_admin.dart';
 import 'core/service_parametres.dart';
+import 'core/graine_editeur_poste.dart';
 import 'package:sigh_sync/sigh_sync.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -373,6 +374,9 @@ Future<void> main() async {
       // Lot L0 : la MÈRE sème le défaut (version 0) de chaque paramètre déclaré, une seule fois ; les fileuls reçoivent ces fiches par le journal. Le semis part
       // ensuite avec le reste de la configuration, chiffré vers le relais.
       serviceParametres(magasin, auteur: () => 'Poste mère').semerDefauts();
+      // GRAINE DE L'INSTALLATION (25/11/2026, image 184) : les coordonnées de l'éditeur posées par l'installateur (`donnees-editeur.json`, à côté de l'exécutable) deviennent des
+      // réglages datés, modifiables ; une clé déjà réglée n'est jamais réécrite. Sans le fichier, rien : l'écran dit « À saisir ».
+      GraineEditeurPoste.appliquer(magasin, dossierExecutable: File(Platform.resolvedExecutable).parent.path);
       // Les décisions de droits que les fileuls habilités ont envoyées : la mère les juge sur SA matrice en force, les applique, les journalise, et la fiche `rbac` repart
       // vers tous les postes avec le reste de la configuration.
       ServiceDroits.de(magasin).demarrerMere(peutEditerEnForce: matriceVive.peutEditer);
