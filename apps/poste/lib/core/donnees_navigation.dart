@@ -62,6 +62,7 @@ class DonneesNavigation {
     ecranElementsMedicaux: 'm1-antecedents',
     ecranBlocProgrammation: 'm3-cpa',
     ecranBlocDossier: 'm3-cpa',
+    ecranDashResponsableBloc: ecranModeleDashResponsableBloc,
     ecranPosteSoins: 'm3-soins',
     'm8-facture-fiche': 'm8-factures',
     'm7-facture-fournisseur-fiche': 'm7-factures-fournisseurs',
@@ -153,6 +154,11 @@ class DonneesNavigation {
   static const String ecranBlocProgrammation = 'm3-bloc-programmation';
   static const String ecranBlocDossier = 'm3-bloc-dossier';
 
+  /// « Tableau de bord — Responsable Bloc Opératoire » (demande de la Direction du 25/11/2026) : l'accueil du rôle `responsable_bloc`, absent de la maquette, rangé juste après le tableau
+  /// du chirurgien dont il reçoit les DROITS (dérivés : le Responsable Bloc Opératoire, le chirurgien et les profils qui lisent ce tableau). Lecture seule.
+  static const String ecranDashResponsableBloc = 'dash-responsable-bloc';
+  static const String ecranModeleDashResponsableBloc = 'dash-chirurgien';
+
   /// « Mon service » (Direction, 23/11/2026) : le poste de soins infirmiers par service, vue unique des patients du service, de leurs dernières constantes, des soins dus, des ordres à exécuter et des
   /// traitements à administrer. Il LIT la feuille de soins, les administrations, le plan des lits et les ordres existants (aucune donnée dupliquée) ; il reçoit les droits de la feuille de soins.
   static const String ecranPosteSoins = 'm3-poste-soins';
@@ -182,6 +188,7 @@ class DonneesNavigation {
     ecranElementsMedicaux: (label: 'Éléments médicaux', icone: 'list-checks', apres: null),
     ecranBlocProgrammation: (label: 'Programmation du bloc', icone: 'calendar-clock', apres: 'm3-administrations'),
     ecranBlocDossier: (label: 'Dossier opératoire', icone: 'folder-open', apres: 'm3-bloc-checklist'),
+    ecranDashResponsableBloc: (label: 'Responsable Bloc Opératoire', icone: 'calendar-clock', apres: null),
     ecranPosteSoins: (label: 'Mon service (poste de soins)', icone: 'clipboard-list', apres: 'm3-admissions'),
     ecranSynchronisationMere: (label: 'Synchronisation', icone: 'refresh-cw', apres: null),
     ecranDemandesAcces: (label: 'Demandes d’accès', icone: 'user-plus', apres: null),

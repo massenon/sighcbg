@@ -221,6 +221,7 @@ export 'src/rh/anciennete.dart';
 export 'src/rh/reprise_rh.dart';
 export 'src/rh/rh_synchro.dart';
 export 'src/tableaux_de_bord/tbb_regles.dart';
+export 'src/tableaux_de_bord/tbb_responsable_bloc.dart';
 export 'src/pilotage/pil_vue.dart';
 export 'src/pilotage/pil_stats.dart';
 export 'src/pilotage/pil_stats_rh.dart';
