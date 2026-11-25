@@ -54,6 +54,15 @@ class BlocRiche extends BlocPiece {
   final List<LigneRiche> lignes;
 }
 
+/// Un CODE QR imprimé (essai piloté du 25/11/2026 : le QR de la clé de la clinique sur la feuille du code d'appairage d'un téléphone). Noir sur blanc, zone de silence
+/// comprise, la même matrice à l'aperçu et au PDF ; [legende] s'écrit dessous.
+class BlocQr extends BlocPiece {
+  const BlocQr(this.texte, {this.legende, this.coteMm = 40});
+  final String texte;
+  final String? legende;
+  final double coteMm;
+}
+
 /// Le bloc d'un champ passé à l'éditeur riche avec `stockageTexte` (audit du 25/11/2026) : le document `<nom>Riche` rendu en lignes typées quand la fiche le porte, sinon le texte brut d'avant
 /// ([vide] quand il manque). Une fiche écrite avant l'éditeur riche s'imprime donc comme avant.
 BlocPiece blocTexteOuRiche(Map<String, Object?> fiche, String nom, {String vide = '—'}) {

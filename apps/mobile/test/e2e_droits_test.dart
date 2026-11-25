@@ -114,7 +114,7 @@ void main() {
     moteurs.add(moteur);
     expect(moteur.droits.value.synchronises, isFalse, reason: 'avant la première synchronisation : droits d\'origine');
     expect(moteur.droits.value.matrice.recue, isFalse);
-    final c = await adminPost('/admin/code-mobile', {'etiquette': 'SF', 'profil': 'soignant', 'fonction': 'sage_femme'});
+    final c = await adminPost('/admin/code-mobile', {'etiquette': 'SF', 'profil': 'soignant', 'fonction': 'sage_femme', 'service': hosServicesDeSoins().first});
     await moteur.appairer(code: '${c['code']}', cleClinique: '${c['cle']}', agent: 'Sage-femme de garde');
     expect(moteur.soignant, isNotNull);
     expect(moteur.soignant!.session.fonction, 'sage_femme', reason: 'la fonction vient de la mère');
@@ -158,7 +158,7 @@ void main() {
         moteur.source.creer('rbac', {'role': 'sage_femme', 'droitsEcrans': {'m4-cpn': {'voir': true, 'editer': true, 'annuler': true}}}),
         throwsA(isA<RefusMobile>().having((r) => r.code, 'code', 'regle_sur_la_mere')));
     // Et si l'on contourne la garde du téléphone (opération brute dans la file), la MÈRE refuse : le droit n'est pas seulement à l'écran.
-    final c2 = await adminPost('/admin/code-mobile', {'etiquette': 'SF2', 'profil': 'soignant', 'fonction': 'sage_femme'});
+    final c2 = await adminPost('/admin/code-mobile', {'etiquette': 'SF2', 'profil': 'soignant', 'fonction': 'sage_femme', 'service': hosServicesDeSoins().first});
     final brut = Mobile(ConfigMobile(port: 0, relais: 'http://127.0.0.1:$portRelais', dbChemin: '${tmp.path}/brut.sqlite', nom: 'brut'));
     bruts.add(brut);
     final (st, _) = await brut.commande('POST /appairer', {'code': c2['code'], 'cle': c2['cle']}, const {});

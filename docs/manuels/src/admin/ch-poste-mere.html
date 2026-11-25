@@ -142,7 +142,7 @@
 </figure>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Le mot de passe est refusé sur l’écran verrouillé ➔ il s’agit du mot de passe du compte connecté, pas d’un autre. Si vous ne le retrouvez pas, utilisez <b>Se déconnecter</b> puis la récupération décrite plus haut.</li></ul></div>
 <h2 id="mere-assistant">2.4 L’assistant « Configurations à faire avant l’utilisation »</h2>
-<p>Une fois le compte administrateur créé et la session ouverte, une fenêtre s’ouvre toute seule sur le tableau de bord : <b>Configurations à faire avant l’utilisation</b>. Elle vous guide en <b>quatre étapes</b>, à faire dans l’ordre : activer la mère, configurer la clinique, créer les comptes, appairer les postes et les mobiles. Vous n’avez rien à cocher : le logiciel <b>détecte</b> lui-même ce qui est fait, toutes les deux secondes, et affiche « Faite » à côté de l’étape.</p>
+<p>Une fois le compte administrateur créé et la session ouverte, une fenêtre s’ouvre toute seule sur le tableau de bord : <b>Configurations à faire avant l’utilisation</b>. Elle vous guide en <b>quatre étapes</b>, à faire dans l’ordre : activer la mère, configurer la clinique, créer les comptes, appairer les postes et les mobiles. Vous n’avez rien à cocher : le logiciel <b>détecte</b> lui-même ce qui est fait et affiche « Faite » à côté de l’étape. La détection se refait <b>à chaque enregistrement</b> d’une configuration, même fenêtre fermée (un écran ouvert depuis l’assistant puis réglé coche sa ligne tout seul), à l’ouverture de la fenêtre et toutes les deux secondes tant qu’elle est ouverte.</p>
 <figure class="capture" data-capture="captures/mere-08-assistant-vide" data-recadrage="162,0,1116,812" data-cibles='[{"cle": "ins:progression", "de": "bas", "long": 50, "num": 1}, {"cle": "ins:etape-mere", "de": "gauche", "long": 60, "num": 2}, {"cle": "ins:activer", "de": "gauche", "long": 60, "num": 3}, {"cle": "ins:motif-configurations", "de": "gauche", "long": 60, "num": 4}, {"cle": "ins:modale-fermer", "de": "haut", "long": 50, "num": 5}]'>
   <figcaption>L’assistant juste après l’installation : seule l’étape 1 est ouverte.</figcaption>
 </figure>
@@ -459,7 +459,7 @@
   <li><span class="num-rouge">2</span>La <b>validité</b> annoncée par la mère : « À usage unique, valable 15 minutes. »</li>
   <li><span class="num-rouge">3</span><b>Fermer</b>.</li>
 </ul>
-<div class="encadre info"><span class="titre">Un téléphone ?</span><p>Pour un téléphone, cliquer sur <b>Appairer un mobile</b> à la place : la fenêtre demande en plus le <b>profil du téléphone</b> et la <b>fonction du soignant</b> (ils sont fixés par le code, le téléphone ne peut plus les changer). Elle affiche ensuite le code et la <b>clé de la clinique</b> à saisir sur le téléphone. Le QR à scanner se génère à l’écran « Clé de clinique » (voir plus bas).</p></div>
+<div class="encadre info"><span class="titre">Un téléphone ?</span><p>Pour un téléphone, cliquer sur <b>Appairer un mobile</b> à la place : la fenêtre demande en plus le <b>profil du téléphone</b>, la <b>fonction du soignant</b> et, pour un soignant qui a l’écran « Mon service » (infirmier, aide-soignant, sage-femme), son <b>service</b> : ce champ est alors <b>obligatoire</b> (marqué « * ») ; sans lui, le code est refusé avec le motif <code>SERVICE_REQUIS</code> (le téléphone serait connecté mais sans aucun patient). Le profil, la fonction et le service sont fixés par le code, le téléphone ne peut plus les changer. La fenêtre affiche ensuite le code, la <b>clé de la clinique</b> par groupes de 4 caractères (police à chasse fixe, chiffres en bleu, zéro barré, à saisir sans les espaces) et un <b>QR</b> qui porte le code, la clé et l’adresse du relais. <b>Copier la clé</b> copie la clé exacte ; <b>Imprimer</b> imprime aussi le QR.</p></div>
 <figure class="capture" data-capture="captures/mere-62-appairer-mobile-rempli" data-recadrage="386,0,668,520" data-cibles='[]'>
   <figcaption>Le nom du téléphone saisi.</figcaption>
 </figure>
@@ -470,7 +470,7 @@
   <figcaption>Le code d’un téléphone, avec la clé à saisir.</figcaption>
 </figure>
 <ul class="legende-fleches">
-  <li><span class="num-rouge">1</span>La <b>clé de la clinique</b> à saisir sur le téléphone, devant l’administrateur. Ne la photographiez pas et ne l’envoyez jamais par messagerie.</li>
+  <li><span class="num-rouge">1</span>La <b>clé de la clinique</b> à saisir sur le téléphone, devant l’administrateur, ou le <b>QR</b> placé dessous. L’application du téléphone n’a pas de lecteur de QR : on lit le QR avec l’appareil photo du téléphone, on copie le texte et on le colle dans <b>Texte du QR</b> de l’écran d’appairage. Ne photographiez pas la clé et ne l’envoyez jamais par messagerie.</li>
 </ul>
 <div class="encadre attention" data-titre="Attention : un code de téléphone que le relais n’a pas reçu">
 <p>Un téléphone ne parle qu’au relais : le code est déclaré au relais au moment où il est généré. Si ce n’est pas possible, une fenêtre <b>« Le code du téléphone n’a pas été émis »</b> reste à l’écran avec le code du refus, son motif et le geste :</p>
@@ -586,7 +586,7 @@
 <p><b>Quand.</b> Un téléphone appairé <b>avant que le service existe</b> (« sans service ») affiche à l’ouverture : « Cet appareil doit être réapparié : demandez un nouveau code qui nomme votre service. » Son écran « Mon service » est absent ; ses autres fonctions marchent. Il se réappaire sans perdre ses données.</p>
 <p><b>Qui peut le faire :</b> le détenteur du droit d’appairage de la mère (administrateur système, Directrice de l’Administration et des Finances par défaut ; réglable dans <b>Rôles et permissions</b>).</p>
 <ol class="etapes">
-<li>Sur la mère, ouvrir <b>Appareils et appairage</b> (2.11) et <b>émettre un nouveau code</b> pour un téléphone : choisir le champ <b>Service du soignant (aile) pour « Mon service »</b> (l’option « Aucun service » retire « Mon service » du téléphone). Le code nomme ce service.</li>
+<li>Sur la mère, ouvrir <b>Appareils et appairage</b> (2.11) et <b>émettre un nouveau code</b> pour un téléphone : choisir le champ <b>Service du soignant (aile) pour « Mon service »</b> : il est obligatoire pour une fonction qui a « Mon service » (refus <code>SERVICE_REQUIS</code> sinon) ; « Aucun service » ne reste possible que pour une fonction sans « Mon service » (médecin). Le code nomme ce service.</li>
 <li>Sur le téléphone, appuyer sur le bouton de saisie du nouveau code : la fenêtre <b>Réapparier ce téléphone</b> propose le nom d’appairage de l’agent (il sert à retrouver l’exécutant à la mère). Saisir le <b>code</b> et la <b>clé de clinique</b>, puis valider.</li>
 <li>Le message disparaît, l’identité du téléphone est renouvelée et « Mon service » revient.</li>
 </ol>

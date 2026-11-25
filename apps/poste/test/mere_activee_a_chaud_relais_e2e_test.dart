@@ -12,6 +12,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:sigh_domaine/sigh_domaine.dart' show hosServicesDeSoins;
 import 'package:sigh_poste/core/parametres_poste.dart';
 import 'package:sigh_poste/mere/activation.dart';
 import 'package:sigh_sync/sigh_sync.dart';
@@ -196,7 +197,7 @@ void main() {
       expect(relais!.cheminsMere(), containsAll(attendus),
           reason: 'après /mere/activer, la mère doit relever et battre (journal du relais : ${relais!.cheminsMere().toSet()} ; échec=${mere.pont.dernierEchecRelais})');
       // « Appairer un mobile » > « Générer le code » à la console.
-      final code = await chez(mere, 'POST', '/admin/code-mobile', {'etiquette': 'Tel essai', 'profil': 'soignant', 'fonction': 'infirmier'});
+      final code = await chez(mere, 'POST', '/admin/code-mobile', {'etiquette': 'Tel essai', 'profil': 'soignant', 'fonction': 'infirmier', 'service': hosServicesDeSoins().first});
       expect(code['statut'], 200, reason: 'le code doit être déclaré au relais, pas annulé « relais injoignable » : $code');
       expect(relais!.cheminsMere(), contains('/mere/code'));
       final etat = await chez(mere, 'GET', '/admin/etat');

@@ -253,6 +253,7 @@ export 'src/mobile/mob_bornes.dart';
 export 'src/mobile/mob_direction.dart';
 export 'src/mobile/mob_droits.dart';
 export 'src/mobile/mob_pin.dart';
+export 'src/mobile/mob_qr_appairage.dart';
 export 'src/mobile/mob_regles.dart';
 export 'src/mobile/mob_service.dart';
 export 'src/mobile/mob_suite.dart';

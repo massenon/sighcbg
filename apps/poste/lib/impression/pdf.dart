@@ -7,6 +7,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../core/jetons_shell.dart';
+import '../kit/qr_code.dart' show QrCodeSigh;
 import '../shell/logo_clinique.dart';
 import 'piece.dart';
 
@@ -299,6 +300,10 @@ Future<Uint8List> pdfA4(PieceA4 x, PolicesPdf p,
           BlocRiche() => [
               for (final l in b.lignes) _ligneRichePdf(l, p, s),
             ],
+          BlocQr() => [
+              _qrPdf(b.texte, b.coteMm * PdfPageFormat.mm),
+              if (b.legende != null) pw.Padding(padding: const pw.EdgeInsets.only(top: 3), child: pw.Text(b.legende!, style: s(7, f: p.italique))),
+            ],
         },
         pw.SizedBox(height: 10),
       ],
@@ -476,4 +481,27 @@ Future<Uint8List> pdfFichePaysage(FichePaysage x, PolicesPdf p, {bool compresser
             ])));
   }
   return doc.save();
+}
+
+/// Le code QR au PDF : la MÊME matrice que l'aperçu ([QrCodeSigh.matrice]), noir sur blanc, zone de silence de 4 modules, vectoriel.
+pw.Widget _qrPdf(String texte, double cote) {
+  final m = QrCodeSigh.matrice(texte);
+  const marge = QrCodeSigh.zoneSilence;
+  return pw.SizedBox(
+      width: cote,
+      height: cote,
+      child: pw.CustomPaint(painter: (canvas, taille) {
+        final u = taille.x / (m.length + 2 * marge);
+        canvas
+          ..setFillColor(PdfColors.white)
+          ..drawRect(0, 0, taille.x, taille.y)
+          ..fillPath()
+          ..setFillColor(PdfColors.black);
+        for (var r = 0; r < m.length; r++) {
+          for (var c = 0; c < m.length; c++) {
+            if (m[r][c]) canvas.drawRect((c + marge) * u, taille.y - (r + marge + 1) * u, u + 0.1, u + 0.1);
+          }
+        }
+        canvas.fillPath();
+      }));
 }

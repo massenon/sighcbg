@@ -189,6 +189,8 @@ void main() {
   test('l\'affectation du code : le service est refusé s\'il est inconnu du plan, enregistré sinon', () async {
     expect(() => m.affectationMobile({'profil': 'soignant', 'fonction': 'infirmier', 'service': 'Aile inconnue'}), throwsA(isA<Err>()));
     expect(m.affectationMobile({'profil': 'soignant', 'fonction': 'infirmier', 'service': svcA}).service, svcA);
-    expect(m.affectationMobile({'profil': 'soignant', 'fonction': 'infirmier'}).service, isNull);
+    // Essai piloté du 25/11/2026 : un soignant dont la fonction ouvre « Mon service » ne s'appaire plus sans service (refus nommé SERVICE_REQUIS, 422) ; le médecin, si.
+    expect(() => m.affectationMobile({'profil': 'soignant', 'fonction': 'infirmier'}), throwsA(isA<Err>().having((e) => e.code, 'code', 'SERVICE_REQUIS').having((e) => e.statut, 'statut', 422).having((e) => '${e.corps['geste']}', 'geste', contains('service'))));
+    expect(m.affectationMobile({'profil': 'soignant', 'fonction': 'medecin'}).service, isNull);
   });
 }

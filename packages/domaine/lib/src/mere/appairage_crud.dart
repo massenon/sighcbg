@@ -208,6 +208,19 @@ RefusAppairage? appRefusSessionPoste({required String? utilisateurAttribue, requ
 /// Un compte proposé à l'appairage : identifiant de la fiche `utilisateurs`, libellé (nom et rôle), rôle.
 typedef UtilisateurAppairable = ({String id, String libelle, String role});
 
+/// LA SOUS-LIGNE de « Téléphone attribué à » (essai piloté du 25/11/2026 : le nom s'affichait deux fois, en gras puis dans le libellé « nom (rôle) ») : le RÔLE seul.
+/// [libelle] est celui de [appUtilisateursAppairables] (« nom (rôle) ») : le rôle est la parenthèse finale quand le libellé commence par le nom ; sinon un libellé différent du nom
+/// est rendu tel quel, et à défaut l'identifiant du rôle. `null` : rien à ajouter sous le nom (jamais le nom répété).
+String? appSousLigneAttribue({required String nom, String? libelle, String? role}) {
+  final n = nom.trim();
+  final l = (libelle ?? '').trim();
+  final m = RegExp(r'^(.*)\(([^()]+)\)$').firstMatch(l);
+  if (m != null && m.group(1)!.trim() == n) return m.group(2)!.trim();
+  if (l.isNotEmpty && l != n) return l;
+  final r = (role ?? '').trim();
+  return r.isEmpty || r == n ? null : r;
+}
+
 /// LES UTILISATEURS SYSTÈME PROPOSÉS au champ « Utilisateur système » : les comptes ACTIFS (fiche non archivée, statut actif), dont le rôle existe et n'est pas archivé, et qui n'ont
 /// PAS déjà un appairage actif ou un code en attente ([dejaAttribues] : identifiants des comptes). [libelleRole] rend le libellé du rôle (la matrice) ou `null` s'il est inconnu.
 List<UtilisateurAppairable> appUtilisateursAppairables(Iterable<Map<String, Object?>> utilisateurs,

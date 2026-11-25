@@ -103,6 +103,9 @@ String libelleVoyant(VoyantSync v) => switch (v) {
 /// Source d'état : l'interface ne connaît pas le moteur (`sigh_sync`), elle écoute une valeur.
 typedef SourceEtatSync = ValueListenable<EtatSync>;
 
+/// La largeur maximale de la pastille de la barre (essai du 25/11/2026) : au-delà, le texte s'abrège et l'infobulle le dit en entier.
+const double largeurMaxPastilleSync = 230;
+
 class PastilleSync extends StatelessWidget {
   const PastilleSync({super.key, required this.source, this.maintenant});
   final SourceEtatSync source;
@@ -134,26 +137,39 @@ class PastilleSync extends StatelessWidget {
       builder: (context, e, _) {
         final (texte, fond) = _couleurs(e.niveau);
         final maintenantFn = maintenant ?? DateTime.now;
-        final details = <String>[
-          if (e.depuis != null && e.niveau != NiveauSync.synchronise)
-            'depuis ${_duree(maintenantFn().difference(e.depuis!))}',
+        final depuis = e.depuis != null && e.niveau != NiveauSync.synchronise ? 'depuis ${_duree(maintenantFn().difference(e.depuis!))}' : null;
+        final compteurs = <String>[
           if (e.enAttente > 0) '${e.enAttente} en attente',
           if (e.aTraiter > 0) '${e.aTraiter} à traiter',
         ];
-        final label = [e.libelle, ...details].join(' · ');
-        return Semantics(
-          label: 'État de la synchronisation : $label',
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-                color: fond, borderRadius: BorderRadius.circular(999)),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.circle, size: 10, color: texte),
-              const SizedBox(width: 6),
-              Text(label,
-                  style: TextStyle(
-                      color: texte, fontWeight: FontWeight.w600, fontSize: 12)),
-            ]),
+        // ESSAI PILOTÉ DU 25/11/2026 : la pastille s'allongeait (« Synchronisation… · depuis 42 s · 543 en attente ») et tronquait la recherche et le profil de la barre.
+        // Elle reste COMPACTE (l'état et les compteurs) ; la durée va dans l'infobulle et la fenêtre « Synchronisation ». Le libellé complet reste dit aux lecteurs d'écran.
+        final label = [e.libelle, ...compteurs].join(' · ');
+        final complet = [e.libelle, if (depuis != null) depuis, ...compteurs].join(' · ');
+        return Tooltip(
+          message: complet,
+          child: Semantics(
+            label: 'État de la synchronisation : $complet',
+            excludeSemantics: true,
+            child: Container(
+              key: const Key('pastille-sync'),
+              constraints: const BoxConstraints(maxWidth: largeurMaxPastilleSync),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                  color: fond, borderRadius: BorderRadius.circular(999)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(Icons.circle, size: 10, color: texte),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      softWrap: false,
+                      style: TextStyle(
+                          color: texte, fontWeight: FontWeight.w600, fontSize: 12)),
+                ),
+              ]),
+            ),
           ),
         );
       },

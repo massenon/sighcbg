@@ -48,6 +48,42 @@ void main() {
     });
   });
 
+  group('l’assistant se met à jour tout seul (essai piloté du 25/11/2026)', () {
+    test('une configuration enregistrée, modale FERMÉE : la ligne et l’étape se recalculent sans geste, la barre est prévenue', () async {
+      final (m, s) = await poste(etat: EtatInstallation(creeLe: auj.subtract(const Duration(hours: 1)), etapes: const {'mere': 'faite'}));
+      m.horloge = () => auj;
+      var avis = 0;
+      s.addListener(() => avis++);
+      expect(s.lignesConfiguration()['cfg-entetes']!.ecrit, isFalse);
+      // L'écran « Papier à en-tête » enregistre (il journalise) : personne n'appelle detecter().
+      m.journaliser('Création', 'CFG', 'ressources', 'RES-1', null, {'x': 1});
+      await pumpEventQueue();
+      expect(s.lignesConfiguration()['cfg-entetes']!.ecrit, isTrue);
+      expect(avis, greaterThan(0), reason: 'la modale et la pastille de la barre, qui écoutent le service, se redessinent');
+      // Toutes les lignes faites (écrites ou vérifiées) : l'étape « Configurer la clinique » passe à « faite » sans rouvrir la modale.
+      for (final id in ServiceInstallation.collectionsDesConfigurations.keys) {
+        if (ServiceInstallation.configurationsAValider.contains(id)) continue;
+        for (final c in ServiceInstallation.collectionsDesConfigurations[id]!.take(1)) {
+          m.journaliser('Modification', 'CFG', c, 'X', null, null);
+        }
+      }
+      await pumpEventQueue();
+      final lignes = s.lignesConfiguration();
+      expect(lignes.entries.where((e) => !(e.value.ecrit || e.value.verifie)).map((e) => e.key), containsAll(['cfg-fiscalite', 'cfg-comptabilite']),
+          reason: 'les configurations à VALIDER ne se cochent pas par une écriture');
+      expect(s.etat.etat('configurations'), EtapeEtat.aFaire, reason: 'il en reste à valider : l’étape attend');
+    });
+
+    test('assistant clos ou non attaché : aucune détection sur une écriture', () async {
+      final (m, s) = await poste(etat: EtatInstallation(creeLe: auj, clotureLe: auj, etapes: const {'mere': 'faite'}));
+      var avis = 0;
+      s.addListener(() => avis++);
+      m.journaliser('Création', 'CFG', 'ressources', 'RES-1', null, null);
+      await pumpEventQueue();
+      expect(avis, 0);
+    });
+  });
+
   group('création du premier administrateur', () {
     test('le compte, le haché et le code de secours naissent ; le mot de passe n’est écrit nulle part', () async {
       final (m, s) = await poste();

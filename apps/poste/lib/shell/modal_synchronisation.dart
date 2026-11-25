@@ -157,6 +157,9 @@ class _EtatCorps extends State<CorpsSynchronisation> {
             // Décision du 24/11/2026 : le chemin du dernier échange (réseau local d'abord, relais en secours).
             if (libelleCheminSync(e) != null) _ligne('Chemin utilisé', libelleCheminSync(e)!, cle: 'synchro-chemin'),
             _ligne('Dernière synchronisation réussie', succes, cle: 'synchro-dernier-succes'),
+            // Essai piloté du 25/11/2026 : la durée de la situation n'allonge plus la pastille de la barre ; elle se lit ici (et dans l'infobulle de la pastille).
+            if (e.depuis != null && e.niveau != NiveauSync.synchronise)
+              _ligne('Dans cet état depuis', '${mrbDateHeure(e.depuis!)} (${_depuis(now.difference(e.depuis!))})', cle: 'synchro-depuis'),
             _ligne('En attente d’envoi', attente, cle: 'synchro-en-attente'),
             if (e.aTraiter > 0) _ligne('Refusés à traiter', '${e.aTraiter}'),
             const SizedBox(height: 12),

@@ -551,7 +551,10 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
     final matrice = c?.donnees?.matrice;
     final par = c == null ? '' : (c.utilisateur.isNotEmpty ? c.utilisateur : c.role);
     final aujourdhui = c?.aujourdhui ?? DateTime.now();
-    final relais = (_etat.valeur?.relaisAdresse ?? '').isNotEmpty;
+    final adresseRelais = _etat.valeur?.relaisAdresse ?? '';
+    final relais = adresseRelais.isNotEmpty;
+    // Défaut 5 de l'essai du 25/11/2026 : le QR porte ce que le téléphone saisit (code, clé exacte, relais) ; il ne se journalise jamais.
+    final texteQr = cle == null ? null : mobTexteQrAppairage(code: code, cle: cle, relais: adresseRelais);
     await aff.afficher(
         titre: 'Code d’appairage',
         sousTitre: etiquette,
@@ -568,9 +571,18 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
                 key: const Key('mra-affectation'), style: styleMraPetit),
             const SizedBox(height: 12),
             const Text('Clé de la clinique à saisir sur le téléphone (ne jamais l’envoyer par messagerie) :'),
-            SelectableText(cle, key: const Key('mra-cle'), style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+            const SizedBox(height: 6),
+            CleLisible(cle, key: const Key('mra-cle')),
             const SizedBox(height: 4),
-            const Text('QR de la clé : $nonDisponible, la clé s’affiche en texte.', style: styleMraPetit),
+            const Text('Par groupes de 4 caractères, à saisir sans les espaces ; chiffres en bleu, zéro barré. « Copier la clé » copie la clé exacte.',
+                key: Key('mra-cle-lecture'), style: styleMraPetit),
+            const SizedBox(height: 12),
+            Center(child: QrCodeSigh(texteQr!, key: const Key('mra-qr-cle'), taille: 200, libelle: 'QR du code d’appairage et de la clé de la clinique')),
+            const SizedBox(height: 4),
+            const Text(
+                'Le QR porte le code, la clé et l’adresse du relais. L’application du téléphone n’a pas de lecteur de QR : le lire avec l’appareil photo du téléphone, copier le texte, puis le coller dans « Texte du QR » de l’écran d’appairage.',
+                key: Key('mra-qr-mode'),
+                style: styleMraPetit),
           ],
         ]),
         // Copier, Imprimer et Fermer disent que le code a été LU ; ils agissent depuis le contexte de la fenêtre (jamais celui de l'écran, qui a pu être rafraîchi).
@@ -594,6 +606,18 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
                         await Clipboard.setData(ClipboardData(text: code));
                         if (ctx.mounted) ToastsSigh.afficher(ctx, 'Code copié.', type: TypeToast.succes);
                       })),
+              if (cle != null)
+                Builder(
+                    builder: (ctx) => BoutonSigh(
+                        key: const Key('mra-copier-cle'),
+                        libelle: 'Copier la clé',
+                        icone: LucideIcons.keyRound,
+                        variante: VarianteBouton.secondaire,
+                        onPressed: () async {
+                          noter();
+                          await Clipboard.setData(ClipboardData(text: mobCleSansEspaces(cle)));
+                          if (ctx.mounted) ToastsSigh.afficher(ctx, 'Clé copiée.', type: TypeToast.succes);
+                        })),
               Builder(
                   builder: (ctx) => BoutonSigh(
                       key: const Key('mra-imprimer'),
@@ -616,7 +640,15 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
                                   if (utilisateur != null) ('Utilisateur système', utilisateur),
                                   ('Validité', repPhraseValiditeCode(validite)),
                                 ],
-                                blocs: [BlocTexte(code, gras: true), const BlocTexte('Code à usage unique, à saisir sur l’appareil (« Rejoindre une clinique » pour un poste). Ne pas le transmettre par messagerie.')]));
+                                blocs: [
+                                  BlocTexte(code, gras: true),
+                                  const BlocTexte('Code à usage unique, à saisir sur l’appareil (« Rejoindre une clinique » pour un poste). Ne pas le transmettre par messagerie.'),
+                                  // Le téléphone : la clé par groupes de 4 et le QR (code, clé, relais), comme à l'écran.
+                                  if (cle != null) BlocTexte('Clé de la clinique : ${mobGroupesCle(cle).join(' ')}', gras: true),
+                                  if (texteQr != null)
+                                    BlocQr(texteQr,
+                                        legende: 'QR : code, clé de la clinique${relais ? ' et adresse du relais' : ''}. Le lire avec l’appareil photo du téléphone, copier le texte et le coller dans « Texte du QR » de l’écran d’appairage.'),
+                                ]));
                       })),
               Builder(
                   builder: (ctx) => BoutonSigh(

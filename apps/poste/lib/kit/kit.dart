@@ -28,3 +28,4 @@ export 'cible_fiche.dart';
 export 'fiche_sans_selection.dart';
 export 'importer.dart';
 export 'sigle_unique.dart';
+export 'qr_code.dart';

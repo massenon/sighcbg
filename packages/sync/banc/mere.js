@@ -811,6 +811,7 @@ function refusPrescriptionMobile(op, app) {
    REÇOIT (bienvenue chiffrée) et la mère la relit dans sa propre table à chaque dépôt. Les fonctions du profil soignant sont celles de `mobFonctions`. */
 const PROFILS_MOBILE = ['soignant', 'reception'];
 const FONCTIONS_MOBILE = ['medecin', 'sage_femme', 'infirmier', 'aide_soignant'];
+const FONCTIONS_AVEC_SERVICE = ['sage_femme', 'infirmier', 'aide_soignant'];
 function affectationMobile(b) {
   const profil = String(b.profil || '');
   if (!PROFILS_MOBILE.includes(profil)) throw new Err(422, 'profil_requis', 'Choisir le profil du téléphone : soignant ou réception de secours.');
@@ -820,6 +821,10 @@ function affectationMobile(b) {
     return { profil, fonction: null };
   }
   if (!FONCTIONS_MOBILE.includes(fonction)) throw new Err(422, 'fonction_inconnue', `Fonction « ${fonction || 'vide'} » inconnue : choisir parmi ${FONCTIONS_MOBILE.join(', ')}.`);
+  // Essai piloté du 25/11/2026 (domaine `mobServiceRequis`) : une fonction qui ouvre « Mon service » exige son service ; refus nommé avec le geste.
+  if (FONCTIONS_AVEC_SERVICE.includes(fonction) && !String(b.service || '').trim()) {
+    throw new Err(422, 'SERVICE_REQUIS', 'Le service du soignant est obligatoire : sa fonction ouvre « Mon service » et, sans service (aile), la mère ne lui enverrait aucun patient. Le téléphone serait connecté mais inutilisable.', { geste: 'Choisir le service du soignant dans la liste, puis générer le code' });
+  }
   return { profil, fonction };
 }
 /* Le contrôle de fonction d'une pièce émise par un mobile soignant : refus NOMMÉS, jamais une valeur du téléphone prise pour argent comptant. */

@@ -175,6 +175,9 @@ Future<void> afficherRefusEmissionCode(BuildContext context, Object e, {bool mob
       pied: (fermer) => [BoutonSigh(key: const Key('mra:refus-code-fermer'), libelle: 'Fermer', onPressed: fermer)]);
 }
 
+/// Le refus d'un service manquant, tel que la console l'écrit sous le champ : motif, geste et code (`SERVICE_REQUIS`, celui de la mère à `POST /admin/code-mobile`).
+String get motifServiceRequis => '${mobRefusServiceRequis.motif} ${mobRefusServiceRequis.geste}. (${mobRefusServiceRequis.code})';
+
 /// Demande à l'administrateur le nom, le profil et (pour un soignant) la fonction du téléphone à appairer. `null` : annulé.
 Future<AffectationMobile?> demanderAffectationMobile(BuildContext context,
     {String titre = 'Appairer un mobile', String libelleOk = 'Générer le code', List<UtilisateurAppairable>? utilisateurs}) async {
@@ -215,6 +218,8 @@ Future<AffectationMobile?> demanderAffectationMobile(BuildContext context,
       type: TypeChamp.select,
       col: ColChamp.plein,
       condition: (controle: 'profil', quand: const ['soignant']),
+      // ESSAI PILOTÉ DU 25/11/2026 : OBLIGATOIRE quand la fonction ouvre « Mon service » (règle du domaine `mobServiceRequis`, dérivée des écrans du profil) ; marqué « * » à l'écran.
+      requisSi: (v) => mobServiceRequis('${v['profil'] ?? ''}', '${v['fonction'] ?? ''}'),
       options: [const OptionChamp('', 'Aucun service (pas de « Mon service »)'), for (final s in hosServicesDeSoins()) OptionChamp(s, s)],
       // Texte d'aide retiré (Direction, 25/11/2026, image 173).
     ),
@@ -227,9 +232,12 @@ Future<AffectationMobile?> demanderAffectationMobile(BuildContext context,
       pied: (fermer) => [
             BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
             BoutonSigh(
+                key: const Key('mra-generer-mobile'),
                 libelle: libelleOk,
                 onPressed: () {
                   final r = ctl.valider();
+                  // Le service manquant d'un soignant se NOMME (code, motif, geste), jamais un « champ obligatoire » muet : c'est le refus que la mère rendrait.
+                  if (r == null && ctl.erreurs.containsKey('service') && '${ctl['service'] ?? ''}'.isEmpty) ctl.refuser('service', motifServiceRequis);
                   if (r != null) Navigator.of(context, rootNavigator: true).pop(r);
                 }),
           ]);

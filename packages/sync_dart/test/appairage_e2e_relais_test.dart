@@ -8,6 +8,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:sigh_domaine/sigh_domaine.dart' show hosServicesDeSoins;
 import 'package:sigh_sync/src/fileul.dart';
 import 'package:sigh_sync/src/mere.dart';
 import 'package:sigh_sync/src/mobile.dart';
@@ -219,7 +220,7 @@ void main() {
     });
 
     test('un MOBILE : code émis à la mère, saisi sur le téléphone, la ligne apparaît dans le tableau de la mère avec son profil', () async {
-      final code = await chez('POST', '/admin/code-mobile', {'etiquette': 'Tel Infirmier', 'profil': 'soignant', 'fonction': 'infirmier'});
+      final code = await chez('POST', '/admin/code-mobile', {'etiquette': 'Tel Infirmier', 'profil': 'soignant', 'fonction': 'infirmier', 'service': hosServicesDeSoins().first});
       expect(code['code'], isA<String>(), reason: '$code');
       final m = Mobile(ConfigMobile(port: 0, relais: relais!.url, dbChemin: ':memory:'));
       final (st, j) = await m.commande('POST /appairer', {'code': code['code'], 'cle': code['cle']}, const {});
@@ -321,7 +322,7 @@ void main() {
       final ligne = await appareilDe(f.uuid);
       expect(ligne!['utilisateur_libelle'], 'Awa Caisse (Caissier)');
       // Un mobile : code attribué, déclaré au relais (empreinte seule), saisi sur le téléphone ; la mère le relève PAR LE RELAIS.
-      final cm = await chez('POST', '/admin/code-mobile', {'etiquette': 'Tel Inf', 'profil': 'soignant', 'fonction': 'infirmier', 'utilisateur': 'USR007', 'utilisateur_libelle': 'Ines Soins (Infirmier)'});
+      final cm = await chez('POST', '/admin/code-mobile', {'etiquette': 'Tel Inf', 'profil': 'soignant', 'fonction': 'infirmier', 'service': hosServicesDeSoins().first, 'utilisateur': 'USR007', 'utilisateur_libelle': 'Ines Soins (Infirmier)'});
       expect(cm['statut'], 200, reason: '$cm');
       final m = Mobile(ConfigMobile(port: 0, relais: relais!.url, dbChemin: ':memory:'));
       expect((await m.commande('POST /appairer', {'code': cm['code'], 'cle': cm['cle']}, const {})).$1, 200);
