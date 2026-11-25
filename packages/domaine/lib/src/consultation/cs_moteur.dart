@@ -257,6 +257,9 @@ class ResultatFiche {
 
 /// `enregistrerFiche(v)` : la fiche est le RÉCAPITULATIF d'un dossier enregistré et la SEULE porte de prescription (médicaments, analyses,
 /// imagerie). Un échec de prescription DÉFAIT la consultation — rien n'est écrit à moitié.
+/// Les rubriques RÉDIGÉES de la fiche de consultation, passées à l'éditeur riche (audit et décision de la Direction du 25/11/2026) : leur texte brut garde son nom, leur mise en forme va sous `<nom>Riche`.
+const csRubriquesRedigeesFiche = ['resumeSyndromique', 'hypotheses', 'traitementEmblee', 'conduite'];
+
 ResultatFiche csEnregistrerFiche(
     StockCs s, Map<String, Object?> v, SessionCs session) {
   final p = csPatientParCode(s, v['patientCode']);
@@ -308,6 +311,9 @@ ResultatFiche csEnregistrerFiche(
     'hypotheses': _ou(v['hypotheses'], ''),
     'traitementEmblee': _ou(v['traitementEmblee'], ''),
     'conduite': _ou(v['conduite'], ''),
+    // La MISE EN FORME des rubriques rédigées (éditeur riche, 25/11/2026) : rangée à côté du texte brut, sous `<nom>Riche`, pour qu'une réouverture ou une impression la retrouve.
+    for (final k in csRubriquesRedigeesFiche)
+      if ('${v['${k}Riche'] ?? ''}'.trim().isNotEmpty) '${k}Riche': v['${k}Riche'],
     'pathologies': pathologies,
     'pathologiePrincipale': pathologies.first,
     'pathologiesLibelles': [

@@ -44,7 +44,7 @@ La ligne « Sanction NS 131 » du tiroir de calcul et du bulletin de paie devien
 | `cfa_organisation.dart` : répartition des secteurs imprimée | NS 145/08/DA/CBG/2026 | Idem |
 | `rhb_evaluations.dart`, `cfb_systeme.dart` : actions du journal | NS 131 | Donnée d'audit, pas un écran |
 
-À trancher par la Direction : garder ou retirer la référence sur ces pièces imprimées.
+~~À trancher par la Direction : garder ou retirer la référence sur ces pièces imprimées.~~ Tranché le 25/11/2026 : RETIRER la référence de toutes les pièces imprimées (la donnée de base reste) ; fait sur `tr-t71`, voir `validations-fiches-ns-grille-riche-25-11.md`.
 
 ## 5. Garde-fous
 

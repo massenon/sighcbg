@@ -62,10 +62,12 @@ List<ChampDef> champsDeModeleSpec(Object? modele) => [
               type: switch (f.type) {
                 'nombre' => TypeChamp.nombre,
                 'select' => TypeChamp.select,
-                'textarea' => TypeChamp.textarea,
+                // Un texte RÉDIGÉ (question « longtexte », conduite à tenir) : l'éditeur riche, toutes les spécialités (Direction, 25/11/2026) ; un champ court reste simple.
+                'textarea' => f.riche ? TypeChamp.texteRiche : TypeChamp.textarea,
                 'date' => TypeChamp.date,
                 _ => TypeChamp.texte,
               },
+              stockageTexte: f.riche,
               requis: f.requis,
               col: f.plein ? ColChamp.plein : ColChamp.demi,
               lignes: f.lignes,

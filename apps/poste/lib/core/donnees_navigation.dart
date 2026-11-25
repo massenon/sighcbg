@@ -103,7 +103,8 @@ class DonneesNavigation {
 
   /// « Propositions à valider » et « Grille salariale » (module RH, lot 4, Direction, 24/11/2026) : deux écrans de la rangée « Affectations et carrière », droits de lecture du « Personnel »
   /// (dérivés) ; décider relève du geste `rh_valider_remuneration`, régler la grille de `rh_regler_grille`, lire un montant de `rh_consulter_remuneration`. L'import du classeur de la grille
-  /// (`imp-grille-salariale`) se range à la rangée « Importation » et n'est ouvert qu'aux détenteurs de `rh_regler_grille` ([ecransReservesAGeste]).
+  /// (`imp-grille-salariale`) se range à la rangée « Importation » et n'est ouvert qu'aux détenteurs de `rh_importer_grille` ([ecransReservesAGeste] ; validation de la Direction du 25/11/2026 :
+  /// la RH importe la grille, elle seule ; le geste de régler la grille ne suffit pas).
   static const String ecranRemunerationsAValider = rem.ecranRemunerationsAValider;
   static const String ecranGrilleSalariale = rem.ecranGrilleSalariale;
   static const String ecranImportGrilleSalariale = 'imp-grille-salariale';
@@ -139,7 +140,7 @@ class DonneesNavigation {
   static const Map<String, String> ecransOuvertsParGeste = {ecranRemboursementsCaisse: gesteCaisseValiderBonRetour, ecranSessionsCaisse: gesteCaisseSession};
 
   /// Les écrans RÉSERVÉS à un geste (écran → geste) : seuls ses détenteurs les ouvrent, quel que soit le droit de l'écran modèle.
-  static const Map<String, String> ecransReservesAGeste = {ecranParametresCaisse: gesteCaisseParametres, ecranStatsRh: gesteRhStatistiques, ecranImportGrilleSalariale: gesteRhReglerGrille};
+  static const Map<String, String> ecransReservesAGeste = {ecranParametresCaisse: gesteCaisseParametres, ecranStatsRh: gesteRhStatistiques, ecranImportGrilleSalariale: gesteRhImporterGrille};
 
   /// « Éléments médicaux » (Direction, 23/11/2026) : l'écran des référentiels d'allergies et d'antécédents, ajouté à la rangée « Patients & Dossier médical » (domaine Soins) juste après
   /// « Antécédents & allergies » dont il reçoit les droits (lecture, écriture, archivage) : un écran voisin du même module, sans entrée dans `rbac.json`.

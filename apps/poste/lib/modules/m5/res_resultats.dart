@@ -568,7 +568,7 @@ class _EtatResultats extends State<EcranResultats> {
   // --- La rectification ---------------------------------------------------------------------------------------------
 
   void _demanderRectification(BuildContext ctx, ContexteEcran c, Fiche r,
-      Map<String, Object?> valeurs, String commentaire) {
+      Map<String, Object?> valeurs, String commentaire, [Map<String, Object?> riches = const {}]) {
     final motif = ControleurFormulaire([
       const ChampDef(
           nom: 'motif',
@@ -641,6 +641,8 @@ class _EtatResultats extends State<EcranResultats> {
                     return;
                   }
                   _ecrire(c, r, g);
+                  // La mise en forme des textes rédigés suit la version rectificative (le texte brut, lui, est dans les valeurs que la rectification écrit).
+                  if (riches.values.any((x) => x != null)) c.magasin.collection('demandesAnalyses').mettreAJour(r['id'], riches, journaliser: false);
                   c.magasin.journaliser('Rectification de résultat', 'M5', 'ResultatAnalyse',
                       '${r['reference']}', {'version': version, 'valeurs': r['valeurs']},
                       {'version': version + 1, 'motif': v['motif']});
@@ -681,14 +683,14 @@ class _EtatResultats extends State<EcranResultats> {
             ecran: ctx,
             demande: r,
             variables: variables,
-            surEnregistrer: (valeurs, resume, anormales, general, valideur, valider) =>
-                _enregistrer(ctx, c, r, valeurs, resume, anormales, general, valideur, valider),
-            surRectifier: (valeurs, general) =>
-                _demanderRectification(ctx, c, r, valeurs, general)));
+            surEnregistrer: (valeurs, resume, anormales, general, valideur, valider, riches) =>
+                _enregistrer(ctx, c, r, valeurs, resume, anormales, general, valideur, valider, riches),
+            surRectifier: (valeurs, general, riches) =>
+                _demanderRectification(ctx, c, r, valeurs, general, riches)));
   }
 
   void _enregistrer(BuildContext ctx, ContexteEcran c, Fiche r, Map<String, Object?> valeurs,
-      String resume, int anormales, String general, String valideur, bool valider) {
+      String resume, int anormales, String general, String valideur, bool valider, [Map<String, Object?> riches = const {}]) {
     final maintenant = c.aujourdhui.toUtc().toIso8601String();
     final undo = c.magasin.collection('demandesAnalyses').mettreAJour(r['id'], {
       'valeurs': valeurs,
@@ -697,6 +699,7 @@ class _EtatResultats extends State<EcranResultats> {
       'conclusion': anormales > 0 ? 'Anormal' : 'Normal',
       'anormales': anormales,
       'commentaireGeneral': general.isEmpty ? null : general,
+      ...riches,
       'laborantin': valideur,
       // PREMIER VERROU SEULEMENT. La validation biologique est un second geste, porté depuis l'onglet dédié après relecture.
       'etatAnalyse': valider ? 'valide_technique' : 'saisi',
@@ -721,7 +724,7 @@ class _EtatResultats extends State<EcranResultats> {
 }
 
 typedef _SurEnregistrer = void Function(Map<String, Object?> valeurs, String resume,
-    int anormales, String general, String valideur, bool valider);
+    int anormales, String general, String valideur, bool valider, Map<String, Object?> riches);
 
 /// Le corps de la modale de saisie : une ligne par variable (champ qui convient au type, unité, références du LOT en service à la date de la
 /// demande, écart calculé À LA SAISIE), le commentaire général du compte rendu et le validateur.
@@ -740,7 +743,7 @@ class _ModaleSaisie extends StatefulWidget {
   final Fiche demande;
   final List<Fiche> variables;
   final _SurEnregistrer surEnregistrer;
-  final void Function(Map<String, Object?> valeurs, String general) surRectifier;
+  final void Function(Map<String, Object?> valeurs, String general, Map<String, Object?> riches) surRectifier;
 
   @override
   State<_ModaleSaisie> createState() => _EtatModaleSaisie();
@@ -752,6 +755,13 @@ class _EtatModaleSaisie extends State<_ModaleSaisie> {
   };
   final Map<String, TextEditingController> _libres = {};
   final TextEditingController _general = TextEditingController();
+
+  /// LA MISE EN FORME DES TEXTES RÉDIGÉS (décision de la Direction du 25/11/2026 : résultats « texte » et commentaire du laboratoire à l'éditeur riche). Le texte brut reste où il était
+  /// (`valeurs[code]`, `commentaireGeneral` : bornes, résumé, impression, exports inchangés) ; le document Delta est rangé à côté (`valeursRiche[code]`, `commentaireGeneralRiche`).
+  late final Map<String, String> _riches = {
+    for (final e in ((widget.demande['valeursRiche'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}',
+  };
+  String _generalRiche = '';
   String _motif = '';
   late String _valideur;
   late final List<String> _valideurs = [
@@ -839,14 +849,16 @@ class _EtatModaleSaisie extends State<_ModaleSaisie> {
           onChanged: (t) => setState(() => _saisies[code] = t));
     }
     if (type == 'texte') {
-      return TextField(
+      // Un résultat RÉDIGÉ : l'éditeur riche (25/11/2026). Un ancien résultat en texte brut s'ouvre converti sans perte ; le texte brut reste la valeur du résultat.
+      return EditeurTexteRiche(
           key: Key('res:champ:$code'),
-          controller: ctl,
-          minLines: 2,
-          maxLines: 2,
-          style: styleSaisie,
-          decoration: deco(),
-          onChanged: (t) => setState(() => _saisies[code] = t));
+          valeur: _riches[code] ?? deltaDeValeur(_saisies[code]),
+          hauteur: 120,
+          onChanged: (d) => setState(() {
+                _riches[code] = d;
+                _saisies[code] = texteRicheVide(d) ? '' : texteRicheEnTexte(d);
+                ctl.text = '${_saisies[code]}';
+              }));
     }
     return TextField(
         key: Key('res:champ:$code'),
@@ -896,12 +908,24 @@ class _EtatModaleSaisie extends State<_ModaleSaisie> {
     // Une RECTIFICATION si le résultat était déjà validé biologiquement — jamais un écrasement.
     if (estRendu(_r['etatAnalyse'])) {
       Navigator.of(context).pop();
-      widget.surRectifier({..._saisies}, _general.text);
+      widget.surRectifier({..._saisies}, _general.text, _champsRiches);
       return;
     }
     Navigator.of(context).pop();
     widget.surEnregistrer(
-        {..._saisies}, resume, anormales.length, _general.text, _valideur, valider);
+        {..._saisies}, resume, anormales.length, _general.text, _valideur, valider, _champsRiches);
+  }
+
+  /// Les champs de mise en forme à écrire à côté du texte brut (vides : `null`, rien n'est gardé d'un texte effacé).
+  Map<String, Object?> get _champsRiches {
+    final valeurs = {
+      for (final e in _riches.entries)
+        if (!texteRicheVide(e.value) && widget.variables.any((v) => '${v['code']}' == e.key && v['type'] == 'texte')) e.key: e.value
+    };
+    return {
+      'valeursRiche': valeurs.isEmpty ? null : valeurs,
+      'commentaireGeneralRiche': texteRicheVide(_generalRiche) || _general.text.trim().isEmpty ? null : _generalRiche,
+    };
   }
 
   Widget _cellule(Widget w, {bool droite = false}) => Padding(
@@ -1030,17 +1054,22 @@ class _EtatModaleSaisie extends State<_ModaleSaisie> {
                 ],
                 surChange: (x) => setState(() {
                       _motif = x;
-                      if (_motif.isNotEmpty) _general.text = _motif;
+                      if (_motif.isNotEmpty) {
+                        _general.text = _motif;
+                        _generalRiche = texteRicheDepuisTexte(_motif);
+                      }
                     })),
             const SizedBox(height: 8),
-            TextField(
+            // Le commentaire du laboratoire est un texte rédigé : l'éditeur riche (25/11/2026), texte brut gardé sous `commentaireGeneral`.
+            EditeurTexteRiche(
                 key: const Key('res:general'),
-                controller: _general,
-                minLines: 2,
-                maxLines: 2,
-                style: styleSaisie,
-                decoration: decorationChamp(
-                    indicatif: 'Commentaire libre sur l’échantillon ou le compte rendu')),
+                valeur: _generalRiche,
+                hauteur: 120,
+                indicatif: 'Commentaire libre sur l’échantillon ou le compte rendu',
+                onChanged: (d) => setState(() {
+                      _generalRiche = d;
+                      _general.text = texteRicheVide(d) ? '' : texteRicheEnTexte(d);
+                    })),
           ])),
       const SizedBox(height: 12),
       const LibelleChamp('Validé par'),

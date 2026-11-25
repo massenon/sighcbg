@@ -521,6 +521,11 @@ const String gesteRhStatistiques = 'rh_statistiques';
 /// droits du domaine RH au rôle RH).
 const String gesteRhReglerGrille = 'rh_regler_grille';
 
+/// IMPORTER LA GRILLE SALARIALE par classeur (écran `imp-grille-salariale`, jeu de la grille), ELLE SEULE : ni le personnel ni les autres jeux (validation de la Direction du 25/11/2026 :
+/// « le rôle RH reçoit le droit d'importer la grille salariale »). La validation d'une rémunération reste à la Direction (`rh_valider_remuneration`, inchangé). Origine : la RH et l'administrateur ;
+/// réglable par la fiche de rôle. Sans ce geste, personne n'importe la grille, pas même le détenteur de `rh_regler_grille`.
+const String gesteRhImporterGrille = 'rh_importer_grille';
+
 /// Le référentiel des gestes réservés. Une donnée du domaine : le code l'interroge, il ne recopie jamais ses identifiants ni ses rôles d'origine.
 const List<GesteReserve> gestesReserves = [
   GesteReserve(
@@ -1381,7 +1386,15 @@ const List<GesteReserve> gestesReserves = [
       module: 'M10',
       ecran: '',
       rolesDefaut: ['rh', 'da', 'direction'],
-      aide: 'Poser une nouvelle version datée de la grille salariale (catégories, échelons, coefficients, valeur de référence, règle de passage d’échelon, motif), ou l’importer par classeur. Une version ne se réécrit jamais. Origine : la RH, la DAF et la Direction.'),
+      aide: 'Poser une nouvelle version datée de la grille salariale (catégories, échelons, coefficients, valeur de référence, règle de passage d’échelon, motif). Une version ne se réécrit jamais ; l’import par classeur relève du geste « Importer la grille salariale ». Origine : la RH, la DAF et la Direction.'),
+  GesteReserve(
+      id: gesteRhImporterGrille,
+      libelle: 'Importer la grille salariale',
+      module: 'M10',
+      // L'écran d'import est AJOUTÉ par le poste (absent du manifeste de base) : le geste suit son module, comme les autres gestes RH.
+      ecran: '',
+      rolesDefaut: ['rh', 'admin'],
+      aide: 'Importer le classeur de la grille salariale (écran « Importation de la grille salariale »), elle seule : ni le personnel ni les autres jeux. La validation d’une rémunération reste à la Direction. Origine : la RH et l’administrateur ; réglable par la fiche de rôle.'),
 ];
 
 GesteReserve? gesteReserve(String id) {

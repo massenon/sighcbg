@@ -693,8 +693,14 @@ Future<void> imprimerDossier(BuildContext ctx, Fiche d) {
 
   titre('Anamnèse');
   rub('Motif de consultation', d['motifVenue']);
-  rub('Histoire de la maladie', d['histoire']);
-  rub('Traitements en cours et habituels', d['traitementEnCours']);
+  // Les rubriques rédigées (éditeur riche, 25/11/2026) s'impriment avec leur mise en forme ; une fiche d'avant garde son texte brut.
+  void rubRiche(String t, String nom) {
+    blocs.add(BlocTexte('$t :', gras: true));
+    blocs.add(blocTexteOuRiche(d, nom));
+  }
+
+  rubRiche('Histoire de la maladie', 'histoire');
+  rubRiche('Traitements en cours et habituels', 'traitementEnCours');
   titre('Antécédents');
   for (final cat in csCategoriesAntecedent) {
     rub('${cat['label']}', d['ant_${cat['code']}']);

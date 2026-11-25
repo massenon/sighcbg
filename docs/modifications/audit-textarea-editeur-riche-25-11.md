@@ -28,28 +28,39 @@ Recensement : `grep TypeChamp.textarea` dans `apps/poste/lib/modules` (178 champ
 | Comptes rendus de maternité (`m4-comptes-rendus`) | Zones rédigées des modèles (genre « zone ») | `m4/mat_comptes_rendus.dart` | Comptes rendus |
 | Contre-référence (`m1`, écran de contre-référence) | Observations et conseils à l'attention du centre de référence | `m1/releves.dart` | Lettre au centre de référence |
 
-## 2. À décider (la Direction tranche)
+## 2. Décidé par la Direction le 25/11/2026 (ancienne liste « à décider »)
 
-| Écran | Champ | Fichier | Pourquoi l'hésitation |
+Décision (`docs/prd/DECISIONS-2026-11-21.md`, « Validations et décisions du 25/11/2026 », ligne « Éditeur de texte riche ») : **tous les documents rédigés** passent à l'éditeur riche, cliniques (anesthésie, consultation pré-anesthésique, laboratoire, TOUTES les spécialités) et administratifs (procès-verbaux, fiches de poste, notes de service, etc.) ; **les champs courts, motifs et libellés restent simples**. Même mécanisme que le premier lot (`stockageTexte`, `blocTexteOuRiche`).
+
+| Écran | Champ | Fichier | Décision |
 |---|---|---|---|
-| Compte rendu opératoire | Diagnostic peropératoire, Intervention chirurgicale, Anesthésie | `m3/bloc_cro.dart` | Deux lignes chacun ; partie du compte rendu, mais souvent un libellé |
-| Compte rendu d'anesthésie | Agents et produits, Incidents per-opératoires, Surveillance per-opératoire, État au réveil | `m3/bloc_cra.dart` | Listes courtes ou compte rendu selon l'anesthésiste |
-| Consultation pré-anesthésique | Antécédents anesthésiques, Observations et réserves | `m3/bloc_cpa.dart` | Idem |
-| Avis médical (sortie contre avis) | Motif invoqué, Risques exposés au patient | `m3/bloc_avis_medical.dart` | Texte signé par le patient : la forme simple est peut-être voulue |
-| Fiche de consultation | Hypothèses diagnostiques, Traitement d'emblée, Diagnostic retenu | `m2/cs_fiche.dart` | Le diagnostic est court et lu par les statistiques ; le traitement est une liste |
-| Dossier de consultation | Traitements en cours, Enquête sociale, Antécédents du procréateur, antécédents et observations d'examen par appareil (champs engendrés) | `m2/cs_dossiers.dart` | Champs nombreux et courts ; l'éditeur alourdirait la page |
-| Rapport médical | Traitement d'entrée, Examens paracliniques, Traitement réajusté, Traitement de sortie, Hypothèses | `m3/surv_rapport.dart` | Listes de traitements plutôt que récit |
-| Suivi de maternité | Examen clinique (post-partum), État du nouveau-né, Symptômes et signes | `m4/mat_suivis.dart` | Relevés courts |
-| Référence | Symptômes dominants / diagnostic, Traitements donnés, Observations | `m1/releves.dart` | La contre-référence est passée ; la référence reste à trancher |
-| Contre-référence | Diagnostic d'entrée, Diagnostic de sortie | `m1/releves.dart` | Courts |
-| Transfusion | Conclusion | `m3/surv_transfusion.dart` | Une ligne en général |
-| Certificats délivrés | Texte du certificat corrigé, Mentions portées sur la pièce | `m1/pieces.dart` | La délivrance est déjà riche ; la correction d'une pièce émise suit sa propre règle (pièce figée) |
-| Compte rendu d'imagerie | Variables du modèle de genre « zone » (dans une rubrique) | `m2/cr_saisie.dart` | Souvent une mesure commentée ; les rubriques rédigées sont passées |
-| Laboratoire, saisie des résultats | Résultat de type « texte », Commentaire général | `m5/res_resultats.dart` (`TextField`) | Valeurs de résultat lues par les bornes et l'impression du résultat |
-| Registres administratifs | Ordre du jour, Résolutions adoptées | `m13/adm_registres.dart` | Procès-verbal : document rédigé, mais hors du périmètre clinique demandé |
-| Fiches de poste | Textes réglementaires, Résumé, Relations, Environnement, Diplômes, Savoir-faire, Savoir-être | `m10/rha_fiches_poste.dart` | Document RH imprimé ; à voir avec la DRH |
-| Évaluations | Observations de l'évaluateur | `m10/rhb_evaluations.dart` | Idem |
-| Fiches d'aide | Pas à pas, Définition | `cfg/cfg_fiches_aide.dart` | Aide rédigée ; l'affichage de l'aide lit du texte brut |
+| Compte rendu opératoire | Diagnostic peropératoire, Intervention chirurgicale, Anesthésie | `m3/bloc_cro.dart` | court : simple (libellés de deux lignes ; le compte rendu proprement dit est riche) |
+| Compte rendu d'anesthésie | Agents et produits, Incidents per-opératoires, Surveillance per-opératoire, État au réveil | `m3/bloc_cra.dart` | **remplacé** (impression avec mise en forme) |
+| Consultation pré-anesthésique | Antécédents anesthésiques, Observations et réserves | `m3/bloc_cpa.dart` | **remplacé** (impression avec mise en forme) |
+| Avis médical (sortie contre avis) | Risques exposés au patient | `m3/bloc_avis_medical.dart` | **remplacé** |
+| Avis médical (sortie contre avis) | Motif invoqué | `m3/bloc_avis_medical.dart` | court : simple (motif) |
+| Fiche de consultation | Hypothèses diagnostiques, Traitement d'emblée | `m2/cs_fiche.dart` | **remplacé** ; le moteur (`csEnregistrerFiche`) garde désormais `<nom>Riche` des quatre rubriques rédigées (`csRubriquesRedigeesFiche`) : la limite signalée au § « compatibilité » est levée pour la fiche |
+| Fiche de consultation | Diagnostic retenu | `m2/cs_fiche.dart` | court : simple (lu par les statistiques) |
+| Dossier de consultation | Traitements en cours, Enquête sociale, rubriques du chirurgien | `m2/cs_dossiers.dart` | **remplacé** (impression du dossier avec mise en forme pour l'histoire et les traitements) |
+| Dossier de consultation | Antécédents par catégorie, antécédents du procréateur, temps d'examen par appareil, examen obstétrical | `m2/cs_dossiers.dart` | court : simple (relevés de deux lignes, structurés et recomposés par appareil) |
+| Rapport médical | Hypothèses, Traitement d'entrée, Examens paracliniques, Traitement réajusté, Traitement de sortie | `m3/surv_rapport.dart` | **remplacé** (toutes les rubriques s'impriment par `blocTexteOuRiche`) |
+| Rapport médical | Motif, Diagnostic retenu, Diagnostic de sortie | `m3/surv_rapport.dart` | court : simple |
+| Suivi de maternité | Examen clinique (post-partum), État du nouveau-né, Symptômes et signes | `m4/mat_suivis.dart` | **remplacé** |
+| Référence | Symptômes dominants / diagnostic, Traitements donnés, Observations | `m1/releves.dart` | **remplacé** (impression avec mise en forme) |
+| Contre-référence | Diagnostic d'entrée, Diagnostic de sortie | `m1/releves.dart` | court : simple |
+| Transfusion | Conclusion | `m3/surv_transfusion.dart` | **remplacé** (`conclusionRiche` écrit avec la fiche) |
+| Certificats délivrés | Texte du certificat corrigé, Mentions portées sur la pièce, mentions de trame | `m1/pieces.dart` | court : simple (toléré) : le corps d'un type à texte riche passe déjà par l'éditeur ; ce champ libre est composé avec la trame (`patComposerContenu`) et figé à la délivrance. À porter avec le circuit des pièces certifiantes |
+| Compte rendu d'imagerie | Variables du modèle de genre « zone » | `m2/cr_saisie.dart` | **remplacé** (la mise en forme est retirée des valeurs mesurées et rangée à côté ; relue à la réouverture) |
+| Laboratoire, saisie des résultats | Résultat de type « texte », Commentaire général | `m5/res_resultats.dart` | **remplacé** (`EditeurTexteRiche` ; texte brut inchangé dans `valeurs` et `commentaireGeneral`, mise en forme sous `valeursRiche` et `commentaireGeneralRiche`, suivie par la rectification) |
+| Toutes les spécialités (ruban Soins : cardiologie, pédiatrie, gynécologie, neurologie, médecine du travail…) | Questions « longtexte » du modèle, Conduite à tenir | `m2/sp_commun.dart`, domaine `spec_moteur.dart` | **remplacé** (`SpecChamp.riche` ; `conduiteRiche` et `reponsesRiche` sur la pièce ; impression de la conduite avec mise en forme) |
+| Toutes les spécialités | Antécédents (deux lignes), diagnostic | idem | court : simple |
+| Registres administratifs (procès-verbaux) | Ordre du jour, Résolutions adoptées | `m13/adm_registres.dart` | **remplacé** (impression avec mise en forme) |
+| Fiches de poste | Textes réglementaires, Résumé, Relations internes et externes, Environnement, Diplômes, Savoir-faire, Savoir-être | `m10/rha_fiches_poste.dart` | **remplacé** (imprimés en tableau : le texte brut garde puces et numéros) |
+| Évaluations | Observations de l'évaluateur | `m10/rhb_evaluations.dart` | court : simple (deux lignes) |
+| Fiches d'aide | Pas à pas, Définition | `cfg/cfg_fiches_aide.dart` | court : simple (lus tels quels par l'assistant, une étape par ligne) |
+| Notes de service | — | `m13` | sans objet : le logiciel ne rédige pas de note de service (écran de consultation, aucune saisie) |
+
+Cliquet : `apps/poste/test/textarea_documents_rediges_test.dart` échoue si un `TypeChamp.textarea` apparaît dans un fichier sans être décidé (liste fermée des champs simples, avec motif, fichier par fichier), ou si un champ remplacé revient en champ simple.
 
 ## 3. Gardés en champ simple
 

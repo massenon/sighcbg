@@ -37,7 +37,7 @@ void verifierPerimetre(DonneesNavigation dn, DroitsGestes g) {
   }
   // Tous les gestes du module RH, la consultation de la rémunération comprise (la RH propose, valide et consulte).
   for (final geste in [gesteRhAffecterPoste, gesteRhCloturerAffectation, gesteRhProposerRemuneration, gesteRhValiderRemuneration, gesteRhConsulterRemuneration,
-    gesteRhConsulterCarriere, gesteRhStatistiques, gesteRhReglerGrille, gesteRhEtapeSurveillant, gesteRhEtapeDaf]) {
+    gesteRhConsulterCarriere, gesteRhStatistiques, gesteRhReglerGrille, gesteRhImporterGrille, gesteRhEtapeSurveillant, gesteRhEtapeDaf]) {
     expect(g.peut('rh', geste), isTrue, reason: geste);
   }
 }

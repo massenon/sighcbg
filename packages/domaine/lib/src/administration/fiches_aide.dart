@@ -10,7 +10,7 @@
 ///  * la VALIDATION est un geste réservé ([gesteFichesAideValider]), distinct de la rédaction (le droit d'écrire l'écran) : l'auteur d'une fiche ne la valide pas ;
 ///  * une fiche qui engage un PROFESSIONNEL (la check-liste du bloc, Q94) porte un `domainePro` : sa validation exige le geste de ce professionnel ([DomaineProFicheAide.geste]) ET un champ
 ///    « validé par (professionnel) » non vide et daté. La Direction ne valide pas à la place d'un chirurgien ;
-///  * le CONTENU des neuf fiches attendues est rédigé dans `fiches_aide_redigees.dart` (livré « proposé », jamais validé) ; la liste des fiches ATTENDUES ([fichesAideAttendues], relue du document des 100 questions) dit ce qui manque ou attend, avec son statut CALCULÉ ;
+///  * le CONTENU des neuf fiches attendues est rédigé dans `fiches_aide_redigees.dart` (huit fiches livrées « validées » par la Direction le 25/11/2026 ([fichesAideValideesParLaDirection]), la check-liste du bloc livrée « proposée ») ; la liste des fiches ATTENDUES ([fichesAideAttendues], relue du document des 100 questions) dit ce qui manque ou attend, avec son statut CALCULÉ ;
 ///  * la VALIDATION EN MASSE (« Tout valider ») répète le geste unitaire ; la fiche d'un professionnel n'y est validée que par ce professionnel ([validerFicheAideEnMasse]).
 ///
 /// Fonctions PURES : le poste y branche sa collection, son journal et la matrice ; la mère Dart et le banc Node en reprennent la règle d'écriture ([refusEcritureFicheAide]), à l'identique.
@@ -38,6 +38,41 @@ const List<String> ficheAideChampsValidation = ['validateurId', 'validePar', 'va
 
 /// Les champs de CONTENU : une fiche validée ne les réécrit plus.
 const List<String> ficheAideChampsContenu = ['type', 'titre', 'motsCles', 'roles', 'ecrans', 'etapes', 'definition', 'domainePro', 'questionAttendue', 'remplace'];
+
+/// L'auteur des fiches livrées : une mention, pas un compte (personne ne peut donc s'en dire l'auteur pour échapper à « l'auteur ne valide pas »).
+const String ficheAideRedigeeAuteurId = 'redaction-livree';
+const String ficheAideRedigeeAuteurNom = 'Rédaction livrée avec le logiciel';
+
+/// LA VALIDATION LIVRÉE DE LA DIRECTION (25/11/2026, DECISIONS-2026-11-21, « Validations et décisions du 25/11/2026 ») : la Direction a relu et VALIDÉ, telles quelles, les fiches rédigées des
+/// questions Q4, Q29, Q58, Q64, Q68, Q80, Q84 et Q99. Elles sont livrées à l'état `validee`, avec un validateur NOMMÉ (« Direction ») et la date de sa validation ; le validateur est une mention
+/// (aucun compte), distincte de l'auteur (« l'auteur ne valide pas » tient). La fiche Q94 (check-liste du bloc) n'en fait PAS partie : seul le professionnel nommé la rend citable.
+const List<int> fichesAideValideesParLaDirection = [4, 29, 58, 64, 68, 80, 84, 99];
+const String ficheAideValidationLivreeId = 'validation-livree-direction';
+const String ficheAideValidationLivreePar = 'Direction';
+
+/// Le jour de la validation de la Direction : une MÉTADONNÉE de la décision (portée sur la fiche, citée par l'assistant), jamais une règle de calcul.
+final DateTime ficheAideValidationLivreeJourValideLe = DateTime.utc(2026, 11, 25);
+final String ficheAideValidationLivreeLe = _iso(ficheAideValidationLivreeJourValideLe);
+const String ficheAideValidationLivreeMotif = 'Validation livrée de la Direction (fiche validée telle quelle, à la date portée sur la fiche)';
+
+/// Les champs de validation que porte une fiche livrée validée par la Direction.
+final Map<String, Object?> ficheAideValidationLivree = Map.unmodifiable({
+  'statut': ficheAideValidee,
+  'validateurId': ficheAideValidationLivreeId,
+  'validePar': ficheAideValidationLivreePar,
+  'valideLe': ficheAideValidationLivreeLe,
+});
+
+/// L'écriture porte-t-elle EXACTEMENT la validation livrée de la Direction, sur une fiche livrée (auteur = la rédaction livrée) d'une des huit questions ? C'est la seule validation qu'un poste
+/// rattaché écrit sans dépôt : chaque poste la pose à l'identique au chargement (déterministe), elle n'est l'acte d'aucun agent du poste. [champs] : ce que l'opération écrit ; [actuelle] : la
+/// fiche telle que la mère la connaît.
+bool estValidationLivreeDirection(Map<String, Object?> champs, {Map<String, Object?>? actuelle}) {
+  Object? v(String k) => champs.containsKey(k) ? champs[k] : actuelle?[k];
+  if ('${v('validateurId')}' != ficheAideValidationLivreeId || '${v('validePar')}' != ficheAideValidationLivreePar || '${v('valideLe')}' != ficheAideValidationLivreeLe) return false;
+  if ('${v('statut')}' != ficheAideValidee || '${v('auteurId')}' != ficheAideRedigeeAuteurId) return false;
+  if (_plein(v('professionnel')) || _plein(v('professionnelLe')) || _plein(v('domainePro'))) return false;
+  return fichesAideValideesParLaDirection.any((n) => '$n' == '${v('questionAttendue')}');
+}
 
 /// Un domaine qui engage un PROFESSIONNEL nommé : la fiche qui le porte ne se valide qu'avec le geste de ce professionnel et son nom daté.
 class DomaineProFicheAide {
@@ -404,14 +439,16 @@ VerdictFicheAide archiverFicheAide({required Map<String, Object?>? fiche, requir
 ({String code, String motif, String geste})? refusEcritureFicheAide(String type, Map<String, Object?> champs, {Map<String, Object?>? actuelle}) {
   bool change(String k) => champs.containsKey(k) && champs[k] != null && '${champs[k]}' != '${actuelle?[k]}';
   final validation = ficheAideChampsValidation.any(change) || (champs['statut'] == ficheAideValidee && actuelle?['statut'] != ficheAideValidee);
-  if (validation) {
+  // La validation LIVRÉE de la Direction (25/11/2026) est posée à l'identique par chaque poste au chargement : elle passe, le contenu restant protégé par les gardes ci-dessous.
+  final livree = validation && estValidationLivreeDirection(champs, actuelle: actuelle) && (actuelle == null || !ficheAideChampsContenu.any(change));
+  if (validation && !livree) {
     return (
       code: 'validation_reservee_mere',
       motif: 'La validation d’une fiche d’aide ne s’écrit pas depuis un poste rattaché : elle se dépose, et la mère la rejoue (elle seule écrit la validation, après avoir vérifié le geste réservé et que l’auteur n’est pas le validateur).',
       geste: 'Utiliser « Valider » : la demande est transmise à la mère, qui répond sur la fiche.'
     );
   }
-  if (type == 'creer' && champs['statut'] != null && champs['statut'] != ficheAideProposee) {
+  if (type == 'creer' && champs['statut'] != null && champs['statut'] != ficheAideProposee && !livree) {
     return (code: 'validation_reservee_mere', motif: 'Une fiche naît « proposée » : seule la mère l’écrit validée, sur une demande de validation déposée.', geste: 'Écrire la fiche, puis demander sa validation.');
   }
   if (actuelle?['statut'] == ficheAideValidee && ficheAideChampsContenu.any(change)) {

@@ -8,7 +8,7 @@ import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m1/commun_m1.dart' show imprimerM1;
-import '../../impression/piece.dart' show BlocTexte, Signature;
+import '../../impression/piece.dart' show BlocTexte, Signature, blocTexteOuRiche;
 import 'ag_commun.dart';
 import 'sp_commun.dart';
 
@@ -343,7 +343,8 @@ class EcranSpecialiteConsultation extends StatelessWidget with EcranMaquette {
                         BlocTexte('Motif : ${r['motif'] ?? ''}'),
                         for (final l in lisibles) BlocTexte('${l.libelle} : ${l.valeur}'),
                         BlocTexte('Diagnostic : ${r['diagnostic'] ?? ''}', gras: true),
-                        if (specVrai(r['conduite'])) BlocTexte('Conduite à tenir : ${r['conduite']}'),
+                        // La conduite à tenir est un texte rédigé : imprimée avec sa mise en forme (titres, listes, gras) quand elle la porte, sinon son texte brut.
+                        if (specVrai(r['conduite'])) ...[const BlocTexte('Conduite à tenir :', gras: true), blocTexteOuRiche(r, 'conduite')],
                       ],
                       signatures: [Signature('Le Praticien', nom: '${r['medecin']}', mention: 'Signature et cachet')])),
               if (c.droit.annuler)

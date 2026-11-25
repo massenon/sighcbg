@@ -66,7 +66,7 @@ class EcranTransfusion extends StatelessWidget with EcranMaquette {
         const ChampDef(
             nom: 'conclusion',
             libelle: 'Conclusion',
-            type: TypeChamp.textarea,
+            type: TypeChamp.texteRiche, stockageTexte: true,
             requis: true,
             col: ColChamp.plein),
       ];
@@ -93,6 +93,8 @@ class EcranTransfusion extends StatelessWidget with EcranMaquette {
       'incident': v['incident'] == true,
       'natureIncident': v['natureIncident'],
       'conclusion': v['conclusion'],
+      // La conclusion est un texte rédigé (éditeur riche, 25/11/2026) : le texte brut sous `conclusion`, la mise en forme à côté.
+      if ('${v['conclusionRiche'] ?? ''}'.isNotEmpty) 'conclusionRiche': v['conclusionRiche'],
     };
   }
 

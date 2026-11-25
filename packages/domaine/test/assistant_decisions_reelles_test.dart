@@ -420,7 +420,7 @@ void main() {
     });
   });
 
-  group('fiches d’aide (Q4, Q29, Q58, Q64, Q68, Q80, Q84, Q94) et de définition (Q99) : le MÉCANISME est prêt, sans fiche validée (les neuf sont rédigées, en attente de validation)', () {
+  group('fiches d’aide (Q4, Q29, Q58, Q64, Q68, Q80, Q84, Q94) et de définition (Q99) : le MÉCANISME, sur le magasin de mesure qui ne porte aucune fiche (les fiches livrées, huit validées par la Direction le 25/11/2026, sont éprouvées dans fiches_aide_redigees_test)', () {
     const aides = [4, 29, 58, 64, 68, 80, 84, 94];
     test('sans fiche validée : « pas de fiche », jamais une réponse de mémoire (les neuf questions)', () {
       for (final n in [...aides, 99]) {

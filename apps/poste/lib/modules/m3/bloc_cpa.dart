@@ -62,7 +62,7 @@ class EcranCpa extends StatefulWidget with EcranMaquette {
         const ChampDef(
             nom: 'antecedentsAnesthesiques',
             libelle: 'Antécédents anesthésiques',
-            type: TypeChamp.textarea,
+            type: TypeChamp.texteRiche, stockageTexte: true,
             lignes: 2,
             requis: true,
             aide: '« Aucun » se dit — un champ vide ne distingue pas l’absence d’antécédent de l’oubli.'),
@@ -80,7 +80,7 @@ class EcranCpa extends StatefulWidget with EcranMaquette {
         const ChampDef(
             nom: 'observations',
             libelle: 'Observations et réserves',
-            type: TypeChamp.textarea,
+            type: TypeChamp.texteRiche, stockageTexte: true,
             lignes: 2,
             aide: 'Obligatoires dès que la conclusion n’est pas « Apte à l’anesthésie ».'),
         const ChampDef(nom: 'anesthesiste', libelle: 'Anesthésiste', requis: true),
@@ -104,11 +104,13 @@ class EcranCpa extends StatefulWidget with EcranMaquette {
         ('Technique proposée', '${r['technique']}'),
       ],
       blocs: [
-        BlocTexte('Antécédents anesthésiques : ${_ou(r['antecedentsAnesthesiques'])}'),
+        // Rubrique rédigée (éditeur riche, 25/11/2026) : imprimée avec sa mise en forme, sinon son texte brut.
+        const BlocTexte('Antécédents anesthésiques :', gras: true),
+        blocTexteOuRiche(r, 'antecedentsAnesthesiques'),
         BlocTexte('Allergies : ${_ou(r['allergies'])}'),
         BlocTexte('Consigne de jeûne pré-opératoire : ${r['jeuneConsigne'] == true ? 'donnée' : 'NON donnée'}'),
         BlocTexte('Conclusion : ${r['conclusion']}', gras: true),
-        if ('${r['observations'] ?? ''}'.isNotEmpty) BlocTexte('Réserves : ${r['observations']}'),
+        if ('${r['observations'] ?? ''}'.isNotEmpty) ...[const BlocTexte('Réserves :', gras: true), blocTexteOuRiche(r, 'observations')],
       ],
       signatures: [Signature('L’anesthésiste', nom: '${r['anesthesiste'] ?? ''}')]);
 

@@ -101,6 +101,40 @@ void main() {
     expect(analyserFichier(jeuFournisseurs, fichier, 'f.xlsx', MagasinMemoire({}, profilFixe: profilDe(retire, 'comptable'))).refusDroit, isTrue);
   });
 
+  group('la grille salariale (validation de la Direction du 25/11/2026) : la RH l’importe, elle seule ; le geste « Importer la grille salariale » décide', () {
+    final gestes = DroitsGestes(fiches: const []);
+    // L'écran du jeu de la grille est ajouté par le poste (réservé au geste) : ici, une matrice qui l'ouvrirait en écriture à TOUS, pour éprouver que le geste reste exigé.
+    ProfilImport profil(String role, {DroitsGestes? g}) => ProfilImport(
+        role: role,
+        droitEcran: (e) => e == jeuGrilleSalariale.ecran ? const Droit(voir: true, editer: true, annuler: false) : base.droit(role, e),
+        gesteDroit: (x) => (g ?? gestes).peut(role, x));
+    const rh = 'rh', direction = 'direction';
+
+    test('le geste est au référentiel (module M10, écran du jeu), d’origine la RH et l’administrateur, la validation inchangée', () {
+      expect(ecransImportReservesAGeste[jeuGrilleSalariale.ecran], gesteRhImporterGrille);
+      expect(gesteReserve(gesteRhImporterGrille)!.module, 'M10');
+      expect(gestes.rolesAvec(gesteRhImporterGrille, const ['admin', 'rh', 'da', 'direction', 'comptable']), ['admin', 'rh']);
+      expect(gestes.rolesAvec(gesteRhValiderRemuneration, const ['admin', 'rh', 'da', 'direction']), isNot(contains('admin')), reason: 'valider reste à la Direction (geste inchangé)');
+    });
+    test('la RH importe la grille ; elle n’importe ni le personnel ni les autres jeux', () {
+      expect(profil(rh).peutImporterEcran(jeuGrilleSalariale.ecran), isTrue);
+      expect(profil(rh).peutImporterEcran(jeuPersonnel.ecran), isFalse);
+      expect([for (final j in jeuxImport) if (j != jeuGrilleSalariale && profil(rh).peutImporterEcran(j.ecran)) j.id], isEmpty);
+    });
+    test('la Direction (qui valide les rémunérations) n’importe pas la grille sans le geste, même si l’écran lui était ouvert ; accordé par la fiche de rôle, elle l’importe', () {
+      expect(gestes.peut(direction, gesteRhReglerGrille), isTrue, reason: 'prérequis : elle règle la grille');
+      expect(profil(direction).peutImporterEcran(jeuGrilleSalariale.ecran), isFalse);
+      final accorde = DroitsGestes(fiches: [
+        {'id': 'RBAC-T', 'role': direction, 'statut': 'actif', 'droitsGestes': {gesteRhImporterGrille: true}}
+      ]);
+      expect(profil(direction, g: accorde).peutImporterEcran(jeuGrilleSalariale.ecran), isTrue);
+      final retire = DroitsGestes(fiches: [
+        {'id': 'RBAC-R', 'role': rh, 'statut': 'actif', 'droitsGestes': {gesteRhImporterGrille: false}}
+      ]);
+      expect(profil(rh, g: retire).peutImporterEcran(jeuGrilleSalariale.ecran), isFalse, reason: 'retiré par la fiche de rôle');
+    });
+  });
+
   test('la sensibilité est portée par le jeu : les douze jeux restreints (les prestataires ne le sont plus depuis le 14/11/2026), jamais déduits d\'un nom', () {
     expect({for (final j in jeuxImport) if (j.restreint) j.id}, {'personnel', 'patients', 'soldes-ouverture', 'stock-detail', 'transferts', 'inventaire', 'courriers', 'tarifs', 'immobilisations', 'budgets', 'couvertures-assurance', 'tarifs-produits', 'grille-salariale'}, reason: '+ la grille salariale le 24/11/2026 (module RH, lot 4) : une donnée de rémunération');
   });

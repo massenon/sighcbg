@@ -115,11 +115,23 @@ const FAMILLES = {
 /* Miroir de `packages/domaine/lib/src/assistant/fiches_aide.dart` (`refusEcritureFicheAide`) : la mère REFAIT le contrôle d'une fiche d'aide écrite par un poste. */
 const FICHE_AIDE_CHAMPS_VALIDATION = ['validateurId', 'validePar', 'valideLe', 'professionnel', 'professionnelLe'];
 const FICHE_AIDE_CHAMPS_CONTENU = ['type', 'titre', 'motsCles', 'roles', 'ecrans', 'etapes', 'definition', 'domainePro', 'questionAttendue', 'remplace'];
+/* LA VALIDATION LIVRÉE DE LA DIRECTION (25/11/2026) : posée à l'identique par chaque poste au chargement des fiches rédigées (Q4, Q29, Q58, Q64, Q68, Q80, Q84, Q99), validateur « Direction »,
+   date du 25/11/2026, auteur = la rédaction livrée. Miroir de `estValidationLivreeDirection` (domaine). */
+const FICHES_AIDE_VALIDEES_DIRECTION = [4, 29, 58, 64, 68, 80, 84, 99];
+function estValidationLivreeDirection(champs, actuelle) {
+  const v = (k) => (Object.prototype.hasOwnProperty.call(champs, k) ? champs[k] : actuelle ? actuelle[k] : undefined);
+  const plein = (x) => x != null && String(x).trim() !== '';
+  if (String(v('validateurId')) !== 'validation-livree-direction' || String(v('validePar')) !== 'Direction' || String(v('valideLe')) !== '2026-11-25') return false;
+  if (String(v('statut')) !== 'validee' || String(v('auteurId')) !== 'redaction-livree') return false;
+  if (plein(v('professionnel')) || plein(v('professionnelLe')) || plein(v('domainePro'))) return false;
+  return FICHES_AIDE_VALIDEES_DIRECTION.some((n) => String(n) === String(v('questionAttendue')));
+}
 function refusFicheAideEcriture(type, champs, actuelle) {
   const change = (k) => Object.prototype.hasOwnProperty.call(champs, k) && champs[k] != null && String(champs[k]) !== String(actuelle ? actuelle[k] : undefined);
   const validation = FICHE_AIDE_CHAMPS_VALIDATION.some(change) || (champs.statut === 'validee' && !(actuelle && actuelle.statut === 'validee'));
-  if (validation) return ['validation_reservee_mere', 'La validation d’une fiche d’aide ne s’écrit pas depuis un poste rattaché : elle se dépose, et la mère la rejoue (elle seule écrit la validation, après avoir vérifié le geste réservé et que l’auteur n’est pas le validateur).', 'Utiliser « Valider » : la demande est transmise à la mère, qui répond sur la fiche.'];
-  if (type === 'creer' && champs.statut != null && champs.statut !== 'proposee') return ['validation_reservee_mere', 'Une fiche naît « proposée » : seule la mère l’écrit validée, sur une demande de validation déposée.', 'Écrire la fiche, puis demander sa validation.'];
+  const livree = validation && estValidationLivreeDirection(champs, actuelle) && (!actuelle || !FICHE_AIDE_CHAMPS_CONTENU.some(change));
+  if (validation && !livree) return ['validation_reservee_mere', 'La validation d’une fiche d’aide ne s’écrit pas depuis un poste rattaché : elle se dépose, et la mère la rejoue (elle seule écrit la validation, après avoir vérifié le geste réservé et que l’auteur n’est pas le validateur).', 'Utiliser « Valider » : la demande est transmise à la mère, qui répond sur la fiche.'];
+  if (type === 'creer' && champs.statut != null && champs.statut !== 'proposee' && !livree) return ['validation_reservee_mere', 'Une fiche naît « proposée » : seule la mère l’écrit validée, sur une demande de validation déposée.', 'Écrire la fiche, puis demander sa validation.'];
   if (actuelle && actuelle.statut === 'validee' && FICHE_AIDE_CHAMPS_CONTENU.some(change)) return ['fiche_validee', 'Une fiche validée ne se réécrit pas : ce que la Direction a relu est ce que l’assistant cite.', 'La réviser : une fiche nouvelle la remplacera quand elle sera validée à son tour.'];
   return null;
 }

@@ -147,8 +147,10 @@ ChampDef _champDef(ChampCR c) => ChampDef(
         GenreChampCR.nombre => TypeChamp.nombre,
         GenreChampCR.selection => TypeChamp.select,
         GenreChampCR.multiple => TypeChamp.multiselect,
-        GenreChampCR.zone => TypeChamp.textarea,
+        // Une ZONE rédigée d'une rubrique (décision de la Direction du 25/11/2026 : tous les comptes rendus) : éditeur riche, texte brut sous son nom, mise en forme sous `<nom>Riche`.
+        GenreChampCR.zone => TypeChamp.texteRiche,
       },
+      stockageTexte: c.genre == GenreChampCR.zone,
       lignes: 3,
       options: [for (final o in c.options) OptionChamp(o)],
       condition:
@@ -479,9 +481,11 @@ class _EtatCompteRendu extends State<EcranCompteRenduImagerie> {
         ? colDemandesImagerie(m).parId(fiche['demandeImagerieId'])
         : null;
     // Le document riche d'une rubrique rédigée (`<code>Riche`, 25/11/2026) va à côté de son texte brut, jamais parmi les valeurs mesurées du compte rendu.
+    // Même règle pour une zone rédigée d'une rubrique (25/11/2026) : toute mise en forme `<nom>Riche` est retirée des valeurs mesurées et rangée à côté.
     final riches = <String, Object?>{
       for (final l in libres)
-        if (releve.containsKey('${l.code}Riche')) '${l.code}Riche': releve.remove('${l.code}Riche')
+        if (releve.containsKey('${l.code}Riche')) '${l.code}Riche': releve.remove('${l.code}Riche'),
+      for (final k in [for (final k in releve.keys) if (k.endsWith('Riche')) k]) k: releve.remove(k),
     };
     final p = patchEnregistrerCR(releve, libres,
         demande: demande, maintenantIso: maintenant);
@@ -560,8 +564,12 @@ class _EtatCompteRendu extends State<EcranCompteRenduImagerie> {
       principal.add(CorpsCR(
           key: _corps,
           examenCode: '${rec['examenCode']}',
-          valeursInitiales:
-              ((rec['valeurs'] as Map?) ?? const {}).cast<String, Object?>(),
+          // Les valeurs mesurées, et la mise en forme des zones rédigées rangée à côté (`<nom>Riche`) pour qu'une réouverture la retrouve.
+          valeursInitiales: {
+            ...((rec['valeurs'] as Map?) ?? const {}).cast<String, Object?>(),
+            for (final e in rec.entries)
+              if (e.key.endsWith('Riche')) e.key: e.value,
+          },
           rubriquesInitiales: rec));
     } else if (entete != null) {
       // L'en-tête vient de la modale : rappelé en LECTURE (deux endroits où changer le patient, et l'on ne saurait plus lequel fait foi).

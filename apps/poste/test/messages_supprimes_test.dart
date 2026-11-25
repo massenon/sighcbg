@@ -1,7 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show rhbNs131Reference, rhbNs132Reference, sansMentionNoteService;
+import 'package:sigh_domaine/sigh_domaine.dart' show CfaNs145, rhbNs131Reference, rhbNs132Reference, sansMentionNoteService;
+import 'package:sigh_poste/impression/piece.dart';
 
 import 'rg_non_affiche_test.dart' show litteraux;
 
@@ -160,14 +161,10 @@ const _supprimesLe25112026Suite2 = <String>[
   '3 médecins, 3 sages-femmes, 7 infirmiers',
 ];
 
-/// Les références des notes de service (Direction, 25/11/2026, images 179 et 181) ne sont lues, dans `lib/`, que par les PIÈCES IMPRIMÉES (fiche d'évaluation, note
-/// de service, notification de sanction, état des primes, répartition des secteurs : valeur réglementaire) et par le JOURNAL ; tout écran passe par
-/// `sansMentionNoteService`. Nombre d'usages bruts permis par fichier.
+/// Les références des notes de service (Direction, 25/11/2026, images 179 et 181) ne sont lues, dans `lib/`, que par le JOURNAL : tout écran passe par
+/// `sansMentionNoteService`, et les PIÈCES IMPRIMÉES (fiche d'évaluation, note de service, notification de sanction, état des primes, répartition des secteurs) n'en
+/// portent plus aucune depuis la validation de la Direction du 25/11/2026 (« plus aucune mention à l'écran ni sur papier »). Nombre d'usages bruts permis par fichier.
 const _refNotesPermis = <String, int>{
-  'rhb_evaluations.dart': 3, // fiche d'évaluation imprimée (cartouche) ; note de service imprimée (sous-titre et cartouche)
-  'rhb_primes.dart': 4, // note de service des primes et état des primes imprimés (sous-titre et cartouche)
-  'rhb_sanctions.dart': 1, // notification de sanction imprimée
-  'cfa_organisation.dart': 1, // répartition des secteurs imprimée
   'cfb_systeme.dart': 2, // journal (ouverture et fermeture de la porte du barème)
   'mes_poste.dart': 2, // identifiants des notes passés à l'espace « Mes… » (jamais affichés)
 };
@@ -234,5 +231,28 @@ void main() {
     expect(sansMentionNoteService('$rhbNs132Reference — prime d’incinération'), 'prime d’incinération');
     expect(sansMentionNoteService(rhbNs132Reference, siVide: 'Note de service'), 'Note de service');
     expect(sansMentionNoteService('Primes et retenues'), 'Primes et retenues', reason: 'un texte sans mention passe inchangé');
+  });
+
+  test('25/11/2026 (validation de la Direction) : AUCUNE mention « NS 1xx » dans les textes rendus d’une pièce imprimée ; une ligne de cartouche qui ne portait que la référence disparaît', () {
+    final piece = PieceA4(
+      titre: 'Note de service (NS 131)',
+      sousTitre: 'N/Réf. : $rhbNs131Reference',
+      reference: 'CBG-20261125-0001',
+      utilisateur: 'Agent Fictif',
+      edite: DateTime(2026, 11, 25),
+      cartouche: [('Référence', rhbNs131Reference), ('Objet', 'Évaluation du rendement'), ('Barème', '$rhbNs132Reference — prime d’incinération')],
+      filtres: [('Source', CfaNs145.reference)],
+      blocs: [BlocTexte('En application du barème $rhbNs131Reference, il est procédé à une retenue.'), const BlocTexte('Texte sans mention.')],
+    );
+    final textes = piece.textesImprimes;
+    final mention = RegExp(r'\bNS (n° )?\d{3}|\(NS ');
+    expect(textes.where(mention.hasMatch), isEmpty, reason: textes.join(' | '));
+    expect(piece.titre, 'Note de service');
+    expect(piece.cartouche.map((x) => x.$1), ['Objet', 'Barème'], reason: 'la ligne « Référence » ne portait que la note : elle disparaît');
+    expect(piece.cartouche.last.$2, 'prime d’incinération');
+    expect(piece.filtres, isEmpty);
+    expect(textes, contains('Texte sans mention.'));
+    // La donnée de base reste entière.
+    expect(rhbNs131Reference, contains('NS 131'));
   });
 }

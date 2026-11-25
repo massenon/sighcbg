@@ -239,7 +239,8 @@ void main() {
             // La maquette compte l'entrée vide « — » parmi les options de la liste.
             expect((w as SelecteurSigh).options.length, (attendu['options'] as List).length, reason: '$code : options');
           } else {
-            expect(w is TextField, isTrue, reason: '$code est un champ');
+            // Un résultat « texte » est un texte rédigé : l'éditeur riche (décision de la Direction du 25/11/2026) ; les autres restent des champs simples.
+            expect(x['type'] == 'texte' ? w is EditeurTexteRiche : w is TextField, isTrue, reason: '$code est un champ');
           }
           if (l['unite'] != '—') expect(find.text('${l['unite']}'), findsWidgets);
           if (l['reference'] != '—') expect(find.text('${l['reference']}'), findsWidgets, reason: '$code : références');

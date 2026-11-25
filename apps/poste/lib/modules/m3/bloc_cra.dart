@@ -53,7 +53,7 @@ class EcranCra extends StatelessWidget with EcranMaquette {
         const ChampDef(
             nom: 'agents',
             libelle: 'Agents et produits employés',
-            type: TypeChamp.textarea,
+            type: TypeChamp.texteRiche, stockageTexte: true,
             lignes: 2,
             requis: true),
         champHeure('heureInduction', 'Heure d’induction', requis: true),
@@ -61,18 +61,18 @@ class EcranCra extends StatelessWidget with EcranMaquette {
         const ChampDef(
             nom: 'incidents',
             libelle: 'Incidents per-opératoires',
-            type: TypeChamp.textarea,
+            type: TypeChamp.texteRiche, stockageTexte: true,
             lignes: 2,
             requis: true,
             aide: '« Aucun incident » s’écrit : un champ vide ne distingue pas l’absence d’incident de l’oubli.'),
         const ChampDef(
             nom: 'surveillancePerop',
             libelle: 'Surveillance per-opératoire (constantes, remplissage)',
-            type: TypeChamp.textarea,
+            type: TypeChamp.texteRiche, stockageTexte: true,
             lignes: 3),
         champHeure('heureArriveeReveil', 'Arrivée en salle de réveil', requis: true),
         const ChampDef(
-            nom: 'etatReveil', libelle: 'État au réveil', type: TypeChamp.textarea, lignes: 2, requis: true),
+            nom: 'etatReveil', libelle: 'État au réveil', type: TypeChamp.texteRiche, stockageTexte: true, lignes: 2, requis: true),
         ChampDef(
             nom: 'decisionSortie',
             libelle: 'Décision de sortie de salle de réveil',
@@ -123,12 +123,16 @@ class EcranCra extends StatelessWidget with EcranMaquette {
         ('Induction — fin', '${_ou(r['heureInduction'])} — ${_ou(r['heureFin'])}'),
       ],
       blocs: [
-        BlocTexte('Agents et produits : ${_ou(r['agents'])}'),
-        BlocTexte('Incidents per-opératoires : ${_ou(r['incidents'])}'),
+        // Les rubriques rédigées (éditeur riche, 25/11/2026) s'impriment avec leur mise en forme ; une fiche d'avant garde son texte brut.
+        const BlocTexte('Agents et produits :', gras: true),
+        blocTexteOuRiche(r, 'agents'),
+        const BlocTexte('Incidents per-opératoires :', gras: true),
+        blocTexteOuRiche(r, 'incidents'),
         if ('${r['surveillancePerop'] ?? ''}'.isNotEmpty)
-          BlocTexte('Surveillance per-opératoire : ${r['surveillancePerop']}'),
+          ...[const BlocTexte('Surveillance per-opératoire :', gras: true), blocTexteOuRiche(r, 'surveillancePerop')],
         BlocTexte('Arrivée en salle de réveil : ${_ou(r['heureArriveeReveil'])}'),
-        BlocTexte('État au réveil : ${_ou(r['etatReveil'])}'),
+        const BlocTexte('État au réveil :', gras: true),
+        blocTexteOuRiche(r, 'etatReveil'),
         BlocTexte('Décision de sortie : ${r['decisionSortie']}', gras: true),
       ],
       signatures: [

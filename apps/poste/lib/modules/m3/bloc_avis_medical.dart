@@ -64,7 +64,7 @@ class EcranSortieAvisMedical extends StatelessWidget with EcranMaquette {
       const ChampDef(
           nom: 'risques',
           libelle: 'Risques exposés au patient',
-          type: TypeChamp.textarea,
+          type: TypeChamp.texteRiche, stockageTexte: true,
           lignes: 2,
           col: ColChamp.plein),
       const ChampDef(nom: 'avisProcureur', libelle: 'Avis du Procureur requis et consigné', type: TypeChamp.case_),

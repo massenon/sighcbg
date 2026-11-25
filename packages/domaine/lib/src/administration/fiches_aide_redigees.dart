@@ -1,7 +1,8 @@
 /// LE CONTENU DES NEUF FICHES D'AIDE ATTENDUES (Direction de Baguidi, 24/11/2026 : « il faut qu'on valide les 9 fiches d'aide de l'assistant »).
 ///
-/// Ces fiches sont RÉDIGÉES, JAMAIS VALIDÉES : le poste les charge à l'état `proposee` (« écrite, en attente de validation »), avec un auteur qui n'est aucun compte. La validation est un acte de la
-/// Direction (la fiche Q94, check-liste du bloc, par le professionnel nommé) : tant qu'elle n'a pas eu lieu, l'assistant répond « pas de fiche validée » ([ficheAideCitable]).
+/// Ces fiches sont RÉDIGÉES avec le logiciel, avec un auteur qui n'est aucun compte. La Direction a VALIDÉ le 25/11/2026, telles quelles, huit d'entre elles (Q4, Q29, Q58, Q64, Q68, Q80, Q84,
+/// Q99 : [fichesAideValideesParLaDirection]) : le poste les charge à l'état `validee` (validée par : Direction, le 25/11/2026) et l'assistant les cite. La fiche Q94 (check-liste du bloc) reste
+/// `proposee` (« écrite, en attente de validation ») : seule la validation du professionnel nommé la rend citable ; jusque-là, l'assistant répond « pas de fiche validée » ([ficheAideCitable]).
 ///
 /// Chaque fiche dit ce que le logiciel fait AUJOURD'HUI : les noms des rubans, modules, écrans et boutons sont ceux de l'interface (l'écran « Notes de service », par exemple, ne permet pas de
 /// créer une note : la fiche le dit au lieu d'inventer un bouton). Aucun nom de rôle n'est écrit : le droit nécessaire se dit en droit (écrire l'écran, geste réservé). Rien n'est supprimé :
@@ -38,11 +39,6 @@ class FicheAideRedigee {
         'questionAttendue': numero,
       };
 }
-
-/// L'auteur des fiches livrées : une mention, pas un compte (personne ne peut donc s'en dire l'auteur pour échapper à « l'auteur ne valide pas »).
-const String ficheAideRedigeeAuteurId = 'redaction-livree';
-const String ficheAideRedigeeAuteurNom = 'Rédaction livrée avec le logiciel';
-
 
 /// Les neuf fiches, dans l'ordre des questions du document des 100 questions.
 const List<FicheAideRedigee> fichesAideRedigees = [
@@ -205,8 +201,12 @@ FicheAideRedigee? ficheAideRedigeePour(int numero) {
   return null;
 }
 
+/// La fiche est-elle livrée VALIDÉE par la Direction (25/11/2026) ?
+bool ficheAideRedigeeValideeParLaDirection(int numero) => fichesAideValideesParLaDirection.contains(numero);
+
 /// Les fiches à CHARGER au poste : celles dont ni l'identifiant ni la question attendue ne figurent déjà dans [existantes] (une fiche archivée compte : ce que la Direction a archivé ne revient pas).
-/// Idempotent : rejoué sur un poste déjà chargé, il ne rend rien. Chaque fiche rendue est TOUJOURS `proposee` : une fiche n'est jamais livrée validée.
+/// Idempotent : rejoué sur un poste déjà chargé, il ne rend rien. Les huit fiches validées par la Direction le 25/11/2026 sont rendues `validee` avec la validation livrée
+/// ([ficheAideValidationLivree] : validateur nommé « Direction », date du 25/11/2026) ; la check-liste du bloc (Q94) est rendue `proposee`.
 List<Map<String, Object?>> fichesAideRedigeesACharger({required Iterable<Map<String, Object?>> existantes}) {
   final ids = {for (final f in existantes) '${f['id']}'};
   final questions = {for (final f in existantes) '${f['questionAttendue']}'};
@@ -219,6 +219,25 @@ List<Map<String, Object?>> fichesAideRedigeesACharger({required Iterable<Map<Str
           'statut': ficheAideProposee,
           'auteurId': ficheAideRedigeeAuteurId,
           'auteurNom': ficheAideRedigeeAuteurNom,
+          if (ficheAideRedigeeValideeParLaDirection(r.numero)) ...ficheAideValidationLivree,
         }
   ];
+}
+
+/// LA MIGRATION NON DESTRUCTIVE de la validation livrée : sur un poste déjà chargé, les fiches livrées « proposées » des huit questions validées par la Direction PASSENT à « validée ». Rend, par
+/// identifiant, le patch à écrire ([ficheAideValidationLivree]). Une fiche n'est touchée que si elle est EXACTEMENT celle que la Direction a relue : identifiant livré, auteur = la rédaction
+/// livrée, statut `proposee`, jamais modifiée, contenu identique au texte livré. Une fiche archivée, déjà validée, modifiée, ou une révision (qui porte `remplace`) n'est jamais touchée.
+/// Idempotent : rejoué, il ne rend rien.
+Map<String, Map<String, Object?>> fichesAideRedigeesAValider({required Iterable<Map<String, Object?>> existantes}) {
+  String forme(Map<String, Object?> c) => [for (final k in ficheAideChampsContenu) '$k=${c[k]}'].join(' ¦ ');
+  final patchs = <String, Map<String, Object?>>{};
+  for (final f in existantes) {
+    final r = fichesAideRedigees.where((x) => x.id == '${f['id']}').firstOrNull;
+    if (r == null || !ficheAideRedigeeValideeParLaDirection(r.numero)) continue;
+    if (f['statut'] != ficheAideProposee || '${f['auteurId']}' != ficheAideRedigeeAuteurId) continue;
+    if (f.containsKey('modifieLe') || '${f['remplace'] ?? ''}'.isNotEmpty) continue;
+    if (forme(contenuFicheAide(f)) != forme(contenuFicheAide(r.saisie))) continue;
+    patchs[r.id] = {...ficheAideValidationLivree};
+  }
+  return patchs;
 }

@@ -418,9 +418,8 @@ class _Grille extends StatelessWidget {
         ctx,
         rhbPiece(c,
             titre: 'Note de service — primes diverses',
-            sousTitre: rhbNs132Reference,
+            // Plus aucune référence de note de service sur une pièce imprimée (Direction, 25/11/2026) : l'objet et les dates identifient la note ; la référence reste en donnée.
             cartouche: [
-              ('Référence', rhbNs132Reference),
               ('Objet', rhbNs132Objet),
               ('Date de signature', dateFR(DateTime.parse(rhbNs132DateSignature))),
               ('Date d’effet', dateFR(DateTime.parse(rhbNs132DateEffet))),
@@ -531,12 +530,11 @@ class _Acquises extends StatelessWidget {
         ctx,
         rhbPiece(c,
             titre: 'État des primes diverses',
-            sousTitre: '${moisAnnee(c.aujourdhui)} — barème $rhbNs132Reference',
+            sousTitre: moisAnnee(c.aujourdhui),
             cartouche: [
               ('Période', moisAnnee(c.aujourdhui)),
               ('Agents primés', nombre(lignes.length)),
               ('Total des primes', money(lignes.fold<num>(0, (a, x) => a + x.total))),
-              ('Référence', rhbNs132Reference),
             ],
             tableaux: [
               TableauEtat(colonnes: [
