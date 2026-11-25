@@ -122,7 +122,7 @@ FcoRefus? fcoControleDroit({required String role, bool fileul = false, DroitsGes
   }
   if (role.isEmpty || !(gestes ?? gestesOrigine()).peut(role, gesteFiscalConfirmer)) {
     return const FcoRefus('CONFIRMATION_RESERVEE', 'Confirmer un taux fiscal est un geste réservé (« Confirmer un taux fiscal ») que votre rôle ne détient pas.',
-        'Demander au comptable ou à la DAF, ou faire accorder le geste au rôle dans « Rôles et permissions › Gestes réservés ».');
+        'Demander au comptable ou à la Direction, ou faire accorder le geste au rôle dans « Rôles et permissions › Gestes réservés ».');
   }
   return null;
 }

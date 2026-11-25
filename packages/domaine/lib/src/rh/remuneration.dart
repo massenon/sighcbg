@@ -398,7 +398,7 @@ ResultatRemuneration deciderRemuneration({
   }
   if (valideur.trim().isEmpty) return _non('AUTEUR_REQUIS', 'Aucune action anonyme : le valideur est requis.', 'Se connecter avec son compte.');
   if (_norm(valideur) == _norm(ligne.auteur)) {
-    return _non('VALIDATEUR_EST_AUTEUR', 'Le valideur ne peut pas être l’auteur de la proposition.', 'Faire valider la ligne par un autre agent habilité (RH, DAF ou Direction).');
+    return _non('VALIDATEUR_EST_AUTEUR', 'Le valideur ne peut pas être l’auteur de la proposition.', 'Faire valider la ligne par un autre agent habilité (RH ou Direction).');
   }
   if (!valider && (motif ?? '').trim().isEmpty) return _non('MOTIF_REQUIS', 'Un refus se motive.', 'Écrire le motif du refus.');
   if (valider) {

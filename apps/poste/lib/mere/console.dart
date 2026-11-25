@@ -558,7 +558,7 @@ class _ConsoleMereState extends State<ConsoleMere> {
                   controller: _secondProfil,
                   decoration: const InputDecoration(
                       labelText:
-                          'Second profil confirmant (DAF ou Direction)')),
+                          'Second profil confirmant (Direction)')),
               TextField(
                   controller: _motifReinit,
                   decoration: const InputDecoration(

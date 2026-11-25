@@ -109,7 +109,7 @@ class EcranMissions extends StatelessWidget with EcranMaquette {
                         else if (etat == 'refuse')
                           Text('Refusé : ${m['motifRefus'] ?? ''}', style: const TextStyle(color: JetonsShell.danger700, fontSize: 12, height: 16 / 12))
                         else
-                          Text(etat == 'valide_surveillant' ? 'validé par le surveillant, DAF attendue' : 'non validé', style: const TextStyle(color: JetonsShell.warning600, fontSize: 12, height: 16 / 12)),
+                          Text(etat == 'valide_surveillant' ? 'validé par le surveillant, Direction attendue' : 'non validé', style: const TextStyle(color: JetonsShell.warning600, fontSize: 12, height: 16 / 12)),
                         avis != null
                             ? Text('Avis ${avis['avis'] == 'favorable' ? 'favorable' : 'défavorable'} de ${avis['chef']}', style: const TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12))
                             : const Text('Avis du chef de service : à consigner', style: TextStyle(color: JetonsShell.slate400, fontSize: 12, height: 16 / 12)),

@@ -189,9 +189,9 @@ class EcranCatalogueAnalyses extends StatelessWidget with EcranMaquette {
         valeursInitiales: () => {},
         // 16/11/2026 : l'analyse créée ouvre son identité de prix « sans prix, à valider » et la DAF est prévenue ; elle ne se facture pas avant le Oui.
         apresCreation: (ctx, fiche) {
-          if (ServiceInstallation.de(c.magasin).rattache) return 'sans prix : la DAF le tarife à « Tarifs et prix » dès que la mère a reçu l’analyse';
+          if (ServiceInstallation.de(c.magasin).rattache) return 'sans prix : la Direction le tarife à « Tarifs et prix » dès que la mère a reçu l’analyse';
           final ouverts = TarifsPoste.assurerAnalyses(c.magasin, horloge: () => c.aujourdhui);
-          return ouverts.isEmpty ? null : 'sans prix, non facturable : la DAF est prévenue (« Tarifs et prix », onglet Sans prix)';
+          return ouverts.isEmpty ? null : 'sans prix, non facturable : la Direction est prévenue (« Tarifs et prix », onglet Sans prix)';
         },
         transformer: (_, v) => catTransformAnalyse(v),
         detail: (ctx, a) => DescListeSigh([

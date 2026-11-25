@@ -170,7 +170,7 @@ MrbRefus? mrbRefusReinit({
   if (nomClinique.trim().isEmpty || confirmation.trim() != nomClinique.trim()) {
     return const MrbRefus('confirmation_invalide', 'Saisir le nom de la clinique, à l’identique, pour confirmer.');
   }
-  if (second.trim().isEmpty) return const MrbRefus('second_profil_requis', 'Un second profil (DAF ou Direction) doit confirmer.');
+  if (second.trim().isEmpty) return const MrbRefus('second_profil_requis', 'Un second profil (Direction) doit confirmer.');
   if (second.trim().toLowerCase() == auteur.trim().toLowerCase()) {
     return const MrbRefus('second_profil_identique', 'Le second profil doit être une autre personne que celle qui réinitialise.');
   }

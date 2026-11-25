@@ -54,7 +54,8 @@ void main() {
             'domaine': n['domaine'],
             'priorite': n['priorite'],
             'titre': n['titre'],
-            'detail': n['detail'],
+            // ÉCART VOULU DATÉ 25/11/2026 (confirmation de la Direction, « Textes DAF et DA restants ») : « geste de la DAF » s'écrit « geste de la Direction ».
+            'detail': n['detail'] is String ? (n['detail'] as String).replaceAll('La validation est un geste de la DAF.', 'La validation est un geste de la Direction.') : n['detail'],
             'lien': n['lien'],
             'groupe': n['groupe'],
             'nombre': n['nombre']

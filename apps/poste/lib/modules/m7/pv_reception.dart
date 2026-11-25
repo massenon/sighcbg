@@ -154,7 +154,7 @@ class EcranPvReception extends StatelessWidget with EcranMaquette {
   @override
   String get regle => _reactifs
       ? 'Les réactifs appellent un contrôle propre : la chaîne du froid à l’arrivée fait partie du PV — un réactif arrivé hors température se refuse, et le PV en fait foi devant le fournisseur. Signature à trois, comme pour les consommables.'
-      : 'Le PV constate la réception et se signe à trois — magasinier, DAF, représentant du fournisseur. Une conclusion « avec réserves » ou « non conforme » exige ses réserves écrites : une réserve muette ne protège personne.';
+      : 'Le PV constate la réception et se signe à trois — magasinier, Direction, représentant du fournisseur. Une conclusion « avec réserves » ou « non conforme » exige ses réserves écrites : une réserve muette ne protège personne.';
 
   @override
   Widget build(BuildContext context) {

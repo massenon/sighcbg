@@ -704,7 +704,7 @@ const List<GesteReserve> gestesReserves = [
       module: 'M8',
       ecran: 'm8-remboursements-caisse',
       rolesDefaut: ['pharmacien', 'comptable', 'da'],
-      aide: 'Valider (ou refuser, avec motif) le bon qui autorise un remboursement en espèces. Retour de médicament : le pharmacien suffit ; erreur de facturation, prise en charge tardive, restitution de crédit : la validation financière (DAF, comptable) est aussi requise. Sans bon validé, la caisse ne rembourse pas. Origine : le Pharmacien, le Comptable et la Directrice Administrative.'),
+      aide: 'Valider (ou refuser, avec motif) le bon qui autorise un remboursement en espèces. Retour de médicament : le pharmacien suffit ; erreur de facturation, prise en charge tardive, restitution de crédit : la validation financière (Direction, comptable) est aussi requise. Sans bon validé, la caisse ne rembourse pas. Origine : le Pharmacien, le Comptable et la Directrice Administrative.'),
   GesteReserve(
       id: gesteApprovisionnerCaisse,
       libelle: 'Approvisionner la caisse depuis le coffre',

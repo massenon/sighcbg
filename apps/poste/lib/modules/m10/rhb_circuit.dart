@@ -39,7 +39,7 @@ void rhbToastSuite(BuildContext ctx, Map<String, Object?> res, String succes, {S
 /// Les états de validation d'une pièce (libellés de la maquette).
 const Map<String, (String, TonSigh)> rhbEtatsValidation = {
   'a_valider': ('À valider', TonSigh.attention),
-  'valide_surveillant': ('Validé par le surveillant, DAF attendue', TonSigh.info),
+  'valide_surveillant': ('Validé par le surveillant, Direction attendue', TonSigh.info),
   'valide': ('Validé', TonSigh.succes),
   'refuse': ('Refusé', TonSigh.danger),
 };

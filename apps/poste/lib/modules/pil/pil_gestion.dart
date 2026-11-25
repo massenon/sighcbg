@@ -203,7 +203,7 @@ class EcranTableauDecisionnel extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Les cibles ne sont pas documentées : aucun document de cadrage n’en fixe. Elles sont proposées, arrêtées par la Direction, la DAF ou l’administrateur, et corrigeables à l’onglet « Objectifs & seuils ». Un indicateur dont la donnée manque affiche « non calculable » — jamais un zéro, qui se lirait comme un échec.';
+      'Les cibles ne sont pas documentées : aucun document de cadrage n’en fixe. Elles sont proposées, arrêtées par la Direction ou l’administrateur, et corrigeables à l’onglet « Objectifs & seuils ». Un indicateur dont la donnée manque affiche « non calculable » — jamais un zéro, qui se lirait comme un échec.';
 
   @override
   List<Widget> actionsEntete(BuildContext context) => [

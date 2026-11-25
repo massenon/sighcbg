@@ -58,8 +58,8 @@ CfbRefus? cfbControleValidation({required String? role, bool fileul = false, Str
   if (role == null || !(gestes ?? gestesOrigine()).peut(role, gesteFiscalValiderConfiguration)) {
     final lib = libelleRole != null ? libelleRole(role) : (role ?? 'aucun');
     return CfbRefus('VALIDATION_RESERVEE',
-        'La validation de la configuration fiscale est réservée à la Direction, à la DAF et à l’administrateur système. Profil : $lib.',
-        'Demander à la Direction ou à la DAF de valider depuis son poste.');
+        'La validation de la configuration fiscale est réservée à la Direction et à l’administrateur système. Profil : $lib.',
+        'Demander à la Direction de valider depuis son poste.');
   }
   return null;
 }
@@ -424,7 +424,7 @@ String cfbTexteEtat(CfbEtatConfiguration e, String objet, String Function(String
       return 'Modifié le ${e.modifieLe == null ? '?' : dateHeureFr(e.modifieLe!)} par ${e.modifiePar ?? '?'} depuis la validation du ${dateHeureFr('${a['valideLe']}')} par ${a['validePar']}.';
     default:
       return '$objet à valider (première configuration) : vérifier chaque mention, corriger ce qui doit l’être, puis Valider. '
-          'La validation appartient à la Direction, à la DAF ou à l’administrateur système.';
+          'La validation appartient à la Direction ou à l’administrateur système.';
   }
 }
 
@@ -792,7 +792,7 @@ CfbEcritureObligation cfbArreterObligation(Iterable<CfaFiche> obligations,
         'Pour changer son jour, utiliser « Modifier » : une version datée naît et l’arrêt est à reprendre.'));
   }
   if (_vide(decideur)) {
-    return const CfbEcritureObligation.refusee(CfbRefus('DECIDEUR_REQUIS', 'Le décideur de l’arrêt est obligatoire.', 'Nommer celui qui arrête la date (Direction, DAF…).'));
+    return const CfbEcritureObligation.refusee(CfbRefus('DECIDEUR_REQUIS', 'Le décideur de l’arrêt est obligatoire.', 'Nommer celui qui arrête la date (Direction…).'));
   }
   final d = isoJour(dateArret ?? aujourdhui);
   if (d.compareTo(isoJour(aujourdhui)) > 0) {
@@ -830,7 +830,7 @@ CfbEcritureObligation cfbRetirerObligation(Iterable<CfaFiche> obligations,
   if (f != null) return CfbEcritureObligation.refusee(f);
   if (!droitAnnuler) {
     return CfbEcritureObligation.refusee(CfbRefus('RETRAIT_RESERVE',
-        'Le retrait d’une obligation appartient à la DAF ou à l’administrateur système. Profil : ${libelleRole ?? 'aucun'}.', 'Demander à la DAF de retirer l’obligation.'));
+        'Le retrait d’une obligation appartient à la Direction ou à l’administrateur système. Profil : ${libelleRole ?? 'aucun'}.', 'Demander à la Direction de retirer l’obligation.'));
   }
   final fiche = _obligationActive(obligations, id: id, code: code);
   if (fiche == null) return const CfbEcritureObligation.refusee(_obligationInconnue);

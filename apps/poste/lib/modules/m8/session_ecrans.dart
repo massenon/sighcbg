@@ -92,7 +92,7 @@ void afficherOuvertureCaisse(BuildContext ctx) {
         NoteSigh(
             attendu.montant == null
                 ? 'Aucune clôture précédente à ce poste et aucun fond fixe réglé : rien à comparer.'
-                : 'Fond de caisse reporté attendu : ${money(attendu.montant)} (${attendu.source == 'fond_fixe' ? 'fond fixe réglé' : 'montant compté à la dernière clôture de ce poste'})${attendu.aConfirmer ? ' — À CONFIRMER : la clôture précédente n’est pas encore validée par la DAF ou le comptable.' : '.'}',
+                : 'Fond de caisse reporté attendu : ${money(attendu.montant)} (${attendu.source == 'fond_fixe' ? 'fond fixe réglé' : 'montant compté à la dernière clôture de ce poste'})${attendu.aConfirmer ? ' — À CONFIRMER : la clôture précédente n’est pas encore validée par la Direction ou le comptable.' : '.'}',
             key: const Key('ouverture:attendu'),
             ton: attendu.aConfirmer ? TonSigh.attention : TonSigh.info),
         if (aTraiter.nombre > 0) ...[
@@ -449,7 +449,7 @@ class EcranRemboursementsCaisse extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Un remboursement exige un bon de retour ou d’avoir validé (un seul geste, « valider un remboursement » : le pharmacien pour un retour de médicament, la DAF ou le comptable pour les autres motifs), rattaché à un avoir ou à un trop-perçu conservé, donc au reçu d’origine : un même reçu ne se rembourse jamais deux fois. Le remboursement est un décaissement d’espèces de la session ouverte ; l’écriture est équilibrée : débit des clients (411) pour une facture payée remboursée sur avoir, débit du crédit patient (4191) pour la restitution d’un crédit, crédit de la caisse. Le crédit d’un patient reste attaché à son dossier, jamais au caissier. L’alimentation depuis le coffre est un mouvement interne ; le compte du coffre se règle aux paramètres de clinique.';
+      'Un remboursement exige un bon de retour ou d’avoir validé (un seul geste, « valider un remboursement » : le pharmacien pour un retour de médicament, la Direction ou le comptable pour les autres motifs), rattaché à un avoir ou à un trop-perçu conservé, donc au reçu d’origine : un même reçu ne se rembourse jamais deux fois. Le remboursement est un décaissement d’espèces de la session ouverte ; l’écriture est équilibrée : débit des clients (411) pour une facture payée remboursée sur avoir, débit du crédit patient (4191) pour la restitution d’un crédit, crédit de la caisse. Le crédit d’un patient reste attaché à son dossier, jamais au caissier. L’alimentation depuis le coffre est un mouvement interne ; le compte du coffre se règle aux paramètres de clinique.';
 
   @override
   Widget build(BuildContext context) {

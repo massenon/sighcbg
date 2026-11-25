@@ -22,6 +22,9 @@ List<M> liste(Object? o) => [for (final x in (o as List? ?? const [])) obj(x)];
 M vecteurs() => obj(obj(jsonDecode(File('../../packages/domaine/test/vecteurs/tba_dash.json').readAsStringSync()))['ecrans']);
 
 /// Espaces fines et insécables du formatage français → espace ordinaire (le pilote de la maquette a normalisé les siennes).
+/// ÉCART VOULU DATÉ 25/11/2026 (confirmation de la Direction, « Textes DAF et DA restants ») : la maquette écrit « validation DA » ; le poste écrit « validation Direction ».
+String ecartDirection(String s) => s.replaceAll('Validation DA requise', 'Validation Direction requise').replaceAll('validation DA requise', 'validation Direction requise');
+
 String sp(String s) => s.replaceAll(RegExp(r'[\s  ]+'), ' ').trim();
 
 Magasin magasin() => Magasin.depuisDossier(Magasin.collectionsDuJeu);
@@ -110,7 +113,7 @@ void comparer(WidgetTester t, M v, {bool parcours = true}) {
     }
     for (final r in liste(c['raccourcis'])) {
       expect(a('${r['libelle']}'), isTrue, reason: 'raccourci « ${r['libelle']} »');
-      if (r['detail'] != null) expect(a('${r['detail']}'), isTrue, reason: 'détail du raccourci « ${r['libelle']} »');
+      if (r['detail'] != null) expect(a(ecartDirection('${r['detail']}')), isTrue, reason: 'détail du raccourci « ${r['libelle']} »');
     }
     if (parcours) {
       for (final g in liste(c['parcours'])) {

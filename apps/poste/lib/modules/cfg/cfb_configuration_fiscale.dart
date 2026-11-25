@@ -263,7 +263,7 @@ Widget cfbBandeauEtat(ConfigurationFiscalePoste cf, {required bool identite, req
       icone = LucideIcons.triangleAlert;
     default:
       texte = '$libelle à valider (première configuration) : vérifier chaque mention, corriger ce qui doit l’être, puis Valider. '
-          'La validation appartient à la Direction, à la DAF ou à l’administrateur système.';
+          'La validation appartient à la Direction ou à l’administrateur système.';
       ton = TonSigh.attention;
       icone = LucideIcons.clipboardCheck;
   }
@@ -314,7 +314,7 @@ Widget? cfbBoutonValider(BuildContext ctx, ConfigurationFiscalePoste cf, {requir
       onPressed: () async {
         final ok = await confirmerSigh(ctx,
             titre: 'Valider $libelle',
-            message: 'La validation atteste que chaque mention a été vérifiée par la Direction, la DAF ou l’administrateur. Elle est journalisée et ne '
+            message: 'La validation atteste que chaque mention a été vérifiée par la Direction ou l’administrateur. Elle est journalisée et ne '
                 'modifie aucune valeur. Toute modification ultérieure créera une version datée et remettra la configuration à l’état « à revalider ».',
             libelleOk: 'Valider');
         if (!ok || !ctx.mounted) return;
@@ -435,7 +435,7 @@ Future<void> cfbEnregistrerIdentiteDepuis(BuildContext ctx, ConfigurationFiscale
             ToastsSigh.afficher(ctx, 'Version ${r.version} de l’identité légale créée.',
                 type: TypeToast.succes,
                 detail: '${r.enForceAujourdhui ? 'En force dès aujourd’hui.' : 'Prend effet le ${dateFR(DateTime.parse(isoJour(dateEffet)))}.'} '
-                    'À revalider par la Direction, la DAF ou l’administrateur.');
+                    'À revalider par la Direction ou l’administrateur.');
             apres?.call();
             return null;
           });
@@ -447,7 +447,7 @@ Future<void> cfbEnregistrerIdentiteDepuis(BuildContext ctx, ConfigurationFiscale
       return;
     }
     ToastsSigh.afficher(ctx, 'Identité enregistrée (version ${r.version}).',
-        type: TypeToast.succes, detail: 'Tous les états édités reprennent ces mentions. À valider par la Direction, la DAF ou l’administrateur (écran Paramètres fiscaux).');
+        type: TypeToast.succes, detail: 'Tous les états édités reprennent ces mentions. À valider par la Direction ou l’administrateur (écran Paramètres fiscaux).');
     apres?.call();
   } on EcritureRefusee catch (e) {
     ToastsSigh.afficher(ctx, 'Écriture refusée.', type: TypeToast.erreur, detail: e.motif);

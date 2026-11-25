@@ -161,6 +161,42 @@ const _supprimesLe25112026Suite2 = <String>[
   '3 médecins, 3 sages-femmes, 7 infirmiers',
 ];
 
+/// Confirmation de la Direction du 25/11/2026 (« Textes DAF et DA restants ») : « DAF » et « DA » sont REMPLACÉS par « Direction » dans les textes qui décrivent une
+/// validation ou un arbitrage. Les anciens textes ne reviennent pas ; les libellés qui nomment le RÔLE restent (liste et motifs :
+/// `docs/modifications/direction-remplace-daf-da-relais-prerempli-25-11.md`).
+const _remplacesParDirection25112026 = <String>[
+  'Valider (DA)',
+  'alidation DA requise',
+  'attente de validation DA',
+  'DAF attendue',
+  '(DAF ou Direction)',
+  'la Direction, la DAF ou l’administrateur',
+  'appartient à la Direction, à la DAF',
+  'est réservée à la Direction, à la DAF et à l’administrateur système',
+  'Direction ou à la DAF',
+  'la décision revient à la DAF',
+  'Comptable principal et à la DAF',
+  'la DA sur le bon',
+  'la DAF le tarife',
+  'La DAF le tarife',
+  'La DAF l’y ouvre',
+  'magasinier, DAF, représentant',
+  'validée par la DAF ou le comptable',
+  'la DAF ou le comptable pour les autres motifs',
+  'le DAF ou le comptable',
+  '(DAF, comptable)',
+  'La validation est un geste de la DAF',
+  'la DAF clôt',
+  'la Direction ou la DAF',
+  'Direction et DAF d’origine',
+  'RH, DAF ou Direction',
+  'Demander à la DAF de retirer',
+  '(Direction, DAF…)',
+  'appartient à la DAF ou à l’administrateur',
+  'non facturable : la DAF est prévenue',
+  'le demander au comptable ou à la DAF',
+];
+
 /// Les références des notes de service (Direction, 25/11/2026, images 179 et 181) ne sont lues, dans `lib/`, que par le JOURNAL : tout écran passe par
 /// `sansMentionNoteService`, et les PIÈCES IMPRIMÉES (fiche d'évaluation, note de service, notification de sanction, état des primes, répartition des secteurs) n'en
 /// portent plus aucune depuis la validation de la Direction du 25/11/2026 (« plus aucune mention à l'écran ni sur papier »). Nombre d'usages bruts permis par fichier.
@@ -205,7 +241,7 @@ void main() {
     for (final racine in ['lib', '../../packages/domaine/lib']) {
       for (final f in Directory(racine).listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
         for (final t in litteraux(f.readAsStringSync())) {
-          for (final x in [..._supprimesLe23112026, ..._supprimesLe24112026, ..._supprimesLe24112026Suite, ..._supprimesLe24112026Suite2, ..._supprimesLe24112026Acces, ..._supprimesLe24112026Console, ..._supprimesLe24112026Mere, ..._supprimesLe25112026, ..._supprimesLe25112026Suite2]) {
+          for (final x in [..._supprimesLe23112026, ..._supprimesLe24112026, ..._supprimesLe24112026Suite, ..._supprimesLe24112026Suite2, ..._supprimesLe24112026Acces, ..._supprimesLe24112026Console, ..._supprimesLe24112026Mere, ..._supprimesLe25112026, ..._supprimesLe25112026Suite2, ..._remplacesParDirection25112026]) {
             if (t.contains(x)) fautes.add('${f.path} : $x');
           }
         }

@@ -485,8 +485,8 @@ class ResultatPrescription {
 const String csCodeTarifAValider = 'TARIF_A_VALIDER';
 
 String _motifTarifAValider(String libelle, String jour, {required bool connu}) => connu
-    ? 'tarif à valider : « $libelle » n’a aucun prix en vigueur au $jour. La DAF le tarife à l’écran « Tarifs et prix » (Oui ou Non) ; la ligne n’est pas prescrite, le reste de l’ordonnance passe.'
-    : 'tarif à valider : « $libelle » n’existe pas dans le référentiel de prix pour cette voie. La DAF l’y ouvre à l’écran « Tarifs et prix » ; la ligne n’est pas prescrite, le reste de l’ordonnance passe.';
+    ? 'tarif à valider : « $libelle » n’a aucun prix en vigueur au $jour. La Direction le tarife à l’écran « Tarifs et prix » (Oui ou Non) ; la ligne n’est pas prescrite, le reste de l’ordonnance passe.'
+    : 'tarif à valider : « $libelle » n’existe pas dans le référentiel de prix pour cette voie. La Direction l’y ouvre à l’écran « Tarifs et prix » ; la ligne n’est pas prescrite, le reste de l’ordonnance passe.';
 
 /// Les tâches d'aval (`TACHES` de `parcours.js`) : module, écran, titre, pictogramme. Le poste n'y figure PLUS : l'ancien champ descriptif `role` n'était lu par aucune décision (la file d'attente filtre par type et par les droits de l'écran) et n'est plus écrit sur la fiche.
 const _tachesDef = <String, ({String module, String ecran, String titre, String icon})>{

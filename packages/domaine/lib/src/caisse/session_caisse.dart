@@ -343,7 +343,7 @@ ResultatSession ouvrirSession({
     if (rapide)
       RefusSession(codeOuvertureRapide, 'Ouverture rapide : fond déclaré 0 FCFA (motif : ${motifRapide.trim()}). Le fond de caisse reporté se déclare dès que possible.', geste: 'Compter le tiroir et le déclarer au comptable.'),
     if (attendu.aConfirmer && attendu.montant != null)
-      RefusSession(codeFondAConfirmer, 'Le fond attendu (${_fcfa(attendu.montant!)}) vient d’une clôture que le DAF ou le comptable n’a pas encore validée : il est « à confirmer ».', geste: 'Faire valider la clôture précédente.'),
+      RefusSession(codeFondAConfirmer, 'Le fond attendu (${_fcfa(attendu.montant!)}) vient d’une clôture que la Direction ou le comptable n’a pas encore validée : il est « à confirmer ».', geste: 'Faire valider la clôture précédente.'),
     if (ecart != null && ecart != 0)
       RefusSession(codeOuvertureEcart,
           'Fond déclaré ${_fcfa(b.total)} contre ${_fcfa(attendu.montant!)} attendu (${attendu.source == 'fond_fixe' ? 'fond fixe réglé' : 'montant compté à la dernière clôture'}) : écart de ${_fcfa(ecart)}.',
@@ -580,7 +580,7 @@ ResultatSession validerCloture({
   String nomUtilisateur = '',
 }) {
   if ('${session['utilisateur']}' == utilisateur) {
-    return _r(codeClotureValideeParSonAgent, 'La session ${session['numero'] ?? session['id']} est la vôtre : on ne valide jamais sa propre clôture (le caissier clôture seul, le DAF ou le comptable valide).', geste: 'Faire valider par le DAF ou le comptable.');
+    return _r(codeClotureValideeParSonAgent, 'La session ${session['numero'] ?? session['id']} est la vôtre : on ne valide jamais sa propre clôture (le caissier clôture seul, la Direction ou le comptable valide).', geste: 'Faire valider par la Direction ou le comptable.');
   }
   if (!gestes.peut(role, gesteCaisseValiderCloture)) {
     return _r(codeSessionGesteReserve, 'Valider la clôture d’une session de caisse est le geste réservé « Valider une clôture de caisse » : votre rôle ne le détient pas.', geste: gesteCaisseValiderCloture);
@@ -703,7 +703,7 @@ ResultatBon validerBon({
   // BK 13 : un SEUL geste (valider un remboursement) ; le retour de médicament se valide par lui seul (pharmacien), les autres motifs exigent en plus la validation financière
   // (le geste de valider une clôture de caisse : DAF, comptable) : aucun nom de rôle n'est écrit ici.
   if (bon['motifCode'] != motifRetourMedicament && !gestes.peut(role, gesteCaisseValiderCloture)) {
-    return _rb(codeBonValidationFinanciere, 'Ce bon n’est pas un retour de médicament (${bon['motif'] ?? bon['motifCode']}) : sa validation relève de la direction financière (DAF, comptable), pas du pharmacien.', geste: gesteCaisseValiderCloture);
+    return _rb(codeBonValidationFinanciere, 'Ce bon n’est pas un retour de médicament (${bon['motif'] ?? bon['motifCode']}) : sa validation relève de la direction financière (Direction, comptable), pas du pharmacien.', geste: gesteCaisseValiderCloture);
   }
   if (bon['statut'] != statutBonPropose) {
     return _rb(codeBonNonPropose, 'Le bon ${bon['id']} n’est pas à valider (${bon['statut']}).', geste: 'Choisir un bon proposé.');
