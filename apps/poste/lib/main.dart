@@ -30,7 +30,7 @@ import 'donnees/magasin.dart';
 import 'donnees/tarifs_poste.dart';
 import 'modules/m2/cs_tarifs_consultation.dart' show assurerConsultationsSpecialites;
 import 'modules/m2/sp_natures_travail.dart' show assurerActesNaturesTravail;
-import 'modules/m1/pieces.dart' show amorcerTypesCertificatsDirection;
+import 'modules/m1/pieces.dart' show reprendreTramesTypesPiece;
 import 'sync/pieces_mises_de_cote.dart';
 import 'sync/service_demandes_tarif.dart';
 import 'sync/service_circuit_achats.dart';
@@ -306,7 +306,7 @@ Future<void> main() async {
   // (ou un poste autonome) reconstruit les collections de lecture ; un fileul les reçoit avec la configuration.
   TarifsPoste.reprendre(magasin, fileul: params.rejoint && params.mode != ModePoste.mere);
   ServiceInstallation.de(magasin).modeFileul = params.mode == ModePoste.fileul;
-  // LES NEUF FICHES D'AIDE RÉDIGÉES (Direction, 24/11/2026) : huit chargées « validées » par la Direction (25/11/2026, tracées au journal), Q94 « proposée » ; un poste déjà chargé voit les huit
+  // LES NEUF FICHES D'AIDE RÉDIGÉES (Direction, 24/11/2026) : toutes chargées « validées » par la Direction (25/11/2026, tracées au journal), Q94 comprise ; un poste déjà chargé les voit
   // passer à « validées » (migration non destructive). La mère et chaque fileul posent les mêmes (identifiant fixe, date fixe).
   chargerFichesAideRedigees(magasin);
   // LE PRIX D'ACHAT DES PRODUITS (circuit des produits) : chaque article actif reçoit sa version 1 (« reprise », sans date inventée) ; la fiche suit ensuite la version en vigueur. La mère seule écrit.
@@ -319,10 +319,10 @@ Future<void> main() async {
     assurerConsultationsSpecialites(magasin);
     // Une nature de visite de médecine du travail ajoutée sur un poste rattaché obtient son acte, « sans prix, à valider » (Direction, 23/11/2026).
     assurerActesNaturesTravail(magasin);
-    // AJ (note de la Direction du 16/11/2026) : CERT-APT-2 (5 000, SOS seule) et son type de pièce numérotée, amorcés une fois, sans rien écraser.
+    // AJ (note de la Direction du 16/11/2026) : CERT-APT-2 (5 000, SOS seule), amorcé une fois, sans rien écraser. AUCUN type de pièce n'est plus amorcé (Direction, 25/11/2026 : le jeu des
+    // types est vidé, ils se rechargent par l'import du classeur) ; un poste déjà chargé porte en base la trame qu'une table du code lui donnait (reprise non destructive).
     TarifsPoste.amorcerDecisionsDirection(magasin);
-    // 23/11/2026 : les types « Certificat de repos », « Certificat initial » et « Certificat de guérison » (à valider, prix à valider), amorcés une fois, sans rien écraser.
-    amorcerTypesCertificatsDirection(magasin);
+    reprendreTramesTypesPiece(magasin);
   }
   // LA MATRICE EN FORCE, lue à chaque évaluation : la graine engendrée plus les décisions de droits du magasin. Ni l'échange entre pairs ni le jugement des décisions
   // par la mère ne capturent une matrice au démarrage (une capture serait figée au jour du lancement).

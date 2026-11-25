@@ -38,6 +38,7 @@ import 'capture_manuel_test.dart'
     show anonymiser, attendre, choisir, defilerVers, saisir, toucherBouton, toucherCle, toucherClePrefixe, toucherIcone, toucherIconeN, toucherTexte, factureAVersements;
 import 'controle_noms_manuel_test.dart' show nomsReels, trouves;
 import 'm14_aide.dart' as a show saisir, choisirM14, toucherM14, cocher;
+import '../tool/jeu_baguidi/types_piece_historiques.dart' show typesPieceHistoriques;
 
 /// CAPTURES DU CHAPITRE « SYSTÈME ▸ CONFIGURATION CLINIQUE » du manuel administrateur (docs/manuels/src/admin/ch-configuration-clinique.html).
 /// Chaque capture est un vrai rendu Flutter (polices réelles, jeu de démonstration LIVRÉ, noms du personnel neutralisés), écrit en PNG + JSON de repères
@@ -427,6 +428,8 @@ void main() {
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.resetPhysicalSize);
       final m = anonymiser(Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu'), Magasin.collectionsDuJeu);
+      // Le jeu livré ne porte plus aucun type de pièce (Direction, 25/11/2026) : les captures montrent ceux que le classeur recharge (`docs/donnees-livrees/types-pieces-certifiantes.xlsx`).
+      if (m.collection('typesPiece').toutes.isEmpty) m.collection('typesPiece').remplacerContenu(typesPieceHistoriques());
       await t.runAsync(() async => c.preparer?.call(m));
       await t.pumpWidget(RepaintBoundary(
           key: const Key('cap-cfg'),
@@ -772,7 +775,7 @@ const _idsImport = [
   'imp-accueil', 'imp-patients', 'imp-personnel', 'imp-actes', 'imp-analyses', 'imp-fournisseurs', 'imp-assureurs', 'imp-souscripteurs', 'imp-plan-comptable',
   'imp-soldes-ouverture', 'imp-produits', 'imp-stock-detail', 'imp-transferts', 'imp-inventaire', 'imp-emplacements', 'imp-courriers', 'imp-natures-facture',
   'imp-centres-couts', 'imp-unites-labo', 'imp-catalogue-imagerie', 'imp-prestataires', 'imp-immobilisations', 'imp-budgets', 'imp-garanties',
-  'imp-couvertures-assurance', 'imp-tarifs-produits'
+  'imp-couvertures-assurance', 'imp-tarifs-produits', 'imp-types-piece'
 ];
 
 List<Cap> _imp() => [for (final id in _idsImport) Cap('import-${id.substring(4)}', id, taille: Size(1440, 1000))];
@@ -810,4 +813,6 @@ List<Cap> _nouveautes2411() => [
       // 25/11/2026 : « Modifier » d'un type de pièce ouvre la fiche avec le texte en vigueur dans l'éditeur riche (en fin de liste : aucun numéro ne bouge).
       // Rôle Direction : il détient d'origine « Régler les modèles de texte des certificats » (l'administrateur lit le texte sans le modifier).
       Cap('pieces-modifier-editeur-riche', 'cfg-types-piece', role: 'direction', taille: Size(1440, 1300), gestes: [rechercher('prénuptial'), toucherIconeN('Modifier', 0)]),
+      // 25/11/2026 (suite) : l'import du classeur des types de pièces certifiantes (le jeu livré des types est vidé), en fin de liste.
+      Cap('import-types-piece', 'imp-types-piece', role: 'direction', taille: Size(1440, 1000)),
     ];

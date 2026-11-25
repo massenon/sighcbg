@@ -11,7 +11,7 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m1/commun_m1.dart' show dateFrM1;
-import '../m1/pieces.dart' show EcranPieces, trameDuType, typesPiece;
+import '../m1/pieces.dart' show EcranPieces, typesPiece;
 import 'cfa_commun.dart';
 import 'cfa_texte_vigueur.dart';
 import 'cft_tarifs.dart' show ouvrirPrixPrestation;
@@ -23,14 +23,18 @@ Fiche? _tarif(Magasin m, Object? code, DateTime date) => TarifsPoste.entreeGrill
 // cfg-types-piece
 // =============================================================================================================================================
 
-/// `cfg-types-piece` — « Types de pièces certifiantes » : les quatorze gabarits officiels relevés sur les documents réels, chacun avec son sigle de
-/// référence et sa direction émettrice (numérotation « SIGLE n°/n°/CBG/direction/année »). DEUX COLLISIONS DE SIGLES existent dans les sources — CMA
-/// (accouchement / aptitude), CMD (décès / genre de mort) : elles sont CONSERVÉES et signalées, renuméroter romprait la correspondance avec les registres
-/// papier tenus depuis des années.
+/// `cfg-types-piece` — « Types de pièces certifiantes » : les pièces que la clinique délivre, chacune avec son sigle de référence et sa direction émettrice (numérotation
+/// « SIGLE n°/n°/CBG/direction/année »). Les types sont des DONNÉES de la collection `typesPiece` : le jeu livré n'en porte plus aucun (Direction, 25/11/2026) ; ils se créent ici ou se
+/// rechargent par « Importer » (classeur `docs/donnees-livrees/types-pieces-certifiantes.xlsx`). Un sigle porté par deux pièces est SIGNALÉ (collision), jamais renuméroté d'office : les
+/// registres papier en dépendent.
 class EcranTypesPiece extends StatelessWidget with EcranMaquette {
   const EcranTypesPiece({super.key});
   @override
   String get titre => 'Types de pièces certifiantes';
+
+  /// « Importer » : le classeur des types et de leurs textes (jeu `types-piece`), ABSENT sans le droit d'importer (celui de l'écran du jeu, dérivé de cet écran).
+  @override
+  List<Widget> actionsEntete(BuildContext context) => [...actionsImporter(context, 'types-piece')];
   @override
   String get description => 'Les certificats et attestations que la clinique délivre.';
   @override
@@ -109,6 +113,13 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
                 // crée la prestation de la famille CERTIFICAT au besoin et y rattache le type.
                 const ChampDef(nom: 'exigeSignataire', libelle: 'Exige un médecin signataire', type: TypeChamp.case_, aide: 'Décoché : la pièce se délivre sans signataire et s’imprime sans bloc de signature.'),
                 const ChampDef(nom: 'delaiValiditeJours', libelle: 'Délai de validité (jours)', type: TypeChamp.nombre, aide: 'Facultatif : vide, la pièce n’expire pas. Sinon la pièce porte « Valable jusqu’au … ».'),
+                // La TRAME (gabarit des mentions saisies au cabinet : durée, terme…) se lit de la fiche, jamais d'une table du code (25/11/2026). Les gabarits sont la configuration du logiciel.
+                ChampDef(
+                    nom: 'trame',
+                    libelle: 'Trame (gabarit de texte)',
+                    type: TypeChamp.select,
+                    options: [const OptionChamp('', '— Aucune : corps libre —'), for (final t in patTramesProposees()) OptionChamp(t.$1, t.$2)],
+                    aide: 'Facultatif : les mentions à saisir à la délivrance (durée du repos, terme de la grossesse…).'),
                 // Le texte en vigueur, en ÉDITEUR RICHE, à la création ET à la modification (Direction, 25/11/2026 : il avait disparu de la modale de modification). À la modification, le texte
                 // en vigueur est prérempli ; le changer pose une NOUVELLE VERSION datée du jour (motif obligatoire, l'ancienne est conservée) ; sans le geste réservé, il se lit sans se modifier.
                 ChampDef(
@@ -118,6 +129,9 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
                     lignes: 8,
                     col: ColChamp.plein,
                     variables: variablesInsertables(),
+                    // L'EXPLICATION DES VARIABLES (Direction, 25/11/2026) : sous le champ, « Variables à utiliser », lue du moteur, avec « Insérer » à la position du curseur ; même panneau à l'ajout et à
+                    // la modification.
+                    panneauVariables: true,
                     lectureSeule: e != null && !peutReglerTexteVigueur(c),
                     aide: e == null
                         ? 'Facultatif. Insérer une variable avec le bouton de la barre d’outils : elle est remplacée par la valeur réelle à la délivrance.'
@@ -134,7 +148,7 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
                       requisSi: (v) => '${v['texteVigueur'] ?? ''}' != _texteEnVigueur(c, e)),
               ],
               valeursInitiales: () => const {'exigeSignataire': true},
-              preparer: (f) => {...f, if (f['exigeSignataire'] == null) 'exigeSignataire': true, 'texteVigueur': _texteEnVigueur(c, f)},
+              preparer: (f) => {...f, if (f['exigeSignataire'] == null) 'exigeSignataire': true, 'trame': '${f['trame'] ?? ''}', 'texteVigueur': _texteEnVigueur(c, f)},
               avant: (ctx2, s, e) {
                 final refus = patRefusTypePiece(s);
                 if (refus != null) {
@@ -150,7 +164,7 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
                         type: TypeToast.erreur, detail: 'GESTE_RESERVE — Le droit a été retiré à ce rôle. Demander à la Direction de le rétablir (fiche de droits).', duree: const Duration(seconds: 10));
                     return false;
                   }
-                  final r = patRefusModeleRiche(trameId: trameDuType(c.magasin, '${e['id']}'), corps: texte, motif: '${s['motifTexte'] ?? ''}', dateEffet: iso(c.aujourdhui), aujourdhui: iso(c.aujourdhui));
+                  final r = patRefusModeleRiche(trameId: patTrameDuType('${e['id']}', s), corps: texte, motif: '${s['motifTexte'] ?? ''}', dateEffet: iso(c.aujourdhui), aujourdhui: iso(c.aujourdhui));
                   if (r != null) {
                     ToastsSigh.afficher(ctx2, 'Texte refusé.', type: TypeToast.erreur, detail: '${r.code} — ${r.motif} ${r.geste}', duree: const Duration(seconds: 10));
                     return false;
@@ -166,7 +180,7 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
                         duree: const Duration(seconds: 10));
                     return false;
                   }
-                  final r = patRefusModeleRiche(trameId: null, corps: texte, motif: 'Texte initial', dateEffet: iso(c.aujourdhui), aujourdhui: iso(c.aujourdhui));
+                  final r = patRefusModeleRiche(trameId: patTrameDuType('', s), corps: texte, motif: 'Texte initial', dateEffet: iso(c.aujourdhui), aujourdhui: iso(c.aujourdhui));
                   if (r != null) {
                     ToastsSigh.afficher(ctx2, 'Texte refusé.', type: TypeToast.erreur, detail: '${r.code} — ${r.motif} ${r.geste}', duree: const Duration(seconds: 10));
                     return false;
@@ -179,9 +193,11 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
                 final delai = int.tryParse('${s['delaiValiditeJours'] ?? ''}'.trim());
                 return {
                   for (final k in s.entries)
-                    if (k.key != 'texteVigueur' && k.key != 'motifTexte') k.key: k.value,
+                    if (k.key != 'texteVigueur' && k.key != 'motifTexte' && k.key != 'trame') k.key: k.value,
                   'exigeSignataire': s['exigeSignataire'] != false,
                   'delaiValiditeJours': delai,
+                  // Le champ est porté même vide : « aucune trame » est un CHOIX de la clinique (la reprise des trames d'avant ne le touche pas).
+                  'trame': '${s['trame'] ?? ''}'.trim().isEmpty ? '' : '${s['trame']}'.trim(),
                 };
               },
               apres: (creee) {
@@ -221,6 +237,7 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
                     ('Couverture', t != null ? (t['assurable'] == 'sos' ? 'SOS seule' : 'aucune') : '—'),
                     ('Signataire', patExigeSignataire(r) ? 'Un médecin signataire est exigé' : 'Aucun signataire exigé'),
                     ('Validité', patDelaiValiditeJours(r) == null ? 'Sans limite' : '${patDelaiValiditeJours(r)} jour(s) à compter de la délivrance'),
+                    ('Trame', cfaTypeCertificat(patTrameDuType('${r['id']}', r))?.libelle ?? 'Aucune : corps libre'),
                   ]),
                   if (enCollision.containsKey(cfaSigle(r['sigle']))) ...[
                     const SizedBox(height: 16),
@@ -381,7 +398,14 @@ class EcranCertificats extends StatelessWidget with EcranMaquette {
                 ceMois: rows.where((r) => '${r['dateDelivrance']}'.startsWith(mois)).length,
                 praticiens: cfaDistincts(rows, 'medecin').length)),
             const SizedBox(height: 16),
-            CarteSigh(titre: 'Types de certificats — cliquer pour rédiger', child: _grille(ctx, c, types, rows)),
+            // LES TYPES COURANTS (Direction, 25/11/2026) : la collection `typesPiece` (types actifs), écoutée ; aucune liste en dur. Jeu vidé : l'état vide, dans sa carte.
+            CarteSigh(
+                key: const Key('cfa:types-courants'),
+                titre: 'Types de certificats — cliquer pour rédiger',
+                child: types.isEmpty
+                    ? const VideSigh('Aucun type de pièce certifiante.',
+                        indice: 'Les types se créent ou s’importent à « Types de pièces certifiantes » (Configuration) ; ils apparaissent ici aussitôt.', icone: LucideIcons.fileBadge)
+                    : _grille(ctx, c, types, rows)),
             const SizedBox(height: 16),
             _registre(ctx, c, types, rows),
             if (ancien.actives.isNotEmpty) ...[
@@ -417,7 +441,8 @@ class EcranCertificats extends StatelessWidget with EcranMaquette {
       child: InkWell(
         key: Key('cfa:type:${t.id}'),
         borderRadius: BorderRadius.circular(12),
-        onTap: c.droit.editer ? () => c.aller('m1-pieces') : null,
+        // La délivrance part du type CHOISI : le registre unique s'ouvre, son formulaire avec ce type. Absente sans le droit d'écrire.
+        onTap: c.droit.editer ? () => EcranPieces.delivrerDepuisType(c, t.id) : null,
         child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: JetonsShell.slate200)),

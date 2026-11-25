@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
@@ -14,7 +17,14 @@ Future<void> chercher(WidgetTester t, String texte) async {
   await t.pump(const Duration(milliseconds: 500));
 }
 
-Magasin jeuLivre() => Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
+/// Le jeu livré, plus des types de pièces de TEST : le jeu livré n'en porte plus aucun (Direction, 25/11/2026) ; ceux de la référence de test (`jeu_reference`, deux collisions CMA et CMD) sont posés.
+Magasin jeuLivre() {
+  final m = Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
+  m.collection('typesPiece').remplacerContenu([
+    for (final x in jsonDecode(File('test/fixtures/jeu_reference/typesPiece.json').readAsStringSync()) as List) (x as Map).cast<String, Object?>()
+  ]);
+  return m;
+}
 
 void main() {
   setUpAll(chargerPolices);

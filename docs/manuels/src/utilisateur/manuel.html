@@ -1946,8 +1946,8 @@
   <figcaption>Un médecin demande une dose : l’Assistant refuse, avec le code <strong>AVIS_MEDICAL_REFUSE</strong> et le geste proposé.</figcaption>
 </figure>
 
-<h3>Les fiches d’aide et de définition : huit validées par la Direction</h3>
-<p>Les questions de la forme « <strong>Comment je…</strong> » (créer un utilisateur, noter la sortie d’un patient, enregistrer un courrier, remplir la fiche de transport, valider une proposition de planning, faire une note de service) et « <strong>C’est quoi un avoir ?</strong> » sont servies par des <strong>fiches validées</strong> par la Direction : l’Assistant cite la fiche, avec son validateur et sa date (« Fiche validée par Direction le 25/11/2026 »), et l’écran à ouvrir. La fiche sur la <strong>check-liste du bloc</strong> attend la validation du professionnel nommé : à cette question, l’Assistant répond « <strong>Pas de fiche validée pour cette question</strong> » (<span class="touche">PAS_DE_FICHE</span>) ; il ne répond jamais de mémoire. Une fiche seulement <em>proposée</em> n’est jamais citée comme si elle était validée, et il le dit.</p>
+<h3>Les fiches d’aide et de définition : les neuf validées par la Direction</h3>
+<p>Les questions de la forme « <strong>Comment je…</strong> » (créer un utilisateur, noter la sortie d’un patient, enregistrer un courrier, remplir la fiche de transport, noter les constantes, valider une proposition de planning, faire une note de service, remplir la check-liste du bloc) et « <strong>C’est quoi un avoir ?</strong> » sont servies par des <strong>fiches validées</strong> par la Direction : l’Assistant cite la fiche, avec son validateur et sa date (« Fiche validée par Direction le 25/11/2026 »), et l’écran à ouvrir. La fiche sur la <strong>check-liste du bloc</strong> est validée comme les autres ; sa relecture par le professionnel nommé est « à confirmer », à titre d’information. À une question sans fiche validée, l’Assistant répond « <strong>Pas de fiche validée pour cette question</strong> » (<span class="touche">PAS_DE_FICHE</span>) ; il ne répond jamais de mémoire. Une fiche seulement <em>proposée</em> n’est jamais citée comme si elle était validée, et il le dit.</p>
 <figure class="capture" data-capture="captures/184-assistant-sans-fiche" data-recadrage="0,575,1440,190">
   <figcaption>« Comment je crée un nouvel utilisateur… ? » : aucune fiche d’aide n’est encore validée.</figcaption>
 </figure>
@@ -1987,7 +1987,7 @@
 </figure>
 </div>
 <h3>La fiche qui engage un professionnel : la check-liste du bloc</h3>
-<p>La fiche de la question Q94 (« Comment on remplit la check-list du bloc ? ») engage un <strong>professionnel nommé</strong> : la Direction ne valide pas à la place du chirurgien ou de l’anesthésiste. Dans <strong>Engage un professionnel ?</strong>, on choisit « Bloc opératoire (check-liste, gestes d’anesthésie) ». La validation demande alors, <strong>en plus</strong> du geste de validation :</p>
+<p>La fiche livrée de la question Q94 (« Comment on remplit la check-list du bloc ? ») est <strong>validée par la Direction</strong> (25/11/2026) : la colonne <strong>Validation</strong> affiche « Direction · Relue par le professionnel nommé : à confirmer ». Une fiche que vous <strong>écrivez</strong> sur ce sujet engage un <strong>professionnel nommé</strong> : la Direction ne la valide pas à la place du chirurgien ou de l’anesthésiste. Dans <strong>Engage un professionnel ?</strong>, on choisit « Bloc opératoire (check-liste, gestes d’anesthésie) ». La validation demande alors, <strong>en plus</strong> du geste de validation :</p>
 <ul>
   <li>le geste réservé « Valider les check-listes du bloc » (d’origine : le Responsable Bloc Opératoire, le chirurgien et l’anesthésiste) pour le rôle qui valide ;</li>
   <li>le nom du professionnel dans <strong>Validé par (professionnel)</strong> ;</li>
@@ -2023,7 +2023,7 @@
   <figcaption>Une validation déposée depuis un poste fileul : la fiche reste <strong>Proposée</strong> et porte le badge <strong>Validation transmise à la mère, en attente</strong>. La fiche de la capture est un texte d’illustration.</figcaption>
 </figure>
 <p><strong>On valide ce qu’on a lu.</strong> La demande porte l’empreinte du contenu que vous avez relu : si la fiche a été réécrite entre-temps, la mère refuse <strong>FICHE_MODIFIEE</strong> (« La fiche a été modifiée depuis la relecture du validateur ») ; relisez la fiche telle qu’elle est maintenant, puis redemandez. Une fiche inconnue ou archivée est aussi refusée en le nommant. Une demande déposée mère coupée reste en attente sans rien perdre ; au-delà du délai réglé (4 heures d’après la valeur d’attente), une alerte part vers les détenteurs du geste. Les fiches d’aide ne vont jamais vers un téléphone.</p>
-<div class="encadre attention"><span class="titre">Attention</span><p>Ce manuel ne recopie <strong>aucun contenu de fiche</strong> : les fiches sont livrées avec le logiciel (huit validées par la Direction, la check-liste du bloc en attente du professionnel nommé). À une question sans fiche validée, l’Assistant répond « Pas de fiche validée pour cette question ».</p></div>
+<div class="encadre attention"><span class="titre">Attention</span><p>Ce manuel ne recopie <strong>aucun contenu de fiche</strong> : les fiches sont livrées avec le logiciel (les neuf validées par la Direction, la check-liste du bloc comprise). À une question sans fiche validée, l’Assistant répond « Pas de fiche validée pour cette question ».</p></div>
 
 <!-- ============================================================== SATISFACTION EN LIGNE -->
 <h1 id="satisfaction"><span class="num">15</span> La satisfaction des patients</h1>

@@ -85,7 +85,13 @@ class DonneesNavigation {
     ecranRemunerationsAValider: ecranModeleAffectations,
     ecranGrilleSalariale: ecranModeleAffectations,
     ecranImportGrilleSalariale: 'imp-personnel',
+    ecranImportTypesPiece: ecranModeleImportTypesPiece,
   };
+
+  /// « Importation des types de pièces certifiantes » (Direction, 25/11/2026 : le jeu livré des types est VIDÉ, le mécanisme d'importation reste) : l'écran du jeu `types-piece`, rangé juste après
+  /// « Types de pièces certifiantes » dont il reçoit les droits (qui écrit les types les importe ; le texte exige en plus le geste `certificat_modeles_regler`, relu par le moteur).
+  static const String ecranImportTypesPiece = 'imp-types-piece';
+  static const String ecranModeleImportTypesPiece = 'cfg-types-piece';
 
   /// « Affectation de poste » (module RH, lot 3, Direction, 24/11/2026) : le registre des affectations et l'organigramme des postes, dans une rangée secondaire « Affectations et carrière » du
   /// ruban RH ([adapterManifesteJson], étape 7). Ses droits de lecture sont ceux du « Personnel » (dérivés, [ecransAjoutes]) ; écrire relève des gestes réservés `rh_affecter_poste` et
@@ -211,6 +217,7 @@ class DonneesNavigation {
     ecranRemunerationsAValider: (label: 'Propositions à valider', icone: 'badge-check', apres: ecranAffectations),
     ecranGrilleSalariale: (label: 'Grille salariale', icone: 'layers', apres: ecranRemunerationsAValider),
     ecranImportGrilleSalariale: (label: 'Importation de la grille salariale', icone: 'file-up', apres: null),
+    ecranImportTypesPiece: (label: 'Importation des types de pièces certifiantes', icone: 'file-up', apres: null),
   };
 
   /// Les écrans qui N'EXISTENT PAS dans un build sans jeu ([LivraisonJeu.sansJeu]) : la réinitialisation de production (archiver ou supprimer l'activité de démonstration de la mère).

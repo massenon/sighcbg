@@ -2,7 +2,7 @@
 ///
 /// Le catalogue de départ portait `CERT-APT` deux fois : « Certificat médical d'aptitude » à 7 000 et « Certificat d'aptitude » à 5 000 (E2578, E3000). La Direction a TRANCHÉ par
 /// note : ce sont deux prestations ; la seconde reçoit le code **CERT-APT-2**, le libellé « Certificat d'aptitude », le prix de **5 000**, couverture SOS seule, et se délivre par le
-/// générateur des pièces numérotées (type de pièce `patTypePieceCertificatAptitude2`). Ce fichier porte la décision comme une DONNÉE datée et sourcée ; le poste mère l'AMORCE
+/// générateur des pièces numérotées (le type de pièce `TPC16` : une référence, plus amorcée par le code depuis le 25/11/2026). Ce fichier porte la décision comme une DONNÉE datée et sourcée ; le poste mère l'AMORCE
 /// (rejouable, sans rien écraser) :
 ///  * la prestation naît au référentiel avec UNE version datée du jour de la note (origine `note-direction`), validée (la Direction a décidé le prix) mais marquée « provisoire,
 ///    à confirmer » : aucun document (grille) ne la porte encore ;

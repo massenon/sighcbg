@@ -91,6 +91,7 @@ Colonne « Captures du chapitre » : les fichiers `docs/manuels/src/admin/captur
 | `imp-couvertures-assurance` | Importation des couvertures d’assurance | non | aucune | 167-import-couvertures-assurance |
 | `imp-tarifs-produits` | Importation des prix d’achat | non | aucune | 168-import-tarifs-produits |
 | `imp-grille-salariale` | Importation de la grille salariale | non | aucune | 204-import-grille-salariale |
+| `imp-types-piece` | Importation des types de pièces certifiantes | non | aucune | 207-import-types-piece |
 
 ### Page de cartes « Paramètres système » et écrans autonomes d'accès et d'aide
 

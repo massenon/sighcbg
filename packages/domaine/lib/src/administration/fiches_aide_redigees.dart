@@ -1,8 +1,9 @@
 /// LE CONTENU DES NEUF FICHES D'AIDE ATTENDUES (Direction de Baguidi, 24/11/2026 : « il faut qu'on valide les 9 fiches d'aide de l'assistant »).
 ///
-/// Ces fiches sont RÉDIGÉES avec le logiciel, avec un auteur qui n'est aucun compte. La Direction a VALIDÉ le 25/11/2026, telles quelles, huit d'entre elles (Q4, Q29, Q58, Q64, Q68, Q80, Q84,
-/// Q99 : [fichesAideValideesParLaDirection]) : le poste les charge à l'état `validee` (validée par : Direction, le 25/11/2026) et l'assistant les cite. La fiche Q94 (check-liste du bloc) reste
-/// `proposee` (« écrite, en attente de validation ») : seule la validation du professionnel nommé la rend citable ; jusque-là, l'assistant répond « pas de fiche validée » ([ficheAideCitable]).
+/// Ces fiches sont RÉDIGÉES avec le logiciel, avec un auteur qui n'est aucun compte. La Direction les a TOUTES VALIDÉES le 25/11/2026, telles quelles (Q4, Q29, Q58, Q64, Q68, Q80, Q84, Q94,
+/// Q99 : [fichesAideValideesParLaDirection] ; la Q94 par la décision du 25/11/2026, suite : « aucune fiche proposée à valider ») : le poste les charge à l'état `validee` (validée par : Direction,
+/// le 25/11/2026) et l'assistant les cite. La check-liste du bloc (Q94) garde son domaine professionnel comme information : « relue par le professionnel nommé : à confirmer »
+/// ([ficheAideRelectureProAConfirmer]), sans bloquer.
 ///
 /// Chaque fiche dit ce que le logiciel fait AUJOURD'HUI : les noms des rubans, modules, écrans et boutons sont ceux de l'interface (l'écran « Notes de service », par exemple, ne permet pas de
 /// créer une note : la fiche le dit au lieu d'inventer un bouton). Aucun nom de rôle n'est écrit : le droit nécessaire se dit en droit (écrire l'écran, geste réservé). Rien n'est supprimé :
@@ -205,8 +206,8 @@ FicheAideRedigee? ficheAideRedigeePour(int numero) {
 bool ficheAideRedigeeValideeParLaDirection(int numero) => fichesAideValideesParLaDirection.contains(numero);
 
 /// Les fiches à CHARGER au poste : celles dont ni l'identifiant ni la question attendue ne figurent déjà dans [existantes] (une fiche archivée compte : ce que la Direction a archivé ne revient pas).
-/// Idempotent : rejoué sur un poste déjà chargé, il ne rend rien. Les huit fiches validées par la Direction le 25/11/2026 sont rendues `validee` avec la validation livrée
-/// ([ficheAideValidationLivree] : validateur nommé « Direction », date du 25/11/2026) ; la check-liste du bloc (Q94) est rendue `proposee`.
+/// Idempotent : rejoué sur un poste déjà chargé, il ne rend rien. Les neuf fiches, toutes validées par la Direction le 25/11/2026, sont rendues `validee` avec la validation livrée
+/// ([ficheAideValidationLivree] : validateur nommé « Direction », date du 25/11/2026).
 List<Map<String, Object?>> fichesAideRedigeesACharger({required Iterable<Map<String, Object?>> existantes}) {
   final ids = {for (final f in existantes) '${f['id']}'};
   final questions = {for (final f in existantes) '${f['questionAttendue']}'};
@@ -224,7 +225,7 @@ List<Map<String, Object?>> fichesAideRedigeesACharger({required Iterable<Map<Str
   ];
 }
 
-/// LA MIGRATION NON DESTRUCTIVE de la validation livrée : sur un poste déjà chargé, les fiches livrées « proposées » des huit questions validées par la Direction PASSENT à « validée ». Rend, par
+/// LA MIGRATION NON DESTRUCTIVE de la validation livrée : sur un poste déjà chargé, les fiches livrées « proposées » des neuf questions validées par la Direction PASSENT à « validée ». Rend, par
 /// identifiant, le patch à écrire ([ficheAideValidationLivree]). Une fiche n'est touchée que si elle est EXACTEMENT celle que la Direction a relue : identifiant livré, auteur = la rédaction
 /// livrée, statut `proposee`, jamais modifiée, contenu identique au texte livré. Une fiche archivée, déjà validée, modifiée, ou une révision (qui porte `remplace`) n'est jamais touchée.
 /// Idempotent : rejoué, il ne rend rien.

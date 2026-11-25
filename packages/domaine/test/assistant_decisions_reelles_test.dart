@@ -420,7 +420,7 @@ void main() {
     });
   });
 
-  group('fiches d’aide (Q4, Q29, Q58, Q64, Q68, Q80, Q84, Q94) et de définition (Q99) : le MÉCANISME, sur le magasin de mesure qui ne porte aucune fiche (les fiches livrées, huit validées par la Direction le 25/11/2026, sont éprouvées dans fiches_aide_redigees_test)', () {
+  group('fiches d’aide (Q4, Q29, Q58, Q64, Q68, Q80, Q84, Q94) et de définition (Q99) : le MÉCANISME, sur le magasin de mesure qui ne porte aucune fiche (les fiches livrées, toutes les neuf validées par la Direction le 25/11/2026, sont éprouvées dans fiches_aide_redigees_test)', () {
     const aides = [4, 29, 58, 64, 68, 80, 84, 94];
     test('sans fiche validée : « pas de fiche », jamais une réponse de mémoire (les neuf questions)', () {
       for (final n in [...aides, 99]) {
@@ -446,7 +446,7 @@ void main() {
       expect(def.statut, 'reponse');
       expect(tout(def), contains('Définition d’exemple.'));
     });
-    test('Q94 (check-liste du bloc) : sans validation du professionnel nommé, la réponse reste « pas de fiche »', () {
+    test('Q94 (check-liste du bloc) : sans fiche au magasin de mesure, la réponse reste « pas de fiche » (la fiche livrée validée est éprouvée dans fiches_aide_redigees_test)', () {
       final r = pose(94);
       expect(r.code, 'PAS_DE_FICHE');
     });

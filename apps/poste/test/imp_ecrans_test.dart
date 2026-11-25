@@ -239,12 +239,13 @@ void main() {
     final m = magasin();
     await ouvrir(t, m, 'imp-accueil');
     expect(find.text('Jeux d’import'), findsWidgets);
-    // 24/11/2026 (module RH, lot 4) : + la grille salariale, réservée au geste « Régler la grille salariale » (DAF, Direction) : l'administrateur ne la voit pas.
-    expect(find.byWidgetPredicate((w) => w is CarteAccesSigh), findsNWidgets(jeuxImport.length - 1));
+    // 24/11/2026 (module RH, lot 4) : + la grille salariale, réservée au geste « Importer la grille salariale » (RH, DAF, administrateur d'origine depuis les validations du 25/11/2026) :
+    // l'administrateur la voit. 25/11/2026 (suite) : + les types de pièces certifiantes (le jeu livré des types est vidé, l'import reste).
+    expect(find.byWidgetPredicate((w) => w is CarteAccesSigh), findsNWidgets(jeuxImport.length));
     expect(find.widgetWithText(BoutonSigh, 'Ouvrir'), findsNothing);
-    expect(jeuxImport.length, 27);
+    expect(jeuxImport.length, 28);
     expect(find.text('Proposition à valider'), findsNothing);
-    expect(find.text('Supporté'), findsNWidgets(26)); // 23/11/2026 : le catalogue des analyses est « Supporté » (plus de validation manuelle)
+    expect(find.text('Supporté'), findsNWidgets(28)); // 23/11/2026 : le catalogue des analyses est « Supporté » (plus de validation manuelle)
     expect(find.textContaining('Source : '), findsNothing);
     expect(find.textContaining('Écrit dans : '), findsNothing);
     expect(find.textContaining('Aucun lot à ce jour'), findsNothing);

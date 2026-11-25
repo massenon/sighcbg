@@ -10,7 +10,7 @@ import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
-import 'package:sigh_poste/modules/m1/pieces.dart' show amorcerTypesCertificatsDirection;
+import 'aide_types_piece.dart';
 
 import 'aide_polices.dart';
 import 'm14_aide.dart';
@@ -69,7 +69,7 @@ void main() {
   Magasin magasin() {
     final m = magasinM14();
     m.horloge = () => DateTime(2026, 11, 24, 10);
-    amorcerTypesCertificatsDirection(m);
+    poserTypesPieceDeTest(m);
     m.collection('typesPiece').inserer({'id': 'TPC90', 'statut': 'actif', 'sigle': 'CPR', 'libelle': 'Certificat de présence', 'direction': 'DG/DE', 'exigeSignataire': true, 'delaiValiditeJours': 30});
     m.collection(colModelesCertificat).inserer({'statut': 'actif', 'trame': 'TPC90', 'version': 1, 'dateEffet': '2026-11-01', 'corps': _texte(), 'motif': 'Texte initial', 'auteur': 'Direction', 'creeLe': '2026-11-01T08:00:00Z'});
     return m;

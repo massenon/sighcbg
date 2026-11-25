@@ -241,7 +241,8 @@ void main() {
       expect(nn(money(k.aEncaisser)), (v[3] as List)[1]);
       expect(k.sansPiece, 3);
     });
-    final types = {for (final t in patTypesPiece) t.id: t};
+    // Les types viennent du VECTEUR (la collection `typesPiece` de la maquette), lus par la fabrique du domaine : le code ne porte plus aucune liste de types (Direction, 25/11/2026).
+    final types = {for (final t in patTypesPieceDe(liste(d['types']))) t.id: t};
     var n = 0;
     for (final c in liste(d['delivrances'])) {
       final pieces = liste(c['pieces']);

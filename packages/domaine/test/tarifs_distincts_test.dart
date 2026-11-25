@@ -76,7 +76,6 @@ void main() {
       expect([d.code, d.libelle, d.prixNonAssure, d.prixAssure, d.assurable, d.dateEffet, d.distinctDe, d.typePieceId], ['CERT-APT-2', 'Certificat d’aptitude', 5000, 5000, 'sos', '2026-11-16', 'CERT-APT', 'TPC16']);
       expect(d.source, contains('Note de la Direction'));
       expect(d.aConfirmer, isTrue);
-      expect(patTypePieceCertificatAptitude2.tarifCode, d.code);
     });
 
     test('l’arbitrage rattache la ligne au code DÉCIDÉ (déjà pris par construction), sans création', () {
@@ -109,16 +108,10 @@ void main() {
       expect(rejeu.vide, isTrue);
     });
 
-    test('le sigle du type de pièce est LIBRE (CMA et CMD sont doubles) ; une fiche existante ou un sigle pris n’amorcent rien', () {
-      final existants = [for (final t in patTypesPiece) {'id': t.id, 'sigle': t.sigle, 'tarifCode': t.tarifCode}];
-      expect(patSigleLibre('CMA', existants), isFalse);
-      expect(patSigleLibre('CAP', existants), isTrue);
-      final f = patFicheTypePieceAAmorcer(patTypePieceCertificatAptitude2, existants)!;
-      expect([f['id'], f['sigle'], f['tarifCode'], f['aValider']], ['TPC16', 'CAP', 'CERT-APT-2', true]);
-      expect(patFicheTypePieceAAmorcer(patTypePieceCertificatAptitude2, [...existants, f]), isNull);
-      expect(patFicheTypePieceAAmorcer(patTypePieceCertificatAptitude2, [...existants, {'id': 'TPC99', 'sigle': 'cap'}]), isNull, reason: 'aucune collision créée');
-      final n = patNumeroter(patTypePieceCertificatAptitude2, const [], 2026);
-      expect(n.reference, startsWith('CAP 001/001/'));
+    test('aucun type de pièce n’est amorcé par le code (Direction, 25/11/2026) : la numérotation suit le type que la clinique a créé ou importé', () {
+      final cap = patTypesPieceDe([{'id': 'TPC-CAP', 'sigle': 'CAP', 'libelle': 'Certificat d’aptitude', 'direction': 'DG/DE', 'tarifCode': 'CERT-APT-2'}]).single;
+      expect(patSigleLibre('CAP', [{'sigle': 'CMA'}, {'sigle': 'CMD'}]), isTrue);
+      expect(patNumeroter(cap, const [], 2026).reference, startsWith('CAP 001/001/'));
     });
   });
 }

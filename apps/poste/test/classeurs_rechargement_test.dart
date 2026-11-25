@@ -12,6 +12,7 @@ import 'package:sigh_poste/import/selecteurs_import.dart';
 import 'package:sigh_poste/modules/cfg/cfb_livraison.dart';
 
 import '../tool/exporter_jeu_xlsx.dart' show classeursDuJeu, octetsClasseur;
+import '../tool/jeu_baguidi/types_piece_historiques.dart' show typesPieceHistoriques;
 import '../tool/preparer_jeu_livraison.dart' show fichiersLivraisonSansJeu;
 import 'aide_nettoyage.dart';
 
@@ -39,6 +40,8 @@ const classeursImport = <(String fichier, String jeuId)>[
   ('emplacements-stock', 'emplacements'),
   ('fournisseurs', 'fournisseurs'),
   ('catalogue-produits', 'produits'),
+  // 25/11/2026 (Direction : le jeu livré des types de pièces certifiantes est VIDÉ, le mécanisme d'importation reste) : les types et leurs textes.
+  ('types-pieces-certifiantes', 'types-piece'),
 ];
 
 Uint8List octets(String fichier) => File('$dossierClasseurs/$fichier.xlsx').readAsBytesSync();
@@ -112,7 +115,7 @@ void main() {
 
   test('le magasin du build sans jeu part VIDE de tout ce que les classeurs rechargent', () {
     final m = sansJeu();
-    for (final n in ['tarifs', 'versionsTarif', 'examensLabo', 'examensImagerie', 'assureurs', 'souscripteurs', 'garanties', 'emplacements', 'produits', 'fournisseurs']) {
+    for (final n in ['tarifs', 'versionsTarif', 'examensLabo', 'examensImagerie', 'assureurs', 'souscripteurs', 'garanties', 'emplacements', 'produits', 'fournisseurs', 'typesPiece']) {
       expect(m.collection(n).toutes, isEmpty, reason: n);
     }
   });
@@ -166,6 +169,24 @@ void main() {
     expect(m.collection('examensLabo').actives, isNotEmpty);
     expect(m.collection('produits').actives.length, 150);
     expect(m.collection('assureurs').actives.length, 13);
+    expect(m.collection('typesPiece').actives.length, typesPieceHistoriques().length);
+  });
+
+  test('TYPES DE PIÈCES CERTIFIANTES (25/11/2026) : le classeur livré se recharge À L’IDENTIQUE (chaque champ importable et le texte en vigueur de chacun des types livrés jusqu’au 25/11/2026)', () {
+    final m = sansJeu();
+    expect(m.collection('typesPiece').toutes, isEmpty, reason: 'un poste neuf n’a aucun type');
+    final j = jeuImportParId('types-piece')!;
+    final a = analyserFichier(j, donnees('types-pieces-certifiantes'), 'types-pieces-certifiantes.xlsx', port(m));
+    expect(a.accepte, isTrue, reason: a.problemes.map((x) => 'ligne ${x.n} ${x.colonne} ${x.code} ${x.motif}').take(6).join(' | '));
+    expect(appliquer(j, a, port(m)).ok, isTrue);
+    final importes = m.collection('typesPiece').actives;
+    final versions = m.collection(colModelesCertificat).actives;
+    for (final t in typesPieceHistoriques()) {
+      final i = importes.where((x) => x['sigle'] == t['sigle'] && x['libelle'] == t['libelle'] && x['direction'] == t['direction']).toList();
+      expect(i, hasLength(1), reason: '${t['id']}');
+      String? texte(Map<String, Object?> f) => patModeleEnVigueur(patCleModele('${f['id']}', patTrameDuType('${f['id']}', f)), versions, '2026-11-25')?['corps'] as String?;
+      expect(lignesImportTypePiece(i.single, texte: texte(i.single)), lignesImportTypePiece(t), reason: '${t['id']} : même ligne de classeur après rechargement');
+    }
   });
 
   test('un classeur volontairement INCOMPLET : chaque ligne fautive est refusée et NOMMÉE (rang, colonne, code, geste) ; rien n’est écrit', () {

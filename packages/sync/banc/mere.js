@@ -115,15 +115,15 @@ const FAMILLES = {
 /* Miroir de `packages/domaine/lib/src/assistant/fiches_aide.dart` (`refusEcritureFicheAide`) : la mère REFAIT le contrôle d'une fiche d'aide écrite par un poste. */
 const FICHE_AIDE_CHAMPS_VALIDATION = ['validateurId', 'validePar', 'valideLe', 'professionnel', 'professionnelLe'];
 const FICHE_AIDE_CHAMPS_CONTENU = ['type', 'titre', 'motsCles', 'roles', 'ecrans', 'etapes', 'definition', 'domainePro', 'questionAttendue', 'remplace'];
-/* LA VALIDATION LIVRÉE DE LA DIRECTION (25/11/2026) : posée à l'identique par chaque poste au chargement des fiches rédigées (Q4, Q29, Q58, Q64, Q68, Q80, Q84, Q99), validateur « Direction »,
+/* LA VALIDATION LIVRÉE DE LA DIRECTION (25/11/2026) : posée à l'identique par chaque poste au chargement des fiches rédigées (Q4, Q29, Q58, Q64, Q68, Q80, Q84, Q94, Q99 : toutes, décision du 25/11/2026, suite), validateur « Direction »,
    date du 25/11/2026, auteur = la rédaction livrée. Miroir de `estValidationLivreeDirection` (domaine). */
-const FICHES_AIDE_VALIDEES_DIRECTION = [4, 29, 58, 64, 68, 80, 84, 99];
+const FICHES_AIDE_VALIDEES_DIRECTION = [4, 29, 58, 64, 68, 80, 84, 94, 99];
 function estValidationLivreeDirection(champs, actuelle) {
   const v = (k) => (Object.prototype.hasOwnProperty.call(champs, k) ? champs[k] : actuelle ? actuelle[k] : undefined);
   const plein = (x) => x != null && String(x).trim() !== '';
   if (String(v('validateurId')) !== 'validation-livree-direction' || String(v('validePar')) !== 'Direction' || String(v('valideLe')) !== '2026-11-25') return false;
   if (String(v('statut')) !== 'validee' || String(v('auteurId')) !== 'redaction-livree') return false;
-  if (plein(v('professionnel')) || plein(v('professionnelLe')) || plein(v('domainePro'))) return false;
+  if (plein(v('professionnel')) || plein(v('professionnelLe'))) return false; // le domaine pro (Q94) ne bloque plus (25/11/2026, suite)
   return FICHES_AIDE_VALIDEES_DIRECTION.some((n) => String(n) === String(v('questionAttendue')));
 }
 function refusFicheAideEcriture(type, champs, actuelle) {

@@ -461,8 +461,8 @@ class TarifsPoste {
     return ouverts;
   }
 
-  /// AJ (note de la Direction du 16/11/2026) : la MÈRE amorce les prestations DÉCIDÉES (`tarPrestationsDecidees` : `CERT-APT-2`, « Certificat d'aptitude », 5 000, SOS seule) et
-  /// le type de pièce numérotée qui les délivre (`patTypePieceCertificatAptitude2`, sigle libre proposé « à valider »). Rejouable, n'écrase rien : une prestation déjà au référentiel
+  /// AJ (note de la Direction du 16/11/2026) : la MÈRE amorce les prestations DÉCIDÉES (`tarPrestationsDecidees` : `CERT-APT-2`, « Certificat d'aptitude », 5 000, SOS seule). Le type de pièce
+  /// qui la délivre n'est PLUS amorcé (Direction, 25/11/2026 : aucune liste de types en dur ; il est au classeur des types de pièces, rechargé par l'import). Rejouable, n'écrase rien : une prestation déjà au référentiel
   /// n'est ni recréée ni réécrite, `CERT-APT` (7 000) n'est pas touché, aucune facture n'est relue. La ligne de départ qui portait encore `CERT-APT` avec ce libellé et ce prix est
   /// rattachée au nouveau code (le doublon se résout comme par l'arbitrage « deux prestations distinctes »). Rend le nombre de fiches écrites.
   static int amorcerDecisionsDirection(Magasin m, {DateTime Function()? horloge}) {
@@ -482,17 +482,10 @@ class TarifsPoste {
       m.collection(r.collection).mettreAJour(r.id, r.patch, journaliser: false);
       n++;
     }
-    final types = m.collection('typesPiece');
-    final fiche = patFicheTypePieceAAmorcer(patTypePieceCertificatAptitude2, types.toutes);
-    if (fiche != null) {
-      types.ajouterSansJournal(fiche);
-      n++;
-    }
     if (n > 0) {
       m.journaliser('Prestation décidée par la Direction : amorce', 'CFG', 'prix', tarCodeCertificatAptitude2, null, {
         'prestations': [for (final t in a.tarifs) t['code']].join(', '),
         'lignesRattachées': [for (final r in a.rattachements) r.id].join(', '),
-        if (fiche != null) 'typeDePièce': '${fiche['id']} (${fiche['sigle']}, à valider)',
         'source': 'Note de la Direction (section AJ)',
       });
       projeter(m, (horloge ?? m.horloge)());

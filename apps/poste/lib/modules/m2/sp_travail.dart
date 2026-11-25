@@ -86,8 +86,13 @@ String _jour(Object? v) {
       'est déclaré : $aptitude.${valable == null ? '' : ' Valable jusqu’au ${dateFR(DateTime.parse(valable))}.'}';
   final annulations = <VoidCallback>[];
   final pieces = m.collection('pieces');
+  final type = mdtTypePieceFicheAptitude(m.collection('typesPiece').actives);
+  if (type == null) {
+    final rt = mdtRefusTypeFicheAptitude(const [])!;
+    throw RefusSpec('${rt.code} — ${rt.motif} ${rt.geste}');
+  }
   final fiche = EcranPieces.transformerPiece(c, {
-    'typeId': mdtTypePiece.id,
+    'typeId': type.id,
     'patientCode': consultation['patientCode'],
     'medecin': consultation['medecin'],
     'dateDelivrance': iso(jour),
@@ -144,6 +149,11 @@ ConsultationEnregistree enregistrerVisiteTravail(ContexteEcran c, Fiche spec, Ma
   final saisie = specSeparer(spec['modele'], v);
   final aptitude = '${saisie.reponses['aptitude'] ?? ''}';
   if (aptitude.isEmpty) throw const RefusSpec('Porter l’avis d’aptitude : c’est la conclusion de la visite.');
+  // La fiche d'aptitude se numérote sous SON type de pièce, lu de la collection (aucun type en dur, 25/11/2026) : sans lui, refus nommé AVANT toute écriture.
+  if (avecFiche) {
+    final rt = mdtRefusTypeFicheAptitude(m.collection('typesPiece').actives);
+    if (rt != null) throw RefusSpec('${rt.code} — ${rt.motif} ${rt.geste}');
+  }
   final date = DateTime.tryParse('${v['date'] ?? ''}') ?? c.aujourdhui;
   final col = m.collection('consultations');
   final annulations = <VoidCallback>[];

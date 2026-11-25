@@ -1,5 +1,5 @@
-// Les neuf fiches d'aide RÉDIGÉES (Direction, 24/11/2026) : contenu fidèle à l'interface, huit livrées VALIDÉES par la Direction (25/11/2026) et la check-liste du bloc proposée, migration non
-// destructive d'un poste déjà chargé, citées par l'assistant seulement une fois validées, validation en masse.
+// Les neuf fiches d'aide RÉDIGÉES (Direction, 24/11/2026) : contenu fidèle à l'interface, TOUTES livrées VALIDÉES par la Direction (25/11/2026 ; la check-liste du bloc par la décision du
+// 25/11/2026, suite : « aucune fiche proposée à valider »), migration non destructive d'un poste déjà chargé, citées par l'assistant seulement une fois validées, validation en masse.
 import 'dart:convert';
 import 'dart:io';
 
@@ -23,7 +23,7 @@ void main() {
   final professionnel = gesteReserve(gesteValiderRefBloc)!.rolesDefaut.first;
   final questions = [for (final q in (_json('test/vecteurs/assistant_questions_agents.json')['questions'] as List)) (q as Map).cast<String, Object?>()];
   Map<String, Object?> question(int n) => questions.firstWhere((q) => q['n'] == n);
-  // Ce que le poste charge (huit fiches validées par la Direction, Q94 proposée) ; `charge` : les mêmes fiches telles qu'un poste chargé AVANT le 25/11/2026 les porte (toutes proposées).
+  // Ce que le poste charge (les neuf fiches validées par la Direction) ; `charge` : les mêmes fiches telles qu'un poste chargé AVANT le 25/11/2026 les porte (toutes proposées).
   final livrees = fichesAideRedigeesACharger(existantes: const []);
   Map<String, Object?> enProposee(Map<String, Object?> f) => {
         for (final e in f.entries)
@@ -111,30 +111,27 @@ void main() {
     });
   });
 
-  group('le chargement : huit validées par la Direction le 25/11/2026, la check-liste du bloc proposée', () {
-    test('neuf fiches chargées, auteur = mention (aucun compte) ; huit validées « Direction, 25/11/2026 », citables ; Q94 proposée, non citable', () {
+  group('le chargement : les neuf validées par la Direction le 25/11/2026, la check-liste du bloc comprise', () {
+    test('neuf fiches chargées, auteur = mention (aucun compte) ; les neuf validées « Direction, 25/11/2026 », citables ; AUCUNE proposée', () {
       expect(livrees.length, 9);
-      expect(fichesAideValideesParLaDirection, [4, 29, 58, 64, 68, 80, 84, 99]);
+      expect(fichesAideValideesParLaDirection, [4, 29, 58, 64, 68, 80, 84, 94, 99]);
+      expect([for (final f in livrees) if (f['statut'] == ficheAideProposee) f['id']], isEmpty, reason: 'aucune fiche livrée proposée à valider');
       for (final f in livrees) {
         expect(f['auteurId'], ficheAideRedigeeAuteurId);
         final q = f['questionAttendue'] as int;
-        if (q == 94) {
-          expect(f['statut'], ficheAideProposee);
-          expect(ficheAideCitable(f), isFalse);
-          for (final k in ficheAideChampsValidation) {
-            expect(f.containsKey(k), isFalse, reason: k);
-          }
-        } else {
-          expect(f['statut'], ficheAideValidee, reason: 'Q$q');
-          expect(f['validePar'], 'Direction', reason: 'Q$q');
-          expect(f['valideLe'], '2026-11-25', reason: 'Q$q');
-          expect(f['validateurId'], ficheAideValidationLivreeId, reason: 'Q$q');
-          expect(f['validateurId'], isNot(f['auteurId']), reason: 'Q$q : l’auteur ne valide pas');
-          expect(ficheAideCitable(f), isTrue, reason: 'Q$q');
-        }
+        expect(f['statut'], ficheAideValidee, reason: 'Q$q');
+        expect(f['validePar'], 'Direction', reason: 'Q$q');
+        expect(f['valideLe'], '2026-11-25', reason: 'Q$q');
+        expect(f['validateurId'], ficheAideValidationLivreeId, reason: 'Q$q');
+        expect(f['validateurId'], isNot(f['auteurId']), reason: 'Q$q : l’auteur ne valide pas');
+        expect(ficheAideCitable(f), isTrue, reason: 'Q$q');
+        // Le nom d'un professionnel ne se livre jamais (il serait inventé) : la Q94 garde son domaine, à titre d'information.
+        expect(f.containsKey('professionnel') || f.containsKey('professionnelLe'), isFalse, reason: 'Q$q');
+        expect(ficheAideRelectureProAConfirmer(f), q == 94, reason: 'Q$q : « relue par le professionnel nommé : à confirmer »');
       }
+      expect(livrees.firstWhere((f) => f['questionAttendue'] == 94)['domainePro'], 'bloc');
       for (final a in fichesAideAttendues) {
-        expect(statutFicheAttendue(a, livrees), a.numero == 94 ? attendueProposee : attendueValidee, reason: 'Q${a.numero}');
+        expect(statutFicheAttendue(a, livrees), attendueValidee, reason: 'Q${a.numero}');
       }
     });
     test('idempotent : rejoué sur un poste chargé il ne rend rien ; une fiche archivée ne revient pas', () {
@@ -148,9 +145,10 @@ void main() {
   });
 
   group('la migration d’un poste déjà chargé (fiches proposées)', () {
-    test('les huit passent à « validée », Q94 reste proposée ; rejouée, elle ne rend rien', () {
+    test('les neuf passent à « validée », Q94 comprise (même mécanisme) ; rejouée, elle ne rend rien', () {
       final patchs = fichesAideRedigeesAValider(existantes: charge);
       expect(patchs.keys.toList(), [for (final n in fichesAideValideesParLaDirection) 'FAI-Q$n']);
+      expect(patchs.containsKey('FAI-Q94'), isTrue, reason: 'un poste déjà chargé voit la Q94 passer à « validée »');
       final apres = [for (final f in charge) {...f, ...?patchs['${f['id']}']}];
       for (final f in apres) {
         final l = livrees.firstWhere((x) => x['id'] == f['id']);
@@ -168,7 +166,7 @@ void main() {
       expect(migrer((f) => {...f, 'remplace': 'FAI-AUTRE'}).containsKey('FAI-Q4'), isFalse);
       expect(migrer((f) => {...f, 'auteurId': 'U-AUTEUR'}).containsKey('FAI-Q4'), isFalse);
       expect(migrer((f) => validee(f)).containsKey('FAI-Q4'), isFalse, reason: 'déjà validée par quelqu’un d’autre');
-      expect(migrer((f) => f).length, 8);
+      expect(migrer((f) => f).length, 9);
     });
   });
 
@@ -179,14 +177,20 @@ void main() {
         expect(refusEcritureFicheAide('modifier', {...ficheAideValidationLivree}, actuelle: enProposee(f)), isNull, reason: '${f['id']}');
       }
     });
-    test('autre validateur, autre date, texte changé, Q94 ou auteur réel : refus `validation_reservee_mere`', () {
+    test('la Q94 (domaine professionnel « bloc ») : la validation livrée passe à la mère ; un nom de professionnel joint ne passe pas', () {
+      final bloc = livrees.firstWhere((x) => x['id'] == 'FAI-Q94');
+      expect(refusEcritureFicheAide('creer', bloc), isNull);
+      expect(refusEcritureFicheAide('modifier', {...ficheAideValidationLivree}, actuelle: enProposee(bloc)), isNull);
+      expect(refusEcritureFicheAide('creer', {...bloc, 'professionnel': 'Dr Fictif', 'professionnelLe': '2026-11-25'})!.code, 'validation_reservee_mere');
+    });
+    test('autre validateur, autre date, texte changé, question hors liste ou auteur réel : refus `validation_reservee_mere`', () {
       final q4 = livrees.firstWhere((x) => x['id'] == 'FAI-Q4');
       final bloc = enProposee(livrees.firstWhere((x) => x['id'] == 'FAI-Q94'));
       expect(refusEcritureFicheAide('creer', {...q4, 'validateurId': 'U-X'})!.code, 'validation_reservee_mere');
       expect(refusEcritureFicheAide('creer', {...q4, 'valideLe': '2026-11-26'})!.code, 'validation_reservee_mere');
       expect(refusEcritureFicheAide('creer', {...q4, 'auteurId': 'U-AUTEUR'})!.code, 'validation_reservee_mere');
       expect(refusEcritureFicheAide('modifier', {...ficheAideValidationLivree, 'titre': 'Autre'}, actuelle: enProposee(q4))!.code, 'validation_reservee_mere');
-      expect(refusEcritureFicheAide('creer', {...bloc, ...ficheAideValidationLivree})!.code, 'validation_reservee_mere');
+      expect(refusEcritureFicheAide('creer', {...bloc, ...ficheAideValidationLivree, 'questionAttendue': 5})!.code, 'validation_reservee_mere');
     });
   });
 
@@ -208,13 +212,9 @@ void main() {
         expect(r.titre, ficheAideRedigeePour(a.numero)!.titre, reason: 'Q${a.numero}');
       }
     });
-    test('telles que livrées : les huit fiches validées par la Direction sont citées (« Fiche validée par Direction le 25/11/2026 »), Q94 répond « pas de fiche validée »', () {
+    test('telles que livrées : les neuf fiches validées par la Direction sont citées (« Fiche validée par Direction le 25/11/2026 »), Q94 comprise', () {
       for (final a in fichesAideAttendues) {
         final r = pose(a.numero, livrees);
-        if (a.numero == 94) {
-          expect(r.code, 'PAS_DE_FICHE', reason: 'Q94 : le professionnel nommé n’a pas validé');
-          continue;
-        }
         expect(r.statut, 'reponse', reason: 'Q${a.numero} : ${r.code}');
         final texte = r.lignes.join(' | ');
         expect(texte, contains('Fiche validée par Direction le 25/11/2026'), reason: 'Q${a.numero}');
@@ -226,7 +226,7 @@ void main() {
       expect(pose(99, une).statut, 'reponse');
       expect(pose(4, une).code, 'PAS_DE_FICHE');
     });
-    test('la check-liste du bloc sans le nom du professionnel n’est pas citée', () {
+    test('la check-liste du bloc validée par un AUTRE que la validation livrée, sans le nom du professionnel, n’est pas citée', () {
       final sansPro = [for (final f in charge) f['questionAttendue'] == 94 ? {...validee(f), 'professionnel': null, 'professionnelLe': null} : f];
       expect(pose(94, sansPro).code, 'PAS_DE_FICHE');
     });

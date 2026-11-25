@@ -88,12 +88,14 @@ void main() {
     }
     final ref = complet();
     // Services, spécialités, tarifs, plan comptable, rôles et droits : les mêmes fiches que le jeu complet (rien de perdu).
-    for (final n in ['secteurs', 'specialites', 'comptes', 'rbac', 'rolesBase', 'modulesManifeste', 'modulesActifs', 'postes', 'naturesFacture', 'typesPiece', 'typesVersement', 'modalitesVersement', 'chambres', 'lits']) {
+    for (final n in ['secteurs', 'specialites', 'comptes', 'rbac', 'rolesBase', 'modulesManifeste', 'modulesActifs', 'postes', 'naturesFacture', 'typesVersement', 'modalitesVersement', 'chambres', 'lits']) {
       // Les fiches marquées FICTIVES du jeu (le poste « Assistant de Direction » de l'organigramme) ne partent pas dans un build sans jeu : seul écart avec le jeu complet.
       final attendues = ref.collection(n).toutes.where((f) => f['fictif'] != true).toList();
       expect(m.collection(n).toutes.length, attendues.length, reason: n);
       expect(jsonEncode(m.collection(n).toutes), jsonEncode(attendues), reason: n);
     }
+    // Direction, 25/11/2026 : AUCUN type de pièce certifiante livré (classeur et import « types-piece »).
+    expect(m.collection('typesPiece').toutes, isEmpty);
     expect(m.collection('secteurs').actives, isNotEmpty);
     expect(m.collection('specialites').actives.length, 14);
     expect(m.collection('comptes').actives.length, greaterThan(1000));
@@ -290,7 +292,7 @@ void main() {
 
   test('CLIQUET : un build sans jeu ne livre que de la configuration structurelle (liste fermée ; toute autre collection non vide casse ce test)', () {
     const structurelles = {
-      'naturesFacture', 'unitesLabo', 'regimesTravail', 'pathologies', 'ptaAxes', 'ptaEtats', 'ptaFinancements', 'secteurs', 'postes', 'typesPiece', 'modelesMessage', 'enquetes',
+      'naturesFacture', 'unitesLabo', 'regimesTravail', 'pathologies', 'ptaAxes', 'ptaEtats', 'ptaFinancements', 'secteurs', 'postes', 'modelesMessage', 'enquetes',
       'specialites', 'situationsAib', 'baremeAib', 'parametresAib', 'referentielsEmcf', 'fichesDocumentaires', 'comptes', 'banques', 'centresCouts', 'rbac', 'rolesBase', 'modulesManifeste', 'modelesBadge',
       'identiteLegale', 'obligationsFiscales', 'typesVersement', 'modalitesVersement',
       // GARDÉS sur décision de la Direction du 24/11/2026 (« on les garde, on peut les modifier ») : modifiables à leur écran.

@@ -1,4 +1,4 @@
-/// M1 — CERTIFICATS & ATTESTATIONS : les quatorze pièces certifiantes, leur numérotation annuelle, leur passage par la caisse (`PR.facturerPiece`)
+/// M1 — CERTIFICATS & ATTESTATIONS : les pièces certifiantes (types lus de la collection `typesPiece`), leur numérotation annuelle, leur passage par la caisse (`PR.facturerPiece`)
 /// et l'état de règlement LU sur la pièce de caisse (`PR.statutPiece`). Rejoué sur `test/vecteurs/pat_pieces.json`.
 ///
 /// L'assurance ne couvre aucun certificat, SOS excepté : la couverture est portée par `assurable` (`true` / `false` / `'sos'`) — un booléen aurait
@@ -12,7 +12,7 @@ import '../impression/identite.dart';
 import 'pat_patients.dart';
 import '../numerotation/numerotation.dart';
 
-/// Un type de pièce certifiante (collection `typesPiece` de la maquette, semée au socle).
+/// Un type de pièce certifiante (une fiche de la collection `typesPiece`, [patTypesPieceDe]).
 class PatTypePiece {
   const PatTypePiece(this.id, this.sigle, this.libelle, this.direction, this.tarifCode, this.collision, this.examens);
   final String id;
@@ -28,54 +28,19 @@ class PatTypePiece {
   final List<String>? examens;
 }
 
-/// Les quatorze types, tels que `store.seed()` les sème (extraits du magasin de la maquette par `vecteurs-m1.js`).
-const patTypesPiece = <PatTypePiece>[
-  PatTypePiece('TPC01', 'ATG', 'Attestation de grossesse', 'DG/DE', 'CERT-ATG', null, null),
-  PatTypePiece('TPC02', 'CMNI', 'Certificat médical de non-infirmité', 'DG/DE', null, null, null),
-  PatTypePiece('TPC03', 'CMA', 'Certificat médical d’accouchement', 'DG/DE', null, 'Le sigle CMA désigne aussi le certificat médical d’aptitude.', null),
-  PatTypePiece('TPC04', 'CMA', 'Certificat médical d’aptitude', 'DG/DE', 'CERT-APT', 'Le sigle CMA désigne aussi le certificat médical d’accouchement.', null),
-  PatTypePiece('TPC05', 'CMH', 'Certificat médical d’hospitalisation (garde-malade)', 'DG/DE', null, null, null),
-  PatTypePiece('TPC06', 'CMD', 'Certificat médical de décès', 'DA', 'CERT-DEC', 'Le sigle CMD désigne aussi le certificat de genre de mort.', null),
-  PatTypePiece('TPC07', 'CMD', 'Certificat médical de genre de mort', 'DA', null, 'Le sigle CMD désigne aussi le certificat médical de décès.', null),
-  PatTypePiece('TPC08', 'CMP', 'Certificat médical prénuptial', 'CN', null, null, ['LAB-GSRH', 'LAB-HEPB', 'LAB-HEPC', 'LAB-TPHA', 'LAB-HIV', 'LAB-EPHB']),
-  PatTypePiece('TPC09', 'CMCBV', 'Certificat médical de coups et blessures volontaires', 'CN', 'CERT-CBV', null, null),
-  PatTypePiece('TPC10', 'CMDPS', 'Certificat médical de dispense aux activités physiques et sportives', 'DG/DE', 'CERT-DPS', null, null),
-  PatTypePiece('TPC11', 'CMNCI', 'Certificat médical de non contre-indication aux activités physiques et sportives', 'DM/DA', null, null, null),
-  PatTypePiece('TPC12', 'CMVC', 'Certificat médical de visite et de contre-visite', 'DG/DE', 'CERT-VC', null, null),
-  PatTypePiece('TPC13', 'CMR-H', 'Certificat médical d’arrêt de travail et/ou d’hospitalisation', 'DG/DA', null, null, null),
-  PatTypePiece('TPC14', 'SCAM', 'Sortie contre avis médical', 'CN', null, null, null),
-];
-
-/// LE SECOND CERTIFICAT D'APTITUDE (note de la Direction du 16/11/2026, section AJ) : un type de pièce numérotée de plus, rattaché au MÊME générateur ([patNumeroter] : série
-/// annuelle par sigle). Son sigle doit être LIBRE : `CMA` est déjà porté deux fois (accouchement et aptitude, collision conservée), `CMD` aussi ; `CAP` (« Certificat d'APtitude »)
-/// n'est porté par aucun type existant ([patSigleLibre]). Sigle et direction sont des PROPOSITIONS : la fiche amorcée porte « à valider » ([patMotifTypePieceAValider]).
-/// La prestation qui le tarife est `CERT-APT-2` (5 000, SOS seule).
-const patTypePieceCertificatAptitude2 = PatTypePiece('TPC16', 'CAP', 'Certificat d’aptitude', 'DG/DE', 'CERT-APT-2', null, null);
-
-/// Le motif porté par la fiche amorcée du type de pièce : ce qui reste à valider.
-const String patMotifTypePieceAValider =
-    'Type de pièce créé pour le second certificat d’aptitude, prestation CERT-APT-2) : sigle « CAP » et direction « DG/DE » proposés, à valider par la Direction.';
+/// LES TYPES DE PIÈCE, LUS DE LA COLLECTION `typesPiece` ET D'ELLE SEULE (Direction, 25/11/2026 : « aucune liste de types en dur dans le code ») : le jeu livré n'en porte plus aucun
+/// (classeur de sauvegarde `docs/donnees-livrees/types-pieces-certifiantes.xlsx`, rechargé par l'import « types-piece » ou saisi à l'écran « Types de pièces certifiantes »). Un type archivé
+/// n'est plus proposé. Un poste neuf n'a AUCUN type : les écrans le disent par leur état vide.
+List<PatTypePiece> patTypesPieceDe(Iterable<Map<String, Object?>> fiches) => [
+      for (final t in fiches)
+        if ('${t['statut'] ?? 'actif'}' != 'archive')
+          PatTypePiece('${t['id']}', '${t['sigle'] ?? ''}', '${t['libelle'] ?? ''}', '${t['direction'] ?? ''}', t['tarifCode'] == null || '${t['tarifCode']}'.trim().isEmpty ? null : '${t['tarifCode']}',
+              t['collision'] == null ? null : '${t['collision']}', t['examens'] is List ? [for (final x in t['examens'] as List) '$x'] : null)
+    ];
 
 /// Un sigle est-il libre parmi les types de pièce existants (actifs ou archivés : un sigle ne se réutilise pas, la série du registre papier lui appartient) ?
 bool patSigleLibre(String sigle, Iterable<Map<String, Object?>> typesPiece) =>
     !typesPiece.any((t) => '${t['sigle'] ?? ''}'.trim().toUpperCase() == sigle.trim().toUpperCase());
-
-/// La fiche `typesPiece` à amorcer pour [t], ou `null` si elle existe déjà (même identifiant ou même prestation) ou si son sigle est pris par un autre type (aucune collision créée).
-Map<String, Object?>? patFicheTypePieceAAmorcer(PatTypePiece t, Iterable<Map<String, Object?>> typesPiece, {String motifAValider = patMotifTypePieceAValider}) {
-  if (typesPiece.any((x) => x['id'] == t.id || (t.tarifCode != null && x['tarifCode'] == t.tarifCode))) return null;
-  if (!patSigleLibre(t.sigle, typesPiece)) return null;
-  return {
-    'id': t.id,
-    'sigle': t.sigle,
-    'libelle': t.libelle,
-    'direction': t.direction,
-    if (t.tarifCode != null) 'tarifCode': t.tarifCode,
-    'aValider': true,
-    'motifAValider': motifAValider,
-    'source': 'Note de la Direction (section AJ)',
-    'statut': 'actif',
-  };
-}
 
 String _pad(int n, int l) => n.toString().padLeft(l, '0');
 

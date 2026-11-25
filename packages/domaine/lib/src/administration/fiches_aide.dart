@@ -10,7 +10,7 @@
 ///  * la VALIDATION est un geste réservé ([gesteFichesAideValider]), distinct de la rédaction (le droit d'écrire l'écran) : l'auteur d'une fiche ne la valide pas ;
 ///  * une fiche qui engage un PROFESSIONNEL (la check-liste du bloc, Q94) porte un `domainePro` : sa validation exige le geste de ce professionnel ([DomaineProFicheAide.geste]) ET un champ
 ///    « validé par (professionnel) » non vide et daté. La Direction ne valide pas à la place d'un chirurgien ;
-///  * le CONTENU des neuf fiches attendues est rédigé dans `fiches_aide_redigees.dart` (huit fiches livrées « validées » par la Direction le 25/11/2026 ([fichesAideValideesParLaDirection]), la check-liste du bloc livrée « proposée ») ; la liste des fiches ATTENDUES ([fichesAideAttendues], relue du document des 100 questions) dit ce qui manque ou attend, avec son statut CALCULÉ ;
+///  * le CONTENU des neuf fiches attendues est rédigé dans `fiches_aide_redigees.dart` (les neuf livrées « validées » par la Direction le 25/11/2026 ([fichesAideValideesParLaDirection]), la check-liste du bloc comprise) ; la liste des fiches ATTENDUES ([fichesAideAttendues], relue du document des 100 questions) dit ce qui manque ou attend, avec son statut CALCULÉ ;
 ///  * la VALIDATION EN MASSE (« Tout valider ») répète le geste unitaire ; la fiche d'un professionnel n'y est validée que par ce professionnel ([validerFicheAideEnMasse]).
 ///
 /// Fonctions PURES : le poste y branche sa collection, son journal et la matrice ; la mère Dart et le banc Node en reprennent la règle d'écriture ([refusEcritureFicheAide]), à l'identique.
@@ -44,9 +44,11 @@ const String ficheAideRedigeeAuteurId = 'redaction-livree';
 const String ficheAideRedigeeAuteurNom = 'Rédaction livrée avec le logiciel';
 
 /// LA VALIDATION LIVRÉE DE LA DIRECTION (25/11/2026, DECISIONS-2026-11-21, « Validations et décisions du 25/11/2026 ») : la Direction a relu et VALIDÉ, telles quelles, les fiches rédigées des
-/// questions Q4, Q29, Q58, Q64, Q68, Q80, Q84 et Q99. Elles sont livrées à l'état `validee`, avec un validateur NOMMÉ (« Direction ») et la date de sa validation ; le validateur est une mention
-/// (aucun compte), distincte de l'auteur (« l'auteur ne valide pas » tient). La fiche Q94 (check-liste du bloc) n'en fait PAS partie : seul le professionnel nommé la rend citable.
-const List<int> fichesAideValideesParLaDirection = [4, 29, 58, 64, 68, 80, 84, 99];
+/// questions Q4, Q29, Q58, Q64, Q68, Q80, Q84 et Q99, puis la Q94 (check-liste du bloc) le même jour (décision du 25/11/2026, suite : « tout doit être validé, aucune fiche proposée à
+/// valider »). Elles sont livrées à l'état `validee`, avec un validateur NOMMÉ (« Direction ») et la date de sa validation ; le validateur est une mention (aucun compte), distincte de l'auteur
+/// (« l'auteur ne valide pas » tient). Le domaine professionnel de la Q94 (« bloc ») reste porté sur la fiche, comme INFORMATION : la relecture par le professionnel nommé est « à confirmer »
+/// ([ficheAideRelectureProAConfirmer]) ; il ne bloque plus la livraison et l'assistant cite la Q94 comme les autres.
+const List<int> fichesAideValideesParLaDirection = [4, 29, 58, 64, 68, 80, 84, 94, 99];
 const String ficheAideValidationLivreeId = 'validation-livree-direction';
 const String ficheAideValidationLivreePar = 'Direction';
 
@@ -70,7 +72,8 @@ bool estValidationLivreeDirection(Map<String, Object?> champs, {Map<String, Obje
   Object? v(String k) => champs.containsKey(k) ? champs[k] : actuelle?[k];
   if ('${v('validateurId')}' != ficheAideValidationLivreeId || '${v('validePar')}' != ficheAideValidationLivreePar || '${v('valideLe')}' != ficheAideValidationLivreeLe) return false;
   if ('${v('statut')}' != ficheAideValidee || '${v('auteurId')}' != ficheAideRedigeeAuteurId) return false;
-  if (_plein(v('professionnel')) || _plein(v('professionnelLe')) || _plein(v('domainePro'))) return false;
+  // Le domaine professionnel (Q94) n'empêche plus la validation livrée (décision du 25/11/2026, suite) ; le nom d'un professionnel, lui, ne se livre jamais : il serait inventé.
+  if (_plein(v('professionnel')) || _plein(v('professionnelLe'))) return false;
   return fichesAideValideesParLaDirection.any((n) => '$n' == '${v('questionAttendue')}');
 }
 
@@ -113,8 +116,8 @@ class FicheAideAttendue {
   final String? domainePro;
 }
 
-/// Les fiches attendues, lues du document des 100 questions. Neuf : sept procédures (Q4, Q29, Q58, Q64, Q68, Q80, Q84), la check-liste du bloc (Q94, rédigée mais validée seulement par le
-/// professionnel nommé) et la définition d'un avoir (Q99). Leur contenu est rédigé dans `fiches_aide_redigees.dart`.
+/// Les fiches attendues, lues du document des 100 questions. Neuf : sept procédures (Q4, Q29, Q58, Q64, Q68, Q80, Q84), la check-liste du bloc (Q94, rédigée, validée par la Direction le 25/11/2026, relue par le
+/// professionnel nommé : à confirmer) et la définition d’un avoir (Q99). Leur contenu est rédigé dans `fiches_aide_redigees.dart`.
 const List<FicheAideAttendue> fichesAideAttendues = [
   FicheAideAttendue(4, 'Administrateur système', 'Comment je crée un nouvel utilisateur et je lui donne un rôle ?', ficheAideTypeAide),
   FicheAideAttendue(29, 'Infirmier / Sage-femme', 'Comment je note la sortie d\'un patient hospitalisé ?', ficheAideTypeAide),
@@ -137,9 +140,18 @@ bool _plein(Object? v) => v != null && '$v'.trim().isNotEmpty;
 /// date. C'est le SEUL prédicat que le moteur de l'assistant consulte : une fiche « validée » sans validateur (saisie à la main dans la base, import) n'est jamais citée.
 bool ficheAideCitable(Map<String, Object?> f) {
   if (f['statut'] != ficheAideValidee || !_plein(f['validePar']) || !_plein(f['valideLe'])) return false;
-  if (_plein(f['domainePro']) && (!_plein(f['professionnel']) || !_plein(f['professionnelLe']))) return false;
+  // La validation LIVRÉE de la Direction (25/11/2026) vaut pour une fiche qui engage un professionnel (Q94) : sa relecture par le professionnel nommé reste « à confirmer », sans bloquer.
+  if (_plein(f['domainePro']) && (!_plein(f['professionnel']) || !_plein(f['professionnelLe'])) && !estValidationLivreeDirection(f)) return false;
   return true;
 }
+
+/// Une fiche CITÉE qui engage un professionnel sans porter encore son nom (la Q94, validée par la Direction le 25/11/2026) : l'écran le dit, à titre d'information, « relue par le professionnel
+/// nommé : à confirmer ». Rien n'est bloqué.
+bool ficheAideRelectureProAConfirmer(Map<String, Object?> f) =>
+    ficheAideCitable(f) && _plein(f['domainePro']) && (!_plein(f['professionnel']) || !_plein(f['professionnelLe']));
+
+/// Le libellé de cette information (une seule source pour l'écran et le manuel).
+const String ficheAideRelectureProLibelle = 'Relue par le professionnel nommé : à confirmer';
 
 /// Le STATUT CALCULÉ d'une fiche attendue : `a_ecrire` (aucune fiche liée), `proposee` (une fiche liée existe, pas encore citable), `validee` (une fiche liée est citable).
 const String attendueAEcrire = 'a_ecrire';

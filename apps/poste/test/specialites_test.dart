@@ -11,6 +11,7 @@ import 'package:sigh_poste/modules/m2/sp_travail.dart' show entreprisesClientes,
 
 import 'aide_polices.dart';
 import 'aide_prix.dart';
+import 'aide_types_piece.dart';
 import 'aide_qualite.dart' show ouvrir, toucher, saisir, choisir, cas, kpi, donnees, aujourdhui;
 
 /// LES QUATORZE SPÉCIALITÉS (PRD P0-12), au geste : une seule mécanique pilotée par des données. On crée une consultation depuis le formulaire ENGENDRÉ
@@ -34,7 +35,8 @@ Magasin magasin({int? patients, bool consultations = true, String? seulement}) {
     'couverturesAssurance': livre('couverturesAssurance'),
     'souscripteurs': livre('souscripteurs'),
     'garanties': livre('garanties'),
-    'typesPiece': livre('typesPiece'),
+    // Le jeu livré ne porte plus aucun type de pièce (25/11/2026) : le test fabrique le sien (la fiche d'aptitude, prestation MT-FAP).
+    'typesPiece': [for (final t in typesPieceDeTest) if (t['tarifCode'] == mdtCodeTarifFicheAptitude) {...t}],
     'conventionsVisites': livre('conventionsVisites'),
     'consultations': consultations ? livre('consultations') : const <Fiche>[],
     'pieces': const <Fiche>[],
@@ -88,14 +90,14 @@ void main() {
       }
     });
 
-    test('six conventions de visites, une par entreprise cliente fictive ; la fiche d\'aptitude est une pièce du registre (TPC15, grille MT-FAP)', () {
+    test('six conventions de visites, une par entreprise cliente fictive ; la fiche d\'aptitude n\'est PLUS un type livré (25/11/2026), sa grille MT-FAP reste', () {
       final conv = livre('conventionsVisites');
       final entreprises = livre('souscripteurs').where((s) => s['categorie'] == 'entreprise').map((s) => s['id']).toList();
       expect(conv.map((c) => c['entrepriseId']).toList(), entreprises);
       expect(conv.length, 6);
       expect(conv.every((c) => c['fictif'] == true && '${c['source']}'.isNotEmpty), isTrue);
-      final tp = livre('typesPiece').firstWhere((t) => t['id'] == 'TPC15');
-      expect(tp['tarifCode'], 'MT-FAP');
+      // Direction, 25/11/2026 : le jeu livré ne porte plus AUCUN type de pièce (classeur et import « types-piece »).
+      expect(livre('typesPiece'), isEmpty);
       expect(livre('catalogueTarifs').any((t) => t['code'] == 'MT-FAP'), isTrue);
     });
   });

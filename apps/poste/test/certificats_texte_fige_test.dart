@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
-import 'package:sigh_poste/modules/m1/pieces.dart' show amorcerTypesCertificatsDirection;
+import 'aide_types_piece.dart';
 
 import 'aide_polices.dart';
 import 'm14_aide.dart';
@@ -82,7 +82,7 @@ void main() {
 
     casM14('la correction délivre un NOUVEAU certificat qui référence l’ancien ; l’ancien est archivé avec le motif, rien n’est supprimé', (t) async {
       final m = magasinM14();
-      amorcerTypesCertificatsDirection(m);
+      poserTypesPieceDeTest(m);
       deliverer(m);
       await ouvrirM14(t, m, 'm1-pieces', role: 'medecin');
       await toucherM14(t, find.byKey(const Key('piece-corriger:PCE-T1')));
@@ -112,7 +112,7 @@ void main() {
   group('le texte d’un certificat à trame est réservé', () {
     casM14('sans le geste, aucun champ de texte au formulaire de délivrance (absents, pas grisés)', (t) async {
       final m = magasinM14();
-      amorcerTypesCertificatsDirection(m);
+      poserTypesPieceDeTest(m);
       await ouvrirM14(t, m, 'm1-pieces', role: 'reception');
       await toucherM14(t, find.text('Délivrer une pièce').last);
       expect(find.byKey(const Key('kit:champ:contenu')), findsNothing);
@@ -121,7 +121,7 @@ void main() {
 
     casM14('le médecin voit le champ de texte à la délivrance', (t) async {
       final m = magasinM14();
-      amorcerTypesCertificatsDirection(m);
+      poserTypesPieceDeTest(m);
       await ouvrirM14(t, m, 'm1-pieces', role: 'medecin');
       await toucherM14(t, find.text('Délivrer une pièce').last);
       expect(find.byKey(const Key('kit:champ:contenu')), findsOneWidget);
@@ -131,7 +131,7 @@ void main() {
   group('les modèles de texte : version datée, motif, auteur ; réservés au geste', () {
     casM14('l’administrateur écrit l’écran mais n’a pas le geste : « Modèle de texte » est absent ; la Direction le voit', (t) async {
       final m = magasinM14();
-      amorcerTypesCertificatsDirection(m);
+      poserTypesPieceDeTest(m);
       await ouvrirM14(t, m, 'cfg-types-piece', role: 'admin');
       expect(find.byKey(const Key('cfa:modele:TPC17')), findsNothing);
       await ouvrirM14(t, m, 'cfg-types-piece', role: 'direction');
@@ -140,7 +140,7 @@ void main() {
 
     casM14('une nouvelle version est datée, motivée, signée ; l’ancienne est conservée ; un certificat délivré ne change pas', (t) async {
       final m = magasinM14();
-      amorcerTypesCertificatsDirection(m);
+      poserTypesPieceDeTest(m);
       deliverer(m);
       await ouvrirM14(t, m, 'cfg-types-piece', role: 'direction');
       await toucherM14(t, find.byKey(const Key('cfa:modele:TPC17')));

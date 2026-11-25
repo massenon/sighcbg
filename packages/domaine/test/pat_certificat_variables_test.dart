@@ -43,9 +43,34 @@ void main() {
       final r = patRefusVariablesInconnues(corps);
       expect(r!.code, codeVariableInconnue);
       expect(r.motif, contains('{{tension_arterielle}}'));
-      expect(r.motif, isNot(contains('{{patient_nom}}')));
+      expect(r.motif, startsWith('Variable(s) inconnue(s) : {{tension_arterielle}} '), reason: 'seule la variable inconnue est nommée comme inconnue');
+      expect(RegExp(r'\{\{patient_nom\}\} \(la plus proche').hasMatch(r.motif), isFalse);
       final m = patRefusModeleRiche(trameId: null, corps: corps, motif: 'x', dateEffet: '2026-11-24', aujourdhui: '2026-11-24');
       expect(m!.code, codeVariableInconnue);
+    });
+
+    test('VARIABLE_INCONNUE (Direction, 25/11/2026) : le refus dit LAQUELLE et propose la plus proche du moteur', () {
+      final r = patRefusVariablesInconnues(delta([
+        {'insert': 'Je soussigné {{medecin_signatair}} certifie que {{patien_nom}} et {{duree_arrets}}.\n'}
+      ]))!;
+      expect(r.motif, contains('{{medecin_signatair}} (la plus proche : {{medecin_signataire}}, « Médecin signataire »)'));
+      expect(r.motif, contains('{{patien_nom}} (la plus proche : {{patient_nom}}'));
+      expect(r.motif, contains('{{duree_arrets}} (la plus proche : {{duree_arret}}'));
+      expect(r.geste, contains('Variables à utiliser'));
+      // la proposition vient du MOTEUR : chaque variable du jeu est sa propre plus proche
+      for (final v in patVariablesCertificat) {
+        expect(patVariableLaPlusProche(v.cle), same(v));
+        expect(patVariableLaPlusProche(v.cle.toUpperCase()), same(v), reason: 'casse ignorée');
+      }
+    });
+
+    test('chaque variable dit CE QU’ELLE INSÈRE (origine lue du moteur) et porte un exemple fictif', () {
+      for (final v in patVariablesCertificat) {
+        expect(v.insere, startsWith(v.libelle), reason: v.cle);
+        expect(v.exemple.trim(), isNotEmpty, reason: v.cle);
+      }
+      expect(patVariableCertificat('motif')!.insere, contains('saisi(e) par l’agent'));
+      expect(patVariableCertificat('patient_nom')!.insere, contains('dossier du patient'));
     });
 
     test('un modèle recevable : motif obligatoire, date non passée, texte non vide, variables du jeu', () {
