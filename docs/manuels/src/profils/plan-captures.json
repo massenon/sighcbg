@@ -1428,6 +1428,117 @@
     "role": "reception",
     "ecran": "dash-receptionniste"
    }
+  ],
+  "bloc": [
+   {
+    "originale": "@accueil",
+    "type": "accueil",
+    "sortie": "bloc--accueil",
+    "role": "responsable_bloc",
+    "ecran": "dash-responsable-bloc"
+   },
+   {
+    "originale": "04-ruban-accueil",
+    "type": "ruban",
+    "sortie": "bloc--ruban",
+    "role": "responsable_bloc",
+    "ecran": "dash-responsable-bloc",
+    "domaine": "Hospitalisation"
+   },
+   {
+    "originale": "07-profil",
+    "type": "profil",
+    "sortie": "bloc--profil",
+    "role": "responsable_bloc",
+    "ecran": "dash-responsable-bloc"
+   },
+   {
+    "originale": "202-contact-editeur",
+    "sortie": "bloc--202-contact-editeur",
+    "role": "responsable_bloc",
+    "ecran": "contact-editeur"
+   },
+   {
+    "originale": "@ecran-dash-responsable-bloc",
+    "type": "ecran",
+    "sortie": "bloc--ecran-dash-responsable-bloc",
+    "role": "responsable_bloc",
+    "ecran": "dash-responsable-bloc"
+   },
+   {
+    "originale": "235-bloc-programmation",
+    "sortie": "bloc--235-bloc-programmation",
+    "role": "responsable_bloc",
+    "ecran": "m3-bloc-programmation"
+   },
+   {
+    "originale": "236-bloc-dossier",
+    "sortie": "bloc--236-bloc-dossier",
+    "role": "responsable_bloc",
+    "ecran": "m3-bloc-dossier"
+   },
+   {
+    "originale": "@ecran-m3-bloc-dossier",
+    "type": "ecran",
+    "sortie": "bloc--ecran-m3-bloc-dossier",
+    "role": "responsable_bloc",
+    "ecran": "m3-bloc-dossier"
+   },
+   {
+    "originale": "@ecran-m3-bloc-checklist",
+    "type": "ecran",
+    "sortie": "bloc--ecran-m3-bloc-checklist",
+    "role": "responsable_bloc",
+    "ecran": "m3-bloc-checklist"
+   },
+   {
+    "originale": "@ecran-m3-bloc-cro",
+    "type": "ecran",
+    "sortie": "bloc--ecran-m3-bloc-cro",
+    "role": "responsable_bloc",
+    "ecran": "m3-bloc-cro"
+   },
+   {
+    "originale": "@ecran-m3-cpa",
+    "type": "ecran",
+    "sortie": "bloc--ecran-m3-cpa",
+    "role": "responsable_bloc",
+    "ecran": "m3-cpa"
+   },
+   {
+    "originale": "@ecran-m1-patient-profil",
+    "type": "ecran",
+    "sortie": "bloc--ecran-m1-patient-profil",
+    "role": "responsable_bloc",
+    "ecran": "m1-patient-profil"
+   },
+   {
+    "originale": "@ecran-m10-planning",
+    "type": "ecran",
+    "sortie": "bloc--ecran-m10-planning",
+    "role": "responsable_bloc",
+    "ecran": "m10-planning"
+   },
+   {
+    "originale": "05-recherche",
+    "type": "recherche",
+    "sortie": "bloc--recherche",
+    "role": "responsable_bloc",
+    "ecran": "dash-responsable-bloc"
+   },
+   {
+    "originale": "06-notifications",
+    "type": "notifications",
+    "sortie": "bloc--notifications",
+    "role": "responsable_bloc",
+    "ecran": "dash-responsable-bloc"
+   },
+   {
+    "originale": "10-patients",
+    "sortie": "bloc--10-patients",
+    "role": "responsable_bloc",
+    "ecran": "m1-patients"
+   }
   ]
  }
 }

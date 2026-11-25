@@ -12,5 +12,6 @@
  "administration": 40,
  "general": 36,
  "radiologie": 37,
- "assurance": 45
+ "assurance": 45,
+ "bloc": 41
 }

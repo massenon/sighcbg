@@ -892,11 +892,12 @@
       "module": "*",
       "ecran": "",
       "rolesDefaut": [
+        "Responsable Bloc Opératoire",
         "Chirurgien",
         "Anesthésiste — Réanimateur"
       ],
       "suitEcran": false,
-      "aide": "Check-listes d’entrée et de sortie, échelles ASA et Mallampati. Origine : le chirurgien et l’anesthésiste."
+      "aide": "Check-listes d’entrée et de sortie, échelles ASA et Mallampati. Origine : le Responsable Bloc Opératoire, le chirurgien et l’anesthésiste."
     },
     {
       "id": "valider_ref_repartition",
@@ -1074,7 +1075,8 @@
       "rolesDefaut": [
         "Chirurgien",
         "Surveillant",
-        "Administrateur système"
+        "Administrateur système",
+        "Responsable Bloc Opératoire"
       ],
       "suitEcran": false,
       "aide": "Choisir la salle, l’horaire et l’équipe d’une intervention, et les modifier tant qu’elle n’est ni terminée ni annulée ; une salle ou une personne ne peut pas être sur deux interventions qui se chevauchent. Origine proposée, à valider par la Direction."
@@ -1088,7 +1090,8 @@
         "Chirurgien",
         "Surveillant",
         "Direction / Gérance",
-        "Administrateur système"
+        "Administrateur système",
+        "Responsable Bloc Opératoire"
       ],
       "suitEcran": false,
       "aide": "Annuler une intervention programmée ou en cours en disant pourquoi ; la fiche est gardée avec son motif et libère la salle et l’équipe. Origine proposée, à valider par la Direction."
@@ -1102,7 +1105,8 @@
         "Chirurgien",
         "Anesthésiste — Réanimateur",
         "Médecin",
-        "Infirmier / Sage-femme"
+        "Infirmier / Sage-femme",
+        "Responsable Bloc Opératoire"
       ],
       "suitEcran": false,
       "aide": "Enregistrer la signature du patient ou de son représentant (nom, date, empreinte du texte lu) au dossier opératoire, ou la révoquer avec un motif. Origine proposée, à valider par la Direction."
@@ -1114,10 +1118,11 @@
       "ecran": "m3-bloc-programmation",
       "rolesDefaut": [
         "Directeur Médical",
-        "Chirurgien"
+        "Chirurgien",
+        "Responsable Bloc Opératoire"
       ],
       "suitEcran": false,
-      "aide": "Valider (avec la date et le nom du validateur) un texte de consentement rédigé en brouillon : sans cela, aucun patient ne peut le signer. Une version validée ne se réécrit pas, on en ajoute une nouvelle. Origine : le médecin responsable (Directeur Médical) et le chirurgien (décision du 23/11/2026)."
+      "aide": "Valider (avec la date et le nom du validateur) un texte de consentement rédigé en brouillon : sans cela, aucun patient ne peut le signer. Une version validée ne se réécrit pas, on en ajoute une nouvelle. Origine : le médecin responsable (Directeur Médical), le chirurgien (décision du 23/11/2026) et le Responsable Bloc Opératoire (décision du 25/11/2026)."
     },
     {
       "id": "consulter_service_mobile",
@@ -1805,7 +1810,7 @@
       "cle": "taux_fiscaux.vpsTaux",
       "famille": "taux_fiscaux",
       "type": "nombre",
-      "defaut": 4.0,
+      "defaut": 4,
       "libelle": "VPS — versement patronal de solidarité (% du brut)",
       "choix": null,
       "libellesChoix": {},
@@ -1833,7 +1838,7 @@
       "cle": "taux_fiscaux.primeAncienneteTaux",
       "famille": "taux_fiscaux",
       "type": "nombre",
-      "defaut": 2.0,
+      "defaut": 2,
       "libelle": "Prime d'ancienneté — taux par année (% du salaire de base)",
       "choix": null,
       "libellesChoix": {},
@@ -1861,7 +1866,7 @@
       "cle": "taux_fiscaux.tvaTauxNormal",
       "famille": "taux_fiscaux",
       "type": "nombre",
-      "defaut": 18.0,
+      "defaut": 18,
       "libelle": "TVA — taux du régime normal (%)",
       "choix": null,
       "libellesChoix": {},

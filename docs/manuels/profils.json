@@ -154,6 +154,17 @@
       "domaineRuban": "Finances"
     },
     {
+      "id": "bloc",
+      "titre": "Responsable Bloc Opératoire",
+      "fichier": "Manuel-Responsable-Bloc-Operatoire-SIGH-CBG.pdf",
+      "roles": [
+        "responsable_bloc"
+      ],
+      "resume": "Programmation des interventions, dossier opératoire, check-listes d’entrée et de sortie, consentement éclairé, comptes rendus en lecture.",
+      "accueil": "dash-responsable-bloc",
+      "domaineRuban": "Hospitalisation"
+    },
+    {
       "id": "general",
       "general": true,
       "titre": "Accueil",
