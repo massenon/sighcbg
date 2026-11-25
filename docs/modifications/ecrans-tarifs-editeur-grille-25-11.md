@@ -80,6 +80,8 @@ L'étape du circuit (domaine `EtatBesoin('validation_da')`) s'affiche « Validat
 
 Les pièces imprimées signées « La Directrice Administrative » ne sont pas concernées (ni « DAF » ni « DA »).
 
+Suite (confirmation de la Direction du 25/11/2026) : ces textes sont traités dans `docs/modifications/direction-remplace-daf-da-relais-prerempli-25-11.md` (remplacés quand ils décrivent une validation ou un arbitrage ; gardés, avec leur motif, quand ils nomment le rôle).
+
 ## 7. Relevé et facture mensuelle de l'assureur (images 189 et 190)
 
 - Titre : il est rendu par la page standard, comme sur tous les écrans (police de titre du kit). Aucun écart.
