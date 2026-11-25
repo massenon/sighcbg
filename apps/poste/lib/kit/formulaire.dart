@@ -162,6 +162,10 @@ class ControleurFormulaire extends ChangeNotifier {
       if (c.type == TypeChamp.section) continue;
       var v = initial[c.nom];
       if (c.type == TypeChamp.texteRiche && c.stockageTexte) v = valeurRicheDeFiche(initial, c.nom);
+      // Une liste à choix multiples reçoit parfois d'une fiche ancienne un TEXTE (« Pénicilline, Aspirine ») : la modale d'édition levait une erreur de type (cliquet du 25/11/2026).
+      // Le texte devient la liste de ses éléments, rien n'est perdu.
+      if (c.type == TypeChamp.multiselect && v is String) v = [for (final x in v.split(RegExp(r'\s*[,;\n]\s*'))) if (x.trim().isNotEmpty) x.trim()];
+      if (c.type == TypeChamp.multiselect && v is List && v is! List<String>) v = [for (final x in v) '$x'];
       // Une liste native sélectionne d'office sa première entrée : conservé pour les champs obligatoires.
       if (c.type == TypeChamp.select &&
           c.requis &&

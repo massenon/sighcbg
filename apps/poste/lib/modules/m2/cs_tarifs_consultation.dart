@@ -102,7 +102,7 @@ List<String> assurerConsultationsSpecialites(Magasin m, {DateTime Function()? ho
   for (final s in specialitesActives(m)) {
     final code = '${s['code'] ?? ''}'.trim();
     if (code.isEmpty || codePrixDeSpecialite(h, s) != null) continue;
-    final prix = 'CONS-${code.toUpperCase()}';
+    final prix = codePrestationDeSpecialite(code);
     final libelle = 'Consultation — ${libelleSpec(s)}';
     try {
       if (h.parCode[prix] == null) {
@@ -141,6 +141,12 @@ List<String> assurerConsultationsSpecialites(Magasin m, {DateTime Function()? ho
     }
   }
   return ouverts;
+}
+
+/// Le code de la prestation de consultation ouverte pour la spécialité [code] : UNE règle, lue par l'ouverture automatique et par « Fixer le prix » de « Tarifs de consultation ».
+String codePrestationDeSpecialite(String code) {
+  final prix = 'CONS-${code.toUpperCase()}';
+  return prix;
 }
 
 /// Le type de valeur [valeur], s'il est offert.
@@ -212,7 +218,7 @@ class _Corps extends StatelessWidget {
       // Aucune prestation de prix n'est rattachée à la spécialité : la modale de PRIX (« Fixer le prix », jamais « Nouvelle prestation », Direction 25/11/2026) s'ouvre préremplie (code déduit
       // comme à l'ouverture automatique, `CONS-<CODE>`, famille, libellé, spécialité) ; la prestation naît avec son prix et la spécialité s'y rattache.
       ouvrirPrixPrestation(ecran, c, tarifs: poste, creation: {
-        if ((t.specialite ?? '').isNotEmpty) 'code': 'CONS-${t.specialite!.toUpperCase()}',
+        if ((t.specialite ?? '').isNotEmpty) 'code': codePrestationDeSpecialite(t.specialite!),
         'libelle': t.libelle,
         'famille': familleTarifConsultation,
         'secteur': t.specialiteLibelle,
