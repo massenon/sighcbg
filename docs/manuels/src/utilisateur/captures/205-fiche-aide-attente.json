@@ -182,55 +182,67 @@
   "recherche-globale": [
    294.0,
    10.0,
-   172.6,
+   163.3,
    36.0
   ],
   "barre-actions": [
-   641.2,
+   622.7,
    10.0,
    99.4,
    36.0
   ],
   "barre-plein-ecran": [
-   744.7,
+   726.1,
    10.0,
    36.0,
    36.0
   ],
   "barre-decisions-mere": [
-   788.7,
+   770.1,
    15.5,
    297.2,
    25.0
   ],
+  "barre-synchro": [
+   1178.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1203.7,
+   14.0,
+   9.0,
+   9.0
+  ],
   "barre-cloche": [
-   1197.2,
+   1218.7,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1217.2,
+   1238.7,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1243.2,
+   1264.7,
    0.0,
-   184.8,
+   163.3,
    56.0
   ],
   "nom-courant": [
-   1289.2,
+   1310.7,
    14.5,
-   116.8,
+   95.3,
    14.0
   ],
   "role-courant": [
-   1289.2,
+   1310.7,
    28.5,
-   101.1,
+   95.3,
    13.0
   ],
   "onglets-domaines": [
@@ -490,7 +502,7 @@
   {
    "message": "Actions rapides",
    "rect": [
-    641.2,
+    622.7,
     10.0,
     99.4,
     36.0
@@ -499,7 +511,7 @@
   {
    "message": "Plein écran (F11)",
    "rect": [
-    744.7,
+    726.1,
     10.0,
     36.0,
     36.0
@@ -508,16 +520,25 @@
   {
    "message": "1 validation · 0 demande de prix · 0 demande d’import · la plus ancienne depuis à l’instant",
    "rect": [
-    788.7,
+    770.1,
     15.5,
     297.2,
     25.0
    ]
   },
   {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1178.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
    "message": "5 alerte(s) en attente",
    "rect": [
-    1197.2,
+    1218.7,
     10.0,
     36.0,
     36.0
@@ -526,9 +547,9 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1243.2,
+    1264.7,
     0.0,
-    184.8,
+    163.3,
     56.0
    ]
   },
