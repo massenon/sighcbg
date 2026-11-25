@@ -359,4 +359,6 @@ const Map<String, Set<String>> _retiresParDecision = {
     'certificat prénuptialaucun délivré',
     'certificat d’aptitude physiqueaucun délivré',
   },
+  // 25/11/2026 (images 187 et 188) : « DAF » et « DA » deviennent « Direction » sur le circuit des besoins (« Arbitrage & validation Direction », « En attente d’arbitrage Direction ») ; écart voulu.
+  'm7-besoins': {'en attente d’arbitrage daf', 'arbitrage & validation daf'},
 };
