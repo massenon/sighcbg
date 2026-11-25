@@ -1,0 +1,244 @@
+{
+ "nom": "mere-121-demandes-acces",
+ "ecran": "mere-demandes-acces",
+ "role": "admin",
+ "taille": [
+  1440.0,
+  1000.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Copier l’empreinte",
+   "rect": [
+    20.0,
+    174.0,
+    180.8,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Actualiser",
+   "rect": [
+    208.8,
+    174.0,
+    123.8,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    366.0,
+    295.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    476.3,
+    295.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Approuver",
+   "rect": [
+    1081.3,
+    411.0,
+    106.8,
+    28.0
+   ]
+  },
+  {
+   "libelle": "Refuser",
+   "rect": [
+    1192.1,
+    410.0,
+    68.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Bloquer l’expéditeur",
+   "rect": [
+    1264.5,
+    410.0,
+    141.5,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Approuver",
+   "rect": [
+    1081.3,
+    472.0,
+    106.8,
+    28.0
+   ]
+  },
+  {
+   "libelle": "Refuser",
+   "rect": [
+    1192.1,
+    471.0,
+    68.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Bloquer l’expéditeur",
+   "rect": [
+    1264.5,
+    471.0,
+    141.5,
+    30.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-mere": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "kit:kpi": [
+   20.0,
+   20.0,
+   341.0,
+   138.0
+  ],
+  "kit:kpi-libelle": [
+   37.0,
+   37.0,
+   60.0,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   37.0,
+   57.0,
+   14.9,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   308.0,
+   37.0,
+   36.0,
+   36.0
+  ],
+  "kit:kpi-indice": [
+   743.0,
+   93.0,
+   155.9,
+   16.0
+  ],
+  "dac-copier-empreinte": [
+   20.0,
+   174.0,
+   180.8,
+   38.0
+  ],
+  "kit:carte-entete": [
+   21.0,
+   229.0,
+   1398.0,
+   49.0
+  ],
+  "kit:carte-titre": [
+   41.0,
+   243.0,
+   1358.0,
+   20.0
+  ],
+  "kit:carte-corps": [
+   21.0,
+   278.0,
+   1398.0,
+   342.0
+  ],
+  "kit:tableau": [
+   21.0,
+   278.0,
+   1398.0,
+   342.0
+  ],
+  "kit:tableau-barre": [
+   22.0,
+   279.0,
+   1396.0,
+   63.0
+  ],
+  "kit:tableau-recherche": [
+   38.0,
+   291.0,
+   320.0,
+   38.0
+  ],
+  "kit:tableau-table": [
+   22.0,
+   342.0,
+   1396.0,
+   236.0
+  ],
+  "kit:tableau-entete": [
+   62.0,
+   350.0,
+   79.0,
+   37.0
+  ],
+  "kit:tableau-ligne": [
+   1065.3,
+   400.0,
+   352.7,
+   51.0
+  ],
+  "dac-approuver-d-1": [
+   1081.3,
+   411.0,
+   106.8,
+   28.0
+  ],
+  "dac-refuser-d-1": [
+   1192.1,
+   410.0,
+   68.3,
+   30.0
+  ],
+  "dac-bloquer-d-1": [
+   1264.5,
+   410.0,
+   141.5,
+   30.0
+  ],
+  "dac-approuver-d-2": [
+   1081.3,
+   472.0,
+   106.8,
+   28.0
+  ],
+  "dac-refuser-d-2": [
+   1192.1,
+   471.0,
+   68.3,
+   30.0
+  ],
+  "dac-bloquer-d-2": [
+   1264.5,
+   471.0,
+   141.5,
+   30.0
+  ],
+  "kit:tableau-pied": [
+   22.0,
+   578.0,
+   1396.0,
+   41.0
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

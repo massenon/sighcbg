@@ -1,0 +1,914 @@
+{
+ "nom": "cfg-205-pieces-modifier-editeur-riche",
+ "ecran": "cfg-types-piece",
+ "ecrans": [
+  "cfg-types-piece"
+ ],
+ "role": "direction",
+ "taille": [
+  1440.0,
+  1300.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Certificats & attestations",
+   "rect": [
+    837.1,
+    141.0,
+    225.0,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Tarifs des certificats",
+   "rect": [
+    1070.1,
+    141.0,
+    196.6,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Tarifs et prix",
+   "rect": [
+    1274.7,
+    141.0,
+    141.3,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    369.0,
+    416.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    479.3,
+    416.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Nouveau type de pièce",
+   "rect": [
+    584.4,
+    417.0,
+    181.9,
+    28.0
+   ]
+  },
+  {
+   "libelle": "Résoudre les collisions",
+   "rect": [
+    774.2,
+    416.0,
+    182.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Annuler",
+   "rect": [
+    927.6,
+    893.0,
+    84.1,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Enregistrer",
+   "rect": [
+    1019.7,
+    893.0,
+    128.3,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1247.0,
+    510.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Texte en vigueur",
+   "icone": true,
+   "rect": [
+    1287.0,
+    510.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1327.0,
+    510.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1367.0,
+    510.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fermer",
+   "icone": true,
+   "rect": [
+    1112.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    520.0,
+    16.0,
+    16.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-cfg": [
+   0.0,
+   0.0,
+   1440.0,
+   1300.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1300.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   270.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   294.0,
+   10.0,
+   264.4,
+   36.0
+  ],
+  "barre-actions": [
+   824.8,
+   10.0,
+   99.4,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   928.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-synchro": [
+   1077.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1102.6,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1117.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1137.6,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1163.6,
+   0.0,
+   184.8,
+   56.0
+  ],
+  "nom-courant": [
+   1209.6,
+   14.5,
+   116.8,
+   14.0
+  ],
+  "role-courant": [
+   1209.6,
+   28.5,
+   101.1,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   105.4,
+   36.0
+  ],
+  "domaine-Soins": [
+   113.4,
+   60.0,
+   92.2,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   205.7,
+   60.0,
+   156.9,
+   36.0
+  ],
+  "domaine-Logistique": [
+   362.5,
+   60.0,
+   126.2,
+   36.0
+  ],
+  "domaine-Finances": [
+   488.7,
+   60.0,
+   116.4,
+   36.0
+  ],
+  "domaine-RH": [
+   605.1,
+   60.0,
+   74.0,
+   36.0
+  ],
+  "domaine-Administration": [
+   679.1,
+   60.0,
+   154.7,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   833.8,
+   60.0,
+   110.2,
+   36.0
+  ],
+  "raccourci-Patients": [
+   961.0,
+   60.0,
+   99.1,
+   36.0
+  ],
+  "raccourci-Consultations": [
+   1062.0,
+   60.0,
+   137.3,
+   36.0
+  ],
+  "raccourci-Pharmacie": [
+   1201.3,
+   60.0,
+   115.9,
+   36.0
+  ],
+  "raccourci-Facturation": [
+   1319.2,
+   60.0,
+   120.7,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "cfg-types-piece|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   1171.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   166.5,
+   116.0,
+   132.1,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   292.7,
+   28.0
+  ],
+  "heros:cfg-types-piece:m1-pieces": [
+   837.1,
+   141.0,
+   225.0,
+   38.0
+  ],
+  "heros:cfg-types-piece:cfg-certificats": [
+   1070.1,
+   141.0,
+   196.6,
+   38.0
+  ],
+  "kit:note": [
+   24.0,
+   231.0,
+   1392.0,
+   50.0
+  ],
+  "kit:kpi": [
+   24.0,
+   297.0,
+   339.0,
+   86.0
+  ],
+  "kit:kpi-libelle": [
+   41.0,
+   314.0,
+   97.5,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   41.0,
+   334.0,
+   29.9,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   310.0,
+   314.0,
+   36.0,
+   36.0
+  ],
+  "kit:tableau": [
+   24.0,
+   399.0,
+   1392.0,
+   200.0
+  ],
+  "kit:tableau-barre": [
+   25.0,
+   400.0,
+   1390.0,
+   63.0
+  ],
+  "kit:tableau-recherche": [
+   41.0,
+   412.0,
+   320.0,
+   38.0
+  ],
+  "cfa:resoudre-collisions": [
+   774.2,
+   416.0,
+   182.8,
+   30.0
+  ],
+  "kit:tableau-table": [
+   25.0,
+   463.0,
+   1390.0,
+   94.0
+  ],
+  "kit:tableau-entete": [
+   65.0,
+   463.0,
+   291.5,
+   37.0
+  ],
+  "kit:tableau-ligne": [
+   1231.0,
+   500.0,
+   184.0,
+   57.0
+  ],
+  "cfa:modele:TPC08": [
+   1287.0,
+   510.0,
+   36.0,
+   36.0
+  ],
+  "cfa:prix-type:TPC08": [
+   1327.0,
+   510.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modifier:TPC08": [
+   1367.0,
+   510.0,
+   36.0,
+   36.0
+  ],
+  "kit:tableau-pied": [
+   25.0,
+   557.0,
+   1390.0,
+   41.0
+  ],
+  "pied-legal": [
+   0.0,
+   1271.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   1278.0,
+   1392.0,
+   16.0
+  ],
+  "kit:modale-panneau": [
+   272.0,
+   48.0,
+   896.0,
+   895.0
+  ],
+  "kit:modale-entete": [
+   272.0,
+   48.0,
+   896.0,
+   75.0
+  ],
+  "kit:modale-titre": [
+   292.0,
+   64.0,
+   201.3,
+   24.0
+  ],
+  "kit:modale-corps": [
+   272.0,
+   123.0,
+   896.0,
+   757.0
+  ],
+  "kit:formulaire": [
+   292.0,
+   139.0,
+   856.0,
+   725.0
+  ],
+  "kit:champ:sigle": [
+   292.0,
+   139.0,
+   420.0,
+   80.0
+  ],
+  "kit:champ:libelle": [
+   728.0,
+   139.0,
+   420.0,
+   60.0
+  ],
+  "kit:champ:direction": [
+   292.0,
+   235.0,
+   420.0,
+   80.0
+  ],
+  "kit:champ:exigeSignataire": [
+   728.0,
+   235.0,
+   420.0,
+   76.0
+  ],
+  "kit:champ:delaiValiditeJours": [
+   292.0,
+   331.0,
+   420.0,
+   96.0
+  ],
+  "kit:champ:texteVigueur": [
+   292.0,
+   443.0,
+   856.0,
+   325.0
+  ],
+  "kit:champ:texteVigueur:riche": [
+   292.0,
+   465.0,
+   856.0,
+   283.0
+  ],
+  "kit:texte-riche": [
+   292.0,
+   465.0,
+   856.0,
+   283.0
+  ],
+  "kit:texte-riche:outil:gras": [
+   299.0,
+   470.0,
+   36.0,
+   36.0
+  ],
+  "kit:texte-riche:outil:italique": [
+   337.0,
+   470.0,
+   36.0,
+   36.0
+  ],
+  "kit:texte-riche:outil:souligne": [
+   375.0,
+   470.0,
+   36.0,
+   36.0
+  ],
+  "kit:texte-riche:outil:titre1": [
+   424.0,
+   470.0,
+   36.0,
+   36.0
+  ],
+  "kit:texte-riche:outil:titre2": [
+   462.0,
+   470.0,
+   36.0,
+   36.0
+  ],
+  "kit:texte-riche:outil:titre3": [
+   500.0,
+   470.0,
+   36.0,
+   36.0
+  ],
+  "kit:texte-riche:outil:puces": [
+   549.0,
+   470.0,
+   36.0,
+   36.0
+  ],
+  "kit:texte-riche:outil:numeros": [
+   587.0,
+   470.0,
+   36.0,
+   36.0
+  ],
+  "kit:texte-riche:outil:gauche": [
+   636.0,
+   470.0,
+   36.0,
+   36.0
+  ],
+  "kit:texte-riche:outil:centre": [
+   674.0,
+   470.0,
+   36.0,
+   36.0
+  ],
+  "kit:texte-riche:outil:droite": [
+   712.0,
+   470.0,
+   36.0,
+   36.0
+  ],
+  "kit:texte-riche:outil:justifie": [
+   750.0,
+   470.0,
+   36.0,
+   36.0
+  ],
+  "kit:texte-riche:outil:variable": [
+   799.0,
+   470.0,
+   162.0,
+   36.0
+  ],
+  "kit:texte-riche:outil:annuler": [
+   974.0,
+   470.0,
+   36.0,
+   36.0
+  ],
+  "kit:texte-riche:outil:retablir": [
+   1012.0,
+   470.0,
+   36.0,
+   36.0
+  ],
+  "kit:champ:motifTexte": [
+   292.0,
+   784.0,
+   856.0,
+   80.0
+  ],
+  "kit:modale-pied": [
+   272.0,
+   880.0,
+   896.0,
+   63.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    824.8,
+    10.0,
+    99.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    928.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1077.6,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "5 alerte(s) en attente",
+   "rect": [
+    1117.6,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1163.6,
+    0.0,
+    184.8,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1247.0,
+    510.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Texte en vigueur",
+   "rect": [
+    1287.0,
+    510.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1327.0,
+    510.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1367.0,
+    510.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fermer",
+   "rect": [
+    1112.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Gras (Ctrl+B)",
+   "rect": [
+    299.0,
+    470.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Italique (Ctrl+I)",
+   "rect": [
+    337.0,
+    470.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Souligné (Ctrl+U)",
+   "rect": [
+    375.0,
+    470.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Titre 1",
+   "rect": [
+    424.0,
+    470.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Titre 2",
+   "rect": [
+    462.0,
+    470.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Titre 3",
+   "rect": [
+    500.0,
+    470.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Liste à puces",
+   "rect": [
+    549.0,
+    470.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Liste numérotée",
+   "rect": [
+    587.0,
+    470.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Aligner à gauche",
+   "rect": [
+    636.0,
+    470.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Centrer",
+   "rect": [
+    674.0,
+    470.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Aligner à droite",
+   "rect": [
+    712.0,
+    470.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Justifier",
+   "rect": [
+    750.0,
+    470.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Annuler (Ctrl+Z)",
+   "rect": [
+    974.0,
+    470.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Rétablir (Ctrl+Y)",
+   "rect": [
+    1012.0,
+    470.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}
