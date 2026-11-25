@@ -490,3 +490,14 @@ Ces décisions viennent du flux de décisions du projet d'origine (la réplique 
 |---|---|---|
 | Console de la mère : émission d'un code d'appairage | Le code n'est pas affiché à l'écran | À CORRIGER (bloquant, constaté à l'essai piloté du 25/11/2026) : après « Générer le code », la fenêtre de saisie se ferme, la ligne passe à « Code émis (expire …) » et le compteur « Codes en attente » augmente, la cloche dit « Le code n'est affiché qu'une fois, à l'émission », mais AUCUN code n'est montré : la fenêtre d'affichage du code (code, clé, QR, Copier, Imprimer) ne s'ouvre pas. Le service de la mère émet pourtant bien le code (`POST /admin/code-mobile`) |
 | Essai piloté du 25/11/2026 | Remplacement de la mère, pont vers le relais | VALIDÉS à l'essai : « Remplacer la mère » (confirmation par le nom de l'ancienne mère), pont de la mère vers le relais (synchronisation 1647 → 0 en attente, pastille « Synchronisé »), émission de code de mobile par le service |
+
+## Résultat de l'essai piloté du 25/11/2026 (installateur final avec OCR)
+
+| Sujet | Point | Décision |
+|---|---|---|
+| Essai piloté du 25/11/2026 (installateur final avec OCR) | Résultat | VALIDÉ de bout en bout : installation neuve, administrateur, remplacement de la mère, pont vers le relais (synchronisé), code de téléphone AFFICHÉ (code, clé, Copier, Imprimer), tableau d'appairage réduit, appairage de l'émulateur Android avec l'utilisateur attribué, code de première connexion, mot de passe refusé avec la règle nommée puis accepté, session « Ma tournée » ouverte |
+| Téléphone appairé sans service | Soignant sans « Mon service » | À TRANCHER / CORRIGER : un code de soignant émis avec « Aucun service » donne un téléphone connecté mais inutilisable (« Cet appareil doit être réapparié : demandez un nouveau code qui nomme votre service ») ; rendre le service obligatoire à l'émission pour le profil soignant, ou dire dès l'émission que le téléphone n'aura aucune tournée |
+| Première connexion du téléphone | Nom répété | CORRIGER : « ADMIN Essai » s'affiche deux fois (libellé en gras puis ligne répétée) sous « Téléphone attribué à » |
+| Barre supérieure | Pendant la synchronisation | CORRIGER : « Rechercher un p… » et « Administrateu… » sont tronqués quand la pastille s'allonge (« Synchronisation… · depuis 42 s · 543 en attente ») |
+| Assistant « Configurations à faire » | Mise à jour | CORRIGER : l'étape « Configurer la clinique » ne se met pas à jour toute seule quand un écran est réglé |
+| Fenêtre du code d'appairage | Éléments à confirmer | À CONFIRMER : le QR de la clé indique « non disponible, la clé s'affiche en texte » (le téléphone la saisit à la main) ; la clé affichée mélange I, l, 1 : proposer le QR ou une police sans ambiguïté |
