@@ -1,0 +1,194 @@
+<!-- Chapitre 2 : mettre la clinique en réseau (demande de la Direction du 25/11/2026). Relu du code : port 9000 (main.dart, ConfigMere), écoute du réseau (SIGH_ECOUTE),
+     route publique GET /acces/cle, chemin des fileuls (sync.cheminFileul, les_deux), installateur (sigh_poste.iss : aucune règle de pare-feu). Fragment inclus par manuel.html. -->
+<h1 class="chap" id="reseau"><span class="no">2.</span> Mettre la clinique en réseau</h1>
+<p class="chapo">Une seule machine porte la mère : le serveur de la clinique, allumé en permanence, à adresse fixe. Tous les autres postes la joignent par le réseau local, à l’adresse <code>http://&lt;adresse du serveur&gt;:9000</code> ; le relais web ne sert que de secours.</p>
+
+<h2 id="reseau-principe">2.1 Le principe : une mère, des fileuls, un relais en secours</h2>
+<ul>
+<li><b>La mère</b> tient la base de référence de la clinique et répond aux autres postes sur le <b>port TCP 9000</b>. Elle s’installe sur <b>une seule machine par clinique</b>.</li>
+<li><b>Les postes fileuls</b> (caisse, accueil, laboratoire, salles de soins…) travaillent chacun sur leur base chiffrée. Ils envoient leurs saisies à la mère <b>par le réseau local d’abord</b>, et passent par le <b>relais web</b> (Internet) seulement quand la mère ne répond pas sur le réseau.</li>
+<li><b>Les téléphones</b> ne parlent jamais directement à la mère : ils passent toujours par le relais web, même quand ils sont en Wi-Fi dans la clinique. La mère relève le relais d’elle-même.</li>
+</ul>
+<figure>
+<svg class="schema" font-family="Inter, Arial, sans-serif" viewbox="0 0 900 470" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="rfb" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0 0L10 5L0 10z" fill="#1565C0"></path></marker>
+<marker id="rfr" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0 0L10 5L0 10z" fill="#D32F2F"></path></marker>
+</defs>
+<rect fill="#F8FAFC" height="430" rx="14" stroke="#CBD5E1" stroke-dasharray="6 5" width="590" x="20" y="20"></rect>
+<text fill="#123A6B" font-size="15" font-weight="700" x="40" y="48">Réseau local de la clinique (câble, 100 Mbit/s)</text>
+<rect fill="#1565C0" height="96" rx="12" width="230" x="200" y="66"></rect>
+<text fill="#fff" font-size="16" font-weight="700" text-anchor="middle" x="315" y="94">SERVEUR = POSTE MÈRE</text>
+<text fill="#D9E7F8" font-size="12" text-anchor="middle" x="315" y="116">allumé en permanence, onduleur</text>
+<text fill="#D9E7F8" font-size="12" text-anchor="middle" x="315" y="134">adresse IP fixe (réservée)</text>
+<text fill="#D9E7F8" font-size="12" text-anchor="middle" x="315" y="152">écoute le port TCP 9000</text>
+<rect fill="#fff" height="48" rx="10" stroke="#64748B" stroke-width="2" width="300" x="165" y="200"></rect>
+<text fill="#334155" font-size="13" font-weight="600" text-anchor="middle" x="315" y="222">Commutateurs de la baie</text>
+<text fill="#64748B" font-size="11" text-anchor="middle" x="315" y="239">2 × TP-Link 24 ports + 1 × D-Link, 10/100 Mbit/s</text>
+<path d="M315 164 L315 198" fill="none" marker-end="url(#rfb)" marker-start="url(#rfb)" stroke="#1565C0" stroke-width="2.4"></path>
+<g fill="#123A6B" font-size="13" font-weight="600" text-anchor="middle">
+<rect fill="#fff" height="62" rx="10" stroke="#1565C0" stroke-width="2" width="130" x="40" y="310"></rect><text x="105" y="337">Poste fileul</text><text fill="#64748B" font-size="11" font-weight="400" x="105" y="355">Caisse</text>
+<rect fill="#fff" height="62" rx="10" stroke="#1565C0" stroke-width="2" width="130" x="185" y="310"></rect><text x="250" y="337">Poste fileul</text><text fill="#64748B" font-size="11" font-weight="400" x="250" y="355">Accueil</text>
+<rect fill="#fff" height="62" rx="10" stroke="#1565C0" stroke-width="2" width="130" x="330" y="310"></rect><text x="395" y="337">Poste fileul</text><text fill="#64748B" font-size="11" font-weight="400" x="395" y="355">Laboratoire</text>
+<rect fill="#fff" height="62" rx="10" stroke="#1565C0" stroke-width="2" width="120" x="475" y="310"></rect><text x="535" y="337">Box / routeur</text><text fill="#64748B" font-size="11" font-weight="400" x="535" y="355">DHCP, Wi-Fi</text>
+</g>
+<g fill="none" stroke="#1565C0" stroke-width="2.4">
+<path d="M105 308 L250 250" marker-end="url(#rfb)" marker-start="url(#rfb)"></path>
+<path d="M250 308 L295 250" marker-end="url(#rfb)" marker-start="url(#rfb)"></path>
+<path d="M395 308 L335 250" marker-end="url(#rfb)" marker-start="url(#rfb)"></path>
+<path d="M535 308 L420 250" marker-end="url(#rfb)" marker-start="url(#rfb)"></path>
+</g>
+<text fill="#475569" font-size="12" text-anchor="middle" x="315" y="405">Les fileuls joignent la mère à http://&lt;adresse du serveur&gt;:9000 (réseau local d’abord).</text>
+<text fill="#475569" font-size="12" text-anchor="middle" x="315" y="425">Le port 9000 n’est JAMAIS ouvert vers Internet.</text>
+<rect fill="#fff" height="96" rx="12" stroke="#D32F2F" stroke-width="2.4" width="220" x="660" y="66"></rect>
+<text fill="#D32F2F" font-size="16" font-weight="700" text-anchor="middle" x="770" y="94">RELAIS WEB</text>
+<text fill="#475569" font-size="12" text-anchor="middle" x="770" y="116">Internet (hébergement)</text>
+<text fill="#475569" font-size="12" text-anchor="middle" x="770" y="134">enveloppes chiffrées</text>
+<text fill="#475569" font-size="12" text-anchor="middle" x="770" y="152">secours des fileuls</text>
+<path d="M598 330 C 640 300, 690 230, 740 166" fill="none" marker-end="url(#rfr)" marker-start="url(#rfr)" stroke="#D32F2F" stroke-width="2.4"></path>
+<text fill="#D32F2F" font-size="11.5" font-weight="600" x="640" y="250">Internet, chiffré</text>
+<path d="M432 100 L656 100" fill="none" marker-end="url(#rfr)" marker-start="url(#rfr)" stroke="#D32F2F" stroke-width="2.4" stroke-dasharray="6 4"></path>
+<text fill="#D32F2F" font-size="11" text-anchor="middle" x="545" y="90">la mère relève le relais</text>
+<rect fill="#fff" height="62" rx="10" stroke="#D32F2F" stroke-width="2" width="190" x="675" y="330"></rect>
+<text fill="#123A6B" font-size="13" font-weight="600" text-anchor="middle" x="770" y="356">Téléphones (Wi-Fi ou 4G)</text>
+<text fill="#64748B" font-size="11" text-anchor="middle" x="770" y="374">toujours par le relais</text>
+<path d="M770 328 L770 166" fill="none" marker-end="url(#rfr)" marker-start="url(#rfr)" stroke="#D32F2F" stroke-width="2.4"></path>
+</svg>
+<figcaption>Le réseau de la clinique : le serveur porte la mère, les fileuls la joignent par les commutateurs, le relais web sert de secours et de boîte aux lettres des téléphones.</figcaption>
+</figure>
+
+<h2 id="reseau-machine">2.2 Choisir la machine du poste mère</h2>
+<p>La mère s’installe sur <b>le serveur de la clinique</b> (le serveur HP en tour de la baie réseau), jamais sur un poste d’accueil. Chaque poste fileul dépend d’elle pour recevoir les saisies des autres ; quand elle est éteinte, les fileuls continuent de travailler seuls mais ne se voient plus entre eux.</p>
+<table class="tableau">
+<thead><tr><th style="width:30%">Critère</th><th>Pourquoi</th></tr></thead>
+<tbody>
+<tr><td><b>Toujours allumée</b>, jour et nuit</td><td>La mère reçoit et redistribue les saisies, fait sa sauvegarde quotidienne chiffrée et relève le relais pour les téléphones. Un poste d’accueil qu’on éteint le soir arrête tout cela.</td></tr>
+<tr><td><b>Sur onduleur</b></td><td>Une coupure de courant pendant une écriture peut abîmer la base de référence. L’onduleur laisse le temps d’un arrêt propre.</td></tr>
+<tr><td><b>Disque sauvegardé</b></td><td>La base de la mère est la copie de référence de la clinique : les fileuls ne la reconstituent pas entièrement. Ses sauvegardes chiffrées sont écrites dans le dossier des données (<code>%LOCALAPPDATA%\SIGHCBG\donnees\sauvegardes</code>) ; la copie hors site part vers le relais.</td></tr>
+<tr><td><b>Adresse IP fixe</b> (ou réservée au routeur)</td><td>Chaque fileul garde l’adresse de la mère qu’on lui a donnée. Si l’adresse du serveur change après un redémarrage, tous les fileuls perdent la mère (2.3).</td></tr>
+<tr><td><b>Branchée au réseau par câble</b></td><td>Le Wi-Fi est plus lent et se coupe ; le serveur est déjà dans la baie, branché aux commutateurs.</td></tr>
+<tr><td><b>Session Windows ouverte, logiciel ouvert</b></td><td>Le service de la mère tourne <b>dans le logiciel</b> : il n’existe pas encore de service Windows qui démarre seul (l’écran « Service et démarrage » le dit « non disponible »). Fermer le logiciel ou la session arrête la mère. Désactiver la mise en veille du serveur.</td></tr>
+</tbody>
+</table>
+<div class="encadre alerte"><span class="titre">Ne faites pas</span><ul><li>Installer la mère sur un poste d’accueil, de caisse ou un portable : il sera éteint le soir ou emporté.</li><li>Activer une seconde mère sur une autre machine : une clinique n’a qu’une mère (le relais le refuse).</li></ul></div>
+
+<h2 id="reseau-adresse-fixe">2.3 Fixer l’adresse du serveur</h2>
+<p>La box ou le routeur de la clinique distribue les adresses (serveur DHCP). Sans réglage, il peut donner une autre adresse au serveur après un redémarrage. Deux façons d’éviter cela ; la première est la plus sûre.</p>
+<ol class="etapes">
+<li>Relever l’<b>adresse physique (MAC)</b> de la carte réseau du serveur : invite de commandes, <code>ipconfig /all</code>, section <b>Ethernet</b>, ligne <b>Adresse physique</b> (par exemple <code>3C-52-82-xx-xx-xx</code>). La commande <code>getmac /v</code> la donne aussi.</li>
+<li><b>Réserver l’adresse au routeur</b> : dans l’interface d’administration de la box ou du routeur (rubrique DHCP, « réservation » ou « bail statique »), associer cette adresse MAC à une adresse du réseau, par exemple <code>192.168.1.10</code>. Le serveur reçoit alors toujours la même adresse. Le modèle du routeur de la clinique n’est pas encore connu : la rubrique exacte est à relever sur place (2.12).</li>
+<li>À défaut, <b>fixer l’adresse à la main</b> sur le serveur (Paramètres Windows ➔ Réseau et Internet ➔ Ethernet ➔ Attribution d’adresse IP ➔ Manuelle), en choisissant une adresse hors de la plage distribuée par le routeur, avec le masque, la passerelle et le DNS du réseau.</li>
+<li>Vérifier sur l’écran <b>Réseau local</b> de la mère (2.5) : la colonne <b>Origine</b> dit « Adresse fixe » pour une adresse saisie à la main, et « Adresse non fixe (DHCP) » pour une adresse distribuée. Une adresse réservée au routeur reste « non fixe » pour Windows (elle vient du DHCP), mais elle ne change plus.</li>
+</ol>
+
+<h2 id="reseau-installer-mere">2.4 Installer et activer la mère sur le serveur</h2>
+<ol class="etapes">
+<li>Installer le logiciel sur le serveur avec l’installateur de la clinique (1.4).</li>
+<li>Au premier lancement, choisir <b>Première installation de la clinique</b>, créer le premier administrateur, puis suivre l’assistant (3.2 à 3.5).</li>
+<li>À l’étape <b>Activer la mère</b>, saisir l’adresse du <b>relais web</b> (pas celle du serveur : l’adresse de ce poste avec le port 9000 est refusée, <code>relais_adresse_de_la_mere</code>), le secret de la mère et la clé de clinique (3.5).</li>
+<li>Le service de la mère démarre aussitôt et écoute <b>tout le réseau local</b> sur le port <b>9000</b>. Windows peut alors afficher une fenêtre du pare-feu demandant d’autoriser « sigh_poste.exe » : cocher <b>Réseaux privés</b> seulement. Créer de toute façon la règle de 2.6.</li>
+</ol>
+<div class="encadre info"><span class="titre">Le port 9000 ne se règle pas</span><p>Le port est fixé dans le programme (9000) : le logiciel n’offre aucun réglage pour en changer. Si un autre programme du serveur occupe déjà le port 9000, l’activation est refusée (<code>service_non_demarre</code> : « le port est peut-être déjà pris par un autre programme ») et le poste reste fileul : fermer l’autre programme, puis recommencer.</p></div>
+
+<h2 id="reseau-port-adresse">2.5 Connaître le port et l’adresse à saisir</h2>
+<p class="chemin">Menu : Poste mère ➔ Plateforme locale ➔ Réseau local</p>
+<p>L’écran <b>Réseau local</b> de la mère donne tout ce qu’il faut :</p>
+<ul>
+<li><b>Port</b> : le port du service (9000).</li>
+<li><b>Service</b> : « À l’écoute » quand le service répond sur la machine ; « N’écoute pas » (refus <code>mere_injoignable</code>) quand il ne répond pas ; « À l’écoute sur cette machine seulement » (rouge) pour un programme construit avec <code>SIGH_ECOUTE=local</code>, qu’aucun autre poste ne peut joindre.</li>
+<li>Le tableau <b>Adresse à saisir sur les autres postes</b> : une ligne par adresse IPv4 de la machine (interface, adresse, <b>adresse complète</b> <code>http://192.168.1.10:9000</code>, origine) et un bouton <b>Copier</b> par adresse. Choisir l’adresse de la carte <b>Ethernet</b> branchée à la baie. Une adresse <code>169.254.x.x</code> est signalée « Adresse automatique : aucun serveur DHCP joint » et n’est pas proposée.</li>
+<li><b>Tester depuis cette machine</b> : appelle le service sur la boucle locale puis sur chaque adresse ; « Joignable » ou « Injoignable (<code>mere_injoignable</code>) » par adresse.</li>
+<li>La carte <b>Pare-feu Windows du serveur</b> : la commande de 2.6, avec <b>Copier</b>.</li>
+</ul>
+<p><b>En ligne de commande</b>, sur le serveur (invite de commandes) :</p>
+<pre>netstat -ano | findstr :9000</pre>
+<p>Une ligne <code>TCP    0.0.0.0:9000    0.0.0.0:0    LISTENING    &lt;numéro&gt;</code> dit que la mère écoute tout le réseau ; <code>127.0.0.1:9000</code> seul dit qu’elle n’écoute que la machine. Aucune ligne : le service n’est pas démarré (logiciel fermé, ou poste resté fileul). <code>tasklist /fi "PID eq &lt;numéro&gt;"</code> doit nommer <code>sigh_poste.exe</code>.</p>
+<pre>ipconfig</pre>
+<p>Lire la ligne <b>Adresse IPv4</b> de la carte Ethernet : l’adresse à saisir est <code>http://</code> + cette adresse + <code>:9000</code>.</p>
+
+<h2 id="reseau-pare-feu">2.6 Ouvrir le pare-feu Windows du serveur</h2>
+<p><b>L’installateur ne pose aucune règle de pare-feu</b> : il faut la créer une fois, à la main, sur le serveur seulement (les fileuls n’en ont pas besoin).</p>
+<ol class="etapes">
+<li>Ouvrir une <b>invite de commandes en administrateur</b> (Démarrer, taper <b>cmd</b>, clic droit, <b>Exécuter en tant qu’administrateur</b>).</li>
+<li>Saisir la commande (ou la copier depuis l’écran Réseau local) :
+<pre>netsh advfirewall firewall add rule name="SIGH-CBG mere" dir=in action=allow protocol=TCP localport=9000 profile=private</pre></li>
+<li>Windows répond « Ok. ». Vérifier : <code>netsh advfirewall firewall show rule name="SIGH-CBG mere"</code>.</li>
+<li>La règle ne vaut que pour le profil <b>Privé</b> : vérifier que le réseau du serveur est bien classé « Privé » (PowerShell : <code>Get-NetConnectionProfile</code>, colonne <code>NetworkCategory</code>). S’il est « Public », le passer en privé : <code>Set-NetConnectionProfile -InterfaceAlias "Ethernet" -NetworkCategory Private</code> (PowerShell en administrateur).</li>
+</ol>
+<p>Pour retirer la règle : <code>netsh advfirewall firewall delete rule name="SIGH-CBG mere"</code>.</p>
+<div class="encadre alerte"><span class="titre">Ne faites pas</span><ul><li>Rediriger le port 9000 de la box Internet vers le serveur : la mère est réservée aux postes de la clinique ; un poste hors du bâtiment passe par le relais.</li><li>Ouvrir la règle au profil Public.</li></ul></div>
+
+<h2 id="reseau-test">2.7 Tester depuis un autre poste</h2>
+<ol class="etapes">
+<li>Sur un autre poste de la clinique, ouvrir <b>PowerShell</b> et taper (avec l’adresse du serveur) :
+<pre>Test-NetConnection 192.168.1.10 -Port 9000</pre>
+La ligne <code>TcpTestSucceeded : True</code> dit que le port est joignable. <code>False</code> : pare-feu fermé, mauvaise adresse, service arrêté ou câble débranché.</li>
+<li>Dans un navigateur du même poste, ouvrir <code>http://192.168.1.10:9000/acces/cle</code> : la mère répond par une ligne de texte (JSON) qui contient <code>"empreinte"</code>, l’empreinte publique de la clinique. C’est la route publique de la mère ; elle ne demande aucun secret et ne donne aucune donnée de patient.</li>
+<li>Sur la mère, <b>Tester depuis cette machine</b> (2.5) doit dire « Joignable » pour l’adresse Ethernet.</li>
+</ol>
+
+<h2 id="reseau-fileul">2.8 Installer un poste fileul</h2>
+<ol class="etapes">
+<li>Installer le <b>même installateur</b> sur le poste (1.4). La page <b>Adresse du relais web de la clinique</b> écrit l’adresse du relais dans <code>config-clinique.json</code>, à côté du programme (ou <code>/RELAIS=https://…</code> en installation silencieuse).</li>
+<li>Au premier lancement, choisir <b>Rejoindre une clinique existante</b>.</li>
+<li>Onglet <b>J’ai un code d’appairage</b> : choisir <b>Réseau de la clinique</b>, saisir l’<b>Adresse de la mère</b> (<code>http://192.168.1.10:9000</code>, copiée de l’écran Réseau local) et le <b>code d’appairage</b> émis à la mère (écran « Appareils et appairage », 3.9), puis <b>Rejoindre</b>.</li>
+<li>Ou onglet <b>Demander l’accès</b> : la demande part à l’adresse de <code>config-clinique.json</code> (le relais, à défaut la mère) ; un administrateur l’approuve à la mère. Sans fichier, l’adresse se saisit dans le formulaire.</li>
+<li>Après le rattachement, le poste range lui-même l’adresse de la mère, celle du relais et l’empreinte de la clinique dans son dossier des données (<code>%LOCALAPPDATA%\SIGHCBG\donnees\config-clinique.json</code>).</li>
+</ol>
+<div class="encadre info"><span class="titre">Préposer l’adresse de la mère</span><p>L’installateur n’écrit que l’adresse du relais. Pour préposer aussi celle de la mère, ajouter la clé <code>"mere"</code> au fichier <code>config-clinique.json</code> placé à côté du programme : <code>{"relais": "https://relais.exemple.bj", "mere": "http://192.168.1.10:9000"}</code>. Le poste la lit au démarrage ; une adresse invalide est ignorée. Une empreinte (<code>"empreinte"</code>) peut y figurer : si la clinique jointe n’a pas cette empreinte, la demande est refusée (<code>CLINIQUE_NON_RECONNUE</code>).</p></div>
+
+<h2 id="reseau-secours">2.9 Le réseau local d’abord, le relais en secours</h2>
+<p>Le paramètre daté <b>Synchronisation : chemin des postes fileuls vers la mère</b> (<code>sync.cheminFileul</code>) vaut <b>Les deux</b> par défaut (<code>les_deux</code>) : à chaque tour, le poste essaie la mère sur le réseau local ; si elle ne répond pas, le même tour passe par le relais. Dès que le réseau local revient, le poste y retourne seul. Une saisie n’est jamais appliquée deux fois. Les autres valeurs : <b>Par le relais</b> (relais seul) et <b>Réseau local seul</b>.</p>
+<table class="tableau">
+<thead><tr><th style="width:32%">Situation</th><th>Ce qui se passe</th></tr></thead>
+<tbody>
+<tr><td>Réseau local coupé (commutateur, câble), Internet présent</td><td>Les fileuls passent par le relais : leurs saisies arrivent à la mère quand elle relève le relais. La pastille n’est pas « hors ligne ». Les <b>scans</b> (fichiers numérisés) ne passent que par le réseau local : ils attendent son retour.</td></tr>
+<tr><td>Réseau local et Internet coupés</td><td>Chaque poste continue de saisir seul ; sa file d’envoi part au retour du réseau. La pastille dit « Hors ligne » avec le refus nommé <code>mere_injoignable</code>.</td></tr>
+<tr><td>Serveur éteint ou logiciel fermé</td><td>Même effet : les postes saisissent, rien ne se croise entre eux ; les téléphones déposent au relais, la mère relèvera à son redémarrage.</td></tr>
+<tr><td>Poste sans lettres de créance du relais (appairé avant le 24/11/2026, ou mère sans relais)</td><td>Il reste sur le réseau local, quelle que soit la valeur du paramètre.</td></tr>
+</tbody>
+</table>
+
+<h2 id="reseau-debits">2.10 Les débits du réseau de la clinique (estimation)</h2>
+<p>Les photos de la baie (24/11/2026) montrent deux commutateurs TP-Link 24 ports et un D-Link, tous <b>10/100 Mbit/s</b> (Fast Ethernet). Chaque poste, et le serveur lui-même, échange donc au plus à 100 Mbit/s, soit environ <b>9 à 11 Mo par seconde utiles</b>, partagés entre tous les postes qui parlent au serveur au même moment. Les durées ci-dessous sont des <b>estimations</b> d’ordre de grandeur, réseau libre, à vérifier sur place.</p>
+<table class="tableau">
+<thead><tr><th style="width:36%">Opération</th><th>Ordre de grandeur (estimation)</th></tr></thead>
+<tbody>
+<tr><td>Échange courant d’un poste (quelques saisies)</td><td>Quelques kilo-octets : instantané ; le débit ne compte pas.</td></tr>
+<tr><td>Première synchronisation d’un poste neuf</td><td>Dépend du volume de la clinique (inconnu à ce jour) : environ 10 s par 100 Mo transférés, soit 1 à 2 minutes pour 1 Go. Le traitement par tranches d’opérations côté poste peut durer davantage que le transfert.</td></tr>
+<tr><td>Un scan (une page en image)</td><td>0,5 à 2 Mo par page : moins d’une seconde.</td></tr>
+<tr><td>Sauvegarde quotidienne de la mère</td><td>Écrite sur le disque du serveur : elle ne passe pas par le réseau local. La copie hors site part par Internet vers le relais : sa durée dépend du débit montant de l’accès Internet, à mesurer.</td></tr>
+<tr><td>Un port qui n’a négocié que 10 Mbit/s</td><td>Dix fois plus lent : vérifier les voyants du commutateur et le câble (un câble abîmé fait souvent retomber le port à 10 Mbit/s).</td></tr>
+</tbody>
+</table>
+<p>Proposition à valider (aucun achat décidé) : brancher le serveur sur un commutateur 1 Gbit/s si la première synchronisation des postes ou les scans se révèlent trop lents.</p>
+
+<h2 id="reseau-depannage">2.11 Dépannage : les refus et leurs gestes</h2>
+<table class="tableau">
+<thead><tr><th style="width:26%">Message ou code</th><th style="width:32%">Où, et ce qu’il veut dire</th><th>Le geste</th></tr></thead>
+<tbody>
+<tr><td><code>mere_injoignable</code></td><td>Pastille du fileul, écran Réseau local (« N’écoute pas », « Injoignable ») : la mère ne répond pas (éteinte, logiciel fermé, réseau ou pare-feu).</td><td>Vérifier que le serveur est allumé, le logiciel ouvert ; <code>netstat -ano | findstr :9000</code> sur le serveur ; <code>Test-NetConnection</code> depuis le poste (2.7) ; la règle de pare-feu (2.6).</td></tr>
+<tr><td><code>mere_ne_repond_pas</code></td><td>Envoi d’un fileul : la mère n’a pas répondu à temps.</td><td>Vérifier que le poste mère est allumé et relié au réseau, puis réessayer ; un réseau saturé ou un port à 10 Mbit/s ralentit les réponses.</td></tr>
+<tr><td>« La mère n’a pas répondu à http://… »</td><td>Rejoindre une clinique : adresse fausse, mère arrêtée ou pare-feu fermé.</td><td>Recopier l’adresse depuis l’écran Réseau local (bouton Copier) ; tester depuis le poste (2.7).</td></tr>
+<tr><td>« Adresse invalide : saisissez http://adresse:port »</td><td>Rejoindre une clinique : l’adresse n’a pas la forme attendue.</td><td>Saisir <code>http://192.168.1.10:9000</code> (avec <code>http://</code> et <code>:9000</code>).</td></tr>
+<tr><td><code>CLINIQUE_INJOIGNABLE</code></td><td>Demande d’accès : la clinique ne répond pas à cette adresse.</td><td>Vérifier l’adresse et le réseau ; la demande reste sur le poste et repart d’elle-même.</td></tr>
+<tr><td><code>CLINIQUE_NON_RECONNUE</code></td><td>Demande d’accès : l’empreinte de la clinique jointe n’est pas celle connue du poste (<code>config-clinique.json</code>).</td><td>Vérifier l’adresse de la clinique avec l’administrateur ; corriger ou retirer l’empreinte du fichier.</td></tr>
+<tr><td><code>ADRESSE_CLINIQUE_ABSENTE</code></td><td>Demande d’accès sans adresse (aucun <code>config-clinique.json</code>, champ vide).</td><td>Saisir l’adresse de la mère ou du relais, ou poser le fichier (2.8).</td></tr>
+<tr><td><code>code_expire</code>, <code>code_utilise</code>, <code>code_invalide</code></td><td>Rejoindre : code d’appairage expiré, déjà servi ou inconnu.</td><td>Générer un nouveau code à la mère (3.9).</td></tr>
+<tr><td><code>relais_adresse_de_la_mere</code></td><td>Activer la mère : l’adresse saisie est celle du serveur (port 9000), pas celle du relais.</td><td>Saisir l’adresse du site du relais web.</td></tr>
+<tr><td><code>service_non_demarre</code></td><td>Activer la mère : le service n’a pas démarré (port 9000 déjà pris).</td><td>Fermer l’autre programme qui occupe le port, puis recommencer.</td></tr>
+<tr><td><code>PORT_INCONNU</code>, <code>AUCUNE_ADRESSE_RESEAU</code></td><td>Écran Réseau local : la mère n’est pas activée sur ce poste, ou la machine n’a aucune adresse IPv4 (câble débranché, carte désactivée).</td><td>Activer la mère ; brancher le câble ou activer la carte, puis <b>Actualiser</b>.</td></tr>
+<tr><td><code>relais_injoignable</code></td><td>Secours par le relais ou appairage par le relais : le relais ne répond pas.</td><td>Vérifier l’accès Internet et l’adresse du relais (https://…).</td></tr>
+</tbody>
+</table>
+
+<h2 id="reseau-a-relever">2.12 Ce qu’on ne sait pas encore : à relever sur place</h2>
+<ul>
+<li>L’<b>adresse IP réelle du serveur</b> et la <b>plage d’adresses</b> du réseau (masque, passerelle, DNS) ; les adresses de ce chapitre (<code>192.168.1.10</code>) sont des exemples.</li>
+<li>Le <b>modèle du routeur ou de la box</b>, son accès d’administration et la rubrique de réservation DHCP.</li>
+<li>Le <b>modèle exact du serveur</b> (étiquette), son système Windows, sa mémoire, ses disques, et la présence d’un <b>onduleur</b>.</li>
+<li>Le <b>Wi-Fi des téléphones</b> : réseau, couverture des services, accès à Internet (les téléphones passent par le relais).</li>
+<li>Le <b>débit Internet</b> montant et descendant (copie hors site, secours des fileuls).</li>
+<li>Le <b>port de commutateur</b> du serveur et la vitesse négociée de chaque poste (voyants 10 ou 100).</li>
+<li>La présence d’un <b>antivirus avec pare-feu intégré</b> sur le serveur (il faudrait y autoriser le même port).</li>
+</ul>

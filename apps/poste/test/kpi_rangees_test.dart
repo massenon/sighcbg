@@ -34,7 +34,7 @@ const ecransControles = <String>[
   'mere-planificateur', 'rls-tableau',
   // Tableaux de bord par rôle.
   'dash-medecin', 'dash-infirmier', 'dash-pharmacien', 'dash-laborantin', 'dash-stock', 'dash-caissier', 'dash-comptable', 'dash-rh',
-  'dash-receptionniste', 'dash-sage-femme', 'dash-surveillant', 'dash-responsable-assurance', 'dash-chirurgien',
+  'dash-receptionniste', 'dash-sage-femme', 'dash-surveillant', 'dash-responsable-assurance', 'dash-responsable-radiologie', 'dash-chirurgien',
   // Pilotage.
   'dash-direction', 'dash-da', 'dash-admin', 'dash-croise', 'pil-stats-rh', 'm12-tableau-decisionnel',
   // RH, paie, finances, logistique.

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/core/config_poste.dart';
@@ -62,6 +63,7 @@ class FauxMrc extends MrcSources {
   MrcValeur<String> ecoute = const MrcValeur.de('127.0.0.1 (boucle locale)');
   bool projection = false;
   List<String> adresses = const [];
+  List<MrcInterface>? interfaces;
   Set<String> injoignables = {};
   MrcValeur<int> schema = const MrcValeur.indisponible('schéma de la mère inconnu');
   Map<String, int> schemas = {};
@@ -139,6 +141,8 @@ class FauxMrc extends MrcSources {
 
   @override
   Future<List<String>> adressesLocales() async => adresses;
+  @override
+  Future<List<MrcInterface>> interfacesLocales() async => interfaces ?? await super.interfacesLocales();
   @override
   Future<MrcResultat> testerAcces(String hote, int port) async {
     appels.add('test:$hote:$port');
@@ -357,6 +361,17 @@ void main() {
   });
 
   group('mere-reseau', () {
+    test('l’origine des adresses se lit de la sortie du système (Windows : PrefixOrigin ; Linux : drapeau dynamic), jamais devinée', () {
+      expect(mrcOriginesWindows('192.168.1.20;Dhcp\r\n10.0.0.5;Manual\r\n127.0.0.1;WellKnown\r\n169.254.1.1;WellKnown\r\n'), {'192.168.1.20': 'dhcp', '10.0.0.5': 'fixe'});
+      expect(
+          mrcOriginesLinux(
+              '1: lo    inet 127.0.0.1/8 scope host lo\n2: eth0    inet 192.168.1.20/24 brd 192.168.1.255 scope global dynamic noprefixroute eth0\n3: eth1    inet 10.0.0.5/24 brd 10.0.0.255 scope global eth1\n'),
+          {'192.168.1.20': 'dhcp', '10.0.0.5': 'fixe'});
+      expect(mrcOriginesWindows(''), isEmpty);
+      expect(mrcAdresseASaisir('192.168.1.20', 9000), 'http://192.168.1.20:9000');
+      expect(portMereParDefaut, 9000, reason: 'le port du service de la mère en production');
+    });
+
     cas('postes joignables d’après le dernier contact ; l’écoute sur la boucle locale est dite en danger', (t) async {
       final ms = auj.millisecondsSinceEpoch;
       final f = FauxMrc(
@@ -371,29 +386,79 @@ void main() {
       await ouvrir(t, 'mere-reseau', f);
       expect(kpi(t, 'Postes joignables'), '1 sur 2', reason: 'ni le poste révoqué ni le mobile ne comptent');
       expect(indice(t, 'Postes joignables'), contains('pas un test réseau'));
-      expect(kpi(t, 'Adresse locale'), '192.168.1.20');
+      expect(kpi(t, 'Adresses IPv4'), '1');
       expect(kpi(t, 'Port'), '8099');
+      expect(kpi(t, 'Service'), 'À l’écoute sur cette machine seulement', reason: 'le service répond, mais sur la boucle locale seulement');
       expect(find.textContaining('n’écoute que sur 127.0.0.1 (boucle locale)'), findsOneWidget);
       expect(find.textContaining('localport=8099'), findsOneWidget);
+      expect(find.textContaining('profile=private'), findsOneWidget, reason: 'la règle de pare-feu vise le profil Privé');
     });
 
-    cas('aucune interface : « non disponible », pas une adresse inventée', (t) async {
+    cas('la LISTE des adresses : l’adresse complète à saisir (http://ip:port) et un « Copier » par adresse ; l’origine DHCP est dite « adresse non fixe »', (t) async {
+      final f = FauxMrc(etatV: etat(), santeV: sante([]))
+        ..ecoute = const MrcValeur.de('0.0.0.0 (tout le réseau local)')
+        ..interfaces = const [
+          MrcInterface(nom: 'Ethernet', adresse: '192.168.1.20', origine: 'dhcp'),
+          MrcInterface(nom: 'Wi-Fi', adresse: '10.0.0.5', origine: 'fixe'),
+          MrcInterface(nom: 'Ethernet 2', adresse: '169.254.10.2'),
+        ];
+      await ouvrir(t, 'mere-reseau', f);
+      expect(kpi(t, 'Service'), 'À l’écoute');
+      expect(kpi(t, 'Adresses IPv4'), '3');
+      expect(find.text('http://192.168.1.20:8099'), findsOneWidget);
+      expect(find.text('http://10.0.0.5:8099'), findsOneWidget);
+      expect(find.text('http://169.254.10.2:8099'), findsNothing, reason: 'une adresse automatique n’est pas proposée aux autres postes');
+      expect(find.text('Adresse non fixe (DHCP)'), findsOneWidget);
+      expect(find.text('Adresse fixe'), findsOneWidget);
+      expect(find.textContaining('aucun serveur DHCP joint'), findsOneWidget);
+      expect(find.byKey(const Key('reseau:copier:192.168.1.20')), findsOneWidget);
+      expect(find.byKey(const Key('reseau:copier:10.0.0.5')), findsOneWidget);
+      expect(find.byKey(const Key('reseau:copier:169.254.10.2')), findsNothing);
+      String? copie;
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') copie = (call.arguments as Map)['text'] as String?;
+        return null;
+      });
+      addTearDown(() => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      await toucher(t, find.byKey(const Key('reseau:copier:192.168.1.20')));
+      expect(copie, 'http://192.168.1.20:8099');
+      expect(find.textContaining('n’écoute que sur'), findsNothing);
+    });
+
+    cas('le service ne répond pas sur la boucle locale : « N’écoute pas », refus nommé mere_injoignable', (t) async {
+      final f = FauxMrc(etatV: etat(), santeV: sante([]))
+        ..adresses = ['192.168.1.20']
+        ..injoignables = {'127.0.0.1'};
+      await ouvrir(t, 'mere-reseau', f);
+      expect(kpi(t, 'Service'), 'N’écoute pas');
+      expect(indice(t, 'Service'), contains('mere_injoignable'));
+    });
+
+    cas('aucune interface : « non disponible », pas une adresse inventée ; refus nommé', (t) async {
       final f = FauxMrc(etatV: etat(), santeV: sante([]));
       await ouvrir(t, 'mere-reseau', f);
-      expect(kpi(t, 'Adresse locale'), 'non disponible');
-      expect(indice(t, 'Adresse locale'), contains('aucune interface'));
+      expect(kpi(t, 'Adresses IPv4'), 'non disponible');
+      expect(indice(t, 'Adresses IPv4'), contains('AUCUNE_ADRESSE_RESEAU'));
+      expect(find.textContaining('http://'), findsNothing);
     });
 
-    cas('« Tester depuis un poste » teste chaque adresse et dit lesquelles ne répondent pas', (t) async {
+    cas('« Tester depuis cette machine » appelle le service sur la boucle locale puis sur chaque adresse, et dit lesquelles ne répondent pas', (t) async {
       final f = FauxMrc(etatV: etat(), santeV: sante([]))
         ..adresses = ['192.168.1.20']
         ..injoignables = {'192.168.1.20'};
       await ouvrir(t, 'mere-reseau', f);
-      await toucher(t, bouton('Tester depuis un poste'));
+      f.appels.clear();
+      await toucher(t, bouton('Tester depuis cette machine'));
       expect(f.appels.where((a) => a.startsWith('test:')), ['test:127.0.0.1:8099', 'test:192.168.1.20:8099']);
       expect(find.textContaining('Joignable : 127.0.0.1:8099 répond'), findsOneWidget);
-      expect(find.textContaining('Injoignable : 192.168.1.20:8099 ne répond pas'), findsOneWidget);
-      expect(find.textContaining('lancé depuis CE serveur'), findsOneWidget);
+      expect(find.textContaining('Injoignable (mere_injoignable) : 192.168.1.20:8099 ne répond pas'), findsOneWidget);
+    });
+
+    cas('aucun bandeau explicatif : ni « Ce que cet écran ne vérifie pas », ni texte d’aide sous le pare-feu', (t) async {
+      final f = FauxMrc(etatV: etat(), santeV: sante([]))..adresses = ['192.168.1.20'];
+      await ouvrir(t, 'mere-reseau', f);
+      expect(find.textContaining('Ce que cet écran ne vérifie pas'), findsNothing);
+      expect(find.textContaining('Exemple Windows à adapter'), findsNothing);
     });
 
     cas('renouveler le certificat : refusé, la cause est nommée (pas de TLS)', (t) async {

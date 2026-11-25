@@ -1,6 +1,6 @@
-<h1 id="ch-poste-mere" class="chap"><span class="no">2.</span> Poste mère et installation</h1>
+<h1 id="ch-poste-mere" class="chap"><span class="no">3.</span> Poste mère et installation</h1>
 <p class="chapo">Ce chapitre explique, écran par écran et pas à pas, comment installer la clinique, activer le poste principal (la « mère »), rattacher les autres postes, et surveiller et entretenir la mère. Il n’est pas nécessaire d’être informaticien pour le suivre.</p>
-<h2 id="mere-pour-qui">2.1 À qui s’adresse ce chapitre</h2>
+<h2 id="mere-pour-qui">3.1 À qui s’adresse ce chapitre</h2>
 <p>Ce chapitre s’adresse à la personne qui <b>installe et administre</b> le logiciel de la clinique : l’administrateur système, ou la Directrice de l’Administration et des Finances (DAF). Il suppose seulement que vous savez utiliser une souris, un clavier et un navigateur. Chaque écran est décrit avec ses zones, ses boutons un par un, ce qui se passe après un clic, ce qu’il ne faut pas faire et ce qu’il faut faire quand un message d’erreur apparaît.</p>
 <h3>Les mots à connaître</h3>
 <table class="tableau">
@@ -17,7 +17,7 @@
 <h3>Comment lire les images</h3>
 <p>Sur chaque image, un <b>cadre rouge</b> entoure l’endroit à regarder ou sur lequel cliquer, relié par une <b>flèche</b> à une pastille rouge numérotée. Le numéro de la pastille est repris dans la liste qui suit l’image.</p>
 <div class="encadre info"><span class="titre">Un bouton absent n’est pas une panne</span><p>Un bouton que votre rôle n’a pas le droit d’utiliser est <b>absent</b> de l’écran (il n’est pas grisé). Les écrans du poste mère sont réservés à l’administrateur système et à la DAF.</p></div>
-<h2 id="mere-installation">2.2 Première installation de la clinique</h2>
+<h2 id="mere-installation">3.2 Première installation de la clinique</h2>
 <p>Au premier lancement, un poste neuf n’a aucun compte : il ne propose donc pas l’écran de connexion mais l’écran <b>Installation du poste</b>. Une seule personne fait cette étape, une seule fois, sur le poste qui deviendra la mère.</p>
 <div class="encadre info"><span class="titre">Avant de commencer</span><ul>
   <li>Le logiciel est installé sur la machine (une machine allumée en permanence, sur le réseau local de la clinique, avec un accès à Internet).</li>
@@ -94,7 +94,7 @@
 </ul>
 <div class="encadre attention"><span class="titre">Ne faites pas</span><p>Ne photographiez pas ce code, ne l’envoyez pas par message, ne le laissez pas sur le bureau de l’ordinateur. Sans lui, si vous perdez votre mot de passe et qu’aucun autre administrateur ne peut le réinitialiser, il n’existe aucun chemin d’urgence : il faudrait réinstaller le poste, et les saisies non synchronisées seraient perdues.</p></div>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Le bouton <b>Ouvrir le tableau de bord</b> reste éteint ➔ cocher d’abord la case <b>J’ai rangé ce code en lieu sûr.</b></li><li>Vous avez fermé l’écran avant de noter le code ➔ le code ne se réaffiche pas. Connectez-vous avec votre mot de passe ; si vous le perdez ensuite, un autre administrateur peut le réinitialiser (voir « Créer les comptes »).</li><li>L’impression ne démarre pas ➔ utiliser <b>Copier</b> et coller le code dans un document, ou le recopier à la main.</li></ul></div>
-<h2 id="mere-connexion">2.3 Se connecter, retrouver un mot de passe administrateur, écran verrouillé</h2>
+<h2 id="mere-connexion">3.3 Se connecter, retrouver un mot de passe administrateur, écran verrouillé</h2>
 <h3 id="ecran-connexion">Écran de connexion</h3>
 <p>Dès qu’un compte existe, un poste ouvre l’écran de connexion. Saisissez votre <b>identifiant</b> et votre <b>mot de passe</b>, puis cliquez sur <b>Se connecter</b>. Le petit œil du champ du mot de passe permet de le relire. Le lien <b>J’ai perdu mon mot de passe administrateur</b> ouvre l’écran de récupération décrit plus bas.</p>
 <figure class="capture" data-capture="captures/mere-47-connexion" data-recadrage="790,20,650,700" data-cibles='[{"cle": "acces:identifiant", "de": "gauche", "long": 60, "num": 1}, {"cle": "acces:motdepasse", "de": "gauche", "long": 60, "num": 2}, {"bouton": "Se connecter", "de": "gauche", "long": 60, "num": 3}]'>
@@ -141,7 +141,7 @@
   <figcaption>L’écran verrouillé : seul le mot de passe du compte connecté le rouvre.</figcaption>
 </figure>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Le mot de passe est refusé sur l’écran verrouillé ➔ il s’agit du mot de passe du compte connecté, pas d’un autre. Si vous ne le retrouvez pas, utilisez <b>Se déconnecter</b> puis la récupération décrite plus haut.</li></ul></div>
-<h2 id="mere-assistant">2.4 L’assistant « Configurations à faire avant l’utilisation »</h2>
+<h2 id="mere-assistant">3.4 L’assistant « Configurations à faire avant l’utilisation »</h2>
 <p>Une fois le compte administrateur créé et la session ouverte, une fenêtre s’ouvre toute seule sur le tableau de bord : <b>Configurations à faire avant l’utilisation</b>. Elle vous guide en <b>quatre étapes</b>, à faire dans l’ordre : activer la mère, configurer la clinique, créer les comptes, appairer les postes et les mobiles. Vous n’avez rien à cocher : le logiciel <b>détecte</b> lui-même ce qui est fait et affiche « Faite » à côté de l’étape. La détection se refait <b>à chaque enregistrement</b> d’une configuration, même fenêtre fermée (un écran ouvert depuis l’assistant puis réglé coche sa ligne tout seul), à l’ouverture de la fenêtre et toutes les deux secondes tant qu’elle est ouverte.</p>
 <figure class="capture" data-capture="captures/mere-08-assistant-vide" data-recadrage="162,0,1116,812" data-cibles='[{"cle": "ins:progression", "de": "bas", "long": 50, "num": 1}, {"cle": "ins:etape-mere", "de": "gauche", "long": 60, "num": 2}, {"cle": "ins:activer", "de": "gauche", "long": 60, "num": 3}, {"cle": "ins:motif-configurations", "de": "gauche", "long": 60, "num": 4}, {"cle": "ins:modale-fermer", "de": "haut", "long": 50, "num": 5}]'>
   <figcaption>L’assistant juste après l’installation : seule l’étape 1 est ouverte.</figcaption>
@@ -155,7 +155,7 @@
 </ul>
 <div class="encadre info"><span class="titre">Retrouver l’assistant</span><p>Si vous fermez la fenêtre, la petite icône « liste de contrôle » de la barre du haut (info-bulle « Configurations à faire avant l’utilisation ») la rouvre. Tant que l’assistant n’est pas clos, elle reste visible pour l’administrateur. Une fois clos, l’assistant ne se rouvre plus tout seul.</p></div>
 <div class="encadre attention"><span class="titre">Ne faites pas</span><p>Ne fermez pas l’assistant en laissant des étapes à moitié faites sans le noter : il vous les rappellera, mais personne d’autre que l’administrateur ne le voit. Et ne saisissez pas de configuration avant d’avoir activé (ou reporté) l’étape 1 : l’assistant refuse d’ouvrir les étapes suivantes tant que la mère n’est pas réglée.</p></div>
-<h2 id="mere-activer">2.5 Étape 1 : activer la mère</h2>
+<h2 id="mere-activer">3.5 Étape 1 : activer la mère</h2>
 <p>Activer la mère, c’est faire de ce poste le poste principal : le logiciel démarre le <b>service de synchronisation</b> (sur le port 9000 du réseau local) et <b>déclare la mère au relais</b>. Le relais n’accepte qu’une seule mère par clinique : une seconde activation est refusée en nommant la mère déjà déclarée.</p>
 <h3>Où trouver les trois informations</h3>
 <table class="tableau">
@@ -254,7 +254,7 @@
   <li><span class="num-rouge">2</span>La progression passe à « 1 étape(s) faite(s) sur 4 ».</li>
 </ul>
 <div class="encadre info"><span class="titre">Ce que fait l’activation, et où le vérifier</span><p>Le poste est désormais « poste mère » (la barre du haut affiche « SIGH — poste mère » et le domaine <b>Poste mère</b> du ruban devient utilisable). L’état du service se lit à l’écran <b>Service et démarrage</b> (voir plus bas). Le service ne démarre pas tout seul avec Windows : il tourne tant que le logiciel est ouvert sur la machine mère, qui doit donc rester allumée avec le logiciel lancé.</p></div>
-<h2 id="mere-configurer">2.6 Étape 2 : configurer la clinique</h2>
+<h2 id="mere-configurer">3.6 Étape 2 : configurer la clinique</h2>
 <p>L’étape 2 propose <b>huit écrans</b> de réglage. Chaque ligne est un bouton qui ouvre l’écran (la fenêtre se ferme, vous la rouvrez par l’icône de la barre du haut). Sur chaque ligne, le logiciel indique ce qu’il a vu : <b>Configurée</b> (vous avez enregistré quelque chose), <b>Vérifiée</b> (vous avez cliqué sur « Rien à changer »), <b>Validée</b> ou <b>À valider</b> (pour les deux écrans légaux).</p>
 <figure class="capture" data-capture="captures/mere-17-assistant-etape-2" data-recadrage="162,0,1116,1100" data-cibles='[{"cle": "ins:etape-configurations", "de": "gauche", "long": 60, "num": 1}, {"cle": "ins:ouvrir-cfg-entetes", "de": "gauche", "long": 60, "num": 2}, {"cle": "ins:verifier-cfg-entetes", "de": "bas", "long": 50, "num": 3}, {"cle": "ins:a-valider-cfg-fiscalite", "de": "bas", "long": 50, "num": 4}]'>
   <figcaption>L’étape 2 : huit lignes, une par écran.</figcaption>
@@ -327,7 +327,7 @@
   <li><span class="num-rouge">2</span>La progression : 2 étapes sur 4.</li>
 </ul>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Une ligne reste « À valider » ➔ l’identité légale ou les obligations fiscales n’ont pas été <b>validées</b> : ouvrir l’écran et cliquer sur la commande de validation. « Rien à changer » ne suffit pas pour ces deux lignes.</li><li>La commande de validation est absente ➔ votre rôle n’a pas le droit de valider (la validation appartient à la Direction, à la DAF ou à l’administrateur système) ; faire valider par l’une de ces personnes.</li><li>Un écran de la liste est grisé ➔ il est fermé à votre rôle ; la ligne reste visible pour montrer qu’elle existe.</li><li>Vous avez fermé la fenêtre et ne la retrouvez pas ➔ cliquer sur l’icône « liste de contrôle » de la barre du haut.</li></ul></div>
-<h2 id="mere-comptes">2.7 Étape 3 : créer les comptes des agents</h2>
+<h2 id="mere-comptes">3.7 Étape 3 : créer les comptes des agents</h2>
 <p>Un compte par agent, jamais de compte partagé : chaque action est écrite au journal avec le nom de la personne. Pour <b>clore l’assistant</b>, il faut au moins <b>deux administrateurs actifs</b> ayant chacun un mot de passe : le second évite qu’un seul oubli de mot de passe bloque toute la clinique.</p>
 <h3 id="proc-comptes">Procédure : créer un compte</h3>
 <ol class="etapes">
@@ -364,7 +364,7 @@
   <li>Ne supprimez pas un compte : on l’archive. Après la clôture, le logiciel refuse d’archiver ou de rétrograder un administrateur s’il en resterait moins de deux.</li>
 </ul></div>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>« Un second administrateur est obligatoire : 1 administrateur actif pour l’instant » ➔ créer le compte avec le rôle administrateur <b>et</b> lui définir un mot de passe : un compte sans mot de passe ne compte pas.</li><li>Le mot de passe est refusé ➔ respecter les règles affichées sous le champ.</li><li>Un identifiant existe déjà ➔ en choisir un autre (initiale du prénom, point, nom).</li></ul></div>
-<h2 id="mere-appairer-etape">2.8 Étape 4 : appairer les postes et les mobiles, puis clore l’assistant</h2>
+<h2 id="mere-appairer-etape">3.8 Étape 4 : appairer les postes et les mobiles, puis clore l’assistant</h2>
 <p>L’étape 4 se détecte toute seule dès qu’<b>un appareil au moins</b> est appairé à la mère. Le compte des appareils appairés est affiché à côté du bouton <b>Appareils et appairage</b>. Les appairages se font dans la console de la mère : la procédure complète est donnée plus bas (« Rattacher un poste fileul »). Configurez de préférence la clinique <b>avant</b> d’appairer les fileuls : un fileul qui s’appaire reprend toute la configuration et n’a rien à refaire.</p>
 <p>Quand les quatre étapes sont faites et que deux administrateurs existent, le bouton <b>Clore l’assistant</b> s’allume. Tant que ce n’est pas le cas, un message nomme ce qui manque et le bouton reste visible mais éteint.</p>
 <figure class="capture" data-capture="captures/mere-20-assistant-pret-a-clore" data-recadrage="162,0,1116,1079" data-cibles='[{"cle": "ins:etape-appairages", "de": "gauche", "long": 60, "num": 1}, {"cle": "ins:cloturer", "de": "haut", "long": 50, "num": 2}]'>
@@ -386,7 +386,7 @@
   <li><span class="num-rouge">1</span><b>Fermer</b>.</li>
 </ul>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>« Il reste des étapes à faire (n sur 4) » ➔ regarder quelle ligne n’est pas « Faite » et la terminer.</li><li>« Un second administrateur est obligatoire » ➔ voir l’étape 3.</li><li>L’étape 4 reste « À faire » ➔ aucun appareil n’est encore appairé, ou la mère ne répond pas : ouvrir <b>Appareils et appairage</b> et suivre « Rattacher un poste fileul ».</li></ul></div>
-<h2 id="mere-fileul">2.9 Rattacher un poste fileul</h2>
+<h2 id="mere-fileul">3.9 Rattacher un poste fileul</h2>
 <p>Un poste fileul se rattache à la mère avec un <b>code d’appairage</b> : 8 caractères, utilisables <b>une seule fois</b>, et qui expirent après la durée que la mère annonce en les affichant (15 minutes par défaut). La procédure se fait en deux temps : d’abord sur la mère (générer le code), ensuite sur le poste neuf (saisir le code).</p>
 <div class="encadre info"><span class="titre">Ce qu’il faut avoir sous la main</span><ul>
   <li>La <b>mère allumée</b>, avec le logiciel ouvert et le service en marche (écran « Service et démarrage »).</li>
@@ -419,38 +419,23 @@
 <p>Pour déplacer le relais vers un autre hébergement : installer le nouveau relais (guide de déploiement), puis sur la mère, écran <b>Appareils et appairage</b>, <b>Changer de relais</b> : saisir l’adresse du nouveau relais et son secret de la mère (<code>RELAIS_SECRET_MERE</code> de son fichier <code>.env</code>), confirmer. La mère éprouve d’abord le nouveau relais : s’il refuse, rien ne change. Ensuite, chaque appareil passé par le relais est <b>À réappairer</b> (colonne « État » et encadré au-dessus du tableau) ; <b>ses données locales sont gardées</b>. Les postes qui joignent la mère en réseau local se relient seuls ; un téléphone ou un poste hors du bâtiment reçoit un <b>nouveau code</b> (et, pour le poste, une nouvelle clé). Sur un tel poste, la fenêtre « Synchronisation » dit : « Ce poste doit être réappairé : demandez un nouveau code à l’administrateur ». Redémarrer ensuite le service de la mère. Le changement est inscrit au journal d’appairage et annoncé à la cloche.</p>
 <div class="encadre info"><span class="titre">La mère écoute le réseau local</span><p>Dès l’activation, le service de la mère répond sur <b>tout le réseau local</b> de la clinique (port 9000) : un poste installé sur une <b>autre machine</b> peut donc la joindre, à deux conditions : le pare-feu de Windows laisse passer le port 9000, et vous connaissez l’adresse de la mère. Les deux procédures qui suivent expliquent comment faire. Chaque demande reste protégée par les codes et les secrets de la clinique. Si le programme a été construit avec la variable <code>SIGH_ECOUTE=local</code>, la mère ne répond qu’à sa propre machine : l’écran « Réseau local » l’annonce alors par une alerte rouge.</p></div>
 <h3 id="proc-pare-feu">Ouvrir le port 9000 dans le pare-feu Windows</h3>
-<p>À faire <b>une seule fois</b>, sur la machine mère, avant de rattacher le premier fileul. Sans cela, Windows bloque les autres postes et ils affichent « La mère n’a pas répondu ».</p>
+<p>À faire <b>une seule fois</b>, sur la machine mère, avant de rattacher le premier fileul : l’installateur ne pose aucune règle. Sans elle, Windows bloque les autres postes et ils affichent « La mère n’a pas répondu ». La procédure complète, avec la vérification du profil réseau, est en 2.6.</p>
 <ol class="etapes">
-  <li>Ouvrir une session Windows avec un compte <b>administrateur de la machine</b>.</li>
-  <li>Cliquer sur le menu <b>Démarrer</b> de Windows, taper <b>PowerShell</b>, faire un clic droit sur <b>Windows PowerShell</b> et choisir <b>Exécuter en tant qu’administrateur</b>. Accepter la question de Windows.</li>
-  <li>Copier la commande ci-dessous dans la fenêtre bleue, puis appuyer sur <span class="touche">Entrée</span> :
-<pre>New-NetFirewallRule -DisplayName "SIGH mere 9000" -Direction Inbound -Protocol TCP -LocalPort 9000 -Action Allow -Profile Private,Public</pre></li>
-  <li>Windows répond par un tableau qui commence par <code>Name</code> et <code>DisplayName : SIGH mere 9000</code> : la règle est créée. Fermer la fenêtre.</li>
-  <li>Sur un autre poste de la clinique, ouvrir l’écran <b>Réseau local</b> de la mère (ou le tester depuis le fileul, lors de son rattachement) : le test doit répondre « répond ».</li>
+  <li>Ouvrir une invite de commandes <b>en administrateur</b> (Démarrer, taper <b>cmd</b>, clic droit, <b>Exécuter en tant qu’administrateur</b>).</li>
+  <li>Saisir la commande, ou la copier depuis la carte <b>Pare-feu Windows du serveur</b> de l’écran <b>Réseau local</b> (bouton <b>Copier</b>) :
+<pre>netsh advfirewall firewall add rule name="SIGH-CBG mere" dir=in action=allow protocol=TCP localport=9000 profile=private</pre></li>
+  <li>Windows répond « Ok. ». Le réseau du serveur doit être classé « Privé » (2.6).</li>
+  <li>Depuis un autre poste : <code>Test-NetConnection &lt;adresse du serveur&gt; -Port 9000</code> doit dire <code>TcpTestSucceeded : True</code> (2.7).</li>
 </ol>
-<figure class="capture" data-capture="captures/mere-111-reseau" data-recadrage="0,200,1440,420" data-cibles='[{"rect": [24, 426, 1391, 150], "de": "haut", "long": 60, "num": 1}]'>
-  <figcaption>La carte « Aide pare-feu » de l’écran « Réseau local » rappelle la règle à créer.</figcaption>
-</figure>
-<ul class="legende-fleches">
-  <li><span class="num-rouge">1</span>Rappel de la règle du pare-feu : port TCP 9000.</li>
-</ul>
-<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Une erreur rouge « Access denied » ou « Accès refusé » ➔ la fenêtre PowerShell n’a pas été ouverte en administrateur : la fermer et recommencer l’étape 2.</li><li>Les fileuls affichent toujours « La mère n’a pas répondu » ➔ vérifier l’adresse (procédure suivante), que la mère est allumée avec son logiciel ouvert, et que les deux machines sont sur le même réseau (même box ou même commutateur).</li><li>Une autre protection (antivirus avec pare-feu intégré) bloque encore le port 9000 ➔ y autoriser le même port.</li></ul></div>
+<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>« Accès refusé » ➔ l’invite de commandes n’a pas été ouverte en administrateur : recommencer l’étape 1.</li><li>Les fileuls affichent toujours « La mère n’a pas répondu » ➔ vérifier l’adresse (procédure suivante), que la mère est allumée avec son logiciel ouvert, que le réseau du serveur est « Privé », et que les deux machines sont sur le même réseau (2.11).</li><li>Une autre protection (antivirus avec pare-feu intégré) bloque encore le port 9000 ➔ y autoriser le même port.</li></ul></div>
 <div class="encadre attention"><span class="titre">Ce qu’il ne faut pas faire</span><ul><li>Ne <b>jamais</b> faire suivre le port 9000 de la box Internet vers la mère : il est réservé aux postes de la clinique.</li></ul></div>
 <h3 id="proc-adresse-mere">Trouver l’adresse de la mère</h3>
-<p>Les fileuls ont besoin de l’adresse de la mère sous la forme <code>http://192.168.1.10:9000</code> : l’adresse de la machine (quatre nombres séparés par des points) suivie de <code>:9000</code>.</p>
+<p>Les fileuls ont besoin de l’adresse de la mère sous la forme <code>http://192.168.1.10:9000</code> : l’adresse de la machine suivie de <code>:9000</code>.</p>
 <ol class="etapes">
-  <li>Sur la mère, ouvrir <b>Poste mère ➔ Plateforme locale ➔ Réseau local</b>. La carte <b>Adresse locale</b> donne l’adresse de la machine (repère 1).</li>
-  <li>Autre moyen, si l’écran ne la donne pas : sur la machine mère, cliquer sur <b>Démarrer</b>, taper <b>cmd</b>, ouvrir l’<b>Invite de commandes</b>, taper <code>ipconfig</code> puis <span class="touche">Entrée</span>.</li>
-  <li>Dans la réponse, repérer la section de la carte réseau branchée (<b>Ethernet</b> ou <b>Wi-Fi</b>) et lire la ligne <b>Adresse IPv4</b> : par exemple <code>192.168.1.10</code>. Ignorer l’adresse qui commence par <code>169.254</code> (carte non connectée).</li>
-  <li>Écrire l’adresse complète : <code>http://</code> + l’adresse + <code>:9000</code>, par exemple <code>http://192.168.1.10:9000</code>. C’est elle que l’on saisit sur chaque fileul, à « Rejoindre une clinique existante ».</li>
+  <li>Sur la mère, ouvrir <b>Poste mère ➔ Plateforme locale ➔ Réseau local</b>. Le tableau <b>Adresse à saisir sur les autres postes</b> donne, pour chaque adresse IPv4 de la machine, l’<b>adresse complète</b> à saisir ; le bouton <b>Copier</b> la met dans le presse-papiers.</li>
+  <li>Choisir la ligne de la carte <b>Ethernet</b> branchée à la baie. La colonne <b>Origine</b> dit si l’adresse est fixe ou « non fixe (DHCP) » : une adresse non fixe doit être réservée au routeur (2.3).</li>
+  <li>Autre moyen : sur la machine mère, <code>ipconfig</code> dans une invite de commandes, ligne <b>Adresse IPv4</b> de la carte Ethernet ; ignorer l’adresse qui commence par <code>169.254</code> (carte non connectée).</li>
 </ol>
-<figure class="capture" data-capture="captures/mere-111-reseau" data-recadrage="0,120,1440,360" data-cibles='[{"rect": [24, 233, 340, 86], "de": "bas", "long": 60, "num": 1}]'>
-  <figcaption>L’écran « Réseau local » : l’adresse de la machine mère et le port.</figcaption>
-</figure>
-<ul class="legende-fleches">
-  <li><span class="num-rouge">1</span>Adresse locale de la machine mère (ici 192.168.1.10).</li>
-</ul>
-<div class="encadre info"><span class="titre">Pour que l’adresse ne change pas</span><p>La box ou le routeur de la clinique peut attribuer une adresse différente à la mère après un redémarrage. Demandez à votre fournisseur d’accès ou à la personne qui a installé le réseau de <b>réserver une adresse fixe</b> pour la machine mère : les fileuls n’auront alors jamais à la ressaisir.</p></div>
 <h3 id="proc-appairer-mere">Côté mère : générer le code (écran « Appareils et appairage »)</h3>
 <ol class="etapes">
   <li>Sur la mère, ouvrir le menu <b>Poste mère ➔ Exploitation de la synchronisation ➔ Appareils et appairage</b>.</li>
@@ -626,7 +611,7 @@
 <p><b>Quand.</b> Un téléphone appairé <b>avant que le service existe</b> (« sans service ») affiche à l’ouverture : « Cet appareil doit être réapparié : demandez un nouveau code qui nomme votre service. » Son écran « Mon service » est absent ; ses autres fonctions marchent. Il se réappaire sans perdre ses données.</p>
 <p><b>Qui peut le faire :</b> le détenteur du droit d’appairage de la mère (administrateur système, Directrice de l’Administration et des Finances par défaut ; réglable dans <b>Rôles et permissions</b>).</p>
 <ol class="etapes">
-<li>Sur la mère, ouvrir <b>Appareils et appairage</b> (2.11) et <b>émettre un nouveau code</b> pour un téléphone : choisir le champ <b>Service du soignant (aile) pour « Mon service »</b> : il est obligatoire pour une fonction qui a « Mon service » (refus <code>SERVICE_REQUIS</code> sinon) ; « Aucun service » ne reste possible que pour une fonction sans « Mon service » (médecin). Le code nomme ce service.</li>
+<li>Sur la mère, ouvrir <b>Appareils et appairage</b> (3.11) et <b>émettre un nouveau code</b> pour un téléphone : choisir le champ <b>Service du soignant (aile) pour « Mon service »</b> : il est obligatoire pour une fonction qui a « Mon service » (refus <code>SERVICE_REQUIS</code> sinon) ; « Aucun service » ne reste possible que pour une fonction sans « Mon service » (médecin). Le code nomme ce service.</li>
 <li>Sur le téléphone, appuyer sur le bouton de saisie du nouveau code : la fenêtre <b>Réapparier ce téléphone</b> propose le nom d’appairage de l’agent (il sert à retrouver l’exécutant à la mère). Saisir le <b>code</b> et la <b>clé de clinique</b>, puis valider.</li>
 <li>Le message disparaît, l’identité du téléphone est renouvelée et « Mon service » revient.</li>
 </ol>
@@ -639,7 +624,7 @@
 <p><b>Quand.</b> Un poste fileul attribué à un utilisateur doit servir à un autre (changement d’agent, départ). Pas besoin de réappairer le poste : il garde ses données.</p>
 <p><b>Qui peut le faire :</b> le détenteur du droit d’appairage de la mère.</p>
 <ol class="etapes">
-<li>Sur la mère, ouvrir <b>Appareils et appairage</b> (2.11), ligne du poste ➔ <b>Modifier</b> ; choisir le nouvel <b>utilisateur système</b>, puis valider.</li>
+<li>Sur la mère, ouvrir <b>Appareils et appairage</b> (3.11), ligne du poste ➔ <b>Modifier</b> ; choisir le nouvel <b>utilisateur système</b>, puis valider.</li>
 <li>La mère émet un <b>code de première connexion à usage unique</b> pour le nouvel utilisateur. Il s’affiche <b>une seule fois</b> : le noter, le copier ou l’imprimer, et le remettre au nouvel utilisateur. La mère n’en garde que l’empreinte.</li>
 <li>À son prochain échange, le poste ne reconnaît plus l’ancien utilisateur : son compte quitte le poste et sa session se ferme avec un message clair.</li>
 <li>Le nouvel utilisateur se connecte avec le code, puis définit son mot de passe. La colonne <b>Première connexion</b> se date et <b>Mot de passe défini</b> passe à « Oui ».</li>
@@ -705,7 +690,7 @@
 </tbody>
 </table>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Le poste neuf refuse le code de reprise ➔ voir le tableau ci-dessus ; un code ne sert qu’une fois et expire après la durée annoncée (15 minutes par défaut, réglable de 1 à 120).</li><li>Après la reprise, des saisies sont refusées en nommant une plage (<code>numero_hors_plage</code>) ➔ la reprise n’a pas été faite : le poste neuf s’est appairé avec un code d’appairage ordinaire. Générer un code de reprise et recommencer.</li><li>Je n’ai plus l’ancien poste ni son export ➔ la reprise fonctionne quand même (plages et baux repris) ; seules les saisies jamais envoyées par l’ancien poste sont perdues.</li></ul></div>
-<h2 id="mere-ecrans">2.10 Les écrans du domaine « Poste mère »</h2>
+<h2 id="mere-ecrans">3.10 Les écrans du domaine « Poste mère »</h2>
 <p>Le domaine <b>Poste mère</b> du ruban regroupe 27 écrans, rangés en cinq rangées. Il est propre au poste mère et réservé à l’administrateur système et à la DAF. Ces écrans n’affichent que ce que le moteur de synchronisation annonce : ce qu’il ne fournit pas est écrit « non disponible », jamais remplacé par une valeur supposée. « non disponible » n’est donc pas un zéro : la mère ne le dit pas. Quand le service de la mère refuse une lecture ou ne répond pas, une bannière rouge le nomme (par exemple « admin_requis », « mere_sans_reponse ») avec le geste à faire ; « Actualiser » le redit au lieu d’annoncer « actualisé ».</p>
 <h3 id="ecran-ruban">Le ruban « Poste mère »</h3>
 <p><b>À quoi sert cet écran.</b> En cliquant sur <b>Poste mère</b> dans la barre des domaines, un méga-menu s’ouvre et montre toutes les rangées. Cliquer sur un écran l’ouvre. Un autre clic sur <b>Poste mère</b> (ou sur la flèche à droite de la barre) referme le menu.</p>
@@ -730,7 +715,7 @@
 <figure class="capture" data-capture="captures/mere-53-hub-exploitation" data-cibles='[]'>
   <figcaption>La page d’accueil du domaine : une carte par écran.</figcaption>
 </figure>
-<h2 id="mere-rangee-1">2.11 Rangée « Exploitation de la synchronisation »</h2>
+<h2 id="mere-rangee-1">3.11 Rangée « Exploitation de la synchronisation »</h2>
 <h3 id="ecran-supervision">Supervision</h3>
 <p class="chemin">Menu : Poste mère ➔ Exploitation de la synchronisation ➔ Supervision</p>
 <p><b>À quoi sert cet écran.</b> La santé de la mère d’un coup d’œil : base de données, disque, sauvegarde, relais, postes, horloges, intégrité. C’est le premier écran à regarder chaque matin.</p>
@@ -966,7 +951,7 @@
 </ul>
 <p><b>Après un clic.</b> Le lot déposé apparaît au tableau ; il passe à « Oui » à sa remise au relais. Le contenu des dossiers ne s’affiche jamais.</p>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Un lot resté « En attente » ➔ vérifier le relais (écran « Relais en ligne »).</li></ul></div>
-<h2 id="mere-rangee-2">2.12 Rangée « Sécurité et continuité »</h2>
+<h2 id="mere-rangee-2">3.12 Rangée « Sécurité et continuité »</h2>
 <h3 id="ecran-journal-technique">Journal technique</h3>
 <p class="chemin">Menu : Poste mère ➔ Sécurité et continuité ➔ Journal technique</p>
 <p><b>À quoi sert cet écran.</b> Lire les événements du service de la mère : démarrages, erreurs, alertes, sauvegardes, échanges avec le relais. Ce journal ne reçoit jamais de donnée de santé.</p>
@@ -1165,7 +1150,7 @@
   <li>Ne pas laisser la fenêtre ouverte : elle se referme à l’échéance, mais fermez-la vous-même dès que vous avez fini.</li>
 </ul></div>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Un message « Réinitialisation refusée : … » s’affiche ➔ il manque le mot de confirmation, le second profil ou le motif : lire la raison et compléter.</li><li>Refus « Saisir le nom de la clinique, à l’identique, pour confirmer » ➔ taper exactement le mot entre parenthèses dans l’intitulé du champ.</li><li>Refus nommant le second profil ➔ il faut un profil DAF ou Direction différent de l’auteur.</li></ul></div>
-<h2 id="mere-rangee-3">2.13 Rangée « Liaison avec le relais »</h2>
+<h2 id="mere-rangee-3">3.13 Rangée « Liaison avec le relais »</h2>
 <h3 id="ecran-relais">Relais en ligne</h3>
 <p class="chemin">Menu : Poste mère ➔ Liaison avec le relais ➔ Relais en ligne</p>
 <p><b>À quoi sert cet écran.</b> Savoir si la liaison avec le relais fonctionne : battement, retard de réplication, enveloppes déposées. Le relais est « opaque » : tout ce que la mère lui dépose est chiffré de bout en bout avec la clé de clinique ; il ne voit que l’appareil, la date et la taille de chaque enveloppe.</p>
@@ -1267,7 +1252,7 @@
   <li>Ne pas composer un SMS pour un patient qui n’a pas donné son consentement : l’envoi est refusé (« consentement absent »).</li>
 </ul></div>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Un SMS « expiré avant l’envoi » ➔ le relais ne l’a pas envoyé dans sa durée de validité ; le recomposer.</li><li>Refus « plafond atteint » ➔ le plafond quotidien du relais est atteint ; les envois reprennent quand il le permet.</li></ul></div>
-<h2 id="mere-rangee-4">2.14 Rangée « Plateforme locale »</h2>
+<h2 id="mere-rangee-4">3.14 Rangée « Plateforme locale »</h2>
 <h3 id="ecran-service">Service et démarrage</h3>
 <p class="chemin">Menu : Poste mère ➔ Plateforme locale ➔ Service et démarrage</p>
 <p><b>À quoi sert cet écran.</b> Voir si le service de synchronisation de la mère tourne, l’arrêter proprement, le redémarrer, ou désactiver le mode mère. C’est ici que l’on contrôle que « la mère est bien en marche ».</p>
@@ -1328,12 +1313,12 @@
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>« non disponible » sur la taille ou le schéma ➔ le moteur ne les expose pas : ce n’est pas une panne.</li></ul></div>
 <h3 id="ecran-reseau">Réseau local</h3>
 <p class="chemin">Menu : Poste mère ➔ Plateforme locale ➔ Réseau local</p>
-<p><b>À quoi sert cet écran.</b> Connaître l’adresse de la mère à saisir sur les fileuls, savoir si les postes la joignent, et rappeler la règle du pare-feu.</p>
-<figure class="capture" data-capture="captures/mere-111-reseau" data-cibles='[{"bouton": "Tester depuis un poste", "de": "bas", "long": 60, "num": 1}, {"bouton": "Renouveler le certificat", "de": "bas", "long": 60, "num": 2}]'>
+<p><b>À quoi sert cet écran.</b> Connaître le port du service, savoir s’il est à l’écoute, lire et copier l’adresse complète à saisir sur les fileuls, savoir si les postes la joignent, et copier la règle du pare-feu (chapitre 2).</p>
+<figure class="capture" data-capture="captures/mere-111-reseau" data-cibles='[{"bouton": "Tester depuis cette machine", "de": "bas", "long": 60, "num": 1}, {"bouton": "Renouveler le certificat", "de": "bas", "long": 60, "num": 2}]'>
   <figcaption>Réseau local.</figcaption>
 </figure>
 <ul class="legende-fleches">
-  <li><span class="num-rouge">1</span><b>Tester depuis un poste</b></li>
+  <li><span class="num-rouge">1</span><b>Tester depuis cette machine</b></li>
   <li><span class="num-rouge">2</span><b>Renouveler le certificat</b></li>
 </ul>
 <figure class="capture" data-capture="captures/mere-112-reseau-test" data-cibles='[]'>
@@ -1341,20 +1326,21 @@
 </figure>
 <p><b>Ce que vous voyez.</b></p>
 <ul>
-  <li>Quatre indicateurs : <b>Adresse locale</b> (celle de la machine mère sur le réseau de la clinique), <b>Port</b> (9000), <b>Certificat TLS</b> (« non disponible » : le service sert en HTTP, sans TLS), <b>Postes joignables</b> (d’après le dernier contact, moins de 30 minutes, pas un test réseau).</li>
-  <li>Une alerte rouge n’apparaît que si le programme a été construit pour n’écouter que la machine mère (<code>SIGH_ECOUTE=local</code>) : aucun autre poste ne peut alors la joindre. Avec le programme habituel, il n’y a pas d’alerte : la mère répond sur tout le réseau local.</li>
-  <li>La carte <b>Aide pare-feu</b> : rappelle d’autoriser en entrée le port TCP 9000 pour les seuls postes de la clinique (voir « Ouvrir le port 9000 dans le pare-feu Windows », plus haut).</li>
+  <li>Quatre indicateurs : <b>Port</b> (9000), <b>Service</b> (« À l’écoute », « N’écoute pas » avec le refus <code>mere_injoignable</code>, ou « À l’écoute sur cette machine seulement » en rouge), <b>Adresses IPv4</b> (nombre d’adresses de la machine ; « non disponible » avec <code>AUCUNE_ADRESSE_RESEAU</code> sans interface), <b>Postes joignables</b> (d’après le dernier contact, moins de 30 minutes, pas un test réseau).</li>
+  <li>Une alerte rouge n’apparaît que si le programme a été construit pour n’écouter que la machine mère (<code>SIGH_ECOUTE=local</code>) : aucun autre poste ne peut alors la joindre.</li>
+  <li>Le tableau <b>Adresse à saisir sur les autres postes</b> : interface, adresse IPv4, adresse complète <code>http://adresse:9000</code>, origine (« Adresse fixe », « Adresse non fixe (DHCP) », « Adresse automatique : aucun serveur DHCP joint », ou « non détectée » quand Windows ne la dit pas) et un bouton <b>Copier</b> par adresse.</li>
+  <li>La carte <b>Pare-feu Windows du serveur</b> : la commande <code>netsh</code> à lancer en administrateur (profil Privé), avec <b>Copier</b>.</li>
 </ul>
 <p><b>Les boutons, un par un.</b></p>
 <ul>
-  <li><b>Tester depuis un poste</b> : teste l’accès à la mère depuis une adresse et un port ; le résultat s’affiche dans « Résultat du test ».</li>
+  <li><b>Tester depuis cette machine</b> : appelle le service de la mère sur la boucle locale puis sur chaque adresse du tableau ; le résultat s’affiche dans « Résultat du test » (« Joignable » ou « Injoignable (<code>mere_injoignable</code>) »). Le test part de la mère : pour un vrai test depuis un fileul, voir 2.7.</li>
   <li><b>Renouveler le certificat</b> : sans objet tant que le service sert en HTTP (refus nommé).</li>
 </ul>
-<p><b>Après un clic.</b> Le test affiche « répond » ou « ne répond pas ».</p>
+<p><b>Après un clic.</b> Le test affiche « Joignable » ou « Injoignable » pour chaque adresse.</p>
 <div class="encadre attention"><span class="titre">Ce qu’il ne faut pas faire</span><ul>
   <li>Ne pas ouvrir le port 9000 à Internet : il est réservé aux postes de la clinique.</li>
 </ul></div>
-<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>« Postes joignables 3 sur 4 » ➔ voir quel poste est en retard à « Appareils et appairage ».</li><li>Un fileul d’une autre machine ne se connecte pas ➔ c’est la limite de l’alerte : le service n’écoute encore que la machine mère.</li></ul></div>
+<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>« Postes joignables 3 sur 4 » ➔ voir quel poste est en retard à « Appareils et appairage ».</li><li>Un fileul d’une autre machine ne se connecte pas ➔ règle de pare-feu, profil réseau et adresse : voir 2.6, 2.7 et 2.11.</li></ul></div>
 <h3 id="ecran-planificateur">Planificateur</h3>
 <p class="chemin">Menu : Poste mère ➔ Plateforme locale ➔ Planificateur</p>
 <p><b>À quoi sert cet écran.</b> Voir les tâches que le serveur évalue à heure fixe : échéances, stocks, péremptions, rendez-vous, créances, sauvegarde.</p>
@@ -1396,7 +1382,7 @@
   <li>Ne pas chercher à « fermer » une alerte à la main : elle disparaît quand sa cause disparaît.</li>
 </ul></div>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Une alerte reste ouverte ➔ traiter la cause (poste silencieux, sauvegarde ancienne…), puis actualiser.</li></ul></div>
-<h2 id="mere-rangee-5">2.15 Rangée « Cycle de vie »</h2>
+<h2 id="mere-rangee-5">3.15 Rangée « Cycle de vie »</h2>
 <h3 id="ecran-mise-en-service">Assistant de première mise en service</h3>
 <p class="chemin">Menu : Poste mère ➔ Cycle de vie ➔ Assistant de première mise en service</p>
 <p><b>À quoi sert cet écran.</b> Suivre en cinq étapes numérotées le passage « du serveur vide à la clinique prête » : identité de la clinique, premier administrateur, jeu de départ, activation du mode mère, premier appairage. L’état de chaque étape se relit sur l’état réel du serveur, pas sur une progression mémorisée.</p>
@@ -1470,7 +1456,7 @@
   <li>Ne pas importer un fichier sans avoir lu le résultat de l’analyse : les lignes rejetées ne sont pas reprises.</li>
 </ul></div>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Un refus rouge dans la fenêtre ➔ lire la cause (format, colonnes manquantes…), corriger le fichier et recommencer.</li></ul></div>
-<h2 id="mere-envois">2.16 Les envois : liaison avec le relais, SMS et courriel</h2>
+<h2 id="mere-envois">3.16 Les envois : liaison avec le relais, SMS et courriel</h2>
 <p class="chapo">Trois sortes de messages quittent la clinique : les <b>enveloppes chiffrées</b> que la mère dépose au relais, les <b>SMS</b> (rappels de rendez-vous) que le relais envoie, et les <b>courriels</b> de la clinique. Cette section montre, étape par étape, comment vérifier que chacun part et comment le lire.</p>
 <h3 id="envoi-relais">Vérifier la liaison avec le relais</h3>
 <ol class="etapes">
@@ -1555,7 +1541,7 @@
   <figcaption>Côté relais : un échec nommé par son étape.</figcaption>
 </figure>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Échec à l’étape « Authentification » ➔ identifiant ou mot de passe incorrect : les ressaisir (le mot de passe ne se réaffiche jamais).</li><li>Échec à l’étape « Connexion au serveur » ➔ serveur, port ou chiffrement erronés : les confronter aux informations de l’hébergeur.</li></ul></div>
-<h2 id="mere-procedures">2.17 Procédures d’exploitation de la mère</h2>
+<h2 id="mere-procedures">3.17 Procédures d’exploitation de la mère</h2>
 <p>Ces procédures reprennent, dans l’ordre où on les fait, les écrans décrits plus haut.</p>
 <h3 id="proc-desactiver">Désactiver le mode mère</h3>
 <p>Désactiver le mode mère arrête le service de synchronisation, libère la place de mère au relais et rend au poste le mode fileul. <b>Les données sont conservées.</b> On le fait quand la machine mère est remplacée ou retirée.</p>

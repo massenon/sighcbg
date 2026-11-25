@@ -1,8 +1,8 @@
 <!-- Chapitre « Système : la configuration de la clinique » du manuel administrateur. Fragment à inclure : INCLURE ch-configuration-clinique.html.
      Les captures (captures/cfg-NN-sujet.png et .json) sont engendrées par apps/poste/test/capture_manuel_config_test.dart sur le jeu de démonstration. -->
-<h1 id="cfg-chapitre" class="chap"><span class="no">3.</span> Système : la configuration de la clinique, écran par écran</h1>
+<h1 id="cfg-chapitre" class="chap"><span class="no">4.</span> Système : la configuration de la clinique, écran par écran</h1>
 <p class="chapo">Ce chapitre fait le tour de tout ce que l’onglet <b>Système</b> du ruban ouvre : la rangée <b>Configuration Clinique</b> (26 écrans), la rangée <b>Sécurité &amp; Utilisateurs</b> (8 écrans), l’importation de données et la page de cartes « Paramètres système ». Il est écrit pour la personne qui <b>n’est pas informaticienne</b> : chaque écran est expliqué zone par zone, chaque réglage important a sa procédure numérotée, et chaque étape a sa capture.</p>
-<h2 id="cfg-lire">3.1 Comment lire ce chapitre</h2>
+<h2 id="cfg-lire">4.1 Comment lire ce chapitre</h2>
 <ul>
   <li><b>Un cadre rouge et une flèche numérotée</b> désignent sur la capture l’endroit où cliquer ; la liste sous la capture explique chaque numéro.</li>
   <li><b>Une procédure numérotée</b> (« 1. Cliquer sur… ») se lit dans l’ordre, sans sauter d’étape.</li>
@@ -10,7 +10,7 @@
   <li><b>Un refus se nomme</b> : le logiciel ne se contente jamais de « erreur » ; il dit ce qui manque, et le plus souvent où le corriger.</li>
   <li><b>Une commande interdite est absente</b> de l’écran, elle n’est pas grisée : si un bouton décrit ici n’apparaît pas chez vous, c’est que votre rôle n’a pas le droit correspondant (voir « Qui peut faire quoi », plus bas).</li>
 </ul>
-<h2 id="cfg-qui">3.2 Qui peut faire quoi : les rôles et les gestes réservés</h2>
+<h2 id="cfg-qui">4.2 Qui peut faire quoi : les rôles et les gestes réservés</h2>
 <p>Deux niveaux de droits se superposent. Le premier est le <b>droit d’écran</b> : voir, éditer, annuler (arrêter ou archiver) sur chaque écran, par rôle. Le second est le <b>geste réservé</b> : un geste qui engage une personne nommée (décider un prix, confirmer un taux fiscal, exporter toute la base…) et qui ne se déduit d’aucun droit d’écran. Les deux se règlent dans <span class="ch">Système ➔ Sécurité &amp; Utilisateurs ➔ Rôles &amp; permissions (RBAC)</span> (voir la section « Rôles et permissions »). Pour la configuration de la clinique, retenir ce tableau (origines proposées, à valider par la Direction) :</p>
 <table class="tableau">
   <thead><tr><th style="width:46%">Ce que l’on fait</th><th style="width:24%">Geste réservé</th><th style="width:30%">Qui le détient d’origine</th></tr></thead>
@@ -29,7 +29,7 @@
 <div class="encadre info">
   <p>L’onglet <b>Système</b> du ruban n’est affiché qu’à l’administrateur système et à la DAF (geste <code>systeme_administrer</code>). Les autres profils retrouvent ce que leurs droits ouvrent par la page de cartes « Paramètres système ».</p>
 </div>
-<h2 id="cfg-ruban">3.3 Le ruban Système et le méga-menu « Configuration Clinique »</h2>
+<h2 id="cfg-ruban">4.3 Le ruban Système et le méga-menu « Configuration Clinique »</h2>
 <p class="chapo">Le <b>ruban</b> est la barre sombre en haut de chaque écran. Chaque onglet (Accueil, Soins, Logistique, Finances, RH, Administration, <b>Système</b>, Pilotage…) ouvre un <b>méga-menu</b> : un panneau blanc qui classe les écrans par rangée.</p>
 <h3 id="cfg-ruban-ouvrir">Ouvrir le méga-menu Système</h3>
 <ol class="etapes">
@@ -57,7 +57,7 @@
   <li><b>Rangée « Importation de données » (IMP)</b> : elle n’est plus dessinée au ruban. On l’ouvre par le lien « Importation de données IMP » du domaine Administration, ou par la page de cartes « Paramètres système » (voir la section Importation de données).</li>
   <li><b>Écrans ajoutés par la clinique</b> : <b>Opérateurs GSM (Mobile Money)</b> et <b>Tarifs de consultation</b> sont rangés dans « Configuration Clinique » ; ils ne figurent pas dans la maquette d’origine, le logiciel les ajoute (ils suivent les droits de lecture de leur écran voisin).</li>
 </ul>
-<h2 id="cfg-accueil">3.4 Pages d’accueil de module et « Paramètres système » (cartes)</h2>
+<h2 id="cfg-accueil">4.4 Pages d’accueil de module et « Paramètres système » (cartes)</h2>
 <p class="chapo">Une <b>page d’accueil de module</b> (on dit aussi « hub ») ne fait rien d’elle-même : elle présente chaque écran du module sous forme de carte, avec son titre, une phrase d’explication et une flèche. C’est le moyen le plus lisible de découvrir un module.</p>
 <figure class="capture" data-capture="captures/cfg-02-hub-configuration" data-recadrage="0,0,1440,900" data-cibles='[{"cle": "titre-page", "de": "bas", "num": 1}, {"bouton": "Tarifs et prix", "de": "bas", "num": 2}]'>
 <figcaption>La page d’accueil « Configuration Clinique » : une carte par écran.</figcaption>
@@ -83,7 +83,7 @@
 <div class="encadre info">
   <p>Un écran qui n’est pas porté sur un poste, ou dont le module est fermé, affiche un avis (« Cet écran n’est pas disponible sur ce poste » ou « Activité fermée ») à la place de son contenu : l’avis nomme l’écran et le module, ce qui permet de signaler le cas à l’administrateur.</p>
 </div>
-<h2 id="cfg-organisation">3.5 Organisation &amp; organigramme : les services de la clinique</h2>
+<h2 id="cfg-organisation">4.5 Organisation &amp; organigramme : les services de la clinique</h2>
 <p class="chapo">Cet écran dit <b>comment la clinique est organisée</b> : ses secteurs (les services), ses postes de travail, qui les occupe, et quel <b>rôle du logiciel</b> chaque poste reçoit. C’est la source unique de la liste de services du logiciel.</p>
 <ul>
   <li><b>Quatre cartes chiffrées</b> : nombre de secteurs, de postes de l’organigramme, effectif porté, nombre de rôles RBAC.</li>
@@ -186,7 +186,7 @@
     <li><b>Un poste est « vacant ».</b> Aucun agent du personnel n’y est rattaché : c’est une information, pas une erreur. Rattacher l’agent depuis la fiche du personnel.</li>
   </ul>
 </div>
-<h2 id="cfg-identite">3.6 Identité &amp; papier à en-tête</h2>
+<h2 id="cfg-identite">4.6 Identité &amp; papier à en-tête</h2>
 <p class="chapo">Cet écran fixe <b>ce qui s’imprime en haut de chaque pièce</b> de la clinique (facture, ordonnance, bulletin de paie, bon de sortie, état comptable) : logo, nom, devise, adresse, téléphones, identifiants légaux. L’identité est <b>unique</b> : toutes les pièces impriment la même. Une modification ne s’applique qu’aux documents émis à partir de sa date d’effet ; les pièces déjà émises gardent leur en-tête.</p>
 <ul>
   <li><b>Carte « Paramètres de l’identité (part visible) »</b> : dénomination sociale, nom court (en-tête des pièces), sigle (préfixe des numéros : CBG/12/26), logo, devise, formule de politesse du bas des factures, adresse, pays, courriel, téléphones, ligne rendez-vous, date de l’IFU, filigrane par défaut.</li>
@@ -229,7 +229,7 @@
     <li><b>Le bouton Enregistrer est absent.</b> Lecture seule pour votre profil. L’identité légale s’écrit sous le droit d’éditer l’écran.</li>
   </ul>
 </div>
-<h2 id="cfg-entetes">3.7 Papier à en-tête officiel</h2>
+<h2 id="cfg-entetes">4.7 Papier à en-tête officiel</h2>
 <p class="chapo">Cet écran est <b>la vue de contrôle</b> de l’identité imprimée : il montre, en lecture, les mentions légales que chaque état reprendra (dénomination, devise, IFU, RCCM, adresse, téléphones, régime de TVA, autorisations) et la version en force. On le consulte pour <b>vérifier avant d’imprimer</b> ; on corrige à « Identité &amp; papier à en-tête » ou « Paramètres fiscaux ».</p>
 <figure class="capture" data-capture="captures/cfg-42-entete-officiel" data-recadrage="0,0,1440,1100" data-cibles='[{"bouton": "Paramètres fiscaux et validation", "de": "bas", "num": 1}, {"bouton": "Identité & papier à en-tête", "de": "bas", "num": 2}]'>
 <figcaption>Papier à en-tête officiel : quatre indicateurs (IFU imprimé, RCCM imprimé, version en force, états alimentés) et les mentions légales.</figcaption>
@@ -242,7 +242,7 @@
   <p>Une mention « À renseigner par la Direction (non imprimée tant qu’elle est vide) » n’est pas une erreur : une mention vide n’est jamais imprimée, et rien n’est inventé à sa place.</p>
 </div>
 
-<h2 id="cfg-tarifs">3.8 Tarifs et prix</h2>
+<h2 id="cfg-tarifs">4.8 Tarifs et prix</h2>
 <p class="chapo">C’est <b>la seule liste de prix</b> de la clinique : prestations, analyses, imagerie, certificats. La caisse, la prescription, les soins et l’imagerie lisent tous ce même prix. Un prix se <b>propose</b>, puis se <b>décide</b> (« Oui » ou « Non ») ; un prix absent se dit « à valider », <b>jamais zéro</b>.</p>
 <div class="encadre info" data-titre="Les règles du prix">
   <p>Trois règles à retenir : (1) un changement de prix <b>ne touche jamais une pièce déjà émise</b> (une facture garde le prix du jour où elle a été faite) ; (2) proposer et décider sont <b>deux droits distincts</b> : proposer est le droit d’éditer l’écran, décider est le geste réservé <code>tarif_decider</code> ; (3) le jeu de démonstration livré <b>n’a plus aucun prix</b> : au premier jour, toutes les lignes sont « Sans prix en vigueur » et c’est à la clinique de les tarifer.</p>
@@ -463,7 +463,7 @@
     <li><b>Un import de grille est refusé « PRIX_INCHANGE ».</b> La ligne importée porte le même prix que celui en vigueur : rien à changer ; seul « Valider le prix provisoire » confirme un prix provisoire en l’état.</li>
   </ul>
 </div>
-<h2 id="cfg-catalogue">3.9 Catalogue tarifaire</h2>
+<h2 id="cfg-catalogue">4.9 Catalogue tarifaire</h2>
 <p class="chapo">Le catalogue est <b>la vue de lecture</b> du référentiel des prix : il associe chaque prestation, acte ou produit à son tarif, à ses <b>règles de facturation</b> et à ses <b>modalités de prise en charge</b>. On le lit pour répondre à « combien et comment facture-t-on cela ? » ; on ne saisit rien ici : le prix se décide à « Tarifs et prix ».</p>
 <ul>
   <li><b>Cartes chiffrées</b> : lignes du catalogue, prix en vigueur, prix provisoires, sans prix en vigueur.</li>
@@ -498,7 +498,7 @@
 <div class="encadre info">
   <p>Le catalogue n’a pas de prix propre : si une ligne dit « à valider », il faut aller la tarifer à « Tarifs et prix » (bouton <b>Ouvrir « Tarifs et prix »</b>). Les tarifs affichés sont ceux du moteur de prix, au jour de l’écran.</p>
 </div>
-<h2 id="cfg-imagerie">3.10 Catalogue de l’imagerie</h2>
+<h2 id="cfg-imagerie">4.10 Catalogue de l’imagerie</h2>
 <p class="chapo">Cet écran tient la liste des <b>examens d’imagerie</b> de la clinique (échographie, radiographie…) et, pour chacun, les <b>variables de son compte rendu</b> (listes de choix, mesures, rubriques). Les listes pré-insérées viennent du brouillon manuscrit de l’échographiste et des cinq comptes rendus réels : <b>une variable se ferme sans se supprimer</b>.</p>
 <ul>
   <li><b>Onglet « Examens »</b> : code, intitulé, modalité (échographie, radiographie…), origine (<b>Documenté</b> : issu d’un document ; <b>Validé</b> : validé par la clinique), voie d’abord, nombre de variables.</li>
@@ -523,7 +523,7 @@
     <li><b>Un examen manque.</b> Le créer avec « Nouvel examen », puis lui donner un prix à « Tarifs et prix » (onglet Imagerie).</li>
   </ul>
 </div>
-<h2 id="cfg-pieces">3.11 Types de pièces certifiantes</h2>
+<h2 id="cfg-pieces">4.11 Types de pièces certifiantes</h2>
 <p class="chapo">Les <b>pièces certifiantes</b> sont les certificats et attestations que la clinique délivre (certificat médical de décès, attestation de grossesse, certificat d’aptitude…). Chaque type porte un <b>sigle</b>, un <b>intitulé</b>, une <b>direction émettrice</b> et, quand il se facture, une <b>prestation CERTIFICAT</b> qui porte son prix.</p>
 <ul>
   <li><b>Cartes chiffrées</b> : types de pièces ; tarifés au catalogue ; sigles en collision ; pièces délivrées.</li>
@@ -576,7 +576,7 @@
     <li><b>Le bouton Tarifer est absent.</b> Votre rôle ne détient pas le geste <code>tarif_decider</code>.</li>
   </ul>
 </div>
-<h2 id="cfg-certificats">3.12 Certificats médicaux</h2>
+<h2 id="cfg-certificats">4.12 Certificats médicaux</h2>
 <p class="chapo">Cet écran <b>génère, numérote et archive</b> les certificats délivrés. Un certificat est un acte engageant : il porte l’en-tête officiel, le nom du praticien signataire, un numéro unique, et reste archivé au dossier du patient ; <b>un certificat délivré s’annule par archivage motivé, il ne s’efface pas</b>.</p>
 <ul>
   <li><b>Cartes chiffrées</b> : certificats délivrés, types au catalogue, délivrés ce mois, praticiens signataires.</li>
@@ -591,7 +591,7 @@
     <li><b>Un type de certificat manque.</b> Il se crée dans « Types de pièces certifiantes ».</li>
   </ul>
 </div>
-<h2 id="cfg-consultation">3.13 Tarifs de consultation</h2>
+<h2 id="cfg-consultation">4.13 Tarifs de consultation</h2>
 <p class="chapo">Chaque <b>type de consultation</b> (consultation généraliste, spécialiste, domicile… et une consultation par <b>spécialité</b> active) a son prix. Cet écran les liste avec leur code de prix, leur état et la date depuis laquelle ils sont en vigueur. À la création d’une consultation, le <b>tarif est une sélection</b> (jamais une saisie libre) : un type sans prix est refusé, avec un message qui renvoie ici.</p>
 <ul>
   <li><b>Colonnes</b> : type de consultation, origine (prestation ou spécialité), code de prix, prix non assuré, prix assuré, état, en vigueur depuis.</li>
@@ -616,7 +616,7 @@
   </ul>
 </div>
 
-<h2 id="cfg-rappels">3.14 Rappels &amp; messages</h2>
+<h2 id="cfg-rappels">4.14 Rappels &amp; messages</h2>
 <p class="chapo">Cet écran tient les <b>modèles de messages</b> de la clinique (rappel de rendez-vous, vœux, résultat disponible, rappel de règlement) et les <b>rappels préparés</b> à partir d’eux. Le modèle s’écrit <b>une seule fois</b> ; le rappel est ensuite préparé sans qu’il faille réécrire le texte à chaque occasion.</p>
 <div class="encadre attention" data-titre="Préparer n’est pas envoyer">
   <p>Le logiciel <b>prépare</b> le message et le met en file ; l’envoi réel par SMS se fait par l’écran « Passerelle SMS » de la mère, qui dépose le message au relais. Un poste sans mère, ou un relais sans fournisseur réglé, n’envoie rien : le message reste en file.</p>
@@ -660,7 +660,7 @@
     <li><b>Rien ne part.</b> Voir l’écran « Passerelle SMS » (poste mère) : le fournisseur doit être réglé au relais.</li>
   </ul>
 </div>
-<h2 id="cfg-natures">3.15 Natures de facture</h2>
+<h2 id="cfg-natures">4.15 Natures de facture</h2>
 <p class="chapo">La <b>nature de facture</b> est ce que la caisse choisit au moment d’émettre une facture (consultation généraliste, hospitalisation, laboratoire, pharmacie…). Cet écran contient trois onglets : <b>Natures de facture</b>, <b>Types de versement</b> et <b>Modalités de versement</b> (le règlement en plusieurs versements).</p>
 <ul>
   <li><b>Onglet « Natures de facture »</b> : code, nature, secteur émetteur, origine. Ajouter une nature la rend <b>immédiatement disponible</b> à l’émission, sans intervention sur le logiciel (« Nouveau »). Archivable, restaurable depuis la Corbeille.</li>
@@ -723,7 +723,7 @@
     <li><b>Un ancien type « MTN » ou « Moov » a disparu.</b> Il a été archivé (jamais supprimé) : il n’existe qu’un type « Mobile Money » dont MTN, Moov et Celtiis sont des opérateurs.</li>
   </ul>
 </div>
-<h2 id="cfg-operateurs">3.16 Opérateurs GSM (Mobile Money)</h2>
+<h2 id="cfg-operateurs">4.16 Opérateurs GSM (Mobile Money)</h2>
 <p class="chapo">La liste des <b>opérateurs de téléphonie mobile</b> acceptés pour un règlement Mobile Money (MTN, Moov, Celtiis). Un seul type « Mobile Money » existe ; les opérateurs en sont des variantes. Au guichet, le caissier choisit l’opérateur dans cette liste ; la <b>référence de la transaction</b> reste saisie à la main.</p>
 <ul>
   <li><b>Colonnes</b> : opérateur, état (« En service »), statut (<b>À confirmer</b> ou confirmé), date et auteur de la confirmation.</li>
@@ -749,7 +749,7 @@
     <li><b>Valider est refusé.</b> Même geste que pour les types : <code>versement_regler</code>.</li>
   </ul>
 </div>
-<h2 id="cfg-centres">3.17 Centres de coûts</h2>
+<h2 id="cfg-centres">4.17 Centres de coûts</h2>
 <p class="chapo">Les <b>axes d’imputation analytique</b> des écritures comptables : chaque écriture peut être imputée à un centre de coûts, ce qui permet de mesurer ce que coûte et ce que rapporte chaque service. La liste se complète ici, ou directement depuis la saisie des écritures.</p>
 <ul>
   <li><b>Cartes chiffrées</b> : centres de coûts, d’exploitation, de support, sans responsable.</li>
@@ -766,7 +766,7 @@
 <figure class="capture" data-capture="captures/cfg-75-centres-nouveau" data-recadrage="0,0,1440,800" data-cibles='[]'>
 <figcaption>La fenêtre « Nouveau centre de coûts ».</figcaption>
 </figure>
-<h2 id="cfg-regles">3.18 Règles métier versionnées</h2>
+<h2 id="cfg-regles">4.18 Règles métier versionnées</h2>
 <p class="chapo">Une <b>règle de gestion</b> (par exemple « les sorties de stock se valorisent au prix de vente ») est <b>rattachée au document de cadrage qui la fonde</b>. Chaque donnée issue d’un document est reliée à sa source ; une nouvelle note de service crée une nouvelle version, l’historique antérieur demeure intact. Cet écran se lit : il sert à répondre « d’où vient cette règle ? ».</p>
 <ul>
   <li><b>« Valorisation des sorties de stock »</b> : le choix en vigueur (prix de vente, ou coût unitaire moyen pondéré) et l’<b>effet mesuré</b> sur le stock détenu (écart entre les deux méthodes).</li>
@@ -775,7 +775,7 @@
 <figure class="capture" data-capture="captures/cfg-100-regles-metier" data-recadrage="0,0,1440,1500" data-cibles='[]'>
 <figcaption>Règles métier versionnées.</figcaption>
 </figure>
-<h2 id="cfg-fiscalite">3.19 Paramètres fiscaux (IFU / RCCM)</h2>
+<h2 id="cfg-fiscalite">4.19 Paramètres fiscaux (IFU / RCCM)</h2>
 <p class="chapo">L’<b>identité légale</b> de la clinique (celle qui s’imprime sur les factures et les états), la <b>numérotation des pièces</b> et le calendrier des documents. Elle se valide à la première configuration, puis se modifie <b>par versions datées</b> : une pièce émise garde l’en-tête de sa date. La validation appartient à la Direction, à la DAF ou à l’administrateur système, et est journalisée.</p>
 <ul>
   <li><b>Bandeau d’état</b> : orange « Identité légale à valider (première configuration) » tant que la validation n’est pas faite ; vert une fois validée.</li>
@@ -856,7 +856,7 @@
     <li><b>Sur un poste fileul, « déposé ».</b> La mère rejoue la modification avec ses propres contrôles ; la version revient par la synchronisation.</li>
   </ul>
 </div>
-<h2 id="cfg-comptabilite">3.20 Paramètres comptables &amp; obligations</h2>
+<h2 id="cfg-comptabilite">4.20 Paramètres comptables &amp; obligations</h2>
 <p class="chapo">La <b>référence des obligations fiscales et sociales</b> de la clinique : périodicité, jour d’échéance, tranches, déclarations préalables, redevances, <b>taux fiscaux</b> (CNSS, VPS, ITS, ancienneté, TVA). Cet écran ne calcule ni ne paie : le suivi des paiements se tient à « Échéances fiscales &amp; paiements ». Une obligation se modifie à une date d’effet ; les échéances payées sont conservées, les autres sont recalculées, et toute échéance tombant un week-end est reportée au jour ouvrable suivant.</p>
 <ul>
   <li><b>Boutons</b> : <b>Nouvelle obligation</b>, <b>Valider les obligations</b>, <b>Suivi des échéances</b>.</li>
@@ -904,7 +904,7 @@
     <li><b>TEXTE_REQUIS (barème de l’ITS).</b> Citer le texte réglementaire qui fonde le barème, dans le champ « Texte cité ».</li>
   </ul>
 </div>
-<h2 id="cfg-aib">3.21 Validations de l’AIB</h2>
+<h2 id="cfg-aib">4.21 Validations de l’AIB</h2>
 <p class="chapo">L’<b>acompte sur impôt (AIB)</b> est un impôt retenu sur certaines factures. Le logiciel ne l’arrête <b>jamais de lui-même</b> : un taux, une base, un compte se <b>valident</b> ici, chacun par une décision datée, motivée et tracée. Rien n’est écrasé : chaque validation ajoute une <b>version datée</b> ; la version « graine » (d’origine) reste lisible.</p>
 <ul>
   <li><b>Cadre « Où en est la validation de l’AIB »</b> : les quatre étapes (comptes, base, branchement de l’IFU, barème) et leur statut : « À valider (graine) », « Validés par la Direction », « 1 arrêtée sur 5 ». Il change aussitôt après chaque validation.</li>
@@ -998,7 +998,7 @@
   </ul>
 </div>
 
-<h2 id="cfg-notifications">3.22 Notifications</h2>
+<h2 id="cfg-notifications">4.22 Notifications</h2>
 <p class="chapo">Cet écran règle <b>la façon dont une alerte se manifeste sur ce poste</b> (cloche, badge, son) et tient la <b>matrice des notifications</b> : quel événement alerte qui, par quel canal (dans l’application, par SMS, par courriel). Il ne modifie ni les seuils, ni les destinataires, ni les priorités.</p>
 <ul>
   <li><b>Carte « Notifications &amp; son »</b> : <b>Notifications visuelles</b> (message à l’écran à l’arrivée d’une alerte ; la cloche et le badge restent actifs même cette option décochée) ; <b>Sons d’alerte</b> (désactiver le son ne désactive pas l’alerte : cloche, badge, message et historique continuent) ; <b>Profil sonore</b> (« Standard » et autres : son court pour l’information, renforcé pour l’urgent) ; <b>Ne pas resonner la même alerte avant</b> (une alerte persistante ne sonne pas à chaque passage).</li>
@@ -1034,7 +1034,7 @@
     <li><b>Une alerte n’arrive pas sur ce poste.</b> Elle est routée aux rôles qui détiennent le geste <code>alertes_…</code> correspondant : retirer ce geste à un rôle coupe les notifications de son poste. Vérifier qu’un autre rôle le détient encore.</li>
   </ul>
 </div>
-<h2 id="cfg-fiches-aide">3.23 Fiches d’aide de l’assistant</h2>
+<h2 id="cfg-fiches-aide">4.23 Fiches d’aide de l’assistant</h2>
 <p class="chapo">L’<b>assistant</b> répond aux questions des agents en citant des <b>fiches d’aide</b>. Cet écran sert à <b>rédiger, valider et archiver</b> ces fiches. L’assistant ne cite qu’une fiche <b>VALIDÉE</b>, avec son validateur nommé et la date ; une fiche qui engage un professionnel (par exemple la check-liste du bloc) exige son nom et sa fonction.</p>
 <ul>
   <li><b>« Fiches attendues (9, document des 100 questions) »</b> : les questions que la clinique veut que l’assistant sache traiter, avec le rôle qui la pose, l’intention (aide ou définition), la validation attendue et l’état : « Pas encore écrite ».</li>
@@ -1093,7 +1093,7 @@
     <li><b>L’assistant répond « pas de fiche validée ».</b> Aucune fiche validée ne traite la question : en rédiger une, la faire valider.</li>
   </ul>
 </div>
-<h2 id="cfg-compte">3.24 Mon compte</h2>
+<h2 id="cfg-compte">4.24 Mon compte</h2>
 <p class="chapo">Les <b>informations personnelles</b> de la personne connectée, la <b>sécurité de son compte</b> (mot de passe, authentification à deux facteurs) et son périmètre d’accès. Chaque agent y a accès pour son propre compte.</p>
 <ul>
   <li><b>Informations personnelles</b> : nom et prénoms, identifiant de connexion et poste (en lecture), téléphone, adresse électronique ; case <b>Activer l’authentification à deux facteurs</b> ; bouton <b>Enregistrer</b>.</li>
@@ -1114,7 +1114,7 @@
     <li><b>Mon compte est verrouillé.</b> Trois tentatives infructueuses verrouillent le compte : demander à l’administrateur de le débloquer (« Sécurité des utilisateurs »).</li>
   </ul>
 </div>
-<h2 id="cfg-modules">3.25 Activité des modules</h2>
+<h2 id="cfg-modules">4.25 Activité des modules</h2>
 <p class="chapo">Un module que la clinique <b>n’exerce pas</b> se ferme. Il disparaît du ruban, de la recherche et de ses adresses, <b>pour tous les rôles</b>, administrateur compris. <b>Rien n’est supprimé</b> : la réouverture rend les écrans et leurs données en l’état. Fermer un module n’empêche jamais un autre de travailler.</p>
 <ul>
   <li><b>Cartes chiffrées</b> : écrans au périmètre, activités fermées, écrans retirés du menu, écrans ouverts.</li>
@@ -1155,7 +1155,7 @@
     <li><b>Un écran reste ouvert après fermeture.</b> Un écran peut dépendre d’un autre module encore ouvert ; consulter « Activités pilotées ».</li>
   </ul>
 </div>
-<h2 id="cfg-systeme">3.26 Paramètres système</h2>
+<h2 id="cfg-systeme">4.26 Paramètres système</h2>
 <p class="chapo">Cet écran réunit huit onglets : <b>Installation et données</b>, <b>Corbeille</b>, <b>Primes et évaluations</b>, <b>Barème d’évaluation</b>, <b>Jeux de test</b> (mise en production), <b>Relais en ligne</b>, <b>Scans numérisés</b> et <b>Paramètres</b> (les réglages datés de la clinique). Les paramètres décrivent l’installation technique : ils ne se saisissent pas comme des données de gestion.</p>
 <figure class="capture" data-capture="captures/cfg-109-systeme-installation" data-recadrage="0,0,1440,1300" data-cibles='[{"cle": "kit:onglet:reinitialisation", "de": "bas", "num": 1}, {"cle": "kit:onglet:parametres", "de": "bas", "num": 2}]'>
 <figcaption>Onglet « Installation et données » : nombre de collections, d’enregistrements, persistance, version, et contenu du jeu de données.</figcaption>
@@ -1318,12 +1318,12 @@
     <li><b>Le second profil est refusé.</b> Il doit être renseigné et <b>différent</b> de l’auteur.</li>
   </ul>
 </div>
-<h2 id="cfg-poste">3.27 Ce poste (mode fileul / mère)</h2>
+<h2 id="cfg-poste">4.27 Ce poste (mode fileul / mère)</h2>
 <p class="chapo">La carte d’identité du poste : son <b>mode</b> (fileul, poste autonome ; ou mère, le service de la clinique), son rôle de connexion, son état d’appairage. La mère est le même logiciel avec ses modules complémentaires (synchronisation, supervision, sauvegardes). Cet écran ne se monte qu’avec le contrôleur du poste.</p>
 <figure class="capture" data-capture="captures/cfg-126-poste-ce-poste" data-recadrage="0,0,1440,1000" data-cibles='[]'>
 <figcaption>Ce poste (mode fileul / mère).</figcaption>
 </figure>
-<h2 id="cfg-pair">3.28 Échanges entre postes (mode pair)</h2>
+<h2 id="cfg-pair">4.28 Échanges entre postes (mode pair)</h2>
 <p class="chapo">Réglage de ce poste pour <b>échanger ses opérations avec les autres postes par le relais</b>, sans passer par la mère. Les opérations sont chiffrées de bout en bout avec la <b>clé unique de la clinique</b> : le relais ne voit que des enveloppes ; la clé ne s’affiche qu’une fois, à sa génération, et ne voyage jamais.</p>
 <ul>
   <li><b>Cartes chiffrées</b> : mode pair (Désactivé / Activé), appairage, conflits à trancher, opérations en attente.</li>
@@ -1344,7 +1344,7 @@
     <li><b>« Aucune clé n’a encore été générée ».</b> Cliquer sur Générer la clé sur le premier poste, puis la communiquer aux autres postes.</li>
   </ul>
 </div>
-<h2 id="cfg-smtp">3.29 Messagerie (SMTP)</h2>
+<h2 id="cfg-smtp">4.29 Messagerie (SMTP)</h2>
 <p class="chapo">Le <b>serveur de courrier</b> de la clinique : il sert à écrire à l’éditeur et, plus tard, à tout envoi de courriel de la clinique. Le mot de passe n’est <b>jamais relu</b> : l’écran ne l’affiche pas, et le magasin exporté ne le contient pas.</p>
 <h3 id="cfg-smtp-regler">Régler la messagerie et envoyer un message de test</h3>
 <ol class="etapes">
@@ -1369,7 +1369,7 @@
     <li><b>Le test échoue à l’étape « connexion ».</b> Serveur, port ou chiffrement erronés : confronter avec les informations de l’hébergeur.</li>
   </ul>
 </div>
-<h2 id="cfg-base-portable">3.30 Export, import et mise à jour</h2>
+<h2 id="cfg-base-portable">4.30 Export, import et mise à jour</h2>
 <p class="chapo">Exporter <b>toute la base</b> en un seul fichier chiffré (<code>.sghx</code>), l’importer dans un magasin neuf, préparer une mise à jour avec sauvegarde vérifiée. Un fichier d’export est chiffré par la <b>clé de la clinique</b> et ne contient jamais les mots de passe ; un import n’écrit <b>jamais</b> sur la base en service : il écrit dans un magasin neuf dont la mise en service est un second geste.</p>
 <ul>
   <li><b>Dossier de destination</b> : où l’export est écrit (par défaut le dossier <code>exports</code> sous le dossier des données) ; <b>Parcourir</b> en choisit un autre.</li>
@@ -1405,8 +1405,8 @@
   </ul>
 </div>
 
-<h2 id="cfg-caisse-rapprochement">3.31 Caisse : plafond des versements, état de caisse par modalité et rapprochement Mobile Money</h2>
-<p class="chapo">Trois outils de la caisse, situés dans <span class="ch">Finances ➔ Facturation &amp; Caisse</span> : le <b>plafond des versements</b> (on ne peut pas encaisser plus que ce qui est dû), l’<b>état de caisse par modalité</b> (combien chaque mode de paiement a rapporté) et le <b>rapprochement Mobile Money</b> (vérifier chaque versement Mobile Money contre le relevé de l’opérateur). Les modalités elles-mêmes (espèces, TPE, Mobile Money et ses opérateurs) se règlent à l’écran « Natures de facture » (3.15).</p>
+<h2 id="cfg-caisse-rapprochement">4.31 Caisse : plafond des versements, état de caisse par modalité et rapprochement Mobile Money</h2>
+<p class="chapo">Trois outils de la caisse, situés dans <span class="ch">Finances ➔ Facturation &amp; Caisse</span> : le <b>plafond des versements</b> (on ne peut pas encaisser plus que ce qui est dû), l’<b>état de caisse par modalité</b> (combien chaque mode de paiement a rapporté) et le <b>rapprochement Mobile Money</b> (vérifier chaque versement Mobile Money contre le relevé de l’opérateur). Les modalités elles-mêmes (espèces, TPE, Mobile Money et ses opérateurs) se règlent à l’écran « Natures de facture » (4.15).</p>
 <h3 id="cfg-versement-plafond">Le plafond : « versement supérieur au dû »</h3>
 <p>À la caisse, une facture se règle en un ou plusieurs versements. Le total des versements doit être <b>exactement</b> égal au montant des prestations cochées. Si l’on saisit un montant plus grand que le reste à répartir, le logiciel refuse avec le message <code>VERSEMENT_SUPERIEUR_AU_DU</code>. Un montant qui n’est pas un nombre entier de francs (par exemple 1 500,5) est refusé avec <code>VERSEMENT_MONTANT_INVALIDE</code>. Pour un versement par Mobile Money, la <b>référence de la transaction est toujours obligatoire</b>, même si la fiche du type ne l’exige pas.</p>
 <ol class="etapes">
@@ -1494,9 +1494,9 @@
   <li><span class="num-rouge">1</span>La note « lecture seule » remplace la zone de saisie.</li>
 </ul>
 <div class="encadre attention"><span class="titre">Limites d’usage</span><ul><li><b>Un rapprochement ne s’annule pas</b> : le journal est en ajout seul. Avant de cliquer, vérifier les lignes du relevé.</li><li>Le relevé est collé à la main : le logiciel ne lit rien chez l’opérateur.</li><li>Un versement d’une facture réglée avant l’introduction des versements n’est pas dans cette liste.</li></ul></div>
-<h2 id="cfg-caisse-sessions">3.32 Caisse par sessions : l’écran « Paramètres de caisse »</h2>
+<h2 id="cfg-caisse-sessions">4.32 Caisse par sessions : l’écran « Paramètres de caisse »</h2>
 <p class="chapo">Depuis le 23 novembre 2026, on n’encaisse que dans une session de caisse ouverte (voir le manuel d’utilisation, « Ouvrir et clôturer sa caisse »). Cet écran règle ce que la caisse utilise : coffre, fond fixe, réserve de liquidité, seuil de remise, comptes de la comptabilité et coupures du franc CFA.</p>
-<p><b>Qui y a accès par défaut :</b> l’administrateur système et la Directrice de l’Administration et des Finances, qui détiennent le geste réservé <b>Régler les paramètres de caisse</b> (<code>caisse_parametres</code>). L’écran est <b>réservé à ce geste</b> : seuls ses détenteurs l’ouvrent, quel que soit le droit de l’écran « Caisse ». Réglable dans <b>Rôles et permissions</b> (4.3).</p>
+<p><b>Qui y a accès par défaut :</b> l’administrateur système et la Directrice de l’Administration et des Finances, qui détiennent le geste réservé <b>Régler les paramètres de caisse</b> (<code>caisse_parametres</code>). L’écran est <b>réservé à ce geste</b> : seuls ses détenteurs l’ouvrent, quel que soit le droit de l’écran « Caisse ». Réglable dans <b>Rôles et permissions</b> (5.3).</p>
 <p class="ch">Finances ➔ Facturation &amp; Caisse ➔ Paramètres de caisse</p>
 <figure class="capture" data-capture="captures/cfg-197-caisse-parametres" data-recadrage="0,120,1440,1700">
 <figcaption>L’écran <b>Paramètres de caisse</b> : une carte par réglage, avec sa valeur en vigueur et le bouton <b>Régler à partir d’une date</b>.</figcaption>
@@ -1538,8 +1538,8 @@
 </div>
 <p>Chaque réglage est <b>versionné par date</b> (« Effective à partir du », avec motif) et peut être posé depuis un poste fileul : il voyage vers la mère. Les gestes de la caisse se règlent dans <b>Rôles et permissions</b> : <code>caisse_session</code> (tenir sa caisse), <code>caisse_valider_cloture</code>, <code>caisse_qualifier_ecart</code> (comptable), <code>approvisionner_caisse</code>, <code>caisse_valider_bon_retour</code> (libellé « Valider un remboursement ») et <code>caisse_autoriser_remise</code> ; la liste complète est en annexe B.6 et au tableau généré de l’annexe N.</p>
 
-<h2 id="cfg-synchro-fileul">3.33 Synchronisation : la santé de ce poste</h2>
-<p class="chapo">L’écran répond à une seule question : ce poste est-il à jour avec la mère, et sinon pourquoi ? Il a un pendant sur la mère (2.11, « Synchronisation »).</p>
+<h2 id="cfg-synchro-fileul">4.33 Synchronisation : la santé de ce poste</h2>
+<p class="chapo">L’écran répond à une seule question : ce poste est-il à jour avec la mère, et sinon pourquoi ? Il a un pendant sur la mère (3.11, « Synchronisation »).</p>
 <p><b>Qui y a accès par défaut :</b> les mêmes rôles que l’écran « Ce poste » (administrateur système, Directrice de l’Administration et des Finances) ; réglable dans <b>Rôles et permissions</b>.</p>
 <p class="ch">Système ➔ Configuration Clinique ➔ Synchronisation</p>
 <figure class="capture" data-capture="captures/cfg-196-poste-synchronisation" data-recadrage="0,120,1440,900">
@@ -1554,7 +1554,7 @@
 <p>Un état non mesuré se dit (« non publié », « jamais vu »), il ne s’affiche jamais comme zéro ni comme vert. Les seuils qui jugent un fileul, un téléphone ou la mère sont des réglages de la famille « mere », décrits en 2.11.</p>
 </div>
 
-<h2 id="cfg-fiches-recherche">3.34 Les fiches ouvertes par la recherche globale</h2>
+<h2 id="cfg-fiches-recherche">4.34 Les fiches ouvertes par la recherche globale</h2>
 <p class="chapo">Depuis le 23 novembre 2026, la recherche globale (Ctrl + K) ouvre la <b>fiche</b> d’un élément, pas une liste. Trois fiches relèvent du domaine « Système » : l’acte, l’analyse et le prescripteur. Elles n’ont pas d’entrée au ruban ; on y arrive par la recherche.</p>
 <p><b>Qui y a accès par défaut :</b> les rôles qui lisent l’écran de liste correspondant (« Tarifs et prix » pour l’acte et l’analyse, « Prescripteurs &amp; exécutants de soins » pour le prescripteur) ; aucun droit n’est inscrit à part : ils se <b>dérivent</b> de l’écran de liste et suivent les changements faits dans <b>Rôles et permissions</b>. La recherche ne propose jamais une fiche dont l’écran est fermé au rôle.</p>
 <figure class="capture" data-capture="captures/cfg-201-fiche-acte" data-recadrage="0,120,1440,700">
@@ -1568,7 +1568,7 @@
 </figure>
 <p>Les huit autres fiches ajoutées (facture, facture fournisseur, fournisseur, compagnie d’assurance, médicament, certificat, résultat de laboratoire, compte comptable) sont décrites dans le manuel d’utilisation et au catalogue des écrans.</p>
 
-<h2 id="cfg-modeles-rapports">3.35 Modèles de rapports et éditeur de texte riche</h2>
+<h2 id="cfg-modeles-rapports">4.35 Modèles de rapports et éditeur de texte riche</h2>
 <p class="chapo">Les modèles de rapports de la Direction (nom, destinataire, sections, texte d’introduction et de conclusion) s’éditent avec un éditeur de texte riche qui fonctionne hors ligne ; chaque enregistrement crée une version datée.</p>
 <p><b>Qui peut modifier par défaut :</b> la Direction et la Directrice de l’Administration et des Finances, qui détiennent le geste réservé <b>Éditer les modèles de rapports</b> (<code>rapports_modeles_editer</code>). Sans lui, les commandes d’écriture sont <b>absentes</b> et le modèle s’ouvre en lecture seule. Réglable dans <b>Rôles et permissions</b>.</p>
 <p class="ch">Administration ➔ Rapports &amp; Impression ➔ Générateur de rapports</p>
@@ -1579,10 +1579,10 @@
 <li><b>Versions datées</b> : chaque enregistrement exige un motif et conserve les versions antérieures. Un modèle se retire en l’archivant (jamais supprimé). Les <b>quatre modèles livrés</b> ne sont jamais écrasés.</li>
 <li><b>Copie figée</b> : le rapport généré garde une copie du modèle ; modifier le modèle ensuite ne change pas un rapport déjà produit.</li>
 <li><b>Exports</b> : PDF officiel, HTML assaini (liste blanche de balises), texte brut, JSON ; un modèle s’importe depuis un fichier JSON. Refus nommés au domaine pour un contenu non conforme.</li>
-<li>L’éditeur (paquet <code>flutter_quill</code>, licence MIT, aucun accès réseau) ne prend <b>pas en charge les tableaux</b>. Il sert aussi aux textes de consentement du bloc (3.36).</li>
+<li>L’éditeur (paquet <code>flutter_quill</code>, licence MIT, aucun accès réseau) ne prend <b>pas en charge les tableaux</b>. Il sert aussi aux textes de consentement du bloc (4.36).</li>
 </ul>
 
-<h2 id="cfg-bloc-consentement">3.36 Bloc opératoire : salles et textes de consentement</h2>
+<h2 id="cfg-bloc-consentement">4.36 Bloc opératoire : salles et textes de consentement</h2>
 <p class="chapo">Le logiciel ne livre <b>aucun texte de consentement</b> et aucune salle : ce sont des données de la clinique, à saisir, et à faire valider par le médecin responsable avant usage.</p>
 <p><b>Qui peut faire quoi par défaut :</b> programmer, annuler et faire signer sont trois gestes réservés (<code>bloc_programmer</code> : chirurgien, Surveillant, administrateur ; <code>bloc_annuler</code> : chirurgien, Surveillant, Direction, administrateur ; <code>bloc_signer_consentement</code> : chirurgien, anesthésiste, médecin, infirmier). <b>Valider un texte de consentement éclairé</b> (<code>bloc_valider_texte_consentement</code>) revient par défaut au Directeur Médical et au chirurgien. Tous sont réglables dans <b>Rôles et permissions</b>.</p>
 <p class="ch">Hospitalisation ➔ Hospitalisation ➔ Programmation du bloc ➔ Textes de consentement</p>
@@ -1596,7 +1596,7 @@
 <li>Les interventions et consentements se synchronisent entre postes (famille A) et ne partent <b>jamais vers un téléphone</b>.</li>
 </ul>
 
-<h2 id="cfg-certificats-textes">3.37 Certificats : texte figé et modèles de texte versionnés</h2>
+<h2 id="cfg-certificats-textes">4.37 Certificats : texte figé et modèles de texte versionnés</h2>
 <p><b>Qui peut faire quoi par défaut :</b> rédiger ou corriger le texte d’un certificat relève du geste <b>Rédiger ou corriger le texte d’un certificat médical</b> (<code>certificat_rediger_texte</code> : Directeur Médical, médecin, chirurgien) ; régler les modèles de texte relève de <b>Régler les modèles de texte des certificats</b> (<code>certificat_modeles_regler</code> : Direction, Directeur Médical). Réglables dans <b>Rôles et permissions</b>.</p>
 <ul>
 <li>Un certificat délivré est <b>figé</b> : la commande « Modifier » est absente, et le moteur refuse toute réécriture (<code>CERTIFICAT_FIGE</code>). La correction délivre un <b>nouveau certificat</b> avec motif, numéro neuf, l’ancienne pièce étant archivée et la pièce de caisse conservée.</li>
@@ -1609,9 +1609,9 @@
 <p>Le <b>contenu</b> des certificats est unique (le registre « Certificats &amp; attestations »). Les <b>libellés</b> d’entrée restent trois (« Certificats &amp; attestations », « Certificats médicaux », « Tarifs des certificats &amp; attestations ») : le nom commun est à trancher par la Direction, puis à régénérer avec le manifeste.</p>
 </div>
 
-<h1 id="cfg-securite" class="chap"><span class="no">4.</span> Sécurité &amp; Utilisateurs</h1>
+<h1 id="cfg-securite" class="chap"><span class="no">5.</span> Sécurité &amp; Utilisateurs</h1>
 <p class="chapo">La rangée <b>Sécurité &amp; Utilisateurs</b> (huit écrans) du ruban Système : les comptes, la politique de sécurité, les rôles et leurs droits, le journal d’audit, les sauvegardes. Ces écrans sont décrits plus en détail dans les sections « Comptes et rôles » et « Journal d’audit et sécurité » ; on donne ici une capture de chacun et ce qu’il faut y retenir.</p>
-<h2 id="cfg-utilisateurs">4.1 Utilisateurs</h2>
+<h2 id="cfg-utilisateurs">5.1 Utilisateurs</h2>
 <p class="chapo">Le registre des <b>comptes individuels</b> : un compte par agent, jamais de compte partagé. Le rôle ouvre les écrans ; la fiche de rôle décide de ce que l’on peut y faire. On y crée un compte, on lui assigne un rôle et un service, on archive (jamais de suppression).</p>
 <figure class="capture" data-capture="captures/cfg-131-utilisateurs-liste" data-recadrage="0,0,1440,800" data-cibles='[{"bouton": "Nouveau", "de": "bas", "num": 1}]'>
 <figcaption>Utilisateurs : la liste des comptes avec rôle, état d’activation et double facteur.</figcaption>
@@ -1639,7 +1639,7 @@
     <li><b>Je veux supprimer un compte.</b> Impossible : il s’<b>archive</b> (icône d’archivage, motif obligatoire) ; il se retrouve dans l’onglet Archivés et dans la Corbeille.</li>
   </ul>
 </div>
-<h2 id="cfg-securite-utilisateurs">4.2 Sécurité des utilisateurs</h2>
+<h2 id="cfg-securite-utilisateurs">5.2 Sécurité des utilisateurs</h2>
 <p class="chapo">La <b>politique de mot de passe</b>, de verrouillage et de double facteur, les <b>comptes à surveiller</b> (bloqués, tentatives), les tentatives de connexion et les sessions. Réservé à l’administrateur système.</p>
 <figure class="capture" data-capture="captures/cfg-133-securite-politique" data-recadrage="0,0,1440,1500" data-cibles='[]'>
 <figcaption>Onglet « Politique ».</figcaption>
@@ -1654,7 +1654,7 @@
 <figcaption>Onglet « Sessions ».</figcaption>
 </figure>
 <p>Le verrouillage de session intervient après <b>quinze minutes</b> d’inactivité (réglage de 1 à 120 minutes) ; la session est suspendue, pas fermée. Un poste « de secours » se verrouille plus vite (5 minutes d’attente). Un compte verrouillé après trois échecs se débloque ici.</p>
-<h2 id="cfg-roles">4.3 Rôles &amp; permissions (RBAC)</h2>
+<h2 id="cfg-roles">5.3 Rôles &amp; permissions (RBAC)</h2>
 <p class="chapo">La <b>matrice des droits</b> : trois droits par rôle et par module (voir, éditer, annuler) et les <b>gestes réservés</b>. C’est ici que l’on décide « qui peut valider quoi » : la validation des achats, le prix, le taux fiscal… Chaque décision est tracée avec son auteur, son motif et sa date, et s’applique <b>tout de suite</b> sur tous les postes.</p>
 <figure class="capture" data-capture="captures/cfg-137-roles-matrice" data-recadrage="0,0,1440,1200" data-cibles='[{"bouton": "Nouveau rôle", "de": "bas", "num": 1}]'>
 <figcaption>Rôles &amp; permissions : la matrice. Vert : plein accès ; bleu : lecture seule ; gris : module fermé.</figcaption>
@@ -1676,17 +1676,17 @@
     <li><b>Un fileul : « Décision transmise à la mère ».</b> Normal : la mère juge et applique la décision ; le bandeau le dit.</li>
   </ul>
 </div>
-<h2 id="cfg-prescripteurs">4.4 Prescripteurs &amp; exécutants de soins</h2>
+<h2 id="cfg-prescripteurs">5.4 Prescripteurs &amp; exécutants de soins</h2>
 <p class="chapo">Qui <b>prescrit</b>, qui <b>exécute les soins</b>, et dans quels secteurs. Cette liste alimente les ordonnances et les soins ; elle est visible de l’administrateur et de la Direction (le rôle de stock ne la voit pas, par cloisonnement).</p>
 <figure class="capture" data-capture="captures/cfg-138-prescripteurs-liste" data-recadrage="0,0,1440,900" data-cibles='[]'>
 <figcaption>Prescripteurs &amp; exécutants de soins.</figcaption>
 </figure>
-<h2 id="cfg-sessions">4.5 Sessions actives</h2>
+<h2 id="cfg-sessions">5.5 Sessions actives</h2>
 <p class="chapo">Les <b>connexions en cours</b> : compte, poste de travail, délai d’inactivité avant verrouillage. L’administrateur peut en clôturer une.</p>
 <figure class="capture" data-capture="captures/cfg-139-sessions-actives" data-recadrage="0,0,1440,900" data-cibles='[]'>
 <figcaption>Sessions actives.</figcaption>
 </figure>
-<h2 id="cfg-audit">4.6 Journal d’audit</h2>
+<h2 id="cfg-audit">5.6 Journal d’audit</h2>
 <p class="chapo">La <b>traçabilité intégrale</b> : création, modification, validation, archivage, connexions. Toute action est journalisée avec son auteur, sa date et ses valeurs avant et après ; <b>aucune action n’est anonyme</b>. Le journal se filtre (action, module, utilisateur, résultat), s’imprime et s’exporte.</p>
 <figure class="capture" data-capture="captures/cfg-140-audit-journal" data-recadrage="0,0,1440,1100" data-cibles='[]'>
 <figcaption>Journal d’audit.</figcaption>
@@ -1694,18 +1694,18 @@
 <div class="encadre attention">
   <p>Le journal du poste est plafonné à 400 entrées : l’exporter avant un geste qui en ajoute beaucoup (archivage du jeu de démonstration).</p>
 </div>
-<h2 id="cfg-sauvegardes">4.7 Sauvegardes &amp; restauration</h2>
+<h2 id="cfg-sauvegardes">5.7 Sauvegardes &amp; restauration</h2>
 <p class="chapo">Les <b>sauvegardes quotidiennes locales</b>, les sauvegardes hebdomadaires externalisées et la procédure de restauration. Toute sauvegarde est chiffrée par la clé de la clinique avant d’être écrite ; le moteur conserve sept sauvegardes chiffrées par défaut. Les commandes « Sauvegarder maintenant » et « Vérifier la dernière » se trouvent sur la console de la mère.</p>
 <figure class="capture" data-capture="captures/cfg-141-sauvegardes-restauration" data-recadrage="0,0,1440,1300" data-cibles='[]'>
 <figcaption>Sauvegardes &amp; restauration.</figcaption>
 </figure>
-<h2 id="cfg-taches">4.8 Tâches planifiées</h2>
+<h2 id="cfg-taches">5.8 Tâches planifiées</h2>
 <p class="chapo">Ce que le serveur <b>évalue à heure fixe</b> : échéances, péremptions, seuils de stock, rendez-vous du lendemain, créances âgées, sauvegarde, et ce qu’il a trouvé à chaque exécution.</p>
 <figure class="capture" data-capture="captures/cfg-142-taches-planifiees" data-recadrage="0,0,1440,1100" data-cibles='[]'>
 <figcaption>Tâches planifiées.</figcaption>
 </figure>
-<h2 id="cfg-verrou-session">4.9 Le verrou de session : écran verrouillé et déconnexion après 10 échecs</h2>
-<p class="chapo">Quand un agent s’éloigne de son poste, le logiciel <b>verrouille la session</b> au bout de quinze minutes d’inactivité (réglage de 1 à 120 minutes, voir 4.2). La session est suspendue, pas fermée : le travail en cours est retrouvé au déverrouillage. Depuis le 23/11/2026, un écran verrouillé ne se laisse plus forcer à l’infini : après <b>10 mots de passe erronés</b>, l’utilisateur est <b>déconnecté complètement</b> et doit se reconnecter avec son identifiant.</p>
+<h2 id="cfg-verrou-session">5.9 Le verrou de session : écran verrouillé et déconnexion après 10 échecs</h2>
+<p class="chapo">Quand un agent s’éloigne de son poste, le logiciel <b>verrouille la session</b> au bout de quinze minutes d’inactivité (réglage de 1 à 120 minutes, voir 5.2). La session est suspendue, pas fermée : le travail en cours est retrouvé au déverrouillage. Depuis le 23/11/2026, un écran verrouillé ne se laisse plus forcer à l’infini : après <b>10 mots de passe erronés</b>, l’utilisateur est <b>déconnecté complètement</b> et doit se reconnecter avec son identifiant.</p>
 <ol class="etapes">
   <li>Au bout du délai d’inactivité, l’écran <b>Session verrouillée</b> remplace l’écran de travail. Il rappelle le compte de l’agent et le fait que la session est suspendue.</li>
   <li>L’agent saisit <b>son</b> mot de passe (l’œil l’affiche ou le masque) et clique sur <b>Déverrouiller</b> (repère 2) : il retrouve l’écran où il travaillait.</li>
@@ -1727,7 +1727,7 @@
   <li><span class="num-rouge">1</span>(repère 3) L’écran Connexion : saisir de nouveau l’identifiant puis le mot de passe.</li>
 </ul>
 <h3 id="cfg-verrou-reglage">Régler le nombre d’échecs</h3>
-<p>Le nombre de mots de passe erronés tolérés au verrou est un <b>paramètre daté</b> : <code>securite.echecsDeverrouillageAvantDeconnexion</code>, <b>10</b> d’origine, de 1 à 100. Il se règle sur la mère, comme tout paramètre (voir 3.26).</p>
+<p>Le nombre de mots de passe erronés tolérés au verrou est un <b>paramètre daté</b> : <code>securite.echecsDeverrouillageAvantDeconnexion</code>, <b>10</b> d’origine, de 1 à 100. Il se règle sur la mère, comme tout paramètre (voir 4.26).</p>
 <ol class="etapes">
   <li>Sur la mère, ouvrir <span class="ch">Système ➔ Configuration Clinique ➔ Paramètres système</span>, onglet <b>Paramètres</b>.</li>
   <li>Repérer la carte <b>Mots de passe erronés au verrou avant déconnexion complète</b> : la valeur en vigueur, sa clé, son origine.</li>
@@ -1740,10 +1740,10 @@
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span>Régler à partir d’une date : nouvelle version datée du paramètre.</li>
 </ul>
-<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Un agent a été déconnecté et ne retrouve plus son écran ➔ c’est voulu : il se reconnecte ; le travail enregistré est intact, seule la saisie non validée est perdue.</li><li>Le bouton « Régler à partir d’une date » est absent ➔ le poste n’est pas la mère : ouvrir l’écran sur la mère.</li><li>Un compte est <b>bloqué</b> (trop d’échecs à la <b>connexion</b>, et non au verrou) ➔ le débloquer à « Sécurité des utilisateurs » (4.2).</li></ul></div>
-<h1 id="cfg-import" class="chap"><span class="no">5.</span> Importation de données</h1>
+<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Un agent a été déconnecté et ne retrouve plus son écran ➔ c’est voulu : il se reconnecte ; le travail enregistré est intact, seule la saisie non validée est perdue.</li><li>Le bouton « Régler à partir d’une date » est absent ➔ le poste n’est pas la mère : ouvrir l’écran sur la mère.</li><li>Un compte est <b>bloqué</b> (trop d’échecs à la <b>connexion</b>, et non au verrou) ➔ le débloquer à « Sécurité des utilisateurs » (5.2).</li></ul></div>
+<h1 id="cfg-import" class="chap"><span class="no">6.</span> Importation de données</h1>
 <p class="chapo">Le module <b>Importation de données (IMP)</b> reprend les données existantes de la clinique (répertoire papier, catalogue, fournisseurs, plan comptable…) <b>sans ressaisie</b>. Il n’est plus dessiné au ruban : on l’ouvre par le lien « Importation de données IMP » du domaine Administration, ou par la page de cartes « Paramètres système ».</p>
-<h2 id="cfg-import-accueil">5.1 Jeux d’import et historique des lots</h2>
+<h2 id="cfg-import-accueil">6.1 Jeux d’import et historique des lots</h2>
 <p class="chapo">La page d’accueil de l’import : la liste des <b>jeux d’import</b> disponibles et l’<b>historique des lots</b> déjà importés, avec la possibilité d’<b>annuler un lot</b>.</p>
 <figure class="capture" data-capture="captures/cfg-143-import-accueil" data-recadrage="0,0,1440,1000" data-cibles='[]'>
 <figcaption>Importation de données : jeux d’import et historique des lots.</figcaption>
@@ -1878,7 +1878,7 @@
 <figcaption>Importation de la grille salariale (réservée au geste « Importer la grille salariale » : la RH et l’administrateur d’origine).</figcaption>
 </figure>
 </div>
-<h2 id="cfg-import-fileul">5.2 Importer depuis un poste fileul : personnel, produits, stock initial, validation à distance</h2>
+<h2 id="cfg-import-fileul">6.2 Importer depuis un poste fileul : personnel, produits, stock initial, validation à distance</h2>
 <p class="chapo">Depuis le 23 novembre 2026, un fileul n’est plus réduit à demander à la mère : plusieurs jeux d’importation se déposent depuis son poste, chacun avec son droit et ses refus nommés.</p>
 <p><b>Qui y a accès par défaut :</b> chaque jeu garde le droit de son écran d’importation (le gestionnaire de stock pour <code>imp-produits</code>, <code>imp-stock-detail</code> et <code>imp-transferts</code>) ; réglable dans <b>Rôles et permissions</b>. Seul le <b>personnel</b> exige en plus un droit sur la paie.</p>
 <h3>Le personnel voyage dans la demande d’un fileul</h3>
@@ -1907,7 +1907,7 @@
 <p>La règle du <b>sigle unique</b> s’applique aux types de pièces, aux natures de facture, aux secteurs, aux centres de coûts, aux compagnies et aux fournisseurs : un doublon est refusé (<code>SIGLE_DOUBLON</code>) ; une collision est signalée avec le prochain sigle libre (<code>CMA-1</code>, <code>CMA-2</code>…, archivés compris). Le bouton <b>Résoudre les collisions</b> des types de pièces relève du geste réservé <code>sigles_resoudre_collisions</code> (par défaut la Direction et l’administrateur) ; les types déjà utilisés sont conservés.</p>
 </div>
 
-<h1 id="cfg-acces" class="chap"><span class="no">6.</span> Écrans d’accès, d’erreur et d’aide</h1>
+<h1 id="cfg-acces" class="chap"><span class="no">7.</span> Écrans d’accès, d’erreur et d’aide</h1>
 <p class="chapo">Le domaine Système contient aussi les écrans que tout agent rencontre : la connexion, la récupération du mot de passe, la double vérification, le verrouillage, les pages d’erreur, le plan du site, l’aide, le contact de l’éditeur et l’assistant. Ils sont décrits dans le manuel d’utilisation ; voici leur aspect.</p>
 <table class="tableau">
   <thead><tr><th style="width:34%">Écran</th><th style="width:66%">À quoi il sert</th></tr></thead>

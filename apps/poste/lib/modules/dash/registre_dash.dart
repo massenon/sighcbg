@@ -11,11 +11,13 @@ import 'tba_pharmacien.dart';
 import 'tba_reception.dart';
 import 'tba_rh.dart';
 import 'tba_stock.dart';
+import 'tbb_assurance.dart';
 import 'tbb_bloc.dart';
 import 'tbb_maternite.dart';
 import 'tbb_patient.dart';
 import 'tbb_postes.dart';
 import 'tbb_responsable_bloc.dart';
+import 'tbb_radiologie.dart';
 import 'tbb_responsables.dart';
 
 typedef ConstruireEcran = Widget Function(BuildContext contexte, ConfigPoste config);

@@ -161,25 +161,25 @@
 <tr><td><code>versement_regler</code></td><td>Créer, modifier, archiver et restaurer les <b>types</b> et les <b>modalités</b> de versement (onglets de <b>Natures de facture</b>, C.19). Sans lui, les commandes sont <b>absentes</b> et les deux onglets se lisent seulement.</td><td>Administrateur système, DAF</td></tr>
 <tr><td><code>versement_annuler</code></td><td>Annuler un règlement : une <b>contre-passation</b> par versement, motif obligatoire, écriture inverse en brouillon (C.19). <b>Le caissier n’annule pas</b> : <code>M8.annuler</code> reste fermé à sa fiche ; saisir un versement suit le droit d’encaisser de l’écran.</td><td>Comptable, DAF</td></tr>
 <tr><td><code>fiches_aide_valider</code></td><td>Valider une fiche d’aide ou de définition de l’assistant (B.9). Distinct du droit de rédiger, qui est celui d’écrire l’écran. Jamais par l’auteur de la fiche.</td><td>Direction, DAF</td></tr>
-<tr><td><code>caisse_session</code></td><td>Tenir sa caisse : ouvrir (billetage), clôturer, rembourser en espèces, alimenter (3.32). Les écrans « Sessions de caisse » s’ouvrent à tout détenteur ; c’est là qu’il clôture SA session. Le pharmacien le reçoit par sa fiche pour la caisse de la pharmacie.</td><td>Caissier (et pharmacien par sa fiche de rôle)</td></tr>
+<tr><td><code>caisse_session</code></td><td>Tenir sa caisse : ouvrir (billetage), clôturer, rembourser en espèces, alimenter (4.32). Les écrans « Sessions de caisse » s’ouvrent à tout détenteur ; c’est là qu’il clôture SA session. Le pharmacien le reçoit par sa fiche pour la caisse de la pharmacie.</td><td>Caissier (et pharmacien par sa fiche de rôle)</td></tr>
 <tr><td><code>caisse_valider_cloture</code></td><td>Valider la clôture d’une session de caisse. Jamais par l’agent de la session, comptable compris (<code>CLOTURE_VALIDEE_PAR_SON_AGENT</code>). Sert aussi de validation financière d’un remboursement autre qu’un retour de médicament.</td><td>Comptable, DAF, administrateur système</td></tr>
 <tr><td><code>caisse_qualifier_ecart</code></td><td>Qualifier l’écart d’une session close (manquant au 658, excédent au 758) par une écriture de régularisation datée et motivée. Jamais par l’agent de la session.</td><td>Comptable</td></tr>
 <tr><td><code>caisse_valider_bon_retour</code></td><td>Valider un remboursement (libellé « Valider un remboursement ») : un retour de médicament avec ce seul geste, un autre motif avec en plus la validation financière (<code>BON_VALIDATION_MOTIF_FINANCIER</code>). Identifiant technique inchangé.</td><td>Pharmacien, comptable, DAF</td></tr>
 <tr><td><code>approvisionner_caisse</code></td><td>Alimenter la caisse depuis le coffre (Dr 571 / Cr coffre) ; le mouvement porte son auteur et le caissier.</td><td>DAF, comptable</td></tr>
-<tr><td><code>caisse_parametres</code></td><td>Régler les paramètres de caisse (3.32). L’écran est <b>réservé</b> à ce geste.</td><td>Administrateur système, DAF</td></tr>
+<tr><td><code>caisse_parametres</code></td><td>Régler les paramètres de caisse (4.32). L’écran est <b>réservé</b> à ce geste.</td><td>Administrateur système, DAF</td></tr>
 <tr><td><code>caisse_autoriser_remise</code></td><td>Autoriser une remise exceptionnelle au-delà du seuil (<code>REMISE_AU_DELA_DU_SEUIL</code>).</td><td>Administrateur système, DAF</td></tr>
 <tr><td><code>reglage_imprimante_caisse</code>, <code>regler_parametres_clinique</code></td><td>Régler l’imprimante de caisse (état « Non calculable » du boîtier MECeF) ; régler les paramètres de clinique à bornes (préavis de péremption, tranches des balances âgées), avec refus <code>hors_bornes</code>.</td><td>Administrateur système, DAF (le second aussi : comptable, Direction)</td></tr>
-<tr><td><code>bloc_programmer</code>, <code>bloc_annuler</code>, <code>bloc_signer_consentement</code>, <code>bloc_valider_texte_consentement</code></td><td>Programmer une intervention au bloc ; l’annuler ; faire signer le consentement éclairé ; valider un texte de consentement (3.36).</td><td>Chirurgien, Surveillant, administrateur ; chirurgien, Surveillant, Direction, administrateur ; chirurgien, anesthésiste, médecin, infirmier ; Directeur Médical, chirurgien</td></tr>
+<tr><td><code>bloc_programmer</code>, <code>bloc_annuler</code>, <code>bloc_signer_consentement</code>, <code>bloc_valider_texte_consentement</code></td><td>Programmer une intervention au bloc ; l’annuler ; faire signer le consentement éclairé ; valider un texte de consentement (4.36).</td><td>Chirurgien, Surveillant, administrateur ; chirurgien, Surveillant, Direction, administrateur ; chirurgien, anesthésiste, médecin, infirmier ; Directeur Médical, chirurgien</td></tr>
 <tr><td><code>consulter_service_mobile</code>, <code>executer_service_mobile</code></td><td>Voir « Mon service » sur un téléphone ; exécuter les soins du service depuis un téléphone (« Fait », « Administrer »).</td><td>Infirmier, sage-femme responsable, aide-soignante ; infirmier, sage-femme responsable</td></tr>
 <tr><td><code>consulter_tableau_mobile</code>, <code>valider_a_distance</code></td><td>Voir le tableau de bord et les validations sur le téléphone de la Direction ; valider à distance par une décision signée (auteur, rôle, date, motif, empreinte), contrôlée par la mère.</td><td>Direction, DAF, Directeur Médical, comptable ; Direction</td></tr>
-<tr><td><code>hos_deposer_soins</code>, <code>hos_deposer_ordres</code>, <code>hos_deposer_reglement</code></td><td>Déposer depuis un fileul les soins et administrations, les ordres et prescriptions, le règlement d’un ordre ou d’une prescription ; la mère relit le droit dans sa matrice (2.9).</td><td>Infirmier, sage-femme responsable, Surveillant ; médecin, chirurgien, anesthésiste, Directeur Médical ; caissier, pharmacien</td></tr>
-<tr><td><code>certificat_rediger_texte</code>, <code>certificat_modeles_regler</code></td><td>Rédiger ou corriger le texte d’un certificat médical ; régler ses modèles de texte versionnés (3.37).</td><td>Directeur Médical, médecin, chirurgien ; Direction, Directeur Médical</td></tr>
+<tr><td><code>hos_deposer_soins</code>, <code>hos_deposer_ordres</code>, <code>hos_deposer_reglement</code></td><td>Déposer depuis un fileul les soins et administrations, les ordres et prescriptions, le règlement d’un ordre ou d’une prescription ; la mère relit le droit dans sa matrice (3.9).</td><td>Infirmier, sage-femme responsable, Surveillant ; médecin, chirurgien, anesthésiste, Directeur Médical ; caissier, pharmacien</td></tr>
+<tr><td><code>certificat_rediger_texte</code>, <code>certificat_modeles_regler</code></td><td>Rédiger ou corriger le texte d’un certificat médical ; régler ses modèles de texte versionnés (4.37).</td><td>Directeur Médical, médecin, chirurgien ; Direction, Directeur Médical</td></tr>
 <tr><td><code>reglage_editeur</code></td><td>Régler les coordonnées de l’éditeur (nom, fonction, adresses, téléphone, horaires), lues par « Contactez l’éditeur » et « Aide &amp; À propos ». Versions datées.</td><td>Administrateur système</td></tr>
-<tr><td><code>rapports_modeles_editer</code></td><td>Éditer les modèles de rapports (3.35). Sans lui, lecture seule.</td><td>Direction, DAF</td></tr>
+<tr><td><code>rapports_modeles_editer</code></td><td>Éditer les modèles de rapports (4.35). Sans lui, lecture seule.</td><td>Direction, DAF</td></tr>
 <tr><td><code>rh_exporter_pointage_paie</code>, <code>ouvrir_fiche_personnel_equipe</code>, <code>rh_planning_personnalise</code></td><td>Exporter les heures supplémentaires du pointage vers la paie ; ouvrir la fiche du personnel de son équipe, sans les champs de paie (C.7) ; régler le planning personnalisé d’un agent.</td><td>Surveillant, responsable RH, DAF, administrateur ; Surveillant ; Surveillant, DAF, administrateur</td></tr>
 <tr><td><code>qualite_moderer_commentaires</code></td><td>Modérer les commentaires de satisfaction (à modérer, publié, masqué avec motif).</td><td>Direction, DAF, administrateur système</td></tr>
 <tr><td><code>lancer_mise_a_jour</code></td><td>Lancer le parcours guidé de mise à jour du logiciel (F.7). Un seul droit ; sans lui, les boutons du parcours sont absents.</td><td>Administrateur système, DAF</td></tr>
-<tr><td><code>sigles_resoudre_collisions</code></td><td>Résoudre les collisions de sigles des types de pièces (5.2).</td><td>Direction, administrateur système</td></tr>
+<tr><td><code>sigles_resoudre_collisions</code></td><td>Résoudre les collisions de sigles des types de pièces (6.2).</td><td>Direction, administrateur système</td></tr>
 </tbody>
 </table>
 <div class="encadre astuce">
@@ -434,7 +434,7 @@
 </ol>
 <ul>
 <li>Une liste <b>vide, illisible ou archivée</b> retombe sur la liste d’attente. La saisie d’une liste vide n’est pas refusée : elle est ignorée à la lecture.</li>
-<li>Les quatre anciennes copies de la liste des services sont désormais <b>une seule</b> liste, celle du champ « Service » de l’écran « Organisation &amp; organigramme » (chapitre 3) : les spécialités s’y ajoutent d’elles-mêmes.</li>
+<li>Les quatre anciennes copies de la liste des services sont désormais <b>une seule</b> liste, celle du champ « Service » de l’écran « Organisation &amp; organigramme » (chapitre 4) : les spécialités s’y ajoutent d’elles-mêmes.</li>
 <li><b>Les énumérations lues par la logique</b> (codes des modes de paiement, familles de tarif, catégories de produit…) sont réglables par leur <b>libellé seulement</b> : dix-huit réglages <code>libelles.*</code> au format « code=Libellé » (C.18). Le code n’est jamais un réglage.</li>
 <li><b>Restent écrites en code, avec leur raison</b> : les listes que la règle lit par leur <b>valeur enregistrée</b> (états d’immobilisation, conclusions de la consultation pré-anesthésique, nature d’une opération de remboursement, évolution maternelle). Un libellé changé ne doit pas changer une décision déjà signée ; la liste complète est en H.5.</li>
 </ul>
@@ -487,7 +487,7 @@
 <ul>
 <li><b>Qui les change</b> : le détenteur du droit d’écrire <b>Paramètres système</b> (administrateur système, Direction / Gérance, DAF d’origine), <b>sur la mère</b> : un fileul lit, la commande <b>Régler à partir d’une date</b> y est absente (C.4). Aucun de ces réglages n’exige un geste réservé.</li>
 <li><b>Les deux seuils d’une paire</b> (attention et alerte : disque, sauvegarde, silence d’un poste, retard du relais) doivent rester cohérents : l’attention est toujours plus clémente que l’alerte. Une paire inversée retombe <b>ensemble</b> sur les deux valeurs d’attente. Une base illisible n’empêche pas la supervision de le dire.</li>
-<li><b>Les écrans ne portent plus aucun nombre</b> : « Appareils et appairage », « Clé de clinique », la console et l’assistant d’installation disent la durée du code que la mère renvoie (2.9) ; le bouton de réinitialisation annonce la fenêtre en vigueur (G.2).</li>
+<li><b>Les écrans ne portent plus aucun nombre</b> : « Appareils et appairage », « Clé de clinique », la console et l’assistant d’installation disent la durée du code que la mère renvoie (3.9) ; le bouton de réinitialisation annonce la fenêtre en vigueur (G.2).</li>
 <li>La surcharge de lancement <code>--code-ttl</code> (en millisecondes) n’existe plus que pour les bancs d’essai qui éprouvent l’expiration : <b>on ne règle pas la clinique par là</b>.</li>
 </ul>
 <div class="encadre attention" data-titre="Attention : un poste déjà en service">
@@ -696,11 +696,11 @@
 <h1 class="chap annexe" id="ann-d"><span class="no">D.</span> Numérotation, MECeF, AIB et taux fiscaux</h1>
 <p class="chapo">Le logiciel nomme le boîtier, mais l’adaptateur qui lui parle reste à fournir par l’éditeur du boîtier. Aucun numéro fiscal n’est simulé.</p>
 <h2 id="param-caisse-sessions">C.21 La caisse par sessions : ce qui se règle et où</h2>
-<p>La caisse par sessions (ouverture par billetage, clôture seul puis validation, écart au compte d’attente, brouillard par mode et par catégorie) est décrite à l’écran en 3.32 et au manuel d’utilisation. Cette section dit <b>où se règle chaque chose</b> et <b>ce qui voyage</b>.</p>
+<p>La caisse par sessions (ouverture par billetage, clôture seul puis validation, écart au compte d’attente, brouillard par mode et par catégorie) est décrite à l’écran en 4.32 et au manuel d’utilisation. Cette section dit <b>où se règle chaque chose</b> et <b>ce qui voyage</b>.</p>
 <table class="tableau">
 <thead><tr><th style="width:30%">Ce qu’on règle</th><th style="width:34%">Où</th><th>Remarque</th></tr></thead>
 <tbody>
-<tr><td>Fond fixe, réserve de liquidité, seuil de remise, comptes, plusieurs sessions par guichet</td><td>Écran « Paramètres de caisse » (3.32), geste <code>caisse_parametres</code></td><td>Chaque valeur est datée et versionnée ; valeurs de départ « à valider »</td></tr>
+<tr><td>Fond fixe, réserve de liquidité, seuil de remise, comptes, plusieurs sessions par guichet</td><td>Écran « Paramètres de caisse » (4.32), geste <code>caisse_parametres</code></td><td>Chaque valeur est datée et versionnée ; valeurs de départ « à valider »</td></tr>
 <tr><td>Coupures du franc CFA</td><td>Même écran, carte « Coupures »</td><td>Archiver, jamais supprimer</td></tr>
 <tr><td>Qui tient, valide, qualifie, rembourse, alimente</td><td><b>Rôles et permissions</b> (B.3), six gestes de B.6</td><td>Aucun rôle écrit dans le code</td></tr>
 <tr><td>Numérotation <code>SC-AAAA-nnnn</code></td><td>Numérotation des pièces (D.1)</td><td>Rang provisoire au poste, définitif donné par la mère</td></tr>
@@ -1029,7 +1029,7 @@
 <li>Sur la mère : ouvrir <span class="ch">Poste mère ➔ Exploitation de la synchronisation ➔ Reprise d’un poste</span> (repère 1 : la colonne <b>Identifiant d’appairage</b> dit quel poste on reprend).</li>
 <li>En face de l’ancien poste, cliquer sur <b>Générer un code de reprise</b> (repère 2). La fenêtre propose pour le poste neuf le nom de l’ancien : le garder ou le corriger (<b>Nom du poste neuf</b>), puis cliquer sur <b>Générer le code</b>.</li>
 <li>Lire le code dans la fenêtre <b>Code de reprise</b> et le communiquer à la personne qui installe le poste neuf. Il ne s’affiche <b>qu’une fois</b> : <b>Copier le code</b> avant de cliquer sur <b>Fermer</b>.</li>
-<li>Sur le poste neuf : choisir <b>Rejoindre une clinique existante</b> et saisir ce code dans le champ du code d’appairage (2.9) : c’est la mère qui sait que ce code désigne une reprise.</li>
+<li>Sur le poste neuf : choisir <b>Rejoindre une clinique existante</b> et saisir ce code dans le champ du code d’appairage (3.9) : c’est la mère qui sait que ce code désigne une reprise.</li>
 </ol>
 
 
@@ -1460,7 +1460,7 @@ node tools/baguidi/demo-liasse.mjs --verifier</pre>
 <li>Double facteur pour l’administrateur et la Direction.</li>
 <li>Code de secours et clé de clinique au coffre, chacun sous scellé.</li>
 <li>Secret d’administration (<code>SIGH_ADMIN</code>, 1.2) et fichier de clés Android (A.3) au gestionnaire de secrets, <b>hors du dépôt</b> et en deux lieux au moins : leur perte oblige à reconstruire les postes ou à republier l’application mobile.</li>
-<li>Mot de passe du superadmin du relais : 12 caractères au moins, distinct de ceux des agents (4.1).</li>
+<li>Mot de passe du superadmin du relais : 12 caractères au moins, distinct de ceux des agents (5.1).</li>
 <li>Revue trimestrielle de la matrice des droits, imprimée et signée.</li>
 </ul>
 </div>
@@ -1680,7 +1680,7 @@ cd packages/domaine &amp;&amp; dart test test/valeurs_en_dur_cliquet_test.dart  
 <li>la mère suit le statut ; le journal des envois SMS le montre, et l’indicateur devient « Échecs, refus ou expirés » ; la ligne est purgée avec les lignes terminées (<code>RELAIS_SMS_CONSERVATION_JOURS</code>).</li>
 </ul>
 <h3>La section « SMS du relais » du panneau superadmin</h3>
-<p>Sur la page <b>Comptes superadmin</b> du panneau (7.4), une carte <b>SMS du relais</b> donne l’état de la file au relais, sans jamais montrer un numéro, un texte ni la valeur d’une variable : le <b>pilote en service</b> (« n’envoie rien » pour l’essai), les <b>noms</b> des paramètres manquants, le plafond du jour et les envoyés du jour, la file (dont ce qui attend depuis plus d’une heure), les échecs, les expirés et les envoyés.</p>
+<p>Sur la page <b>Comptes superadmin</b> du panneau (8.4), une carte <b>SMS du relais</b> donne l’état de la file au relais, sans jamais montrer un numéro, un texte ni la valeur d’une variable : le <b>pilote en service</b> (« n’envoie rien » pour l’essai), les <b>noms</b> des paramètres manquants, le plafond du jour et les envoyés du jour, la file (dont ce qui attend depuis plus d’une heure), les échecs, les expirés et les envoyés.</p>
 
 <div class="encadre info" data-titre="Ce que la v33 ne fait toujours pas">
 <ul>

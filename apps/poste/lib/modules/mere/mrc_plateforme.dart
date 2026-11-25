@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
@@ -251,6 +252,14 @@ class _EtatMereBase extends MrcEtatEcran<EcranMereBase> {
 // mere-reseau
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
+/// Les refus nommés de l'écran « Réseau local » (demande de la Direction du 25/11/2026) : un code stable, un motif, un geste.
+const String mrcReseauPortInconnu = 'PORT_INCONNU';
+const String mrcReseauAucuneAdresse = 'AUCUNE_ADRESSE_RESEAU';
+const String mrcReseauMereInjoignable = 'mere_injoignable';
+
+/// L'adresse à saisir sur un autre poste pour joindre la mère : `http://<adresse IPv4>:<port>` (règle de `ServiceInstallation.controlerAdresse`).
+String mrcAdresseASaisir(String ip, int port) => 'http://$ip:$port';
+
 class EcranMereReseau extends StatefulWidget with EcranMaquette {
   const EcranMereReseau({super.key});
   @override
@@ -263,12 +272,18 @@ class EcranMereReseau extends StatefulWidget with EcranMaquette {
 
 class _EtatMereReseau extends MrcEtatEcran<EcranMereReseau> {
   EtatMere? _etat;
-  List<String> _adresses = const [];
-  List<String> _resultatsTest = const [];
+  List<MrcInterface> _interfaces = const [];
+
+  /// L'écoute du service, sondée à chaque lecture sur la boucle locale de CETTE machine (`null` : pas encore sondée, ou port inconnu).
+  MrcResultat? _ecoute;
+  List<(String, MrcResultat)> _resultatsTest = const [];
+  bool _testEnCours = false;
 
   @override
   Future<void> lire() async {
-    _adresses = await src.adressesLocales();
+    _interfaces = await src.interfacesLocales();
+    final port = src.port();
+    _ecoute = port.disponible ? await src.testerService('127.0.0.1', port.valeur!) : null;
     _etat = null;
     _etat = await src.etat();
   }
@@ -281,23 +296,63 @@ class _EtatMereReseau extends MrcEtatEcran<EcranMereReseau> {
     return (joignables: actifs.where((a) => mrcPosteJoignable(a.dernierContact, n)).length, total: actifs.length);
   }
 
+  /// « Tester depuis cette machine » : le service est appelé sur la boucle locale PUIS sur chaque adresse du réseau local, comme un autre poste l'appellerait.
   Future<void> _tester() async {
     final port = src.port();
     if (!port.disponible) {
-      annoncerResultat(MrcResultat.refus('le port du service est inconnu : ${port.motif}'));
+      annoncerResultat(MrcResultat.refus('$mrcReseauPortInconnu : le port du service est inconnu (${port.motif}). Activer la mère sur ce poste, puis actualiser.'));
       return;
     }
-    final hotes = ['127.0.0.1', ..._adresses];
-    final res = <String>[];
-    for (final h in hotes) {
-      final r = await src.testerAcces(h, port.valeur!);
-      res.add('${r.ok ? 'Joignable' : 'Injoignable'} : ${r.message}');
+    setState(() => _testEnCours = true);
+    final res = <(String, MrcResultat)>[];
+    for (final h in ['127.0.0.1', for (final i in _interfaces) i.adresse]) {
+      res.add((h, await src.testerService(h, port.valeur!)));
     }
     if (!mounted) return;
-    setState(() => _resultatsTest = res);
+    setState(() {
+      _resultatsTest = res;
+      _testEnCours = false;
+    });
   }
 
   Future<void> _renouveler() async => annoncerResultat(await src.renouvelerCertificat());
+
+  Future<void> _copier(String texte) async {
+    await Clipboard.setData(ClipboardData(text: texte));
+    annoncer('Copié : $texte');
+  }
+
+  KpiSigh _kpiService(MrcValeur<int> port, MrcValeur<String> ecoute) {
+    if (!charge) return const KpiSigh(libelle: 'Service', valeur: '…', icone: LucideIcons.radioTower);
+    if (!port.disponible) {
+      return KpiSigh(libelle: 'Service', valeur: 'non disponible', icone: LucideIcons.radioTower, indice: '$mrcReseauPortInconnu : ${port.motif}');
+    }
+    final e = _ecoute;
+    if (e == null || !e.ok) {
+      return KpiSigh(
+          libelle: 'Service',
+          valeur: 'N’écoute pas',
+          icone: LucideIcons.radioTower,
+          ton: TonSigh.danger,
+          indice: '$mrcReseauMereInjoignable : ${e?.message ?? 'non sondé'}');
+    }
+    final local = ecoute.disponible && (ecoute.valeur ?? '').startsWith('127.');
+    return KpiSigh(
+        libelle: 'Service',
+        valeur: local ? 'À l’écoute sur cette machine seulement' : 'À l’écoute',
+        icone: LucideIcons.radioTower,
+        ton: local ? TonSigh.danger : TonSigh.succes,
+        indice: ecoute.disponible ? ecoute.valeur : null);
+  }
+
+  Widget _origine(MrcInterface i) {
+    if (i.automatique) return const BadgeSigh('Adresse automatique : aucun serveur DHCP joint', ton: TonSigh.danger);
+    return switch (i.origine) {
+      'dhcp' => const BadgeSigh('Adresse non fixe (DHCP)', ton: TonSigh.attention),
+      'fixe' => const BadgeSigh('Adresse fixe', ton: TonSigh.succes),
+      _ => const Text('non détectée', style: TextStyle(color: JetonsShell.slate500, fontSize: 14, height: 20 / 14)),
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -306,28 +361,26 @@ class _EtatMereReseau extends MrcEtatEcran<EcranMereReseau> {
     final postes = _postes;
     final ecoute = src.adresseEcoute();
     final p = port.disponible ? '${port.valeur}' : '<port>';
+    final pareFeu = 'netsh advfirewall firewall add rule name="SIGH-CBG mere" dir=in action=allow protocol=TCP localport=$p profile=private';
+    const mono = TextStyle(fontFamily: 'LiberationMono', fontSize: 13, height: 20 / 13, color: JetonsShell.slate800);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       mrcBandeauPanne(panne),
       KpiGrilleSigh(kpis: [
-        KpiSigh(
-            libelle: 'Adresse locale',
-            valeur: !charge ? '…' : (_adresses.isEmpty ? 'non disponible' : _adresses.first),
-            icone: LucideIcons.globe,
-            ton: _adresses.isEmpty ? TonSigh.neutre : TonSigh.navy,
-            indice: !charge
-                ? null
-                : (_adresses.isEmpty
-                    ? 'aucune interface réseau IPv4 détectée sur ce serveur'
-                    : (_adresses.length > 1 ? 'et ${_adresses.length - 1} autre(s) : ${_adresses.skip(1).join(', ')}' : null))),
         mrcKpi<int>('Port', port, icone: LucideIcons.network),
-        mrcKpi<String>('Certificat TLS', src.certificatTls(), icone: LucideIcons.shieldCheck),
+        _kpiService(port, ecoute),
+        KpiSigh(
+            libelle: 'Adresses IPv4',
+            valeur: !charge ? '…' : (_interfaces.isEmpty ? 'non disponible' : nombre(_interfaces.length)),
+            icone: LucideIcons.globe,
+            ton: _interfaces.isEmpty ? TonSigh.neutre : TonSigh.navy,
+            indice: charge && _interfaces.isEmpty ? '$mrcReseauAucuneAdresse : aucune interface réseau IPv4 détectée sur ce serveur' : null),
         KpiSigh(
             libelle: 'Postes joignables',
             valeur: postes == null ? (charge ? 'non disponible' : '…') : '${postes.joignables} sur ${postes.total}',
             icone: LucideIcons.monitorCheck,
             ton: postes == null ? TonSigh.neutre : (postes.joignables == postes.total ? TonSigh.succes : TonSigh.attention),
             indice: postes == null
-                ? 'le service de la mère ne répond pas'
+                ? '$mrcReseauMereInjoignable : le service de la mère ne répond pas'
                 : 'd’après le dernier contact (moins de $mrcSilencePosteMin min), pas un test réseau'),
       ]),
       const SizedBox(height: 16),
@@ -338,9 +391,51 @@ class _EtatMereReseau extends MrcEtatEcran<EcranMereReseau> {
             icone: LucideIcons.triangleAlert),
         const SizedBox(height: 16),
       ],
+      CarteSigh(
+          key: const Key('reseau:adresses'),
+          titre: 'Adresse à saisir sur les autres postes',
+          sansRemplissage: true,
+          child: MrcTableau(
+              colonnes: [
+                MrcColonne('Interface', (l) => '${l['nom'] ?? '—'}'),
+                MrcColonne('Adresse IPv4', (l) => '${l['adresse']}'),
+                MrcColonne('Adresse complète',
+                    (l) => '${l['saisir'] ?? 'non disponible'}',
+                    rendu: (l) => l['saisir'] == null
+                        ? const Text('non disponible', style: TextStyle(color: JetonsShell.slate500, fontSize: 14, height: 20 / 14))
+                        : SelectableText('${l['saisir']}', key: Key('reseau:adresse:${l['adresse']}'), style: mono)),
+                MrcColonne('Origine', (l) => '', rendu: (l) => _origine(l['interface'] as MrcInterface)),
+                MrcColonne('', (l) => '',
+                    rendu: (l) => l['saisir'] == null
+                        ? const SizedBox.shrink()
+                        : Align(
+                            alignment: Alignment.centerLeft,
+                            child: BoutonSigh(
+                                key: Key('reseau:copier:${l['adresse']}'),
+                                libelle: 'Copier',
+                                icone: LucideIcons.copy,
+                                taille: TailleBouton.sm,
+                                variante: VarianteBouton.secondaire,
+                                onPressed: () => _copier('${l['saisir']}')))),
+              ],
+              lignes: [
+                for (final i in _interfaces)
+                  {
+                    'interface': i,
+                    'nom': i.nom,
+                    'adresse': i.adresse,
+                    if (port.disponible && !i.automatique) 'saisir': mrcAdresseASaisir(i.adresse, port.valeur!),
+                  }
+              ],
+              vide: !charge ? 'Lecture des interfaces…' : '$mrcReseauAucuneAdresse : aucune interface réseau IPv4 détectée sur ce serveur. Brancher le câble réseau ou activer la carte, puis actualiser.')),
+      const SizedBox(height: 16),
       Wrap(spacing: 8, runSpacing: 8, children: [
         if (mrcPeutAgir(c)) ...[
-          BoutonSigh(libelle: 'Tester depuis un poste', icone: LucideIcons.activity, variante: VarianteBouton.secondaire, onPressed: _tester),
+          BoutonSigh(
+              libelle: 'Tester depuis cette machine',
+              icone: LucideIcons.activity,
+              variante: VarianteBouton.secondaire,
+              onPressed: _testEnCours ? null : _tester),
           BoutonSigh(libelle: 'Renouveler le certificat', icone: LucideIcons.refreshCw, variante: VarianteBouton.secondaire, onPressed: _renouveler),
         ],
         boutonActualiser(),
@@ -348,31 +443,36 @@ class _EtatMereReseau extends MrcEtatEcran<EcranMereReseau> {
       if (_resultatsTest.isNotEmpty) ...[
         const SizedBox(height: 16),
         CarteSigh(
+            key: const Key('reseau:resultat'),
             titre: 'Résultat du test',
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              for (final l in _resultatsTest) Text(l, style: const TextStyle(color: JetonsShell.slate700, fontSize: 14, height: 20 / 14)),
-              const SizedBox(height: 6),
-              const MrcMotif('Test de connexion TCP lancé depuis CE serveur. Un test depuis un poste fileul n’est pas disponible : le moteur ne sollicite pas les postes.'),
+              for (final (_, r) in _resultatsTest)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Icon(r.ok ? LucideIcons.circleCheck : LucideIcons.circleX, size: 16, color: r.ok ? JetonsShell.success600 : JetonsShell.danger600),
+                    const SizedBox(width: 8),
+                    Expanded(
+                        child: Text(r.ok ? 'Joignable : ${r.message}' : 'Injoignable ($mrcReseauMereInjoignable) : ${r.message}',
+                            style: const TextStyle(color: JetonsShell.slate700, fontSize: 14, height: 20 / 14))),
+                  ]),
+                ),
             ])),
       ],
       const SizedBox(height: 16),
       CarteSigh(
-          titre: 'Aide pare-feu',
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Autoriser en entrée le port TCP $p sur le profil réseau privé du serveur, pour les seuls postes de la clinique.',
-                style: const TextStyle(color: JetonsShell.slate700, fontSize: 14, height: 20 / 14)),
-            const SizedBox(height: 8),
-            SelectableText('netsh advfirewall firewall add rule name="SIGH-CBG mere" dir=in action=allow protocol=TCP localport=$p profile=private',
-                style: const TextStyle(fontFamily: 'Consolas', fontSize: 12, color: JetonsShell.slate700)),
-            const SizedBox(height: 8),
-            const MrcMotif(
-                'Exemple Windows à adapter, jamais exécuté par le logiciel. Sans effet si le service est restreint à cette machine (variable de build SIGH_ECOUTE=local). Sous Linux, ouvrir le même port avec le pare-feu du système.'),
-          ])),
-      const SizedBox(height: 16),
-      const NoteSigh(
-          'Ce que cet écran ne vérifie pas : l’accessibilité réelle depuis un poste fileul et l’état d’un certificat TLS (le service sert en HTTP, sans TLS).',
-          ton: TonSigh.attention,
-          icone: LucideIcons.triangleAlert),
+          key: const Key('reseau:pare-feu'),
+          titre: 'Pare-feu Windows du serveur',
+          actions: [
+            BoutonSigh(
+                key: const Key('reseau:copier-pare-feu'),
+                libelle: 'Copier',
+                icone: LucideIcons.copy,
+                taille: TailleBouton.sm,
+                variante: VarianteBouton.secondaire,
+                onPressed: port.disponible ? () => _copier(pareFeu) : null),
+          ],
+          child: SelectableText(pareFeu, style: mono)),
     ]);
   }
 }

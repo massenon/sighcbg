@@ -1,5 +1,5 @@
 // ESSAI DE PARCOURS (h) : RÉSEAU LOCAL (Direction, 25/11/2026). L'écran « Réseau local » (`mere-reseau`) sur la VRAIE mère qui écoute le réseau local : adresses, port, aide
-// pare-feu, postes joignables, « Tester depuis un poste » (accès TCP réel, depuis la boucle locale et l'adresse du réseau local, comme un autre poste). Puis un fileul RÉEL qui
+// pare-feu, postes joignables, « Tester depuis cette machine » (accès TCP réel, depuis la boucle locale et l'adresse du réseau local, comme un autre poste). Puis un fileul RÉEL qui
 // joint la mère en local, la BASCULE local → relais (`les_deux`, le réseau local d'abord) et retour, et la mère COUPÉE puis revenue (pastille « Hors ligne » nommée, puis
 // « Synchronisé »). Le relais est le VRAI relais Laravel (`php -S`, SQLite jetable) ; ces cas sont ignorés, avec leur raison, sans PHP ou `apps/web/vendor`.
 @Timeout(Duration(minutes: 6))
@@ -85,10 +85,13 @@ void main() {
                     magasin: Magasin(const {}, 'POSTE'),
                     aller: (_) {},
                     child: const EcranMereReseau())))));
-    await _attendre(t, tours: 20);
+    // La lecture interroge le système (origine des adresses) et sonde le service : on attend qu'elle soit faite, pas une durée fixe.
+    for (var i = 0; i < 150 && _kpi(t, 'Postes joignables') == '…'; i++) {
+      await _attendre(t, tours: 1);
+    }
   }
 
-  testWidgets('écran « Réseau local » sur la vraie mère (écoute du réseau) : port, adresse, aide pare-feu, poste joignable après son premier échange, « Tester depuis un poste » joint la mère par la boucle ET par l’adresse du réseau local', (t) async {
+  testWidgets('écran « Réseau local » sur la vraie mère (écoute du réseau) : port, adresse, aide pare-feu, poste joignable après son premier échange, « Tester depuis cette machine » joint la mère par la boucle ET par l’adresse du réseau local', (t) async {
     late Mere mere;
     late MoteurFileul fileul;
     final lan = await t.runAsync(_adresseReseau);
@@ -108,10 +111,12 @@ void main() {
     await monterReseau(t, Uri.parse('http://127.0.0.1:${mere.portEcoute}'), h);
     expect(_kpi(t, 'Port'), '${mere.portEcoute}');
     expect(_kpi(t, 'Postes joignables'), '1 sur 1', reason: 'le poste a échangé avec la mère');
-    if (lan != null) expect(_kpi(t, 'Adresse locale'), isNot('non disponible'));
+    if (lan != null) expect(_kpi(t, 'Adresses IPv4'), isNot('non disponible'));
+    if (lan != null) expect(find.text('http://$lan:${mere.portEcoute}'), findsOneWidget, reason: 'l’adresse complète à saisir sur les autres postes');
+    expect(_kpi(t, 'Service'), 'À l’écoute', reason: 'la route publique de la mère répond sur la boucle locale');
     expect(find.textContaining('localport=${mere.portEcoute}'), findsOneWidget, reason: 'l’aide pare-feu porte le port du service');
     expect(find.textContaining('n’écoute que sur 127.'), findsNothing, reason: 'la mère écoute le réseau local');
-    await t.tap(find.widgetWithText(BoutonSigh, 'Tester depuis un poste'));
+    await t.tap(find.widgetWithText(BoutonSigh, 'Tester depuis cette machine'));
     for (var i = 0; i < 80 && find.text('Résultat du test').evaluate().isEmpty; i++) {
       await _attendre(t, tours: 1);
     }
