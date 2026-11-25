@@ -1,5 +1,7 @@
 # Page de garde des manuels (24/11/2026)
 
+> **Remplacé en partie le 25/11/2026** (décision de la Direction : coordonnées dans tous les manuels, jamais dans git). La page de garde réelle n'est plus écrite que dans un PDF ignoré par git ou hors du dépôt (`--livraison`) ; une sortie dans `docs/manuels/` reçoit la page de garde neutre. Voir `docs/guides/LIVRABLES-PRIVES.md`.
+
 Demande de la Direction (24/11/2026) : la PREMIÈRE PAGE de chaque manuel porte l'éditeur, l'éditeur additionnel, la maîtrise d'œuvre et la version (« Version 1.0.0 — Novembre 2026 »), en deux blocs côte à côte aux couleurs de la charte.
 
 ## Où est le fichier de couverture

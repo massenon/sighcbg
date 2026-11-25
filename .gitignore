@@ -58,6 +58,11 @@ packages/sync_dart/build/
 tools/ocr/.cache/
 apps/poste/installer/ocr/
 
+# ---- graines des coordonnées de l'éditeur (poste, relais, mobile) : écrites HORS git par tools/baguidi/construire-livrables-prives.mjs depuis un fichier PRIVÉ ----
+apps/poste/installer/donnees-editeur.json
+apps/web/storage/app/editeur.json
+editeur-define.json
+
 # ---- couverture des manuels et exemplaires de livraison (données personnelles de l'éditeur : jamais versionnées) ----
 docs/manuels/couverture.local.json
 livraison/

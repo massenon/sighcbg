@@ -44,6 +44,13 @@ pre { margin: 0; overflow-x: auto; font-size: var(--t-petit); max-width: 100%; }
 .deconnexion { display: flex; align-items: center; justify-content: center; gap: var(--e-2); width: 100%; min-height: var(--cible); background: transparent; color: var(--c-barre-titre); border: 1px solid var(--c-barre-doux); border-radius: var(--rayon); font: 500 var(--t-petit)/1 var(--police-texte); cursor: pointer; }
 .deconnexion:hover { background: var(--survol-sombre); }
 .version { margin: var(--e-3) 0 0; color: var(--c-barre-doux); }
+.editeur-pied { margin: var(--e-2) 0 0; color: var(--c-barre-doux); }
+.editeur-pied summary { cursor: pointer; min-height: 24px; color: var(--c-barre-texte); }
+.editeur-pied summary:focus-visible { outline: 2px solid var(--c-focus-barre); outline-offset: 2px; }
+.editeur-bloc { margin: var(--e-2) 0 0; color: var(--c-barre-texte); overflow-wrap: anywhere; }
+.editeur-bloc small { display: block; color: var(--c-barre-doux); font-size: var(--t-petit); }
+.editeur-bloc a { color: inherit; }
+.editeur-titre { display: block; font-weight: 600; color: var(--c-barre-titre); }
 .voile { position: fixed; inset: 0; z-index: 30; background: var(--voile); opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s linear .2s; }
 .coque.ouvert .voile { opacity: 1; visibility: visible; transition-delay: 0s; }
 
