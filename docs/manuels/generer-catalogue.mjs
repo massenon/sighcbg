@@ -37,7 +37,7 @@ const libelleRole = Object.fromEntries(rbac.roles.map((r) => [r.id, r.label]));
 
 // Descriptions des pages d'accès et système, que la maquette ne déclare pas (ses fiches n'en relèvent que le texte affiché).
 const DESCRIPTIONS_SYSTEME = {
-  index: 'L’écran de connexion : identifiant et mot de passe personnels, aucun compte partagé. Il s’affiche à l’ouverture du poste et après une déconnexion.',
+  index: 'L’écran de connexion : identifiant et mot de passe personnels, propres à chaque agent. Il s’affiche à l’ouverture du poste et après une déconnexion.',
   'auth-forgot': 'La demande de nouveau mot de passe : l’agent saisit son identifiant, la demande est transmise à l’administrateur et journalisée.',
   'auth-reset': 'La définition d’un nouveau mot de passe, selon la politique de mot de passe de la clinique.',
   'auth-2fa': 'La vérification en deux étapes, exigée pour les profils à privilèges élevés (administrateur, Direction).',
@@ -48,14 +48,25 @@ const DESCRIPTIONS_SYSTEME = {
   'enquete-publique': 'La fiche d’enquête ouverte par un lien partagé : une page sans menu ni session, tendue à un tiers ; aucune question ne porte sur la santé.',
 };
 
+// Le manuel remis aux agents ne cite ni numéro de règle (RG-xx), ni note de service (NS xxx), ni décision datée, ni SAGE (Direction, 25/11/2026) : seul l'effet reste.
+const nettoyer = (t) => t
+  .replace(/\bRG-\d\d est contrôlé ligne par ligne \(([^)]*)\)/g, 'Contrôle ligne par ligne : $1')
+  .replace(/\s*\(RG-\d\d\)/g, '')
+  .replace(/,?\s*\bRG-\d\d\b/g, '')
+  .replace(/\s*\(NS\s*\d+[^)]*\)/g, '')
+  .replace(/\s*[—-]\s*NS\s*\d+\/[\w/]+/g, '')
+  .replace(/\s*\((?:décision|demande) (?:de la Direction )?du \d\d\/\d\d\/\d{4}\)/gi, '')
+  .replace(/,?\s*valorisation SAGE(?=[,.])/g, '')
+  .replace(/\s+/g, ' ').trim();
+
 function description(e) {
   const f = join(racine, 'docs/architecture/ecrans', `${e.id}.json`);
   if (existsSync(f)) {
     const d = lire(f).description;
-    if (typeof d === 'string' && d.trim()) return d.trim();
+    if (typeof d === 'string' && d.trim()) return nettoyer(d.trim());
   }
   const p = descriptionsPoste[e.id]?.description;
-  if (typeof p === 'string' && p.trim()) return p.trim();
+  if (typeof p === 'string' && p.trim()) return nettoyer(p.trim());
   return DESCRIPTIONS_SYSTEME[e.id] || null;
 }
 
@@ -151,7 +162,7 @@ function fiche(d, g, e) {
   }
   if (e.id === 'plan-du-site') encadres.push(['info', 'Désactivé par défaut', 'Le plan du site est désactivé par un réglage du système ; l’administrateur l’active dans <strong>Système ➔ Configuration Clinique ➔ Paramètres système</strong>. La capture a été faite réglage activé.']);
   if (e.id === 'cfg-poste') encadres.push(['info', 'Réglages de ce poste', 'Cet écran règle le poste sur lequel on travaille (mode fileul ou mère). La capture montre un poste fileul de démonstration.']);
-  if (c?.mode === 'mère') encadres.push(['info', 'Poste mère seulement', 'Cet écran n’existe que sur le poste mère (le serveur local de la clinique). La capture a été faite avec une source de démonstration : les appareils et volumes affichés sont fictifs.']);
+  if (c?.mode === 'mère') encadres.push(['info', 'Poste mère seulement', 'Cet écran est propre au poste mère (le serveur local de la clinique). La capture a été faite avec une source de démonstration : les appareils et volumes affichés sont fictifs.']);
   if (e.universel) encadres.push(['info', 'Écran ouvert à tous', 'Cet écran est ouvert à tout agent, quel que soit son rôle.']);
 
   let accesHtml;
