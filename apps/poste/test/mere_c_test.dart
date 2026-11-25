@@ -7,6 +7,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/core/parametres_poste.dart';
+import 'package:sigh_poste/core/port_mere.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
@@ -99,6 +100,12 @@ class FauxMrc extends MrcSources {
   MrcValeur<bool> serviceEnMarche() => MrcValeur.de(enMarche);
   @override
   MrcValeur<int> port() => const MrcValeur.de(8099);
+  MrcValeur<String> sourcePortV = const MrcValeur.indisponible('ce poste ne lit pas la configuration de la clinique');
+  RefusPortMere? refusPortV;
+  @override
+  MrcValeur<String> sourcePort() => sourcePortV;
+  @override
+  RefusPortMere? refusPort() => refusPortV;
   @override
   MrcValeur<String> adresseAdmin() => const MrcValeur.de('http://127.0.0.1:8099');
   @override
@@ -392,6 +399,26 @@ void main() {
       expect(find.textContaining('n’écoute que sur 127.0.0.1 (boucle locale)'), findsOneWidget);
       expect(find.textContaining('localport=8099'), findsOneWidget);
       expect(find.textContaining('profile=private'), findsOneWidget, reason: 'la règle de pare-feu vise le profil Privé');
+    });
+
+    cas('le port affiche sa SOURCE ; un port pris est un refus NOMMÉ à l’écran, avec le geste ; la règle de pare-feu porte le nom posé par l’installateur', (t) async {
+      final f = FauxMrc(etatV: etat(), santeV: sante([]))
+        ..ecoute = const MrcValeur.de('0.0.0.0 (tout le réseau local)')
+        ..sourcePortV = const MrcValeur.de('réglé par l’installation')
+        ..refusPortV = refusPortOccupeDe(8099);
+      await ouvrir(t, 'mere-reseau', f);
+      expect(kpi(t, 'Port'), '8099');
+      expect(indice(t, 'Port'), 'réglé par l’installation');
+      expect(find.byKey(const Key('reseau:refus-port')), findsOneWidget);
+      expect(find.textContaining('PORT_OCCUPE : le port 8099 est déjà pris'), findsOneWidget);
+      expect(find.textContaining('netstat -ano | findstr :8099'), findsOneWidget);
+      expect(find.textContaining('name="SIGH-CBG, poste mère (port 8099)"'), findsOneWidget);
+      f
+        ..sourcePortV = const MrcValeur.de('par défaut, à valider')
+        ..refusPortV = null;
+      await ouvrir(t, 'mere-reseau', f);
+      expect(indice(t, 'Port'), 'par défaut, à valider');
+      expect(find.byKey(const Key('reseau:refus-port')), findsNothing);
     });
 
     cas('la LISTE des adresses : l’adresse complète à saisir (http://ip:port) et un « Copier » par adresse ; l’origine DHCP est dite « adresse non fixe »', (t) async {
