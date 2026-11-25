@@ -97,9 +97,11 @@ Future<T?> afficherModale<T>(
   required Widget corps,
   ConstruirePied? pied,
   bool fermetureParFond = true,
+  ContexteEcran? contexteEcran,
 }) {
   // D5 : la modale est une route du navigateur racine, hors de l'arbre de l'écran : on y relaie le contexte d'écran (voir `ContexteEcran.relayer`).
-  final origine = ContexteEcran.capturer(context);
+  // [contexteEcran] : capturé AVANT une attente, quand la modale s'ouvre depuis un contexte stable (le navigateur racine) qui ne le porte pas (affichage d'un code, 25/11/2026).
+  final origine = contexteEcran ?? ContexteEcran.capturer(context);
   return showGeneralDialog<T>(
     context: context,
     barrierDismissible: fermetureParFond,

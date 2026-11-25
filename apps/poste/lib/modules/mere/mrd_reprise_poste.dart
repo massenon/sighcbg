@@ -8,6 +8,7 @@ import '../../kit/kit.dart';
 import '../../mere/client_mere.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
+import 'affichage_code.dart';
 import 'mra_commun.dart' show dateHeureMra, ageDepuis, grilleKpi, kpiMra, nonDisponible, styleMraPetit, tableauMra;
 import 'mrb_source.dart' show mrbClientMere;
 
@@ -143,41 +144,59 @@ class _EtatReprise extends State<EcranReprisePoste> {
             ]);
     ctl.dispose();
     if (nomNeuf == null || !mounted) return;
-    setState(() {
-      _occupe = true;
-      _refus = null;
-    });
-    CodeReprise? code;
-    try {
-      code = await s.emettre(uuid: ancien.uuid, etiquette: nomNeuf.isEmpty ? repEtiquetteProposee(ancien) : nomNeuf);
-    } on ErreurMere catch (e) {
-      _refus = repRefus(e.code, motifMere: e.motif);
-    } catch (_) {
-      _refus = repRefus('mere_injoignable');
+    // Capturé AVANT l'émission (25/11/2026) : un écran rafraîchi pendant que la mère émet ne fait plus sauter l'affichage du code en silence.
+    final aff = AffichageCodeStable.capturer(context);
+    final etiquette = nomNeuf.isEmpty ? repEtiquetteProposee(ancien) : nomNeuf;
+    Future<void> emettre() async {
+      if (mounted) {
+        setState(() {
+          _occupe = true;
+          _refus = null;
+        });
+      }
+      CodeReprise? code;
+      RepRefus? refus;
+      try {
+        code = await s.emettre(uuid: ancien.uuid, etiquette: etiquette);
+      } on ErreurMere catch (e) {
+        refus = repRefus(e.code, motifMere: e.motif);
+      } catch (_) {
+        refus = repRefus('mere_injoignable');
+      }
+      if (mounted) {
+        setState(() {
+          _occupe = false;
+          _refus = refus;
+          _dernierPoste = code == null ? null : repNomPoste(ancien);
+        });
+      }
+      if (code == null) return;
+      // RG-12 : le GESTE est tracé (qui, quel poste repris, jusqu'à quand) ; le code, JAMAIS.
+      c.magasin.journaliser('Code de reprise émis', 'MERE', 'Poste', ancien.uuid, null,
+          repJournalEmission(uuidAncien: ancien.uuid, etiquetteAncien: ancien.etiquette, expireMs: code.expireMs, validiteSecondes: code.validiteSecondes));
+      final ref = code.ref;
+      await _afficherCode(aff, ancien, code, reemettre: () async {
+        // Non lu : l'ancien code est annulé (il reste au registre), un nouveau est émis et affiché ; jamais l'ancien.
+        if (ref != null) {
+          try {
+            await mrbClientMere?.brut('POST', '/admin/code/annuler', {'ref': ref, 'motif': 'Code de reprise non lu à son affichage : réémis', 'par': c.utilisateur});
+          } catch (_) {/* l'annulation refusée n'empêche pas la réémission ; le code non lu expire */}
+        }
+        await emettre();
+      });
     }
-    if (!mounted) return;
-    setState(() {
-      _occupe = false;
-      _dernierPoste = code == null ? null : repNomPoste(ancien);
-    });
-    if (code == null) return;
-    // RG-12 : le GESTE est tracé (qui, quel poste repris, jusqu'à quand) ; le code, JAMAIS.
-    c.magasin.journaliser('Code de reprise émis', 'MERE', 'Poste', ancien.uuid, null,
-        repJournalEmission(uuidAncien: ancien.uuid, etiquetteAncien: ancien.etiquette, expireMs: code.expireMs, validiteSecondes: code.validiteSecondes));
-    final emis = _maintenant();
-    await _afficherCode(ancien, code, emis);
-    code = null;
+
+    await emettre();
     await _actualiser();
   }
 
-  Future<void> _afficherCode(RepPoste ancien, CodeReprise code, DateTime emis) {
+  Future<void> _afficherCode(AffichageCodeStable aff, RepPoste ancien, CodeReprise code, {Future<void> Function()? reemettre}) {
     final duree = repDureeLisible(code.validiteSecondes);
     final jusqua = code.expireMs == null ? null : dateHeureMra(DateTime.fromMillisecondsSinceEpoch(code.expireMs!));
-    return afficherModale<void>(context,
+    return aff.afficher(
         titre: 'Code de reprise',
         sousTitre: repNomPoste(ancien),
-        taille: TailleModale.md,
-        fermetureParFond: false,
+        reemettre: reemettre,
         corps: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           SelectableText(code.code, key: const Key('rep:code'), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700, letterSpacing: 4)),
           const SizedBox(height: 8),
@@ -195,17 +214,26 @@ class _EtatReprise extends State<EcranReprisePoste> {
               ton: TonSigh.attention,
               icone: LucideIcons.eyeOff),
         ]),
-        pied: (fermer) => [
-              BoutonSigh(
-                  key: const Key('rep:copier'),
-                  libelle: 'Copier le code',
-                  icone: LucideIcons.copy,
-                  variante: VarianteBouton.secondaire,
-                  onPressed: () async {
-                    await Clipboard.setData(ClipboardData(text: code.code));
-                    if (mounted) ToastsSigh.afficher(context, 'Code copié (il ne figure dans aucun journal).', type: TypeToast.succes);
-                  }),
-              BoutonSigh(key: const Key('rep:fermer'), libelle: 'Fermer', onPressed: fermer),
+        pied: (noter) => [
+              Builder(
+                  builder: (ctx) => BoutonSigh(
+                      key: const Key('rep:copier'),
+                      libelle: 'Copier le code',
+                      icone: LucideIcons.copy,
+                      variante: VarianteBouton.secondaire,
+                      onPressed: () async {
+                        noter();
+                        await Clipboard.setData(ClipboardData(text: code.code));
+                        if (ctx.mounted) ToastsSigh.afficher(ctx, 'Code copié (il ne figure dans aucun journal).', type: TypeToast.succes);
+                      })),
+              Builder(
+                  builder: (ctx) => BoutonSigh(
+                      key: const Key('rep:fermer'),
+                      libelle: 'Fermer',
+                      onPressed: () {
+                        noter();
+                        Navigator.of(ctx).pop();
+                      })),
             ]);
   }
 
