@@ -11,6 +11,7 @@ import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
 
 import 'aide_polices.dart';
+import 'aide_texte_riche.dart';
 
 /// L'imagerie médicale (cinq modalités) et la mécanique du compte rendu. Les règles sont rejouées dans `packages/domaine` sur les vecteurs tirés
 /// des écrans RÉELS ; ici, l'ÉCRAN : ce qui s'affiche, ce qui s'écrit, ce qui est refusé, ce qui s'annule.
@@ -63,6 +64,7 @@ Future<void> choisir(WidgetTester t, String nom, String cible) async {
 }
 
 Future<void> saisir(WidgetTester t, String nom, String texte) async {
+  if (await poserSiRiche(t, nom, texte)) return;
   final f = find.descendant(of: champ(nom), matching: find.byType(TextField));
   await t.ensureVisible(f);
   await t.enterText(f, texte);

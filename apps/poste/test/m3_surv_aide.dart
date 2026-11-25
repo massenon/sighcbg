@@ -8,6 +8,8 @@ import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/main.dart';
 
+import 'aide_texte_riche.dart';
+
 /// Aides communes des tests des écrans de surveillance de M3 : mêmes gestes que l'agent (ouvrir un écran, remplir un champ, choisir dans une liste).
 final donnees = DonneesNavigation.depuisDossier();
 final aujourdhui = DateTime(2026, 8, 16, 10);
@@ -58,6 +60,7 @@ Future<void> choisir(WidgetTester t, String champ, String cible) async {
 }
 
 Future<void> ecrire(WidgetTester t, String champ, String valeur) async {
+  if (await poserSiRiche(t, champ, valeur)) return;
   final f = find.descendant(of: _champ(champ), matching: find.byType(TextField));
   await t.ensureVisible(f);
   await t.enterText(f, valeur);

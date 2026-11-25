@@ -210,15 +210,18 @@ class CorpsCRState extends State<CorpsCR> {
     _libresCtl = [
       for (final l in _libres)
         ControleurFormulaire([
+          // Une rubrique RÉDIGÉE (conclusion, commentaire…) est un document : éditeur riche (audit du 25/11/2026), texte brut gardé sous son code, Delta sous `<code>Riche`.
           ChampDef(
               nom: l.code,
               libelle: l.label,
-              type: TypeChamp.textarea,
+              type: TypeChamp.texteRiche,
+              stockageTexte: true,
               lignes: 4,
               requis: l.requis,
               aide: l.note)
         ], {
-          l.code: widget.rubriquesInitiales[l.code] ?? ''
+          l.code: widget.rubriquesInitiales[l.code] ?? '',
+          '${l.code}Riche': widget.rubriquesInitiales['${l.code}Riche'] ?? widget.valeursInitiales['${l.code}Riche'] ?? '',
         })
     ];
     for (final k in _tous) {
@@ -475,9 +478,14 @@ class _EtatCompteRendu extends State<EcranCompteRenduImagerie> {
     final demande = fiche['demandeImagerieId'] != null
         ? colDemandesImagerie(m).parId(fiche['demandeImagerieId'])
         : null;
+    // Le document riche d'une rubrique rédigée (`<code>Riche`, 25/11/2026) va à côté de son texte brut, jamais parmi les valeurs mesurées du compte rendu.
+    final riches = <String, Object?>{
+      for (final l in libres)
+        if (releve.containsKey('${l.code}Riche')) '${l.code}Riche': releve.remove('${l.code}Riche')
+    };
     final p = patchEnregistrerCR(releve, libres,
         demande: demande, maintenantIso: maintenant);
-    col.mettreAJour(fiche['id'], p.patch);
+    col.mettreAJour(fiche['id'], {...p.patch, ...riches});
     if (demande != null && p.patchDemande != null) {
       colDemandesImagerie(m).mettreAJour(demande['id'], p.patchDemande!);
     }

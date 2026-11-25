@@ -416,7 +416,9 @@ class _EtatDossierNouveau extends State<EcranDossierConsultationNouveau> {
       ChampDef(
           nom: 'histoire',
           libelle: 'Histoire de la maladie',
-          type: TypeChamp.textarea,
+          // Un récit clinique rédigé : éditeur riche (audit du 25/11/2026), texte brut gardé sous `histoire`.
+          type: TypeChamp.texteRiche,
+          stockageTexte: true,
           lignes: 4,
           requis: true,
           col: _plein,

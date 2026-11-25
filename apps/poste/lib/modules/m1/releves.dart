@@ -681,7 +681,9 @@ class EcranContreReference extends StatelessWidget with EcranMaquette {
         const ChampDef(
             nom: 'observations',
             libelle: 'Observations et conseils à l’attention du centre de référence',
-            type: TypeChamp.textarea,
+            // Une lettre au centre de référence : éditeur riche (audit du 25/11/2026), texte brut gardé sous `observations`.
+            type: TypeChamp.texteRiche,
+            stockageTexte: true,
             lignes: 3,
             col: ColChamp.plein),
         const ChampDef(nom: 'chefService', libelle: 'Nom et prénom du chef de service ou son représentant', requis: true),

@@ -212,7 +212,9 @@ class _EtatFiche extends State<EcranFicheConsultation> {
       const ChampDef(
           nom: 'resumeSyndromique',
           libelle: 'Résumé syndromique',
-          type: TypeChamp.textarea,
+          // Une note clinique rédigée : éditeur riche (audit du 25/11/2026), texte brut gardé sous `resumeSyndromique`.
+          type: TypeChamp.texteRiche,
+          stockageTexte: true,
           lignes: 2,
           col: _plein),
       const ChampDef(
@@ -247,7 +249,9 @@ class _EtatFiche extends State<EcranFicheConsultation> {
       const ChampDef(
           nom: 'conduite',
           libelle: 'Conduite à tenir',
-          type: TypeChamp.textarea,
+          // Une note clinique rédigée : éditeur riche (audit du 25/11/2026), texte brut gardé sous `conduite`.
+          type: TypeChamp.texteRiche,
+          stockageTexte: true,
           lignes: 2,
           col: _plein),
     ]);

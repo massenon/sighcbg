@@ -49,7 +49,9 @@ class EcranSorties extends StatelessWidget with EcranMaquette {
         const ChampDef(
             nom: 'consignes',
             libelle: 'Consignes de sortie et suivi',
-            type: TypeChamp.textarea,
+            // Un document remis au patient : éditeur riche (audit du 25/11/2026), texte brut gardé sous `consignes` (bon de sortie).
+            type: TypeChamp.texteRiche,
+            stockageTexte: true,
             lignes: 2,
             col: ColChamp.plein),
         const ChampDef.section('Signatures et constat'),
