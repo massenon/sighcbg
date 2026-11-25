@@ -171,6 +171,9 @@ async function monde(opts = {}) {
     m.fileuls[nom] = fil; m.nbFileuls++;
     return fil;
   };
+  // Les fonctions qui ouvrent « Mon service » sur le téléphone (domaine : `mobServiceRequis`) et le premier service du plan des chambres du jeu.
+  const FONCTIONS_AVEC_SERVICE = ['infirmier', 'aide_soignant', 'sage_femme'];
+  const SERVICE_BANC = 'Aile A — Médecine';
   m.mobile = async (nom, o = {}) => {
     const mob = {
       nom, port: 0, proc: null, get base() { return `http://127.0.0.1:${mob.port}`; },
@@ -188,7 +191,10 @@ async function monde(opts = {}) {
     if (!o.sansAppairage) {
       // E1600 : le profil et la FONCTION sont portés par le code émis par la mère ; le téléphone ne les déclare plus.
       const profil = o.profil || 'soignant';
-      const { json: c, status: sc } = await m.mere.admin('POST', '/admin/code-mobile', { etiquette: nom, profil, fonction: profil === 'soignant' ? (o.fonction || 'medecin') : undefined });
+      // Essai piloté du 25/11/2026 : un soignant dont la fonction ouvre « Mon service » (infirmier, aide-soignant, sage-femme) nomme son service, sinon la mère refuse le code (SERVICE_REQUIS).
+      const fonction = profil === 'soignant' ? (o.fonction || 'medecin') : undefined;
+      const service = o.service || (FONCTIONS_AVEC_SERVICE.includes(fonction) ? SERVICE_BANC : undefined);
+      const { json: c, status: sc } = await m.mere.admin('POST', '/admin/code-mobile', { etiquette: nom, profil, fonction, service });
       if (sc !== 200) throw new Error('code mobile refusé : ' + JSON.stringify(c));
       m.cle = c.cle;
       const r = await mob.post('/appairer', { code: c.code, cle: c.cle });
@@ -790,6 +796,8 @@ const scenarios = {
     verifier('un soignant sans fonction est refusé', soignantSans.status === 422 && soignantSans.json.code === 'fonction_inconnue', soignantSans.json);
     const recFonction = await m.mere.admin('POST', '/admin/code-mobile', { etiquette: 'X', profil: 'reception', fonction: 'medecin' });
     verifier('la réception de secours n\'a pas de fonction : refusé', recFonction.status === 422 && recFonction.json.code === 'fonction_non_applicable', recFonction.json);
+    const infSansService = await m.mere.admin('POST', '/admin/code-mobile', { etiquette: 'X', profil: 'soignant', fonction: 'infirmier' });
+    verifier('un infirmier sans service est refusé, nommé avec son geste (essai du 25/11/2026)', infSansService.status === 422 && infSansService.json.code === 'SERVICE_REQUIS' && !!infSansService.json.geste, infSansService.json);
     // 2. l'infirmier est appairé comme tel ; il REÇOIT sa fonction (bienvenue chiffrée), il ne la déclare pas
     const inf = await m.mobile('INF', { profil: 'soignant', fonction: 'infirmier' });
     const ei = await inf.etat();
