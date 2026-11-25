@@ -250,9 +250,9 @@ class EcranReunions extends StatelessWidget with EcranMaquette {
         ChampDef(nom: 'lieu', libelle: 'Lieu', type: TypeChamp.select, options: admOptions(admLieuxReunion)),
         ChampDef(nom: 'president', libelle: 'Présidée par', type: TypeChamp.select, requis: true, options: admOptionsAgents(m)),
         const ChampDef(nom: 'participants', libelle: 'Nombre de participants', type: TypeChamp.nombre),
-        const ChampDef(nom: 'ordreDuJour', libelle: 'Ordre du jour', type: TypeChamp.textarea, lignes: 3, requis: true, col: ColChamp.plein),
+        const ChampDef(nom: 'ordreDuJour', libelle: 'Ordre du jour', type: TypeChamp.texteRiche, stockageTexte: true, lignes: 3, requis: true, col: ColChamp.plein),
         const ChampDef(nom: 'compteRendu', libelle: 'Compte rendu rédigé', type: TypeChamp.case_),
-        const ChampDef(nom: 'resolutions', libelle: 'Résolutions adoptées', type: TypeChamp.textarea, lignes: 3, col: ColChamp.plein),
+        const ChampDef(nom: 'resolutions', libelle: 'Résolutions adoptées', type: TypeChamp.texteRiche, stockageTexte: true, lignes: 3, col: ColChamp.plein),
       ],
       valeursInitiales: () => {'date': iso(c.aujourdhui), 'heure': '09:00', 'lieu': 'Salle de réunion', 'participants': '8'},
       transformer: (ctx, v) => fiche(ctx, v, null),
@@ -275,12 +275,13 @@ class EcranReunions extends StatelessWidget with EcranMaquette {
             ],
             blocs: [
               const BlocTexte('Ordre du jour', gras: true),
-              BlocTexte('${r['ordreDuJour'] ?? ''}'),
+              // Le procès-verbal est un document rédigé (éditeur riche, 25/11/2026) : imprimé avec sa mise en forme, sinon son texte brut.
+              blocTexteOuRiche(r, 'ordreDuJour', vide: ''),
               if (futur)
                 const BlocTexte('Les personnes concernées sont priées de bien vouloir prendre toutes dispositions utiles pour prendre part à cette réunion.')
               else ...[
                 const BlocTexte('Résolutions adoptées', gras: true),
-                BlocTexte(matVrai(r['resolutions']) ? '${r['resolutions']}' : 'Aucune résolution consignée.'),
+                blocTexteOuRiche(r, 'resolutions', vide: 'Aucune résolution consignée.'),
                 BlocTexte('Nombre de participants : ${matTexteNombre(r['participants'])}'),
               ],
             ],

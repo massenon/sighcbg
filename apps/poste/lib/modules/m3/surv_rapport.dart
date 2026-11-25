@@ -42,7 +42,8 @@ class EcranRapport extends StatelessWidget with EcranMaquette {
     ('diagnosticSortie', 'Diagnostic de sortie'),
   ];
 
-  /// [riche] : une rubrique RÉDIGÉE du rapport (anamnèse, examen physique, évolution) passe à l'éditeur riche (audit du 25/11/2026), texte brut gardé sous son nom, Delta sous `<nom>Riche`.
+  /// [riche] : une rubrique RÉDIGÉE du rapport (anamnèse, examen physique, évolution ; hypothèses, traitements et examens paracliniques depuis la décision de la Direction du 25/11/2026) passe à
+  /// l'éditeur riche, texte brut gardé sous son nom, Delta sous `<nom>Riche`. Le motif et les deux diagnostics restent des champs courts.
   static ChampDef _zone(String nom, String libelle, int lignes, {bool requis = false, String? aide, bool riche = false}) => ChampDef(
       nom: nom,
       libelle: libelle,
@@ -66,13 +67,13 @@ class EcranRapport extends StatelessWidget with EcranMaquette {
         _zone('anamnese', 'Anamnèse', 4, requis: true, riche: true),
         _zone('examenPhysique', 'Examen physique', 5, requis: true, riche: true),
         _zone('hypotheses', 'Hypothèses diagnostiques', 2,
-            requis: true, aide: 'Ce que l’on suspecte à l’entrée — à distinguer du diagnostic retenu.'),
-        _zone('traitementEntree', 'Traitement d’entrée', 3, requis: true),
-        _zone('examensParacliniques', 'Examens paracliniques', 3),
+            requis: true, aide: 'Ce que l’on suspecte à l’entrée — à distinguer du diagnostic retenu.', riche: true),
+        _zone('traitementEntree', 'Traitement d’entrée', 3, requis: true, riche: true),
+        _zone('examensParacliniques', 'Examens paracliniques', 3, riche: true),
         _zone('diagnosticRetenu', 'Diagnostic retenu', 2, requis: true, aide: 'Ce que les examens ont confirmé.'),
-        _zone('traitementReajuste', 'Traitement réajusté', 4),
+        _zone('traitementReajuste', 'Traitement réajusté', 4, riche: true),
         _zone('evolution', 'Évolution et traitement des complications', 4, riche: true),
-        _zone('traitementSortie', 'Traitement de sortie', 3),
+        _zone('traitementSortie', 'Traitement de sortie', 3, riche: true),
         _zone('diagnosticSortie', 'Diagnostic de sortie', 2,
             requis: true, aide: 'Tient compte de l’évolution et des complications.'),
         ChampDef(
@@ -135,7 +136,8 @@ class EcranRapport extends StatelessWidget with EcranMaquette {
               for (final x in rubriques)
                 if (vrai(r[x.$1])) ...[
                   BlocTexte('${x.$2} :', gras: true),
-                  BlocTexte('${r[x.$1]}'),
+                  // Une rubrique rédigée s'imprime avec sa mise en forme (éditeur riche) ; une rubrique simple, ou une fiche d'avant, en texte brut.
+                  blocTexteOuRiche(r, x.$1),
                 ],
             ],
             signatures: [Signature('Le Médecin traitant', nom: '${r['medecin']}', mention: 'Signature et cachet')],

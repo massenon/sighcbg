@@ -138,6 +138,8 @@ void main() {
         for (final k in {...att.keys, ...f.keys}) {
           if (ignores.contains(k)) continue;
           if (k == 'patientId' || k == 'mereId') continue;
+          // La mise en forme d'un texte rédigé (`<nom>Riche`, éditeur riche du 25/11/2026) est rangée à côté du texte brut : la maquette ne la connaissait pas, le texte brut, lui, est comparé.
+          if (k.endsWith('Riche')) continue;
           expect(egal(f[k], att[k]), isTrue, reason: '$k : écrit ${f[k]}, maquette ${att[k]}');
         }
         await t.pump(const Duration(seconds: 1));

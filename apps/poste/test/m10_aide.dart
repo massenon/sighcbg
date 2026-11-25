@@ -110,6 +110,8 @@ void fichesEgales(M obtenue, M attendue, {Set<String> ignores = const {}}) {
   const tous = {'id', '_creePar', '_creeLe', '_modifiePar', '_modifieLe', 'statut', '_motifArchivage', 'statutAvantArchivage'};
   for (final k in {...obtenue.keys, ...attendue.keys}) {
     if (tous.contains(k) || ignores.contains(k)) continue;
+    // La mise en forme d'un texte rédigé (`<nom>Riche`, éditeur riche du 25/11/2026) est rangée à côté du texte brut : la maquette ne la connaissait pas, le texte brut est comparé.
+    if (k.endsWith('Riche')) continue;
     if ((obtenue[k] == null || obtenue[k] == '') && (attendue[k] == null || attendue[k] == '')) continue;
     expect(egal(obtenue[k], attendue[k]), isTrue, reason: '$k : écrit ${obtenue[k]}, maquette ${attendue[k]}');
   }

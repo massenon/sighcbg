@@ -220,7 +220,7 @@ class _EtatFiche extends State<EcranFicheConsultation> {
       const ChampDef(
           nom: 'hypotheses',
           libelle: 'Hypothèses diagnostiques',
-          type: TypeChamp.textarea,
+          type: TypeChamp.texteRiche, stockageTexte: true,
           lignes: 2,
           col: _plein),
       ChampDef(
@@ -242,7 +242,7 @@ class _EtatFiche extends State<EcranFicheConsultation> {
       const ChampDef(
           nom: 'traitementEmblee',
           libelle: 'Traitement d’emblée',
-          type: TypeChamp.textarea,
+          type: TypeChamp.texteRiche, stockageTexte: true,
           lignes: 2,
           col: _plein,
           aide: 'Si nécessaire avant les résultats.'),

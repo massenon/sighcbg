@@ -93,7 +93,11 @@ String? specRefusCode(String code, Iterable<String> existants) {
 /// Un champ du formulaire engendré. `type` : `section` · `texte` · `textarea` · `nombre` · `select` · `date`.
 class SpecChamp {
   const SpecChamp(this.nom, this.libelle, this.type,
-      {this.requis = false, this.plein = false, this.options = const [], this.aide, this.min, this.max, this.lignes = 3});
+      {this.requis = false, this.plein = false, this.options = const [], this.aide, this.min, this.max, this.lignes = 3, this.riche = false});
+
+  /// Un texte RÉDIGÉ (question « longtexte », conduite à tenir) : l'éditeur riche (décision de la Direction du 25/11/2026, toutes les spécialités), texte brut gardé sous [nom], mise en
+  /// forme rangée à côté sous `<nom>Riche`. Les champs courts (antécédents de deux lignes, diagnostic) restent simples.
+  final bool riche;
   final String nom;
   final String libelle;
   final String type;
@@ -108,6 +112,9 @@ class SpecChamp {
 
 const specPrefixeQuestion = 'q_';
 const specPrefixeExamen = 'ex.';
+
+/// Le suffixe du champ qui porte la mise en forme d'un texte rédigé (`ChampDef.nomRiche` du kit du poste).
+const specSuffixeRiche = 'Riche';
 const specChampsAntecedents = [
   ('ant_medicaux', 'Antécédents médicaux'),
   ('ant_chirurgicaux', 'Antécédents chirurgicaux'),
@@ -136,7 +143,7 @@ List<SpecChamp> specChampsDepuisModele(Object? modele) {
             requis: requis, plein: plein, min: min, max: max, aide: _vrai(q['aide']) ? '${q['aide']}' : null),
         'choix' || 'oui_non' => SpecChamp(nom, '${q['libelle']}', 'select',
             requis: requis, plein: plein, options: type == 'oui_non' && options.isEmpty ? const ['Oui', 'Non'] : options, aide: _vrai(q['aide']) ? '${q['aide']}' : null),
-        'longtexte' => SpecChamp(nom, '${q['libelle']}', 'textarea', requis: requis, plein: true, lignes: 3, aide: _vrai(q['aide']) ? '${q['aide']}' : null),
+        'longtexte' => SpecChamp(nom, '${q['libelle']}', 'textarea', requis: requis, plein: true, lignes: 3, aide: _vrai(q['aide']) ? '${q['aide']}' : null, riche: true),
         'date' => SpecChamp(nom, '${q['libelle']}', 'date', requis: requis, plein: plein),
         _ => SpecChamp(nom, '${q['libelle']}', 'texte', requis: requis, plein: plein, aide: _vrai(q['aide']) ? '${q['aide']}' : null),
       });
@@ -163,7 +170,7 @@ List<SpecChamp> specChampsDepuisModele(Object? modele) {
   }
   champs.add(const SpecChamp('', 'Conclusion', 'section', plein: true));
   champs.add(const SpecChamp('diagnostic', 'Diagnostic retenu', 'texte', requis: true, plein: true));
-  champs.add(const SpecChamp('conduite', 'Conduite à tenir', 'textarea', plein: true, lignes: 3));
+  champs.add(const SpecChamp('conduite', 'Conduite à tenir', 'textarea', plein: true, lignes: 3, riche: true));
   return champs;
 }
 
@@ -210,7 +217,10 @@ Map<String, Object?> specModeleDepuisQuestions(List<FicheSp> questions, {List<St
 
 /// Ce que le formulaire a recueilli, rangé comme la consultation le garde.
 class SpecSaisie {
-  const SpecSaisie({required this.reponses, required this.examensPhysiques, required this.antecedents, required this.diagnostic, required this.conduite});
+  const SpecSaisie({required this.reponses, required this.examensPhysiques, required this.antecedents, required this.diagnostic, required this.conduite, this.riches = const {}});
+
+  /// La MISE EN FORME des textes rédigés (`nom du champ → document Delta`) : `conduite`, et les questions « longtexte » (`q_<code>`).
+  final Map<String, String> riches;
 
   /// `code de question → valeur` (un nombre reste un nombre) ; une réponse vide n'est pas écrite.
   final Map<String, Object?> reponses;
@@ -230,9 +240,15 @@ SpecSaisie specSeparer(Object? modele, Map<String, Object?> valeurs) {
     for (final s in _liste((modele as Map?)?['sections']))
       for (final q in _liste(s['champs'])) '${q['code']}': '${q['type']}'
   };
+  final riches = <String, String>{};
   for (final e in valeurs.entries) {
     final v = e.value;
     if (v == null || v == '' || (v is List && v.isEmpty)) continue;
+    // La mise en forme d'un texte rédigé (`<nom>Riche`) est rangée à part, jamais prise pour une réponse.
+    if (e.key.endsWith(specSuffixeRiche)) {
+      riches[e.key.substring(0, e.key.length - specSuffixeRiche.length)] = '$v';
+      continue;
+    }
     if (e.key.startsWith(specPrefixeQuestion)) {
       final code = e.key.substring(specPrefixeQuestion.length);
       reponses[code] = types[code] == 'nombre' ? nombreOuZero(v) : v;
@@ -251,7 +267,8 @@ SpecSaisie specSeparer(Object? modele, Map<String, Object?> valeurs) {
       examensPhysiques: examens,
       antecedents: antecedents,
       diagnostic: _txt(valeurs['diagnostic']),
-      conduite: _txt(valeurs['conduite']));
+      conduite: _txt(valeurs['conduite']),
+      riches: riches);
 }
 
 /// Le refus nommé d'une saisie, `null` si elle convient : le diagnostic est obligatoire (sans lui, la consultation n'a rien conclu) et chaque nombre
@@ -338,6 +355,13 @@ FicheSp specNouvelleConsultation({
     'reponses': saisie.reponses,
     if (saisie.examensPhysiques.isNotEmpty) 'examensPhysiques': saisie.examensPhysiques,
     if (saisie.antecedents.isNotEmpty) 'antecedentsSaisis': saisie.antecedents,
+    // La mise en forme des textes rédigés, à côté du texte brut : `conduiteRiche`, et `reponsesRiche` (code de question → document) pour les questions rédigées.
+    if (saisie.riches['conduite'] != null) 'conduiteRiche': saisie.riches['conduite'],
+    if (saisie.riches.keys.any((k) => k.startsWith(specPrefixeQuestion)))
+      'reponsesRiche': {
+        for (final e in saisie.riches.entries)
+          if (e.key.startsWith(specPrefixeQuestion)) e.key.substring(specPrefixeQuestion.length): e.value
+      },
     'tarif': tarif ?? 0,
   };
 }

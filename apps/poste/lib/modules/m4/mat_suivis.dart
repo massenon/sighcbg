@@ -345,11 +345,11 @@ class EcranCpon extends StatelessWidget with EcranMaquette {
         const ChampDef(nom: 'hpp', libelle: 'Hémorragie du post-partum (HPP)', type: TypeChamp.case_),
         const ChampDef.section('Examen et suites'),
         const ChampDef(
-            nom: 'examen', libelle: 'Examen clinique (TA, T°, utérus, lochies, seins)', type: TypeChamp.textarea, lignes: 2, col: ColChamp.plein),
+            nom: 'examen', libelle: 'Examen clinique (TA, T°, utérus, lochies, seins)', type: TypeChamp.texteRiche, stockageTexte: true, lignes: 2, col: ColChamp.plein),
         const ChampDef(nom: 'supplementation', libelle: 'Supplémentation (Vit A, fer, folates)'),
         const ChampDef(nom: 'conseilPF', libelle: 'Conseil et adoption PF post-partum', type: TypeChamp.case_),
         const ChampDef(
-            nom: 'etatNouveauNe', libelle: 'État du nouveau-né (poids, ictère, cordon, allaitement)', type: TypeChamp.textarea, lignes: 2, col: ColChamp.plein),
+            nom: 'etatNouveauNe', libelle: 'État du nouveau-né (poids, ictère, cordon, allaitement)', type: TypeChamp.texteRiche, stockageTexte: true, lignes: 2, col: ColChamp.plein),
         ChampDef(nom: 'sageFemme', libelle: 'Sage-femme', type: TypeChamp.select, requis: true, options: matSagesFemmes(m)),
       ],
       valeursInitiales: () => {},
@@ -859,7 +859,7 @@ class EcranSoinsCuratifs extends StatelessWidget with EcranMaquette {
         const ChampDef(nom: 'date', libelle: 'Date', type: TypeChamp.date, requis: true),
         ChampDef(nom: 'trancheAge', libelle: 'Tranche d’âge', type: TypeChamp.select, options: _opts(matTranchesAgeCuratif)),
         const ChampDef(
-            nom: 'symptomes', libelle: 'Symptômes et signes (si toux, préciser la durée)', type: TypeChamp.textarea, lignes: 2, col: ColChamp.plein),
+            nom: 'symptomes', libelle: 'Symptômes et signes (si toux, préciser la durée)', type: TypeChamp.texteRiche, stockageTexte: true, lignes: 2, col: ColChamp.plein),
         const ChampDef(nom: 'diagnostic', libelle: 'Diagnostic', requis: true),
         const ChampDef(nom: 'traitement', libelle: 'Traitement / posologie'),
         const ChampDef(nom: 'mildaDelivree', libelle: 'MILDA délivrée', type: TypeChamp.case_),

@@ -426,7 +426,7 @@ class _EtatDossierNouveau extends State<EcranDossierConsultationNouveau> {
       ChampDef(
           nom: 'traitementEnCours',
           libelle: 'Traitements en cours et habituels',
-          type: TypeChamp.textarea,
+          type: TypeChamp.texteRiche, stockageTexte: true,
           lignes: 2,
           col: _plein,
           aide: 'Y compris l’automédication — c’est elle qu’on oublie.'),
@@ -469,7 +469,7 @@ class _EtatDossierNouveau extends State<EcranDossierConsultationNouveau> {
       ChampDef(
           nom: 'enqueteSociale',
           libelle: 'Enquête sociale',
-          type: TypeChamp.textarea,
+          type: TypeChamp.texteRiche, stockageTexte: true,
           lignes: 2,
           col: _plein),
     ], _chaines(r));
@@ -557,7 +557,7 @@ class _EtatDossierNouveau extends State<EcranDossierConsultationNouveau> {
         ChampDef(
             nom: rub,
             libelle: _libChirSaisie[rub] ?? rub,
-            type: TypeChamp.textarea,
+            type: TypeChamp.texteRiche, stockageTexte: true,
             lignes: 2)
     ], _chaines(r));
     _pret = true;
