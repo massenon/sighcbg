@@ -46,11 +46,11 @@ void main() {
 
   String empreinteFiches(Magasin m) => jsonEncode(m.collection(colFichesAide).toutes);
 
-  casM14('les neuf fiches « à valider » : l’écran des fiches les marque « Écrite, en attente de validation » ; l’assistant s’ouvre, trouve la fiche et REFUSE de la citer, nommément', (t) async {
+  casM14('les neuf fiches sont VALIDÉES (Direction, 25/11/2026) : l’écran les marque ; l’assistant s’ouvre, trouve la fiche et la CITE avec son validateur', (t) async {
     final m = magasin();
     await ouvrirM14(t, m, 'cfg-fiches-aide', role: validateur);
-    expect(find.text('Écrite, en attente de validation'), findsNWidgets(9), reason: 'les neuf fiches sont marquées en attente de validation');
-    expect(find.textContaining('9 rédigée(s), 0 validée(s)'), findsOneWidget);
+    expect(find.text('Écrite, en attente de validation'), findsNothing, reason: 'aucune fiche livrée n’attend de validation');
+    expect(find.textContaining('9 rédigées, 9 validées'), findsOneWidget);
     final avant = empreinteFiches(m);
     await t.pumpWidget(const SizedBox());
     await ouvrirM14(t, m, 'sup-assistant', role: validateur);
@@ -58,10 +58,9 @@ void main() {
     for (final question in [q99, 'avoir facture']) {
       await _demander(t, question);
       final tx = _textes(t);
-      expect(tx, contains('Pas de fiche validée'), reason: '« $question » : une fiche proposée n’est jamais citée');
-      expect(tx, contains('fiche(s) correspondante(s) existent mais ne sont pas encore validées'), reason: 'la fiche est TROUVÉE, et son état est dit');
-      expect(tx, contains('Geste :'), reason: 'le refus nomme son geste');
-      expect(tx, isNot(contains('annule ou réduit une facture déjà émise')), reason: 'le contenu non validé n’est pas cité');
+      expect(tx, isNot(contains('Pas de fiche validée')), reason: '« $question » : la fiche est validée, elle est citée');
+      expect(tx, contains('annule ou réduit une facture déjà émise'), reason: 'le contenu validé est cité');
+      expect(tx, contains('Fiche validée par Direction le 25/11/2026'), reason: 'le validateur et la date sont dits');
     }
     expect(empreinteFiches(m), avant, reason: 'l’assistant n’écrit rien');
   });

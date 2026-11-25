@@ -16,6 +16,7 @@ import 'package:sigh_domaine/sigh_domaine.dart' show Droit;
 import 'package:sigh_poste/core/theme.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
+import 'package:sigh_poste/kit/qr_code.dart' show CleLisible;
 import 'package:sigh_poste/mere/client_mere.dart';
 import 'package:sigh_poste/modules/mere/mra_source.dart';
 import 'package:sigh_poste/modules/mere/mra_supervision.dart';
@@ -120,7 +121,7 @@ void main() {
       expect(find.byKey(const Key('mra-imprimer')), findsOneWidget);
       expect(find.byKey(const Key('mra-hors-batiment')), findsNothing, reason: 'la clé d’un poste hors du bâtiment ne concerne pas un téléphone');
       final code = t.widget<SelectableText>(find.byKey(const Key('mra-code'))).data!;
-      final cle = t.widget<SelectableText>(find.byKey(const Key('mra-cle'))).data!;
+      final cle = t.widget<CleLisible>(find.byKey(const Key('mra-cle'))).cle;
       expect(code, hasLength(8));
       expect(base64.decode(cle), hasLength(32), reason: 'la clé de la clinique (256 bits) à saisir sur le téléphone');
       await _toucher(t, find.widgetWithText(BoutonSigh, 'Fermer'));

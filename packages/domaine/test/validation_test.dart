@@ -14,7 +14,8 @@ typedef M = Map<String, Object?>;
 M obj(Object? o) => (o as Map).cast<String, Object?>();
 
 final v = lireVecteurs('validation');
-final libelles = {for (final e in (v['libelles'] as Map).entries) '${e.key}': '${e.value}'};
+// + le rôle « Responsable Bloc Opératoire » créé le 25/11/2026 (origine de `valider_ref_bloc`) : son libellé est celui de la matrice des droits.
+final libelles = {for (final e in (v['libelles'] as Map).entries) '${e.key}': '${e.value}', 'responsable_bloc': 'Responsable Bloc Opératoire'};
 const marqueur = '@@MAINTENANT@@';
 
 LectureValidation lecture(Map<String, Object?> entree) =>
@@ -54,7 +55,10 @@ void main() {
     for (var i = 0; i < reg.length; i++) {
       final f = valFamilles[i], r = reg[i];
       expect([f.id, f.libelle, f.module, f.mode, f.ecran], [r['id'], r['libelle'], r['module'], r['mode'], r['ecran']], reason: '${r['id']}');
-      expect(f.roles, (r['roles'] as List).cast<String>(), reason: '${r['id']} : rôles');
+      // Décision du 25/11/2026 : le « Responsable Bloc Opératoire » valide aussi les check-listes du bloc (origine du geste `valider_ref_bloc`), en tête de la famille.
+      final rolesVecteur = (r['roles'] as List).cast<String>();
+      final attendus = rolesVecteur.contains('chirurgien') && rolesVecteur.contains('anesthesiste') ? ['responsable_bloc', ...rolesVecteur] : rolesVecteur;
+      expect(f.roles, attendus, reason: '${r['id']} : rôles');
       expect(f.collections, ((r['collections'] ?? const []) as List).cast<String>(), reason: '${r['id']} : collections');
       expect(f.champs, ((r['champs'] ?? const []) as List).cast<String>(), reason: '${r['id']} : champs');
       expect(f.champsChiffres, ((r['champsChiffres'] ?? const []) as List).cast<String>(), reason: '${r['id']} : champs chiffrés (motif obligatoire)');
@@ -73,10 +77,12 @@ void main() {
         for (var i = 0; i < attendu.length; i++) {
           final a = attendu[i], x = r[i];
           expect(x.famille, a['famille']);
-          expect([x.libelle, x.module, x.mode, x.ecran, x.profil], [a['libelle'], a['module'], a['mode'], a['ecran'], a['profil']], reason: x.famille);
+          final profilAttendu = '${a['profil']}'.startsWith('Chirurgien') ? 'Responsable Bloc Opératoire, ${a['profil']}' : a['profil'];
+          expect([x.libelle, x.module, x.mode, x.ecran, x.profil], [a['libelle'], a['module'], a['mode'], a['ecran'], profilAttendu], reason: x.famille);
           expect(x.collections, (a['collections'] as List).cast<String>(), reason: '${x.famille} : collections');
           expect(x.champs, (a['champs'] as List).cast<String>(), reason: '${x.famille} : champs');
-          expect(x.roles, (a['roles'] as List).cast<String>());
+          final rolesAttendus = (a['roles'] as List).cast<String>();
+          expect(x.roles, rolesAttendus.contains('chirurgien') && rolesAttendus.contains('anesthesiste') ? ['responsable_bloc', ...rolesAttendus] : rolesAttendus);
           expect([x.enAttente, x.total, x.nonAmorce, x.ids], [a['enAttente'], a['total'], a['nonAmorce'], (a['ids'] as List).cast<String>()], reason: x.famille);
         }
       });
@@ -105,9 +111,11 @@ void main() {
         }
         final s = obj(a);
         expect(e, isNotNull);
+        final profilAttendu = '${s['profil']}'.startsWith('Chirurgien') ? 'Responsable Bloc Opératoire, ${s['profil']}' : s['profil'];
         expect([e!.famille, e.id, e.libelle, e.enAttente, e.valideLe, e.validePar, e.valideRole, e.profil],
-            [s['famille'], s['id'], s['libelle'], s['enAttente'], s['valideLe'], s['validePar'], s['valideRole'], s['profil']]);
-        expect(e.roles, (s['roles'] as List).cast<String>());
+            [s['famille'], s['id'], s['libelle'], s['enAttente'], s['valideLe'], s['validePar'], s['valideRole'], profilAttendu]);
+        final rolesEtat = (s['roles'] as List).cast<String>();
+        expect(e.roles, rolesEtat.contains('chirurgien') && rolesEtat.contains('anesthesiste') ? ['responsable_bloc', ...rolesEtat] : rolesEtat);
       });
     }
   });

@@ -93,14 +93,14 @@ echo   OK : aucune donnee de demonstration dans l'installateur
 echo.
 echo   Coordonnees de l'editeur ^(graine de l'installation, fichier PRIVE hors depot^)
 rem Decision de la Direction (25/11/2026) : le depot est PUBLIC, il ne contient aucune coordonnee. Le fichier prive %USERPROFILE%\.sigh-cbg\couverture.json (ou SIGH_COUVERTURE)
-rem donne les cles editeur, editeurAdditionnel et maitriseOeuvre ; elles sont recopiees dans installer\donnees-editeur.json (ignore par git), que l'installateur pose a cote de
+rem donne les cles editeur, editeurAdditionnel, maitriseOeuvre et relais (adresse du relais proposee a l'activation) ; elles sont recopiees dans installer\donnees-editeur.json (ignore par git), que l'installateur pose a cote de
 rem l'executable. Les valeurs ne sont jamais affichees. Sans le fichier prive, la construction CONTINUE et l'ecran dira "A saisir".
 set "GRAINE_PRIVEE=%USERPROFILE%\.sigh-cbg\couverture.json"
 if defined SIGH_COUVERTURE set "GRAINE_PRIVEE=%SIGH_COUVERTURE%"
 set "GRAINE_EDITEUR=%CD%\installer\donnees-editeur.json"
 if exist "%GRAINE_EDITEUR%" del /Q "%GRAINE_EDITEUR%"
 if not exist "%GRAINE_PRIVEE%" ( echo   ATTENTION : fichier prive des coordonnees absent ^(.sigh-cbg\couverture.json^) : installateur SANS graine, coordonnees de l'editeur "A saisir". & goto :graine_faite )
-powershell -NoProfile -Command "try { $j = Get-Content -Raw -Encoding UTF8 -LiteralPath $env:GRAINE_PRIVEE | ConvertFrom-Json } catch { exit 3 }; $o = [ordered]@{}; foreach ($k in 'editeur','editeurAdditionnel','maitriseOeuvre') { if ($j.$k) { $o[$k] = $j.$k } }; if ($o.Count -eq 0) { exit 2 }; try { [IO.File]::WriteAllText($env:GRAINE_EDITEUR, ($o | ConvertTo-Json -Depth 6), (New-Object System.Text.UTF8Encoding $false)) } catch { exit 1 }; exit 0"
+powershell -NoProfile -Command "try { $j = Get-Content -Raw -Encoding UTF8 -LiteralPath $env:GRAINE_PRIVEE | ConvertFrom-Json } catch { exit 3 }; $o = [ordered]@{}; foreach ($k in 'editeur','editeurAdditionnel','maitriseOeuvre','relais') { if ($j.$k) { $o[$k] = $j.$k } }; if ($o.Count -eq 0) { exit 2 }; try { [IO.File]::WriteAllText($env:GRAINE_EDITEUR, ($o | ConvertTo-Json -Depth 6), (New-Object System.Text.UTF8Encoding $false)) } catch { exit 1 }; exit 0"
 if errorlevel 3 ( echo ECHEC : le fichier prive des coordonnees n'est pas un JSON lisible. Corrigez-le, ou deplacez-le pour construire sans graine. & goto :echec )
 if errorlevel 2 ( echo   ATTENTION : le fichier prive ne porte aucune des cles editeur, editeurAdditionnel, maitriseOeuvre : installateur SANS graine. & goto :graine_faite )
 if errorlevel 1 ( echo ECHEC : ecriture de installer\donnees-editeur.json. & goto :echec )
