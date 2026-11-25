@@ -213,10 +213,24 @@ void main() {
   });
 
   group('le service affecté au code d’appairage', () {
-    test('facultatif ; inconnu du plan : refus nommé ; réservé au soignant', () {
+    test('obligatoire si la fonction ouvre « Mon service » (essai du 25/11/2026) ; inconnu du plan : refus nommé ; réservé au soignant', () {
       final svc = hosServicesDeSoins().first;
       expect(mobRefusAffectation('soignant', 'infirmier', service: svc), isNull);
-      expect(mobRefusAffectation('soignant', 'infirmier'), isNull);
+      final r = mobRefusAffectation('soignant', 'infirmier')!;
+      expect((r.code, r.geste.isNotEmpty, r.motif.contains('Mon service')), ('SERVICE_REQUIS', true, true));
+      expect(mobRefusAffectation('soignant', 'sage_femme', service: '  ')!.code, 'SERVICE_REQUIS');
+      expect(mobRefusAffectation('soignant', 'aide_soignant')!.code, 'SERVICE_REQUIS');
+      // Le médecin n'ouvre pas « Mon service » (écrans du simulateur, rien d'ajouté) : pas de service exigé ; ni la réception, ni la Direction.
+      expect(mobRefusAffectation('soignant', 'medecin'), isNull);
+      expect(mobRefusAffectation('reception', ''), isNull);
+      expect(mobRefusAffectation(mobProfilDirection, 'direction'), isNull);
+      // La règle se DÉRIVE des écrans du profil, jamais d'une liste de fonctions : elle suit l'écran « Mon service ».
+      for (final f in mobFonctions) {
+        expect(mobServiceRequis('soignant', f), mobEcranOuvertAuProfil(mobProfilSimulateur(f), mobEcranMonService), reason: f);
+      }
+      expect(mobServiceRequis('reception', 'infirmier'), isFalse);
+      // Une fonction inconnue reste refusée comme telle (le refus du service ne la masque pas).
+      expect(mobRefusAffectation('soignant', '')!.code, 'fonction_inconnue');
       expect(mobRefusAffectation('soignant', 'infirmier', service: 'Aile inconnue')!.code, 'service_inconnu');
       expect(mobRefusAffectation('reception', '', service: svc)!.code, 'service_non_applicable');
       expect(mobRefusServiceNonAffecte.code, 'SERVICE_NON_AFFECTE');

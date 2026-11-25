@@ -24,7 +24,8 @@ import 'mob_bornes.dart';
 import '../droits/gestes_reserves.dart' show DroitsGestes, gesteConsulterTableauMobile;
 import 'mob_direction.dart' show mobFonctionsDirection, mobProfilDirection;
 import 'mob_donnees.dart';
-import 'mob_service.dart' show mobRefusServiceAffecte;
+import 'mob_service.dart' show mobEcranMonService, mobRefusServiceAffecte, mobRefusServiceRequis;
+import 'mob_suite.dart' show mobEcranOuvertAuProfil;
 
 /// Fiche d'une collection telle que le lot la livre (`data` du journal).
 typedef MobFiche = Map<String, Object?>;
@@ -120,8 +121,16 @@ RefusMobile? mobRefusAffectation(String profil, String fonction, {DroitsGestes? 
   if (!mobFonctions.contains(fonction)) {
     return RefusMobile('fonction_inconnue', 'Fonction « ${fonction.isEmpty ? 'vide' : fonction} » inconnue : choisir parmi ${mobFonctions.join(', ')}.', 'Choisir la fonction du soignant dans la liste');
   }
+  // ESSAI PILOTÉ DU 25/11/2026 : un soignant dont la fonction ouvre « Mon service », appairé sans service, donnait un téléphone connecté mais inutilisable. Le service est OBLIGATOIRE pour lui.
+  if ((service ?? '').trim().isEmpty && mobServiceRequis(profil, fonction)) return mobRefusServiceRequis;
   return null;
 }
+
+/// LE SERVICE EST-IL OBLIGATOIRE à l'émission du code (essai piloté du 25/11/2026) ? Vrai quand le profil du code porte un service (seul le soignant en porte un, voir
+/// [mobRefusAffectation]) ET que la fonction ouvre l'écran « Mon service » sur le téléphone (écrans du profil du simulateur plus ceux que le logiciel ajoute,
+/// `mobEcransAjoutesAuProfil`). Aucune fonction n'est nommée ici : un médecin, qui n'ouvre pas « Mon service », ne l'exige pas ; la réception et la Direction non plus.
+bool mobServiceRequis(String profil, String fonction) =>
+    profil == 'soignant' && mobFonctions.contains(fonction) && mobEcranOuvertAuProfil(mobProfilSimulateur(fonction), mobEcranMonService);
 
 /// Le contrôle de la fonction ÉCRITE sur une pièce par un mobile soignant, refait par la mère à chaque dépôt avec la fonction qu'ELLE a fixée à
 /// l'appairage ([fixee], lue dans sa table des appareils). `null` : la pièce est recevable (une fonction non déclarée sur la pièce reçoit celle de

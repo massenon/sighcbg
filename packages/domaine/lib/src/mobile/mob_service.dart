@@ -64,6 +64,16 @@ const RefusMobile mobRefusServiceNonAffecte = RefusMobile(
     'Aucun service n’est affecté à ce téléphone : la mère ne sait pas de quel service (aile) il est, elle ne lui envoie donc aucun patient.',
     'Demander à l’administrateur de la clinique un nouveau code d’appairage qui nomme le service (console de la mère)');
 
+/// Le refus À L'ÉMISSION d'un code de soignant sans service, quand sa fonction ouvre « Mon service » (essai piloté du 25/11/2026 : le téléphone était connecté mais inutilisable).
+const RefusMobile mobRefusServiceRequis = RefusMobile(
+    'SERVICE_REQUIS',
+    'Le service du soignant est obligatoire : sa fonction ouvre « Mon service » et, sans service (aile), la mère ne lui enverrait aucun patient. Le téléphone serait connecté mais inutilisable.',
+    'Choisir le service du soignant dans la liste, puis générer le code');
+
+/// Ce que le téléphone ajoute au message de réappairage quand il a été appairé SANS service (cas d'un code émis avant le 25/11/2026) : ce qui marche encore, ce qui manque.
+const String mobExplicationSansService =
+    'Ce téléphone a été appairé sans service : « Mon service » n’a aucun patient à afficher. Les autres écrans restent utilisables. Le code d’un soignant nomme désormais son service.';
+
 const RefusMobile mobRefusMonServiceNonRecu = RefusMobile(
     'MON_SERVICE_NON_RECU',
     'Aucune vue du service n’a encore été reçue de la clinique : ce téléphone n’a rien à afficher.',
