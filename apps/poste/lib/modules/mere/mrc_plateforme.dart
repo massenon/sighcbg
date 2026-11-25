@@ -121,7 +121,7 @@ class _EtatMereService extends MrcEtatEcran<EcranMereService> {
             icone: LucideIcons.power,
             ton: _etatService() == 'En marche' ? TonSigh.succes : (_etatService() == '…' ? TonSigh.neutre : TonSigh.attention)),
         mrcKpi('Démarrage automatique', src.demarrageAutomatique(), forme: (s) => s),
-        mrcKpi<int>('Port', port, icone: LucideIcons.network),
+        mrcKpi<int>('Port', port, icone: LucideIcons.network, indice: src.sourcePort().disponible ? src.sourcePort().valeur : null),
       ]),
       const SizedBox(height: 16),
       Wrap(spacing: 8, runSpacing: 8, children: [
@@ -260,6 +260,13 @@ const String mrcReseauMereInjoignable = 'mere_injoignable';
 /// L'adresse à saisir sur un autre poste pour joindre la mère : `http://<adresse IPv4>:<port>` (règle de `ServiceInstallation.controlerAdresse`).
 String mrcAdresseASaisir(String ip, int port) => 'http://$ip:$port';
 
+/// Le nom de la règle de pare-feu que pose l'installateur (case « Autoriser les autres postes de la clinique à joindre cette mère », 25/11/2026) : le même à l'écran.
+String mrcNomReglePareFeu(String port) => 'SIGH-CBG, poste mère (port $port)';
+
+/// La commande de la règle entrante, profil Privé seulement, à lancer en administrateur si la case a été décochée à l'installation.
+String mrcCommandePareFeu(String port) =>
+    'netsh advfirewall firewall add rule name="${mrcNomReglePareFeu(port)}" dir=in action=allow protocol=TCP localport=$port profile=private';
+
 class EcranMereReseau extends StatefulWidget with EcranMaquette {
   const EcranMereReseau({super.key});
   @override
@@ -361,12 +368,14 @@ class _EtatMereReseau extends MrcEtatEcran<EcranMereReseau> {
     final postes = _postes;
     final ecoute = src.adresseEcoute();
     final p = port.disponible ? '${port.valeur}' : '<port>';
-    final pareFeu = 'netsh advfirewall firewall add rule name="SIGH-CBG mere" dir=in action=allow protocol=TCP localport=$p profile=private';
+    final pareFeu = mrcCommandePareFeu(p);
+    final source = src.sourcePort();
+    final refusPort = src.refusPort();
     const mono = TextStyle(fontFamily: 'LiberationMono', fontSize: 13, height: 20 / 13, color: JetonsShell.slate800);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       mrcBandeauPanne(panne),
       KpiGrilleSigh(kpis: [
-        mrcKpi<int>('Port', port, icone: LucideIcons.network),
+        mrcKpi<int>('Port', port, icone: LucideIcons.network, indice: source.disponible ? source.valeur : null),
         _kpiService(port, ecoute),
         KpiSigh(
             libelle: 'Adresses IPv4',
@@ -384,6 +393,11 @@ class _EtatMereReseau extends MrcEtatEcran<EcranMereReseau> {
                 : 'd’après le dernier contact (moins de $mrcSilencePosteMin min), pas un test réseau'),
       ]),
       const SizedBox(height: 16),
+      // UN REFUS DU PORT SE NOMME (25/11/2026) : port déjà pris au démarrage (`PORT_OCCUPE`) ou valeur de config-clinique.json ignorée (`PORT_INVALIDE`), avec le geste.
+      if (refusPort != null) ...[
+        NoteSigh(refusPort.texte, key: const Key('reseau:refus-port'), ton: TonSigh.danger, icone: LucideIcons.triangleAlert),
+        const SizedBox(height: 16),
+      ],
       if (ecoute.disponible && (ecoute.valeur ?? '').startsWith('127.')) ...[
         NoteSigh(
             'Le service n’écoute que sur ${ecoute.valeur} : aucun autre poste du réseau local ne peut le joindre tant que le moteur ne lie pas l’interface réseau. Les postes fileuls ne pourront pas synchroniser depuis une autre machine.',

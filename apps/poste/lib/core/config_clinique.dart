@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:sigh_sync/sigh_sync.dart' show ClientDemandeAcces, accesAdresseValide, accesNormaliserAdresse, accesNormaliserEmpreinte;
 
+import 'port_mere.dart';
+
 /// LA CONFIGURATION DE LA CLINIQUE POSÉE À L'INSTALLATION (demandes de la Direction du 24/11/2026, image 161) : le fichier `config-clinique.json` qui dit à un poste NEUF où joindre sa
 /// clinique, sans rien saisir au formulaire « Demander l'accès » :
 ///  * `relais` : l'adresse du relais web de la clinique (le chemin par défaut d'une demande d'accès) ;
@@ -13,9 +15,21 @@ import 'package:sigh_sync/sigh_sync.dart' show ClientDemandeAcces, accesAdresseV
 /// Qui l'écrit : l'INSTALLATEUR (page « Adresse du relais web de la clinique », ou `/RELAIS=https://…` en silencieux), à côté de l'exécutable ; l'ACTIVATION DE LA MÈRE (l'adresse du
 /// relais saisie) et le RATTACHEMENT d'un poste (la mère publie son relais et son empreinte), dans le dossier des données du poste. Lu au démarrage : le dossier des données d'abord,
 /// puis le dossier de l'exécutable. Aucune donnée de la clinique : des adresses et une empreinte publique.
+///  * `port` (facultatif, poste mère) : le port du service de la mère (décision du 25/11/2026), écrit par l'installateur (page « Port du service de la mère », `/PORT=`) ;
+///    une valeur hors de 1024 à 65535 est IGNORÉE (le défaut 9000 s'applique) et le refus `PORT_INVALIDE` le dit (voir `port_mere.dart`). Le port n'est JAMAIS recopié au
+///    dossier des données : l'installation en reste la seule source (une réinstallation qui change le port est suivie).
 class ConfigClinique {
-  const ConfigClinique({this.relais = '', this.mere = '', this.empreinte = ''});
+  const ConfigClinique({this.relais = '', this.mere = '', this.empreinte = '', this.port, this.portIgnore});
   final String relais, mere, empreinte;
+
+  /// Le port lu et valide (`null` : absent ou invalide).
+  final int? port;
+
+  /// La valeur de la clé `port` présente mais invalide (ignorée) ; `null` : aucune.
+  final Object? portIgnore;
+
+  /// Le port du service de la mère que cette configuration donne (source et refus nommé compris).
+  PortMere get portMere => resoudrePortMere(lu: port, brutIgnore: portIgnore);
 
   static const String nomFichier = 'config-clinique.json';
 
@@ -31,14 +45,26 @@ class ConfigClinique {
     }
 
     final e = accesNormaliserEmpreinte('${j['empreinte'] ?? ''}');
-    return ConfigClinique(relais: adresse(j['relais']), mere: adresse(j['mere']), empreinte: e.length == 16 ? e : '');
+    final brutPort = j['port'];
+    final port = portMereLu(brutPort);
+    return ConfigClinique(
+        relais: adresse(j['relais']),
+        mere: adresse(j['mere']),
+        empreinte: e.length == 16 ? e : '',
+        port: port,
+        portIgnore: port == null && brutPort != null && '$brutPort'.trim().isNotEmpty ? brutPort : null);
   }
 
+  /// Ce qui s'écrit au dossier des données : jamais le port (réglage de l'installation seule).
   Map<String, Object?> versJson() => {if (relais.isNotEmpty) 'relais': relais, if (mere.isNotEmpty) 'mere': mere, if (empreinte.isNotEmpty) 'empreinte': empreinte};
 
-  /// La configuration complétée par [autre] : les valeurs non vides d'[autre] l'emportent.
+  /// La configuration complétée par [autre] : les valeurs non vides d'[autre] l'emportent (un port valide d'[autre] l'emporte ; une valeur invalide n'efface pas un port valide).
   ConfigClinique completee(ConfigClinique autre) => ConfigClinique(
-      relais: autre.relais.isNotEmpty ? autre.relais : relais, mere: autre.mere.isNotEmpty ? autre.mere : mere, empreinte: autre.empreinte.isNotEmpty ? autre.empreinte : empreinte);
+      relais: autre.relais.isNotEmpty ? autre.relais : relais,
+      mere: autre.mere.isNotEmpty ? autre.mere : mere,
+      empreinte: autre.empreinte.isNotEmpty ? autre.empreinte : empreinte,
+      port: autre.port ?? port,
+      portIgnore: (autre.port ?? port) != null ? null : (autre.portIgnore ?? portIgnore));
 }
 
 /// La configuration de la clinique EN SERVICE sur ce poste (lue au démarrage par `main`, posée directement par les essais).
@@ -73,6 +99,8 @@ class ConfigCliniquePoste {
       '$dossierDonnees/${ConfigClinique.nomFichier}',
       if (dossierExecutable != null) '$dossierExecutable/${ConfigClinique.nomFichier}',
     ]);
+    // Le port du service de la mère en découle (clé `port`, sinon le défaut) : lu UNE fois, avant que la mère ne démarre.
+    PortMerePoste.valeur.value = valeur.value.portMere;
   }
 
   /// Complète la configuration en service et l'écrit au dossier des données (activation de la mère, rattachement d'un poste).

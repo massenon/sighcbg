@@ -7,7 +7,9 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../../core/config_poste.dart';
 import '../../core/controleur_poste.dart';
 import '../../core/identifiants.dart';
+import '../../core/lancement_poste.dart';
 import '../../core/parametres_poste.dart';
+import '../../core/port_mere.dart';
 import '../../donnees/magasin.dart';
 import '../../mere/activation.dart';
 import '../../mere/client_mere.dart';
@@ -72,7 +74,11 @@ abstract class MrcSources {
   MrcValeur<int> port() => const MrcValeur.indisponible('aucune adresse d’administration n’est configurée');
   MrcValeur<String> adresseAdmin() => const MrcValeur.indisponible('aucune adresse d’administration n’est configurée');
   MrcValeur<String> adresseEcoute() => const MrcValeur.indisponible('le moteur n’annonce pas son adresse d’écoute');
-  MrcValeur<String> demarrageAutomatique() => const MrcValeur.indisponible('le service Windows et l’unité systemd ne sont pas faits (E8, installateur)');
+  /// La SOURCE du port en service (« réglé par l’installation », « par défaut, à valider ») et le refus nommé du port (`PORT_INVALIDE`, `PORT_OCCUPE`) ; `null` : aucun.
+  MrcValeur<String> sourcePort() => const MrcValeur.indisponible('ce poste ne lit pas la configuration de la clinique');
+  RefusPortMere? refusPort() => null;
+  MrcValeur<String> demarrageAutomatique() => const MrcValeur.indisponible(
+      'tâche planifiée « SIGH-CBG, poste mère » posée par l’installateur, non lue par ce poste (Get-ScheduledTask) ; le vrai service Windows reste un chantier de réserve');
   Future<MrcResultat> arreter() async => const MrcResultat.refus('ce poste ne pilote pas le service de la mère');
   Future<MrcResultat> redemarrer() async => const MrcResultat.refus('ce poste ne pilote pas le service de la mère');
   Future<MrcResultat> desactiver(String secretMere) async => const MrcResultat.refus('ce poste ne pilote pas l’activation du mode mère');
@@ -161,6 +167,19 @@ class MrcSourcesReelles extends MrcSources {
   MrcValeur<int> port() => client == null || !client!.base.hasPort
       ? const MrcValeur.indisponible('aucune adresse d’administration n’est configurée')
       : MrcValeur.de(client!.base.port);
+
+  /// Le port lu par `main` (`config-clinique.json`, clé `port`, sinon le défaut) : sa source et son refus nommé.
+  @override
+  MrcValeur<String> sourcePort() => MrcValeur.de(PortMerePoste.valeur.value.libelleSource);
+
+  @override
+  RefusPortMere? refusPort() => PortMerePoste.valeur.value.refus;
+
+  /// Lancé par la tâche « à l’ouverture de session » (argument `--reduit`) : dit ; sinon la tâche n’est pas interrogée (aucune commande système lancée par l’écran).
+  @override
+  MrcValeur<String> demarrageAutomatique() => LancementPoste.reduit
+      ? const MrcValeur.de('À l’ouverture de session (lancé réduit)')
+      : super.demarrageAutomatique();
 
   @override
   MrcValeur<String> adresseAdmin() => client == null

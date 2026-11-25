@@ -26,7 +26,7 @@ class ErreurHorsSite implements Exception {
   String toString() => refus.toString();
 }
 
-/// La source réelle : le service de la mère sur cette machine (`http://127.0.0.1:9000`), avec son secret d'administration.
+/// La source réelle : le service de la mère sur cette machine (`http://127.0.0.1:<port de la mère>`, 9000 par défaut), avec son secret d'administration.
 class SourceHorsSiteHttp implements SourceHorsSite {
   SourceHorsSiteHttp({required this.base, required this.admin, http.Client? client}) : _c = client ?? http.Client();
   final Uri base;
