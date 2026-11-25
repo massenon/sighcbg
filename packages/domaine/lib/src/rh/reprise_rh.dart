@@ -13,6 +13,7 @@ library;
 
 import 'affectation_poste.dart';
 import 'remuneration.dart';
+import 'grille_salariale.dart' show champsDecisionGrille, decisionGrilleRejetee, decisionGrilleValidee, grilleEstProposition;
 
 /// Les trois collections du lot.
 const String colAffectations = 'affectations';
@@ -447,7 +448,19 @@ String? gardeLigneRemunerationRh(String operation, Map<String, Object?> fiche, M
 }
 
 /// LA GARDE DES GRILLES SALARIALES : une version datée ne se réécrit jamais et ne s'archive pas sur place (on ajoute une version, avec sa date d'effet) ; elle naît avec une date d'effet.
-String? gardeGrilleSalarialeRh(String operation, Map<String, Object?> fiche) {
+/// Seule exception (Direction, 25/11/2026) : la DÉCISION d'une version PROPOSÉE ([grilleEstProposition]) s'y inscrit — validée ou rejetée, par un autre agent que son auteur, rien d'autre ne
+/// change ([champsDecisionGrille]). [avant] : la fiche enregistrée (`null` : aucune exception).
+String? gardeGrilleSalarialeRh(String operation, Map<String, Object?> fiche, [Map<String, Object?>? avant]) {
+  if (operation == 'modifier' && avant != null && grilleEstProposition(avant)) {
+    final changes = {for (final k in {...avant.keys, ...fiche.keys}) if ('${avant[k]}' != '${fiche[k]}') k};
+    final decision = (fiche['decision'] == decisionGrilleValidee || fiche['decision'] == decisionGrilleRejetee) && changes.every(champsDecisionGrille.contains);
+    if (decision) {
+      if ('${fiche['validateur'] ?? ''}'.trim().toLowerCase() == '${avant['auteur'] ?? ''}'.trim().toLowerCase()) {
+        return _motif('VALIDATEUR_EST_AUTEUR', 'Le valideur ne peut pas être l’auteur de la version proposée.', 'Faire valider la version par un autre agent habilité.');
+      }
+      return null;
+    }
+  }
   if (operation == 'modifier' || operation == 'archiver') {
     return _motif('GRILLE_VERSION_IMMUABLE', 'Une version de la grille salariale ne se réécrit jamais.', 'Ajouter une nouvelle version datée de la grille.');
   }

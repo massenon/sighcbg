@@ -224,7 +224,8 @@ class RemunerationsPoste {
     final iso = _iso(date);
     final enVigueur = [
       for (final v in versions)
-        if ('${v['dateEffet'] ?? ''}'.isEmpty || '${v['dateEffet']}'.substring(0, 10).compareTo(iso) <= 0) v
+        // Une version REJETÉE reste lisible (onglet « Versions datées ») mais n'est jamais en vigueur (25/11/2026).
+        if (!grilleRejetee(v) && ('${v['dateEffet'] ?? ''}'.isEmpty || '${v['dateEffet']}'.substring(0, 10).compareTo(iso) <= 0)) v
     ]..sort((a, b) => '${a['dateEffet'] ?? ''}'.compareTo('${b['dateEffet'] ?? ''}'));
     if (enVigueur.isEmpty) return (grille: grilleParDefaut(), proposition: true, fiche: null);
     return (grille: GrilleSalariale.depuisFiche(enVigueur.last), proposition: false, fiche: enVigueur.last);
@@ -258,6 +259,39 @@ class RemunerationsPoste {
     } on EcritureRefusee catch (e) {
       return [RefusRh('ECRITURE_REFUSEE', e.motif, 'Corriger la saisie.')];
     }
+    return const [];
+  }
+
+  /// DÉCIDER d'une version PROPOSÉE de la grille (Direction, 25/11/2026) : valider, ou rejeter avec un motif ; jamais par son auteur. Contrôles du domaine ([controlerDecisionGrille]) ;
+  /// sur un fileul rattaché, le geste est DÉPOSÉ à la mère (action [rhActionDeciderGrille]). L'auteur est prévenu à la cloche, sans montant.
+  List<RefusRh> deciderVersionGrille({required bool peut, required String ficheId, required bool valider, required String valideur, required DateTime aujourdhui, String? motif}) {
+    final fiche = m.collection(colGrillesSalariales).parId(ficheId);
+    final refus = controlerDecisionGrille(fiche: fiche, peutValider: peut, valider: valider, valideur: valideur, motif: motif);
+    if (refus.isNotEmpty) return refus;
+    final effet = '${fiche!['dateEffet'] ?? ''}';
+    final libelleEffet = effet.length >= 10 ? dateFR(DateTime.parse(effet.substring(0, 10))) : '—';
+    final dep = deposer;
+    if (dep != null) {
+      final r = _refusDepot(dep({
+        'action': rhActionDeciderGrille,
+        'cible': ficheId,
+        'libelle': '${valider ? 'Validation' : 'Rejet'} de la version de la grille salariale (effet au $libelleEffet)',
+        'valeurs': {'valider': valider, if (motif != null && motif.trim().isNotEmpty) 'motif': motif.trim()},
+      }));
+      return r == null ? const [] : [r];
+    }
+    try {
+      m.collection(colGrillesSalariales).mettreAJour(ficheId, champsDecisionGrilleDe(valider: valider, valideur: valideur, date: _iso(aujourdhui), motif: motif));
+    } on EcritureRefusee catch (e) {
+      return [RefusRh('ECRITURE_REFUSEE', e.motif, 'Corriger la saisie.')];
+    }
+    _notifier(
+        type: 'grille_decidee',
+        poste: '$prefixePosteGeste$gesteRhReglerGrille',
+        libelle: valider ? 'Grille salariale validée (effet au $libelleEffet)' : 'Grille salariale rejetée (effet au $libelleEffet)',
+        detail: valider ? 'La version proposée par ${fiche['auteur'] ?? '—'} a été validée par $valideur.' : 'La version proposée par ${fiche['auteur'] ?? '—'} a été rejetée par $valideur. Le motif figure à l’onglet « Versions datées ».',
+        ecran: ecranGrilleSalariale,
+        reference: ficheId);
     return const [];
   }
 }
