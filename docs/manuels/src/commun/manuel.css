@@ -160,3 +160,24 @@ table td, table th { overflow-wrap: anywhere; }
 table { max-width: 100%; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
 img { max-width: 100%; height: auto; }
+
+/* LÉGENDES DE FIGURE (Direction, 25/11/2026 : « Figure 2.1 · L'écran Installation du poste d'un poste neuf » coupée un mot par ligne). Une légende est un BLOC
+   qui prend toute la largeur de sa figure (donc de l'image), sur une à deux lignes, alignée à gauche, numéro en gras. Elle ne se resserre jamais sur le mot le plus
+   long : aucune largeur « au contenu » (flex, inline-block, cellule de tableau), aucun retour forcé ni coupure dans les mots. Le numéro est engendré par compteur
+   dans TOUS les manuels ; le manuel administrateur le redéfinit (« Figure chapitre.n », annexes en lettres) avec les mêmes sélecteurs, chargés après : les
+   compteurs d'ici sont en :where() (spécificité nulle) pour ne jamais l'emporter sur les siens. generer.mjs mesure chaque légende au premier rendu. */
+figure { display: block; width: auto; max-width: 100%; min-width: 0; box-sizing: border-box; }
+figure > figcaption {
+  display: block; float: none; width: auto; max-width: none; min-width: 0; box-sizing: border-box;
+  white-space: normal; word-break: normal; overflow-wrap: normal; hyphens: manual; text-align: left; line-height: 1.4;
+}
+figure.schema > figcaption, .cat-capture > figcaption { text-align: center; }
+/* Une figure dans une rangée flexible garde sa largeur propre (téléphone) ou partage la rangée, jamais la largeur de son mot le plus long. */
+.paire > figure { flex: 0 1 auto; min-width: 0; }
+.paire > figure:not(.telephone) { flex: 1 1 0; }
+:where(main) { counter-reset: chapitre-leg figure-leg; }
+:where(main h1:not(.partie)) { counter-increment: chapitre-leg; counter-set: figure-leg 0; }
+:where(figure) { counter-increment: figure-leg; }
+:where(figure.sans-numero, .cat-capture) { counter-increment: none; }
+:where(figure figcaption)::before { content: 'Figure ' counter(chapitre-leg) '.' counter(figure-leg) ' · '; font-weight: 700; font-style: normal; color: var(--sante-900); }
+:where(figure.sans-numero figcaption, .cat-capture figcaption)::before { content: none; }
