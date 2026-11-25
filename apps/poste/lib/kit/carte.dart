@@ -144,16 +144,36 @@ class KpiSigh extends StatelessWidget {
       );
 }
 
+/// LE RYTHME D'ESPACEMENT DU KIT (échelle Tailwind de la maquette, pas de 4 px) : `gap-2` 8, `gap-3` 12, `space-y-4` 16, `p-5` 20, `space-y-6` 24.
+/// Entre deux blocs empilés d'un écran (bandeau d'état, rangée de compteurs, carte, tableau), l'écart vertical est UN de ces jetons : jamais 0 (blocs collés),
+/// jamais une valeur hors échelle. `kpi_rangees_test.dart` le mesure sur les écrans à rangée de compteurs.
+abstract final class EspaceSigh {
+  static const double s2 = 8;
+  static const double s3 = 12;
+  static const double s4 = 16;
+  static const double s5 = 20;
+  static const double s6 = 24;
+
+  /// Les écarts admis entre deux blocs empilés.
+  static const List<double> rythme = [s2, s3, s4, s5, s6];
+}
+
 /// `U.kpiGrid(specs, cols)` : grille gap 12, 4 colonnes en large (2 en dessous de 1024 px, 1 sous 640 px quand `serre`).
+/// [selonNombre] : autant de colonnes que de compteurs (quatre au plus) dès 1024 px, deux dès 640 px, une en dessous (consoles de la mère).
+/// Toutes les cartes d'une rangée ont la hauteur de la plus haute ([RangeesEgalesSigh]) : un compteur à sous-texte n'allonge jamais seul sa carte.
 class KpiGrilleSigh extends StatelessWidget {
-  const KpiGrilleSigh({super.key, required this.kpis, this.colonnes});
-  final List<KpiSigh> kpis;
+  const KpiGrilleSigh({super.key, required this.kpis, this.colonnes, this.selonNombre = false});
+  final List<Widget> kpis;
   final int? colonnes;
+  final bool selonNombre;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (_, c) {
-        final n = colonnes ?? (c.maxWidth >= 1024 ? 4 : 2);
-        return RangeesEgalesSigh(colonnes: n, enfants: kpis);
+        final n = colonnes ??
+            (selonNombre
+                ? (c.maxWidth >= 1024 ? kpis.length.clamp(1, 4) : (c.maxWidth >= 640 ? 2 : 1))
+                : (c.maxWidth >= 1024 ? 4 : 2));
+        return RangeesEgalesSigh(colonnes: n, enfants: kpis, espace: EspaceSigh.s3);
       });
 }
 

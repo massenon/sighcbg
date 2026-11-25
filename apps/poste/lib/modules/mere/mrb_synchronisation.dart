@@ -107,9 +107,13 @@ class _EtatSynchronisation extends MrbEtatEcran<EcranMrbSynchronisation, Map<Str
       lignes: mobiles,
     );
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    // Bords alignés (stretch) et bandeau d'état séparé de la rangée de compteurs par le rythme du kit (25/11/2026, image 182 : il y était collé).
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       mrbBandeauPanne(panne),
-      if (nonConnu) const NoteSigh('Le service de la mère ne propose pas cet état : rien n’est affiché plutôt que de présenter un voyant vert sans mesure.', ton: TonSigh.attention),
+      if (nonConnu)
+        const Padding(
+            padding: EdgeInsets.only(bottom: EspaceSigh.s3),
+            child: NoteSigh('Le service de la mère ne propose pas cet état : rien n’est affiché plutôt que de présenter un voyant vert sans mesure.', ton: TonSigh.attention)),
       mrbGrilleKpi([
         mrbKpi('Santé de la synchronisation', libelleNiveau(), indice: ouvert ? '${fileuls.length} poste(s) fileul, ${mobiles.length} téléphone(s)' : null, ton: mrbTon(niveau), icone: LucideIcons.refreshCw),
         mrbKpi('Mère (battement)', ouvert ? synchroLibelleEtat('${relais['mereEtat']}') : null,
