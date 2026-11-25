@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:sigh_domaine/sigh_domaine.dart';
@@ -17,6 +18,41 @@ class MrcResultat {
   const MrcResultat.refus(this.message) : ok = false;
   final bool ok;
   final String message;
+}
+
+/// Une adresse IPv4 de la machine : l'interface qui la porte, l'adresse, et son origine quand le système la dit (`dhcp`, `fixe`) ; `null` : non détectée.
+class MrcInterface {
+  const MrcInterface({this.nom, required this.adresse, this.origine});
+  final String? nom;
+  final String adresse;
+  final String? origine;
+
+  /// Une adresse « automatique » (169.254.x.x) : la machine n'a joint aucun serveur DHCP ; aucun autre poste ne la joindra par là.
+  bool get automatique => adresse.startsWith('169.254.');
+}
+
+/// Origine d'une adresse lue de `Get-NetIPAddress` (une ligne `adresse;PrefixOrigin` par adresse) : `Dhcp` → `dhcp`, `Manual` → `fixe`, le reste n'est pas conclu.
+Map<String, String> mrcOriginesWindows(String sortie) {
+  final r = <String, String>{};
+  for (final l in const LineSplitter().convert(sortie)) {
+    final p = l.trim().split(';');
+    if (p.length < 2) continue;
+    final o = p[1].trim().toLowerCase();
+    if (o == 'dhcp') r[p[0].trim()] = 'dhcp';
+    if (o == 'manual') r[p[0].trim()] = 'fixe';
+  }
+  return r;
+}
+
+/// Origine d'une adresse lue de `ip -4 -o addr show` (Linux) : le drapeau `dynamic` dit une adresse reçue du DHCP ; une adresse de portée globale sans lui est fixe.
+Map<String, String> mrcOriginesLinux(String sortie) {
+  final r = <String, String>{};
+  for (final l in const LineSplitter().convert(sortie)) {
+    final m = RegExp(r'inet (\d+\.\d+\.\d+\.\d+)/').firstMatch(l);
+    if (m == null || l.contains('scope host')) continue;
+    r[m.group(1)!] = l.contains(' dynamic') ? 'dhcp' : 'fixe';
+  }
+  return r;
 }
 
 /// Les sources des huit écrans : l'interface par laquelle ils lisent l'état et appellent les gestes. Injectable, pour tester sans réseau ni service
@@ -54,6 +90,13 @@ abstract class MrcSources {
   Future<List<String>> adressesLocales() async => const [];
   MrcValeur<String> certificatTls() => const MrcValeur.indisponible('état du certificat non connu');
   Future<MrcResultat> testerAcces(String hote, int port) async => const MrcResultat.refus('aucun test réseau n’est branché');
+
+  /// Les interfaces IPv4 de la machine : nom, adresse et ORIGINE de l'adresse (`dhcp` : adresse non fixe, `fixe` : saisie à la main ; `null` : non détectée). Par défaut : les adresses
+  /// de [adressesLocales], sans nom ni origine (l'écran ne dit alors rien de leur origine, il ne la devine pas).
+  Future<List<MrcInterface>> interfacesLocales() async => [for (final a in await adressesLocales()) MrcInterface(adresse: a)];
+
+  /// Le SERVICE DE LA MÈRE répond-il à [hote]:[port] ? Par défaut, le test d'accès TCP ([testerAcces]).
+  Future<MrcResultat> testerService(String hote, int port) => testerAcces(hote, port);
   Future<MrcResultat> renouvelerCertificat() async => const MrcResultat.refus('aucun certificat à renouveler');
 
   // --- Planificateur (M-18) -------------------------------------------------------------------------------------------------------------
@@ -196,6 +239,57 @@ class MrcSourcesReelles extends MrcSources {
       return MrcResultat.ok('$hote:$port répond depuis ce poste.');
     } catch (e) {
       return MrcResultat.refus('$hote:$port ne répond pas depuis ce poste ($e)');
+    }
+  }
+
+  @override
+  Future<List<MrcInterface>> interfacesLocales() async {
+    final origines = await _origines();
+    try {
+      final l = await NetworkInterface.list(type: InternetAddressType.IPv4, includeLoopback: false);
+      return [
+        for (final i in l)
+          for (final a in i.addresses) MrcInterface(nom: i.name, adresse: a.address, origine: origines[a.address])
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// L'origine des adresses (DHCP ou fixe) telle que le SYSTÈME la dit ; une commande absente ou muette rend une table vide (l'écran ne conclut rien).
+  Future<Map<String, String>> _origines() async {
+    try {
+      if (Platform.isWindows) {
+        final r = await Process.run('powershell', [
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          r'Get-NetIPAddress -AddressFamily IPv4 | ForEach-Object { "$($_.IPAddress);$($_.PrefixOrigin)" }'
+        ]).timeout(const Duration(seconds: 8));
+        return r.exitCode == 0 ? mrcOriginesWindows('${r.stdout}') : const {};
+      }
+      if (Platform.isLinux) {
+        final r = await Process.run('ip', ['-4', '-o', 'addr', 'show']).timeout(const Duration(seconds: 5));
+        return r.exitCode == 0 ? mrcOriginesLinux('${r.stdout}') : const {};
+      }
+    } catch (_) {/* commande absente : origine non détectée */}
+    return const {};
+  }
+
+  /// Le service de la mère répond-il ? `GET /acces/cle`, la route PUBLIQUE de la mère (aucun secret) : elle rend l'empreinte de la clinique. Un autre programme sur ce port n'y répond pas.
+  @override
+  Future<MrcResultat> testerService(String hote, int port) async {
+    final h = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+    try {
+      final req = await h.getUrl(Uri(scheme: 'http', host: hote, port: port, path: '/acces/cle')).timeout(const Duration(seconds: 3));
+      final rep = await req.close().timeout(const Duration(seconds: 3));
+      final corps = await utf8.decoder.bind(rep).join().timeout(const Duration(seconds: 3));
+      if (rep.statusCode == 200 && corps.contains('"kid"')) return MrcResultat.ok('$hote:$port répond : c’est le service de la mère.');
+      return MrcResultat.refus('$hote:$port répond, mais ce n’est pas le service de la mère (HTTP ${rep.statusCode})');
+    } catch (e) {
+      return MrcResultat.refus('$hote:$port ne répond pas depuis ce poste (${e.runtimeType})');
+    } finally {
+      h.close(force: true);
     }
   }
 

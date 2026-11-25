@@ -819,7 +819,7 @@ void main() {
   scenario('réseau local', (t) async {
     await _monterMere(t, 'mere-reseau', taille: const Size(1440, 1300));
     await _snap(t, 'reseau', 'mere-reseau');
-    await _toucher(t, _bouton('Tester depuis un poste'));
+    await _toucher(t, _bouton('Tester depuis cette machine'));
     await _snap(t, 'reseau-test', 'mere-reseau');
   });
 
