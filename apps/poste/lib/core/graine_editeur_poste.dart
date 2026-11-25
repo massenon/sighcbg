@@ -14,17 +14,36 @@ import 'service_parametres.dart';
 class GraineEditeurPoste {
   GraineEditeurPoste._();
 
-  /// Lit la graine de [dossierExecutable] ; `null` : fichier absent ou illisible (l'écran dit alors « À saisir »).
-  static Map<String, String>? lire(String dossierExecutable) {
+  /// Le JSON brut de la graine de [dossierExecutable] ; `null` : fichier absent ou illisible.
+  static Object? _json(String dossierExecutable) {
     final f = File('$dossierExecutable/$accFichierGraineEditeur');
     if (!f.existsSync()) return null;
     try {
       var texte = f.readAsStringSync();
       if (texte.startsWith('﻿')) texte = texte.substring(1);
-      return accReglagesDepuisGraineEditeur(jsonDecode(texte));
+      return jsonDecode(texte);
     } catch (_) {
       return null;
     }
+  }
+
+  /// Lit la graine de [dossierExecutable] ; `null` : fichier absent ou illisible (l'écran dit alors « À saisir »).
+  static Map<String, String>? lire(String dossierExecutable) {
+    final j = _json(dossierExecutable);
+    return j == null ? null : accReglagesDepuisGraineEditeur(j);
+  }
+
+  /// Le dossier où chercher la graine pour [relaisParDefaut] ; `null` : celui de l'exécutable (les essais le posent sur un dossier temporaire).
+  static String? dossierExecutable;
+
+  /// L'ADRESSE DU RELAIS PROPOSÉE PAR DÉFAUT dans « Activer la mère » (Direction, 25/11/2026) : la clé `relais` de la graine (écrite à la construction depuis le fichier
+  /// privé, jamais dans le dépôt), telle qu'on la tape (nom d'hôte, sans « https:// »). `null` (le champ reste vide) si le poste a DÉJÀ une adresse de relais réglée
+  /// ([relaisDejaRegle] : la configuration de la clinique, lue de `config-clinique.json`, ou posée par une activation), si la graine est absente, illisible ou sans adresse
+  /// valable. La graine ne fait que PROPOSER : rien n'est écrit tant que l'administrateur n'a pas activé la mère, et la valeur reste modifiable.
+  static String? relaisParDefaut({required String relaisDejaRegle, String? dossier}) {
+    if (relaisDejaRegle.trim().isNotEmpty) return null;
+    final d = dossier ?? dossierExecutable ?? File(Platform.resolvedExecutable).parent.path;
+    return accRelaisDepuisGraine(_json(d));
   }
 
   /// Applique la graine au registre des paramètres du magasin [m] (sur la mère : elle seule écrit la famille R, les fileuls la reçoivent). Rend le nombre de réglages écrits.

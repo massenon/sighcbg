@@ -11,7 +11,8 @@ Ce guide ne contient aucune valeur. Les valeurs ne vivent que dans un fichier pr
   - `editeur` : `titre`, `nom`, `fonction`, `telephones[]`, `courriels[]` ;
   - `editeurAdditionnel` : `titre`, `nom` ;
   - `maitriseOeuvre` : `titre`, `nom`, `description`, `projet` ;
-  - `version` : la ligne de version des manuels.
+  - `version` : la ligne de version des manuels ;
+  - `relais` (25/11/2026) : l'adresse https complète du relais de la clinique (`https://hôte`, sans chemin). Décision de la Direction du 25/11/2026 : le relais est déposé sur l'hébergement de la clinique, son adresse n'est écrite NULLE PART dans git. Absente : ignorée, avec un message (l'adresse se saisit alors à l'activation de la mère) ; autre chose qu'une adresse https : la construction s'arrête en le nommant, sans afficher la valeur.
 - Il ne se copie jamais dans le dépôt, ni dans un message de commit, une capture, un test ou une fixture.
 
 ## Construire tous les livrables
@@ -32,12 +33,19 @@ Le script lit le fichier privé (sans lui, il s'arrête : code 2), vérifie que 
 | Étape | Produit (hors git) | Lu par |
 |---|---|---|
 | 1. Manuels | `livraison/manuels/` : les 16 manuels (administrateur, utilisateur, 13 profils dont Responsable Radiologie et Responsable Assurance, guide général), page de garde réelle (blocs ÉDITEUR et MAÎTRISE D'ŒUVRE) et éditeur au pied de page | `node docs/manuels/generer-tous.mjs --livraison` (contrôle final des 16 PDF compris) |
-| 2. Poste | `apps/poste/installer/donnees-editeur.json` | l'installateur du poste ; `apps/poste/build_windows.bat` la réécrit lui-même depuis le fichier privé à la construction |
-| 3. Relais | `livraison/relais/editeur.json` ; avec `--paquet-relais`, le paquet `livraison/relais/web/` et sa graine `storage/app/editeur.json` | `App\Relais\GraineEditeur` (pied de la barre latérale du panneau, « Éditeur et maîtrise d'œuvre ») |
-| 4. Mobile | `livraison/mobile/editeur-define.json` (constante `SIGH_EDITEUR`) | la page « Paramètres », carte « Éditeur du logiciel » |
+| 2. Poste | `apps/poste/installer/donnees-editeur.json` (avec la clé `relais` s'il y en a une) | l'installateur du poste ; `apps/poste/build_windows.bat` la réécrit lui-même depuis le fichier privé à la construction. La clé `relais` devient la valeur PAR DÉFAUT du champ « Adresse du relais web » de « Activer la mère » (voir plus bas) |
+| 3. Relais | `livraison/relais/editeur.json` et, avec la clé `relais`, `livraison/relais/.env.modele` ; avec `--paquet-relais`, le paquet `livraison/relais/web/`, sa graine `storage/app/editeur.json` et son `.env.modele` | `App\Relais\GraineEditeur` (pied de la barre latérale du panneau, « Éditeur et maîtrise d'œuvre ») ; le `.env.modele` se copie en `.env` sur le serveur (`APP_URL` déjà renseignée, secrets vides) |
+| 4. Mobile | `livraison/mobile/editeur-define.json` (constantes `SIGH_EDITEUR` et, avec la clé `relais`, `SIGH_RELAIS`) | la page « Paramètres », carte « Éditeur du logiciel » ; l'écran d'appairage (relais par défaut) |
 | 5. Contrôle | rien | voir plus bas |
 
-Les trois graines ont le même format : les clés `editeur`, `editeurAdditionnel`, `maitriseOeuvre` du fichier privé.
+Les trois graines de coordonnées ont le même format : les clés `editeur`, `editeurAdditionnel`, `maitriseOeuvre` du fichier privé. La graine du poste porte en plus `relais`.
+
+### L'adresse du relais préremplie
+
+- **Poste** : au premier démarrage, si le poste n'a encore AUCUNE adresse de relais réglée (ni `config-clinique.json`, ni activation), l'assistant « Activer la mère » propose l'adresse de la graine dans le champ « Adresse du relais web » (nom d'hôte, sans « https:// »). Le champ reste modifiable ; rien n'est écrit avant « Activer ». Une adresse déjà réglée n'est jamais remplacée. Lecteur : `GraineEditeurPoste.relaisParDefaut` (`apps/poste/lib/core/graine_editeur_poste.dart`), règle `accRelaisDepuisGraine` (domaine).
+- **Limite connue** : `apps/poste/build_windows.bat` réécrit la graine en ne recopiant que `editeur`, `editeurAdditionnel` et `maitriseOeuvre`. Tant qu'il n'ajoute pas `relais` à sa liste de clés, un installateur construit par ce script ne préremplit pas l'adresse (la saisie reste possible). Le changement est d'un mot, dans un fichier tenu par un autre lot.
+- **Relais** : `.env.modele` (voir le tableau), à utiliser à l'étape 2 de `docs/guides/DEPLOIEMENT-CPANEL.md`.
+- **Mobile** : `SIGH_RELAIS` dans `editeur-define.json` : le champ « Adresse du relais » de l'appairage laissé vide appaire sur le relais de la clinique, affiché en indication du champ.
 
 ### Le relais seul
 
@@ -53,8 +61,10 @@ Le paquet n'emporte ni `.env`, ni `tests/`, ni base SQLite, ni journal, cache ou
 
 ```bash
 cd apps/mobile
-flutter build apk --release --dart-define-from-file=../../livraison/mobile/editeur-define.json --dart-define=SIGH_RELAIS=<adresse du relais> --dart-define=SIGH_VERSION=<version>
+flutter build apk --release --dart-define-from-file=../../livraison/mobile/editeur-define.json --dart-define=SIGH_VERSION=<version>
 ```
+
+Sans clé `relais` dans le fichier privé, ajouter `--dart-define=SIGH_RELAIS=<adresse du relais>`.
 
 La signature de l'APK suit `docs/guides/SIGNATURE-ANDROID.md`. Un APK construit sans ce fichier affiche « Non renseigné ».
 
@@ -72,7 +82,7 @@ Les PDF écrits dans un dossier suivi par git reçoivent toujours la page de gar
 
 ## Le contrôle de fuite
 
-`tools/baguidi/graine-editeur.mjs` cherche chaque valeur du fichier privé (hors titres génériques et textes de moins de 5 caractères) dans :
+`tools/baguidi/graine-editeur.mjs` cherche chaque valeur du fichier privé (hors titres génériques et textes de moins de 5 caractères), ainsi que l'adresse du relais (entière, et son nom d'hôte seul), dans :
 
 - les fichiers suivis par git et les fichiers non suivis que git n'ignore pas (un `git add -A` les prendrait) ; pour les PDF, le texte des deux premières pages (`pdftotext`) ;
 - les messages de commit de la branche.

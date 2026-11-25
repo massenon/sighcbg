@@ -93,7 +93,7 @@ class FauxMoteur implements MoteurMobile {
   @override
   final ValueNotifier<EtatMobile> etat = ValueNotifier(const EtatMobile(horsLigne: true));
   final List<FichePatient> crees = [];
-  String? codeAppairage, agentAppairage;
+  String? codeAppairage, agentAppairage, relaisAppairage;
 
   @override
   ServiceSoignant? get soignant => profil == ProfilMobile.soignant
@@ -105,6 +105,7 @@ class FauxMoteur implements MoteurMobile {
     if (refus != null) throw StateError(refus!);
     codeAppairage = code;
     agentAppairage = agent;
+    relaisAppairage = relais;
     profil = profilDuCode;
   }
 

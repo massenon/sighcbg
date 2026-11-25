@@ -116,6 +116,16 @@ Map<String, String> accReglagesDepuisGraineEditeur(Object? j) {
   return r;
 }
 
+/// L'ADRESSE DU RELAIS PROPOSÉE PAR LA GRAINE (Direction, 25/11/2026 : le relais est sur l'hébergement de la clinique ; son adresse n'est écrite nulle part dans le dépôt).
+/// La clé `relais` de la graine (une adresse https complète, écrite à la construction depuis le fichier privé) devient la valeur PAR DÉFAUT du champ « Adresse du relais web »
+/// de « Activer la mère », telle qu'on la tape : le nom d'hôte (et son port), sans « https:// » ni barre finale. `null` : clé absente, vide ou adresse qui n'est pas en https://
+/// avec un hôte seul (jamais une adresse douteuse proposée).
+String? accRelaisDepuisGraine(Object? j) {
+  final v = j is Map && j['relais'] is String ? (j['relais'] as String).trim() : '';
+  final m = RegExp(r'^https://([^\s/:?#]+(:\d{1,5})?)/*$', caseSensitive: false).firstMatch(v);
+  return m?.group(1);
+}
+
 /// Ce que fait chaque module, en une phrase (`RESUMES`).
 const Map<String, String> accResumesModules = {
   'DASH': 'Un tableau de bord par profil : indicateurs, alertes et accès rapides propres au poste de travail.',

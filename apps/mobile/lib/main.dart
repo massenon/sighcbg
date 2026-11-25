@@ -12,6 +12,8 @@ import 'ui/accueil.dart';
 import 'ui/appairage.dart';
 import 'ui/pin.dart';
 
+/// Le relais de la clinique : `SIGH_RELAIS` à la construction (Direction, 25/11/2026 : écrit hors dépôt dans `livraison/mobile/editeur-define.json` depuis la clé `relais`
+/// du fichier privé, lu par `--dart-define-from-file`). Le défaut est FICTIF : aucune adresse réelle dans le dépôt public.
 const String adresseRelais = String.fromEnvironment('SIGH_RELAIS', defaultValue: 'https://relais.exemple.bj');
 const String cheminBase = String.fromEnvironment('SIGH_DB', defaultValue: 'sigh-mobile.db');
 
@@ -166,7 +168,7 @@ class _SighMobileState extends State<SighMobile> {
       // Le profil vient de la mère (code d'appairage, E1600) : l'écran suit l'état du moteur, il ne devine pas.
       home: ValueListenableBuilder<EtatMobile>(
         valueListenable: widget.moteur.etat,
-        builder: (c, _, __) => widget.moteur.profil == null ? EcranAppairage(moteur: widget.moteur, apres: () => setState(() {})) : Accueil(moteur: widget.moteur, coffreActif: widget.coffre != null, apresReinitialisation: () => setState(() {})),
+        builder: (c, _, __) => widget.moteur.profil == null ? EcranAppairage(moteur: widget.moteur, relaisParDefaut: adresseRelais, apres: () => setState(() {})) : Accueil(moteur: widget.moteur, coffreActif: widget.coffre != null, apresReinitialisation: () => setState(() {})),
       ),
     );
   }

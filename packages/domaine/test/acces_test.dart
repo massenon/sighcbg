@@ -256,6 +256,17 @@ void main() {
       expect(accFichierGraineEditeur, 'donnees-editeur.json');
     });
 
+    test('adresse du relais de la graine (25/11/2026 ; valeur FICTIVE) : le nom d’hôte tel qu’on le tape, jamais une adresse douteuse, jamais un réglage support', () {
+      expect(accRelaisDepuisGraine({'relais': 'https://relais.exemple.bj'}), 'relais.exemple.bj');
+      expect(accRelaisDepuisGraine({'relais': ' HTTPS://relais.exemple.bj:8443/ '}), 'relais.exemple.bj:8443');
+      for (final faux in ['http://relais.exemple.bj', 'relais.exemple.bj', 'https://relais.exemple.bj/chemin', 'https://', '', 12]) {
+        expect(accRelaisDepuisGraine({'relais': faux}), isNull, reason: '$faux');
+      }
+      expect(accRelaisDepuisGraine(null), isNull);
+      expect(accRelaisDepuisGraine({'editeur': {'nom': 'x'}}), isNull);
+      expect(accReglagesDepuisGraineEditeur({'relais': 'https://relais.exemple.bj'}), isEmpty, reason: 'le relais n’est pas une coordonnée de l’éditeur');
+    });
+
     final c = obj(v['contact']);
     test('contrôles et toasts', () {
       expect(accControlerMessage('', 'x'), fl(c['refusMessage']).single['titre']);

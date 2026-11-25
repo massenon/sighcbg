@@ -24,9 +24,13 @@ String phraseRefusAppairageMobile(Object e) {
 
 /// Appairage : code à usage unique + clé de clinique (scannée par QR sur le vrai téléphone, collée ici) + nom de l'agent. Le profil et la fonction viennent du code.
 class EcranAppairage extends StatefulWidget {
-  const EcranAppairage({super.key, required this.moteur, required this.apres, this.reappairage = false, this.agentInitial = ''});
+  const EcranAppairage({super.key, required this.moteur, required this.apres, this.reappairage = false, this.agentInitial = '', this.relaisParDefaut = ''});
   final MoteurMobile moteur;
   final VoidCallback apres;
+
+  /// LE RELAIS DE LA CLINIQUE (Direction, 25/11/2026) : l'adresse avec laquelle l'APK a été construit (`SIGH_RELAIS`, écrite hors dépôt depuis le fichier privé par
+  /// `construire-livrables-prives.mjs`). Un champ « Adresse du relais » laissé vide appaire sur ce relais ; elle s'affiche en indication du champ. Vide : rien d'affiché.
+  final String relaisParDefaut;
 
   /// RÉAPPAIRAGE (23/11/2026) : un téléphone déjà appairé reprend un NOUVEAU code qui nomme son service ; le nom d'appairage ([agentInitial]) est proposé (l'exécutant d'une administration est retrouvé par lui).
   final bool reappairage;
@@ -129,8 +133,9 @@ class _EcranAppairageState extends State<EcranAppairage> {
               controller: _relais,
               keyboardType: TextInputType.url,
               autocorrect: false,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                   labelText: 'Adresse du relais (facultatif)',
+                  hintText: widget.relaisParDefaut.trim().isEmpty ? null : widget.relaisParDefaut.trim(),
                   helperText: 'Laisser vide pour le relais de la clinique. Essai en réseau local : http://adresse:port (émulateur Android : http://10.0.2.2:8100).')),
         ],
         ValueListenableBuilder<EtatMobile>(
