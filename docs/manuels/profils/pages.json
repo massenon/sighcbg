@@ -1,7 +1,7 @@
 {
  "comptable": 55,
  "stock": 36,
- "rh": 62,
+ "rh": 63,
  "direction": 55,
  "accueil": 36,
  "caisse": 58,
@@ -12,5 +12,5 @@
  "administration": 40,
  "general": 36,
  "radiologie": 37,
- "assurance": 42
+ "assurance": 45
 }
