@@ -78,7 +78,7 @@ class FicheEmploye extends StatelessWidget {
         OngletDef(id: 'planning', libelle: 'Planning du mois', construire: (_) => _planning(vac, gardes, permanences)),
         // PLANNING INDIVIDUEL (16/11/2026) : le régime effectif de l'agent, son calendrier (semaine ou mois) et l'édition de son régime individuel.
         OngletDef(id: 'planning-individuel', libelle: 'Planning individuel', construire: (_) => OngletPlanningIndividuel(agent: e, c: c, ctx: ctx)),
-        OngletDef(id: 'primes', libelle: 'Primes (NS 132)', construire: (_) => remuneration ? _primes(e, gardes, permanences) : const MentionRemunerationReservee()),
+        OngletDef(id: 'primes', libelle: 'Primes', construire: (_) => remuneration ? _primes(e, gardes, permanences) : const MentionRemunerationReservee()),
         OngletDef(id: 'presences', libelle: 'Présences & congés', construire: (_) => _presences(e)),
         OngletDef(id: 'evaluations', libelle: 'Évaluations & sanctions', construire: (_) => remuneration ? _evaluations(e) : const MentionRemunerationReservee()),
         OngletDef(id: 'assurances', libelle: 'Assurances', construire: (_) => remuneration ? _assurances(e) : const MentionRemunerationReservee()),
@@ -218,11 +218,11 @@ class FicheEmploye extends StatelessWidget {
         designations: c.magasin.collection('beneficiairesPrimes').actives,
         agentId: e['id'],
         date: iso(c.aujourdhui));
-    if (lignes.isEmpty) return const Padding(padding: EdgeInsets.only(top: 16), child: VideSigh('Aucune prime prévue pour cette fonction par la note NS 132.', icone: LucideIcons.gift));
+    if (lignes.isEmpty) return const Padding(padding: EdgeInsets.only(top: 16), child: VideSigh('Aucune prime prévue pour cette fonction par la note de service.', icone: LucideIcons.gift));
     return Padding(
         padding: const EdgeInsets.only(top: 16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          NoteSigh('Grille issue de la note de service ${admNs132.reference}, en vigueur depuis le ${rhaDateFR(admNs132.dateEffet)}.'),
+          NoteSigh('Grille issue de la note de service en vigueur depuis le ${rhaDateFR(admNs132.dateEffet)}.'),
           const SizedBox(height: 12),
           MiniTableauSigh(colonnes: [
             ColonneMini('Prime', (l) => '${l['prime']}'),
@@ -274,15 +274,15 @@ class FicheEmploye extends StatelessWidget {
   Widget _evaluations(Fiche e) {
     if (!paiActivites(c.magasin.collection('modulesActifs').toutes).sanctionsNs131) return _activiteFermee(paiBasculeNs131, LucideIcons.clipboardCheck);
     final evs = [for (final x in c.magasin.collection('evaluations').actives) if (x['employeId'] == e['id']) x];
-    if (evs.isEmpty) return const Padding(padding: EdgeInsets.only(top: 16), child: VideSigh('Aucune évaluation NS 131 enregistrée.', icone: LucideIcons.clipboardCheck));
+    if (evs.isEmpty) return const Padding(padding: EdgeInsets.only(top: 16), child: VideSigh('Aucune évaluation enregistrée.', icone: LucideIcons.clipboardCheck));
     final sanctions = evs.where((x) => rhaNum(x['prelevementPct']) > 0).length;
     return Padding(
         padding: const EdgeInsets.only(top: 16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           sanctions > 0
-              ? NoteSigh('$sanctions évaluation(s) ayant entraîné une retenue. La retenue découle du barème NS 131 ; elle se corrige en modifiant l’évaluation.',
+              ? NoteSigh('$sanctions évaluation(s) ayant entraîné une retenue. La retenue découle du barème d’évaluation ; elle se corrige en modifiant l’évaluation.',
                   ton: TonSigh.attention, icone: LucideIcons.triangleAlert)
-              : const NoteSigh('Aucune retenue sur la période — évaluations conformes au barème NS 131.', ton: TonSigh.succes, icone: LucideIcons.circleCheck),
+              : const NoteSigh('Aucune retenue sur la période — évaluations conformes au barème d’évaluation.', ton: TonSigh.succes, icone: LucideIcons.circleCheck),
           const SizedBox(height: 12),
           MiniTableauSigh(colonnes: [
             ColonneMini('Période', (x) => rhaVrai(x['periode']) ? '${x['periode']}' : rhaDateFR(x['date'])),

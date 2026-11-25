@@ -527,7 +527,7 @@ const rapCatalogueEtats = <(String, List<String>)>[
   ('RH', [
     'Contrat de travail',
     'Fiche employé',
-    'Fiche d’évaluation (NS 131)',
+    'Fiche d’évaluation',
     'Planning de garde/permanence',
     'État des présences',
     'État des congés',
@@ -618,7 +618,7 @@ const rapEcransProducteurs = <(String, String)>[
   ('État des prises en charge', 'm9-prises-en-charge'),
   ('Contrat de travail', 'm10-contrats'),
   ('Fiche employé', 'm10-personnel'),
-  ('Fiche d’évaluation (NS 131)', 'm10-evaluations'),
+  ('Fiche d’évaluation', 'm10-evaluations'),
   ('Planning de garde/permanence', 'm10-planning'),
   ('État des présences', 'm10-presences'),
   ('État des congés', 'm10-conges'),

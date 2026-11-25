@@ -250,7 +250,7 @@ class HonoraireRegimeRh {
   /// Le détail : date, type, montant retenu, périodicité, version de régime.
   final List<Map<String, Object?>> lignes;
 
-  /// Les lignes ÉCARTÉES parce qu'elles répétaient une prime de la note NS 132 déjà versée (`DOUBLE_PAIEMENT_PRIME`, 17/11/2026) : la ligne et la répétition qui la nomme.
+  /// Les lignes ÉCARTÉES parce qu'elles répétaient une prime de la note de service des primes déjà versée (`DOUBLE_PAIEMENT_PRIME`, 17/11/2026) : la ligne et la répétition qui la nomme.
   final List<Map<String, Object?>> exclus;
 }
 

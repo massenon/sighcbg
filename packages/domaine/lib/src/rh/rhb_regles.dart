@@ -63,7 +63,7 @@ class RhbRegle {
   final int? honoraire;
 }
 
-/// L'honoraire mensuel de l'incinération : la prime d'incinération de la note NS 132 (aide-soignant, forfait mensuel). UN SEUL LITTÉRAL (lot 1 de l'inventaire des
+/// L'honoraire mensuel de l'incinération : la prime d'incinération de la note de service des primes (aide-soignant, forfait mensuel). UN SEUL LITTÉRAL (lot 1 de l'inventaire des
 /// valeurs en dur) : la graine de la grille NS 132 ([rhbPrimesOrigine]) et celle du régime « Incinération » ([rhbReglesPlanning]) le lisent ; les valeurs en vigueur
 /// vivent au magasin (`grillePrimes`, `regimesTravail`), versionnées.
 const int rhbIncinerationMensuelleSemence = 5000;
@@ -85,7 +85,7 @@ const rhbReglesPlanning = <RhbRegle>[
       'Rotation « G » (garde 24 h), « S » (soirée de 18h à 8h) et « R » (repos).'),
   RhbRegle(['aide_soignant', 'entretien'], 'Incinération des déchets de l’hôpital', ['incineration'], null, 7,
       'NS n° 132/07/DM/DA/CBG/2026 — prime d’incinération',
-      'Incinération des déchets hospitaliers, poste hebdomadaire rémunéré 5 000 FCFA par mois au titre de la prime d’incinération (NS 132).',
+      'Incinération des déchets hospitaliers, poste hebdomadaire rémunéré 5 000 FCFA par mois au titre de la prime d’incinération.',
       honoraire: rhbIncinerationMensuelleSemence, honorairePeriodicite: 'mensuelle'),
 ];
 
@@ -155,6 +155,23 @@ String rhbFonctionLabel(Object? id) {
 // ---------------------------------------------------------------------------------------------------------------------
 
 const rhbNs131Reference = 'NS 131/07/DM/DA/CBG/2026';
+
+/// Un texte TEL QU'UN ÉCRAN LE MONTRE, sans mention de note de service (Direction, 25/11/2026, images 179 et 181) : aucune « (NS 131) », « — NS 131/07/… » ni
+/// « NS n° 132/… » ne s'affiche sur un écran. La donnée de base (référence de la note, source d'un barème, journal, pièces imprimées) reste entière ; seul l'affichage
+/// passe par cette fonction. Une référence seule devient [siVide].
+String sansMentionNoteService(String texte, {String siVide = ''}) {
+  final t = texte
+      .replaceAll(_mentionNoteService, '')
+      .replaceAll(RegExp(r' {2,}'), ' ')
+      .replaceAll(' ,', ',')
+      .replaceAll(' .', '.')
+      .trim()
+      .replaceFirst(RegExp(r'^[—:,]\s*'), '')
+      .replaceFirst(RegExp(r'\s*[—:]$'), '');
+  return t.isEmpty ? siVide : t;
+}
+final _mentionNoteService =
+    RegExp(r'\s*\((?:[^()]*?\s)?NS (?:n° )?\d+(?:/[A-Za-z0-9]+)*\)|\s*—\s*NS (?:n° )?\d+(?:/[A-Za-z0-9]+)*|\s*\bNS (?:n° )?\d+(?:/[A-Za-z0-9]+)*');
 const rhbNs131DateEffet = '2026-07-13';
 const rhbNs131DateSignature = '2026-07-13';
 const rhbNs131Version = 1;

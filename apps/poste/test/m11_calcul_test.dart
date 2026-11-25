@@ -22,7 +22,7 @@ void main() {
   group('m11-dashboard', () {
     cas('huit KPI = le moteur au mois de l’horloge, et ils recoupent les écrans de calcul et de cotisations de la maquette', (t) async {
       await ouvrir(t, magasin(), 'm11-dashboard');
-      expect(libellesKpi(t), ['Masse salariale brute', 'Net à payer', 'Total des primes', 'Sanctions (NS 131)', 'CNSS part ouvrière', 'CNSS part patronale', 'ITS retenu', 'Coût employeur total']);
+      expect(libellesKpi(t), ['Masse salariale brute', 'Net à payer', 'Total des primes', 'Sanctions', 'CNSS part ouvrière', 'CNSS part patronale', 'ITS retenu', 'Coût employeur total']);
       final lu = kpisAffiches(t);
       final calc = k(mm(mois(9)['calcul'])['kpis']);
       final cot = k(mm(mois(9)['cotisations'])['kpis']);
@@ -35,7 +35,7 @@ void main() {
       final lignes = [for (final l in mm(mm(mois(9)['calcul'])['table'])['lignes'] as List) (l as List).cast<String>()];
       int somme(int col) => lignes.fold<int>(0, (a, c) => a + (c[col] == '—' ? 0 : int.parse(RegExp(r'\d+(?: \d{3})*').firstMatch(c[col])!.group(0)!.replaceAll(' ', ''))));
       expect(lu['Total des primes'], sp(money(somme(5))));
-      expect(lu['Sanctions (NS 131)'], sp(money(somme(7))));
+      expect(lu['Sanctions'], sp(money(somme(7))));
       // le coût employeur et les retenues de l'agent sont DEUX grandeurs : le coût dépasse le brut (charges patronales), le net ne s'y additionne pas
       expect(lu['Coût employeur total'] != lu['Masse salariale brute'], true);
     });
@@ -436,7 +436,7 @@ void main() {
       final m = magasin();
       m.collection('modulesActifs').inserer(fermeture(paiBasculeNs132), prefixe: 'MOD');
       await ouvrir(t, m, 'm11-calcul');
-      expect(find.textContaining('Activité fermée dans Paramètres système : Primes (NS 132).'), findsOneWidget);
+      expect(find.textContaining('Activité fermée dans Paramètres système : Primes.'), findsOneWidget);
     });
   });
 }

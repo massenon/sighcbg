@@ -45,7 +45,7 @@ class EcranOrganisation extends StatelessWidget with EcranMaquette {
                 secteurs: secteurs.actives.length, postes: postes.actives.length, effectif: cfaEffectifTotal(cfaArbre(postes.actives)), roles: nbRoles)),
             const SizedBox(height: 16),
             OngletsSigh(onglets: [
-              OngletDef(id: 'secteurs', libelle: 'Secteurs (NS 145)', compte: secteurs.actives.length, construire: (_) => const _OngletSecteurs()),
+              OngletDef(id: 'secteurs', libelle: 'Secteurs', compte: secteurs.actives.length, construire: (_) => const _OngletSecteurs()),
               OngletDef(id: 'organigramme', libelle: 'Organigramme', compte: postes.actives.length, construire: (_) => const _OngletOrganigramme()),
               OngletDef(id: 'roles', libelle: 'Poste → rôle → accès', construire: (_) => const _OngletRoles()),
             ]),
@@ -148,7 +148,7 @@ class _OngletSecteurs extends StatelessWidget {
                         signatures: const [Signature('La Directrice Administrative', qualite: PaiQualite.daf)])),
               ],
             ),
-            cfaSource(CfaNs145.source),
+            cfaSource(sansMentionNoteService(CfaNs145.source)),
           ], espace: 12);
         });
   }

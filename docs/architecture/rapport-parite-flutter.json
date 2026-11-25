@@ -211,8 +211,8 @@
   {
    "id": "cfg-regles",
    "mesure": true,
-   "attendus": 35,
-   "presents": 35,
+   "attendus": 34,
+   "presents": 34,
    "taux": 1.0,
    "manquants": []
   },
@@ -277,8 +277,8 @@
   {
    "id": "dash-admin-agent",
    "mesure": true,
-   "attendus": 13,
-   "presents": 13,
+   "attendus": 12,
+   "presents": 12,
    "taux": 1.0,
    "manquants": []
   },
@@ -1106,8 +1106,8 @@
   {
    "id": "m10-dashboard",
    "mesure": true,
-   "attendus": 22,
-   "presents": 22,
+   "attendus": 21,
+   "presents": 21,
    "taux": 1.0,
    "manquants": []
   },

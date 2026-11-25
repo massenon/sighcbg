@@ -166,7 +166,7 @@ Map<String, Object?>? paiFicheOrtbALaDate(Iterable<PaiFiche> obligations, Iterab
   return versionEnVigueur(courante, historique.where(estParametres), dateIso);
 }
 
-/// Une prime de la note NS 132/07/DM/DA/CBG/2026 : `fixe` = forfait mensuel, `occurrence` = selon le nombre de gardes / permanences.
+/// Une prime de la note de service des primes/07/DM/DA/CBG/2026 : `fixe` = forfait mensuel, `occurrence` = selon le nombre de gardes / permanences.
 class PaiPrime {
   const PaiPrime(this.id, this.libelle, this.mode, this.montants);
   final String id, libelle, mode;
@@ -401,13 +401,13 @@ class PaiEntrees {
 
   /// PLANNING INDIVIDUEL (16/11/2026) : les régimes de la catégorie (`regimesTravail`, actifs) et les versions de régime individuel (`regimesIndividuels`, actives).
   /// Avec elles, le bulletin porte l'HONORAIRE DU RÉGIME EFFECTIF de l'agent (`honoraireRegimeMoisRh`, une seule résolution : `regimeRhALaDate`). [regimesIndividuels]
-  /// absent (`null`) : aucun honoraire de régime, la forme de la maquette (vecteurs de paie inchangés). Comme les lignes de la note NS 132, l'honoraire suit la
+  /// absent (`null`) : aucun honoraire de régime, la forme de la maquette (vecteurs de paie inchangés). Comme les lignes de la note de service des primes, l'honoraire suit la
   /// bascule [primesNs132] : la seule source d'honoraire de régime documentée est la prime d'incinération de cette note.
   final List<PaiFiche> regimesTravail;
   final List<PaiFiche>? regimesIndividuels;
 
   /// Les deux activités pilotées depuis Paramètres système (PRD P0-5), lues dans `modulesActifs` par [paiActivites] : OUVERTES par défaut (décision de
-  /// la Direction du 06/11/2026). [primesNs132] fermée : aucune prime de la note NS 132 n'entre au brut (garde et permanence comprises, ce sont deux
+  /// la Direction du 06/11/2026). [primesNs132] fermée : aucune prime de la note de service des primes n'entre au brut (garde et permanence comprises, ce sont deux
   /// lignes de la note). [sanctionsNs131] fermée : la retenue de l'évaluation NS 131 vaut zéro. La prime d'ancienneté et les heures supplémentaires ne
   /// relèvent d'aucune des deux notes : elles restent.
   final bool primesNs132, sanctionsNs131;
@@ -443,19 +443,19 @@ class PaiBascule {
   String get ecranPilote => ecrans.first;
 }
 
-/// Primes NS 132 : l'écran des primes (grille par fonction). L'onglet « Primes (NS 132) » de la fiche employé suit la bascule.
+/// Primes NS 132 : l'écran des primes (grille par fonction). L'onglet « Primes » de la fiche employé suit la bascule.
 const paiBasculeNs132 = PaiBascule(
     code: 'PAIE-NS132',
-    libelle: 'Primes (NS 132)',
+    libelle: 'Primes',
     module: 'M10',
     ecrans: ['m10-primes'],
     source: rhbNs132Reference,
-    effet: 'Aucune prime de la note NS 132 n’entre au bulletin : garde, permanence, aide bloc, bloc fixe, caisse, accueil, incinération et les autres.');
+    effet: 'Aucune prime de la note de service n’entre au bulletin : garde, permanence, aide bloc, bloc fixe, caisse, accueil, incinération et les autres.');
 
 /// Évaluations et sanctions NS 131 : l'écran des évaluations (où la retenue se décide) et celui des sanctions (qui en découle).
 const paiBasculeNs131 = PaiBascule(
     code: 'PAIE-NS131',
-    libelle: 'Évaluations & sanctions (barème NS 131)',
+    libelle: 'Évaluations & sanctions',
     module: 'M10',
     ecrans: ['m10-evaluations', 'm10-sanctions'],
     source: rhbNs131Reference,
@@ -689,7 +689,7 @@ PaiCalcul paiCalculer(PaiFiche employe, int annee, int mois, PaiEntrees e, DateT
         annee: annee,
         mois: mois + 1,
         regimeDe: (d) => regimeRhALaDate(regimesActifs: e.regimesTravail, versions: mesVersions, fonction: employe['fonction'] as String?, date: d),
-        // DOUBLE PAIEMENT (17/11/2026, point 3) : un honoraire de régime INDIVIDUEL qui répète une prime de la note NS 132 déjà versée sur CE bulletin pour la même vacation est EXCLU ;
+        // DOUBLE PAIEMENT (17/11/2026, point 3) : un honoraire de régime INDIVIDUEL qui répète une prime de la note de service des primes déjà versée sur CE bulletin pour la même vacation est EXCLU ;
         // le bulletin garde la prime de la grille et DIT ce qu'il a écarté (message nommé, lu par le validateur).
         doublon: (l) => doublePaiementLigneRh(l,
             primes: [for (final p in paiPrimesNs132) RhbPrimeDef(p.id, p.libelle, p.mode)],

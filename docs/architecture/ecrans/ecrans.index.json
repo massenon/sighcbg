@@ -1651,7 +1651,7 @@
   {
    "id": "m10-evaluations",
    "acces": "ouvert",
-   "titre": "Évaluations mensuelles (NS 131)",
+   "titre": "Évaluations mensuelles",
    "kpis": 4,
    "tableaux": 2,
    "onglets": 0,
@@ -1669,7 +1669,7 @@
   {
    "id": "m10-primes",
    "acces": "ouvert",
-   "titre": "Primes diverses (NS 132)",
+   "titre": "Primes diverses",
    "kpis": 4,
    "tableaux": 2,
    "onglets": 0,

@@ -124,7 +124,7 @@ class PlanningRhPoste {
     );
   }
 
-  /// LE DOUBLE PAIEMENT (17/11/2026, point 3) : l'honoraire d'une version qui répète une prime de la note NS 132 déjà versée pour la même vacation est REFUSÉ à la pose. Le régime
+  /// LE DOUBLE PAIEMENT (17/11/2026, point 3) : l'honoraire d'une version qui répète une prime de la note de service des primes déjà versée pour la même vacation est REFUSÉ à la pose. Le régime
   /// EFFECTIF à la prise d'effet est résolu AVEC la version proposée (une seule résolution, `regimeRhALaDate`), la grille se lit À LA DATE ; la règle est celle du domaine
   /// (`controlerDoublePaiementPrimeRh`). Les primes de la note fermées dans Paramètres système ne versent rien : rien à répéter.
   RefusRh? _doublePaiementPrime(Fiche agent, String dateEffet, Map<String, Object?> version) {
@@ -344,7 +344,7 @@ class PlanningRhPoste {
   /// L'HONORAIRE DE RÉGIME d'un agent pour un mois (1 à 12), sur le régime EFFECTIF à la date de chaque vacation validée (RG-11). Lu par l'écran des primes et la
   /// fiche du personnel ; le moteur de paie fait le même calcul (`PaiEntrees.regimesIndividuels`).
   ///
-  /// Un honoraire INDIVIDUEL qui répète une prime de la note NS 132 déjà versée pour la même vacation n'est pas compté (`DOUBLE_PAIEMENT_PRIME`, 17/11/2026) : l'écran des primes, la
+  /// Un honoraire INDIVIDUEL qui répète une prime de la note de service des primes déjà versée pour la même vacation n'est pas compté (`DOUBLE_PAIEMENT_PRIME`, 17/11/2026) : l'écran des primes, la
   /// fiche du personnel et le bulletin disent la même chose ; [HonoraireRegimeRh.exclus] porte ce qui a été écarté.
   HonoraireRegimeRh honoraireMois(Fiche agent, int annee, int mois) {
     final primesVersees = paiActivites(m.collection('modulesActifs').toutes).primesNs132;

@@ -40,8 +40,8 @@ class EcranDashboardRh extends StatelessWidget with EcranMaquette {
                 padding: const EdgeInsets.all(20),
                 child: RaccourcisSigh(aller: c.aller, items: const [
                   RaccourciDef(id: 'm10-planning', icone: LucideIcons.calendarDays, libelle: 'Planning & gardes', detail: 'Garde 24h, permanence, repos'),
-                  RaccourciDef(id: 'm10-evaluations', icone: LucideIcons.clipboardCheck, libelle: 'Évaluations', detail: 'Barème NS 131'),
-                  RaccourciDef(id: 'm10-primes', icone: LucideIcons.gift, libelle: 'Primes', detail: 'Grille NS 132'),
+                  RaccourciDef(id: 'm10-evaluations', icone: LucideIcons.clipboardCheck, libelle: 'Évaluations', detail: 'Barème d’évaluation'),
+                  RaccourciDef(id: 'm10-primes', icone: LucideIcons.gift, libelle: 'Primes', detail: 'Grille des primes'),
                   RaccourciDef(id: 'm11-calcul', icone: LucideIcons.calculator, libelle: 'Calcul de la paie', detail: 'CNSS, ITS, VPS'),
                 ]),
               ),
@@ -88,8 +88,6 @@ class EcranDashboardRh extends StatelessWidget with EcranMaquette {
             SectionSigh(
                 titre: 'Règles métier en vigueur',
                 child: MiniTableauSigh(colonnes: [
-                  ColonneMini('Référence', (n) => '${n['reference']}',
-                      rendu: (n) => Text('${n['reference']}', style: const TextStyle(fontFamily: 'LiberationMono', fontSize: 12, fontWeight: FontWeight.w600, color: JetonsShell.slate900))),
                   ColonneMini('Objet', (n) => '${n['objet']}'),
                   ColonneMini('Version', (n) => 'v${n['version']}'),
                   ColonneMini('Date d’effet', (n) => rhaDateFR(n['dateEffet'])),
@@ -97,7 +95,7 @@ class EcranDashboardRh extends StatelessWidget with EcranMaquette {
                   ColonneMini('Signataire', (n) => '${n['signataire']}'),
                 ], lignes: [
                   for (final n in [admNs131, admNs132])
-                    {'reference': n.reference, 'objet': n.objet, 'version': n.version, 'dateEffet': n.dateEffet, 'statut': n.statut, 'signataire': paiSignataireLibelle(c.magasin.collection('personnel').actives, PaiQualite.directeurMedical, n.signataire)}
+                    {'objet': n.objet, 'version': n.version, 'dateEffet': n.dateEffet, 'statut': n.statut, 'signataire': paiSignataireLibelle(c.magasin.collection('personnel').actives, PaiQualite.directeurMedical, n.signataire)}
                 ])),
           ]);
         });

@@ -224,7 +224,7 @@ num cfaEffectifTotal(Iterable<CfaNoeud> noeuds) =>
     noeuds.fold<num>(0, (s, n) => s + n.effectif + cfaEffectifTotal(n.enfants));
 
 List<CfaKpi> cfaKpisOrganisation({required int secteurs, required int postes, required num effectif, required int roles}) => [
-      CfaKpi('Secteurs de la clinique', nombre(secteurs), 'layers', 'navy', 'NS 145 du 06/08/2026'),
+      CfaKpi('Secteurs de la clinique', nombre(secteurs), 'layers', 'navy', 'Note de service du 06/08/2026'),
       CfaKpi('Postes de l’organigramme', nombre(postes), 'network', 'info'),
       CfaKpi('Effectif porté', nombre(effectif), 'users-round', 'success'),
       CfaKpi('Rôles RBAC', nombre(roles), 'shield', 'neutral'),

@@ -40,7 +40,7 @@ void main() {
       final k = kpis(t);
       expect([k['Vacations travaillées'], k['Gardes'], k['Agents concernés'], k['Moyenne par agent']], ['391', '298', '34', '11.5']);
       expect(indices(t)['Vacations travaillées'], 'sur 30 jour(s)');
-      expect(indices(t)['Gardes'], 'multiplicateur des primes NS 132');
+      expect(indices(t)['Gardes'], 'multiplicateur des primes');
       expect(find.text('Gardes par agent — du 18/07/2026 au 16/08/2026'), findsOneWidget);
       final lignes = t.widget<TableauSigh>(find.byType(TableauSigh)).lignes;
       final tab = (c['table'] as Map)['lignes'] as List;

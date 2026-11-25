@@ -208,7 +208,7 @@ void main() {
       final cnss = '${agent['cnss'] ?? ''}';
       if (cnss.isNotEmpty) expect(textesSansEspaces(t).any((x) => x.contains(cnss.replaceAll(' ', ''))), isFalse, reason: 'aucun numéro CNSS');
       expect(textesSansEspaces(t).contains(textesSansEspaces(t).firstWhere((x) => x == '${agent['salaireBase']}', orElse: () => '#')), isFalse);
-      for (final nom in ['Primes (NS 132)', 'Évaluations & sanctions', 'Assurances']) {
+      for (final nom in ['Primes', 'Évaluations & sanctions', 'Assurances']) {
         await toucher(t, onglet(nom));
         expect(find.byKey(const Key('rha:remuneration-reservee')), findsOneWidget, reason: nom);
       }
@@ -247,7 +247,7 @@ void main() {
       });
       await ouvrirFiche(t, m, 'da');
       expect(find.text(remunerationReservee), findsNothing);
-      await toucher(t, onglet('Primes (NS 132)'));
+      await toucher(t, onglet('Primes'));
       expect(find.byKey(const Key('rha:remuneration-reservee')), findsNothing);
       await toucher(t, onglet('Planning individuel'));
       expect(find.text(honoraireReserve), findsNothing);

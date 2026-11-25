@@ -20,7 +20,7 @@ class EcranSanctions extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Écran calculé : une sanction découle d’une évaluation NS 131 dont la retenue est supérieure à zéro. Elle ne se saisit pas ici — pour la corriger, modifier l’évaluation d’origine, ce qui recalcule la retenue et laisse trace du motif.';
+      'Écran calculé : une sanction découle d’une évaluation dont la retenue est supérieure à zéro. Elle ne se saisit pas ici — pour la corriger, modifier l’évaluation d’origine, ce qui recalcule la retenue et laisse trace du motif.';
 
   @override
   Widget build(BuildContext context) => RhbEcoute(collections: const ['evaluations', 'personnel', 'baremeNS131', 'historiqueBareme'], construire: _corps);
@@ -65,7 +65,7 @@ class EcranSanctions extends StatelessWidget with EcranMaquette {
         KpiSigh(libelle: 'Montant total retenu', valeur: money(somme(evals, 'prelevementMontant')), icone: LucideIcons.wallet, ton: TonSigh.danger),
         KpiSigh(libelle: 'Prélèvement moyen', valeur: '$moy %', icone: LucideIcons.percent, ton: TonSigh.neutre),
       ]),
-      const NoteSigh('Les sanctions sont exclusivement issues du barème $rhbNs131Reference. Aucune retenue ne peut être appliquée hors de ce cadre.',
+      const NoteSigh('Les sanctions sont exclusivement issues du barème d’évaluation. Aucune retenue ne peut être appliquée hors de ce cadre.',
           ton: TonSigh.attention, icone: LucideIcons.shieldAlert),
       TableauSigh(
         titre: 'Registre des sanctions',
@@ -111,7 +111,7 @@ class EcranSanctions extends StatelessWidget with EcranMaquette {
                   etiquettes: parService.keys.toList(),
                   series: [SerieGraphique('Sanctions', [for (final l in parService.values) l.length], couleur: rhbTonRouge)])),
           CarteSigh(
-              titre: 'Critères sanctionnés (NS 131)',
+              titre: 'Critères sanctionnés',
               child: GraphiqueBarres(
                   horizontal: true,
                   hauteur: 260,
@@ -133,7 +133,7 @@ class EcranSanctions extends StatelessWidget with EcranMaquette {
                   etiquettes: periodes,
                   series: [SerieGraphique('Sanctions', [for (final p in periodes) parPeriode[p]!.length], couleur: rhbTonRouge)])),
         const NoteSigh(
-            'Les quatre axes du barème $rhbNs131Reference — ponctualité et assiduité, exécution des tâches, attitude envers les patients, respect de la hiérarchie — ne pèsent pas du même poids. Ce croisement montre lequel appelle une action de la Direction, plutôt que de traiter les sanctions une à une.'),
+            'Les quatre axes du barème d’évaluation — ponctualité et assiduité, exécution des tâches, attitude envers les patients, respect de la hiérarchie — ne pèsent pas du même poids. Ce croisement montre lequel appelle une action de la Direction, plutôt que de traiter les sanctions une à une.'),
       ],
     ]);
   }

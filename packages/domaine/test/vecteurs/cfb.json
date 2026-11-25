@@ -836,7 +836,7 @@
    },
    "baremeNS131": {
     "module": "M10",
-    "entite": "Barème d’évaluation NS 131"
+    "entite": "Barème d’évaluation"
    },
    "besoins": {
     "module": "M7",
@@ -1052,7 +1052,7 @@
    },
    "grillePrimes": {
     "module": "M10",
-    "entite": "Grille des primes NS 132"
+    "entite": "Grille des primes"
    },
    "grossesses": {
     "module": "M4",

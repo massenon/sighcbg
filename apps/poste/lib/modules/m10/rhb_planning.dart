@@ -821,7 +821,7 @@ class _Regimes extends StatelessWidget {
           ]);
         }),
         ColonneMini('Cycle', (r) => '${r['cycle']} jours', droite: true),
-        ColonneMini('Source', (r) => '', rendu: (r) => Text('${r['source']}', style: rhbPetit)),
+        ColonneMini('Source', (r) => '', rendu: (r) => Text(sansMentionNoteService('${r['source']}', siVide: 'Note de service'), style: rhbPetit)),
         ColonneMini('', (r) => '', droite: true, rendu: (r) => Row(mainAxisSize: MainAxisSize.min, children: [
               if (c.droit.editer) BoutonIcone(icone: LucideIcons.pencil, libelle: 'Modifier ce régime', onPressed: () => _editer(context, c, r)),
               if (c.droit.annuler) BoutonIcone(icone: LucideIcons.archive, libelle: 'Archiver ce régime', onPressed: () => _archiver(context, c, r)),
@@ -861,7 +861,7 @@ class _Regimes extends StatelessWidget {
           });
     afficherModale<void>(ctx,
         titre: creation ? 'Nouveau régime de travail' : 'Modifier le régime « ${regime['libelle']} »',
-        sousTitre: creation ? 'Les champs marqués d’un astérisque sont obligatoires.' : '${regime['source']}',
+        sousTitre: creation ? 'Les champs marqués d’un astérisque sont obligatoires.' : sansMentionNoteService('${regime['source']}', siVide: 'Note de service'),
         taille: TailleModale.lg,
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           if (!creation) ...[

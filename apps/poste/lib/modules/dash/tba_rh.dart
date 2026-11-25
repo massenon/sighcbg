@@ -15,7 +15,7 @@ class EcranDashRh extends StatelessWidget with EcranMaquette {
 
   @override
   String get description =>
-      'Effectif, plannings, présences, évaluations NS 131, primes NS 132 et masse salariale.';
+      'Effectif, plannings, présences, évaluations, primes et masse salariale.';
 
   @override
   Widget build(BuildContext context) {
@@ -29,8 +29,8 @@ class EcranDashRh extends StatelessWidget with EcranMaquette {
           rapides: [
             tbaAccesRapides(c, const [
               ('m10-planning', 'calendar-days', 'Planning & gardes', 'Garde 24h, permanence'),
-              ('m10-evaluations', 'clipboard-check', 'Évaluations NS 131', '4 critères, barème de sanction'),
-              ('m10-primes', 'gift', 'Primes NS 132', 'Grille par fonction'),
+              ('m10-evaluations', 'clipboard-check', 'Évaluations', '4 critères, barème de sanction'),
+              ('m10-primes', 'gift', 'Primes', 'Grille par fonction'),
               ('m11-calcul', 'calculator', 'Calcul de la paie', 'CNSS, ITS, VPS'),
             ]),
           ],

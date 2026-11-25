@@ -240,8 +240,9 @@ void main() {
     premier(d.premier, v);
     kpis(d.kpis, v);
     final lignes = liste(carte(v, 'Notes de service en vigueur')['tables'])[0]['lignes'] as List;
-    expect(d.notes.map((x) => x.reference).toList(), [for (final l in lignes) (l as List)[0]]);
-    expect(d.notes.map((x) => x.objet).toList(), [for (final l in lignes) (l as List)[1]]);
+    // La colonne « Référence » ne s'affiche plus (Direction, 25/11/2026, images 179 et 181) : le relevé corrigé commence à l'objet ; la donnée reste.
+    expect(d.notes.map((x) => x.reference).toList(), [admNs131.reference, admNs132.reference]);
+    expect(d.notes.map((x) => x.objet).toList(), [for (final l in lignes) (l as List)[0]]);
   });
 
   test('les briques communes : un seuil ABSENT ne déclenche rien, un seuil NUL compte', () {

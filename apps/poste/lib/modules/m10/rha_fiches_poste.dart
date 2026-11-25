@@ -22,7 +22,7 @@ class EcranFichesPoste extends StatelessWidget with EcranMaquette {
   String get description => 'Identification, missions, indicateurs de performance, relations fonctionnelles et compétences requises.';
   @override
   String? get regle =>
-      'Le gabarit est celui des deux descriptions de poste remises par la clinique. Les indicateurs chiffrés en sont le cœur : ce sont eux qui rendent l’évaluation NS 131 mesurable. Les postes sans document reçoivent une fiche vide et marquée — les inventer donnerait à la clinique des missions qu’elle n’a jamais écrites.';
+      'Le gabarit est celui des deux descriptions de poste remises par la clinique. Les indicateurs chiffrés en sont le cœur : ce sont eux qui rendent l’évaluation mesurable. Les postes sans document reçoivent une fiche vide et marquée — les inventer donnerait à la clinique des missions qu’elle n’a jamais écrites.';
 
   static List<ChampDef> get _champs => const [
         ChampDef(nom: 'intitule', libelle: 'Intitulé du poste', requis: true),
