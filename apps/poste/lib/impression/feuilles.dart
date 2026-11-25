@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../core/jetons_shell.dart';
+import '../kit/qr_code.dart' show QrCodeSigh;
 import '../shell/logo_clinique.dart';
 import 'entete_papier.dart';
 import 'piece.dart';
@@ -253,6 +254,11 @@ class FeuilleA4 extends StatelessWidget {
                 fontStyle: b.italique ? FontStyle.italic : FontStyle.normal,
                 color: JetonsShell.slate800)),
         BlocRiche() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final l in b.lignes) _ligneRiche(l)]),
+        // Le QR a la même taille à l'aperçu qu'au papier.
+        BlocQr() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            QrCodeSigh(b.texte, key: const Key('apercu:qr'), taille: mm(b.coteMm), libelle: b.legende ?? 'Code QR'),
+            if (b.legende != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(b.legende!, style: const TextStyle(fontSize: 11, color: JetonsShell.slate600))),
+          ]),
       };
 
   /// RÈGLE UNIQUE des tableaux imprimés (aperçu ET PDF) : toutes les cellules d'une rangée ont la hauteur de la plus haute (`intrinsicHeight`),

@@ -6,10 +6,11 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show Droit, appEvtAppareilAppaire, appEvtAppareilRevoque, appEvtCodeEmis, appEvtEchec, appTypeNotification, gesteGererAppairage, gesteReserve;
+import 'package:sigh_domaine/sigh_domaine.dart' show Droit, appEvtAppareilAppaire, appEvtAppareilRevoque, appEvtCodeEmis, appEvtEchec, appTypeNotification, gesteGererAppairage, gesteReserve, hosServicesDeSoins, mobLibelleFonction, mobLireTexteQr, mobRefusServiceRequis;
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/core/theme.dart';
@@ -19,7 +20,7 @@ import 'package:sigh_poste/main.dart';
 import 'package:sigh_poste/mere/client_mere.dart';
 import 'package:sigh_poste/mere/notifications_appairage.dart';
 import 'package:sigh_poste/modules/mere/mra_affectation.dart' show phraseRefusAppairage, profilsDePoste;
-import 'package:sigh_poste/modules/mere/mra_commun.dart' show dateHeureMra;
+import 'package:sigh_poste/modules/mere/mra_commun.dart' show dateHeureMra, nonDisponible;
 import 'package:sigh_poste/modules/mere/mra_exploitation.dart';
 import 'package:sigh_poste/modules/mere/mra_source.dart';
 import 'package:sigh_poste/modules/mere/mra_supervision.dart';
@@ -122,6 +123,9 @@ class SourceFauxMra implements SourceMra {
   Future<({String code, String cle})> codeMobile(String etiquette, {required String profil, String? fonction, String? service}) =>
       _geste('code-mobile $etiquette $profil ${fonction ?? ''}'.trim(), (code: 'MOBI2345', cle: 'CLE-CLINIQUE-XYZ'));
 
+  /// Le service transmis avec le dernier code de mobile (essai du 25/11/2026).
+  String? dernierService;
+
   /// La durée de validité QUE LA MÈRE ANNONCE avec le code (réglage de la mère) ; `null` : elle n'annonce rien.
   int? validiteSecondes = 1200;
   @override
@@ -144,6 +148,7 @@ class SourceFauxMra implements SourceMra {
   @override
   Future<CodeMobileEmis> codeMobileEmis(String etiquette, {required String profil, String? fonction, String? service, Map<String, Object?> attribution = const {}}) async {
     derniereAttribution = attribution;
+    dernierService = service;
     final r = await codeMobile(etiquette, profil: profil, fonction: fonction);
     return CodeMobileEmis(code: r.code, cle: r.cle, validiteSecondes: validiteSecondes);
   }
@@ -673,7 +678,43 @@ void main() {
       expect(src.appels.last, 'code-mobile Dr Yoro 2 soignant medecin');
       expect(find.byKey(const Key('mra-affectation')), findsOneWidget);
       expect(find.textContaining('Ce code appaire : Soignant, Médecin.'), findsOneWidget);
-      expect(find.text('CLE-CLINIQUE-XYZ'), findsOneWidget);
+      // Défaut 5 (25/11/2026) : la clé s'affiche par groupes de 4 (police à chasse fixe) et en QR ; la copie porte la clé EXACTE.
+      expect(find.byKey(const Key('mra-cle')), findsOneWidget);
+      expect(find.byKey(const Key('mra-qr-cle')), findsOneWidget);
+      expect(find.text('CLE-'), findsOneWidget);
+      expect(find.textContaining(nonDisponible), findsNothing, reason: 'plus de « QR de la clé : non disponible »');
+      final lu = mobLireTexteQr(t.widget<QrCodeSigh>(find.byKey(const Key('mra-qr-cle'))).texte)!;
+      expect((lu.code, lu.cle), ('MOBI2345', 'CLE-CLINIQUE-XYZ'), reason: 'le QR porte ce que le téléphone saisit');
+      String? copie;
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') copie = (call.arguments as Map)['text'] as String?;
+        return null;
+      });
+      addTearDown(() => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      await toucher(t, find.byKey(const Key('mra-copier-cle')));
+      expect(copie, 'CLE-CLINIQUE-XYZ', reason: '« Copier la clé » copie la clé EXACTE, sans les espaces des groupes');
+      await toucher(t, bouton('Fermer'));
+      await fin(t);
+    });
+
+    testWidgets('ESSAI DU 25/11/2026 : le service d’un soignant qui ouvre « Mon service » est OBLIGATOIRE ; refus nommé SERVICE_REQUIS, rien ne part sans lui', (t) async {
+      await monter(t, EcranMraAppareils(source: src, maintenant: () => _t0));
+      await toucher(t, bouton('Appairer un mobile'));
+      await t.enterText(champNom(), 'Tel infirmier');
+      // Médecin (premier choix) : pas de « Mon service », le service n'est pas exigé.
+      expect(find.text('Service du soignant (aile) pour « Mon service » *'), findsNothing);
+      await toucher(t, find.descendant(of: find.byKey(const Key('kit:champ:fonction')), matching: find.byType(InkWell)).first);
+      await toucher(t, find.text(mobLibelleFonction('infirmier')).last);
+      expect(find.text('Service du soignant (aile) pour « Mon service » *'), findsOneWidget, reason: 'le champ est marqué obligatoire');
+      await toucher(t, find.byKey(const Key('mra-generer-mobile')));
+      expect(src.appels, isEmpty, reason: 'aucun code émis sans service');
+      expect(find.textContaining('(SERVICE_REQUIS)'), findsOneWidget);
+      expect(find.textContaining(mobRefusServiceRequis.geste), findsOneWidget);
+      await toucher(t, find.descendant(of: find.byKey(const Key('kit:champ:service')), matching: find.byType(InkWell)).first);
+      await toucher(t, find.text(hosServicesDeSoins().first).last);
+      await toucher(t, find.byKey(const Key('mra-generer-mobile')));
+      expect(src.appels.last, 'code-mobile Tel infirmier soignant infirmier');
+      expect(src.dernierService, hosServicesDeSoins().first);
       await toucher(t, bouton('Fermer'));
       await fin(t);
     });
