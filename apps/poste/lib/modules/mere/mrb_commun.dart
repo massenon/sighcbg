@@ -45,7 +45,7 @@ String mrbTaille(int octets) {
 }
 
 /// Dit POURQUOI une lecture manque : la cause nommée par la mère, ou l'absence de réponse. Jamais un écran vide muet.
-String mrbCause(Object e) => e is ErreurMere ? e.motif.isEmpty ? e.code : '${e.code} : ${e.motif}' : '$e';
+String mrbCause(Object e) => e is ErreurMere ? (e.motif.isEmpty ? e.code : '${e.code} : ${e.motif}${e.geste.isEmpty ? '' : ' Geste : ${e.geste}.'}') : '$e';
 
 /// Un indicateur : la valeur ou « non disponible », jamais un zéro de substitution.
 Widget mrbKpi(String libelle, String? valeur, {String? indice, TonSigh ton = TonSigh.navy, IconData? icone}) => KpiSigh(

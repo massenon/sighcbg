@@ -161,7 +161,11 @@ class Pont {
     _manuelEnCours = true;
     try {
       return await f();
-    } on Err {
+    } on Err catch (e) {
+      // Le relais REFUSE le secret de la mère (`mere_requise`, sans motif) : le refus se nomme comme à l'activation (`secret_invalide`), avec son geste (essai de parcours du 25/11/2026).
+      if (e.code == 'mere_requise') {
+        throw Err(502, 'secret_invalide', 'Le relais refuse le secret de la mère.', {'geste': 'Vérifier que le secret de la mère est le même que RELAIS_SECRET_MERE du relais, puis réessayer'});
+      }
       rethrow;
     } on TimeoutException {
       throw Err(503, 'relais_ne_repond_pas', 'Le relais n’a pas répondu à temps.', {'geste': 'Vérifier que le relais est démarré et joignable, puis réessayer'});
