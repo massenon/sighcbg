@@ -11,13 +11,13 @@ import '../../shell/contexte_ecran.dart';
 import 'rhb_circuit.dart' show rhbPlanningPoste;
 import 'rhb_commun.dart';
 
-/// `m10-primes` — « Primes diverses (NS 132) » : la grille des primes par fonction et les primes ACQUISES du mois, calculées depuis le planning validé (RG-11).
+/// `m10-primes` — « Primes diverses » : la grille des primes par fonction et les primes ACQUISES du mois, calculées depuis le planning validé (RG-11).
 /// La grille est DATÉE : une prime relevée le 20 août ne change pas la prime de juillet, déjà calculée et souvent payée. Chaque modification demande sa portée.
 class EcranPrimes extends StatelessWidget with EcranMaquette {
   const EcranPrimes({super.key});
 
   @override
-  String? get titre => 'Primes diverses (NS 132)';
+  String? get titre => 'Primes diverses';
 
   @override
   String get description => 'Grille des primes par fonction et calcul des primes acquises à partir du planning validé.';
@@ -60,7 +60,7 @@ class _Grille extends StatelessWidget {
     final anciennes = rhbActives(c, 'historiquePrimes');
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       CarteSigh(
-        titre: 'Grille des primes — $rhbNs132Reference',
+        titre: 'Grille des primes',
         sansRemplissage: true,
         actions: [
           const BadgeSigh('Version $rhbNs132Version — $rhbNs132Statut', ton: TonSigh.succes),
@@ -139,7 +139,6 @@ class _Grille extends StatelessWidget {
           });
     afficherModale<void>(ctx,
         titre: creation ? 'Nouvelle prime' : 'Modifier « ${prime['label']} »',
-        sousTitre: rhbNs132Reference,
         taille: TailleModale.lg,
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           NoteSigh(
@@ -267,7 +266,6 @@ class _Grille extends StatelessWidget {
     ], {'dateFin': iso(ajouterJours(c.aujourdhui, -1))});
     afficherModale<void>(ctx,
         titre: 'Retirer la prime « ${prime['label']} » ?',
-        sousTitre: rhbNs132Reference,
         taille: TailleModale.lg,
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           const NoteSigh(
@@ -335,7 +333,6 @@ class _Grille extends StatelessWidget {
     ], {'debut': iso(c.aujourdhui)});
     afficherModale<void>(ctx,
         titre: 'Bénéficiaires : ${prime['label']}',
-        sousTitre: rhbNs132Reference,
         taille: TailleModale.lg,
         corps: ListenableBuilder(
             listenable: col,

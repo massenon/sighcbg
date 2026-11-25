@@ -60,7 +60,7 @@ class EcranRegles extends StatelessWidget with EcranMaquette {
   Widget _tableMatrice(BuildContext context, ContexteEcran c) => TableauSigh(
         titre: 'Matrice « document collecté → rôle dans le logiciel »',
         lignes: [
-          for (final s in cfbSourcesVerite) {'document': s.document, 'devient': s.devient, 'module': s.module, 'ecran': s.ecran, 'statut': s.statut}
+          for (final s in cfbSourcesVerite) {'document': sansMentionNoteService(s.document, siVide: 'Note de service'), 'devient': s.devient, 'module': s.module, 'ecran': s.ecran, 'statut': s.statut}
         ],
         taillePage: 20,
         nomExport: 'sources-verite',
@@ -128,7 +128,7 @@ class EcranRegles extends StatelessWidget with EcranMaquette {
               ColonneEtat(libelle: 'Module', valeur: (l) => l['module']),
               ColonneEtat(libelle: 'Statut', valeur: (l) => l['statut']),
             ], lignes: [
-              for (final s in cfbSourcesVerite) {'document': s.document, 'devient': s.devient, 'module': s.module, 'statut': s.statut}
+              for (final s in cfbSourcesVerite) {'document': sansMentionNoteService(s.document, siVide: 'Note de service'), 'devient': s.devient, 'module': s.module, 'statut': s.statut}
             ]),
             titre: 'Documents collectés et leur rôle dans le logiciel'),
         BlocTableau(
@@ -144,14 +144,11 @@ class EcranRegles extends StatelessWidget with EcranMaquette {
       signatures: const [cfaSignDa, cfaSignDm]);
 
   Widget _carteVersions(ContexteEcran c) {
-    Fiche ligne(CfbNoteService n) => {'reference': n.reference, 'objet': n.objet, 'version': n.version, 'dateEffet': n.dateEffet, 'statut': n.statut, 'moteur': cfbMoteurPilote(n)};
+    Fiche ligne(CfbNoteService n) => {'objet': n.objet, 'version': n.version, 'dateEffet': n.dateEffet, 'statut': n.statut, 'moteur': cfbMoteurPilote(n)};
     return CarteSigh(
         titre: 'Règles métier versionnées',
         actions: [cfbLien(c, 'm13-notes-service', 'Consulter les notes')],
         child: MiniTableauSigh(colonnes: [
-          ColonneMini('Référence', (n) => '${n['reference']}',
-              rendu: (n) => Text('${n['reference']}',
-                  style: const TextStyle(fontFamily: 'LiberationMono', fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w600, color: JetonsShell.slate900))),
           ColonneMini('Objet', (n) => '${n['objet']}'),
           ColonneMini('Version', (n) => 'v${n['version']}', rendu: (n) => BadgeSigh('v${n['version']}', ton: TonSigh.navy)),
           ColonneMini('Date d’effet', (n) => dateFR(DateTime.parse('${n['dateEffet']}'))),

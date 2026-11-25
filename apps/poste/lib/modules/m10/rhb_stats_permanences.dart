@@ -20,7 +20,7 @@ class EcranStatsPermanences extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'La permanence (08h–18h) n’est pas la garde (24h) : deux fatigues, deux rémunérations, deux lignes de la NS 132. Les compter ensemble effacerait la distinction que la note de service a établie — c’est pourquoi cet écran existe à côté des statistiques de garde. Repos et congés restent exclus : ils figurent au planning mais ne sont pas du travail effectué.';
+      'La permanence (08h–18h) n’est pas la garde (24h) : deux fatigues, deux rémunérations, deux lignes de la note de service. Les compter ensemble effacerait la distinction que la note de service a établie — c’est pourquoi cet écran existe à côté des statistiques de garde. Repos et congés restent exclus : ils figurent au planning mais ne sont pas du travail effectué.';
 
   @override
   List<Widget> actionsEntete(BuildContext context) {

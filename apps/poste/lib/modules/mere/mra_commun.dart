@@ -149,7 +149,9 @@ Widget tableauMra(
     List<Widget> Function(BuildContext, Ligne)? actionsLigne,
     String nomExport = 'export',
     String? triInitial,
-    String sensInitial = 'asc'}) {
+    String sensInitial = 'asc',
+    List<String> colonnesMasquees = const [],
+    ValueChanged<List<String>>? alChangerColonnes}) {
   if (lignes.isNotEmpty) {
     return Builder(builder: (ctx) => TableauSigh(
         alExporter: (nom, csv) {
@@ -163,6 +165,8 @@ Widget tableauMra(
         nomExport: nomExport,
         triInitial: triInitial,
         sensInitial: sensInitial,
+        colonnesMasquees: colonnesMasquees,
+        alChangerColonnes: alChangerColonnes,
         messageVide: messageVide));
   }
   return Container(

@@ -10,14 +10,14 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'rhb_commun.dart';
 
-/// `m10-evaluations` — « Évaluations mensuelles (NS 131) » : l'évaluation du rendement selon les QUATRE critères de la note de service, avec le prélèvement
+/// `m10-evaluations` — « Évaluations mensuelles » : l'évaluation du rendement selon les QUATRE critères de la note de service, avec le prélèvement
 /// calculé sur le salaire BRUT. Le barème est administrable, mais DERRIÈRE une porte : fermée par défaut, elle s'ouvre depuis « Paramètres système » ; fermée,
 /// la modification est ABSENTE (jamais grisée). Une modification demande sa portée : une évaluation déjà prononcée garde le barème sous lequel elle l'a été.
 class EcranEvaluations extends StatelessWidget with EcranMaquette {
   const EcranEvaluations({super.key});
 
   @override
-  String? get titre => 'Évaluations mensuelles (NS 131)';
+  String? get titre => 'Évaluations mensuelles';
 
   @override
   String get description =>
@@ -147,7 +147,7 @@ void ouvrirEvaluation(BuildContext ctx, ContexteEcran c, {Fiche? existante}) {
       for (final e in rhbPersonnelTrie(c)) OptionChamp('${e['id']}', '${e['matricule']} — ${e['nomComplet']} (${e['poste']})')
     ]),
     ChampDef(nom: 'periode', libelle: 'Période évaluée', type: TypeChamp.select, requis: true, options: [for (final p in rhbPeriodesEvaluation(c.aujourdhui.year)) OptionChamp(p)]),
-    const ChampDef.section('Éléments d’évaluation — barème $rhbNs131Reference'),
+    const ChampDef.section('Éléments d’évaluation'),
     for (final k in critsB)
       ChampDef(
           nom: 'crit_${k.id}',
@@ -187,7 +187,7 @@ void ouvrirEvaluation(BuildContext ctx, ContexteEcran c, {Fiche? existante}) {
 
   afficherModale<void>(ctx,
       titre: existante != null ? 'Modifier l’évaluation' : 'Nouvelle fiche d’évaluation',
-      sousTitre: '$rhbNs131Reference — prélèvement calculé automatiquement sur le salaire brut',
+      sousTitre: 'Prélèvement calculé automatiquement sur le salaire brut',
       taille: TailleModale.lg,
       corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         FormulaireSigh(controleur: ctl),
@@ -437,12 +437,12 @@ class BlocBareme extends StatelessWidget {
       NoteSigh(
           ouvert
               ? 'Modification autorisée. La porte a été ouverte depuis « Paramètres système ». Chaque changement demandera sa portée — évaluations à venir seulement, ou évaluations déjà prononcées comprises. Penser à refermer la porte après usage.'
-              : 'Le barème est consultable. Pour le modifier, ouvrir la porte depuis « Paramètres système », onglet Barème NS 131. Un barème de sanctions ne se retouche pas au détour d’un écran d’évaluation.',
+              : 'Le barème est consultable. Pour le modifier, ouvrir la porte depuis « Paramètres système », onglet Barème d’évaluation. Un barème de sanctions ne se retouche pas au détour d’un écran d’évaluation.',
           ton: ouvert ? TonSigh.attention : TonSigh.info,
           icone: ouvert ? LucideIcons.lockOpen : LucideIcons.lock),
       const SizedBox(height: 12),
       TableauSigh(
-        titre: 'Barème d’évaluation — $rhbNs131Reference',
+        titre: 'Barème d’évaluation',
         lignes: colB.actives,
         taillePage: 10,
         triInitial: 'num',
@@ -553,7 +553,6 @@ class BlocBareme extends StatelessWidget {
           });
     afficherModale<void>(ctx,
         titre: creation ? 'Nouveau critère d’évaluation' : 'Modifier « ${b['label']} »',
-        sousTitre: rhbNs131Reference,
         taille: TailleModale.lg,
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           NoteSigh(

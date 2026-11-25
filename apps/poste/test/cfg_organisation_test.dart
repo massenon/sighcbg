@@ -35,7 +35,7 @@ void main() {
       expect(find.text('${k[0]}'), findsOneWidget, reason: '${k[0]}');
       expect(find.text('${k[1]}'), findsWidgets, reason: '${k[0]} = ${k[1]}');
     }
-    expect(find.text('Secteurs (NS 145)'), findsOneWidget);
+    expect(find.text('Secteurs'), findsOneWidget);
     expect(find.text('Organigramme'), findsOneWidget);
     expect(find.text('Poste → rôle → accès'), findsOneWidget);
     for (final h in obj(o['secteurs'])['entetes'] as List) {
@@ -45,7 +45,7 @@ void main() {
     for (final l in lignes.take(6)) {
       expect(find.text('${l[1]}'), findsWidgets, reason: '${l[1]}');
     }
-    expect(find.textContaining('NS 145/08/DA/CBG/2026'), findsWidgets);
+    expect(find.textContaining('NS 145'), findsNothing, reason: 'aucune mention de note de service à l’écran (25/11/2026)');
     expect(find.widgetWithText(BoutonSigh, 'Imprimer la répartition'), findsOneWidget);
     expect(find.widgetWithText(BoutonSigh, 'Nouveau'), findsOneWidget);
   });

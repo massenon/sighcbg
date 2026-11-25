@@ -1806,7 +1806,7 @@
      "groupe": "Rubriques",
      "resultats": [
       {
-       "label": "Secteurs de la clinique (NS 145)",
+       "label": "Secteurs de la clinique",
        "detail": "Organisation & organigramme, onglet",
        "icone": "network",
        "ecran": "cfg-organisation",
@@ -2096,7 +2096,7 @@
        "onglet": "actes"
       },
       {
-       "label": "Primes (NS 132)",
+       "label": "Primes",
        "detail": "Tableau de bord RH, onglet",
        "icone": "gauge",
        "ecran": "m10-dashboard",
@@ -3194,7 +3194,7 @@
      "groupe": "Rubriques",
      "resultats": [
       {
-       "label": "Secteurs de la clinique (NS 145)",
+       "label": "Secteurs de la clinique",
        "detail": "Organisation & organigramme, onglet",
        "icone": "network",
        "ecran": "cfg-organisation",
@@ -3470,7 +3470,7 @@
        "onglet": "actes"
       },
       {
-       "label": "Primes (NS 132)",
+       "label": "Primes",
        "detail": "Tableau de bord RH, onglet",
        "icone": "gauge",
        "ecran": "m10-dashboard",

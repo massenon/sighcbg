@@ -64,8 +64,7 @@ ChampDef champUtilisateurSysteme(List<UtilisateurAppairable> utilisateurs, {bool
         for (final u in utilisateurs) OptionChamp(u.id, u.libelle),
         OptionChamp(valeurPostePartage, partage ? 'Poste partagé : aucun utilisateur attribué' : 'Aucun utilisateur attribué'),
       ],
-      aide: 'Le code d’appairage est ATTRIBUÉ à cet utilisateur : le poste qui le saisit n’ouvre de session que pour lui, et son rôle devient le profil du poste. '
-          'Liste : comptes actifs, avec leur rôle, qui n’ont pas déjà un appairage actif ou un code en attente.',
+      // Texte d'aide retiré (Direction, 25/11/2026, images 172 et 175) : purement explicatif.
     );
 
 /// Le champ « Durée de validité » : facultatif, borné par la définition du réglage de la clinique (jamais un nombre écrit dans l'écran).
@@ -98,7 +97,7 @@ Future<AffectationPoste?> demanderAffectationPoste(BuildContext context, {Matric
         const OptionChamp('', 'Aucun profil (poste non borné)'),
         for (final p in profils) OptionChamp(p.id, p.archive ? '${p.libelle} (archivé)' : p.libelle),
       ],
-      aide: 'Le profil est fixé par ce code : ce poste n’ouvre que les écrans que la matrice des droits accorde à ce rôle (ceux de l’agent connecté, bornés par ce profil). Liste lue de la matrice des droits.',
+      // Texte d'aide retiré (Direction, 25/11/2026, image 176).
     ),
     champValiditeCode(),
   ]);
@@ -198,7 +197,7 @@ Future<AffectationMobile?> demanderAffectationMobile(BuildContext context,
       col: ColChamp.plein,
       condition: (controle: 'profil', quand: const ['soignant']),
       options: [for (final f in mobFonctions) OptionChamp(f, mobLibelleFonction(f))],
-      aide: 'La fonction est fixée par ce code. Le téléphone ne peut ni la choisir ni la changer : un autre rôle exige un nouveau code.',
+      // Texte d'aide retiré (Direction, 25/11/2026, image 174).
     ),
     ChampDef(
       nom: 'fonctionDirection',
@@ -208,7 +207,7 @@ Future<AffectationMobile?> demanderAffectationMobile(BuildContext context,
       col: ColChamp.plein,
       condition: (controle: 'profil', quand: const [mobProfilDirection]),
       options: [for (final f in mobFonctionsDirection) OptionChamp(f, mobLibelleFonctionDirection(f))],
-      aide: 'Le téléphone CONSULTE le tableau de bord, le pilotage et les validations (indicateurs sans aucun nom de patient, reçus de la mère par le canal chiffré) ; il ne valide rien. Rôles qui détiennent le droit « Consulter le tableau de bord et les validations sur un téléphone » ; fixé par ce code.',
+      // Texte d'aide retiré (25/11/2026) : de même nature que ceux des images 172 à 176, purement explicatif.
     ),
     ChampDef(
       nom: 'service',
@@ -217,7 +216,7 @@ Future<AffectationMobile?> demanderAffectationMobile(BuildContext context,
       col: ColChamp.plein,
       condition: (controle: 'profil', quand: const ['soignant']),
       options: [const OptionChamp('', 'Aucun service (pas de « Mon service »)'), for (final s in hosServicesDeSoins()) OptionChamp(s, s)],
-      aide: 'Le service est fixé par ce code : le téléphone ne reçoit QUE les patients de ce service (aile du plan des chambres) et ne peut ni le choisir ni le changer.',
+      // Texte d'aide retiré (Direction, 25/11/2026, image 173).
     ),
     if (utilisateurs != null) champValiditeCode(),
   ]);

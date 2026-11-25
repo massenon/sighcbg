@@ -115,8 +115,8 @@ void main() {
       }
       await cliquer(t, find.text('Planning du mois').last);
       expect(find.text('Aucune vacation programmée ce mois-ci.'), findsOneWidget);
-      await cliquer(t, find.text('Primes (NS 132)').last);
-      expect(find.text('Aucune prime prévue pour cette fonction par la note NS 132.'), findsOneWidget);
+      await cliquer(t, find.text('Primes').last);
+      expect(find.text('Aucune prime prévue pour cette fonction par la note de service.'), findsOneWidget);
       await cliquer(t, find.text('Présences & congés').last);
       final pc = obj(obj(obj(p['tiroir'])['parOnglet'])['Présences & congés']);
       for (final tab in (pc['tableaux'] as List)) {
@@ -708,7 +708,9 @@ void main() {
       }
       final dm = paiSignataireLibelle(m.collection('personnel').actives, PaiQualite.directeurMedical, 'Directeur Médical');
       for (final l in (obj((obj(d['ecran'])['tableaux'] as List).first)['lignes'] as List).cast<List>()) {
-        for (final cel in l.take(l.length - 1)) {
+        // La première colonne (référence de la note) ne s'affiche plus (Direction, 25/11/2026, images 179 et 181) : l'objet identifie la note.
+        expect(find.textContaining('${l.first}'), findsNothing, reason: 'référence retirée : ${l.first}');
+        for (final cel in l.skip(1).take(l.length - 2)) {
           expect(find.textContaining('$cel'), findsWidgets, reason: 'règle : $cel');
         }
         // La dernière colonne est le signataire : la maquette l'écrivait en dur, le poste le LIT au personnel.
@@ -767,20 +769,20 @@ void main() {
             cellulesAffichees(t, l, raison: 'planning');
           }
         }
-        await cliquer(t, find.text('Primes (NS 132)').last);
-        final primes = obj(obj(onglets)['Primes (NS 132)']);
+        await cliquer(t, find.text('Primes').last);
+        final primes = obj(obj(onglets)['Primes']);
         if ((primes['tableaux'] as List).isEmpty) {
-          expect(find.text('Aucune prime prévue pour cette fonction par la note NS 132.'), findsOneWidget);
+          expect(find.text('Aucune prime prévue pour cette fonction par la note de service.'), findsOneWidget);
         } else {
           for (final l in (obj((primes['tableaux'] as List).first)['lignes'] as List).cast<List>()) {
             cellulesAffichees(t, l, raison: 'primes');
           }
-          expect(find.textContaining('Grille issue de la note de service NS n° 132/07/DM/DA/CBG/2026, en vigueur depuis le 13/07/2026.'), findsOneWidget);
+          expect(find.textContaining('Grille issue de la note de service en vigueur depuis le 13/07/2026.'), findsOneWidget);
         }
         await cliquer(t, find.text('Évaluations & sanctions').last);
         final ev = obj(obj(onglets)['Évaluations & sanctions']);
         if ((ev['tableaux'] as List).isEmpty) {
-          expect(find.text('Aucune évaluation NS 131 enregistrée.'), findsOneWidget);
+          expect(find.text('Aucune évaluation enregistrée.'), findsOneWidget);
         } else {
           for (final l in (obj((ev['tableaux'] as List).first)['lignes'] as List).cast<List>()) {
             cellulesAffichees(t, l, raison: 'évaluations');

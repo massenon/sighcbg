@@ -112,7 +112,7 @@ void main() {
           expect((obj((plan['tableaux'] as List).first)['lignes'] as List).length, vac.length);
         }
         final primes = rhaPrimesAgent(actives('grillePrimes'), agent['fonction'], gardes, perm);
-        final t = obj(onglets)['Primes (NS 132)'];
+        final t = obj(onglets)['Primes'];
         final tab = obj(t)['tableaux'] as List;
         if (primes.isEmpty) {
           expect(obj(t)['texte'], contains('Aucune prime prévue pour cette fonction par la note NS 132.'));

@@ -81,6 +81,7 @@ class TableauSigh extends StatefulWidget {
     this.imprimerSelectionTableau,
     this.actionsLigne,
     this.colonnesMasquees = const [],
+    this.alChangerColonnes,
     this.alClicLigne,
     this.messageVide = 'Aucun enregistrement.',
     this.indiceVide,
@@ -124,6 +125,10 @@ class TableauSigh extends StatefulWidget {
 
   /// Colonnes (par `cle`) masquées à l'ouverture, remises par le menu « Colonnes » : sur un tableau de douze colonnes, les commandes de ligne sortaient du cadre.
   final List<String> colonnesMasquees;
+
+  /// Reçoit les colonnes masquées après chaque geste du menu « Colonnes » : l'écran qui les garde et les rend par [colonnesMasquees] fait survivre le choix de l'agent à
+  /// l'actualisation (même si le tableau est reconstruit).
+  final ValueChanged<List<String>>? alChangerColonnes;
   final void Function(Ligne)? alClicLigne;
   final String messageVide;
   final String? indiceVide;
@@ -277,6 +282,10 @@ class TableauSighState extends State<TableauSigh> {
                         setState(() => _caches.contains(c.cle)
                             ? _caches.remove(c.cle)
                             : _caches.add(c.cle));
+                        widget.alChangerColonnes?.call([
+                          for (final x in widget.colonnes)
+                            if (_caches.contains(x.cle)) x.cle
+                        ]);
                         maj(() {});
                       },
                       child: Padding(

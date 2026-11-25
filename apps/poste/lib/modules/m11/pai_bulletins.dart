@@ -57,7 +57,7 @@ class EcranBulletins extends StatelessWidget with EcranMaquette {
           ], lignes: [
             {'k': 'Salaire de base', 'm': mf(v.salaireBase)},
             {'k': 'Prime d’ancienneté', 'm': mf(v.primeAnciennete)},
-            {'k': 'Primes NS 132', 'm': mf(v.totalPrimes)},
+            {'k': 'Primes', 'm': mf(v.totalPrimes)},
             if (v.heuresSupMontant != 0) {'k': 'Heures supplémentaires', 'm': mf(v.heuresSupMontant)},
             {'k': 'TOTAL BRUT', 'm': mf(v.brut)},
           ])),
@@ -68,7 +68,7 @@ class EcranBulletins extends StatelessWidget with EcranMaquette {
             col('Rubrique', 'k'),
             col('Montant', 'm', droite: true)
           ], lignes: [
-            if (v.sanction != 0) {'k': 'Sanction NS 131 (${paiNum(v.pctSanction)} %)', 'm': mf(v.sanction)},
+            if (v.sanction != 0) {'k': 'Sanction (${paiNum(v.pctSanction)} %)', 'm': mf(v.sanction)},
             {'k': 'CNSS part ouvrière', 'm': mf(v.cnssOuvriere)},
             {'k': 'ITS', 'm': mf(v.its)},
             for (final l in paiLignesOrtb(v.detailOrtb)) {'k': l.libelle, 'm': l.montant},

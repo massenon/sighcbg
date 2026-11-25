@@ -399,9 +399,7 @@ class _ConsoleMereState extends State<ConsoleMere> {
                 options: [for (final f in mobFonctions) OptionChamp(f, mobLibelleFonction(f))],
                 surChange: (v) => majEtat(() => fonction = v),
               ),
-              const SizedBox(height: 4),
-              const Text('La fonction est fixée par ce code : le téléphone ne peut ni la choisir ni la changer.',
-                  style: TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
+              // Textes d'aide retirés (Direction, 25/11/2026, images 173 et 174) : purement explicatifs.
               const SizedBox(height: 12),
               const LibelleChamp('Service du soignant (aile) pour « Mon service »'),
               SelecteurSigh(
@@ -411,9 +409,6 @@ class _ConsoleMereState extends State<ConsoleMere> {
                 options: [const OptionChamp('', 'Aucun service (pas de « Mon service »)'), for (final s in hosServicesDeSoins()) OptionChamp(s, s)],
                 surChange: (v) => majEtat(() => service = v),
               ),
-              const SizedBox(height: 4),
-              const Text('Le service est fixé par ce code : le téléphone ne reçoit que les patients de ce service.',
-                  style: TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
             ],
             if (profil == mobProfilDirection) ...[
               const SizedBox(height: 12),
@@ -425,9 +420,6 @@ class _ConsoleMereState extends State<ConsoleMere> {
                 options: [for (final f in mobFonctionsDirection) OptionChamp(f, mobLibelleFonctionDirection(f))],
                 surChange: (v) => majEtat(() => fonctionDirection = v),
               ),
-              const SizedBox(height: 4),
-              const Text('Le téléphone consulte le tableau de bord et les validations, sans rien valider ; le rôle est fixé par ce code.',
-                  style: TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
             ],
           ],
         ]),

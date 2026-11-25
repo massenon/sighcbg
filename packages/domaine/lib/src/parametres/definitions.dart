@@ -332,7 +332,7 @@ final List<DefinitionParametre> definitionsParametres = [
     appliquePar: 'Moteur de paie (ITS de chaque bulletin)',
     geste: gesteFiscalConfirmer,
   ),
-  // LA PRIME D'ANCIENNETÉ (complément du lot 1) : deux copies en dur (moteur de paie, fiche d'évaluation NS 131) remplacées par deux paramètres datés, lus par une règle.
+  // LA PRIME D'ANCIENNETÉ (complément du lot 1) : deux copies en dur (moteur de paie, fiche d'évaluation) remplacées par deux paramètres datés, lus par une règle.
   DefinitionParametre(
     cle: paiCleAncienneteTaux,
     famille: paiFamilleBaremes,
@@ -342,7 +342,7 @@ final List<DefinitionParametre> definitionsParametres = [
     aide: 'Le taux appliqué par année d\'ancienneté, au salaire de base. Lu à la date du bulletin ; un bulletin déjà généré garde le sien.',
     source: 'Maquette (m11-paie.js, prime d\'ancienneté) : 2 % par année, à confirmer par la Direction de Baguidi',
     branche: true,
-    appliquePar: 'Moteur de paie et fiche d\'évaluation NS 131',
+    appliquePar: 'Moteur de paie et fiche d\'évaluation',
     geste: gesteFiscalConfirmer,
   ),
   DefinitionParametre(
@@ -354,7 +354,7 @@ final List<DefinitionParametre> definitionsParametres = [
     aide: 'Le nombre d\'années d\'ancienneté à partir duquel la prime est due. Entier de 0 à 40.',
     source: 'Maquette (m11-paie.js, prime d\'ancienneté) : à partir de 2 ans, à confirmer par la Direction de Baguidi',
     branche: true,
-    appliquePar: 'Moteur de paie et fiche d\'évaluation NS 131',
+    appliquePar: 'Moteur de paie et fiche d\'évaluation',
     geste: gesteFiscalConfirmer,
   ),
   // LA TVA DU RÉGIME NORMAL (complément du lot 1) : 18 % écrits dans le référentiel fiscal. Le RÉGIME se choisit à la configuration fiscale (exonéré à Baguidi) ; son taux
@@ -2726,7 +2726,7 @@ final List<DefinitionParametre> definitionsParametres = [
     famille: 'listes_socle',
     type: TypeParametre.texte,
     defaut: 'Accueil=ACC; Comptabilité=ADM; Direction=ADM; Administration=ADM; Imagerie / Échographie=ECH; Laboratoire=LAB; Maternité=MAT; Médecine générale=MGE; Chirurgie=CHI; Pharmacie=CPH; Soins infirmiers=SOI',
-    libelle: 'Secteur NS 145 de chaque service du personnel',
+    libelle: 'Secteur de chaque service du personnel',
     aide: 'Les associations « clé=valeur » proposées par la logique (« service=SECTEUR ; … »), séparées par un point-virgule. Se règle par une nouvelle version datée (jamais écrasée). Un texte vide ou illisible retombe sur l\'association d\'attente. Association d\'attente reprise du code (agentSecteurDeService), à valider par la Direction.',
     source: _attente,
     branche: true,

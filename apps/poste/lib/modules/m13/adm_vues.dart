@@ -213,7 +213,7 @@ class EcranNotesService extends StatelessWidget with EcranMaquette {
   String get description => 'Notes de service en vigueur, versions et dates d’effet — sources des règles métier du système.';
   @override
   String get regle =>
-      'Les notes de service ne sont pas de simples documents archivés : elles constituent les règles métier versionnées qui pilotent les moteurs d’évaluation (NS 131) et de primes (NS 132).';
+      'Les notes de service ne sont pas de simples documents archivés : elles constituent les règles métier versionnées qui pilotent les moteurs d’évaluation et de primes.';
 
   Widget _note(BuildContext context, AdmNoteService n, {required String moteur, required Widget table}) {
     final c = ContexteEcran.of(context);
@@ -227,8 +227,8 @@ class EcranNotesService extends StatelessWidget with EcranMaquette {
             decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: JetonsShell.slate100))),
             child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, runSpacing: 8, spacing: 12, children: [
               Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(n.reference, style: const TextStyle(color: JetonsShell.slate900, fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600)),
-                Padding(padding: const EdgeInsets.only(top: 2), child: Text(n.objet, style: _petit)),
+                // La référence de la note ne s'affiche plus (Direction, 25/11/2026, images 179 et 181) : l'objet titre la carte.
+                Text(n.objet, style: const TextStyle(color: JetonsShell.slate900, fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600)),
               ]),
               Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 BadgeSigh('Version ${n.version}', ton: TonSigh.navy),
@@ -241,14 +241,13 @@ class EcranNotesService extends StatelessWidget with EcranMaquette {
               padding: const EdgeInsets.all(20),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 DescListeSigh([
-                  ('Référence', n.reference),
                   ('Objet', n.objet),
                   ('Date de signature', admDateFR(n.dateSignature)),
                   ('Date d’effet', admDateFR(n.dateEffet)),
                   ('Signataire', paiSignataireLibelle(c.magasin.collection('personnel').actives, PaiQualite.directeurMedical, n.signataire)),
                   ('Statut', BadgeSigh(n.statut, ton: TonSigh.succes)),
                   ('Mention', n.mention),
-                  ('Provenance', n.source),
+                  ('Provenance', sansMentionNoteService(n.source)),
                 ]),
                 const SizedBox(height: 12),
                 table,

@@ -31,7 +31,7 @@ void main() {
   casM14('ouverture : quatre onglets, quatre indicateurs CALCULÉS sur le magasin, persistance dite honnêtement (en mémoire)', (t) async {
     final m = magasinM14();
     await ouvrirM14(t, m, 'cfg-systeme');
-    for (final k in ['Installation et données', 'Corbeille', 'Barème NS 131', 'Jeux de test']) {
+    for (final k in ['Installation et données', 'Corbeille', 'Barème d’évaluation', 'Jeux de test']) {
       expect(find.text(k), findsWidgets, reason: k);
     }
     final noms = cfbNomsCollections();
@@ -89,7 +89,7 @@ void main() {
     await ouvrirM14(t, m, 'cfg-systeme');
     await onglet(t, 'bareme');
     expect(find.text('Fermée'), findsOneWidget);
-    expect(find.text('NS 131/07/DM/DA/CBG/2026'), findsWidgets);
+    expect(find.textContaining('NS 131'), findsNothing, reason: 'la référence de la note ne s’affiche plus (25/11/2026)');
     expect(find.text('13/07/2026'), findsOneWidget);
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Autoriser la modification'));
     expect(find.textContaining('Le barème fixe les retenues sur salaire.'), findsOneWidget);
@@ -369,14 +369,14 @@ void main() {
       final reglagesAvant = m.collection('reglages').toutes.length;
       await ouvrirM14(t, m, 'cfg-systeme');
       await onglet(t, 'activites');
-      expect(find.text('Primes (NS 132)'), findsWidgets);
-      expect(find.text('Évaluations & sanctions (barème NS 131)'), findsWidgets);
+      expect(find.text('Primes'), findsWidgets);
+      expect(find.text('Évaluations & sanctions'), findsWidgets);
       expect(find.text('Ouverte'), findsNWidgets(2));
-      expect(find.textContaining('Note de service NS n° 132/07/DM/DA/CBG/2026'), findsOneWidget, reason: 'l’écran dit d’où vient le barème');
+      expect(find.textContaining('Note de service reprise du logiciel d’origine'), findsWidgets, reason: 'l’écran dit d’où vient le barème');
       expect(paiActivites(m.collection('modulesActifs').toutes), (primesNs132: true, sanctionsNs131: true));
 
       await toucherM14(t, find.byKey(const Key('cfg:bascule:PAIE-NS132')));
-      expect(find.text('Fermer l’activité « Primes (NS 132) » ?'), findsOneWidget);
+      expect(find.text('Fermer l’activité « Primes » ?'), findsOneWidget);
       await confirmer(t, 'Fermer l’activité');
       expect(paiFicheBascule(m.collection('modulesActifs').toutes, paiBasculeNs132), isNull, reason: 'sans motif, rien n’est écrit');
       await t.enterText(find.byType(TextField).last, 'Pas de primes à la clinique');

@@ -208,6 +208,18 @@ Future<void> fin(WidgetTester t) async {
 
 Finder bouton(String libelle) => find.widgetWithText(BoutonSigh, libelle);
 
+/// Rend des colonnes masquées par le menu « Colonnes » du tableau (Direction, 25/11/2026 : les colonnes secondaires d'« Appareils et appairage » sont masquées à l'ouverture).
+Future<void> afficherColonnes(WidgetTester t, List<String> libelles) async {
+  await t.tap(bouton('Colonnes'));
+  await t.pump(const Duration(milliseconds: 400));
+  for (final l in libelles) {
+    await t.tap(find.text(l).last);
+    await t.pump();
+  }
+  await t.tap(bouton('Fermer').last);
+  await t.pump(const Duration(milliseconds: 400));
+}
+
 /// Lot F et ADR-0010 : la mère rend la clé d'appairage et l'adresse du relais (`/admin/code-relais`), le nombre d'appareils à réappairer (`/admin/relais/changer`).
 class SourceRelaisMra extends SourceFauxMra {
   @override
@@ -275,6 +287,8 @@ void main() {
       expect(find.text('Appairé'), findsOneWidget);
       expect(find.text('Révoqué'), findsOneWidget);
       expect(find.textContaining('Poste remplacé'), findsOneWidget, reason: 'le motif de révocation reste lisible (ligne archivée, jamais supprimée)');
+      expect(find.text('format 7'), findsNothing, reason: 'la version est une colonne secondaire, masquée à l’ouverture (25/11/2026)');
+      await afficherColonnes(t, ['Version']);
       expect(find.text('format 7'), findsOneWidget, reason: 'la version annoncée par le poste');
       expect(find.textContaining('version du'), findsOneWidget, reason: 'la version datée du profil');
       expect(find.widgetWithText(BoutonSigh, 'Modifier'), findsNWidgets(2), reason: 'le code en attente et l’appareil appairé');
@@ -489,6 +503,7 @@ void main() {
       // Le compteur « Horloge à vérifier » est RETIRÉ de cet écran (Direction, 24/11/2026, image 167) ; la colonne Horloge reste.
       expect(find.byWidgetPredicate((w) => w is KpiSigh && w.libelle == 'Horloge à vérifier'), findsNothing);
       expect(find.text('il y a 4 min'), findsOneWidget);
+      await afficherColonnes(t, ['Horloge', 'Version']);
       expect(find.text('À vérifier (écart 12 min)'), findsOneWidget);
       expect(find.text('Conforme'), findsNWidgets(2), reason: 'Caisse et Ancien ont été mesurés (écart sous 2 min)');
       expect(find.text('inconnue'), findsOneWidget, reason: 'Neuf n\'a jamais contacté la mère');
@@ -519,7 +534,7 @@ void main() {
       await monter(t, EcranMraAppareils(source: src, maintenant: () => _t0));
       await toucher(t, bouton('Appairer un mobile'));
       expect(find.byKey(const Key('kit:champ:fonction')), findsOneWidget, reason: 'profil soignant par défaut : la fonction se choisit ICI');
-      expect(find.textContaining('La fonction est fixée par ce code'), findsOneWidget);
+      expect(find.textContaining('La fonction est fixée par ce code'), findsNothing, reason: 'texte d’aide retiré (Direction, 25/11/2026, image 174)');
       // Profil « Réception de secours » : la fonction disparaît de la saisie.
       await toucher(t, find.descendant(of: find.byKey(const Key('kit:champ:profil')), matching: find.byType(InkWell)).first);
       await toucher(t, find.text('Réception de secours').last);
@@ -546,6 +561,7 @@ void main() {
       expect(find.text('Appairé'), findsOneWidget);
       expect(find.text('Comptable'), findsOneWidget, reason: 'le profil du poste est le libellé du rôle de la matrice');
       expect(find.textContaining('Caissier'), findsWidgets, reason: 'le profil du code en attente aussi');
+      await afficherColonnes(t, ['Appairé le']);
       expect(find.text(dateHeureMra(_t0.subtract(const Duration(hours: 1)))), findsOneWidget, reason: 'la date d\'appairage est dans la ligne de l\'appareil');
       s.etatMere = EtatMere(
           epoch: 1, seqMax: 5, repSeq: 5, conflitsOuverts: 0, alertes: const [], derives: const [], bloques: const [], reinitOuverte: false, restauration: null, codes: const [],
@@ -553,6 +569,31 @@ void main() {
       await toucher(t, find.byKey(const Key('mra-actualiser')));
       expect(find.textContaining('Code émis (expire'), findsNothing, reason: 'le code saisi n\'est plus en attente');
       expect(find.text('Appairé'), findsNWidgets(2));
+      await fin(t);
+    });
+
+    testWidgets('25/11/2026 (image 171) : colonnes essentielles par défaut, les autres au menu « Colonnes » ; le choix survit à l\'actualisation ; le motif d\'un code annulé reste lisible', (t) async {
+      final s = SourceFauxMra()
+        ..etatMere = EtatMere(
+            epoch: 1, seqMax: 5, repSeq: 5, conflitsOuverts: 0, alertes: const [], derives: const [], bloques: const [], reinitOuverte: false, restauration: null,
+            codesClos: [CodeEnAttente(ref: 'r-3', etiquette: 'Telephone essai', role: 'mobile', profil: 'soignant', fonction: 'medecin', annule: true, motif: 'relais injoignable : code jamais émis', expire: _t0)],
+            appareils: [app('u-1', 'Compta', 'fileul')]);
+      await monter(t, EcranMraAppareils(source: s, maintenant: () => _t0), donnees: DonneesNavigation.depuisDossier(), taille: const Size(1900, 1100));
+      String entete(String l) => l.toUpperCase();
+      for (final l in ['Appareil', 'Type', 'Utilisateur système', 'Profil et fonction', 'État', 'Dernier échange', 'Retard']) {
+        expect(find.text(entete(l)), findsOneWidget, reason: 'colonne essentielle « $l » affichée par défaut');
+      }
+      for (final l in ['Code émis le', 'Appairé le', 'Première connexion', 'Mot de passe défini', 'Échéance ou motif', 'Chemin', 'Horloge', 'Version']) {
+        expect(find.text(entete(l)), findsNothing, reason: 'colonne secondaire « $l » masquée par défaut');
+      }
+      expect(find.text('Motif : relais injoignable : code jamais émis'), findsOneWidget, reason: 'un code annulé est un refus nommé : son motif se lit sous l’état');
+      await afficherColonnes(t, ['Chemin', 'Version']);
+      expect(find.text(entete('Chemin')), findsOneWidget);
+      expect(find.text(entete('Version')), findsOneWidget);
+      await toucher(t, find.byKey(const Key('mra-actualiser')));
+      expect(find.text(entete('Chemin')), findsOneWidget, reason: 'le choix du menu « Colonnes » survit à l’actualisation');
+      expect(find.text(entete('Version')), findsOneWidget);
+      expect(find.text(entete('Horloge')), findsNothing);
       await fin(t);
     });
 

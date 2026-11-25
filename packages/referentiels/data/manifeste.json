@@ -4523,7 +4523,7 @@
   },
   {
    "id": "m10-evaluations",
-   "label": "Évaluations (NS 131)",
+   "label": "Évaluations",
    "icone": "clipboard-check",
    "module": "M10",
    "moduleLabel": "Ressources humaines",
@@ -4559,7 +4559,7 @@
   },
   {
    "id": "m10-primes",
-   "label": "Primes (NS 132)",
+   "label": "Primes",
    "icone": "gift",
    "module": "M10",
    "moduleLabel": "Ressources humaines",

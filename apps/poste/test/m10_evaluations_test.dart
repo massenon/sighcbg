@@ -30,7 +30,8 @@ void main() {
         expect(norm(kpis(t)[x.key]), x.value, reason: x.key);
       }
       expect(find.textContaining('Le barème est consultable. Pour le modifier, ouvrir la porte depuis « Paramètres système »'), findsOneWidget);
-      expect(find.text('Barème d’évaluation — NS 131/07/DM/DA/CBG/2026'), findsOneWidget);
+      expect(find.text('Barème d’évaluation'), findsOneWidget);
+      expect(find.textContaining('NS 131'), findsNothing, reason: 'aucune mention de note de service à l’écran (25/11/2026, images 179 et 181)');
       expect(find.text('Évaluations mensuelles'), findsWidgets);
       // La porte est fermée : la modification est ABSENTE, pas grisée.
       for (final c in ['Nouveau critère', 'Modifier ce critère', 'Retirer ce critère']) {
@@ -269,8 +270,8 @@ void main() {
         expect(norm(kpis(t)[x.key]), x.value, reason: x.key);
       }
       expect(find.text('Registre des sanctions'), findsOneWidget);
-      expect(find.textContaining('Les sanctions sont exclusivement issues du barème NS 131/07/DM/DA/CBG/2026.'), findsOneWidget);
-      for (final titre in ['Sanctions par direction et service', 'Critères sanctionnés (NS 131)', 'Montant retenu par critère']) {
+      expect(find.textContaining('Les sanctions sont exclusivement issues du barème d’évaluation.'), findsOneWidget);
+      for (final titre in ['Sanctions par direction et service', 'Critères sanctionnés', 'Montant retenu par critère']) {
         expect(find.text(titre), findsOneWidget, reason: titre);
       }
       expect(find.text('Évolution des retenues'), findsNothing, reason: 'une seule période : pas de courbe');
@@ -323,7 +324,7 @@ void main() {
       for (final x in v.entries) {
         expect(norm(kpis(t)[x.key]), x.value, reason: x.key);
       }
-      expect(find.text('Grille des primes — NS n° 132/07/DM/DA/CBG/2026'), findsOneWidget);
+      expect(find.text('Grille des primes'), findsOneWidget);
       expect(find.text('Primes acquises — août 2026'), findsOneWidget);
       for (final p in m.collection('grillePrimes').actives) {
         expect(find.text('${p['label']}'), findsWidgets, reason: '${p['label']}');

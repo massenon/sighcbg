@@ -44,7 +44,7 @@ const double paiCnssPatronaleSemence = 16.4;
 /// VPS : 4 % du salaire brut (versement patronal de solidarité), `D.PARAM_PAIE.vps`.
 const double paiVpsTauxSemence = 4;
 
-/// La prime d'ancienneté (`m11-paie.js`) : 2 % du salaire de base PAR ANNÉE d'ancienneté, à partir de 2 ans. Le moteur de paie et la fiche d'évaluation NS 131
+/// La prime d'ancienneté (`m11-paie.js`) : 2 % du salaire de base PAR ANNÉE d'ancienneté, à partir de 2 ans. Le moteur de paie et la fiche d'évaluation
 /// la lisaient chacun en dur (deux copies) ; ils lisent désormais ces paramètres, par [paiPrimeAnciennete].
 const double paiAncienneteTauxSemence = 2;
 const int paiAncienneteSeuilAnsSemence = 2;

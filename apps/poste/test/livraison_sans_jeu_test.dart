@@ -152,7 +152,7 @@ void main() {
     expect(find.text('Jeux de test'), findsNothing);
     expect(find.byKey(const Key('kit:onglet:reinitialisation')), findsNothing);
     expect(find.widgetWithText(BoutonSigh, 'Réinitialiser le jeu de données'), findsNothing);
-    for (final k in ['Installation et données', 'Corbeille', 'Barème NS 131', 'Paramètres']) {
+    for (final k in ['Installation et données', 'Corbeille', 'Barème d’évaluation', 'Paramètres']) {
       expect(find.text(k), findsWidgets, reason: k);
     }
     for (final b in ['Exporter les données', 'Sauvegardes']) {

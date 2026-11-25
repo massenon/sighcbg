@@ -58,8 +58,8 @@ class EcranDashboardPaie extends StatelessWidget with EcranMaquette {
           KpiGrilleSigh(kpis: [
             KpiSigh(libelle: 'Masse salariale brute', valeur: paiMontant(calc, (x) => x.brut), icone: LucideIcons.banknote),
             KpiSigh(libelle: 'Net à payer', valeur: paiMontant(calc, (x) => x.net), icone: LucideIcons.wallet, ton: TonSigh.succes),
-            KpiSigh(libelle: 'Total des primes', valeur: paiMontant(calc, (x) => x.totalPrimes), icone: LucideIcons.gift, ton: TonSigh.info, indice: 'Barème NS 132'),
-            KpiSigh(libelle: 'Sanctions (NS 131)', valeur: paiMontant(calc, (x) => x.sanction), icone: LucideIcons.trendingDown, ton: TonSigh.danger),
+            KpiSigh(libelle: 'Total des primes', valeur: paiMontant(calc, (x) => x.totalPrimes), icone: LucideIcons.gift, ton: TonSigh.info, indice: 'Grille des primes'),
+            KpiSigh(libelle: 'Sanctions', valeur: paiMontant(calc, (x) => x.sanction), icone: LucideIcons.trendingDown, ton: TonSigh.danger),
             KpiSigh(
                 libelle: 'CNSS part ouvrière',
                 valeur: paiMontant(calc, (x) => x.cnssOuvriere),
@@ -83,7 +83,7 @@ class EcranDashboardPaie extends StatelessWidget with EcranMaquette {
             CarteSigh(
                 titre: 'Décomposition de la masse salariale',
                 child: GraphiqueAnneau(
-                    etiquettes: const ['Salaires de base', 'Primes NS 132', 'Prime d’ancienneté'],
+                    etiquettes: const ['Salaires de base', 'Primes', 'Prime d’ancienneté'],
                     valeurs: [paiSomme(calc, (x) => x.salaireBase), paiSomme(calc, (x) => x.totalPrimes), paiSomme(calc, (x) => x.primeAnciennete)])),
             CarteSigh(
                 titre: 'Répartition des charges et retenues',

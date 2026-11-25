@@ -25,7 +25,7 @@ class EcranCalculPaie extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'La chaîne appliquée est : planning validé → primes NS 132 → évaluation NS 131 → cotisations → bulletin. Aucun montant n’est saisi manuellement : tout découle des référentiels versionnés.';
+      'La chaîne appliquée est : planning validé → primes → évaluation → cotisations → bulletin. Aucun montant n’est saisi manuellement : tout découle des référentiels versionnés.';
 
   @override
   State<EcranCalculPaie> createState() => _EtatCalcul();
@@ -208,7 +208,7 @@ class _EtatCalcul extends State<EcranCalculPaie> {
           CarteSigh(
               titre: 'Retenues',
               child: mini([col('Rubrique', 'k'), col('Taux / base', 'b', droite: true), col('Montant', 'm', droite: true)], [
-                if (x.sanction != 0) {'k': 'Sanction NS 131', 'b': '${paiNum(x.pctSanction)} %', 'm': money(x.sanction, avecDevise: false)},
+                if (x.sanction != 0) {'k': 'Sanction', 'b': '${paiNum(x.pctSanction)} %', 'm': money(x.sanction, avecDevise: false)},
                 {'k': 'CNSS part ouvrière', 'b': '${paiNum(x.taux.cnssOuvriere)} %', 'm': money(x.cnssOuvriere, avecDevise: false)},
                 {'k': 'ITS', 'b': 'Barème progressif', 'm': money(x.its, avecDevise: false)},
                 for (final l in paiLignesOrtb(x.detailOrtb)) {'k': l.libelle, 'b': l.base, 'm': l.montant},

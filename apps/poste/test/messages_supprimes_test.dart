@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sigh_domaine/sigh_domaine.dart' show rhbNs131Reference, rhbNs132Reference, sansMentionNoteService;
 
 import 'rg_non_affiche_test.dart' show litteraux;
 
@@ -118,6 +119,59 @@ const _supprimesLe24112026Mere = <String>[
   'Débloquer remet l’appareil en circulation après vérification en personne',
   'La mère compose le SMS depuis un modèle de message et le dépose au relais',
 ];
+/// Demandes de la Direction du 25/11/2026 (images 172 à 176, 179 et 181) : les textes d'aide des dialogues « Appairer un poste » et « Appairer un mobile » (et ceux de même
+/// nature de la console de la mère), la mention « — NS 131/07/DM/DA/CBG/2026 » des écrans, l'explication longue de l'état vide de l'importation du Grand Stock.
+/// Texte seul : les règles restent. Détail : `docs/modifications/ecrans-colonnes-textes-ns-25-11.md`.
+const _supprimesLe25112026 = <String>[
+  // Dialogues d'appairage (images 172 à 176)
+  'Le code d’appairage est ATTRIBUÉ à cet utilisateur',
+  'Liste : comptes actifs, avec leur rôle, qui n’ont pas déjà un appairage actif ou un code en attente',
+  'Le service est fixé par ce code',
+  'La fonction est fixée par ce code',
+  'Le profil est fixé par ce code',
+  // Même nature (console de la mère)
+  'Le téléphone CONSULTE le tableau de bord, le pilotage et les validations',
+  'Le téléphone consulte le tableau de bord et les validations, sans rien valider',
+  'Le rôle souhaité est proposé ; vous pouvez en accorder un autre',
+  // Mention de la note de service (image 179)
+  '— NS 131/07/DM/DA/CBG/2026',
+  r'— $rhbNs131Reference',
+  r'$rhbNs131Reference —',
+  r'exclusivement issues du barème $rhbNs131Reference',
+  r'Les quatre axes du barème $rhbNs131Reference',
+  // Mentions « (NS xxxx) » (image 181)
+  'Évaluations mensuelles (NS 131)',
+  'Primes diverses (NS 132)',
+  'Évaluations (NS 131)',
+  'Primes (NS 132)',
+  'Secteurs (NS 145)',
+  'Critères sanctionnés (NS 131)',
+  'Sanctions (NS 131)',
+  'Fiche d’évaluation (NS 131)',
+  // Importation du Grand Stock (image 178)
+  'il est analysé en entier avant toute écriture, puis validé par le Gestionnaire de Stock',
+];
+
+/// Les références des notes de service (Direction, 25/11/2026, images 179 et 181) ne sont lues, dans `lib/`, que par les PIÈCES IMPRIMÉES (fiche d'évaluation, note
+/// de service, notification de sanction, état des primes, répartition des secteurs : valeur réglementaire) et par le JOURNAL ; tout écran passe par
+/// `sansMentionNoteService`. Nombre d'usages bruts permis par fichier.
+const _refNotesPermis = <String, int>{
+  'rhb_evaluations.dart': 3, // fiche d'évaluation imprimée (cartouche) ; note de service imprimée (sous-titre et cartouche)
+  'rhb_primes.dart': 4, // note de service des primes et état des primes imprimés (sous-titre et cartouche)
+  'rhb_sanctions.dart': 1, // notification de sanction imprimée
+  'cfa_organisation.dart': 1, // répartition des secteurs imprimée
+  'cfb_systeme.dart': 2, // journal (ouverture et fermeture de la porte du barème)
+  'mes_poste.dart': 2, // identifiants des notes passés à l'espace « Mes… » (jamais affichés)
+};
+final _refNoteBrute =
+    RegExp(r'(?<!sansMentionNoteService\()\b(rhbNs13[12]Reference|cfbNs13[12]\.reference|admNs13[12]\.(?:reference|source)|CfaNs145\.(?:reference|source))\b');
+
+/// Aucune mention « NS 131 », « (NS 132) », « NS n° 132/… » dans un littéral de `lib/`, hors pièces imprimées et journal (liste fermée ci-dessous).
+final _mentionNs = RegExp(r'\bNS (n° )?\d{3}\b|\(NS ');
+const _mentionNsPermise = <String>{
+  'Modification du barème NS 131', // action du journal (donnée, pas un écran)
+};
+
 /// Demandes de la Direction du 24/11/2026 (images 145 à 149) : AUCUN texte visible ne cite une décision de la Direction DATÉE (« décision de la Direction du 16/11/2026 »,
 /// « Direction de Baguidi du … », « la Direction le … »), et AUCUN texte visible ne nomme le logiciel tiers de l'inventaire d'origine (mot SAGE ; « sage-femme » reste permis).
 /// La règle reste dans le code et en commentaire, jamais à l'écran.
@@ -146,12 +200,31 @@ void main() {
     for (final racine in ['lib', '../../packages/domaine/lib']) {
       for (final f in Directory(racine).listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
         for (final t in litteraux(f.readAsStringSync())) {
-          for (final x in [..._supprimesLe23112026, ..._supprimesLe24112026, ..._supprimesLe24112026Suite, ..._supprimesLe24112026Suite2, ..._supprimesLe24112026Acces, ..._supprimesLe24112026Console, ..._supprimesLe24112026Mere]) {
+          for (final x in [..._supprimesLe23112026, ..._supprimesLe24112026, ..._supprimesLe24112026Suite, ..._supprimesLe24112026Suite2, ..._supprimesLe24112026Acces, ..._supprimesLe24112026Console, ..._supprimesLe24112026Mere, ..._supprimesLe25112026]) {
             if (t.contains(x)) fautes.add('${f.path} : $x');
           }
         }
       }
     }
     expect(fautes, isEmpty, reason: 'message supprimé par la Direction (23/11/2026) revenu :\n${fautes.join('\n')}');
+  });
+
+  test('25/11/2026 (images 179 et 181) : aucune mention de note de service (« NS 131 », « (NS 132) », « — NS 131/07/… ») à l’écran ; les références ne servent qu’aux pièces imprimées et au journal', () {
+    final fautes = <String>[];
+    for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
+      final nom = f.uri.pathSegments.last;
+      final src = f.readAsStringSync();
+      final n = _refNoteBrute.allMatches(src).length;
+      if (n > (_refNotesPermis[nom] ?? 0)) fautes.add('${f.path} : $n usage(s) brut(s) d’une référence de note, ${_refNotesPermis[nom] ?? 0} permis');
+      for (final t in litteraux(src)) {
+        if (_mentionNs.hasMatch(t) && !_mentionNsPermise.contains(t)) fautes.add('${f.path} : ${t.length > 110 ? t.substring(0, 110) : t}');
+      }
+    }
+    expect(fautes, isEmpty, reason: 'mention de note de service revenue à l’écran :\n${fautes.join('\n')}');
+    expect(sansMentionNoteService('Barème d’évaluation — $rhbNs131Reference'), 'Barème d’évaluation');
+    expect(sansMentionNoteService('Évaluations mensuelles (NS 131)'), 'Évaluations mensuelles');
+    expect(sansMentionNoteService('$rhbNs132Reference — prime d’incinération'), 'prime d’incinération');
+    expect(sansMentionNoteService(rhbNs132Reference, siVide: 'Note de service'), 'Note de service');
+    expect(sansMentionNoteService('Primes et retenues'), 'Primes et retenues', reason: 'un texte sans mention passe inchangé');
   });
 }

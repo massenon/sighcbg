@@ -160,11 +160,10 @@ class _EtatMes extends State<EcranMes> {
         ]));
       case 'notes':
         corps.add(MiniTableauSigh(colonnes: [
-          ColonneMini('Note', (n) => '${n['reference']}'),
           ColonneMini('Objet', (n) => '${n['objet']}'),
           ColonneMini('Version', (n) => 'Version ${n['version']}'),
         ], lignes: <Fiche>[
-          for (final n in [admNs131, admNs132]) {'reference': n.reference, 'objet': n.objet, 'version': n.version}
+          for (final n in [admNs131, admNs132]) {'objet': n.objet, 'version': n.version}
         ]));
       case 'assurance':
         final as = e.assurance()!;

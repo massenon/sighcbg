@@ -46,7 +46,7 @@ void main() {
       for (final l in ['Du', 'Au', 'Recherche', 'Agent', 'Matricule', 'Service', 'État', 'Motif codé', 'Retard minimal (minutes après 08:00)', 'Arrivée de', 'Arrivée à', 'Validation', 'Validé par']) {
         expect(find.text(l), findsWidgets, reason: 'filtre $l');
       }
-      expect(find.text('Critère NS 131'), findsOneWidget);
+      expect(find.text('Critère d’évaluation'), findsOneWidget);
       expect(find.text('Ajouter un pointage'), findsOneWidget);
       expect(find.text('Imprimer l’état'), findsOneWidget);
     });

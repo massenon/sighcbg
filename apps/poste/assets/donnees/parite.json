@@ -3890,7 +3890,7 @@
   },
   {
    "id": "m10-evaluations",
-   "label": "Évaluations (NS 131)",
+   "label": "Évaluations",
    "module": "M10",
    "domaine": "RH",
    "tranche": 6,
@@ -3927,7 +3927,7 @@
   },
   {
    "id": "m10-primes",
-   "label": "Primes (NS 132)",
+   "label": "Primes",
    "module": "M10",
    "domaine": "RH",
    "tranche": 6,

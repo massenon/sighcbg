@@ -167,6 +167,10 @@ class _EtatSupervision extends EtatEcranMra<EcranMraSupervision> {
 // mere-appareils
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
+/// Les colonnes SECONDAIRES du tableau « Appareils et appairage » (Direction, 25/11/2026, image 171) : masquées à l'ouverture, remises par le menu « Colonnes ». Le
+/// motif d'un code annulé ou d'une révocation reste lisible sous l'état (refus nommé), même colonne « Échéance ou motif » masquée.
+const List<String> mraAppareilsColonnesSecondaires = ['emis', 'appaire', 'premiere', 'mdp', 'detail', 'chemin', 'horloge', 'version'];
+
 class EcranMraAppareils extends EcranMra {
   const EcranMraAppareils({super.key, super.source, super.intervalle, super.maintenant});
   @override
@@ -185,6 +189,9 @@ class EcranMraAppareils extends EcranMra {
 
 class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
   LectureMra<EtatMere> _etat = const LectureMra(null);
+
+  /// Le choix du menu « Colonnes », gardé par l'écran : il survit à l'actualisation et à la reconstruction du tableau.
+  List<String> _colonnesMasquees = mraAppareilsColonnesSecondaires;
 
   @override
   Future<void> charger() async => _etat = await lire((s) => s.etat());
@@ -658,6 +665,7 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
         'horloge': 'inconnue',
         'version': nonDisponible,
         'detail': c.annule ? 'Motif : ${c.motif ?? 'non précisé'}' : 'Expire ${dateHeureMra(c.expire)}',
+        if (c.annule) 'motifEtat': 'Motif : ${c.motif ?? 'non précisé'}',
         'etat': et.etat,
         'ton': et.ton,
       };
@@ -717,7 +725,19 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
               const ColonneTableau(cle: 'type', libelle: 'Type'),
               const ColonneTableau(cle: 'utilisateur', libelle: 'Utilisateur système'),
               const ColonneTableau(cle: 'fonction', libelle: 'Profil et fonction', triable: false),
-              ColonneTableau(cle: 'etat', libelle: 'État', triable: false, rendu: (_, l) => BadgeSigh('${l['etat']}', ton: l['ton'] as TonSigh), texte: (l) => '${l['etat']}'),
+              // Le motif d'un code annulé ou d'une révocation est un REFUS NOMMÉ : il se lit sous l'état, colonnes secondaires masquées ou non.
+              ColonneTableau(
+                  cle: 'etat',
+                  libelle: 'État',
+                  triable: false,
+                  rendu: (_, l) => l['motifEtat'] == null
+                      ? BadgeSigh('${l['etat']}', ton: l['ton'] as TonSigh)
+                      : Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                          BadgeSigh('${l['etat']}', ton: l['ton'] as TonSigh),
+                          const SizedBox(height: 4),
+                          Text('${l['motifEtat']}', key: const Key('mra-motif-etat'), style: styleMraPetit),
+                        ]),
+                  texte: (l) => l['motifEtat'] == null ? '${l['etat']}' : '${l['etat']} (${l['motifEtat']})'),
               const ColonneTableau(cle: 'emis', libelle: 'Code émis le', triable: false),
               const ColonneTableau(cle: 'appaire', libelle: 'Appairé le', triable: false),
               // L'UTILISATEUR ATTRIBUÉ (24/11/2026) : sa première connexion sur l'appareil et « mot de passe défini » ; jamais le secret.
@@ -759,6 +779,7 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
                           ? 'À vérifier (écart ${(a.deriveMs / 60000).round()} min)'
                           : 'Conforme',
                   'version': a.version ?? nonDisponible,
+                  if (a.revoque) 'motifEtat': 'Motif : ${a.motifRevocation ?? 'motif non renseigné'}',
                   'etat': a.revoque
                       ? appLibelleEtat(appEtatRevoque)
                       : e.aReappairer.contains(a.uuid)
@@ -779,6 +800,8 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
             indiceVide: e == null ? 'Le service de la mère ne répond pas.' : 'Appairer un poste ou un mobile pour commencer.',
             nomExport: 'appareils',
             triInitial: 'appareil',
+            colonnesMasquees: _colonnesMasquees,
+            alChangerColonnes: (c) => _colonnesMasquees = c,
             actionsLigne: ecriture
                 ? (ctx, l) {
                     final b = l['brut'];

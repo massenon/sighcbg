@@ -4482,7 +4482,7 @@
       "famille": "listes_socle",
       "type": "texte",
       "defaut": "Accueil=ACC; Comptabilité=ADM; Direction=ADM; Administration=ADM; Imagerie / Échographie=ECH; Laboratoire=LAB; Maternité=MAT; Médecine générale=MGE; Chirurgie=CHI; Pharmacie=CPH; Soins infirmiers=SOI",
-      "libelle": "Secteur NS 145 de chaque service du personnel",
+      "libelle": "Secteur de chaque service du personnel",
       "choix": null,
       "libellesChoix": {},
       "branche": true,

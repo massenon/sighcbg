@@ -181,7 +181,7 @@ PieceA4 pieceBulletin(ContexteEcran c, PaiBulletinVue b) {
 
   final retenues = <Map<String, Object?>>[
     if (b.sanction != 0)
-      {'rub': '', 'libelle': 'Sanction NS 131', 'base': _mf(b.brut), 'taux': '${paiNum(b.pctSanction)} %', 'montant': _mf(b.sanction)},
+      {'rub': '', 'libelle': 'Sanction', 'base': _mf(b.brut), 'taux': '${paiNum(b.pctSanction)} %', 'montant': _mf(b.sanction)},
     {'rub': '', 'libelle': 'CNSS part ouvrière', 'base': _mf(b.brut - b.sanction), 'taux': '${paiNum(b.taux.cnssOuvriere)} %', 'montant': _mf(b.cnssOuvriere)},
     {'rub': '', 'libelle': 'Impôt sur les traitements et salaires (ITS)', 'base': '', 'taux': 'Barème', 'montant': _mf(b.its)},
     for (final l in paiLignesOrtb(b.detailOrtb)) {'rub': '', 'libelle': l.libelle, 'base': l.base, 'taux': 'Forfait annuel', 'montant': l.montant},

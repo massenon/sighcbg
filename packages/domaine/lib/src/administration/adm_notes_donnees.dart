@@ -1,4 +1,4 @@
-// ENGENDRÉ par prototype_html/build/vecteurs-administration.js — NE PAS ÉDITER. Notes de service NS 131 et NS 132 (D.NS131, D.NS132 de la maquette),
+// ENGENDRÉ par prototype_html/build/vecteurs-administration.js — NE PAS ÉDITER. Notes de service Évaluations et primes (D.NS131, D.NS132 de la maquette),
 // telles que `m13-notes-service` les affiche.
 
 /// NS 131 : critères d’évaluation et sanctions (en %) aux niveaux « moyenne » et « faible à mauvaise ».

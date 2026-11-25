@@ -457,7 +457,7 @@ class _EtatSysteme extends State<EcranSysteme> {
               OngletDef(id: 'installation', libelle: 'Installation et données', construire: (_) => _Installation(c: c, rafraichir: () => setState(() {}))),
               OngletDef(id: 'corbeille', libelle: 'Corbeille', compte: cfbCorbeille(c.magasin).length, construire: (_) => _Corbeille(c: c)),
               OngletDef(id: 'activites', libelle: 'Primes et évaluations', construire: (_) => _ActivitesPaie(c: c)),
-              OngletDef(id: 'bareme', libelle: 'Barème NS 131', construire: (_) => _Bareme(c: c)),
+              OngletDef(id: 'bareme', libelle: 'Barème d’évaluation', construire: (_) => _Bareme(c: c)),
               // Build « sans jeu » : l'onglet est ABSENT (il n'y a plus de jeu à régénérer, archiver ou supprimer).
               if (LivraisonJeu.avecJeu) OngletDef(id: 'reinitialisation', libelle: 'Jeux de test', construire: (_) => _JeuxDeTest(c: c, rafraichir: () => setState(() {}))),
               OngletDef(id: 'relais', libelle: 'Relais en ligne', construire: (_) => _Relais(c: c, estMere: widget.estMere)),
@@ -728,7 +728,7 @@ class _Bareme extends StatelessWidget {
       return;
     }
     final motif = await confirmerAvecMotif(ctx,
-        titre: 'Autoriser la modification du barème NS 131 ?',
+        titre: 'Autoriser la modification du barème d’évaluation ?',
         message:
             'Le barème fixe les retenues sur salaire. L’ouvrir rend ses critères et ses taux modifiables depuis l’écran « Évaluations ».\n\nChaque modification demandera sa portée — évaluations à venir seulement, ou évaluations déjà prononcées comprises. Refermer la porte après usage évite qu’elle reste ouverte des mois durant.',
         libelleOk: 'Autoriser la modification',
@@ -749,7 +749,7 @@ class _Bareme extends StatelessWidget {
         cfbNote('L’activité « ${paiBasculeNs131.libelle} » est fermée (onglet « Primes et évaluations ») : le barème reste consultable ici, mais aucune retenue ne remonte à la paie et l’écran des évaluations est retiré du menu.',
             ton: 'warning', icone: LucideIcons.toggleLeft),
       cfbNote(
-          'Le barème d’évaluation ${cfbNs131.reference} fixe les retenues appliquées au salaire brut. Sa modification est fermée par défaut. L’ouvrir ici rend le barème modifiable à l’écran « Évaluations » — et l’ouverture est journalisée. Chaque modification demandera ensuite sa portée : évaluations à venir seulement, ou évaluations déjà prononcées comprises.',
+          'Le barème d’évaluation fixe les retenues appliquées au salaire brut. Sa modification est fermée par défaut. L’ouvrir ici rend le barème modifiable à l’écran « Évaluations » — et l’ouverture est journalisée. Chaque modification demandera ensuite sa portée : évaluations à venir seulement, ou évaluations déjà prononcées comprises.',
           ton: ouverte ? 'warning' : 'info',
           icone: ouverte ? LucideIcons.lockOpen : LucideIcons.lock),
       CarteSigh(
@@ -757,7 +757,6 @@ class _Bareme extends StatelessWidget {
           child: cfaPile([
             DescListeSigh([
               ('État', ouverte ? const BadgeSigh('Ouverte', ton: TonSigh.attention) : const BadgeSigh('Fermée', ton: TonSigh.succes)),
-              ('Référence', cfbNs131.reference),
               ('En vigueur depuis', dateFR(DateTime.parse(cfbNs131.dateEffet))),
               ('Critères au barème', nombre(c.magasin.collection('baremeNS131').actives.length)),
               ('Versions antérieures', nombre(c.magasin.collection('historiqueBareme').actives.length)),
@@ -823,7 +822,7 @@ class _ActivitesPaie extends StatelessWidget {
     }
     final ok = await confirmerSigh(ctx,
         titre: 'Rouvrir l’activité « ${b.libelle} » ?',
-        message: 'Les écrans concernés reviennent au menu avec leurs données, et le calcul de la paie reprend la note ${b.source}.',
+        message: 'Les écrans concernés reviennent au menu avec leurs données, et le calcul de la paie reprend la note de service.',
         libelleOk: 'Rouvrir l’activité');
     if (!ok || !ctx.mounted) return;
     _col.mettreAJour(fiche['id'], {'actif': true, 'rouvertLe': cfbIso(c.aujourdhui), 'rouvertPar': acteur(c).nom});
@@ -843,7 +842,7 @@ class _ActivitesPaie extends StatelessWidget {
     final lignes = <(String, Object)>[
       ('État', ouverte ? const BadgeSigh('Ouverte', ton: TonSigh.succes) : const BadgeSigh('Fermée', ton: TonSigh.attention)),
       ('Écrans concernés', b.ecrans.join(', ')),
-      ('Barème', 'Note de service ${b.source}, reprise du logiciel d’origine et non encore remplacée par une note de la clinique.'),
+      ('Barème', 'Note de service reprise du logiciel d’origine et non encore remplacée par une note de la clinique.'),
       if (!ouverte && fermante != null) ...[
         ('Fermée le', _date(fermante['fermeLe'])),
         ('Par', '${fermante['fermePar'] ?? '—'}'),
@@ -879,7 +878,7 @@ class _ActivitesPaie extends StatelessWidget {
     final fermetures = CfbFermetures.depuis(_col.toutes);
     return cfaPile([
       cfbNote(
-          'Deux activités de la paie s’ouvrent et se ferment ici. Elles arrivent OUVERTES à l’installation. Fermer l’une retire ses écrans du menu pour tous les rôles, et le calcul de la paie cesse de l’appliquer : plus aucune prime de la note NS 132, ou plus aucune retenue d’évaluation NS 131. Les bulletins déjà enregistrés ne sont jamais recalculés. Chaque geste est daté, signé et journalisé.',
+          'Deux activités de la paie s’ouvrent et se ferment ici. Elles arrivent OUVERTES à l’installation. Fermer l’une retire ses écrans du menu pour tous les rôles, et le calcul de la paie cesse de l’appliquer : plus aucune prime de la note de service, ou plus aucune retenue d’évaluation. Les bulletins déjà enregistrés ne sont jamais recalculés. Chaque geste est daté, signé et journalisé.',
           icone: LucideIcons.slidersHorizontal),
       for (final b in paiBascules) _carte(context, b, fermetures),
     ]);

@@ -21,7 +21,7 @@
  "onglets": [
   "Installation et données",
   "Corbeille",
-  "Barème NS",
+  "Barème d’évaluation",
   "Jeux de test"
  ],
  "kpis": [
@@ -45,7 +45,7 @@
  "commandes": [
   "Installation et données",
   "Corbeille2",
-  "Barème NS 131",
+  "Barème d’évaluation",
   "Jeux de test",
   "Colonnes",
   "Exporter",

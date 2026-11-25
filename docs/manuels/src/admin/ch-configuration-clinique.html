@@ -87,13 +87,13 @@
 <p class="chapo">Cet écran dit <b>comment la clinique est organisée</b> : ses secteurs (les services), ses postes de travail, qui les occupe, et quel <b>rôle du logiciel</b> chaque poste reçoit. C’est la source unique de la liste de services du logiciel.</p>
 <ul>
   <li><b>Quatre cartes chiffrées</b> : nombre de secteurs, de postes de l’organigramme, effectif porté, nombre de rôles RBAC.</li>
-  <li><b>Onglet « Secteurs (NS 145) »</b> : la répartition des secteurs fixée par la note de service NS 145/08/DA/CBG/2026 (signée le 06/08/2026, effet au 07/08/2026) : code, secteur, responsable, adjoint, rôle RBAC rattaché.</li>
+  <li><b>Onglet « Secteurs »</b> : la répartition des secteurs fixée par la note de service (signée le 06/08/2026, effet au 07/08/2026) : code, secteur, responsable, adjoint, rôle RBAC rattaché.</li>
   <li><b>Onglet « Organigramme »</b> : les postes, du Directeur aux agents, avec leur titulaire (ou « poste vacant »), leur effectif et leur rôle dans le système.</li>
   <li><b>Onglet « Poste → rôle → accès »</b> : ce que chaque poste ouvre : le poste donne un rôle, le rôle donne des accès. Lecture seule.</li>
   <li><b>Boutons de la page</b> : <b>Personnel</b> (liste du personnel), <b>Rôles &amp; permissions</b> (la matrice des droits), <b>Tarifs et prix</b>.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-30-organisation-secteurs" data-recadrage="0,0,1440,966" data-cibles='[{"cle": "kit:onglet:secteurs:actif", "de": "bas", "num": 1}, {"bouton": "Nouveau", "de": "bas", "num": 2}, {"bouton": "Imprimer la répartition", "de": "bas", "num": 3}, {"bouton": "Modifier", "de": "gauche", "num": 4}]'>
-<figcaption>Organisation &amp; organigramme, onglet « Secteurs (NS 145) ».</figcaption>
+<figcaption>Organisation &amp; organigramme, onglet « Secteurs ».</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>L’onglet actif. Les deux autres montrent l’organigramme et le lien poste → rôle → accès.</li>
@@ -108,7 +108,7 @@
 </div>
 <h3 id="cfg-organisation-creer">Créer un secteur (un service)</h3>
 <ol class="etapes">
-  <li>Ouvrir <span class="ch">Système ➔ Configuration Clinique ➔ Organisation &amp; organigramme</span>, onglet <b>Secteurs (NS 145)</b>.</li>
+  <li>Ouvrir <span class="ch">Système ➔ Configuration Clinique ➔ Organisation &amp; organigramme</span>, onglet <b>Secteurs</b>.</li>
   <li>Cliquer sur <b>Nouveau</b> (repère 1). Une fenêtre « Nouveau secteur » s’ouvre.</li>
   <li>Saisir le <b>Secteur</b> (obligatoire), par exemple « Bloc opératoire ». Le <b>Code</b> (trois lettres) peut rester vide : il est attribué automatiquement.</li>
   <li>Choisir le <b>Rôle RBAC rattaché</b> : il détermine ce que les agents de ce secteur peuvent voir et faire (repère 2). Par défaut : agent administratif.</li>
@@ -1151,7 +1151,7 @@
   </ul>
 </div>
 <h2 id="cfg-systeme">3.26 Paramètres système</h2>
-<p class="chapo">Cet écran réunit huit onglets : <b>Installation et données</b>, <b>Corbeille</b>, <b>Primes et évaluations</b>, <b>Barème NS 131</b>, <b>Jeux de test</b> (mise en production), <b>Relais en ligne</b>, <b>Scans numérisés</b> et <b>Paramètres</b> (les réglages datés de la clinique). Les paramètres décrivent l’installation technique : ils ne se saisissent pas comme des données de gestion.</p>
+<p class="chapo">Cet écran réunit huit onglets : <b>Installation et données</b>, <b>Corbeille</b>, <b>Primes et évaluations</b>, <b>Barème d’évaluation</b>, <b>Jeux de test</b> (mise en production), <b>Relais en ligne</b>, <b>Scans numérisés</b> et <b>Paramètres</b> (les réglages datés de la clinique). Les paramètres décrivent l’installation technique : ils ne se saisissent pas comme des données de gestion.</p>
 <figure class="capture" data-capture="captures/cfg-109-systeme-installation" data-recadrage="0,0,1440,1300" data-cibles='[{"cle": "kit:onglet:reinitialisation", "de": "bas", "num": 1}, {"cle": "kit:onglet:parametres", "de": "bas", "num": 2}]'>
 <figcaption>Onglet « Installation et données » : nombre de collections, d’enregistrements, persistance, version, et contenu du jeu de données.</figcaption>
 </figure>
@@ -1163,7 +1163,7 @@
   <li><b>Onglet « Installation et données »</b> : les compteurs du poste, le <b>contenu du jeu de données</b> collection par collection (enregistrements, actifs, archivés), et les commandes d’export et de sauvegarde de la clé de chiffrement.</li>
   <li><b>Onglet « Corbeille »</b> : tout ce qui a été <b>archivé</b>, par module, avec qui l’a archivé, quand et pourquoi ; bouton <b>Restaurer</b>. C’est ici qu’on retrouve un secteur, un type ou une fiche archivée par erreur (rien n’est supprimé).</li>
   <li><b>Onglet « Primes et évaluations »</b> : les activités de paie qui ouvrent droit à primes.</li>
-  <li><b>Onglet « Barème NS 131 »</b> : le barème de la note de service 131.</li>
+  <li><b>Onglet « Barème d’évaluation »</b> : le barème d’évaluation des agents.</li>
   <li><b>Onglet « Relais en ligne »</b> : l’état de la liaison avec le relais web.</li>
   <li><b>Onglet « Scans numérisés »</b> : le réglage des fichiers numérisés (gestion, lecture).</li>
 </ul>
@@ -1177,7 +1177,7 @@
 <figcaption>Onglet « Primes et évaluations ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-112-systeme-bareme-ns131" data-recadrage="0,0,1440,1000" data-cibles='[]'>
-<figcaption>Onglet « Barème NS 131 ».</figcaption>
+<figcaption>Onglet « Barème d’évaluation ».</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-122-systeme-relais" data-recadrage="0,0,1440,1000" data-cibles='[]'>
 <figcaption>Onglet « Relais en ligne ».</figcaption>

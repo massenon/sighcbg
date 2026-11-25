@@ -192,7 +192,7 @@ RhaKpi rhaKpiAgentsAEvaluer(List<RhaFiche> personnel, Iterable<RhaFiche>? evalua
   if (evaluations == null) return const RhaKpi('Agents à évaluer', 'Non calculable', indice: 'Registre des évaluations non fourni', ton: 'navy');
   final faites = {for (final e in rhaEvaluationsDeLaPeriode(evaluations, auj)) '${e['employeId']}'};
   final restants = personnel.where((x) => !faites.contains('${x['id']}')).length;
-  return RhaKpi('Agents à évaluer', nombre(restants), indice: 'Évaluations de ${rhaPeriodeEvaluation(auj).toLowerCase()} · barème NS 131', ton: 'navy');
+  return RhaKpi('Agents à évaluer', nombre(restants), indice: 'Évaluations de ${rhaPeriodeEvaluation(auj).toLowerCase()}', ton: 'navy');
 }
 
 /// Indicateurs du tableau de bord RH (`m10-dashboard`). `evaluations` : le registre des évaluations (collection `evaluations`), pour « Agents à évaluer ».
@@ -431,7 +431,7 @@ class RhaLignePrime {
   final num total;
 }
 
-/// L'onglet « Primes (NS 132) » : une ligne par prime prévue pour la fonction ; forfait mensuel × 1, garde et permanence × leur nombre du mois, les
+/// L'onglet « Primes » : une ligne par prime prévue pour la fonction ; forfait mensuel × 1, garde et permanence × leur nombre du mois, les
 /// autres × 0 (elles se comptent à l'acte, au bulletin).
 ///
 /// Les primes sont celles du barème d'origine PLUS les primes créées à l'écran (E651), une prime retirée n'étant plus lue après sa date de fin, et un
@@ -528,9 +528,9 @@ List<(String, String)> rhaArticlesContrat(RhaFiche c) => [
       ('Article 4 — Période d’essai', '${rhaVrai(c['essai']) ? c['essai'] : '3 mois'}, renouvelable une fois.'),
       (
         'Article 5 — Rémunération',
-        'Salaire mensuel de base de ${money(c['salaire'])}, auquel s’ajoutent les primes prévues par la note de service en vigueur (NS 132).'
+        'Salaire mensuel de base de ${money(c['salaire'])}, auquel s’ajoutent les primes prévues par la note de service en vigueur.'
       ),
-      ('Article 6 — Obligations', 'L’Employé(e) est soumis(e) au règlement intérieur et au barème d’évaluation en vigueur (NS 131).'),
+      ('Article 6 — Obligations', 'L’Employé(e) est soumis(e) au règlement intérieur et au barème d’évaluation en vigueur.'),
     ];
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -718,7 +718,7 @@ List<RhaKpi> rhaKpisFichesPoste(List<RhaFiche> rows) {
     RhaKpi('Postes recensés', nombre(rows.length), ton: 'navy'),
     RhaKpi('Fiches rédigées', nombre(redigees), indice: '${nombre(rows.length - redigees)} à rédiger', ton: redigees == rows.length ? 'success' : 'warning'),
     RhaKpi('Missions décrites', nombre(rows.fold<int>(0, (a, r) => a + rhaMissionsDeFiche(r).length)), ton: 'info'),
-    RhaKpi('Indicateurs de performance', nombre(rows.fold<int>(0, (a, r) => a + rhaNbIndicateurs(r))), indice: 'ils rendent l’évaluation NS 131 mesurable', ton: 'success'),
+    RhaKpi('Indicateurs de performance', nombre(rows.fold<int>(0, (a, r) => a + rhaNbIndicateurs(r))), indice: 'ils rendent l’évaluation mesurable', ton: 'success'),
   ];
 }
 
