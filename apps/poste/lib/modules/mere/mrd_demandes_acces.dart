@@ -87,8 +87,8 @@ class _EtatDemandesAcces extends EtatEcranMra<EcranDemandesAcces> {
           requis: true,
           col: ColChamp.plein,
           // Le rôle SOUHAITÉ en tête : c'est lui qui est présélectionné.
-          options: [for (final r in [...roles.where((r) => r.id == souhaite), ...roles.where((r) => r.id != souhaite)]) OptionChamp(r.id, daRoleEleve(r.id, g) ? '${r.libelle} (privilèges élevés)' : r.libelle)],
-          aide: 'Le rôle souhaité est proposé ; vous pouvez en accorder un autre. Liste lue de la matrice des droits.'),
+          options: [for (final r in [...roles.where((r) => r.id == souhaite), ...roles.where((r) => r.id != souhaite)]) OptionChamp(r.id, daRoleEleve(r.id, g) ? '${r.libelle} (privilèges élevés)' : r.libelle)]),
+      // Texte d'aide retiré (25/11/2026) : purement explicatif, de même nature que ceux des dialogues d'appairage.
       ChampDef(nom: 'agent', libelle: 'Agent du personnel (facultatif)', type: TypeChamp.select, col: ColChamp.plein, options: [const OptionChamp('', 'Aucun'), ...personnel]),
       const ChampDef(nom: 'motif', libelle: 'Motif (facultatif)', type: TypeChamp.textarea, col: ColChamp.plein),
       ChampDef(

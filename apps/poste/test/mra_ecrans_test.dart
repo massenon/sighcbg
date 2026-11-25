@@ -534,7 +534,7 @@ void main() {
       await monter(t, EcranMraAppareils(source: src, maintenant: () => _t0));
       await toucher(t, bouton('Appairer un mobile'));
       expect(find.byKey(const Key('kit:champ:fonction')), findsOneWidget, reason: 'profil soignant par défaut : la fonction se choisit ICI');
-      expect(find.textContaining('La fonction est fixée par ce code'), findsOneWidget);
+      expect(find.textContaining('La fonction est fixée par ce code'), findsNothing, reason: 'texte d’aide retiré (Direction, 25/11/2026, image 174)');
       // Profil « Réception de secours » : la fonction disparaît de la saisie.
       await toucher(t, find.descendant(of: find.byKey(const Key('kit:champ:profil')), matching: find.byType(InkWell)).first);
       await toucher(t, find.text('Réception de secours').last);
