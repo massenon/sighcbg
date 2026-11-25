@@ -130,12 +130,12 @@ class EcranReprise extends StatelessWidget with EcranMaquette {
                 id: 'anomalies',
                 libelle: 'Points à traiter',
                 compte: k.nonValorises,
-                construire: (ctx) => vide ? const VideSigh('Aucun point à traiter.', icone: LucideIcons.circleCheck) : _points(ctx, c, ref, valo)),
+                construire: (ctx) => vide ? _videCarte(const VideSigh('Aucun point à traiter.', icone: LucideIcons.circleCheck)) : _points(ctx, c, ref, valo)),
             OngletDef(
                 id: 'rapprochement',
                 libelle: 'Rapprochement au catalogue tarifaire',
                 construire: (ctx) => vide
-                    ? const VideSigh('Aucun rapprochement.', indice: 'Le rapprochement au catalogue tarifaire se fait une fois le fichier d’inventaire importé.')
+                    ? _videCarte(const VideSigh('Aucun rapprochement.', indice: _indiceVide))
                     : _rapprochement(ref)),
           ]),
         ]);
@@ -144,9 +144,14 @@ class EcranReprise extends StatelessWidget with EcranMaquette {
   }
 
   /// L'état vide : aucun article n'est repris. L'import du fichier (modèle, vérification, import), au-dessus sur le même écran, est la seule suite.
-  Widget _videImport(BuildContext ctx) => const VideSigh('Aucun article repris.',
-      icone: LucideIcons.packageOpen,
-      indice: 'Importez le fichier d’inventaire du Grand Stock avec le formulaire d’import ci-dessus : il est analysé en entier avant toute écriture, puis validé par le Gestionnaire de Stock.');
+  /// Direction, 25/11/2026 (image 178) : l'état vide est DANS UNE CARTE, comme le contenu des autres onglets (un tableau est une carte), et son indice est une
+  /// phrase d'état (l'explication longue de l'import est retirée).
+  Widget _videImport(BuildContext ctx) => _videCarte(const VideSigh('Aucun article repris.', icone: LucideIcons.packageOpen, indice: _indiceVide));
+
+  static const _indiceVide = 'Le fichier d’inventaire n’a pas encore été importé.';
+
+  /// Le contenu vide d'un onglet : le même composant d'état vide du kit, posé dans une carte (mêmes bord, rayon et marges qu'un tableau).
+  static Widget _videCarte(VideSigh vide) => CarteSigh(key: const Key('m6:reprise-vide'), child: vide);
 
   Widget _articles(ReferentielReprise ref, List<Fiche> valo) => TableauSigh(
         lignes: [

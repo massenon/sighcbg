@@ -653,14 +653,23 @@ void main() {
       await ouvrir(t, magasin(), 'm6-import-grand-stock');
       expect(find.text('1. Télécharger le modèle'), findsOneWidget);
       expect(find.text('Aucun article repris.'), findsOneWidget);
+      // 25/11/2026 (image 178) : l'état vide est le composant du kit DANS UNE CARTE (comme un tableau), son indice une phrase d'état courte.
+      for (final m in ['Aucun article repris.']) {
+        expect(find.ancestor(of: find.text(m), matching: find.byType(CarteSigh)), findsOneWidget, reason: '« $m » est posé dans une carte');
+        expect(find.ancestor(of: find.text(m), matching: find.byType(VideSigh)), findsOneWidget, reason: 'même composant d’état vide');
+      }
+      expect(find.text('Le fichier d’inventaire n’a pas encore été importé.'), findsOneWidget);
+      expect(find.textContaining('il est analysé en entier avant toute écriture'), findsNothing);
       expect(find.text('Lot de migration'), findsNothing);
       expect(find.textContaining('SAGE'), findsNothing);
       expect(find.textContaining('IMPORT-SAGE'), findsNothing);
       expect(find.widgetWithText(BoutonSigh, 'Valider la reprise'), findsNothing);
       await toucher(t, find.textContaining('Points à traiter'));
       expect(find.text('Aucun point à traiter.'), findsOneWidget);
+      expect(find.ancestor(of: find.text('Aucun point à traiter.'), matching: find.byType(CarteSigh)), findsOneWidget);
       await toucher(t, find.textContaining('Rapprochement au catalogue tarifaire'));
       expect(find.text('Aucun rapprochement.'), findsOneWidget);
+      expect(find.ancestor(of: find.text('Aucun rapprochement.'), matching: find.byType(CarteSigh)), findsOneWidget);
     });
 
     cas('build avec jeu : plus de carte « Lot de migration », ni de mot SAGE, ni de colonne « Référence SAGE »', (t) async {
