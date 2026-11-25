@@ -6,7 +6,7 @@
 <li>Windows 64 bits (l’installateur n’accepte que x64).</li>
 <li>Un compte administrateur Windows pour installer (privilèges demandés par l’installateur).</li>
 <li>Le « Microsoft Visual C++ Redistributable 2015-2022 x64 » : sans lui, l’application ne démarre pas.</li>
-<li>Pour le poste mère : une machine allumée en permanence, sur le réseau local, avec un accès Internet vers le relais.</li>
+<li>Pour le poste mère : le serveur de la clinique, allumé en permanence, sur onduleur, à adresse IP fixe, branché au réseau local et avec un accès Internet vers le relais (chapitre 2).</li>
 </ul>
 <h2 id="installer-construire">1.2 Construire l’installateur</h2>
 <p>L’installateur se construit sur un poste de développement Windows qui dispose de Flutter (Desktop Windows), de Visual Studio 2022 (C++) et d’Inno Setup 6.</p>
@@ -25,7 +25,7 @@ build_windows.bat</pre>
 <li>Le secret est transmis à la compilation (<code>--dart-define=SIGH_ADMIN</code>) et <b>n’est jamais affiché</b> ni écrit dans le dépôt. Il est compilé dans le programme : tous les postes installés avec cet installateur partagent le même secret, et c’est lui qu’emploient la mère et les écrans qui lui parlent (appairage, reprise d’un poste, supervision).</li>
 <li>Éviter <code>&amp;</code>, <code>%</code>, <code>^</code> et les guillemets dans le secret : l’invite de commandes les interprète.</li>
 <li>Le conserver <b>hors du dépôt</b>, dans le gestionnaire de secrets de la clinique, au même titre que la clé de clinique. Le perdre oblige à reconstruire l’installateur (donc à réinstaller les postes).</li>
-<li>Un programme de production construit autrement (sans secret solide) <b>refuse de démarrer en mère</b> : refus <code>SECRET_ADMIN_FAIBLE</code> (2.5, annexe J). Le mode fileul n’est pas concerné.</li>
+<li>Un programme de production construit autrement (sans secret solide) <b>refuse de démarrer en mère</b> : refus <code>SECRET_ADMIN_FAIBLE</code> (3.5, annexe J). Le mode fileul n’est pas concerné.</li>
 </ul>
 </div>
 
@@ -74,15 +74,15 @@ build_windows.bat</pre>
 <tr><td><b>cPanel</b> (hébergement mutualisé, sans accès SSH)</td><td>Production : le relais est joignable depuis Internet, par les téléphones en tournée et par les liens d’enquête.</td><td>Annexe K.3 (« Relais web (cPanel) ») et <code>docs/guides/DEPLOIEMENT-CPANEL.md</code></td></tr>
 </tbody>
 </table>
-<p>Dans les deux cas, l’adresse du relais se saisit à l’activation de la mère (2.5). Le champ « Adresse du relais web » attend <b>le site du relais</b> (hébergé sur Internet, ou un relais local d’essai), <b>pas l’adresse de l’ordinateur ni celle de la mère</b> : saisir l’adresse de ce poste avec le port 9000 est refusé avant toute requête, avec le refus nommé <code>relais_adresse_de_la_mere</code> (geste : saisir l’adresse du site du relais web). Un relais local d’essai sur un autre port n’est pas touché.</p>
+<p>Dans les deux cas, l’adresse du relais se saisit à l’activation de la mère (3.5). Le champ « Adresse du relais web » attend <b>le site du relais</b> (hébergé sur Internet, ou un relais local d’essai), <b>pas l’adresse de l’ordinateur ni celle de la mère</b> : saisir l’adresse de ce poste avec le port 9000 est refusé avant toute requête, avec le refus nommé <code>relais_adresse_de_la_mere</code> (geste : saisir l’adresse du site du relais web). Un relais local d’essai sur un autre port n’est pas touché.</p>
 
 <h2 id="installer-ordre">1.7 L’ordre à suivre pour une clinique neuve</h2>
 <ol class="etapes">
 <li>Construire <b>un seul installateur</b> (1.2), avec le secret d’administration d’au moins 16 caractères (jamais <code>admin-local</code>), et contrôler son empreinte (1.3).</li>
-<li>L’installer sur la machine qui sera la <b>mère</b> (1.4), puis choisir « Première installation de la clinique » et <b>activer la mère</b> (2.2 à 2.5).</li>
-<li>Sur la mère, ouvrir le port 9000 du pare-feu Windows (2.9) : <code>netsh advfirewall firewall add rule name="SIGH mère" dir=in action=allow protocol=TCP localport=9000</code>, à lancer dans une invite de commandes ouverte en administrateur.</li>
-<li>Installer le <b>même installateur</b> sur chaque autre poste et choisir <b>Rejoindre une clinique existante</b> (2.9) avec le code émis par la mère. Le mode (mère ou fileul) se choisit après l’installation, jamais à la construction.</li>
-<li>Pour chaque téléphone, émettre un code d’appairage qui nomme son service (2.8) ; un téléphone déjà appairé sans service se réapparie (2.9).</li>
+<li>L’installer sur le <b>serveur de la clinique</b>, qui sera la <b>mère</b> (2.2, 1.4), après avoir fixé son adresse (2.3), puis choisir « Première installation de la clinique » et <b>activer la mère</b> (3.2 à 3.5).</li>
+<li>Sur la mère, ouvrir le port 9000 du pare-feu Windows (2.6) : <code>netsh advfirewall firewall add rule name="SIGH-CBG mere" dir=in action=allow protocol=TCP localport=9000 profile=private</code>, à lancer dans une invite de commandes ouverte en administrateur (l’installateur ne pose pas cette règle). Tester depuis un autre poste (2.7).</li>
+<li>Installer le <b>même installateur</b> sur chaque autre poste et choisir <b>Rejoindre une clinique existante</b> (2.8, 3.9) avec l’adresse de la mère (<code>http://&lt;adresse du serveur&gt;:9000</code>, écran « Réseau local ») et le code émis par la mère. Le mode (mère ou fileul) se choisit après l’installation, jamais à la construction.</li>
+<li>Pour chaque téléphone, émettre un code d’appairage qui nomme son service (3.8) ; un téléphone déjà appairé sans service se réapparie (3.9).</li>
 </ol>
 
 <h2 id="installer-boitier-usb">1.8 Brancher le boîtier MECeF en USB</h2>
@@ -98,3 +98,23 @@ build_windows.bat</pre>
 <li>L’adresse proposée par défaut est celle d’un pilote <b>non officiel</b> relevé le 24/11/2026 : à remplacer par celle du pilote livré. Une adresse qui n’est pas locale est refusée (<code>BOITIER_REGLAGE_INVALIDE</code>).</li>
 <li>Ce qu’il faut demander au distributeur et relever sur place : <code>docs/guides/MECEF-BOITIER-ELTRADE-CC300.md</code>.</li>
 </ul>
+
+<h2 id="installer-reseau">1.9 Mettre la clinique en réseau : l’essentiel</h2>
+<p>Le résumé du chapitre 2, à garder sous la main le jour de l’installation.</p>
+<table class="tableau">
+<thead><tr><th style="width:28%">Question</th><th>Réponse</th></tr></thead>
+<tbody>
+<tr><td>Sur quelle machine installer la mère ?</td><td>Sur le <b>serveur de la clinique</b>, une seule machine : allumée en permanence, sur onduleur, disque sauvegardé, branchée par câble, session Windows ouverte et logiciel ouvert (le service de la mère tourne dans le logiciel). Jamais un poste d’accueil qu’on éteint le soir (2.2).</td></tr>
+<tr><td>Comment garder la même adresse ?</td><td>Réserver l’adresse du serveur au routeur par son adresse MAC (<code>ipconfig /all</code>, « Adresse physique »), ou la fixer à la main dans Windows (2.3).</td></tr>
+<tr><td>Comment la machine devient-elle la mère ?</td><td>Assistant « Première installation de la clinique », puis <b>Activer la mère</b> (adresse du relais, secret de la mère, clé de clinique) ; le service démarre et écoute tout le réseau local (2.4).</td></tr>
+<tr><td>Quel port ?</td><td><b>9000</b>, fixé dans le programme (aucun réglage). Vérifier sur le serveur : <code>netstat -ano | findstr :9000</code> doit montrer <code>0.0.0.0:9000 … LISTENING</code> (2.5).</td></tr>
+<tr><td>Quelle adresse saisir sur les autres postes ?</td><td><code>http://&lt;adresse IPv4 du serveur&gt;:9000</code>, par exemple <code>http://192.168.1.10:9000</code>. Elle se lit et se copie sur l’écran <b>Poste mère ➔ Plateforme locale ➔ Réseau local</b> (bouton <b>Copier</b>), ou se compose avec <code>ipconfig</code> (2.5).</td></tr>
+<tr><td>Le pare-feu ?</td><td>L’installateur ne pose <b>aucune</b> règle. Sur le serveur seulement, en administrateur : <code>netsh advfirewall firewall add rule name="SIGH-CBG mere" dir=in action=allow protocol=TCP localport=9000 profile=private</code> ; réseau classé « Privé » (2.6). Jamais de redirection du port 9000 sur la box.</td></tr>
+<tr><td>Comment tester ?</td><td>Depuis un autre poste : <code>Test-NetConnection 192.168.1.10 -Port 9000</code> (<code>TcpTestSucceeded : True</code>) et le navigateur sur <code>http://192.168.1.10:9000/acces/cle</code> (réponse avec <code>"empreinte"</code>) ; sur la mère, <b>Tester depuis cette machine</b> (2.7).</td></tr>
+<tr><td>Comment installer un poste fileul ?</td><td>Même installateur ; <b>Rejoindre une clinique existante</b> ➔ <b>Réseau de la clinique</b>, adresse de la mère et code d’appairage, ou <b>Demander l’accès</b>. L’adresse peut être préposée dans <code>config-clinique.json</code> (clé <code>"mere"</code>) (2.8).</td></tr>
+<tr><td>Et si le réseau local tombe ?</td><td>Avec le chemin <b>Les deux</b> (défaut), les fileuls passent par le relais web et reviennent au réseau local seuls ; sans réseau ni Internet, ils saisissent seuls et envoient au retour. Les scans attendent le réseau local (2.9).</td></tr>
+<tr><td>Quels débits ?</td><td>Commutateurs 10/100 Mbit/s : environ 10 Mo/s utiles, partagés. Estimation : 1 à 2 minutes par Go pour la première synchronisation d’un poste, moins d’une seconde par page scannée ; la sauvegarde quotidienne reste sur le disque du serveur (2.10).</td></tr>
+<tr><td>Un refus ?</td><td><code>mere_injoignable</code>, <code>mere_ne_repond_pas</code>, <code>CLINIQUE_INJOIGNABLE</code>, <code>CLINIQUE_NON_RECONNUE</code>, <code>service_non_demarre</code>… : leur geste est dans le tableau 2.11.</td></tr>
+<tr><td>À relever sur place</td><td>Adresse réelle du serveur, modèle du routeur, modèle du serveur et onduleur, Wi-Fi des téléphones, débit Internet (2.12).</td></tr>
+</tbody>
+</table>

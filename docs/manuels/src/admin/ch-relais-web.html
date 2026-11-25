@@ -1,10 +1,10 @@
 <!-- CHAPITRE Le relais web (panneau du superadmin) : fragment inclus par la directive INCLURE du manuel. Captures engendrées par tools/manuel/capturer-relais.mjs (captures/relais-NN-sujet). -->
 
-<h1 id="rw-relais" class="chap"><span class="no">7.</span> Le relais web (panneau du superadmin)</h1>
+<h1 id="rw-relais" class="chap"><span class="no">8.</span> Le relais web (panneau du superadmin)</h1>
 <p class="chapo">Le relais est la « boîte aux lettres » de la clinique sur Internet : il garde des enveloppes fermées et ne sait jamais ce qu’elles contiennent. Ce chapitre apprend à l’installer, à s’y connecter et à s’en servir, page par page, sans connaissance informatique particulière.</p>
 
 
-<h2 id="rw-role">7.1 À quoi sert le relais, en français simple</h2>
+<h2 id="rw-role">8.1 À quoi sert le relais, en français simple</h2>
 <p>Imaginez une boîte aux lettres posée à l’entrée de la clinique, <b>fermée à clé</b>. Le poste mère (l’ordinateur central de la clinique) y dépose des enveloppes scellées ; les téléphones et les postes viennent les chercher ; ils en déposent à leur tour. Le facteur — le relais — voit l’enveloppe passer, sa taille et son heure, <b>mais n’a jamais la clé pour l’ouvrir</b>. La clé est celle de la clinique : elle reste sur la mère et sous scellé sur papier.</p>
 <figure>
 <svg class="schema" viewBox="0 0 900 250" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Arial, sans-serif">
@@ -48,7 +48,7 @@
   <li>Il n’est <b>pas nécessaire</b> pour travailler : sans relais, la mère et les postes fonctionnent chacun de leur côté ; ce sont les échanges des postes fileuls qui passent par lui (chemin par défaut depuis le 24/11/2026, voir le chapitre du poste mère, « Rattacher un poste fileul »), les téléphones, les SMS, la satisfaction en ligne et la copie hors site qui attendent son retour. Avec le chemin « Les deux », les postes du bâtiment continuent par le réseau local.</li>
 </ul>
 
-<h2 id="rw-installer">7.2 Installer le relais sur un hébergement cPanel, pas à pas</h2>
+<h2 id="rw-installer">8.2 Installer le relais sur un hébergement cPanel, pas à pas</h2>
 <p>Un hébergement « mutualisé » cPanel suffit : <b>PHP 8.2 ou plus</b>, une base <b>PostgreSQL</b>, la planification <b>cron</b> chaque minute. Pas de SSH, pas de Redis. Cette installation se fait une seule fois, avec l’aide du prestataire informatique.</p>
 <ol class="etapes">
   <li><b>Préparer les fichiers</b> (sur un ordinateur de développement) : dans le dossier <code>apps/web</code>, lancer <code>composer install --no-dev --optimize-autoloader</code>. Cela télécharge les composants du relais.</li>
@@ -62,7 +62,7 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
   <li><b>Programmer le cron</b>, chaque minute : <code>php /chemin/vers/apps/web/artisan schedule:run</code>. Une seule ligne suffit ; elle déclenche toutes les tâches du relais (tableau ci-dessous). Ajouter aussi, par cron, <code>php /chemin/vers/apps/web/artisan queue:work --stop-when-empty</code> pour vider la file des courriels.</li>
   <li><b>Régler les SMS</b> (facultatif) : voir 7.6. Par défaut, <code>RELAIS_SMS_PILOTE=journal</code> : <b>aucun SMS ne part réellement</b>.</li>
   <li><b>Relier la mère</b> : sur le poste mère, écran « Activer la mère », saisir l’adresse du relais, le <b>secret de la mère</b> (le même texte que <code>RELAIS_SECRET_MERE</code>, au caractère près) et la clé de la clinique.</li>
-  <li><b>Vérifier</b> : ouvrir l’adresse du relais, se connecter (7.3), puis lire la page <b>Hébergement</b> (7.4.15) : PHP, base, cron et disque doivent être « OK » au bout de deux minutes.</li>
+  <li><b>Vérifier</b> : ouvrir l’adresse du relais, se connecter (8.3), puis lire la page <b>Hébergement</b> (8.4.15) : PHP, base, cron et disque doivent être « OK » au bout de deux minutes.</li>
 </ol>
 <table class="tableau">
   <thead><tr><th style="width:34%">Tâche planifiée</th><th style="width:22%">Fréquence</th><th>Rôle</th></tr></thead>
@@ -86,7 +86,7 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
   </ul>
 </div>
 
-<h2 id="rw-connexion">7.3 Se connecter au relais</h2>
+<h2 id="rw-connexion">8.3 Se connecter au relais</h2>
 <p>L’adresse du relais est celle choisie à l’installation, suivie de <code>/panneau</code> (exemple : <code>https://sighnbg.cliniquebaguidi.com/panneau</code>). Sans être connecté, le relais renvoie toujours à la page de connexion. Seul le <b>compte superadmin</b> (créé par la commande <code>relais:superadmin</code>) peut entrer.</p>
 <figure class="capture" data-capture="captures/relais-01-connexion" data-cibles='[{"cle":"champ:Courriel","de":"gauche"},{"cle":"champ:Mot de passe","de":"gauche"},{"bouton":"Afficher le mot de passe","de":"droite"},{"bouton":"Se connecter","de":"gauche"}]'>
 <figcaption>La page de connexion du relais.</figcaption>
@@ -102,7 +102,7 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
   <li>Ouvrir l’adresse du relais dans un navigateur récent (Chrome, Edge, Firefox).</li>
   <li>Saisir le <b>courriel</b> du compte superadmin.</li>
   <li>Saisir le <b>mot de passe</b>. Cliquer sur l’œil pour le voir si besoin.</li>
-  <li>Cliquer sur <b>Se connecter</b> : le <b>Tableau de bord du relais</b> s’ouvre (7.4.1).</li>
+  <li>Cliquer sur <b>Se connecter</b> : le <b>Tableau de bord du relais</b> s’ouvre (8.4.1).</li>
 </ol>
 <figure class="capture" data-capture="captures/relais-04-connexion-oeil" data-cibles='[{"bouton":"Masquer le mot de passe","de":"droite"}]'>
 <figcaption>Mot de passe affiché grâce à l’œil (mot de passe de démonstration).</figcaption>
@@ -128,10 +128,10 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
   </ul>
 </div>
 
-<h2 id="rw-visite">7.4 Visite guidée : chaque page du panneau</h2>
+<h2 id="rw-visite">8.4 Visite guidée : chaque page du panneau</h2>
 <p>Une fois connecté, la <b>barre latérale</b> (à gauche) range les pages en quatre groupes : <b>Supervision</b>, <b>Appareils et données</b>, <b>Sécurité</b>, <b>Exploitation</b>. La page courante est marquée en rouge ; en bas de la barre, votre courriel, le bouton <b>Se déconnecter</b> et la version du relais. Un <b>fil d’Ariane</b> en haut rappelle où l’on est. Aucune page ne montre un nom de patient.</p>
 
-<h3 id="rw-tableau">7.4.1 Tableau de bord du relais</h3>
+<h3 id="rw-tableau">8.4.1 Tableau de bord du relais</h3>
 <p>Première page après la connexion. Elle répond à : « la mère est-elle vivante, à jour, sauvegardée ? ». Elle se met à jour toute seule toutes les 15 secondes.</p>
 <figure class="capture" data-capture="captures/relais-05-tableau" data-recadrage="0,0,1440,900" data-cibles='[{"cle":"carte:MÈRE","de":"bas"},{"cle":"carte:APPAREILS ACTIFS","de":"bas"},{"cle":"carte:ENVELOPPES STOCKÉES","de":"bas"},{"cle":"carte:ALERTES","de":"bas"},{"cle":"carte:DERNIÈRES ALERTES","de":"gauche"}]'>
 <figcaption>Tableau de bord du relais (données de démonstration).</figcaption>
@@ -145,23 +145,23 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
 </ul>
 <p>Plus bas : <b>Volumes par sens</b> (journal de la mère, mobiles vers la mère, mère vers mobiles) et <b>Indicateurs de la clinique</b> (agrégats sans nom). Messages d’état vide : « Aucune alerte levée. », « Aucun indicateur reçu. ».</p>
 
-<h3 id="rw-clinique">7.4.2 Tableau de bord de la clinique</h3>
+<h3 id="rw-clinique">8.4.2 Tableau de bord de la clinique</h3>
 <p>Les chiffres de la clinique publiés par la mère (patients, activité du mois, facturation, stock, échéances, occupation des lits), en <b>lecture seule</b>. Sans publication, la page dit « Jamais publié ». La carte <b>Fraîcheur</b> avertit si le dernier instantané est trop ancien.</p>
 <figure class="capture" data-capture="captures/relais-06-tableau-clinique" data-recadrage="0,0,1440,1100" data-cibles='[{"cle":"carte:FRAÎCHEUR","de":"bas"},{"cle":"carte:PROCHAINE ÉCHÉANCE FISCALE","de":"bas"},{"cle":"carte:ÉVOLUTION SUR LES DERNIERS INSTANTANÉS","de":"gauche"}]'>
 <figcaption>Indicateurs de la clinique : fraîcheur, cartes, courbe d’évolution.</figcaption>
 </figure>
 
-<h3 id="rw-synchro">7.4.3 Synchronisation</h3>
+<h3 id="rw-synchro">8.4.3 Synchronisation</h3>
 <p>L’état de la mère, de ses postes (fileuls) et des téléphones : dernier contact, retard, enveloppes en attente. La carte <b>Par le relais : postes fileuls et téléphones</b> montre, pour chaque appareil passé par le relais, le dernier échange, le retard (enveloppes publiées par la mère et pas encore relevées), la file vers la mère (dépôts pas encore accusés), les renvois et les échecs de dépôt nommés ; la carte « Mère » dit aussi le rang de son journal chiffré. Lecture seule : des compteurs et des heures, jamais un contenu. Les pastilles disent <b>À jour</b>, <b>En retard</b> ou <b>Silencieux</b> ; « Non publié » signale une donnée que la mère n’a pas encore envoyée.</p>
 <figure class="capture" data-capture="captures/relais-07-synchronisation" data-recadrage="0,0,1440,1100" data-cibles='[{"cle":"carte:MÈRE","de":"bas"},{"cle":"carte:FILEULS","de":"gauche"},{"cle":"carte:MOBILES","de":"gauche"}]'>
 <figcaption>Synchronisation : la mère, deux postes (l’un est silencieux) et les mobiles.</figcaption>
 </figure>
-<p>Le bas de la page, <b>Historique</b>, se filtre par <b>Période</b> et par nature d’appareil ; il garde 30 jours par défaut (réglable aux Paramètres, 7.4.14).</p>
+<p>Le bas de la page, <b>Historique</b>, se filtre par <b>Période</b> et par nature d’appareil ; il garde 30 jours par défaut (réglable aux Paramètres, 8.4.14).</p>
 <figure class="capture" data-capture="captures/relais-08-synchronisation-historique" data-cibles='[{"cle":"champ:Période de l’historique","de":"haut"},{"cle":"champ:Nature des appareils","de":"haut"}]'>
 <figcaption>Historique de synchronisation avec ses deux filtres.</figcaption>
 </figure>
 
-<h3 id="rw-alertes">7.4.4 Alertes et notifications</h3>
+<h3 id="rw-alertes">8.4.4 Alertes et notifications</h3>
 <p>Le tableau des <b>règles d’alerte</b> (battement de la mère, appareil bloqué, disque, cron, poste silencieux, mobile silencieux, boîte qui grossit), leur seuil, leur canal (courriel) et si elles sont actives. Les seuils du battement, du disque et du cron se règlent dans le <code>.env</code> ; ceux de la synchronisation aux Paramètres.</p>
 <figure class="capture" data-capture="captures/relais-09-alertes" data-cibles='[{"cle":"carte:RÈGLES","de":"gauche"},{"bouton":"Envoyer un courriel de test","de":"haut"}]'>
 <figcaption>Règles d’alerte et bouton de test.</figcaption>
@@ -176,7 +176,7 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
 <figcaption>Courriel de test envoyé.</figcaption>
 </figure>
 <div class="encadre attention" data-titre="Si cela ne marche pas : le courriel de test">
-  <p>Le message « Le courriel de test n’a pas pu partir : vérifier la configuration MAIL_* du relais » signifie que le serveur de messagerie n’est pas réglé dans le <code>.env</code> (<code>MAIL_HOST</code>, <code>MAIL_PORT</code>, <code>MAIL_USERNAME</code>, <code>MAIL_PASSWORD</code>). Le courriel de récupération de la clé, lui, utilise la messagerie SMTP des Paramètres (7.6, 7.7).</p>
+  <p>Le message « Le courriel de test n’a pas pu partir : vérifier la configuration MAIL_* du relais » signifie que le serveur de messagerie n’est pas réglé dans le <code>.env</code> (<code>MAIL_HOST</code>, <code>MAIL_PORT</code>, <code>MAIL_USERNAME</code>, <code>MAIL_PASSWORD</code>). Le courriel de récupération de la clé, lui, utilise la messagerie SMTP des Paramètres (8.6, 8.7).</p>
 </div>
 <h3 id="rw-silences">Silences par poste</h3>
 <p>Sur la même page, la carte <b>Silences par poste</b> liste chaque appareil (poste fileul, téléphone, ou la mère) qui ne donne plus signe au relais au-delà du <b>délai réglé pour son type</b> : son identifiant, son dernier signe, le délai appliqué et l’heure de début du silence. La tâche planifiée (cron) fait le calcul chaque minute ; la ligne <b>disparaît d’elle-même</b> quand l’appareil revient (ou s’il est révoqué). La mère relève ces lignes : la cloche des rôles qui gèrent l’appairage reçoit « Appareil silencieux », le tableau d’appairage montre l’état « Silencieux » ; au retour, « Appareil de retour » et la notification de silence se marque lue.</p>
@@ -191,7 +191,7 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
   <p>Le refus nomme la cause et le geste : valeur hors des bornes, nombre non entier, date invalide, ou date dans le passé (« Une version ne prend pas effet dans le passé » : choisir aujourd’hui ou plus tard).</p>
 </div>
 
-<h3 id="rw-appareils">7.4.5 Appareils</h3>
+<h3 id="rw-appareils">8.4.5 Appareils</h3>
 <p>Les téléphones appairés : fonction (soignant, réception de secours), identifiant court, état <b>Actif</b> ou <b>Révoqué</b>, dernier contact, enveloppes en attente. Vide : « Aucun appareil appairé. »</p>
 <figure class="capture" data-capture="captures/relais-11-appareils" data-cibles='[{"cle":"col:Fonction","de":"haut"},{"cle":"puce:Actif","de":"haut"},{"bouton":"Révoquer","n":1,"de":"gauche"}]'>
 <figcaption>Deux téléphones appairés.</figcaption>
@@ -215,13 +215,13 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
   </ul>
 </div>
 
-<h3 id="rw-boites">7.4.6 Boîtes aux lettres</h3>
+<h3 id="rw-boites">8.4.6 Boîtes aux lettres</h3>
 <p>Pour chaque téléphone <b>et chaque poste fileul</b> : rangs publiés par la mère et relevés par l’appareil, rangs déposés par l’appareil et accusés par la mère, plancher de nettoyage, enveloppes et octets en attente, <b>renvois</b> (un dépôt reçu deux fois, appliqué une fois) et <b>échecs de dépôt nommés</b> sur 7 jours (« Boîte pleine », « Enveloppe trop grosse », « Rang déjà pris »), dernier échange, plus ancienne enveloppe ; le journal chiffré de la mère. Filtres : type d’appareil, « seulement en retard, silencieux ou en échec ». Une boîte qui grossit longtemps signale un appareil éteint ou hors réseau.</p>
 <figure class="capture" data-capture="captures/relais-13-boites" data-cibles='[{"cle":"carte:BOÎTES","de":"gauche"},{"cle":"col:Vers le mobile","de":"haut"}]'>
 <figcaption>Les boîtes aux lettres des deux téléphones.</figcaption>
 </figure>
 
-<h3 id="rw-codes">7.4.7 Codes d’appairage</h3>
+<h3 id="rw-codes">8.4.7 Codes d’appairage</h3>
 <p>Un code d’appairage est un code à usage unique qui relie un nouveau téléphone, ou un poste fileul, au relais. <b>Il se génère sur la console de la mère</b> (écran « Appareils et appairage ») ; le relais n’en garde que l’<b>empreinte</b> (jamais le code lisible, jamais l’utilisateur ni le rôle). Le panneau le <b>lit</b> (filtres par état et par type d’appareil) et peut le <b>couper d’urgence</b> (bouton <b>Couper</b> sur un code valide, journalisé) : un code coupé est refusé à l’appairage (<code>code_coupe</code>). Aucun code ne se crée au relais. Un code expire (15 minutes par défaut) et ne sert qu’une fois.</p>
 <figure class="capture" data-capture="captures/relais-14-codes" data-cibles='[{"cle":"carte:CODES VALIDES","de":"bas"},{"cle":"puce:Utilisé","de":"haut"},{"cle":"puce:Expiré","de":"haut"}]'>
 <figcaption>Codes : deux utilisés, un expiré.</figcaption>
@@ -244,38 +244,38 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
   </ul>
 </div>
 
-<h3 id="rw-indicateurs">7.4.8 Indicateurs reçus</h3>
+<h3 id="rw-indicateurs">8.4.8 Indicateurs reçus</h3>
 <p>Le dernier envoi d’indicateurs de la mère (compteurs sans nom) et l’historique des dernières 24 heures. Vide : « Aucun indicateur reçu. » ou « Aucun envoi sur les dernières 24 heures. ». Le contenu exact se relit aussi sur la mère.</p>
 <figure class="capture" data-capture="captures/relais-16-indicateurs" data-cibles='[{"cle":"carte:DERNIER ENVOI","de":"gauche"},{"cle":"carte:HISTORIQUE (24 H)","de":"gauche"}]'>
 <figcaption>Indicateurs agrégés reçus de la mère.</figcaption>
 </figure>
 
-<h3 id="rw-consultation">7.4.9 Consultation des copies</h3>
-<p>Cette page permet de <b>lire les dossiers patients copiés</b> par la mère, <b>seulement avec la clé de la clinique</b>, et le déchiffrement se fait <b>dans votre navigateur</b> : la clé ne quitte pas votre ordinateur, n’est pas conservée (fermer la page l’oublie) et n’est jamais envoyée au relais. Voir la procédure 9 (7.7).</p>
+<h3 id="rw-consultation">8.4.9 Consultation des copies</h3>
+<p>Cette page permet de <b>lire les dossiers patients copiés</b> par la mère, <b>seulement avec la clé de la clinique</b>, et le déchiffrement se fait <b>dans votre navigateur</b> : la clé ne quitte pas votre ordinateur, n’est pas conservée (fermer la page l’oublie) et n’est jamais envoyée au relais. Voir la procédure 9 (8.7).</p>
 <figure class="capture" data-capture="captures/relais-17-consultation-vide" data-cibles='[{"cle":"carte:VOLUME DE LA COPIE","de":"bas"},{"cle":"champ:Clé de la clinique","de":"gauche"},{"bouton":"Charger et déchiffrer","de":"gauche"}]'>
 <figcaption>Consultation des copies avant la saisie de la clé : le volume est mesuré, rien n’est lisible.</figcaption>
 </figure>
 
-<h3 id="rw-journal">7.4.10 Journal d’audit du relais</h3>
+<h3 id="rw-journal">8.4.10 Journal d’audit du relais</h3>
 <p>Qui a fait quoi : connexions, refus, révocations, changements de mot de passe ou de réglage, alertes, copies lues. <b>Aucune action anonyme</b>, et jamais un contenu ni un mot de passe. Vide : « Journal vide. ». Le journal est purgé au-delà de la durée de conservation (<code>RELAIS_RETENTION_AUDIT_JOURS</code>).</p>
 <figure class="capture" data-capture="captures/relais-22-journal" data-cibles='[{"cle":"col:Acteur","de":"haut"},{"cle":"col:Action","de":"haut"},{"cle":"col:Détail","de":"haut"}]'>
 <figcaption>Le journal d’audit après les opérations de démonstration.</figcaption>
 </figure>
 
-<h3 id="rw-superadmin">7.4.11 Comptes superadmin</h3>
-<p>Trois cartes : les <b>comptes</b> (courriel, création, dernière connexion, double facteur « non activé »), les <b>sessions ouvertes</b> (navigateur, adresse partiellement masquée) et l’état des <b>SMS du relais</b> (7.6). Plus bas, le formulaire de <b>changement de mot de passe</b> (7.8). Les comptes se créent par la commande <code>relais:superadmin</code>, pas à l’écran.</p>
+<h3 id="rw-superadmin">8.4.11 Comptes superadmin</h3>
+<p>Trois cartes : les <b>comptes</b> (courriel, création, dernière connexion, double facteur « non activé »), les <b>sessions ouvertes</b> (navigateur, adresse partiellement masquée) et l’état des <b>SMS du relais</b> (8.6). Plus bas, le formulaire de <b>changement de mot de passe</b> (8.8). Les comptes se créent par la commande <code>relais:superadmin</code>, pas à l’écran.</p>
 <figure class="capture" data-capture="captures/relais-23-superadmin" data-cibles='[{"cle":"carte:COMPTES","de":"gauche"},{"cle":"carte:SESSIONS OUVERTES","de":"gauche"}]'>
 <figcaption>Comptes superadmin et sessions ouvertes.</figcaption>
 </figure>
 
-<h3 id="rw-opacite">7.4.12 Preuve d’opacité</h3>
+<h3 id="rw-opacite">8.4.12 Preuve d’opacité</h3>
 <p>La démonstration que l’hébergeur ne peut rien lire : <b>Clé de clinique au relais</b> doit être « Aucune » (OK), l’<b>entropie</b> des enveloppes proche de 8 bits par octet (signe d’un contenu chiffré), aucun nom de collection lisible. Une pastille <b>ALERTE</b> rouge est à signaler immédiatement à la Direction.</p>
 <figure class="capture" data-capture="captures/relais-30-opacite" data-cibles='[{"cle":"carte:CLÉ DE CLINIQUE AU RELAIS","de":"bas"},{"cle":"carte:ENTROPIE MOYENNE","de":"bas"},{"cle":"carte:CE QUE LE RELAIS VOIT","de":"gauche"}]'>
 <figcaption>Preuve d’opacité : ce que le relais détient et ne détient pas.</figcaption>
 </figure>
 
-<h3 id="rw-parametres">7.4.13 Paramètres du relais</h3>
-<p>La page des réglages. En haut, un tableau en <b>lecture seule</b> (valeurs lues du fichier <code>.env</code>) : seuil de battement, secret de la mère (« défini, non affichable »), rétention de l’audit, espace disque minimal, crochets du banc (doivent être <b>Fermés</b> en production). Puis les <b>seuils de synchronisation</b> (7.4.14), la <b>messagerie SMTP</b> (7.5) et la <b>récupération de la clé par courriel</b> (7.7).</p>
+<h3 id="rw-parametres">8.4.13 Paramètres du relais</h3>
+<p>La page des réglages. En haut, un tableau en <b>lecture seule</b> (valeurs lues du fichier <code>.env</code>) : seuil de battement, secret de la mère (« défini, non affichable »), rétention de l’audit, espace disque minimal, crochets du banc (doivent être <b>Fermés</b> en production). Puis les <b>seuils de synchronisation</b> (8.4.14), la <b>messagerie SMTP</b> (8.5) et la <b>récupération de la clé par courriel</b> (8.7).</p>
 <figure class="capture" data-capture="captures/relais-31-parametres" data-cibles='[{"cle":"carte:PARAMÈTRES","de":"gauche"},{"cle":"puce:Fermés","de":"haut"}]'>
 <figcaption>Paramètres du relais : lecture des valeurs du <code>.env</code>.</figcaption>
 </figure>
@@ -283,34 +283,34 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
   <p>Pour changer le secret de la mère (par prudence, ou après une fuite), le modifier dans le <code>.env</code> du relais <b>et</b> dans la configuration de la mère, <b>dans la même minute</b> : entre les deux, la mère est refusée (403). Le secret ne s’affiche jamais à l’écran.</p>
 </div>
 
-<h3 id="rw-synchro-reglages">7.4.14 Seuils et conservation de la synchronisation</h3>
+<h3 id="rw-synchro-reglages">8.4.14 Seuils et conservation de la synchronisation</h3>
 <p>La carte <b>Synchronisation : conservation et seuils</b> règle quand un poste ou un téléphone est « en retard » ou « silencieux », la taille de boîte qui déclenche une alerte et la durée de conservation de l’historique. Les valeurs sont <b>bornées</b> (un refus nomme la borne), <b>journalisées</b> et ce sont des <b>propositions à valider par la Direction</b>.</p>
 <figure class="capture" data-capture="captures/relais-32-parametres-synchro" data-cibles='[{"bouton":"Enregistrer les réglages de synchronisation","de":"haut"}]'>
 <figcaption>Seuils de synchronisation.</figcaption>
 </figure>
 
-<h3 id="rw-hebergement">7.4.15 Hébergement</h3>
+<h3 id="rw-hebergement">8.4.15 Hébergement</h3>
 <p>La santé du serveur : version de <b>PHP</b> (8.2 ou plus), <b>base</b>, <b>cron</b> (heure du dernier passage) et <b>disque</b> occupé, avec un tableau de contrôles. Les pastilles disent <b>OK</b>, <b>À surveiller</b> ou <b>ALERTE</b>.</p>
 <figure class="capture" data-capture="captures/relais-39-hebergement" data-cibles='[{"cle":"carte:PHP","de":"bas"},{"cle":"carte:CRON","de":"bas"},{"cle":"carte:DISQUE","de":"bas"}]'>
 <figcaption>Hébergement : PHP, base, cron, disque.</figcaption>
 </figure>
 <div class="encadre attention" data-titre="Si cela ne marche pas : l’hébergement">
-  <p>Cron « À surveiller » ou « ALERTE » : la tâche planifiée n’a pas tourné depuis plus de quelques minutes. Contrôler la ligne cron de cPanel (7.2, étape 6). Disque « ALERTE » : libérer de la place ou relever le quota chez l’hébergeur ; le seuil est <code>RELAIS_SEUIL_DISQUE_PCT</code>.</p>
+  <p>Cron « À surveiller » ou « ALERTE » : la tâche planifiée n’a pas tourné depuis plus de quelques minutes. Contrôler la ligne cron de cPanel (8.2, étape 6). Disque « ALERTE » : libérer de la place ou relever le quota chez l’hébergeur ; le seuil est <code>RELAIS_SEUIL_DISQUE_PCT</code>.</p>
 </div>
 
-<h3 id="rw-sauvegarde">7.4.16 Sauvegarde du relais</h3>
-<p>Deux parties : les <b>exports de la base du relais</b> (journal chiffré, appareils, réglages, audit ; un par jour à 03 h 00 et avant toute migration) et les <b>sauvegardes hors site</b> de la mère (voir 7.9).</p>
+<h3 id="rw-sauvegarde">8.4.16 Sauvegarde du relais</h3>
+<p>Deux parties : les <b>exports de la base du relais</b> (journal chiffré, appareils, réglages, audit ; un par jour à 03 h 00 et avant toute migration) et les <b>sauvegardes hors site</b> de la mère (voir 8.9).</p>
 <figure class="capture" data-capture="captures/relais-40-sauvegarde" data-cibles='[{"cle":"carte:DERNIER EXPORT","de":"bas"},{"bouton":"Exporter maintenant","de":"haut"}]'>
 <figcaption>Sauvegarde du relais.</figcaption>
 </figure>
 
-<h3 id="rw-menu">7.4.17 Le menu sur un petit écran</h3>
+<h3 id="rw-menu">8.4.17 Le menu sur un petit écran</h3>
 <p>Sous 1 024 pixels de large (tablette, téléphone), la barre latérale devient un <b>tiroir</b> : le bouton « menu » en haut à gauche l’ouvre ; on le ferme par la croix, par un clic à côté ou par la touche Échap.</p>
 <figure class="capture" style="max-width:78mm;margin-left:auto;margin-right:auto" data-capture="captures/relais-48-menu-tiroir-etroit" data-cibles='[{"bouton":"Fermer le menu","de":"gauche"},{"bouton":"Se déconnecter","de":"haut"}]'>
 <figcaption>Le tiroir ouvert sur un écran de 390 pixels.</figcaption>
 </figure>
 
-<h2 id="rw-smtp">7.5 Régler la messagerie SMTP (envoi de courriels)</h2>
+<h2 id="rw-smtp">8.5 Régler la messagerie SMTP (envoi de courriels)</h2>
 <p>Le relais envoie des courriels (message de test, coffre de la clé). Il le fait par un <b>serveur SMTP</b> : celui de la boîte créée dans cPanel pour la clinique. <b>Sans serveur SMTP réglé, le relais n’envoie aucun courriel et le dit.</b> Le mot de passe est <b>enregistré chiffré</b>, jamais relu ni affiché : laisser le champ vide conserve l’actuel.</p>
 <h3>Procédure 6 : enregistrer le serveur SMTP</h3>
 <ol class="etapes">
@@ -343,7 +343,7 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
 <figcaption>Un échec nommé : le serveur de messagerie était arrêté (étape « connexion »).</figcaption>
 </figure>
 
-<h2 id="rw-sms">7.6 Les SMS du relais</h2>
+<h2 id="rw-sms">8.6 Les SMS du relais</h2>
 <p>La mère <b>compose</b> le SMS ; le relais l’<b>envoie</b> par la tâche planifiée <code>relais:sms-envoyer</code>, puis <b>efface le numéro et le texte</b>. Le choix du fournisseur est un réglage <b>du fichier <code>.env</code> du serveur</b> (jamais d’un écran, jamais d’un poste), variable <code>RELAIS_SMS_PILOTE</code>. Quatre valeurs existent ; toute autre est un échec nommé <code>pilote_inconnu</code>.</p>
 <table class="tableau">
   <thead><tr><th style="width:20%">Pilote</th><th style="width:38%">Variables à renseigner dans le <code>.env</code></th><th>À savoir</th></tr></thead>
@@ -382,7 +382,7 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
 </div>
 <p>Un SMS ne part que pour un patient qui l’a accepté à son dossier (règle de la mère).</p>
 
-<h2 id="rw-cle">7.7 La clé de la clinique : consulter, retrouver, protéger</h2>
+<h2 id="rw-cle">8.7 La clé de la clinique : consulter, retrouver, protéger</h2>
 <p>La <b>clé de la clinique</b> (64 caractères) chiffre tout ce qui quitte le serveur. <b>Le relais ne la détient pas.</b> Elle est sur la mère et, sur papier, sous scellé hors de la mère. Sans elle, ni les copies ni les sauvegardes ne se lisent. Le panneau permet de la <b>saisir</b> pour consulter les copies, et de prévoir un <b>coffre</b> si on la perd.</p>
 <h3>Procédure 9 : lire les dossiers copiés avec la clé</h3>
 <ol class="etapes">
@@ -408,7 +408,7 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
 <figcaption>Une mauvaise clé est refusée sans rien révéler.</figcaption>
 </figure>
 <h3>Procédure 10 : prévoir la récupération de la clé par courriel (coffre)</h3>
-<p>Fonction <b>désactivée par défaut</b>. Activée, le relais conserve seulement un <b>coffre</b> : la clé chiffrée <b>dans votre navigateur</b> par une <b>phrase secrète</b> (12 caractères au moins). Ni la clé ni la phrase ne quittent le navigateur ; le coffre est inutile sans la phrase. Il faut que la messagerie SMTP soit réglée (7.5).</p>
+<p>Fonction <b>désactivée par défaut</b>. Activée, le relais conserve seulement un <b>coffre</b> : la clé chiffrée <b>dans votre navigateur</b> par une <b>phrase secrète</b> (12 caractères au moins). Ni la clé ni la phrase ne quittent le navigateur ; le coffre est inutile sans la phrase. Il faut que la messagerie SMTP soit réglée (8.5).</p>
 <ol class="etapes">
   <li>Ouvrir <span class="ch">Exploitation ➔ Paramètres du relais</span>, carte <b>Récupération de la clé par courriel</b>.</li>
   <li>Cocher <b>Activer la récupération par courriel</b>.</li>
@@ -442,7 +442,7 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
 <h3>Rotation de la clé</h3>
 <p>Le relais <b>ne fait pas tourner</b> la clé de la clinique : cela se fait <b>sur la mère</b> (chapitre sur la clé de clinique). Après une rotation, les anciennes copies et sauvegardes ne se déchiffrent <b>qu’avec l’ancienne clé</b> : conserver sa copie papier. Si la récupération par courriel est activée, <b>la réenregistrer</b> avec la nouvelle clé (procédure 10), sinon le coffre porte l’ancienne. Le secret de la mère, lui, se change comme indiqué en 7.4.13.</p>
 
-<h2 id="rw-mdp">7.8 Le mot de passe du superadmin</h2>
+<h2 id="rw-mdp">8.8 Le mot de passe du superadmin</h2>
 <h3>Procédure 12 : changer son mot de passe</h3>
 <ol class="etapes">
   <li>Ouvrir <span class="ch">Sécurité ➔ Comptes superadmin</span>, carte <b>Changer le mot de passe</b>.</li>
@@ -464,7 +464,7 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
 </figure>
 <p>Les mots de passe du relais et ceux des agents du poste sont <b>distincts</b> : le relais, exposé sur Internet, exige 12 caractères.</p>
 
-<h2 id="rw-horssite">7.9 La sauvegarde hors site</h2>
+<h2 id="rw-horssite">8.9 La sauvegarde hors site</h2>
 <p>La mère dépose chaque jour une copie <b>chiffrée</b> de sa base (« Magasin ») et des fichiers numérisés (« Fichiers ») sur le relais, en blocs illisibles. Le relais ne voit que des identifiants, des tailles, des dates et des compteurs. <b>Si la mère est perdue, c’est de là qu’on restaure</b> (avec la clé de la clinique).</p>
 <figure class="capture" data-capture="captures/relais-42-sauvegarde-horssite" data-cibles='[{"cle":"carte:ESPACE UTILISÉ","de":"gauche"},{"cle":"carte:LIBÉRABLE SANS TOUCHER UNE COPIE COURANTE","de":"gauche"},{"cle":"col:Courantes","de":"haut"}]'>
 <figcaption>Sauvegardes hors site : espace utilisé, copies courantes et archivées, limites.</figcaption>
@@ -494,7 +494,7 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
   </ul>
 </div>
 
-<h2 id="rw-satisfaction">7.10 La page publique de satisfaction</h2>
+<h2 id="rw-satisfaction">8.10 La page publique de satisfaction</h2>
 <p>C’est la <b>seule page publique</b> du relais : le patient répond au questionnaire sur son téléphone, par un lien ou un QR. Elle ne demande ni nom ni numéro de dossier, aucune question ne porte sur la santé, et la réponse est <b>chiffrée sur le téléphone</b> avant d’être envoyée : seule la mère peut la lire.</p>
 <p>L’adresse est de la forme <code>https://adresse-du-relais/satisfaction/&lt;jeton&gt;</code>. On ne la compose pas à la main : elle est créée par la mère.</p>
 <h3>Procédure 14 : obtenir l’adresse de la page de satisfaction</h3>
@@ -528,7 +528,7 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
   <p>La clé privée de la satisfaction vit dans la base de la mère et suit ses sauvegardes chiffrées. Elle ne tourne pas encore : protéger les sauvegardes comme la clé de clinique.</p>
 </div>
 
-<h2 id="rw-deconnexion">7.11 Se déconnecter</h2>
+<h2 id="rw-deconnexion">8.11 Se déconnecter</h2>
 <h3>Procédure 15 : se déconnecter</h3>
 <ol class="etapes">
   <li>En bas de la barre latérale (ou du tiroir sur petit écran), cliquer sur <b>Se déconnecter</b>.</li>
@@ -568,7 +568,7 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
 </table>
 <p>Les <b>scans</b> et les <b>parts de stock</b> (baux) d’un poste fileul passent aussi par le relais quand le poste ne joint pas la mère en réseau local (chemin « les deux » ou « relais ») : chiffrés par la clé du poste, par blocs, avec reprise après une coupure. Au chemin « réseau local » seul, le poste le dit (« la mère ne répond pas sur le réseau de la clinique »).</p>
 
-<h2 id="rw-securite">7.12 Sécurité : ce qu’il faut protéger</h2>
+<h2 id="rw-securite">8.12 Sécurité : ce qu’il faut protéger</h2>
 <table class="tableau">
   <thead><tr><th style="width:26%">Élément</th><th style="width:34%">Où il vit</th><th>Règle</th></tr></thead>
   <tbody>
@@ -585,10 +585,10 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
   <li>Le panneau n’est accessible qu’au superadmin ; toute action est <b>journalisée</b> ; la connexion est limitée à 6 essais par minute ; les pages portent <code>noindex</code> (pas d’indexation par les moteurs de recherche).</li>
   <li>Le relais ne charge <b>aucune ressource extérieure</b> (polices et scripts sont embarqués).</li>
   <li>La page <b>Preuve d’opacité</b> se consulte régulièrement : elle doit toujours dire « Aucune » clé au relais.</li>
-  <li>La <b>double authentification</b> du panneau (7.13) s’active par compte ; en production, <code>RELAIS_TOTP_OBLIGATOIRE=true</code> l’impose à chaque compte à sa connexion suivante.</li>
+  <li>La <b>double authentification</b> du panneau (8.13) s’active par compte ; en production, <code>RELAIS_TOTP_OBLIGATOIRE=true</code> l’impose à chaque compte à sa connexion suivante.</li>
 </ul>
 
-<h2 id="rw-totp">7.13 La double authentification du panneau</h2>
+<h2 id="rw-totp">8.13 La double authentification du panneau</h2>
 <p>Après le mot de passe, le panneau demande un <b>code à six chiffres</b> affiché par une application d’authentification du téléphone de l’administrateur (heure du téléphone à jour). Aucun service extérieur n’est appelé : le secret est engendré par le relais et conservé chiffré.</p>
 <h3>Procédure 13 : activer la double authentification</h3>
 <ol>
