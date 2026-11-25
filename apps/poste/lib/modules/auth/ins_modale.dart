@@ -77,7 +77,8 @@ class _EtatCorps extends State<_Corps> {
   void initState() {
     super.initState();
     // Les étapes se DÉTECTENT : l'administrateur n'a rien à cocher. Un tour à l'ouverture, puis toutes les deux secondes tant que la modale est là.
-    unawaited(service.detecter());
+    // Hors de la construction : `detecter()` notifie de façon synchrone quand rien n'est à compter (mère sans relais, activation reportée) ; notifier pendant `initState` plante.
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(service.detecter()));
     _detection = Timer.periodic(const Duration(seconds: 2), (_) => unawaited(service.detecter()));
   }
 

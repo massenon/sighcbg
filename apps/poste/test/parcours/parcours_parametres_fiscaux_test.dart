@@ -121,10 +121,10 @@ void main() {
     await t.pump(const Duration(seconds: 3));
   });
 
-  // DÉFAUT RÉVÉLÉ PAR CET ESSAI (signalé, non corrigé ici : `ins_modale.dart` et `service_installation.dart` sont en cours chez `tr-t69`) : quand le service ne sait pas compter
+  // DÉFAUT RÉVÉLÉ PAR CET ESSAI, CORRIGÉ le 25/11/2026 (la première détection part après la construction : `addPostFrameCallback` dans `ins_modale.dart`) : quand le service ne sait pas compter
   // les appareils (`compterAppareils` nul : mère « reportée » faute de relais), `detecter()` appelle `notifyListeners()` SYNCHRONEMENT depuis `initState` de la modale ;
-  // le `ListenableBuilder` parent est marqué pendant la construction (assertion « !_dirty ») et le corps de la modale ne se construit pas. Détail et correctif proposé :
-  // `docs/modifications/essais-parcours-25-11.md`. Retirer `skip` une fois le correctif livré.
+  // le `ListenableBuilder` parent est marqué pendant la construction (assertion « !_dirty ») et le corps de la modale ne se construit pas. Détail :
+  // `docs/modifications/essais-parcours-25-11.md`.
   testWidgets('la modale « Configurations à faire » s’ouvre sans erreur quand la mère ne sait pas compter ses appareils (mère reportée)', (t) async {
     final m = magasinM14();
     final s = ServiceInstallation.de(m);
@@ -142,7 +142,7 @@ void main() {
     expect(find.byKey(const Key('ins:progression')), findsOneWidget, reason: 'le corps de la modale est construit');
     await t.tap(find.byKey(const Key('ins:modale-fermer')));
     await t.pump(const Duration(seconds: 3));
-  }, skip: true);
+  });
 
   group('relais réel', skip: RelaisPhp.indisponible(), () {
     test('DIFFUSION : l’identité légale VALIDÉE (journalisée à la mère) descend au poste fileul relié au relais ; le relais ne garde que du chiffré (aucun IFU en clair)', () async {
