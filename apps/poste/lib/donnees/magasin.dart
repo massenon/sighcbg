@@ -14,6 +14,7 @@ import 'package:sigh_domaine/sigh_domaine.dart' show Agent, cfaModelesSemesARefo
 
 import 'package:sigh_domaine/sigh_domaine.dart' show colMouvementsCaisse, gardeMouvementCaisse, colSessionsCaisse, colBonsRetour, colModelesCertificat, patGardePiece, patGardeModele, stkGardeMouvement;
 import 'package:sigh_domaine/sigh_domaine.dart' show colModelesRapports, gardeModeleRapport;
+import 'package:sigh_domaine/sigh_domaine.dart' show colGarantiesAssure, assGardeGrilleAssure;
 import 'package:sigh_domaine/sigh_domaine.dart' show colAffectations, colLignesRemuneration, colGrillesSalariales, collectionsRhCarriere, gardeAffectationRh, gardeLigneRemunerationRh, gardeGrilleSalarialeRh;
 
 import 'affectations_poste.dart' show contexteAffectations;
@@ -828,6 +829,8 @@ class Magasin {
     'notifications': 'M14',
     'souscripteurs': 'M9',
     'garanties': 'M9',
+    // La grille propre d'un assuré (PRD-M8-M9-grilles-par-patient) : une ligne par version, rattachée à la couverture ; saisie à la caisse ou à « Assurés et cartes ».
+    'garantiesAssure': 'M9',
     'couverturesAssurance': 'M9',
     'enquetes': 'M13',
     'reponsesEnquetes': 'M13',
@@ -1043,7 +1046,7 @@ class Magasin {
         }
         // Les fiches d'aide (17/11/2026) portent, comme le planning, l'étiquette du poste dans leur identifiant. Les documents comptables numérisés aussi (01/12/2026) : deux postes hors ligne
         // n'écrivent jamais la même fiche.
-        if (planningCollectionsSync.contains(nom) || nom == 'fichesAide' || nom == 'documentsComptables' || nom == colVersements || nom == colRapprochementsVersement || d.tiersCollectionsAPrefixe.contains(nom) || d.blocCollectionsAPrefixe.contains(nom) || nom == colModelesRapports || nom == colSessionsCaisse || nom == colMouvementsCaisse || nom == colBonsRetour) c.prefixePoste = () => etiquettePoste;
+        if (planningCollectionsSync.contains(nom) || nom == 'fichesAide' || nom == 'documentsComptables' || nom == colVersements || nom == colRapprochementsVersement || d.tiersCollectionsAPrefixe.contains(nom) || d.blocCollectionsAPrefixe.contains(nom) || nom == colModelesRapports || nom == colSessionsCaisse || nom == colMouvementsCaisse || nom == colBonsRetour || nom == colGarantiesAssure) c.prefixePoste = () => etiquettePoste;
         // LES FACTURES À UN TIERS (23/11/2026) : une pièce émise née des lignes ne se réécrit jamais ; une version de tiers, un règlement reçu et un lettrage non plus (nouvelle version datée, avoir, délettrage motivé).
         // LA PROGRAMMATION DU BLOC (23/11/2026) : une intervention terminée ou annulée ne se réécrit pas ; un consentement signé non plus (seule la révocation motivée se pose).
         if (nom == 'interventionsBloc') c.garder((op, f) => blocGardeIntervention(op, f, c.parId(f['id'])));
@@ -1116,6 +1119,9 @@ class Magasin {
                   couvertures: collection('couverturesAssurance').actives,
                   souscripteurs: collection('souscripteurs').actives)));
         }
+        // GRILLE PROPRE D'UN ASSURÉ (11/12/2026) : comme une garantie, une ligne est IMMUABLE (une correction AJOUTE une version datée), ne se glisse pas dans le passé de sa série
+        // et ne s'archive pas sous la suivante. Tenu AU MOTEUR : masquer un bouton ne protège rien.
+        if (nom == colGarantiesAssure) c.garder((op, f) => assGardeGrilleAssure(op, f, c.parId(f['id']), lignes: c.toutes));
         if (nom == 'versionsTarif') c.garder((op, f) => tarGardeVersion(op, f, c.parId(f['id'])));
         // RG-02 : un médicament ne naît ni ne devient jamais avec une marge, tenu AU MOTEUR (import, outil, écran) ; la réception d'une fiche de la mère ne passe pas par les gardes.
         if (nom == 'produits') c.garder((op, f) => tarGardeProduitRg02(op, f, c.parId(f['id'])));
@@ -1124,6 +1130,11 @@ class Magasin {
         }
         return c;
       });
+
+  /// LES GARANTIES D'UNE RÉPARTITION (11/12/2026) : les grilles de convention et de compagnie (`garanties`, référentiel de la mère) PLUS les grilles propres des assurés
+  /// (`garantiesAssure`, saisies à la caisse ou à « Assurés et cartes ») ; le domaine les sépare par `couvertureId` et ne retient la grille de l'assuré que s'il n'existe
+  /// aucune autre grille à la date (`grilleAppliqueeDe`).
+  List<Fiche> get garantiesRepartition => [...collection('garanties').actives, ...collection(colGarantiesAssure).actives];
 
   /// Journal d'audit (RG-12), plafonné à 400 entrées comme la maquette ; les anciennes sont écartées du tampon, jamais réécrites.
   void journaliser(String action, String module, String entite,

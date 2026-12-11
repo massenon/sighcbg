@@ -1,6 +1,6 @@
 # PRD — M8/M9 : la grille de prise en charge à la caisse, et la grille propre à un assuré
 
-Statut : arrêté le 11/12/2026 par l'utilisateur (« Lance le développement ») ; Q1 à Q3 tranchées, Q4 à Q9 retenues dans leur option recommandée (§10 bis)
+Statut : arrêté le 11/12/2026 par l'utilisateur (« Lance le développement ») ; Q1 à Q3 tranchées, Q4 à Q9 retenues dans leur option recommandée (§10 bis) ; réalisé le 11/12/2026 dans SIGH-CBG (écarts E5600 à E5607 de `docs/architecture/ECARTS-MAQUETTE.md`)
 Sources :
 - Demande de l'utilisateur du 11/12/2026 (fil « Rédiger la PRD des grilles par patient ») : « Fenêtre d'encaissement : elle a 4 blocs. La Synthèse, l'Assurance (Ajouter une couverture, Modifier, Changer). Est-ce que le Ajouter permet d'ajouter des grilles, et aussi la Synthèse, l'Assurance devraient afficher les grilles s'il y en a, ou permettre de la saisir par la caisse. Donc on peut avoir des grilles par patient. »
 - PR [massenon/sighcbg#1](https://github.com/massenon/sighcbg/pull/1) (fenêtre d'encaissement en quatre blocs, saisie ligne à ligne de la grille d'une convention sans barème) et son report [massenon/sighcnt#2](https://github.com/massenon/sighcnt/pull/2) dans `clone-depuis-cbg/`.
@@ -84,6 +84,7 @@ Les droits viennent de la matrice (`packages/rbac/data/rbac.json`), jamais d'un 
 
 - **Nouvelle collection (proposée, Q1) `garantiesAssure`** — donnée opérationnelle rattachée au patient, pas de la configuration :
   `{id, couvertureId, patientId, assureur, categorie, libelle, taux, plafond, unitePlafond, dateEffet, version, source: 'caisse'|'assurance', aVerifier: bool, verifieePar?, verifieeLe?, saisiePar, saisieLe, statut}`.
+  *Réalisation (11/12/2026)* : la marque « à vérifier » est portée par la COUVERTURE (`grilleAVerifier`, `grilleAVerifierPar`, `grilleAVerifierDepuis`, `grilleVerifieePar`, `grilleVerifieeLe`), pas par chaque ligne : une ligne de grille est immuable (famille B, ajout seul), la confirmation ne pourrait pas s'y écrire. `source` est un libellé (« Saisie à la caisse », « Saisie à l'écran « Assurés et cartes » »).
   Une ligne est **immuable** (une correction ajoute une version, T13) ; seule la marque de vérification se pose ensuite (voir §7). La clé de série devient `couvertureId | categorie | libelle normalisé`.
 - `couverturesAssurance` : aucun champ nouveau obligatoire ; on peut y dénormaliser `grillePropre: true` pour les filtres de « Assurés et cartes » (à décider au plan).
 - `garanties` (conventions, compagnies) : **inchangée**.

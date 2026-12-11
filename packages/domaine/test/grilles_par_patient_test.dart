@@ -93,6 +93,32 @@ void main() {
     });
   });
 
+  group('la pièce émise', () {
+    ResultatEmission emettre(List<F> garanties, {List<F> souscripteurs = const []}) => emettreFacture(
+        patient: patient,
+        lignes: [ligneSaisie(nature: 'acte', designation: 'Consultation', categorieCascade: 'consultation', quantite: 1, prixUnitaire: 10000)],
+        dateRepartition: date,
+        dateFacture: date,
+        type: 'externe',
+        mode: 'especes',
+        rangDebut: 0,
+        couvertures: [couverture(souscripteurId: souscripteurs.isEmpty ? null : 'SOU1')],
+        souscripteurs: souscripteurs,
+        garanties: garanties);
+
+    test('calculée sur la grille propre : la pièce le dit (grilleAppliquee)', () {
+      final p = emettre([lignePropre(taux: 60)]).pieces.first;
+      expect(p['partAssurance'], 6000);
+      expect(p['grilleAppliquee'], provenanceGrilleAssure);
+    });
+
+    test('calculée sur la convention : la pièce ne porte pas le champ (les pièces d’avant ne changent pas)', () {
+      final p = emettre([garantieConvention(), lignePropre(taux: 60)], souscripteurs: [sous]).pieces.first;
+      expect(p['partAssurance'], 8000);
+      expect(p.containsKey('grilleAppliquee'), isFalse);
+    });
+  });
+
   group('poser une ligne de la grille d’un assuré', () {
     AssPoseGarantie poser(F spec, {List<F> lignes = const [], List<F> factures = const [], List<F>? couvertures, bool essai = false}) =>
         assPoserGrilleAssure(spec, couvertures: couvertures ?? [couverture()], lignes: lignes, factures: factures, saisiePar: 'Caissier A', saisieLe: '2026-12-11T10:00:00', essai: essai);

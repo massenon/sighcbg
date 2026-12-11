@@ -9,8 +9,10 @@ import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../../shell/gestes_ecran.dart';
 import 'assures_couverture.dart';
 import 'assures_regularisation.dart';
+import 'grille_assure.dart' show GrilleApplicableCaisse, confirmerGrilleAssure;
 import 'commun.dart';
 
 /// Le geste « Changer d'assurance » (Direction, 06/12/2026 ; nommé « Mettre à jour la couverture » jusque-là) : la couverture en cours n'est PAS écrasée, elle est close à la veille de la date d'effet et reste
@@ -682,8 +684,9 @@ class EcranAssures extends StatelessWidget with EcranMaquette {
                   FiltreTableau(
                       nom: filtreCartesAVerifier,
                       libelle: 'À vérifier',
-                      options: const [OptionChamp(valeurFiltreCartesAVerifier, 'Cartes à vérifier (saisies à la caisse)')],
-                      correspond: (p, v) => carteAVerifier(c.magasin, p)),
+                      options: const [OptionChamp(valeurFiltreCartesAVerifier, 'Cartes ou grilles à vérifier (saisies à la caisse)')],
+                      // La grille propre de l'assuré saisie à la caisse (11/12/2026) se vérifie au même endroit, comptée par la même notification (Q4).
+                      correspond: (p, v) => carteAVerifier(c.magasin, p) || assGrilleAVerifier(couvertureEnCoursDe(c.magasin, p['id']))),
                 ],
                 colonnes: [
                   ColonneTableau(
@@ -816,6 +819,24 @@ class EcranAssures extends StatelessWidget with EcranMaquette {
                         icone: LucideIcons.badgeCheck,
                         libelle: 'Confirmer la carte (saisie à la caisse, à vérifier)',
                         onPressed: () => confirmerCarte(context, c, p)),
+                  // LA GRILLE DE L'ASSURÉ (11/12/2026) : la grille applicable (convention, compagnie ou grille propre), sa saisie quand aucune autre grille n'existe, et la
+                  // confirmation d'une grille saisie à la caisse (geste réservé `confirmer_grille_assure`, absente sans lui).
+                  if (assGrilleAVerifier(couvertureEnCoursDe(c.magasin, p['id'])) && gestePeutEcran(c, gesteConfirmerGrilleAssure))
+                    BoutonIcone(
+                        key: Key('assures:confirmer-grille:${p['id']}'),
+                        icone: LucideIcons.listChecks,
+                        libelle: 'Confirmer la grille (saisie à la caisse, à vérifier)',
+                        onPressed: () => confirmerGrilleAssure(context, c, p)),
+                  BoutonIcone(
+                      key: Key('assures:grille:${p['id']}'),
+                      icone: LucideIcons.table,
+                      libelle: 'Grille de l’assuré',
+                      onPressed: () => afficherModale<void>(context,
+                          titre: 'Grille de l’assuré',
+                          sousTitre: '${p['nom'] ?? ''} ${p['prenom'] ?? ''} (${p['code'] ?? ''})',
+                          taille: TailleModale.lg,
+                          corps: GrilleApplicableCaisse(patient: p, depuisCaisse: false),
+                          pied: (fermer) => [BoutonSigh(libelle: 'Fermer', variante: VarianteBouton.secondaire, onPressed: fermer)])),
                   if (c.droit.editer)
                     BoutonIcone(
                         key: Key('assures:regulariser:${p['id']}'),

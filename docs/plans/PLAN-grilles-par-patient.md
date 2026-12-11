@@ -3,6 +3,8 @@
 Source : `docs/prd/PRD-M8-M9-grilles-par-patient.md` (brouillon du 11/12/2026). Q1, Q2 et Q3 sont tranchées (11/12/2026, §10 bis du PRD) ; ce plan suit les options recommandées de Q4 à Q9, les étapes qui en dépendent sont signalées.
 Base : `version-locale` après fusion de la PR #1 (fenêtre d'encaissement en quatre blocs, saisie libre de la grille d'une convention). Estimation : 4 à 5 jours. Branche : `claude/grilles-par-patient-<horodatage>` vers `version-locale`, puis report dans `sighcnt/clone-depuis-cbg/`.
 
+**État (11/12/2026)** : étapes 1 à 7 faites dans SIGH-CBG, report dans SIGH-CNT (étape 8) fait dans `clone-depuis-cbg/`. Écarts au plan et limites : E5600 à E5607 de `docs/architecture/ECARTS-MAQUETTE.md` (saisie par une modale propre ouverte depuis le bloc, pas une section de « Ajouter une couverture » ; pas de scénario de banc à deux fileuls ; manuels non régénérés).
+
 ## Résultat attendu
 - La fenêtre d'encaissement, « Nouvelle facture » et le tiroir de caisse montrent la grille qui s'applique au patient (provenance, familles, taux, plafonds, date d'effet) et, en synthèse, une ligne qui dit s'il y en a une.
 - La caisse saisit une grille propre à un assuré en ajoutant sa couverture ou sur une couverture existante ; la prise en charge la lit en premier ; elle est marquée « à vérifier par l'Assurance ».

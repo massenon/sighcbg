@@ -11,6 +11,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m7/pv_crud.dart';
 import 'commun.dart';
+import 'grille_assure.dart' show champsFamillesGrille, lireFamillesGrille, valeursFamillesGrille;
 
 /// Le taux de couverture n'est PAS unique par patient : il varie d'une convention à l'autre et, pour un même assuré, selon la nature de la
 /// prestation. Trois niveaux, tels que les pièces réelles les montrent : compagnie → souscripteur (n° de police) → assuré, et c'est le SOUSCRIPTEUR
@@ -983,56 +984,24 @@ class _OngletSouscripteurs extends StatelessWidget {
             ]);
   }
 
-  /// Les champs d'une famille de garanties (taux, plafond, unité) : un taux vide laisse la famille hors de la grille. Aucun taux n'est proposé : il se lit sur le contrat.
-  List<ChampDef> _champsFamilles(List<(String, String)> familles) => [
-        for (final f in familles) ...[
-          ChampDef(nom: 'fam_taux_${f.$1}', libelle: '${f.$2} — taux (%)', type: TypeChamp.nombre, col: ColChamp.tiers),
-          ChampDef(nom: 'fam_plafond_${f.$1}', libelle: 'Plafond (FCFA)', type: TypeChamp.nombre, col: ColChamp.tiers),
-          ChampDef(
-              nom: 'fam_unite_${f.$1}',
-              libelle: 'Unité du plafond',
-              type: TypeChamp.select,
-              col: ColChamp.tiers,
-              indicatif: '— Sans plafond —',
-              options: [for (final u in assUnitesPlafond.entries) OptionChamp(u.key, u.value)]),
-        ]
-      ];
+  // Les champs des familles de garanties sont PARTAGÉS avec la grille propre d'un assuré (`grille_assure.dart`, 11/12/2026) : une seule source.
+  List<ChampDef> _champsFamilles(List<(String, String)> familles) => champsFamillesGrille(familles);
 
-  Map<String, Object?> _valeursFamilles(List<(String, String)> familles) => {
-        for (final f in familles) ...{'fam_taux_${f.$1}': '', 'fam_plafond_${f.$1}': '', 'fam_unite_${f.$1}': ''},
-      };
+  Map<String, Object?> _valeursFamilles(List<(String, String)> familles) => valeursFamillesGrille(familles);
 
   /// Les lignes saisies (taux renseigné) ; `null` quand une ligne est refusée (le refus est dit, rien n'est écrit).
   List<Map<String, Object?>>? _lignesFamilles(BuildContext ctx, Fiche s, List<(String, String)> familles, Map<String, Object?> v, {String? dateEffet}) {
-    final out = <Map<String, Object?>>[];
-    for (final f in familles) {
-      final t = '${v['fam_taux_${f.$1}'] ?? ''}'.trim();
-      final p = '${v['fam_plafond_${f.$1}'] ?? ''}'.trim();
-      final u = '${v['fam_unite_${f.$1}'] ?? ''}'.trim();
-      if (t.isEmpty) {
-        if (p.isNotEmpty) {
-          ToastsSigh.afficher(ctx, '« ${f.$2} » : un plafond est saisi sans taux.', type: TypeToast.erreur, detail: 'Saisir le taux de la famille, ou vider son plafond. Rien n’a été écrit.');
-          return null;
+    final lues = lireFamillesGrille(ctx, familles, v);
+    if (lues == null) return null;
+    return [
+      for (final l in lues)
+        {
+          'souscripteurId': s['id'],
+          ...l,
+          if (dateEffet != null && dateEffet.isNotEmpty) 'dateEffet': dateEffet else 'sansDate': true,
+          'source': 'Saisie à l’écran « Conventions & garanties »',
         }
-        continue;
-      }
-      final taux = num.tryParse(t.replaceAll(',', '.'));
-      if (taux == null || taux < 0 || taux > 100) {
-        ToastsSigh.afficher(ctx, '« ${f.$2} » : le taux doit être compris entre 0 et 100 %.', type: TypeToast.erreur, detail: 'Rien n’a été écrit.');
-        return null;
-      }
-      out.add({
-        'souscripteurId': s['id'],
-        'categorie': f.$1,
-        'libelle': f.$2,
-        'taux': taux,
-        'plafond': p.isEmpty ? null : num.tryParse(p.replaceAll(',', '.')),
-        'unitePlafond': p.isEmpty ? null : (u.isEmpty ? null : u),
-        if (dateEffet != null && dateEffet.isNotEmpty) 'dateEffet': dateEffet else 'sansDate': true,
-        'source': 'Saisie à l’écran « Conventions & garanties »',
-      });
-    }
-    return out;
+    ];
   }
 
   /// SAISIE DE LA GRILLE LIGNE À LIGNE, sans barème de référence (correction du 11/12/2026) : une rangée par famille de garanties, la clinique saisit les taux et les plafonds
