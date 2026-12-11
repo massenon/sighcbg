@@ -52,6 +52,7 @@ import '../administration/adm_regles.dart' show gedCleConservation, admCleForfai
 import '../mobile/mob_bornes.dart' show mobDefinitionsBornes;
 import '../rh/assurance_personnel.dart' show apDefinitionsParametres;
 import '../imagerie/img_parcours.dart' show imgDefinitionsParametres;
+import '../hygiene/dechets_biomedicaux.dart' show dasriDefinitionsParametres;
 import '../maternite/mat_passerelles.dart' show matDefinitionsParametres;
 import '../hospitalisation/hos_securite.dart' show hosSecuriteDefinitionsParametres;
 import '../maternite/mat_specification.dart' show matSpecificationParametres;
@@ -4256,6 +4257,7 @@ final List<DefinitionParametre> definitionsParametres = [
   ...apDefinitionsParametres(),
   // Le poste d'imagerie (Direction, 06/12/2026) : contre-indications de l'IRM vérifiées avant l'examen (graine à valider par le radiologue).
   ...imgDefinitionsParametres(),
+  ...dasriDefinitionsParametres(),
   // La maternité et la salle de réveil (Direction, 07/12/2026) : perdue de vue, dystocie, sortie de SSPI ; propositions à valider.
   ...matDefinitionsParametres(),
   // Spécification Hospitalisation & Bloc (08/12/2026) : observation, Glasgow, CPA, check-liste de sortie, compatibilité transfusionnelle ; propositions à valider.

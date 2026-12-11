@@ -47,6 +47,7 @@ const Map<String, List<String>> exclusionsAssistant = {
     'm10-contrats',
     'm10-cout-agent',
     'm10-dashboard',
+    'm10-dechets-biomedicaux',
     'm10-employe-profil',
     'm10-evaluations',
     'm10-evenements',
@@ -174,6 +175,7 @@ const Map<String, List<String>> exclusionsAssistant = {
     'm7-fournisseur-fiche',
   ],
   "Facturation et caisse (M8) : écrans de saisie, de paramétrage ou de fiche détaillée sans question d'agent relevée (relecture des 100 questions, 16/11/2026) ; l'Assistant lit les registres de ce module par ses intentions, ces écrans se consultent à l'écran.": [
+    'm8-bons-decaissement',
     'm8-cautions',
     'm8-credits-patients',
     'm8-dashboard',

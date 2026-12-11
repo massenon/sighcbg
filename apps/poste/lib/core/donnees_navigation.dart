@@ -153,6 +153,7 @@ class DonneesNavigation {
     ecranAccordsPrealables: 'm9-prises-en-charge',
     ecranExtraitCompteAssureur: 'm9-historique',
     ecranStatsAssurances: 'm9-dashboard',
+    ecranDechetsBiomedicaux: 'm10-securite-entretien',
   };
 
   /// LOT 2 DES ÉCRANS (Direction, 08/12/2026 ; fiche `docs/suivi/LOTS-ECRANS-2026-12-08.md`, RD-L2-01 à 12) : douze écrans, rangés où [planRubans] les place.
@@ -172,6 +173,14 @@ class DonneesNavigation {
     ecranRetoursFournisseurs, ecranDemandesServices, ecranKitsUrgence, ecranRappelsLots, ecranRapprochementMecefCompta, ecranComptesTiers, ecranClotureMensuelle,
     ecranExportComptable, ecranAccordsPrealables, ecranExtraitCompteAssureur, ecranStatsAssurances, ecranEvenementsIndesirables
   };
+
+  /// BON DE DÉCAISSEMENT et REGISTRE DES DÉCHETS BIOMÉDICAUX (demande du 11/12/2026) : deux écrans nouveaux, rangés où [planRubans] les place. Le bon (caisse) prend les droits des
+  /// « Opérations de caisse », sinon des « Dépenses » ([ecransAjoutesDroitsComposes]) ; le registre DASRI prend ceux de « Sécurité & entretien » et ouvre la rangée
+  /// « Hygiène, sécurité & environnement » de la Logistique. Le visa, l'approbation, le décaissement et le constat de traitement restent sous leurs gestes réservés.
+  static const String ecranBonsDecaissement = 'm8-bons-decaissement';
+  static const String ecranDechetsBiomedicaux = 'm10-dechets-biomedicaux';
+  static const Set<String> ecransLot4 = {ecranBonsDecaissement, ecranDechetsBiomedicaux};
+  static const String libelleRangeeHygiene = 'Hygiène, sécurité & environnement';
 
   /// LOT 1 DES ÉCRANS (Direction, 08/12/2026, nuit) : onze écrans nouveaux, rangés où [planRubans] les place (le méga-menu « Accueil du jour » n'existe que par eux).
   static const String ecranVenuesJour = 'm2-venues-jour';
@@ -233,6 +242,7 @@ class DonneesNavigation {
   /// de rangement, juste après lui ou après [_fichesAjoutees]`.apres`), mais chaque rôle reçoit les droits du premier modèle qu'il voit ([MatriceDroits.avecDroitDeriveDeModeles]).
   static const Map<String, ({String rangement, List<String> droits})> ecransAjoutesDroitsComposes = {
     ecranDocumentsComptables: (rangement: 'm12-depenses', droits: ['m12-ecritures', 'm7-factures-fournisseurs', 'dash-responsable-assurance']),
+    ecranBonsDecaissement: (rangement: 'm8-operations', droits: ['m8-operations', 'm12-depenses']),
     ecranParametresFileul: (rangement: 'cfg-poste', droits: ['parametres-hub']),
     // Tarification à l'Accueil (Direction, 08/12/2026) : « Natures de facture » et « Types de pièces certifiantes » quittent « Configuration Clinique » ; les opérateurs GSM et l'importation
     // des types de pièces y RESTENT (même place qu'avant), avec les droits inchangés de leur écran modèle (un seul modèle : mêmes droits que par [ecransAjoutes]).
@@ -600,6 +610,8 @@ class DonneesNavigation {
     ecranExtraitCompteAssureur: (label: 'Extrait de compte assureur', icone: 'scroll-text', apres: null),
     ecranStatsAssurances: (label: 'Statistiques des assurances', icone: 'chart-column', apres: null),
     ecranEvenementsIndesirables: (label: 'Événements indésirables', icone: 'shield-alert', apres: null),
+    ecranBonsDecaissement: (label: 'Bons de décaissement', icone: 'hand-coins', apres: 'm8-operations'),
+    ecranDechetsBiomedicaux: (label: 'Déchets biomédicaux (DASRI)', icone: 'trash-2', apres: null),
   };
 
   /// Les écrans qui N'EXISTENT PAS dans un build sans jeu ([LivraisonJeu.sansJeu]) : la réinitialisation de production (archiver ou supprimer l'activité de démonstration de la mère).
@@ -626,7 +638,7 @@ class DonneesNavigation {
       if (ecransFusionnes.containsKey(e.key)) continue;
       final modele = r.ecran(e.value);
       // Lot 1 (08/12/2026) : l'écran est déjà nommé par [planRubans] dans SA rangée (parfois hors de celle de son modèle de droits : « Accueil du jour ») ; il s'y range.
-      final rangee = (ecransLot1.contains(e.key) || ecransLot1Suite.contains(e.key) || ecransLot3.contains(e.key) ? r.rangeeDe(e.key) : null) ?? r.rangeeDe(e.value);
+      final rangee = (ecransLot1.contains(e.key) || ecransLot1Suite.contains(e.key) || ecransLot3.contains(e.key) || ecransLot4.contains(e.key) ? r.rangeeDe(e.key) : null) ?? r.rangeeDe(e.value);
       if (modele == null || rangee == null || r.ecran(e.key) != null) continue;
       r = r.avecEcrans(
           ecrans: [
@@ -1620,6 +1632,7 @@ class DonneesNavigation {
         'm6-dispensation', ecranKitsUrgence, 'm6-lots', ecranRappelsLots, 'm6-alertes', 'm6-inventaire', 'm6-pertes', 'm6-etiquetage', 'm6-point-ventes', 'm6-point-stock',
         'm6-produits', 'm6-produit-fiche', 'm6-import-grand-stock'
       ]),
+      (code: 'M10', label: libelleRangeeHygiene, ancien: null, icone: 'trash-2', ecrans: [ecranDechetsBiomedicaux]),
     ]),
     ('Caisse', [
       (code: 'M8', label: libelleRangeeCaisseFacturation, ancien: null, icone: 'receipt', ecrans: [
@@ -1628,7 +1641,7 @@ class DonneesNavigation {
       (code: 'M8', label: libelleRangeeCaisseEncaissements, ancien: null, icone: 'coins', ecrans: [
         // « Bons de retour et remboursements » est un onglet de « Remboursements & annulations » (nuit du 08 au 09/12/2026, [ecransFusionnesEnOnglets]).
         ecranSessionsCaisse, ecranFileEncaissement, 'm8-paiements', 'm8-reliquats', ecranCautions, ecranCreditsPatients, 'm8-remboursements',
-        'm8-operations', 'm8-caisse', ecranEtatCaisseModalite, ecranRapprochementMobileMoney, 'm8-recettes', ecranRecettesCaissiers, ecranParametresCaisse
+        'm8-operations', ecranBonsDecaissement, 'm8-caisse', ecranEtatCaisseModalite, ecranRapprochementMobileMoney, 'm8-recettes', ecranRecettesCaissiers, ecranParametresCaisse
       ]),
     ]),
     ('Compta', [

@@ -43,6 +43,8 @@ const Map<String, Tolerance> _tolerances = {
   'modules/cfg/cft_tarifs.dart': (champs: 4, motif: _motifs),
   'modules/m1/pieces.dart': (champs: 4, motif: 'court : simple — motif de correction ; corps d’un certificat SANS texte riche, composé avec la trame (`patComposerContenu`) et figé à la délivrance (les types à texte riche passent déjà par l’éditeur)'),
   'modules/m1/releves.dart': (champs: 2, motif: 'court : simple — diagnostics d’entrée et de sortie de la contre-référence'),
+  // + 11/12/2026 : registre des déchets biomédicaux — observations de la collecte et du traitement (une ou deux lignes, reprises sur le bordereau comme un champ).
+  'modules/m10/dechets_biomedicaux.dart': (champs: 2, motif: _gestion),
   'modules/m10/rha_affectations.dart': (champs: 3, motif: _motifs),
   'modules/m10/rha_conges.dart': (champs: 1, motif: _motifs),
   'modules/m10/rha_fiche_employe.dart': (champs: 1, motif: _gestion),
@@ -100,6 +102,8 @@ const Map<String, Tolerance> _tolerances = {
   'modules/m7/pv_reception.dart': (champs: 1, motif: 'court : simple — réserves à la réception'),
   'modules/m10/rha_fiches_poste.dart': (champs: 12, motif: 'court : simple — une ligne par élément (descriptions de poste remises par la clinique : missions, relations, compétences)'),
   'modules/m8/avoirs.dart': (champs: 1, motif: _gestion),
+  // + 11/12/2026 : bon de décaissement — motif de la dépense et motif d’un refus (une phrase, imprimée comme champ du bon, jamais comme document rédigé).
+  'modules/m8/bons_decaissement.dart': (champs: 2, motif: 'court : simple — motif d’une dépense ou d’un refus (une phrase)'),
   'modules/m8/credits_patients.dart': (champs: 1, motif: _motifs),
   'modules/m8/factures_tiers.dart': (champs: 5, motif: _motifs),
   'modules/m8/operations.dart': (champs: 2, motif: 'court : simple — motif et observation d’une opération de caisse'),

@@ -154,7 +154,9 @@ void main() {
     expect(c[1].ecrans, [
       DonneesNavigation.ecranSessionsCaisse, DonneesNavigation.ecranFileEncaissement, 'm8-paiements', 'm8-reliquats', DonneesNavigation.ecranCautions,
       // Nuit du 08 au 09/12/2026 : « Bons de retour et remboursements » est un onglet de « Remboursements & annulations ».
-      DonneesNavigation.ecranCreditsPatients, 'm8-remboursements', 'm8-operations', 'm8-caisse', DonneesNavigation.ecranEtatCaisseModalite,
+      DonneesNavigation.ecranCreditsPatients, 'm8-remboursements', 'm8-operations',
+      // 11/12/2026 : le bon de décaissement suit les opérations de caisse dont il prolonge le geste (sortie de fonds signée).
+      DonneesNavigation.ecranBonsDecaissement, 'm8-caisse', DonneesNavigation.ecranEtatCaisseModalite,
       DonneesNavigation.ecranRapprochementMobileMoney, 'm8-recettes', DonneesNavigation.ecranRecettesCaissiers, DonneesNavigation.ecranParametresCaisse
     ]);
   });

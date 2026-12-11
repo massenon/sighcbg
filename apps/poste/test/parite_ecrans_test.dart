@@ -269,7 +269,9 @@ void main() {
     'm7-retours-fournisseurs', 'm6-demandes-services', 'm6-kits-urgence', 'm6-rappels-lots', 'mecef-rapprochement-compta', 'm12-comptes-tiers', 'm12-cloture-mensuelle',
     'm12-export-comptable', 'm9-accords-prealables', 'm9-extrait-compte', 'pil-stats-assurances', 'm13-evenements-indesirables',
     // 11/12/2026 (décision de l'utilisateur) : « Rapport d'activité par secteur » (activite_secteurs_ecran_test.dart), écran de la cible sans équivalent à la maquette.
-    'pil-activite-secteurs'};
+    'pil-activite-secteurs',
+    // 11/12/2026 (décision de l'utilisateur) : « Bons de décaissement » (Caisse) et « Déchets biomédicaux (DASRI) » (Logistique), écrans de la cible sans équivalent à la maquette (dasri_bons_decaissement_test.dart).
+    'm8-bons-decaissement', 'm10-dechets-biomedicaux'};
   // + 01/12/2026 : « Documents comptables numérisés » et « Paramètres de ce poste » (fileul) : écrans de la cible sans équivalent à la maquette (m12_documents_numerises_test.dart, cfg_parametres_poste_test.dart).
   // + 23/11/2026 : « Programmation du bloc », « Dossier opératoire » et « Mon service » (modules hospitaliers courants, m3_bloc_programmation_test.dart) : écrans de la cible sans équivalent à la maquette.
   final portes = ecransPortes(

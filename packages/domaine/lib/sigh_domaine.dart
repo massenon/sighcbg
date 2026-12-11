@@ -68,6 +68,8 @@ export 'src/caisse/etat_caisse_rapprochement.dart';
 export 'src/caisse/rapprochement_mecef_compta.dart';
 export 'src/caisse_ecrans/journal_encaissements.dart';
 export 'src/caisse_ecrans/operations_caisse.dart';
+export 'src/caisse_ecrans/bons_decaissement.dart';
+export 'src/hygiene/dechets_biomedicaux.dart';
 export 'src/caisse_ecrans/export_rapprochement.dart';
 export 'src/caisse/valorisation.dart';
 export 'src/notifications/routage_notifications.dart';

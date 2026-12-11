@@ -33,6 +33,7 @@ import 'm6/registre_m6.dart';
 import 'm7/registre_m7.dart';
 import 'mecef/ecrans.dart';
 import 'm8/avoirs.dart';
+import 'm8/bons_decaissement.dart';
 import 'm8/caisse.dart';
 import 'm8/dashboard.dart';
 import 'm8/etat_caisse_modalite.dart';
@@ -140,6 +141,7 @@ Map<String, ConstruireEcran> ecransPortes(
     'm8-credits-patients': (c, cfg) => const EcranCreditsPatients(),
     'm8-parametres-caisse': (c, cfg) => const EcranParametresCaisse(),
     'm8-operations': (c, cfg) => const EcranOperations(),
+    'm8-bons-decaissement': (c, cfg) => const EcranBonsDecaissement(),
     // Lot 1 (Direction, 08/12/2026, nuit, A quater) : file d'encaissement, cautions & avances, recettes par caissier.
     'm8-file-encaissement': (c, cfg) => const EcranFileEncaissement(),
     'm8-cautions': (c, cfg) => const EcranCautions(),

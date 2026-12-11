@@ -612,6 +612,18 @@ const String gesteRappelLotBeneficiaires = 'rappel_lot_beneficiaires';
 /// CLORE un événement indésirable.
 const String gesteEiClore = 'ei_clore';
 
+/// VISER un bon de décaissement (premier visa, Direction administrative et financière).
+const String gesteBdViserDaf = 'bd_viser_daf';
+
+/// APPROUVER un bon de décaissement (second visa, Direction générale).
+const String gesteBdApprouverDg = 'bd_approuver_dg';
+
+/// DÉCAISSER un bon de décaissement approuvé (la sortie de trésorerie elle-même).
+const String gesteBdDecaisser = 'bd_decaisser';
+
+/// TRAITER un bordereau de déchets biomédicaux (incinération ou enlèvement constaté).
+const String gesteDasriTraiter = 'dasri_traiter';
+
 /// Le référentiel des gestes réservés. Une donnée du domaine : le code l'interroge, il ne recopie jamais ses identifiants ni ses rôles d'origine.
 const List<GesteReserve> gestesReserves = [
   GesteReserve(
@@ -1644,6 +1656,34 @@ const List<GesteReserve> gestesReserves = [
       ecran: 'm13-evenements-indesirables',
       rolesDefaut: ['direction', 'dm', 'admin'],
       aide: 'La clôture suit l’action corrective et porte sa conclusion ; l’événement clos ne se modifie plus.'),
+  GesteReserve(
+      id: gesteBdViserDaf,
+      libelle: 'Viser un bon de décaissement (DAF)',
+      module: 'M8',
+      ecran: 'm8-bons-decaissement',
+      rolesDefaut: ['da', 'admin'],
+      aide: 'Premier visa : la DAF contrôle le motif, le bénéficiaire et l’imputation. Rôles par défaut : proposition à valider.'),
+  GesteReserve(
+      id: gesteBdApprouverDg,
+      libelle: 'Approuver un bon de décaissement (DG)',
+      module: 'M8',
+      ecran: 'm8-bons-decaissement',
+      rolesDefaut: ['direction'],
+      aide: 'Second visa : la Direction générale autorise la sortie de fonds. Rôles par défaut : proposition à valider.'),
+  GesteReserve(
+      id: gesteBdDecaisser,
+      libelle: 'Décaisser un bon approuvé',
+      module: 'M8',
+      ecran: 'm8-bons-decaissement',
+      rolesDefaut: ['caissier'],
+      aide: 'La sortie de trésorerie : écrit le mouvement et l’écriture en brouillon. Rôles par défaut : proposition à valider.'),
+  GesteReserve(
+      id: gesteDasriTraiter,
+      libelle: 'Traiter un bordereau de déchets biomédicaux',
+      module: 'M10',
+      ecran: 'm10-dechets-biomedicaux',
+      rolesDefaut: ['surveillant', 'da', 'admin'],
+      aide: 'Constate l’incinération ou l’enlèvement par le prestataire ; le bordereau traité ne se modifie plus. Rôles par défaut : proposition à valider.'),
 ];
 
 GesteReserve? gesteReserve(String id) {

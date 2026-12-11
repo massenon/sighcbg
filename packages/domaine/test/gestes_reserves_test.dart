@@ -60,6 +60,8 @@ void main() {
       gesteMdoTransmettre, gesteLaboCqDecider, gesteLaboSousTraitanceViser, gesteImagerieCrSigner,
       // Direction, 08/12/2026 (lot 2 des écrans) : lettrage, clôture et réouverture d'un mois, accord préalable, rappel de lot, événement indésirable.
       gesteComptaLettrer, gesteComptaMoisCloturer, gesteComptaMoisRouvrir, gesteAccordPrealableDecider, gesteRappelLotBloquer, gesteRappelLotBeneficiaires, gesteEiClore,
+      // Direction, 11/12/2026 : circuit du bon de décaissement (visa DAF, approbation DG, décaissement) et traitement des déchets biomédicaux.
+      gesteBdViserDaf, gesteBdApprouverDg, gesteBdDecaisser, gesteDasriTraiter,
     ]);
     expect(gestesReserves.map((x) => x.id).toSet().length, gestesReserves.length, reason: 'un identifiant par geste');
     expect(DroitsGestes(fiches: const []).rolesAvec(gesteValiderAchats, const ['admin', 'da', 'direction', 'stock', 'comptable']), ['da'], reason: 'valider les achats : la DAF seule d\'origine, pas l\'administrateur');

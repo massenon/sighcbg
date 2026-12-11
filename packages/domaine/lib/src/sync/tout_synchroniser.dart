@@ -34,6 +34,8 @@ const syncV3Fiches = <String>[
   // Pharmacie, stock et achats (le STOCK ne voyage jamais comme un champ : par ses variations, `deltasCompteurs`, et la réserve de chaque poste — RG-03)
   'kitsUrgence', 'rappelsLots', 'retoursFournisseurs', 'dispensations', 'transferts', 'inventaires', 'comptagesInventaire', 'livraisons', 'pvReceptions',
   'facturesFournisseurs', 'depenses',
+  // Caisse : bons de décaissement (circuit émetteur, DAF, DG, caissier ; 11/12/2026). Les écritures du décaissement voyagent dans `ecritures`.
+  'bonsDecaissement',
   // Comptabilité (les ÉCRITURES qu'elles engendrent voyagent dans `ecritures`, équilibrées à la pièce — RG-10)
   'cloturesMensuelles', 'exportsComptables', 'justificationsMecef', 'rapprochements', 'clotures', 'archivesExercice', 'echeancesFiscales',
   // Bloc
@@ -42,6 +44,8 @@ const syncV3Fiches = <String>[
   'campagnesGratuites', 'donateurs', 'enveloppesDotation', 'prisesEnChargeSociales',
   // Personnel et paie
   'bulletins', 'avances', 'heuresSup', 'pretsEtudes', 'assurancesPersonnel', 'joursFeries',
+  // Hygiène : bordereaux de déchets biomédicaux (pesées, stockage, filière ; 11/12/2026)
+  'bordereauxDasri',
   // Les RANGS NON UTILISÉS des plages de secours des registres (10/12/2026) : inscrits par la mère, lus par tous les postes (trous justifiés du registre).
   'rangsNonUtilises',
   // Administration (registres M13 : ambulance, événements, bibliothèque documentaire)
@@ -144,6 +148,9 @@ const Map<String, List<RegleNumeroRegistre>> registresNumerotes = {
   'deces': [RegleNumeroRegistre('reference', GenreNumeroRegistre.serie, serie: 'maternite.deces')],
   'registreSONU': [RegleNumeroRegistre('reference', GenreNumeroRegistre.serie, serie: 'maternite.sonu')],
   'avortements': [RegleNumeroRegistre('numeroOrdre', GenreNumeroRegistre.ordreAnnuel, champDate: 'dateAdmission')],
+  // 11/12/2026 : deux caisses ou deux services hors ligne ne doivent pas émettre le même BD ni le même bordereau DASRI.
+  'bonsDecaissement': [RegleNumeroRegistre('numero', GenreNumeroRegistre.serie, serie: 'caisse.bons-decaissement', champDate: 'date')],
+  'bordereauxDasri': [RegleNumeroRegistre('numero', GenreNumeroRegistre.serie, serie: 'rh.bordereaux-dasri', champDate: 'date')],
 };
 
 /// Le champ qui porte le format du N° d'ordre des naissances choisi par la clinique (écrit par le poste avec le numéro provisoire, lu par la mère : elle n'a pas à connaître

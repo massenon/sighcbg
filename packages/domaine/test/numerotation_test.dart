@@ -81,6 +81,7 @@ const Map<String, (String base, String attendu)> ancien = {
   'caisse.tiers-payeurs': ('', 'TP-012'), // série créée le 23/11/2026 : la fiche du tiers payeur
   'caisse.reglements-tiers': ('', 'RGT-2026-0012'), // série créée le 23/11/2026 : le règlement reçu d'un tiers payeur
   'caisse.avoirs': ('', 'AV-2026-0012'),
+  'caisse.bons-decaissement': ('', 'BD-2026-0012'), // série créée le 11/12/2026
   'caisse.pieces': ('', 'CAI-2026-00012'),
   'caisse.sessions': ('', 'SC-2026-0012'), // séries créées le 23/11/2026 : sessions de caisse, mouvements de caisse, bons de retour
   'caisse.mouvements': ('', 'MVC-2026-00012'),
@@ -109,6 +110,7 @@ const Map<String, (String base, String attendu)> ancien = {
   'rh.incidents-hygiene': ('', 'INH-0012'),
   'rh.avenants': ('', 'AVN-0012'),
   'rh.bons-personnel': ('', 'PEC-M10-2026-00012'), // série créée le 06/12/2026 (bons de prise en charge du personnel, M10) : aucun ancien format
+  'rh.bordereaux-dasri': ('', 'DASRI-2026-00012'), // série créée le 11/12/2026
   'paie.bulletins': ('', 'BUL-00012'), // idem (partageait « BP- » avec la référence d'un bulletin d'agent)
   'paie.bulletins-agent': ('MAT-007-03', 'BP-MAT-007-03'),
   'paie.prets': ('', 'PRT-0012'),

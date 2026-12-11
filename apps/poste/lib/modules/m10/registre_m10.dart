@@ -25,6 +25,7 @@ import 'rhb_stats_permanences.dart';
 import 'rhb_stats_presence.dart';
 import 'rhc_assurance_m10.dart';
 import 'rhc_assurance_personnel.dart';
+import 'dechets_biomedicaux.dart';
 import 'rhc_badges.dart';
 import 'rhc_badges_impression.dart';
 import 'rhc_badges_modeles.dart';
@@ -64,6 +65,7 @@ final Map<String, ConstruireEcran> ecransM10 = {
   'm10-participations': (c, cfg) => const EcranParticipations(),
   'm10-assurance-personnel': (c, cfg) => const EcranAssurancePersonnel(),
   'm10-securite-entretien': (c, cfg) => const EcranSecuriteEntretien(),
+  DonneesNavigation.ecranDechetsBiomedicaux: (c, cfg) => const EcranDechetsBiomedicaux(),
   // Module RH, lot 3 (24/11/2026) : « Affectation de poste » (registre, organigramme des postes), rangée « Affectations et carrière » du ruban RH.
   DonneesNavigation.ecranAffectations: (c, cfg) => const EcranAffectations(),
   // Module RH, lot 4 (24/11/2026) : « Propositions à valider » (rémunérations) et « Grille salariale », même rangée.

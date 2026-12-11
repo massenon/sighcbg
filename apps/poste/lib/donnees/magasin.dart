@@ -734,6 +734,9 @@ class Magasin {
     // Lot 2 des écrans (Direction, 08/12/2026) : retours fournisseurs, kits d'urgence, rappels de lots, justifications du rapprochement MECeF, clôtures mensuelles,
     // historique des exports comptables, événements indésirables. Les demandes des services restent dans `dotations`, les accords préalables dans `bonsPriseEnCharge`.
     'retoursFournisseurs': 'M7',
+    // Le bon de décaissement (caisse, M8) et le bordereau de déchets biomédicaux (hygiène, M10), 11/12/2026.
+    'bonsDecaissement': 'M8',
+    'bordereauxDasri': 'M10',
     'kitsUrgence': 'M6',
     'rappelsLots': 'M6',
     'justificationsMecef': 'M12',

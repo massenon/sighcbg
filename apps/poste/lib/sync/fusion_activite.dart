@@ -81,6 +81,9 @@ const Map<String, ({String champ, String marqueur})> champsNumero = {
   'deces': (champ: 'reference', marqueur: 'numeroEnDoublon'),
   'registreSONU': (champ: 'reference', marqueur: 'numeroEnDoublon'),
   'avortements': (champ: 'numeroOrdre', marqueur: 'numeroEnDoublon'),
+  // LE BON DE DÉCAISSEMENT et LE BORDEREAU DASRI (11/12/2026) : registres numérotés de la mère (BD-AAAA-NNNN, DASRI-AAAA-NNNNN) ; un doublon venu d'un poste ancien est MARQUÉ, jamais renuméroté.
+  'bonsDecaissement': (champ: 'numero', marqueur: 'numeroEnDoublon'),
+  'bordereauxDasri': (champ: 'numero', marqueur: 'numeroEnDoublon'),
 };
 
 String _j(Object? o) => jsonEncode(o);
