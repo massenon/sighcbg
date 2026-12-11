@@ -32,6 +32,9 @@ const Set<String> collectionsActivite = {
   'antecedents',
   // T13 : la couverture d'assurance datée de l'assuré suit les fiches patient (famille A de la mère), jamais vers un téléphone. La GARANTIE n'est pas ici : c'est de la configuration, la mère seule l'écrit.
   'couverturesAssurance',
+  // LA GRILLE PROPRE D'UN ASSURÉ (11/12/2026) : une ligne par version, rattachée à la couverture, jamais réécrite (une correction AJOUTE une version) : journal en ajout seul (famille B de la
+  // mère), identité préfixée par le poste. Jamais vers un téléphone. La marque « grille à vérifier » voyage avec la couverture.
+  'garantiesAssure',
   // Les fiches des SCANS (métadonnées : empreinte, nom normalisé, version) et leur registre par empreinte : un fileul voit le courrier ou le document déposé sur un autre
   // poste. Le fichier lui-même reste chez la mère (`/sync/fichier/*`).
   'courriers',
@@ -159,7 +162,7 @@ const Set<String> collectionsActivite = {
 
 /// Les collections en AJOUT SEUL (famille B de la mère) : une fiche écrite ne se modifie jamais, ni ici ni là-bas. Quand le journal porte déjà la fiche, le pont n'y renvoie RIEN : la copie
 /// de ce poste, de contenu différent (même version lue à une autre seconde), ne devient pas une « modification » que la mère refuserait.
-const Set<String> collectionsAjoutSeul = {'lecturesOcr', ...cfbActiviteSynchroniseeAjoutSeul, ...syncV3AjoutSeul};
+const Set<String> collectionsAjoutSeul = {'lecturesOcr', 'garantiesAssure', ...cfbActiviteSynchroniseeAjoutSeul, ...syncV3AjoutSeul};
 
 /// Les référentiels d'ACTIVITÉ que la mère seule écrit (famille R de la mère) : un fileul les reçoit, il ne les envoie pas.
 const Set<String> collectionsDeLaMereSeule = {'produits', 'instantanesStock', colAvoirsTiersAncienne};

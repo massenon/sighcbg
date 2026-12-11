@@ -457,6 +457,11 @@ const String gesteFactureTiersEmettre = gesteEmettreFactureTiers;
 /// CORRIGER UNE FACTURE À UN TIERS (avoir, lettrage, délettrage) : BE 1 du 23/11/2026, administrateur, comptable et Directrice Administrative. Le caissier émet, il ne corrige pas.
 const String gesteCorrigerFactureTiers = 'corriger_facture_tiers';
 
+/// CONFIRMER LA GRILLE PROPRE D'UN ASSURÉ saisie à la caisse (décision de l'utilisateur du 11/12/2026, Q8 du PRD-M8-M9-grilles-par-patient) : la marque « grille à vérifier par
+/// l'Assurance » tombe ; celui qui a saisi la grille ne confirme pas sa propre saisie (refus nommé du domaine). Origine PROPOSÉE : l'administrateur, la Directrice Administrative et le
+/// Responsable Assurance ; une fiche de rôle l'accorde ou le retire.
+const String gesteConfirmerGrilleAssure = 'confirmer_grille_assure';
+
 /// EXPORTER LA BASE COMPLÈTE en un fichier portable chiffré par la clé de la clinique (Direction de Baguidi, 17/11/2026, décision 12 : mise à jour du logiciel et changement de machine).
 /// Sur la MÈRE comme sur un FILEUL. Origine : l'administrateur et la Directrice Administrative ; une fiche de rôle l'accorde ou le retire. Le droit n'ouvre pas l'écran (« Régler écran par écran »).
 const String gesteBaseExporter = 'base_exporter';
@@ -1076,6 +1081,13 @@ const List<GesteReserve> gestesReserves = [
       ecran: '',
       rolesDefaut: ['admin', 'caissier', 'da', 'comptable', 'responsable_assurance'],
       aide: 'Tenir la fiche d’un tiers payeur, proposer et émettre sa facture (une ou plusieurs prestations, un ou plusieurs patients, jamais une prestation pour deux tiers), enregistrer un règlement reçu. Le caissier propose et émet : il ne décide jamais de l’AIB (geste « aib_tenir »). Par défaut : administrateur, caissier, Directrice Administrative, comptable et Responsable Assurance.'),
+  GesteReserve(
+      id: gesteConfirmerGrilleAssure,
+      libelle: 'Confirmer la grille propre d’un assuré',
+      module: 'M9',
+      ecran: '',
+      rolesDefaut: ['admin', 'da', 'responsable_assurance'],
+      aide: 'Faire tomber la marque « grille à vérifier par l’Assurance » posée quand la caisse saisit la grille propre d’un assuré (« Assurés et cartes », caisse). Celui qui a saisi la grille ne confirme pas sa propre saisie. Par défaut : administrateur, Directrice Administrative et Responsable Assurance.'),
   GesteReserve(
       id: gesteCorrigerFactureTiers,
       libelle: 'Corriger une facture à un tiers payeur (avoir, lettrage)',

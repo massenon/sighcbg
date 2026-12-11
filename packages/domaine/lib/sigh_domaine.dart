@@ -246,6 +246,7 @@ export 'src/dotations/dot_regles.dart';
 export 'src/dotations/dot_statistiques.dart';
 export 'src/caisse/modes_payeur.dart';
 export 'src/assurances/ass_garanties.dart';
+export 'src/assurances/ass_grille_assure.dart';
 export 'src/assurances/ass_conflit_couverture.dart';
 export 'src/securite/securite.dart';
 export 'src/sonorisation/sonorisation.dart';

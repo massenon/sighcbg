@@ -111,6 +111,9 @@ const familleDeBase = <String, String>{
   // T13 : la COUVERTURE d'assurance d'un assuré (datée, close la veille) suit la famille des fiches patient : une fiche descriptive, champ à champ, dans les deux sens. La garantie, elle, est de
   // la configuration (`garanties` est dans `cfbEssentielles` : famille R, la mère seule écrit, une fiche par version immuable).
   'couverturesAssurance': 'A',
+  // LA GRILLE PROPRE D'UN ASSURÉ (11/12/2026, PRD-M8-M9-grilles-par-patient) : une ligne par version, rattachée à la couverture, jamais réécrite : journal, ajout seul. Saisie à la caisse
+  // d'un fileul comme à la mère (ce n'est pas la configuration : la grille de la convention, elle, reste R).
+  'garantiesAssure': 'B',
   // CIRCUITS D'ACHAT QUI TRAVERSENT LES POSTES (Direction, 16/11/2026) : le bon d'expression de besoins et la commande sont des fiches complétées par plusieurs postes, fusionnées champ à champ ;
   // l'ÉTAT d'un bon ne régresse jamais et l'arbitrage n'est écrit que par la mère (dépôt du validateur, genre `circuit_achat`) : voir `refusCircuitAchat` du domaine, appliqué dans `traiter`.
   'besoins': 'A', 'commandes': 'A',
@@ -220,7 +223,7 @@ const Set<String> collectionsCarriereRhJamaisMobile = {'affectations', 'lignesRe
 
 /// T13 : ce qu'un téléphone ne reçoit JAMAIS de l'assurance : les GARANTIES (taux et plafonds conventionnés avec chaque compagnie) et les COUVERTURES (quelle compagnie couvre quel patient, sous quelle
 /// police : donnée nominative, RG-13). Aucun écran du mobile ne les lit ; l'exclusion est posée ici, au chemin de lecture du mobile, comme celle des prix.
-const Set<String> collectionsAssuranceJamaisMobile = {'garanties', 'couverturesAssurance'};
+const Set<String> collectionsAssuranceJamaisMobile = {'garanties', 'couverturesAssurance', 'garantiesAssure'};
 /// Q26 : le prévisionnel financier (budgets) et le patrimoine (immobilisations) ne partent JAMAIS vers un téléphone : donnée financière, réservée aux profils comptables (RG-13) ; aucun écran du mobile ne les lit.
 const Set<String> collectionsFinanceJamaisMobile = {'budgets', 'immobilisations', 'versements', 'rapprochementsVersement', 'sessionsCaisse', 'bonsRetour', 'mouvementsCaisse'};
 /// L'instantané daté du stock (23/11/2026) : une ligne par article et par lot, chaque soir ; aucun écran du téléphone ne le lit, il ne part JAMAIS vers un téléphone (charge inutile, RG-13).

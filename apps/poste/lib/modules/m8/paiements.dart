@@ -398,6 +398,16 @@ void ouvrirEncaissementFacture(BuildContext ctx, Fiche f) {
                 KpiSigh(libelle: 'Déjà réglé', valeur: money(f['montantPaye']), icone: LucideIcons.circleCheck, ton: TonSigh.succes),
                 KpiSigh(libelle: 'Reste à payer', valeur: money(f['reliquat']), icone: LucideIcons.coins, ton: TonSigh.attention),
               ]),
+              // LA GRILLE DE LA PIÈCE (11/12/2026) : la synthèse dit sur quelle grille la pièce a été calculée (une pièce émise ne change pas).
+              if (n(f['partAssurance']) > 0)
+                Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                        f['grilleAppliquee'] == provenanceGrilleAssure
+                            ? 'Prise en charge calculée sur la grille propre de l’assuré.'
+                            : 'Prise en charge calculée sur la ${'${f['souscripteur'] ?? ''}'.isEmpty ? 'grille de la compagnie' : 'convention de ${f['souscripteur']}'}.',
+                        key: const Key('caisse:encaissement-grille'),
+                        style: const TextStyle(color: JetonsShell.slate600, fontSize: 12))),
               // 2. L'ASSURANCE.
               titreSection('Assurance', LucideIcons.shieldCheck, key: const Key('caisse:encaissement-section-assurance')),
               if (f['patientId'] != null && cx.magasin.collection('patients').parId(f['patientId']) != null)

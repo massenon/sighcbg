@@ -269,6 +269,7 @@ Repartition _plafonnerParSejour(Repartition r, Object? admissionId, List<Map<Str
       souscripteurId: r.souscripteurId,
       carteValide: r.carteValide,
       grilleSaisie: r.grilleSaisie,
+      provenanceGrille: r.provenanceGrille,
       total: r.total,
       partAssureur: somme('partAssureur'),
       partPatient: somme('partPatient'));
@@ -319,6 +320,7 @@ Repartition _recalculee(Repartition r, List<Map<String, Object?>> lignes) {
       souscripteurId: r.souscripteurId,
       carteValide: r.carteValide,
       grilleSaisie: r.grilleSaisie,
+      provenanceGrille: r.provenanceGrille,
       total: somme('montant'),
       partAssureur: somme('partAssureur'),
       partPatient: somme('partPatient'));
@@ -748,6 +750,9 @@ ResultatEmission emettreFacture({
       },
       'assureur': assPiece > 0 ? compagnie : null,
       if (assPiece > 0 && t.repartition.couvertureId != null) 'couvertureId': t.repartition.couvertureId,
+      // LA GRILLE PROPRE DE L'ASSURÉ (11/12/2026) : la pièce dit qu'elle a été calculée sur la grille de la couverture (saisie à la caisse ou à « Assurés et cartes »), jamais
+      // sur une convention ; la synthèse de l'encaissement et la régularisation le lisent ici. Absent sinon (les pièces d'avant ne changent pas).
+      if (assPiece > 0 && t.repartition.provenanceGrille == provenanceGrilleAssure) 'grilleAppliquee': provenanceGrilleAssure,
       if (assPiece > 0 && bon.isNotEmpty) 'bonPriseEnCharge': bon,
       'souscripteur': sous?['nom'],
       // Le souscripteur de la DATE DU SOIN est figé avec la pièce : le relevé mensuel le lit ici, jamais sur le profil du jour.

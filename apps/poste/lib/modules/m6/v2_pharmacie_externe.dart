@@ -34,7 +34,7 @@ class SectionComptoir extends StatelessWidget {
         patient: patient,
         couvertures: m.collection('couverturesAssurance').actives,
         souscripteurs: m.collection('souscripteurs').actives,
-        garanties: m.collection('garanties').actives,
+        garanties: m.garantiesRepartition,
         jour: iso(c.aujourdhui),
         designation: designation,
         // Tiers payant suspendu ou résilié (Direction, 08/12/2026) : la vente se règle au comptant, le motif le dit.
