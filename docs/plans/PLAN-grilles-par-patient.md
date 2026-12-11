@@ -1,6 +1,6 @@
 # PLAN — La grille de prise en charge à la caisse, et la grille propre à un assuré
 
-Source : `docs/prd/PRD-M8-M9-grilles-par-patient.md` (brouillon du 11/12/2026). Ce plan suit les **options recommandées** des questions Q1 à Q9 ; les étapes qui dépendent d'une réponse différente sont signalées. Aucun code n'est écrit avant les réponses à Q1, Q2 et Q3.
+Source : `docs/prd/PRD-M8-M9-grilles-par-patient.md` (brouillon du 11/12/2026). Q1, Q2 et Q3 sont tranchées (11/12/2026, §10 bis du PRD) ; ce plan suit les options recommandées de Q4 à Q9, les étapes qui en dépendent sont signalées.
 Base : `version-locale` après fusion de la PR #1 (fenêtre d'encaissement en quatre blocs, saisie libre de la grille d'une convention). Estimation : 4 à 5 jours. Branche : `claude/grilles-par-patient-<horodatage>` vers `version-locale`, puis report dans `sighcnt/clone-depuis-cbg/`.
 
 ## Résultat attendu
@@ -24,11 +24,11 @@ Base : `version-locale` après fusion de la PR #1 (fenêtre d'encaissement en qu
 - Vérification : nouvel essai `apps/poste/test/caisse_grille_applicable_test.dart` (une provenance par cas, une porte par cas) ; `flutter analyze lib` sans erreur ; relancer `caisse_corrections_1112_test`, `m8_remises_recap_test`, `lot_1012b_caisse_pilotage_test`.
 - Peut être livrée seule : **oui** — c'est déjà la moitié de la demande (afficher), sans toucher au schéma.
 
-### Étape 3 — La grille de l'assuré au domaine (dépend de Q1, Q2)
-- Fichiers : `packages/domaine/lib/src/assurances/ass_garanties.dart` (clé de série étendue : `couvertureId|categorie|libelle` quand la ligne porte `couvertureId` ; `assPoserGarantie` et `assGardeGarantie` acceptent une portée « assuré » ; la garde « date d'effet dépassée par une pièce émise » se lit sur les factures **du patient** et non du souscripteur) ; `prise_en_charge.dart` (`garantiesDe` : grille de l'assuré de la couverture de la date, seule si elle existe — Q2 « remplace » —, sinon souscripteur, sinon compagnie ; le motif « Assuré non rattaché à un souscripteur » ne tombe plus quand la couverture porte sa grille).
-- Si Q2 = « complète » : la priorité devient famille par famille (grille assuré, puis convention) ; le plan reste le même, seul `garantiesDe` change et ses vecteurs doublent.
-- Si Q1 = (b) ou (c) : cette étape est remplacée par l'usage de `garanties` avec un souscripteur individuel, et l'étape 6 passe par le circuit des demandes à la mère (modèle `propositionsTarif`).
-- Vérification : vecteurs `prise_en_charge.json` étendus (grille propre + convention, grille propre sans souscripteur, grille propre pas encore en vigueur à la date, version à date égale), `ass_garanties_test.dart` étendu (refus nommés).
+### Étape 3 — La grille de l'assuré au domaine
+- Fichiers : `packages/domaine/lib/src/assurances/ass_garanties.dart` (clé de série étendue : `couvertureId|categorie|libelle` quand la ligne porte `couvertureId` ; `assPoserGarantie` et `assGardeGarantie` acceptent une portée « assuré » ; la garde « date d'effet dépassée par une pièce émise » se lit sur les factures **du patient** et non du souscripteur) ; `prise_en_charge.dart` (`garantiesDe` : grille de la convention du souscripteur, sinon de la compagnie, sinon (décision Q2 du 11/12/2026) la grille propre de la couverture de la date, appliquée entière ; le motif « Assuré non rattaché à un souscripteur » ne tombe plus quand la couverture porte sa grille).
+- Si l'interprétation de Q2 est corrigée en « famille par famille » : seul `garantiesDe` change (la grille propre comble les familles absentes de la convention), ses vecteurs doublent.
+- La grille propre remplacée par une convention reste lisible : `grilleApplicable` rend aussi la grille propre écartée et la date de son remplacement, pour l'affichage « remplacée par la convention ».
+- Vérification : vecteurs `prise_en_charge.json` étendus (grille propre et convention saisie : la convention ; grille propre et convention sans grille : la grille propre ; grille propre sans souscripteur ni grille de compagnie ; convention qui reçoit sa grille après la grille propre, avant et après sa date d'effet ; version à date égale), `ass_garanties_test.dart` étendu (refus nommés).
 - Peut être livrée seule : oui (le domaine sans écran).
 
 ### Étape 4 — La collection `garantiesAssure` au poste
@@ -37,8 +37,8 @@ Base : `version-locale` après fusion de la PR #1 (fenêtre d'encaissement en qu
 - Vérification : `flutter test tool/generer_jeu_baguidi.dart` (déterministe) puis essais de parité sur `jeu_reference` ; `node tools/baguidi/inventaire-en-dur.mjs --cliquet …` conforme.
 - Peut être livrée seule : non (sans écran de saisie, la collection reste vide).
 
-### Étape 5 — Saisir la grille depuis la caisse (dépend de Q3, Q6)
-- Fichiers : `apps/poste/lib/modules/m9/assures_couverture.dart` (`ajouterCouverture` : section facultative repliée « Grille de prise en charge de l'assuré », champs par famille — **sortir** `_champsFamilles`/`_valeursFamilles` de `m9/conventions.dart` vers une fonction partagée plutôt que les recopier) ; nouvelles fonctions `saisirGrilleAssure(ctx, patient)` et `versionnerGrilleAssure(ctx, patient)` (date d'effet obligatoire, seules les lignes modifiées) ; `m8/recap_assurance.dart` : commandes « Saisir la grille » / « Nouvelle version de la grille » à côté de « Modifier la couverture », **absentes** sans `c.droit.editer`.
+### Étape 5 — Saisir la grille depuis la caisse (dépend de Q6)
+- Fichiers : `apps/poste/lib/modules/m9/assures_couverture.dart` (`ajouterCouverture` : section facultative repliée « Grille de prise en charge de l'assuré », champs par famille — **sortir** `_champsFamilles`/`_valeursFamilles` de `m9/conventions.dart` vers une fonction partagée plutôt que les recopier) ; nouvelles fonctions `saisirGrilleAssure(ctx, patient)` et `versionnerGrilleAssure(ctx, patient)` (date d'effet obligatoire, seules les lignes modifiées) ; `m8/recap_assurance.dart` : commandes « Saisir la grille » (seulement quand aucune grille de convention ni de compagnie ne s'applique) / « Nouvelle version de la grille » à côté de « Modifier la couverture », **absentes** sans `c.droit.editer` ; les mêmes commandes et la grille propre dans la fiche de « Assurés et cartes » (décision Q1).
 - Toutes les lignes sont contrôlées en essai (`assPoserGarantie(..., essai: true)`) **avant** la première écriture ; dans « Ajouter une couverture », la couverture et la grille s'écrivent ensemble ou pas du tout.
 - Après écriture : `notifierCouvertureDepuisCaisse` étendu (journal « Grille de l'assuré saisie depuis la caisse », lignes avant/après) puis `ouvrirRegularisation(..., depuis: dateEffet)` comme pour la couverture.
 - Pièges : ne jamais écrire dans `garanties` depuis la caisse ; aucun taux proposé ; un refus nomme la ligne (`code`, `motif`, `geste`).
@@ -79,7 +79,6 @@ Famille B (ajout seul) pour `garantiesAssure` ; la marque de vérification en fa
 | Un taux déjà facturé change en refactorisant `repartir` | Vecteur `prise_en_charge.json` qui bouge à l'étape 1 | Caractérisation avant/après, aucune modification de vecteur existant admise |
 | La caisse écrit par erreur dans la convention de l'employeur | Une ligne de `garanties` créée depuis `m8/` | Essai qui compte `garanties` avant/après la saisie à la caisse |
 | Une grille saisie à la caisse n'atteint pas les autres postes | Banc à deux postes | Famille B déclarée côté mère et côté pont, scénario dédié |
-| Le patient repart à 100 % en attendant la vérification | Q3 répondue « après confirmation » | Option recommandée : appliquée dès la saisie, marquée |
 | Commande offerte sans droit | Audit des droits | Commandes posées derrière `c.droit.editer`, absentes sinon |
 
 ## Définition de « fini »
