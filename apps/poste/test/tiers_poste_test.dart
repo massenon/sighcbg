@@ -185,7 +185,7 @@ void main() {
       expect(t.colLettrages.toutes, hasLength(1), reason: 'archivé, jamais supprimé (RG-14)');
       final b2 = t.creances();
       expect(b2['total'], 26250);
-      expect((b2['lignes'] as List).single['echeanceIncalculable'], 26250, reason: 'aucun délai convenu : non calculable, jamais zéro');
+      expect((b2['lignes'] as List).single['echeanceIncalculable'], 26250, reason: 'aucun délai convenu : _____, jamais zéro');
       expect(tp(m, 'caissier').lettrer(r['id'], [
         {'factureTiersId': p['id'], 'montant': 1}
       ])['code'], 'LETTRAGE_TIERS_RESERVE');

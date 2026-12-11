@@ -184,7 +184,7 @@ const List<IntentionAst> catalogueAstDefaut = [
     ecransLecture: ['m3-admissions', 'm3-plan-lits'],
     sources: ['collection `admissions` : statut (en_cours), lit, chambre, dateEntree', 'collections `lits` et `chambres` (plan des lits)'],
     statut: 'calculable',
-    raison: 'Les admissions en cours se lisent ; les lits libres exigent le plan des lits renseigné : sans lui, la réponse dit « non calculable » et ne devine pas.',
+    raison: 'Les admissions en cours se lisent ; les lits libres exigent le plan des lits renseigné : sans lui, la réponse dit « _____ » et ne devine pas.',
     indices: [('hospitalis*', 4), ('lits libres', 5), ('lit libre', 5), ('dans le lit', 4), ('lit', 3), ('lits', 3), ('occupe', 2), ('admission', 2), ('admissions', 2), ('chambre', 1), ('hospitalises', 4), ('dans quel lit', 5), ('quel lit', 4)],
     refus: ['LECTURE_NON_AUTORISEE', 'AUCUN_RESULTAT', 'NON_CALCULABLE'],
     exemple: 'Qui est hospitalisé en ce moment ?',
@@ -230,7 +230,7 @@ const List<IntentionAst> catalogueAstDefaut = [
     ],
     statut: 'calculable',
     raison: 'Le stock se lit sur la fiche article ; l’ordre de sortie est le tri des lots par péremption. À une date PASSÉE (décision du 16/11/2026), le stock est RECONSTITUÉ : stock actuel moins les mouvements postérieurs, par magasin ; '
-        'un mouvement illisible (sans date, sans quantité, de sens inconnu), un stock actuel incohérent ou une reconstitution négative rendent « non calculable », jamais zéro.',
+        'un mouvement illisible (sans date, sans quantité, de sens inconnu), un stock actuel incohérent ou une reconstitution négative rendent « _____ », jamais zéro.',
     indices: [('stock', 3), ('combien reste', 4), ('il reste', 2), ('quantite', 2), ('par lot', 2), ('lot', 1), ('lots', 1), ('fefo', 3), ('sortir en premier', 4), ('disponible', 1), ('combien de', 2), ('en rayon', 2), ('on a encore', 4), ('encore du', 3), ('encore des', 3), ('je sors', 3), ('sors en premier', 4), ('quel lot', 4), ('y avait', 3), ('pharmacie', 2)],
     requis: ['article'],
     historique: true,
@@ -272,7 +272,7 @@ const List<IntentionAst> catalogueAstDefaut = [
     sources: ['packages/domaine/lib/src/stock/stock.dart : valeurStock, libelleCategorie ; collection `produits` (stock, cump, categorie, valorisationProvisoire)'],
     statut: 'calculable',
     raison: 'Valeur = quantité × CUMP, par catégorie ; les références valorisées à titre provisoire sont comptées et signalées. Aucun axe de secteur n’existe au magasin : la ventilation est par catégorie d’article. '
-        'À une date passée, les QUANTITÉS sont reconstituées depuis les mouvements, mais la VALEUR est « non calculable » : le CUMP n’est conservé qu’à aujourd’hui.',
+        'À une date passée, les QUANTITÉS sont reconstituées depuis les mouvements, mais la VALEUR est « _____ » : le CUMP n’est conservé qu’à aujourd’hui.',
     indices: [('valeur du stock', 6), ('valeur', 3), ('valorisation', 5), ('cump', 3), ('combien vaut', 5), ('vaut', 3), ('montant du stock', 5)],
     historique: true,
     refus: ['LECTURE_NON_AUTORISEE', 'AUCUN_RESULTAT', 'NON_CALCULABLE'],
@@ -306,7 +306,7 @@ const List<IntentionAst> catalogueAstDefaut = [
     ],
     statut: 'calculable',
     raison: 'Décision du 16/11/2026 (remplace « une seule définition », Q13, pour l’assistant) : DEUX chiffres et l’ÉCART, nommés — les factures fournisseurs non payées (définition prudente de l’écran M7, inchangée) '
-        'et le solde comptable des comptes 401 (écritures VALIDÉES, crédit moins débit). Chaque chiffre n’est donné que si l’agent voit son écran ; sans les deux, l’écart est « non calculable ». '
+        'et le solde comptable des comptes 401 (écritures VALIDÉES, crédit moins débit). Chaque chiffre n’est donné que si l’agent voit son écran ; sans les deux, l’écart est « _____ ». '
         'Sans nom de fournisseur, la dette est GLOBALE. Un téléphone absent se dit « non renseigné ».',
     indices: [('fournisseur*', 5), ('livraisons', 2), ('livraison', 2), ('coordonnees', 2), ('contact', 1), ('devons', 3), ('doit on', 2), ('dette fournisseur*', 6), ('dettes fournisseur*', 6), ('dette envers', 5), ('dettes', 3), ('401', 3)],
     // La fiche d'une facture fournisseur (écran ajouté, aux droits du registre des factures fournisseurs) : citée, jamais un droit de plus (10/12/2026).

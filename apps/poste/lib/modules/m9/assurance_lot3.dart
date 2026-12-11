@@ -287,7 +287,7 @@ class EcranStatsAssurances extends StatelessWidget with EcranMaquette {
   String get description => 'Le tiers payant par compagnie, période et service : chiffre d’affaires, taux de rejet, délai moyen de règlement, créances échues.';
   @override
   String get regle =>
-      'Lecture seule. Une ligne par facture assurée (part de la compagnie). Taux de rejet : montant rejeté ÷ part réclamée sur les relevés ; délai : du dépôt du relevé au premier règlement. « — » : non calculable, jamais zéro.';
+      'Lecture seule. Une ligne par facture assurée (part de la compagnie). Taux de rejet : montant rejeté ÷ part réclamée sur les relevés ; délai : du dépôt du relevé au premier règlement. « — » : _____, jamais zéro.';
 
   // Écart relevé par les manuels (09/12/2026) : le « Service » est le SERVICE DE SOINS des lignes de la facture (lecteur des factures, comme l'écran « Factures »),
   // jamais la nature de la pièce.

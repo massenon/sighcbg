@@ -77,7 +77,7 @@ void main() {
     expect(textes, isNot(contains('FICTIVE')));
   });
 
-  test('« non calculable » n’est pas zéro : la part patient est absente quand une pièce manque', () {
+  test('« _____ » n’est pas zéro : la part patient est absente quand une pièce manque', () {
     final s = calculer(liste(v['cas']).first);
     expect(s.couts.coutClinique, isNull);
     expect(s.couts.partPatient, isNull);

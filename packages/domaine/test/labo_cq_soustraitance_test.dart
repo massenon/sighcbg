@@ -33,7 +33,7 @@ void main() {
       final serie = cqSerie(p, pts);
       expect([for (final x in serie) x['id']], _s(s['ids']));
       expect(cqReglesViolees(serie), _s(s['violees']));
-      expect(cqZ({'cible': 1, 'ecartType': 0, 'valeur': 2}), isNull, reason: 'écart type nul : non calculable');
+      expect(cqZ({'cible': 1, 'ecartType': 0, 'valeur': 2}), isNull, reason: 'écart type nul : _____');
     });
     for (final c in liste(v['refusSaisie'])) {
       test('saisie : ${c['nom']}', () => expect(cqRefusSaisie(_m(c['point']))?.code, c['code']));

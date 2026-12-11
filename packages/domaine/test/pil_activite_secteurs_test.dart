@@ -33,7 +33,7 @@ void main() {
       for (final s in liste(a['secteurs'])) {
         final o = r.secteurs.firstWhere((x) => x.secteur.code == s['code']);
         expect(o.total, n(s['total']), reason: 'total du secteur ${s['code']}');
-        if (s['total'] == null) expect(o.motif, isNotEmpty, reason: 'un « non calculable » dit pourquoi (${s['code']})');
+        if (s['total'] == null) expect(o.motif, isNotEmpty, reason: 'un « _____ » dit pourquoi (${s['code']})');
         final lignes = [for (final l in o.lignes) [l.libelle, l.valeur]];
         expect(lignes, [for (final l in (s['lignes'] as List)) [(l as List)[0], n(l[1])]], reason: 'lignes du secteur ${s['code']}');
       }

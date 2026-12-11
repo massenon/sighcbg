@@ -625,14 +625,14 @@ ReponseAst _i04(ContexteAst cx, ReconnaissanceAst r, String q) {
   }
   final aVoulu = RegExp(r'\b(maternite|medecine|vvip|vip)\b').firstMatch(t)?.group(1);
   if (service == null && aVoulu != null) {
-    return ReponseAst(statut: 'non_calculable', code: 'NON_CALCULABLE', intention: 'I04', titre: 'Lits libres « $aVoulu » : non calculables', lignes: const ['Le plan des lits du poste ne distingue pas les services : je ne devine pas à quelle aile appartient un lit.'], sources: src);
+    return ReponseAst(statut: 'non_calculable', code: 'NON_CALCULABLE', intention: 'I04', titre: 'Lits libres « $aVoulu » : _____', lignes: const ['Le plan des lits du poste ne distingue pas les services : je ne devine pas à quelle aile appartient un lit.'], sources: src);
   }
   final lits = service == null ? plan : [for (final l in plan) if (l.aile != null && l.aile!.endsWith(service)) l];
   final occupes = {for (final a in en) astNormaliser('${a['lit'] ?? ''}')};
   final libres = [for (final l in lits) if (!occupes.contains(astNormaliser(l.lit))) l];
   final enService = service == null ? en : [for (final a in en) if (lits.any((l) => astNormaliser(l.lit) == astNormaliser('${a['lit'] ?? ''}'))) a];
   lignes.add(lits.isEmpty
-      ? 'Lits libres : non calculables — le plan des lits n’est pas renseigné (aucun lit enregistré).'
+      ? 'Lits libres : _____ — le plan des lits n’est pas renseigné (aucun lit enregistré).'
       : '${lits.length} lit(s) au plan${service == null ? '' : ' (service « $service »)'} ; ${enService.length} occupé(s) par une admission en cours ; lits libres = ${libres.length} (un lit ne porte qu’une admission active)${libres.isEmpty ? '.' : ' : ${libres.take(10).map((l) => l.lit).join(', ')}${libres.length > 10 ? ' …' : ''}.'}');
   if (enService.isEmpty && lits.isEmpty) return ReponseAst(statut: 'pas_de_donnees', code: 'AUCUN_RESULTAT', intention: 'I04', titre: 'Aucune admission en cours', lignes: lignes, sources: src);
   return _rep('I04', service == null ? '${en.length} admission(s) en cours' : '${enService.length} admission(s) en cours en $service ; ${libres.length} lit(s) libre(s)', [
@@ -802,7 +802,7 @@ ReponseAst _i07ALaDate(ContexteAst cx, Map<String, Object?> p, String date) {
     final s = stockDansInstantane(inst, '${p['id']}');
     final jourReel = '${inst['date']}';
     if (s == null || s.total == null) {
-      return ReponseAst(statut: 'non_calculable', code: 'NON_CALCULABLE', intention: 'I07', titre: '${p['designation']} — stock au ${_d(date)} : non calculable', lignes: [
+      return ReponseAst(statut: 'non_calculable', code: 'NON_CALCULABLE', intention: 'I07', titre: '${p['designation']} — stock au ${_d(date)} : _____', lignes: [
         'L’instantané du ${_d(jourReel)} (le plus proche avant cette date) ${s == null ? 'ne contient pas cet article (créé depuis ?)' : 'ne porte pas sa quantité'}.',
         'Je ne donne ni zéro ni un chiffre approché. Le stock d’aujourd’hui reste lisible : ${p['stock'] ?? '—'}.',
       ], sources: src);
@@ -819,7 +819,7 @@ ReponseAst _i07ALaDate(ContexteAst cx, Map<String, Object?> p, String date) {
   final rec = reconstituerStockA([p], cx.col('mouvements'), date)['${p['id']}']!;
   if (!rec.fiable) {
     final premier = instantaneStockPremierJour(instantanes);
-    return ReponseAst(statut: 'non_calculable', code: 'NON_CALCULABLE', intention: 'I07', titre: '${p['designation']} — stock au ${_d(date)} : non calculable', lignes: [
+    return ReponseAst(statut: 'non_calculable', code: 'NON_CALCULABLE', intention: 'I07', titre: '${p['designation']} — stock au ${_d(date)} : _____', lignes: [
       premier == null
           ? 'Aucun instantané du stock n’a encore été figé : le premier le sera à l’heure réglée du soir, à la mère.'
           : 'Cette date précède le premier instantané du stock (${_d(premier)}).',
@@ -830,7 +830,7 @@ ReponseAst _i07ALaDate(ContexteAst cx, Map<String, Object?> p, String date) {
   return _rep('I07', '${p['designation']} — ${_q(rec.total)} en stock au ${_d(date)} (reconstitué)', [
     'Stock reconstitué au ${_d(date)} au soir : stock d’aujourd’hui (${_q(nombreOuZero(p['stock']))}) moins l’effet de ${rec.mouvementsPosterieurs} mouvement(s) postérieur(s).',
     rec.gros != null ? 'Magasin (gros) : ${_q(rec.gros)} ; détail : ${_q(rec.detail)}.' : 'Répartition gros / détail : non reconstituable (un mouvement ne dit pas son magasin, ou la fiche ne porte pas la répartition) ; seul le total l’est.',
-    'Méthode (décision du 16/11/2026) : stock actuel moins les mouvements postérieurs, par magasin ; un mouvement illisible, un stock incohérent ou un résultat négatif rendent la réponse « non calculable ».',
+    'Méthode (décision du 16/11/2026) : stock actuel moins les mouvements postérieurs, par magasin ; un mouvement illisible, un stock incohérent ou un résultat négatif rendent la réponse « _____ ».',
   ], src);
 }
 
@@ -967,7 +967,7 @@ ReponseAst _i10ALaDate(ContexteAst cx, List<Map<String, Object?>> produits, Stri
   } else {
     lignes.add('Même les quantités ne se reconstituent pas pour ${non.length} référence(s) : ${non.take(3).map((p) => '${p['designation']} (${rec['${p['id']}']?.motifs.first ?? 'non reconstituable'})').join(' ; ')}${non.length > 3 ? ' …' : ''}.');
   }
-  return ReponseAst(statut: 'non_calculable', code: 'NON_CALCULABLE', intention: 'I10', titre: 'Valeur du stock au ${_d(date)} : non calculable', lignes: lignes, tableau: tableau, sources: src);
+  return ReponseAst(statut: 'non_calculable', code: 'NON_CALCULABLE', intention: 'I10', titre: 'Valeur du stock au ${_d(date)} : _____', lignes: lignes, tableau: tableau, sources: src);
 }
 
 ReponseAst _i11(ContexteAst cx, ReconnaissanceAst r, String q) {
@@ -1052,7 +1052,7 @@ void _detteDeuxChiffres(ContexteAst cx, List<String> lignes, List<SourceAst> sou
     }
     if (fournisseur != null && sousCompte == null) {
       final g = _solde401(cx);
-      lignes.add('2. Solde comptable : aucun sous-compte 401 au nom de ce fournisseur au plan comptable — non calculable pour lui (le solde de l’ensemble des comptes 401 est ${money(g.solde)}).');
+      lignes.add('2. Solde comptable : aucun sous-compte 401 au nom de ce fournisseur au plan comptable — _____ pour lui (le solde de l’ensemble des comptes 401 est ${money(g.solde)}).');
     } else {
       final s = _solde401(cx, compte: sousCompte);
       compta = s.solde;
@@ -1068,7 +1068,7 @@ void _detteDeuxChiffres(ContexteAst cx, List<String> lignes, List<SourceAst> sou
         ? 'Écart (factures non payées − solde comptable) : nul, les deux chiffres concordent.'
         : 'Écart (factures non payées − solde comptable) : ${money(e)}. Les deux chiffres ne disent pas la même chose : une facture réglée en partie compte entière côté factures, une facture non encore comptabilisée ou un règlement saisi d’un seul côté le creusent ; il se lève pièce par pièce, jamais en choisissant un chiffre.');
   } else {
-    lignes.add('Écart : non calculable — il faut les deux chiffres.');
+    lignes.add('Écart : _____ — il faut les deux chiffres.');
   }
 }
 
@@ -1665,7 +1665,7 @@ ReponseAst _i28(ContexteAst cx, ReconnaissanceAst r, String q) {
   const src = [SourceAst('m14-roles', 'rbac')];
   final m = cx.matrice;
   if (m == null) {
-    return const ReponseAst(statut: 'non_calculable', code: 'NON_CALCULABLE', intention: 'I28', titre: 'Les rôles de la paie : non calculable ici',
+    return const ReponseAst(statut: 'non_calculable', code: 'NON_CALCULABLE', intention: 'I28', titre: 'Les rôles de la paie : _____ ici',
         lignes: ['La matrice des droits n’est pas branchée à l’assistant sur ce poste : ouvrez « Rôles & permissions ».'], sources: src);
   }
   final ecrans = m.ecransDuModule('M11');

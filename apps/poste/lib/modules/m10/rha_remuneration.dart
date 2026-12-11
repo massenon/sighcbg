@@ -49,7 +49,7 @@ String _dateFr(String? iso) {
 
 String _montant(num? v, bool voit) => !voit ? montantMasque : (v == null ? '—' : money(v, avecDevise: false));
 
-String _taux(num? t, bool voit) => !voit ? montantMasque : (t == null ? 'Non calculable' : pourcent(t, 2));
+String _taux(num? t, bool voit) => !voit ? montantMasque : (t == null ? '_____' : pourcent(t, 2));
 
 TonSigh _tonStatut(String s) => switch (s) {
       statutRemValidee => TonSigh.succes,
@@ -138,7 +138,7 @@ void ouvrirProposerAugmentation(BuildContext ctx, ContexteEcran c, String agentI
       case 'pourcentage':
         final p = num.tryParse('${ctl['pourcentage'] ?? ''}'.replaceAll(',', '.'));
         final r = montantDepuisPourcentage(ancien(effet).ancien, p);
-        return (montant: r, motif: r == null ? 'Non calculable : ancien montant ou pourcentage absent.' : null);
+        return (montant: r, motif: r == null ? '_____ : ancien montant ou pourcentage absent.' : null);
       case 'grille':
         final e = int.tryParse('${ctl['echelon'] ?? ''}');
         final k = '${ctl['categorie'] ?? ''}';
@@ -166,8 +166,8 @@ void ouvrirProposerAugmentation(BuildContext ctx, ContexteEcran c, String agentI
               final t = k.montant == null ? null : tauxEvolution(a.ancien, k.montant!);
               return DescListeSigh(key: const Key('rem:calcul'), [
                 ('Montant actuel', '${a.ancien == null ? 'Non renseigné' : money(a.ancien)} (${a.source})'),
-                ('Nouveau montant', k.montant == null ? (k.motif ?? 'Non calculable') : money(k.montant)),
-                ('Évolution', t == null ? 'Non calculable' : pourcent(t, 2)),
+                ('Nouveau montant', k.montant == null ? (k.motif ?? '_____') : money(k.montant)),
+                ('Évolution', t == null ? '_____' : pourcent(t, 2)),
               ]);
             }),
       ]),

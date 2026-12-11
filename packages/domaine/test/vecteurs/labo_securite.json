@@ -72,8 +72,8 @@
   ],
   "delai": [
     {"nom": "1 h 30", "demande": {"etatAnalyse": "valide", "preleveLe": "2026-12-08T08:00:00.000Z", "valideLe": "2026-12-08T09:30:00.000Z"}, "attendu": 90},
-    {"nom": "sans prélèvement : non calculable", "demande": {"etatAnalyse": "valide", "valideLe": "2026-12-08T09:30:00.000Z"}, "attendu": null},
-    {"nom": "ordre incohérent : non calculable", "demande": {"etatAnalyse": "valide", "preleveLe": "2026-12-08T10:00:00.000Z", "valideLe": "2026-12-08T09:30:00.000Z"}, "attendu": null}
+    {"nom": "sans prélèvement : _____", "demande": {"etatAnalyse": "valide", "valideLe": "2026-12-08T09:30:00.000Z"}, "attendu": null},
+    {"nom": "ordre incohérent : _____", "demande": {"etatAnalyse": "valide", "preleveLe": "2026-12-08T10:00:00.000Z", "valideLe": "2026-12-08T09:30:00.000Z"}, "attendu": null}
   ],
   "statutDemande": [
     {"nom": "bloquée par la caisse", "demande": {"etatAnalyse": "en_attente", "bloqueParPaiement": true}, "attendu": "attente_paiement", "tube": "a_prelever_lit", "saisie": "a_saisir"},

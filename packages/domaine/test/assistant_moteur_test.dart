@@ -276,7 +276,7 @@ void main() {
       final g = q('Stock de gants chirurgicaux', 'stock');
       expect(tout(g), contains('non fixé'));
     });
-    test('le stock à une date passée se RECONSTITUE (16/11/2026), l’historique non conservé reste « non calculable », la date future est refusée', () {
+    test('le stock à une date passée se RECONSTITUE (16/11/2026), l’historique non conservé reste « _____ », la date future est refusée', () {
       // M1 : sortie de 12 le 05/11, sans magasin — le total se rejoue (40 + 12), la répartition gros / détail non.
       final h = q('Quel était le stock de EXEMPLE/Article le 12 octobre ?', 'stock');
       expect([h.statut, h.intention], ['reponse', 'I07']);
@@ -301,7 +301,7 @@ void main() {
     test('plusieurs actes proches : on ne choisit pas', () {
       expect(q('Prix de la consultation de spécialiste', 'reception').code, 'HOMONYMES');
     });
-    test('lits libres : le plan de RÉFÉRENCE du domaine tient lieu de plan quand la collection est vide ; un service que le plan ne distingue pas est « non calculable », jamais zéro', () {
+    test('lits libres : le plan de RÉFÉRENCE du domaine tient lieu de plan quand la collection est vide ; un service que le plan ne distingue pas est « _____ », jamais zéro', () {
       final r = q('Quels lits sont libres ?', 'medecin');
       expect(tout(r), contains('19 lit(s) au plan'));
       expect(tout(r), contains('lits libres = 19'));

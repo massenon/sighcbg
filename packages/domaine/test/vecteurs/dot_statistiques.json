@@ -1,5 +1,5 @@
 {
-  "_source": "Statistiques des dotations & action sociale (Direction, 08/12/2026 au soir, écran Pilotage › Pilotage & analyse). Vecteurs écrits à la main ; données d'ESSAI fictives. Aucun nom de patient dans les agrégats : les dossiers se comptent. « Non calculable » (null) n'est jamais zéro : une pièce introuvable rend le coût clinique et la part patient non calculables.",
+  "_source": "Statistiques des dotations & action sociale (Direction, 08/12/2026 au soir, écran Pilotage › Pilotage & analyse). Vecteurs écrits à la main ; données d'ESSAI fictives. Aucun nom de patient dans les agrégats : les dossiers se comptent. « _____ » (null) n'est jamais zéro : une pièce introuvable rend le coût clinique et la part patient non calculables.",
   "jour": "2026-12-08",
   "donnees": {
     "donateurs": [{"id": "DNT1", "nom": "Fondation d’essai"}],

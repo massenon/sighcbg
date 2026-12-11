@@ -366,7 +366,7 @@ void main() {
       expect(v1.donnees!['resteNonLettre'], 13750);
     });
 
-    test('balance âgée : tranches lues des bornes, échéance = date + délai du tiers, sans délai « non calculable » (jamais zéro), règlements non lettrés à part', () {
+    test('balance âgée : tranches lues des bornes, échéance = date + délai du tiers, sans délai « _____ » (jamais zéro), règlements non lettrés à part', () {
       final factures = [
         piece('A', date: '2026-11-10'), // 10 jours : tranche 1, échéance 10/12 : pas en retard
         piece('B', date: '2026-09-01', du: 10000), // 80 jours : tranche 2, échéance 01/10 : en retard

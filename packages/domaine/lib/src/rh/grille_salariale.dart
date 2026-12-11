@@ -308,7 +308,7 @@ List<Map<String, Object?>> feuilleCalculGrille(GrilleSalariale g) => [
               'formule': 'coefficient ${e.coefficient} × $unite',
               'montant': s.montant,
               'calculable': s.calculable,
-              'texte': s.calculable ? '${s.montant}' : 'non calculable',
+              'texte': s.calculable ? '${s.montant}' : '_____',
             };
           }()
     ];

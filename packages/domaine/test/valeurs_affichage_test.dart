@@ -203,7 +203,7 @@ void main() {
       final p = plan(l: [lots[4], lots[0], lots[5]]);
       expect([lot(p, 'recents').total, lot(p, 'hospitalises').total], [2, 0]);
     });
-    test('un lot sans donnée pour le calculer SE DIT : non calculable, avec la raison, jamais un zéro', () {
+    test('un lot sans donnée pour le calculer SE DIT : _____, avec la raison, jamais un zéro', () {
       final p = plan();
       final c = lot(p, 'chroniques');
       expect([c.total, c.fait, c.calculable], [null, null, false]);

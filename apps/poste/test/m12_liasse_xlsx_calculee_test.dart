@@ -121,7 +121,7 @@ void main() {
 
     await ouvrirM14(t, m, 'm12-flux-tresorerie');
     expect(find.byKey(const Key('feuillet:calcule')), findsOneWidget);
-    expect(find.textContaining('contrôle de cohérence'), findsWidgets, reason: 'le contrôle « variation calculée = clôture − ouverture » (ou « non calculable ») est dit');
+    expect(find.textContaining('contrôle de cohérence'), findsWidgets, reason: 'le contrôle « variation calculée = clôture − ouverture » (ou « _____ ») est dit');
 
     await ouvrirM14(t, m, 'm12-etats-financiers');
     expect(find.byKey(const Key('etats:calcule')), findsOneWidget);

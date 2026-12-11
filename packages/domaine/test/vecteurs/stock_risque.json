@@ -1,5 +1,5 @@
 {
-  "_doc": "Produits à risque du point de stock valorisé (décision de l'utilisateur du 10/12/2026) : valeur au CUMP des lots qui périment dans chaque horizon (cumulé, du jour au dernier jour inclus), valeur des articles sous le seuil. Données fictives. null : non calculable ou aucune donnée, jamais zéro.",
+  "_doc": "Produits à risque du point de stock valorisé (décision de l'utilisateur du 10/12/2026) : valeur au CUMP des lots qui périment dans chaque horizon (cumulé, du jour au dernier jour inclus), valeur des articles sous le seuil. Données fictives. null : _____ ou aucune donnée, jamais zéro.",
   "cas": [
     {
       "nom": "trois horizons, un lot non valorisé (article sans CUMP), un lot périmé écarté, un lot épuisé écarté",
@@ -44,7 +44,7 @@
       }
     },
     {
-      "nom": "seuls des lots d'articles sans CUMP : non calculable (null), les lots restent comptés",
+      "nom": "seuls des lots d'articles sans CUMP : _____ (null), les lots restent comptés",
       "auj": "2026-12-10",
       "horizons": [30],
       "produits": [{"id": "P9", "stock": 2, "seuilAlerte": 5}],

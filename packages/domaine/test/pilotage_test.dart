@@ -355,7 +355,7 @@ void main() {
       compare('dsoArrete', calc(objectifs: [for (final x in objs) x['id'] == 'dso' ? pilArreterObjectif({...x, 'cible': 300, 'alerte': 500}, auj: auj, par: 'DAF') : x]));
       compare('dsoAlerte', calc(objectifs: [for (final x in objs) x['id'] == 'dso' ? {...x, 'cible': 1, 'alerte': 2, 'aValider': false} : x]));
     });
-    test('sans factures, sans admissions : « non calculable » n’est pas zéro', () {
+    test('sans factures, sans admissions : « _____ » n’est pas zéro', () {
       compare('sansFactures', calc(factures: const []));
       compare('sansAdmissions', calc(admissions: const []));
       expect(calc(admissions: const []).firstWhere((x) => x.id == 'occupation_lits').reel, 0, reason: 'zéro admission en cours sur 19 lits : 0 %, pas indisponible');

@@ -204,10 +204,10 @@ class QualSatisfaction {
   final int notesSatisfaites;
 
   /// Taux de SATISFACTION = notes 4 ou 5 sur les notes valides ; « Non calculable » sans aucune note valide (jamais 0 %).
-  String get tauxSatisfaction => notesValides == 0 ? 'Non calculable' : pourcent(notesSatisfaites / notesValides * 100);
+  String get tauxSatisfaction => notesValides == 0 ? '_____' : pourcent(notesSatisfaites / notesValides * 100);
 
   /// Taux de RÉPONSE : « non calculable » tant que les passages à l'accueil ne sont pas comptés (le dénominateur n'existe pas). Jamais un pourcentage inventé.
-  String get tauxReponse => 'Non calculable';
+  String get tauxReponse => '_____';
   static const String noteTauxReponse = 'Le taux de réponse n’est pas calculable : les passages à l’accueil ne sont pas comptés.';
 
   /// (code, libellé, moyenne ou `null`) pour chaque question de type note.

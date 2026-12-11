@@ -175,7 +175,7 @@ class EcranEnquetes extends StatelessWidget with EcranMaquette {
               valeur: (r) => admScoreMoyenEnquete(r, reps) ?? -1,
               texte: (r) {
                 final s = admScoreMoyenEnquete(r, reps);
-                return s == null ? 'Non calculable' : '${'$s'.replaceAll('.', ',')} / 5';
+                return s == null ? '_____' : '${'$s'.replaceAll('.', ',')} / 5';
               }),
         ],
         actionsLigne: (ctx, r) => [

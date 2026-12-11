@@ -32,7 +32,7 @@ void main() {
     expect(e.ventesMontant, 0, reason: 'sans pièce le total est connu : zéro');
   });
 
-  test('un montant inconnu rend le total « Non calculable » (null), jamais zéro', () {
+  test('un montant inconnu rend le total « _____ » (null), jamais zéro', () {
     final e = etatCaisseMecef([f('A', paye: 1000), f('B', paiement: 'soldee')], [const AvoirCaisseMecef(statutMecef: 'en_attente')]);
     expect(e.ventes, 2);
     expect(e.ventesIncalculables, 1);

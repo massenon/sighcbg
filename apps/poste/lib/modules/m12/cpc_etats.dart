@@ -424,7 +424,7 @@ class _EtatEtats extends State<EcranEtatsFinanciers> {
   /// La ligne de formulaire du domaine qui porte la même référence (les deux listes viennent du même gabarit, dans le même ordre).
   static CpbLigneFormulaire? _ligneDe(List<CpbLigneFormulaire> lignes, int i) => i < lignes.length ? lignes[i] : null;
 
-  static String _ouNon(double? v) => v == null ? 'non calculable' : money(v);
+  static String _ouNon(double? v) => v == null ? '_____' : money(v);
 
   Widget _vueCalculee(ContexteEcran c, List<Fiche> courant, List<Fiche>? n1, int annee) {
     final ecr = c.magasin.collection('ecritures').actives;
@@ -446,12 +446,12 @@ class _EtatEtats extends State<EcranEtatsFinanciers> {
       KpiGrilleSigh(kpis: [
         KpiSigh(
             libelle: 'Chiffre d’affaires calculé',
-            valeur: sansJournal ? 'non calculable' : money(res.val('XB')),
+            valeur: sansJournal ? '_____' : money(res.val('XB')),
             icone: LucideIcons.trendingUp,
             indice: 'Exercice $annee — $cpcMentionCalculee'),
         KpiSigh(
             libelle: 'Résultat net calculé',
-            valeur: sansJournal ? 'non calculable' : money(res.val('XI')),
+            valeur: sansJournal ? '_____' : money(res.val('XI')),
             icone: !sansJournal && res.val('XI') < 0 ? LucideIcons.frown : LucideIcons.smile,
             ton: sansJournal ? TonSigh.neutre : (res.val('XI') >= 0 ? TonSigh.succes : TonSigh.danger),
             indice: '${nombre(res.nbLignes)} ligne(s) d’écriture validée(s)'),
@@ -463,7 +463,7 @@ class _EtatEtats extends State<EcranEtatsFinanciers> {
             indice: bil.ecart == null ? 'Le journal ne porte aucun solde de bilan' : 'Passif ${_ouNon(bil.totalPassif)} · résultat en instance ${_ouNon(bil.resultatEnInstance)}'),
         KpiSigh(
             libelle: 'Trésorerie au ${dateFR(b.fin)}',
-            valeur: ctl == null ? 'non calculable' : money(ctl.cloture),
+            valeur: ctl == null ? '_____' : money(ctl.cloture),
             icone: LucideIcons.landmark,
             ton: ctl == null ? TonSigh.neutre : (ctl.concordant ? TonSigh.succes : TonSigh.danger),
             indice: ctl == null ? 'Le journal ne porte rien de l’exercice' : (ctl.concordant ? 'Contrôle des flux concordant' : 'Écart au contrôle des flux : ${money(ctl.ecart)}')),
@@ -553,7 +553,7 @@ class _EtatEtats extends State<EcranEtatsFinanciers> {
             id: 'synthese',
             libelle: 'Fiche de synthèse',
             construire: (_) => const NoteSigh(
-                'Fiche de synthèse (note 34) : non calculable sans liasse déposée — elle cite les indicateurs du document déposé. Importer la liasse à « Import de la liasse fiscale » pour l’afficher.',
+                'Fiche de synthèse (note 34) : _____ sans liasse déposée — elle cite les indicateurs du document déposé. Importer la liasse à « Import de la liasse fiscale » pour l’afficher.',
                 ton: TonSigh.neutre,
                 icone: LucideIcons.info)),
       ]),

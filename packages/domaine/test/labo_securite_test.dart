@@ -153,7 +153,7 @@ void main() {
       ]), 90);
       expect(laboDelaiRenduMoyen(const []), isNull);
       expect(laboTexteDelai(125), '2 h 05');
-      expect(laboTexteDelai(null), 'Non calculable');
+      expect(laboTexteDelai(null), '_____');
     });
   });
 

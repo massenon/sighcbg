@@ -4,7 +4,7 @@
     {"nom": "anniversaire passé", "naissance": "2010-03-15", "date": "2026-12-06", "age": 16},
     {"nom": "veille de l'anniversaire", "naissance": "2010-12-07", "date": "2026-12-06", "age": 15},
     {"nom": "jour de l'anniversaire", "naissance": "2010-12-06", "date": "2026-12-06", "age": 16},
-    {"nom": "date de naissance absente : non calculable", "naissance": "", "date": "2026-12-06", "age": null}
+    {"nom": "date de naissance absente : _____", "naissance": "", "date": "2026-12-06", "age": null}
   ],
   "datesLimite": [
     {"nom": "limite à 21 ans", "naissance": "2005-12-10", "ageLimite": 21, "limite": "2026-12-10"},

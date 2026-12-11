@@ -21,7 +21,7 @@ void main() {
       expect([for (final x in urgPresents(passages)) x['id']], _s(u['presents']));
       expect(urgBoxOccupes(passages), _s(u['occupes']).toSet());
       expect(urgDureeMoyenne(passages), u['dureeMoyenne']);
-      expect(urgDureeMoyenne([p('U1'), p('U2')]), isNull, reason: 'aucun passage décidé : non calculable');
+      expect(urgDureeMoyenne([p('U1'), p('U2')]), isNull, reason: 'aucun passage décidé : _____');
     });
 
     for (final c in liste(u['refusBox'])) {

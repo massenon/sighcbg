@@ -251,7 +251,7 @@ void main() {
     expect(s.rejete, [0, 0, 0, 0, 27000, 0]);
     final rec = assRecouvrement(meres: meres, factures: factures);
     expect(assTauxRejetGlobal(rec), closeTo(27000 / 56000 * 100, 1e-9));
-    expect(assTauxRejetGlobal(assRecouvrement(meres: const [], factures: const [])), isNull, reason: 'non calculable, jamais zéro');
+    expect(assTauxRejetGlobal(assRecouvrement(meres: const [], factures: const [])), isNull, reason: '_____, jamais zéro');
     final vt = assVentilationHistorique(factures.where((f) => f['assureur'] == 'ALPHA'));
     expect([for (final x in vt.parService) (x.libelle, x.nb, x.partAssurance)], [('Hospitalisation', 1, 33000.0), ('Laboratoire', 1, 16000.0), ('Consultation', 2, 11000.0)]);
     expect([for (final x in vt.parMois) (x.cle, x.montant)], [('2026-06', 10000.0), ('2026-07', 60000.0), ('2026-09', 5000.0)]);

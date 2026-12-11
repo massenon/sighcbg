@@ -245,7 +245,7 @@ void main() {
       expect(t.getTopLeft(carte).dx, greaterThan(t.getTopLeft(couverture).dx));
     });
 
-    casM14('sans charge sur la période : la répartition dit « non calculable », jamais un anneau vide ni 0 %', (t) async {
+    casM14('sans charge sur la période : la répartition dit « _____ », jamais un anneau vide ni 0 %', (t) async {
       final m = magasinComplet();
       await ouvrir(t, m, 'm12-seuil-rentabilite', horloge: DateTime(2031, 6, 30, 10));
       final carte = find.byKey(const Key('seuil:repartition-charges'));

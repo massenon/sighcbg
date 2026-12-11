@@ -196,7 +196,7 @@ void main() {
     await monter(t, magasin(), ecran: DonneesNavigation.ecranGrilleSalariale);
     expect(find.text('Proposition'), findsOneWidget);
     expect(find.text('Non saisie'), findsOneWidget);
-    expect(find.text('Non calculable'), findsWidgets);
+    expect(find.text('_____'), findsWidgets);
     expect(find.byKey(const Key('heros:m10-grille-salariale:nouveau')), findsOneWidget);
     await capturer(t, 'rh-lot4-grille-salariale');
     await t.tap(find.byKey(const Key('heros:m10-grille-salariale:nouveau')));

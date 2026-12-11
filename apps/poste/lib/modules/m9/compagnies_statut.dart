@@ -67,7 +67,7 @@ Widget carteStatutCompagnie(ContexteEcran c, Fiche a0) {
               DescListeSigh([
                 ('Statut', BadgeSigh(assLibelleStatutContrat(statut), ton: switch (statut) { 'actif' => TonSigh.succes, 'surveillance' => TonSigh.attention, 'suspendu' => TonSigh.danger, _ => TonSigh.neutre })),
                 if ('${a['statutContratLe'] ?? ''}'.isNotEmpty) ('Depuis', '${dateDe(a['statutContratLe'])}${'${a['statutContratMotif'] ?? ''}'.isEmpty ? '' : ' — ${a['statutContratMotif']}'}'),
-                ('Taux de rejet moyen', taux == null ? 'Non calculable' : pourcent(taux)),
+                ('Taux de rejet moyen', taux == null ? '_____' : pourcent(taux)),
                 if (demande != null)
                   ('Demande en cours',
                       '${assLibelleStatutContrat(demande['vers'])} — ${demande['motif']} ; ${[for (final x in (demande['validations'] as List? ?? const [])) '${(x as Map)['qualite'] == assQualiteDirection ? 'Direction' : 'Comptabilité'} : ${x['par']}'].join(', ')}'),

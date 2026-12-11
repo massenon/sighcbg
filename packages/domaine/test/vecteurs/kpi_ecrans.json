@@ -30,19 +30,19 @@
     {"nom": "non annulées", "champ": "etat", "sauf": ["annule"], "attendu": 4},
     {"nom": "avec un code patient", "champ": "patientCode", "nonVide": true, "attendu": 4},
     {"nom": "aucune ligne retenue : un vrai zéro", "champDate": "date", "periode": ["2025-01-01", "2025-01-31"], "attendu": 0},
-    {"nom": "sans aucune ligne : non calculable", "vide": true, "attendu": null}
+    {"nom": "sans aucune ligne : _____", "vide": true, "attendu": null}
   ],
   "distincts": [
     {"nom": "patients vaccinés du mois (faits)", "champsCle": ["patientCode", "patient"], "champDate": "date", "periode": ["2026-12-01", "2026-12-31"], "champ": "etat", "valeurs": ["fait"], "attendu": 1},
     {"nom": "patients de toutes les lignes, repli sur le nom", "champsCle": ["patientCode", "patient"], "attendu": 4},
     {"nom": "sans repli : la ligne sans code n'est pas comptée", "champsCle": ["patientCode"], "attendu": 3},
-    {"nom": "sans aucune ligne : non calculable", "champsCle": ["patientCode"], "vide": true, "attendu": null}
+    {"nom": "sans aucune ligne : _____", "champsCle": ["patientCode"], "vide": true, "attendu": null}
   ],
   "somme": [
     {"nom": "montants lisibles, espace des milliers compris, archivée exclue", "champMontant": "montant", "attendu": 4600},
     {"nom": "faits du mois", "champMontant": "montant", "champDate": "date", "periode": ["2026-12-01", "2026-12-31"], "champ": "etat", "valeurs": ["fait"], "attendu": 3500},
-    {"nom": "aucune ligne retenue : non calculable", "champMontant": "montant", "champDate": "date", "periode": ["2025-01-01", "2025-01-31"], "attendu": null},
-    {"nom": "lignes retenues sans montant lisible : non calculable", "champMontant": "absent", "attendu": null}
+    {"nom": "aucune ligne retenue : _____", "champMontant": "montant", "champDate": "date", "periode": ["2025-01-01", "2025-01-31"], "attendu": null},
+    {"nom": "lignes retenues sans montant lisible : _____", "champMontant": "absent", "attendu": null}
   ],
   "dernier": [
     {"lignes": [{"mois": "2026-09", "etat": "clos"}, {"mois": "2026-11", "etat": "ouvert"}, {"mois": "2026-10", "etat": "clos"}], "champ": "mois", "champFiltre": "etat", "valeurs": ["clos"], "attendu": "2026-10"},
@@ -63,7 +63,7 @@
       {"nom": "sous 30 jours : A1 (A3 sorti, A4 résilié, K5 expiré)", "aujourdhui": "2026-12-11", "jours": 30, "attendu": 1},
       {"nom": "sous 10 jours : aucun", "aujourdhui": "2026-12-11", "jours": 10, "attendu": 0},
       {"nom": "sous 250 jours : A1 et A2", "aujourdhui": "2026-12-11", "jours": 250, "attendu": 2},
-      {"nom": "aucun contrat pour ces agents : non calculable", "aujourdhui": "2026-12-11", "jours": 30, "sansContrat": true, "attendu": null}
+      {"nom": "aucun contrat pour ces agents : _____", "aujourdhui": "2026-12-11", "jours": 30, "sansContrat": true, "attendu": null}
     ]
   },
   "versements": {
@@ -81,7 +81,7 @@
       {"nom": "aujourd'hui (V1 contre-passé)", "periode": ["2026-12-11", "2026-12-11"], "attendu": 4000},
       {"nom": "aujourd'hui, session S1", "periode": ["2026-12-11", "2026-12-11"], "sessions": ["S1"], "attendu": 3000},
       {"nom": "crédit patient imputé", "types": ["credit_patient"], "attendu": 1000},
-      {"nom": "aucun versement le 01/12 : non calculable", "periode": ["2026-12-01", "2026-12-01"], "attendu": null}
+      {"nom": "aucun versement le 01/12 : _____", "periode": ["2026-12-01", "2026-12-01"], "attendu": null}
     ]
   },
   "affectations": {
@@ -92,7 +92,7 @@
     ],
     "cas": [
       {"nom": "A2 (affectation close) et A3 (aucune) ; A4 sorti", "date": "2026-12-11", "attendu": 2},
-      {"nom": "aucune affectation enregistrée : non calculable", "date": "2026-12-11", "sansAffectation": true, "attendu": null}
+      {"nom": "aucune affectation enregistrée : _____", "date": "2026-12-11", "sansAffectation": true, "attendu": null}
     ]
   }
 }

@@ -58,7 +58,7 @@ void main() {
       expect(instantaneStockLePlusProche(l, '2026-11-15')!['date'], '2026-11-15', reason: 'égal');
       expect(instantaneStockLePlusProche(l, '2026-11-19')!['date'], '2026-11-15', reason: 'antérieur le plus proche (le 18 est archivé)');
       expect(instantaneStockLePlusProche(l, '2026-12-31')!['date'], '2026-11-20');
-      expect(instantaneStockLePlusProche(l, '2026-11-09'), isNull, reason: 'avant le premier instantané : non calculable');
+      expect(instantaneStockLePlusProche(l, '2026-11-09'), isNull, reason: 'avant le premier instantané : _____');
       expect(instantaneStockLePlusProche(const [], '2026-11-20'), isNull);
       expect(instantaneStockPremierJour(l), '2026-11-10');
       expect(instantaneStockPremierJour(const []), isNull);
@@ -108,7 +108,7 @@ void main() {
       expect(tout(r), isNot(contains('99')), reason: 'l’instantané postérieur n’est pas lu');
     });
 
-    test('avant le premier instantané, sans reconstitution possible : « non calculable », dite avec la date du premier', () {
+    test('avant le premier instantané, sans reconstitution possible : « _____ », dite avec la date du premier', () {
       final mouvementIllisible = {'id': 'M9', 'produitId': 'A1', 'type': 'sortie', 'quantite': 3, 'date': ''};
       final r = a.repondre(q, cx('caissier', {'instantanesStock': [inst('2026-11-10', 10)], 'mouvements': [mouvementIllisible]}));
       expect(r.statut, 'non_calculable');
@@ -118,7 +118,7 @@ void main() {
       expect(tout(aucun), contains('Aucun instantané du stock n’a encore été figé'));
     });
 
-    test('un article absent de l’instantané le plus proche est « non calculable » en le disant, pas zéro', () {
+    test('un article absent de l’instantané le plus proche est « _____ » en le disant, pas zéro', () {
       final i = construireInstantaneStock(produits: [{'id': 'A9', 'stock': 1, 'statut': 'actif'}], lots: const [], jour: '2026-10-30', figeLe: DateTime.utc(2026, 10, 30, 22));
       final r = a.repondre(q, cx('caissier', {'instantanesStock': [i]}));
       expect(r.statut, 'non_calculable');
