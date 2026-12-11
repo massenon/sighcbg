@@ -302,6 +302,20 @@
 <p>Quand votre session est ouverte par identifiant et mot de passe, la fenêtre propose aussi <strong>Verrouiller l’écran</strong>. Utilisez-le chaque fois que vous quittez le poste, même un instant.</p>
 </div>
 
+<h3 id="aide-apropos">Aide &amp; À propos, et écrire à l’éditeur</h3>
+<p><strong>Aide &amp; À propos</strong> (menu du profil) affiche la <strong>version du logiciel</strong> et sa date de construction, les modules installés, l’éditeur, les licences (<strong>Voir les licences</strong>) et les <strong>Nouveautés de la version</strong>, puis la foire aux questions.</p>
+<div class="tache">
+<p class="but">Vous posez une question à l’éditeur ou vous signalez une anomalie, avec au besoin une capture d’écran.</p>
+<p class="chemin">Menu du profil ➔ Contactez l’éditeur (ou le bouton <strong>Contacter l’éditeur</strong> d’Aide &amp; À propos)</p>
+<ol class="etapes">
+  <li>Pour une question ou une suggestion, remplissez la carte <strong>Envoyer un message</strong>, puis cliquez sur <strong>Envoyer le message</strong>.</li>
+  <li>Pour une anomalie, remplissez <strong>Signaler une anomalie</strong> : la <strong>Description du problème</strong> et les <strong>Étapes pour reproduire</strong>.</li>
+  <li>Pour joindre une capture, cliquez sur <strong>Joindre une capture d’écran</strong> et choisissez le fichier (<strong>PDF, JPEG ou PNG</strong>, 2 Mio au plus). Son nom et son poids s’affichent sous le bouton ; un format non admis ou un fichier trop lourd est refusé en le disant.</li>
+  <li>Cliquez sur <strong>Signaler l’anomalie</strong>.</li>
+</ol>
+</div>
+<p>La demande est enregistrée sur le poste, puis transmise par la mère et le relais, qui l’envoie par courriel à l’éditeur. Hors ligne, elle attend et repart d’elle-même. Le tableau <strong>Demandes enregistrées</strong> donne son état : <strong>Envoyé</strong>, <strong>En file</strong> (avec l’heure du prochain essai) ou <strong>Non parti</strong>. L’adresse qui reçoit les demandes est réglée par l’administrateur sur le relais.</p>
+
 <h3 id="parametres-poste">Les paramètres de ce poste (poste fileul)</h3>
 <p>Sur un poste fileul, <strong>Système</strong> ➔ <strong>Configuration Clinique</strong> ➔ <strong>Paramètres de ce poste</strong> réunit ce que le poste règle lui-même, sans toucher à la configuration de la clinique. L’écran est ouvert à tous ; une commande que votre rôle ne détient pas est absente.</p>
 <ul>
@@ -2288,12 +2302,12 @@
 <p>La colonne <strong>déposée</strong> des états financiers cite la liasse remise à l’administration, et la baseline cite le classeur de l’exercice de référence. Ces deux documents s’importent à l’écran <strong>Import de la liasse fiscale</strong>, en <strong>versions datées</strong> : une version nouvelle s’<strong>ajoute</strong>, rien n’est écrasé, la plus récente <strong>fait foi</strong>. Le logiciel <strong>ne recalcule rien</strong> : il cite le document tel que déposé, avec ses propres écarts.</p>
 <div class="tache">
 <p class="but">Vous importez la liasse déposée (ou le classeur de baseline), puis vous contrôlez ce qui fait foi.</p>
-<p class="prerequis">le geste réservé « Importer ou archiver la liasse fiscale déposée et le classeur de baseline » (d’origine : le Comptable et la Direction, réglable dans la fiche de rôle), <strong>sur le poste mère</strong> ou, depuis la livraison v32, <strong>sur un poste fileul</strong> (la demande est alors transmise à la mère).</p>
+<p class="prerequis">le geste réservé « Importer ou archiver la liasse fiscale déposée et le classeur de baseline » (d’origine : le Comptable, la Direction et l’administrateur système, réglable dans la fiche de rôle), <strong>sur le poste mère</strong> ou, depuis la livraison v32, <strong>sur un poste fileul</strong> (la demande est alors transmise à la mère).</p>
 <p class="chemin">Finances ➔ Comptabilité SYSCOHADA ➔ Import de la liasse fiscale</p>
 <ol class="etapes">
   <li>Ouvrez <strong>Import de la liasse fiscale</strong>. La carte <strong>Ce qui fait foi</strong> dit, pour la liasse et pour le classeur, l’exercice, la date de dépôt, la source et qui l’a importée. S’il n’y en a pas, elle écrit « Aucune liasse déposée n’est importée » : jamais un zéro ni un chiffre inventé.</li>
-  <li>Dans la carte <strong>Importer un document</strong>, saisissez le <strong>Fichier (JSON)</strong> ou cliquez sur <strong>Parcourir</strong>.</li>
-  <li>Cliquez sur <strong>Vérifier le fichier (sans rien écrire)</strong>. Si le fichier est accepté, une note donne le genre (liasse ou classeur), l’exercice et le nombre de lignes de chaque formulaire.</li>
+  <li>Dans la carte <strong>Importer un document</strong>, au besoin cliquez sur <strong>Télécharger le modèle .xlsx (liasse)</strong> ou <strong>Télécharger le modèle .xlsx (classeur de baseline)</strong> : le comptable y reporte les chiffres, feuille par feuille. Puis cliquez sur <strong>Parcourir</strong> et choisissez le classeur Excel (.xlsx) rempli, ou un document JSON au schéma d’import : son chemin s’inscrit dans <strong>Fichier à téléverser (.xlsx ou .json)</strong>.</li>
+  <li>Cliquez sur <strong>Vérifier le fichier (sans rien écrire)</strong>. Si le fichier est accepté, une note donne le genre (liasse ou classeur), l’exercice et le nombre de lignes de chaque formulaire, et un <strong>aperçu</strong> rappelle ce que dit le document (dénomination, date de dépôt, chiffre d’affaires et résultat net ; totaux du classeur). Un refus nomme la feuille, la ligne et la colonne fautives.</li>
   <li>Contrôlez la <strong>Date de dépôt (AAAA-MM-JJ)</strong> et la <strong>Source (d’où vient le document)</strong>, proposées depuis le document. L’auteur de l’import est vous : il est écrit au journal.</li>
   <li>Cliquez sur <strong>Importer ce document</strong>. Le message donne la version créée ; elle apparaît dans le tableau des versions, à l’état <strong>Fait foi</strong>, la précédente passant à <strong>Antérieure</strong>.</li>
 </ol>
@@ -2338,6 +2352,16 @@
   <tr><td><strong>TOTAL_…_INCOHERENT</strong></td><td>Un classeur dont les totaux ne se recoupent pas est refusé : corrigez le document. La <strong>liasse</strong>, elle, n’est <strong>pas recalculée</strong> : ses écarts internes sont ceux du document déposé.</td></tr>
   <tr><td><strong>GESTE_RESERVE</strong>, <strong>REGLE_SUR_LA_MERE</strong></td><td>Votre rôle n’a pas le geste d’importer. Importez avec un rôle qui détient le geste (sur la mère, ou sur un fileul où la mère rejoue la demande). <strong>REGLE_SUR_LA_MERE</strong> ne se rencontre plus à l’import : l’archivage seul reste à la mère.</td></tr>
 </table>
+<h3 id="liasse-calculee">Sans liasse importée : les états calculés</h3>
+<p>Tant qu’aucune liasse n’est importée, le <strong>Compte de résultat</strong>, le <strong>Tableau des flux de trésorerie</strong> et les <strong>États financiers de synthèse</strong> ne sont pas vides : ils suivent le formulaire de la liasse et leurs montants sont <strong>calculés depuis les écritures validées du journal</strong>, avec la mention « calculé, non déposé ». Ce sont des chiffres de suivi, pas les chiffres officiels. Le tableau des flux porte son <strong>contrôle de cohérence</strong> (variation de trésorerie par les flux = trésorerie de clôture − trésorerie d’ouverture, l’écart nommé). Sans aucune écriture validée de l’exercice, l’écran dit « non calculable », jamais zéro. Dès qu’une liasse est importée, la colonne « déposée » la cite à côté du calcul.</p>
+<h3 id="liasse-premier-exercice">Une clinique nouvelle : le premier exercice</h3>
+<p>Une clinique qui commence son activité n’a pas de liasse de l’année passée : aucune liasse vide n’est créée.</p>
+<ol class="etapes">
+  <li>L’administrateur ou le comptable règle, dans <strong>Paramètres</strong> (famille Comptabilité), <strong>Premier exercice de la clinique</strong> sur « oui » et sa <strong>date de début</strong>.</li>
+  <li>L’écran <strong>Exercice de référence</strong> affiche alors « Premier exercice : aucune référence. Les comparaisons commenceront avec la liasse de cet exercice une fois déposée. »</li>
+  <li>Le <strong>bilan d’ouverture</strong> (capital, apports, emprunts, matériel de départ, trésorerie) se saisit une seule fois : à l’écran <strong>Bilan d’ouverture &amp; à-nouveaux</strong>, cliquez sur <strong>Importer</strong>, remplissez le modèle des soldes d’ouverture, puis importez-le. Il devient une pièce d’à-nouveaux équilibrée au premier jour de l’exercice, en brouillon ; elle est refusée si elle ne s’équilibre pas.</li>
+  <li>Les états de l’année se calculent depuis le journal ; à la fin de l’exercice, la liasse déposée s’importe comme ci-dessus et sert de référence l’année suivante.</li>
+</ol>
 
 <!-- ============================================================== 12. PILOTAGE -->
 <h2 id="taux">Confirmer un taux et saisir le taux de l’AIB</h2>

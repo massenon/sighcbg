@@ -161,6 +161,11 @@ const _supprimesLe25112026Suite2 = <String>[
   '3 médecins, 3 sages-femmes, 7 infirmiers',
 ];
 
+/// Demande de l'utilisateur du 11/12/2026 (capture de l'écran « Catalogue de l'imagerie ») : le bandeau d'information sur l'origine des listes pré-insérées. Texte seul : les règles restent.
+const _supprimesLe11122026 = <String>[
+  'Les listes pré-insérées viennent du brouillon manuscrit',
+];
+
 /// Confirmation de la Direction du 25/11/2026 (« Textes DAF et DA restants ») : « DAF » et « DA » sont REMPLACÉS par « Direction » dans les textes qui décrivent une
 /// validation ou un arbitrage. Les anciens textes ne reviennent pas ; les libellés qui nomment le RÔLE restent (liste et motifs :
 /// `docs/modifications/direction-remplace-daf-da-relais-prerempli-25-11.md`).
@@ -243,7 +248,7 @@ void main() {
     for (final racine in ['lib', '../../packages/domaine/lib']) {
       for (final f in Directory(racine).listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
         for (final t in litteraux(f.readAsStringSync())) {
-          for (final x in [..._supprimesLe23112026, ..._supprimesLe24112026, ..._supprimesLe24112026Suite, ..._supprimesLe24112026Suite2, ..._supprimesLe24112026Acces, ..._supprimesLe24112026Console, ..._supprimesLe24112026Mere, ..._supprimesLe25112026, ..._supprimesLe25112026Suite2, ..._remplacesParDirection25112026]) {
+          for (final x in [..._supprimesLe23112026, ..._supprimesLe24112026, ..._supprimesLe24112026Suite, ..._supprimesLe24112026Suite2, ..._supprimesLe24112026Acces, ..._supprimesLe24112026Console, ..._supprimesLe24112026Mere, ..._supprimesLe25112026, ..._supprimesLe25112026Suite2, ..._supprimesLe11122026, ..._remplacesParDirection25112026]) {
             if (t.contains(x)) fautes.add('${f.path} : $x');
           }
         }

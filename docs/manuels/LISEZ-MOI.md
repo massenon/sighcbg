@@ -4,8 +4,8 @@ Les 18 manuels sont dans ce dossier. Ils sont engendrés avec la page de garde *
 
 | Manuel | Pour qui | Pages | Fichier |
 |---|---|---|---|
-| Administrateur | Installer, configurer, surveiller (poste mère, postes, configuration, relais web) | 608 | `Manuel-administrateur-SIGH-CBG.pdf` |
-| Utilisateur (complet) | Tous les écrans et gestes du poste | 605 | `Manuel-utilisateur-SIGH-CBG.pdf` |
+| Administrateur | Installer, configurer, surveiller (poste mère, postes, configuration, relais web) | 611 | `Manuel-administrateur-SIGH-CBG.pdf` |
+| Utilisateur (complet) | Tous les écrans et gestes du poste | 683 | `Manuel-utilisateur-SIGH-CBG.pdf` |
 | Comptable | Comptabilité, facturation, assurances, paie | 52 | `Manuel-Comptable-SIGH-CBG.pdf` |
 | Gestionnaire de stock | Pharmacie, stocks, achats | 34 | `Manuel-Gestionnaire-de-stock-SIGH-CBG.pdf` |
 | Ressources humaines | Personnel, planning, affectations, rémunération, statistiques RH | 58 | `Manuel-RH-SIGH-CBG.pdf` |
