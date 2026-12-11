@@ -3732,7 +3732,7 @@ final List<DefinitionParametre> definitionsParametres = [
     type: TypeParametre.texte,
     defaut: 'https://sighcliniquebaguidi.com',
     libelle: 'Adresse du serveur pour les liens d\'enquête',
-    aide: 'L\'adresse publique (https://…) du serveur en ligne de la clinique, celle que le patient joint pour répondre à une fiche d\'enquête. Les liens « Sur Internet » sont fabriqués par le poste mère à partir de l\'adresse du RELAIS rattaché (« Réseau local et relais » sur le poste mère) : les deux doivent désigner le même serveur. Se change ici par « Régler » (nouvelle version datée).',
+    aide: 'L\'adresse publique (https://…) du serveur en ligne de la clinique, celle que le patient joint pour répondre à une fiche d\'enquête. Les liens « Sur Internet » sont fabriqués par le poste mère à partir de l\'adresse du RELAIS rattaché (poste mère, « Appareils et appairage », bouton « Changer de relais ») : les deux doivent désigner le même serveur. Se change ici par « Régler » (nouvelle version datée).',
     source: 'Adresse du serveur en ligne communiquée par la Direction',
     branche: true,
     appliquePar: 'Enquêtes de satisfaction (m13)',
