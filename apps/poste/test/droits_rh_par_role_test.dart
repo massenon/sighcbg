@@ -82,9 +82,9 @@ void main() {
       gestes('direction', _gestesRh);
     });
 
-    test('administrateur : les statistiques RH selon l’origine, ni la rémunération ni la carrière', () {
+    test('administrateur : les statistiques RH et la carrière d’un agent selon l’origine (11/12/2026), pas la rémunération', () {
       ecrans('admin', ['pil-stats-rh', 'm10-personnel', 'm10-affectations'], voir: true);
-      gestes('admin', [gesteRhStatistiques]);
+      gestes('admin', [gesteRhStatistiques, gesteRhConsulterCarriere]);
     });
 
     test('comptable : la paie, aucun écran RH du M10, aucun geste RH, pas les statistiques RH', () {

@@ -64,6 +64,15 @@ const List<MigrationDroits> migrationsDroits = [
     motif: 'Demande de l’utilisateur du 11/12/2026 : l’administrateur système détient aussi le geste réservé « Importer ou archiver la liasse fiscale déposée et le classeur de '
         'baseline » (rôles d’origine : comptable, Direction et administrateur).',
   ),
+  MigrationDroits(
+    id: 'RD-1112-ADMIN-CARRIERE',
+    date: '2026-12-11',
+    role: 'admin',
+    cles: ['geste.rh_consulter_carriere'],
+    journal: 'Mise à jour du logiciel : la consultation de la carrière d’un agent ouverte à l’administrateur',
+    motif: 'Demande de l’utilisateur du 11/12/2026 : l’administrateur système détient aussi le geste réservé « Consulter la carrière d’un agent » (frise des affectations, '
+        'onglet « Sanctions disciplinaires ») ; rôles d’origine : RH, DAF, Direction et administrateur.',
+  ),
 ];
 
 /// Ce qu'une migration ferait sur une fiche : son issue (`a_poser`, `deja`, `sans_fiche`, `sans_objet`, `reglee_par_admin`) et, pour `a_poser`, les changements à décider
