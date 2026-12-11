@@ -61,6 +61,16 @@ class PanneauParametres extends StatelessWidget {
                 'Un réglage ajoute une version à partir d’une date d’effet : la valeur en vigueur se lit à la date de la pièce, jamais à celle du jour. Une valeur déjà utilisée par une pièce ne se réécrit pas. Les paramètres voyagent chiffrés vers le relais, qui ne les lit pas.',
                 ton: TonSigh.info,
                 icone: LucideIcons.history),
+            // « TOUT VALIDER (N) » (11/12/2026) : les paramètres « À valider » de CE panneau que la session peut valider ; la validation une par une reste sur chaque carte.
+            if (estMere && seulementCles == null)
+              if (boutonToutValiderParametres(c, [for (final f in familles.values) for (final p in f) p.definition]) case final b?)
+                Row(children: [
+                  Expanded(
+                      child: Text('Validation globale : la version en vigueur de chaque paramètre « À valider » que votre profil peut valider. Ce qui attend un professionnel nommé ou une contresignature reste à valider un par un.',
+                          style: const TextStyle(fontSize: 12, color: JetonsShell.slate600))),
+                  const SizedBox(width: 12),
+                  b,
+                ]),
             for (final e in seulementCles == null ? familles.entries : [for (final f in familles.entries) MapEntry(f.key, [for (final p in f.value) if (seulementCles!.contains(p.definition.cle)) p])].where((f) => f.value.isNotEmpty))
               // une famille qui a son PROPRE écran (copie hors site : droit, motif, refus nommés) n'est pas montrée ici : le panneau générique contournerait ses règles
               if (!parFamillesReglageDedie.contains(e.key))

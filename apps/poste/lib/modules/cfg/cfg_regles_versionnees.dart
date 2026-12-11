@@ -90,6 +90,102 @@ Future<void> validerParametre(BuildContext ctx, ContexteEcran c, String cle) asy
   ToastsSigh.afficher(ctx, 'Paramètre validé.', type: TypeToast.succes, detail: '« ${d.libelle} » : version en vigueur validée par ${acteur(c).nom}.');
 }
 
+/// La sélection de « Tout valider » parmi [definitions], pour la session de [c] (voir `selectionValidationGlobale`).
+({List<String> aValider, List<String> contresigner, List<String> professionnel, List<String> sansDroit}) selectionToutValider(ContexteEcran c, Iterable<DefinitionParametre> definitions) {
+  final toutes = c.magasin.collection(parCollectionParametres).actives;
+  final parCle = <String, List<Parametre>>{};
+  for (final f in toutes) {
+    parCle.putIfAbsent('${f['cle']}', () => []).add(Parametre.fromJson(f));
+  }
+  return selectionValidationGlobale(
+      definitions: [for (final d in definitions) if (!parFamillesReglageDedie.contains(d.famille)) d],
+      versions: (cle) => parCle[cle] ?? const [],
+      validations: c.magasin.collection(colValidationsParametres).toutes,
+      date: parametreDateIso(c.aujourdhui),
+      libelleRole: libelleRole(c.magasin, c.role),
+      peutValider: (d) => peutValiderParametre(c, d));
+}
+
+/// « TOUT VALIDER (N) » (demande de l'utilisateur, 11/12/2026) : le geste unitaire RÉPÉTÉ sur chaque paramètre « À valider » que la session peut valider. Une fiche de
+/// validation PAR paramètre (qui, quel rôle, quand, motif — obligatoire ici : il dit pourquoi on valide en bloc), toutes marquées du même `lot` ; une ligne de journal de
+/// synthèse (RG-12). Ce qui demande un professionnel nommé ou une contresignature n'est jamais emporté : la modale le compte et le laisse au geste unitaire.
+/// « Annuler » (dans le message) archive les fiches du lot (RG-14) : les paramètres redeviennent « À valider ».
+Future<void> validerParametresEnMasse(BuildContext ctx, ContexteEcran c, Iterable<DefinitionParametre> definitions) async {
+  final sel = selectionToutValider(c, definitions);
+  if (sel.aValider.isEmpty) {
+    ToastsSigh.afficher(ctx, 'Aucun paramètre à valider par votre profil.', type: TypeToast.info);
+    return;
+  }
+  final restes = [
+    if (sel.professionnel.isNotEmpty) '${sel.professionnel.length} attendent le professionnel nommé par leur mention',
+    if (sel.contresigner.isNotEmpty) '${sel.contresigner.length} attendent une contresignature',
+    if (sel.sansDroit.isNotEmpty) '${sel.sansDroit.length} relèvent d’un geste que votre profil ne détient pas',
+  ];
+  final motif = await confirmerAvecMotif(ctx,
+      titre: 'Tout valider (${sel.aValider.length})',
+      message: 'Vous validez la version en vigueur de ${sel.aValider.length} paramètre(s) « À valider ». Chaque validation est tracée à votre nom, votre rôle et la date du jour, '
+          'comme une validation une par une, et la mention devient « Validé par ${acteur(c).nom} (${libelleRole(c.magasin, c.role)}) le … ».'
+          '${restes.isEmpty ? '' : ' Ne sont PAS emportés, et restent à valider un par un : ${restes.join(' ; ')}.'}'
+          ' Le motif est obligatoire : il est porté sur chaque validation.',
+      libelleOk: 'Tout valider',
+      motifObligatoire: true);
+  if (motif == null || !ctx.mounted) return;
+  final col = c.magasin.collection(colValidationsParametres);
+  final lot = 'validation globale du ${c.aujourdhui.toUtc().toIso8601String()}';
+  final jour = parametreDateIso(c.aujourdhui);
+  final ecrites = <Object?>[];
+  for (final cle in sel.aValider) {
+    final d = definitionDeParametre(cle);
+    if (d == null) continue;
+    final versions = [for (final f in c.magasin.collection(parCollectionParametres).actives) if (f['cle'] == cle) Parametre.fromJson(f)];
+    final s = statutParametre(cle, versions, col.toutes, jour, definition: d);
+    final r = ficheValidationParametre(
+        cle: cle,
+        versionId: s.versionId,
+        validations: col.toutes,
+        par: acteur(c).nom,
+        role: c.role,
+        roleLibelle: libelleRole(c.magasin, c.role),
+        motif: 'Validation globale : $motif',
+        le: c.aujourdhui.toUtc().toIso8601String());
+    if (r.fiche == null) continue;
+    ecrites.add(col.inserer({...r.fiche!, 'lot': lot}, prefixe: 'VPA').fiche['id']);
+  }
+  c.magasin.journaliser('Validation globale des paramètres', 'CFG', 'Paramètre', lot, null, {
+    'validés': ecrites.length,
+    'professionnel nommé (laissés)': sel.professionnel.length,
+    'à contresigner (laissés)': sel.contresigner.length,
+    'sans le geste (laissés)': sel.sansDroit.length,
+    'rôle': c.role,
+    'motif': motif,
+  });
+  if (!ctx.mounted) return;
+  ToastsSigh.afficher(ctx, '${ecrites.length} paramètre(s) validé(s).',
+      type: TypeToast.succes,
+      detail: restes.isEmpty ? 'Lot $lot.' : 'Lot $lot. Restent à valider un par un : ${restes.join(' ; ')}.',
+      messageAnnulation: 'Validation globale annulée : les paramètres redeviennent « À valider ».',
+      annuler: () {
+        for (final id in ecrites) {
+          col.archiver(id);
+        }
+        c.magasin.journaliser('Validation globale annulée', 'CFG', 'Paramètre', lot, {'validés': ecrites.length}, {'archivées': ecrites.length});
+      });
+}
+
+/// Le bouton « Tout valider (N) » : ABSENT quand rien n'est à valider par la session (poste rattaché compris : la configuration est tenue par la mère).
+Widget? boutonToutValiderParametres(ContexteEcran c, Iterable<DefinitionParametre> definitions, {Key? key}) {
+  if (ServiceInstallation.de(c.magasin).rattache) return null;
+  final n = selectionToutValider(c, definitions).aValider.length;
+  if (n == 0) return null;
+  return Builder(
+      builder: (ctx) => BoutonSigh(
+          key: key ?? const Key('param:tout-valider'),
+          libelle: 'Tout valider ($n)',
+          icone: LucideIcons.badgeCheck,
+          variante: VarianteBouton.secondaire,
+          onPressed: () => validerParametresEnMasse(ctx, c, definitions)));
+}
+
 /// L'HISTORIQUE d'un paramètre : versions, auteurs, dates d'effet, motifs et validations.
 void historiqueParametreModale(BuildContext ctx, ContexteEcran c, String cle) {
   final d = definitionDeParametre(cle);
@@ -156,7 +252,10 @@ class CarteReglesVersionnees extends StatelessWidget {
           return CarteSigh(
               key: const Key('cfg:regles-versionnees'),
               titre: 'Règles métier versionnées',
-              actions: [cfbLien(c, 'm13-notes-service', 'Consulter les notes')],
+              actions: [
+                if (boutonToutValiderParametres(c, [for (final l in lignes) l['def'] as DefinitionParametre], key: const Key('regle:tout-valider')) case final b?) b,
+                cfbLien(c, 'm13-notes-service', 'Consulter les notes'),
+              ],
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 const NoteSigh(
                     'Chaque règle est un paramètre en base, versionné par date : la valeur en vigueur, sa date d’effet, son auteur et son statut se lisent ici. Une valeur sans source arrêtée reste « À valider » jusqu’à sa validation. Les valeurs se règlent à « Paramètres système > Paramètres ».',
