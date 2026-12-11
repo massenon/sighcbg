@@ -528,10 +528,10 @@ List<(String, String)> specAidesDeCalcul(Magasin m, Fiche spec, Fiche r, {requir
     switch (o) {
       case 'ipss':
         final s = specIpss(rep);
-        out.add(('Score IPSS', s.score == null ? 'non calculable — ${s.refus!.motif}' : '${s.score} / 35 — ${s.severite}'));
+        out.add(('Score IPSS', s.score == null ? '_____ — ${s.refus!.motif}' : '${s.score} / 35 — ${s.severite}'));
       case 'das28':
         final s = specDas28(nad: rep['das_nad'], nag: rep['das_nag'], egp: rep['das_egp'], vs: rep['das_vs'], crp: rep['das_crp']);
-        out.add(('Score DAS28', s.score == null ? 'non calculable — ${s.refus!.motif}' : '${s.score!.toStringAsFixed(2).replaceAll('.', ',')} (${s.formule}) — ${s.activite}'));
+        out.add(('Score DAS28', s.score == null ? '_____ — ${s.refus!.motif}' : '${s.score!.toStringAsFixed(2).replaceAll('.', ',')} (${s.formule}) — ${s.activite}'));
       case 'posologie':
         if (!specVrai(rep['poso_mgkg'])) break;
         // Pédiatrie sécurisée (08/12/2026) : le médicament qui correspond à une allergie du dossier BLOQUE l'aide (aucun résultat n'est montré).
@@ -544,7 +544,7 @@ List<(String, String)> specAidesDeCalcul(Magasin m, Fiche spec, Fiche r, {requir
         out.add((
           'Posologie au poids${specVrai(rep['poso_produit']) ? ' (${rep['poso_produit']})' : ''}',
           s.doseMg == null
-              ? 'non calculable — ${s.refus!.motif}'
+              ? '_____ — ${s.refus!.motif}'
               : '${nombre(s.doseMg!)} mg par jour${s.parPriseMg == null ? '' : ', soit ${nombre(s.parPriseMg!)} mg par prise'}${s.plafonnee ? ' (plafonnée à la dose maximale saisie)' : ''}. $specAvertissementPosologie'
         ));
       case 'refraction':
@@ -572,22 +572,22 @@ List<(String, String)> specAidesDeCalcul(Magasin m, Fiche spec, Fiche r, {requir
       case 'glasgow':
         final g = specGlasgow(rep);
         if (g.refus?.code == 'GLASGOW_INCOMPLET' && !specAxesGlasgow.any((k) => specVrai(rep[k]))) break;
-        out.add(('Score de Glasgow', g.score == null ? 'non calculable — ${g.refus!.motif}' : '${g.score} / 15 — ${g.niveau}'));
+        out.add(('Score de Glasgow', g.score == null ? '_____ — ${g.refus!.motif}' : '${g.score} / 15 — ${g.niveau}'));
       case 'force':
         for (final (k, l) in const [('force_msd', 'membre supérieur droit'), ('force_msg', 'membre supérieur gauche'), ('force_mid', 'membre inférieur droit'), ('force_mig', 'membre inférieur gauche')]) {
           if (rep[k] == null) continue;
           final f = specForceMrc(rep[k]);
-          out.add(('Force $l', f.cote == null ? 'non calculable — ${f.refus!.motif}' : '${f.cote} / 5 — ${f.libelle}'));
+          out.add(('Force $l', f.cote == null ? '_____ — ${f.refus!.motif}' : '${f.cote} / 5 — ${f.libelle}'));
         }
       case 'asa':
         if (!specVrai(rep['asa'])) break;
         final a = specAsa(rep['asa'], urgence: rep['urgence']);
-        out.add(('Classe ASA', a.classe == null ? 'non calculable — ${a.refus!.motif}' : 'ASA ${a.classe}'));
+        out.add(('Classe ASA', a.classe == null ? '_____ — ${a.refus!.motif}' : 'ASA ${a.classe}'));
         out.add(('Consentement éclairé', specVrai(rep['consentement']) ? '${rep['consentement']}' : 'non renseigné'));
       case 'eva':
         if (rep['eva'] == null) break;
         final ev = specEva(rep['eva']);
-        out.add(('Douleur (EVA)', ev.valeur == null ? 'non calculable — ${ev.refus!.motif}' : '${nombre(ev.valeur!)} / 10 — ${ev.interpretation}'));
+        out.add(('Douleur (EVA)', ev.valeur == null ? '_____ — ${ev.refus!.motif}' : '${nombre(ev.valeur!)} / 10 — ${ev.interpretation}'));
       case 'grossesse':
         if (!specVrai(rep['ddr'])) break;
         // La durée de référence est un PARAMÈTRE de la fiche (`dpaJours`) ; vide, le paramètre `maternite.dpaJours` (280 jours par défaut, Direction 09/12/2026, à valider par
@@ -597,7 +597,7 @@ List<(String, String)> specAidesDeCalcul(Magasin m, Fiche spec, Fiche r, {requir
             joursReference: matDureeReferenceGrossesse([spec],
                 reglage: reglageTexteA(m.collection(parCollectionParametres).toutes, cleMatDpaJours, iso(aujourdhui))));
         if (t.semaines == null) {
-          out.add(('Terme', 'non calculable — ${t.refus!.motif}'));
+          out.add(('Terme', '_____ — ${t.refus!.motif}'));
         } else {
           out.add(('Terme', '${t.semaines} SA ${t.jours} j'));
           out.add((

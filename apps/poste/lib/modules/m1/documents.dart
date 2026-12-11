@@ -493,7 +493,7 @@ class EcranNumerisation extends StatelessWidget with EcranMaquette {
     );
   }
 
-  static String _pc(int? fait, int? total) => fait == null || total == null || total == 0 ? 'non calculable' : pourcent(fait / total * 100);
+  static String _pc(int? fait, int? total) => fait == null || total == null || total == 0 ? '_____' : pourcent(fait / total * 100);
 
   @override
   Widget build(BuildContext context) {
@@ -518,7 +518,7 @@ class EcranNumerisation extends StatelessWidget with EcranMaquette {
             valeur: nombre(p.numerises),
             icone: LucideIcons.scanLine,
             ton: TonSigh.succes,
-            indice: p.fonds == 0 ? 'non calculable : fonds nul' : '${pourcent(p.numerises / p.fonds * 100)} du fonds'),
+            indice: p.fonds == 0 ? '_____ : fonds nul' : '${pourcent(p.numerises / p.fonds * 100)} du fonds'),
         KpiSigh(libelle: 'Dossiers actifs prioritaires', valeur: nombre(p.prioritaires), icone: LucideIcons.star, indice: 'Vus au cours des $fenetre derniers mois'),
         KpiSigh(libelle: 'Reste à traiter (prioritaires)', valeur: nombre(p.prioritairesRestants), icone: LucideIcons.clock, ton: TonSigh.attention),
       ]),
@@ -536,14 +536,14 @@ class EcranNumerisation extends StatelessWidget with EcranMaquette {
                     cartouche: [
                       ('Fonds total', '${nombre(p.fonds)} dossiers'),
                       ('Numérisés', nombre(p.numerises)),
-                      ('Avancement', p.fonds == 0 ? 'non calculable' : pourcent(p.numerises / p.fonds * 100)),
+                      ('Avancement', p.fonds == 0 ? '_____' : pourcent(p.numerises / p.fonds * 100)),
                       ('Date d’édition', dateFR(c.aujourdhui)),
                     ],
                     blocs: [
                       BlocTableau(TableauEtat(colonnes: [
                         ColonneEtat(libelle: 'Lot de reprise', valeur: (l) => l['lot']),
-                        ColonneEtat(libelle: 'Total', valeur: (l) => l['total'] ?? 'non calculable', droite: true, somme: (l) => (l['total'] as num?) ?? 0),
-                        ColonneEtat(libelle: 'Numérisés', valeur: (l) => l['fait'] ?? 'non calculable', droite: true, somme: (l) => (l['fait'] as num?) ?? 0),
+                        ColonneEtat(libelle: 'Total', valeur: (l) => l['total'] ?? '_____', droite: true, somme: (l) => (l['total'] as num?) ?? 0),
+                        ColonneEtat(libelle: 'Numérisés', valeur: (l) => l['fait'] ?? '_____', droite: true, somme: (l) => (l['fait'] as num?) ?? 0),
                         ColonneEtat(libelle: 'Avancement', valeur: (l) => _pc(l['fait'] as int?, l['total'] as int?), droite: true),
                       ], lignes: [
                         for (final l in p.lots) {'lot': l.libelle, 'total': l.total, 'fait': l.fait}
@@ -558,7 +558,7 @@ class EcranNumerisation extends StatelessWidget with EcranMaquette {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
                       Expanded(child: Text(l.libelle, style: styleM1(p: FontWeight.w500))),
-                      Text(l.calculable ? '${nombre(l.fait!)} / ${nombre(l.total!)} (${l.total == 0 ? 0 : (l.fait! / l.total! * 100).round()} %)' : 'non calculable',
+                      Text(l.calculable ? '${nombre(l.fait!)} / ${nombre(l.total!)} (${l.total == 0 ? 0 : (l.fait! / l.total! * 100).round()} %)' : '_____',
                           style: styleM1(t: 12, c: JetonsShell.slate500)),
                     ]),
                     const SizedBox(height: 6),

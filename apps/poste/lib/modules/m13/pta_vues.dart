@@ -567,7 +567,7 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
           ('Valeur de départ', _valeur(a['valeurDepart'], a['cibleUnite'])),
           ('Cible', _valeur(a['cibleValeur'], a['cibleUnite'])),
           ('Valeur réalisée', _valeur(a['realiseValeur'], a['cibleUnite'])),
-          ('Écart (réalisé − cible)', ptaEcart(a) == null ? 'Non calculable' : _valeur(ptaEcart(a), a['cibleUnite'])),
+          ('Écart (réalisé − cible)', ptaEcart(a) == null ? '_____' : _valeur(ptaEcart(a), a['cibleUnite'])),
           ('Avancement', '${t.texte} — ${t.explication}'),
           ('Calendrier', [for (final p in x.periodes) if (ptaCouvre(a, p)) p.libelleLong].join(', ')),
           ('Retard', j == null ? 'Aucun' : '$j jours (seuil : ${x.seuil} jours après la fin de la période)'),
@@ -577,7 +577,7 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
           ('Budget prévu', a['budgetPrevu'] == null ? null : money(a['budgetPrevu'])),
           ('Source de financement', ptaLibelleFinancement(a['sourceFinancement'], x.financements)),
           ('Ligne de budget liée', '${a['budgetReference'] ?? ''}'.isEmpty ? 'Aucune' : (b == null ? '${a['budgetReference']} — introuvable ou archivée au module Budgets' : '${b['reference']} (${b['centre'] ?? b['centreCout'] ?? ''})')),
-          ('Budget réalisé', r == null ? 'Non calculable (aucune ligne liée)' : '${money(r)} — lu au module Budgets (débits de classe 6 du centre, exercice ${b?['exercice']})'),
+          ('Budget réalisé', r == null ? '_____ (aucune ligne liée)' : '${money(r)} — lu au module Budgets (débits de classe 6 du centre, exercice ${b?['exercice']})'),
           ('État', BadgeSigh(ptaLibelleEtat(a['etat'], x.etats), ton: matTon(ptaTonEtat(a['etat'], x.etats)))),
           ('Observations', a['observations']),
         ]));
@@ -879,7 +879,7 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
         ('Actions programmées', nombre(s.programmees)),
         ('Réalisées', nombre(s.realisees)),
         ('En retard', nombre(s.enRetard)),
-        ('Taux d’exécution', s.taux == null ? 'Non calculable' : '${s.taux} %'),
+        ('Taux d’exécution', s.taux == null ? '_____' : '${s.taux} %'),
         if (plan['adoptePar'] != null) ('Adopté par', '${plan['adoptePar']} le ${_date(plan['adopteLe'])}'),
         ('Date d’édition', dateFR(x.c.aujourdhui)),
       ];
@@ -948,7 +948,7 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
             ColonneEtat(libelle: 'Indicateur', valeur: (r) => r['indicateur']),
             ColonneEtat(libelle: 'Cible', droite: true, valeur: (r) => _valeur(r['cibleValeur'], r['cibleUnite'])),
             ColonneEtat(libelle: 'Réalisé', droite: true, valeur: (r) => _valeur(r['realiseValeur'], r['cibleUnite'])),
-            ColonneEtat(libelle: 'Écart', droite: true, valeur: (r) => ptaEcart(r) == null ? 'Non calculable' : _valeur(ptaEcart(r), r['cibleUnite'])),
+            ColonneEtat(libelle: 'Écart', droite: true, valeur: (r) => ptaEcart(r) == null ? '_____' : _valeur(ptaEcart(r), r['cibleUnite'])),
             ColonneEtat(libelle: 'Avancement', droite: true, valeur: (r) => '${ptaTaux(r).texte} (${ptaTaux(r).mode == 'saisi' ? 'saisi' : 'calculé'})'),
             ColonneEtat(libelle: 'Budget prévu', droite: true, valeur: (r) => r['budgetPrevu'] == null ? '—' : money(r['budgetPrevu']), somme: (r) => num.tryParse('${r['budgetPrevu'] ?? ''}') ?? 0),
             ColonneEtat(libelle: 'Budget réalisé', droite: true, valeur: (r) {
@@ -961,7 +961,7 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
               return j == null ? '—' : '$j j';
             }),
           ], lignes: actions)),
-          const BlocTexte('Le budget réalisé est lu au module Budgets (une ligne liée comptée une fois au total du cartouche) ; « Non calculable » n’est pas zéro.', italique: true),
+          const BlocTexte('Le budget réalisé est lu au module Budgets (une ligne liée comptée une fois au total du cartouche) ; « _____ » n’est pas zéro.', italique: true),
         ],
         signatures: x.signataires);
   }

@@ -36,6 +36,7 @@ class Repartition {
       required this.souscripteurId,
       required this.carteValide,
       required this.grilleSaisie,
+      this.provenanceGrille = provenanceGrilleAucune,
       required this.total,
       required this.partAssureur,
       required this.partPatient});
@@ -52,6 +53,9 @@ class Repartition {
   final String? souscripteurId;
   final bool carteValide;
   final bool grilleSaisie;
+
+  /// D'OÙ VIENT LA GRILLE appliquée (11/12/2026) : `convention` (souscripteur), `compagnie`, `assure` (la grille propre de la couverture du patient) ou `aucune`.
+  final String provenanceGrille;
   final double total;
   final double partAssureur;
   final double partPatient;
@@ -334,8 +338,17 @@ Map<String, Object?>? souscripteurDe(
 /// LES GARANTIES SONT DATÉES (T13, 14/11/2026) : une garantie est une SÉRIE (souscripteur, catégorie, libellé normalisé) ; chaque changement de taux ou de plafond est une nouvelle ligne
 /// de la série, qui porte sa `dateEffet` et son rang `version`. Une ligne sans `dateEffet` vaut « depuis l'ouverture » : la date que personne n'a saisie ne s'invente pas.
 /// Une garantie de la compagnie (sans souscripteur) a pour clé `~` + le code de la compagnie.
-String cleSerieGarantie(Map<String, Object?> g) =>
-    [_vrai(g['souscripteurId']) ? '${g['souscripteurId']}' : '~${g['assureur'] ?? ''}', '${g['categorie'] ?? ''}', normaliser(g['libelle'] ?? '').trim()].join('|');
+///
+/// LA GRILLE PROPRE D'UN ASSURÉ (décision de l'utilisateur du 11/12/2026) : une ligne qui porte `couvertureId` appartient à la grille de CETTE couverture ; sa série a pour clé `@` + la couverture.
+String cleSerieGarantie(Map<String, Object?> g) => [
+      _vrai(g['couvertureId'])
+          ? '@${g['couvertureId']}'
+          : _vrai(g['souscripteurId'])
+              ? '${g['souscripteurId']}'
+              : '~${g['assureur'] ?? ''}',
+      '${g['categorie'] ?? ''}',
+      normaliser(g['libelle'] ?? '').trim()
+    ].join('|');
 
 /// UNE version par série : la plus récente dont la date d'effet est atteinte au [jour] dit (une ligne sans date vaut « depuis l'ouverture ») ; l'ordre d'origine est conservé.
 /// À date égale, la DERNIÈRE ligne saisie l'emporte (décision de la Direction du 16/11/2026) : une seconde saisie à la même date d'effet est une correction de la première, qui reste écrite.
@@ -363,16 +376,119 @@ List<Map<String, Object?>> garantiesEnVigueur(Iterable<Map<String, Object?>> lig
 
 /// Garanties applicables : celles du souscripteur de la date, sinon celles de la compagnie (sans souscripteur), chacune dans sa VERSION EN VIGUEUR au [jour] de la pièce
 /// (jamais la plus récente : une pièce émise garde la garantie sous laquelle elle a été émise).
+///
+/// Les lignes d'une GRILLE PROPRE D'ASSURÉ (`couvertureId`) ne sont jamais lues ici : voir [grilleAppliqueeDe].
 List<Map<String, Object?>> garantiesDe(
     Map<String, Object?>? sous, List<Map<String, Object?>> garanties, {required String jour}) {
   if (sous == null) return const [];
-  final toutes = garanties.where(_actif).toList();
+  final toutes = garanties.where((g) => _actif(g) && !_vrai(g['couvertureId'])).toList();
   final propres =
       toutes.where((g) => g['souscripteurId'] == sous['id']).toList();
   // Un souscripteur qui porte sa propre grille la porte seule, même si aucune de ses versions n'est encore en vigueur à cette date : pas de repli sur la compagnie.
   if (propres.isNotEmpty) return garantiesEnVigueur(propres, jour);
   return garantiesEnVigueur(
       toutes.where((g) => !_vrai(g['souscripteurId']) && g['assureur'] == sous['assureur']), jour);
+}
+
+/// Les provenances d'une grille (11/12/2026).
+const String provenanceGrilleAucune = 'aucune';
+const String provenanceGrilleConvention = 'convention';
+const String provenanceGrilleCompagnie = 'compagnie';
+const String provenanceGrilleAssure = 'assure';
+
+/// La grille retenue pour une couverture à une date, et d'où elle vient.
+class GrilleRetenue {
+  const GrilleRetenue(this.provenance, this.lignes);
+  final String provenance;
+  final List<Map<String, Object?>> lignes;
+}
+
+/// LA GRILLE PROPRE D'UNE COUVERTURE : ses lignes (`couvertureId`), une version par série, celle EN VIGUEUR au [jour] (jamais la plus récente).
+List<Map<String, Object?>> grilleAssureDe(Map<String, Object?>? couverture, List<Map<String, Object?>> garanties, {required String jour}) {
+  if (couverture == null || !_vrai(couverture['id'])) return const [];
+  return garantiesEnVigueur(garanties.where((g) => _actif(g) && g['couvertureId'] == couverture['id']), jour);
+}
+
+/// LA GRILLE APPLIQUÉE (décision de l'utilisateur du 11/12/2026, PRD-M8-M9-grilles-par-patient §10 bis) : la convention du souscripteur, sinon la grille de la compagnie ;
+/// la grille propre de l'assuré (portée par sa couverture) ne s'applique QUE s'il n'existe aucune autre grille à la date, et elle s'applique alors ENTIÈRE.
+GrilleRetenue grilleAppliqueeDe(Map<String, Object?>? sous, Map<String, Object?>? couverture, List<Map<String, Object?>> garanties, {required String jour}) {
+  final g = garantiesDe(sous, garanties, jour: jour);
+  if (g.isNotEmpty) {
+    final propre = garanties.any((x) => _actif(x) && !_vrai(x['couvertureId']) && sous != null && x['souscripteurId'] == sous['id']);
+    return GrilleRetenue(propre ? provenanceGrilleConvention : provenanceGrilleCompagnie, g);
+  }
+  final a = grilleAssureDe(couverture, garanties, jour: jour);
+  return a.isEmpty ? const GrilleRetenue(provenanceGrilleAucune, []) : GrilleRetenue(provenanceGrilleAssure, a);
+}
+
+/// CE QUE LA CAISSE LIT de la grille d'un patient à une date (bloc Synthèse et bloc Assurance, 11/12/2026) : la provenance, les lignes en vigueur, le motif quand aucune grille ne
+/// s'applique (LE MÊME que celui que [repartir] pose sur les lignes), et la grille propre de l'assuré ÉCARTÉE parce qu'une autre grille existe (affichée « remplacée »).
+class GrilleApplicable {
+  const GrilleApplicable(
+      {required this.provenance, this.lignes = const [], this.motif, this.souscripteur, this.couverture, this.grilleAssureEcartee = const []});
+  final String provenance;
+  final List<Map<String, Object?>> lignes;
+  final String? motif;
+  final Map<String, Object?>? souscripteur;
+  final Map<String, Object?>? couverture;
+  final List<Map<String, Object?>> grilleAssureEcartee;
+
+  bool get existe => lignes.isNotEmpty;
+
+  /// La date d'effet la plus récente des lignes en vigueur (AAAA-MM-JJ), ou `null` quand toutes valent « depuis l'ouverture ».
+  String? get depuis {
+    String? d;
+    for (final l in lignes) {
+      final x = '${l['dateEffet'] ?? ''}';
+      if (x.isNotEmpty && (d == null || x.compareTo(d) > 0)) d = x;
+    }
+    return d;
+  }
+}
+
+/// La grille applicable au [patient] à la [date] (voir [GrilleApplicable]).
+GrilleApplicable grilleApplicable({
+  required Map<String, Object?>? patient,
+  required String date,
+  List<Map<String, Object?>> couvertures = const [],
+  List<Map<String, Object?>> souscripteurs = const [],
+  List<Map<String, Object?>> garanties = const [],
+  List<Map<String, Object?>> assureurs = const [],
+}) {
+  final jour = _jourEcrit(date);
+  final couverture = couvertureALaDate(patient, couvertures, date);
+  final sous = souscripteurDe(patient, couvertures, souscripteurs, date);
+  final retenue = grilleAppliqueeDe(sous, couverture, garanties, jour: jour);
+  final motif = _motifAvantGrille(patient, couverture, sous, retenue, date, couvertures, assureurs, 1);
+  final propre = grilleAssureDe(couverture, garanties, jour: jour);
+  return GrilleApplicable(
+    provenance: motif == null ? retenue.provenance : provenanceGrilleAucune,
+    lignes: motif == null ? retenue.lignes : const [],
+    motif: motif?.motif,
+    souscripteur: sous,
+    couverture: couverture,
+    grilleAssureEcartee: retenue.provenance == provenanceGrilleAssure ? const [] : propre,
+  );
+}
+
+/// Le motif COMMUN à toutes les lignes quand la grille ne peut pas s'appliquer (non assuré, tiers payant arrêté, couverture suspendue, carte non valide, sans souscripteur ni grille
+/// propre, convention non saisie), ou `null` : la grille s'applique ligne à ligne.
+({String motif, String? refus})? _motifAvantGrille(Map<String, Object?>? patient, Map<String, Object?>? couverture, Map<String, Object?>? sous, GrilleRetenue retenue,
+    String date, List<Map<String, Object?>> couvertures, List<Map<String, Object?>> assureurs, int rang) {
+  if (rang == 1 ? (patient == null || !_vrai(patient['assureur'])) : couverture == null) {
+    return (motif: rang == 1 ? 'Patient non assuré' : 'Aucune assurance complémentaire à la date du soin', refus: null);
+  }
+  final arret = assureurs.isEmpty ? null : tiersPayantArreteLe(assureurs, couverture?['assureur'] ?? (rang == 1 ? (patient?['assureur']) : null), date);
+  if (arret != null) return (motif: arret.motif, refus: arret.code);
+  final valide = carteValide(patient, couvertures, date, rang: rang);
+  if (!valide && couverture != null && couvertureSuspendueLe(couverture, date)) {
+    return (motif: 'Couverture suspendue par la compagnie${_vrai(couverture['suspendueMotif']) ? ' (${couverture['suspendueMotif']})' : ''}', refus: null);
+  }
+  if (!valide) return (motif: 'Carte non valide à la date de facturation', refus: null);
+  // La grille propre de l'assuré tient lieu de convention quand il n'y en a aucune (11/12/2026) : « non rattaché » ne vaut que sans elle.
+  if (sous == null && retenue.provenance != provenanceGrilleAssure) return (motif: 'Assuré non rattaché à un souscripteur', refus: null);
+  if (retenue.lignes.isEmpty) return (motif: 'Convention non saisie pour ${sous!['nom']}', refus: null);
+  return null;
 }
 
 // --- proximité de libellés ---------------------------------------------------------------------------------------------
@@ -457,12 +573,19 @@ Repartition repartir({
 }) {
   // [rang] 2 : la répartition de l'assurance COMPLÉMENTAIRE, sur la base que l'appelant passe en `montant` (le ticket modérateur laissé par la principale).
   final sous = souscripteurDe(patient, couvertures, souscripteurs, date, rang: rang);
-  final grille = garantiesDe(sous, garanties, jour: _jourEcrit(date));
   final valide = carteValide(patient, couvertures, date, rang: rang);
   final couverture = couvertureALaDate(patient, couvertures, date, rang: rang);
+  // LA GRILLE APPLIQUÉE (11/12/2026) : convention, sinon compagnie, sinon la grille propre de l'assuré (rang 1 seulement : aucune grille propre pour la complémentaire).
+  final retenue = rang == 1
+      ? grilleAppliqueeDe(sous, couverture, garanties, jour: _jourEcrit(date))
+      : (() {
+          final g = garantiesDe(sous, garanties, jour: _jourEcrit(date));
+          return GrilleRetenue(g.isEmpty ? provenanceGrilleAucune : provenanceGrilleConvention, g);
+        })();
+  final grille = retenue.lignes;
   final regles = <RegleAppliquee?>[];
   // [assureurs] (Direction, 08/12/2026) : les fiches des compagnies ; une compagnie au tiers payant ARRÊTÉ (suspendu, résilié) ne prend plus rien en charge.
-  final arret = assureurs.isEmpty ? null : tiersPayantArreteLe(assureurs, couverture?['assureur'] ?? (rang == 1 ? (patient?['assureur']) : null), date);
+  final avantGrille = _motifAvantGrille(patient, couverture, sous, retenue, date, couvertures, assureurs, rang);
 
   final detail = lignes.map((l) {
     regles.add(null);
@@ -481,25 +604,16 @@ Repartition repartir({
     Map<String, Object?> avec(Map<String, Object?> extra) =>
         {...base, ...extra};
 
-    if (rang == 1 ? (patient == null || !_vrai(patient['assureur'])) : couverture == null)
-      return avec({'motif': rang == 1 ? 'Patient non assuré' : 'Aucune assurance complémentaire à la date du soin'});
-    if (arret != null) return avec({'motif': arret.motif, 'refus': arret.code});
-    if (!valide && couverture != null && couvertureSuspendueLe(couverture, date))
-      return avec({'motif': 'Couverture suspendue par la compagnie${_vrai(couverture['suspendueMotif']) ? ' (${couverture['suspendueMotif']})' : ''}'});
-    if (!valide)
-      return avec(
-          {'motif': 'Carte non valide à la date de facturation'});
-    if (sous == null)
-      return avec({'motif': 'Assuré non rattaché à un souscripteur'});
-    if (grille.isEmpty)
-      return avec({'motif': 'Convention non saisie pour ${sous['nom']}'});
+    if (avantGrille != null) return avec({'motif': avantGrille.motif, if (avantGrille.refus != null) 'refus': avantGrille.refus});
 
-    final exclu = _contient(sous['actesExclus'], l['libelle']) ??
-        _contient(sous['produitsExclus'], l['libelle']);
+    // Les exclusions et les accords préalables sont ceux de la CONVENTION : la grille propre de l'assuré s'applique entière, sans rien emprunter (11/12/2026).
+    final conv = retenue.provenance == provenanceGrilleAssure ? null : sous;
+    final exclu = _contient(conv?['actesExclus'], l['libelle']) ??
+        _contient(conv?['produitsExclus'], l['libelle']);
     if (exclu != null)
       return avec({'motif': 'Exclu de la convention : $exclu', 'exclu': true});
 
-    final accord = _contient(sous['accordPrealable'], l['libelle']);
+    final accord = _contient(conv?['accordPrealable'], l['libelle']);
     if (accord != null && !_vrai(l['accordObtenu'])) {
       return avec({
         'motif': 'Accord préalable requis et non obtenu : $accord',
@@ -571,6 +685,7 @@ Repartition repartir({
     souscripteurId: sous == null ? null : '${sous['id']}',
     carteValide: valide,
     grilleSaisie: grille.isNotEmpty,
+    provenanceGrille: retenue.provenance,
     total: somme('montant'),
     partAssureur: somme('partAssureur'),
     partPatient: somme('partPatient'),

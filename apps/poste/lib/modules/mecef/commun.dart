@@ -158,7 +158,7 @@ PieceA4 pieceFactureNormalisee(Fiche f, ParamFiscal p,
             echantillon: numeroMecefDeDemonstration(f)),
       ] else ...[
         for (final l in fn.bandeau) BlocTexte(l, gras: l == fn.bandeau.first),
-        if (proForma) BlocTexte(mentionFactureImprimee(f, mecefEnService: true), gras: true),
+        // Le paragraphe « FACTURE PRO-FORMA : ce document n’est pas une facture normalisée (…) » n'est plus imprimé (utilisateur, 11/12/2026) : le bandeau DEMO suffit.
       ],
       if (!proForma)
         const BlocTexte(

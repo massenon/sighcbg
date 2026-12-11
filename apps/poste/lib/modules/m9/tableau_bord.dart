@@ -245,7 +245,7 @@ class EcranDashboardAssurances extends StatelessWidget with EcranMaquette {
               // Quatre cartes au plus (Direction, 07/12/2026) : le taux de rejet se lit dans la ligne de synthèse et sort à l'export comme avant.
               SyntheseSigh(elements: [
                 () {
-                  final v = tauxRejet == null ? 'Non calculable' : pourcent(tauxRejet);
+                  final v = tauxRejet == null ? '_____' : pourcent(tauxRejet);
                   x.ligne('Indicateur', 'Taux de rejet', v);
                   return ('Taux de rejet', v);
                 }(),

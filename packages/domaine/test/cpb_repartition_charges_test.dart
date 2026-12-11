@@ -12,7 +12,7 @@ void main() {
       final r = cpbRepartitionCharges(fixe: c['fixe']! as num, variable: c['variable']! as num);
       final a = c['attendu'] as Map?;
       if (a == null) {
-        expect(r, isNull, reason: 'non calculable');
+        expect(r, isNull, reason: '_____');
         return;
       }
       expect(r, isNotNull);

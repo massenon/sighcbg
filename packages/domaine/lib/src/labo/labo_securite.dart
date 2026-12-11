@@ -294,7 +294,7 @@ int? laboDelaiRenduMoyen(Iterable<FicheLaboS> demandes) {
 
 /// « 2 h 05 », « 45 min ».
 String laboTexteDelai(int? minutes) {
-  if (minutes == null) return 'Non calculable';
+  if (minutes == null) return '_____';
   if (minutes < 60) return '$minutes min';
   return '${minutes ~/ 60} h ${(minutes % 60).toString().padLeft(2, '0')}';
 }

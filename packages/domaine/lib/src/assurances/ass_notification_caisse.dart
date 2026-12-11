@@ -23,7 +23,7 @@ const String valeurFiltreCartesAVerifier = 'oui';
 
 /// Le nombre de couvertures ACTIVES (non archivées, non closes) qui portent la marque « à vérifier ».
 int assNombreCartesAVerifier(Iterable<Map<String, Object?>> couvertures) => couvertures
-    .where((c) => c['statut'] != 'archive' && c['aVerifier'] == true && (c['fin'] == null || '${c['fin']}'.isEmpty))
+    .where((c) => c['statut'] != 'archive' && (c['aVerifier'] == true || c['grilleAVerifier'] == true) && (c['fin'] == null || '${c['fin']}'.isEmpty))
     .length;
 
 /// La notification d'un poste pour [nombre] cartes à vérifier (sans nom).
@@ -32,7 +32,7 @@ Map<String, Object?> assNotificationCartesAVerifier({required int nombre, requir
       'poste': posteEditeursEcran(ecranAssuresCartes),
       'ecran': ecranAssuresCartes,
       'libelle': notifCompte(nombre, 'carte d’assurance à vérifier', 'cartes d’assurance à vérifier'),
-      'detail': 'Saisies ou modifiées à la caisse : à confirmer ou à corriger à « Assurés et cartes ».',
+      'detail': 'Cartes ou grilles saisies ou modifiées à la caisse : à confirmer ou à corriger à « Assurés et cartes ».',
       'priorite': 'normale',
       'reference': referenceNotifCartesAVerifier,
       'nombre': nombre,

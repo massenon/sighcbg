@@ -20,7 +20,7 @@
 /// pas ces écrans. Ils fixent les chiffres ; ils ne prouvent pas une parité.
 library;
 
-import '../caisse/prise_en_charge.dart' show carteValide, garantiesDe, regleCascade, souscripteurDe, tiersPayantArreteLe;
+import '../caisse/prise_en_charge.dart' show carteValide, couvertureALaDate, grilleAppliqueeDe, regleCascade, souscripteurDe, tiersPayantArreteLe;
 import '../droits/gestes_reserves.dart' show gesteValiderRefDirection;
 import '../format/format_fr.dart';
 import '../notifications/notifications_sans_nom.dart' show notifCompte;
@@ -510,7 +510,8 @@ StkDroitsAssurance stkDroitsPharmacie({
     return StkDroitsAssurance(couvert: false, assureur: assureur, motif: 'Carte non valide à la date : la vente se règle en particulier.');
   }
   final sous = souscripteurDe(patient, couvertures, souscripteurs, jour);
-  final regle = regleCascade(garantiesDe(sous, garanties, jour: jour), {'libelle': designation, 'categorie': 'medicament'});
+  // La grille appliquée (11/12/2026) : convention, sinon compagnie, sinon la grille propre de l'assuré.
+  final regle = regleCascade(grilleAppliqueeDe(sous, couvertureALaDate(patient, couvertures, jour), garanties, jour: jour).lignes, {'libelle': designation, 'categorie': 'medicament'});
   final nomSous = _t(sous?['nom']).isNotEmpty ? _t(sous?['nom']) : _t(patient['souscripteur']);
   if (regle == null) {
     return StkDroitsAssurance(couvert: false, assureur: assureur, souscripteur: nomSous, motif: 'Aucune règle du contrat ne couvre la pharmacie.');

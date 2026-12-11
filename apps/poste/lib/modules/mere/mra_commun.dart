@@ -14,7 +14,7 @@ import 'mra_source.dart';
 const nonDisponible = 'non disponible';
 
 /// « Non calculable » : la valeur se déduirait de données dont une partie manque.
-const nonCalculable = 'non calculable';
+const nonCalculable = '_____';
 
 const _styleCorps = TextStyle(color: JetonsShell.slate600, fontSize: 14, height: 20 / 14);
 const TextStyle styleMraPetit = TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12);

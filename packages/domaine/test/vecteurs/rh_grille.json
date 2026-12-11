@@ -17,8 +17,8 @@
     {"nom": "point 1000, C2 echelon 3", "valeurReference": 1000, "unite": "point", "categorie": "C2", "echelon": 3, "montant": 132500},
     {"nom": "salaire de base de reference 80000 : C1 echelon 1", "valeurReference": 80000, "unite": "salaire_base", "categorie": "C1", "echelon": 1, "montant": 80000},
     {"nom": "salaire de base de reference 80000 : C2 echelon 2", "valeurReference": 80000, "unite": "salaire_base", "categorie": "C2", "echelon": 2, "montant": 103000},
-    {"nom": "valeur de reference vide : non calculable", "valeurReference": null, "unite": "point", "categorie": "C1", "echelon": 1, "montant": null},
-    {"nom": "valeur de reference zero : non calculable", "valeurReference": 0, "unite": "point", "categorie": "C1", "echelon": 1, "montant": null},
+    {"nom": "valeur de reference vide : _____", "valeurReference": null, "unite": "point", "categorie": "C1", "echelon": 1, "montant": null},
+    {"nom": "valeur de reference zero : _____", "valeurReference": 0, "unite": "point", "categorie": "C1", "echelon": 1, "montant": null},
     {"nom": "categorie inconnue", "valeurReference": 1000, "unite": "point", "categorie": "Z9", "echelon": 1, "montant": null},
     {"nom": "echelon inconnu", "valeurReference": 1000, "unite": "point", "categorie": "C1", "echelon": 9, "montant": null}
   ],

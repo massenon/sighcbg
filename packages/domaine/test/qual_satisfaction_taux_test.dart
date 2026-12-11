@@ -25,14 +25,14 @@ void main() {
     expect(s.recommandent, 2, reason: '« Oui » et « Plutôt oui »');
   });
 
-  test('sans note valide, le taux est « Non calculable », jamais 0 %', () {
+  test('sans note valide, le taux est « _____ », jamais 0 %', () {
     final s = qualSatisfaction(enquete, [rep('', null, 'Oui')]);
     expect(s.notesValides, 0);
-    expect(s.tauxSatisfaction, 'Non calculable');
+    expect(s.tauxSatisfaction, '_____');
   });
 
-  test('le taux de réponse est « Non calculable » tant que les passages à l\'accueil ne sont pas comptés', () {
+  test('le taux de réponse est « _____ » tant que les passages à l\'accueil ne sont pas comptés', () {
     final s = qualSatisfaction(enquete, [rep(5, 5, 'Oui')]);
-    expect(s.tauxReponse, 'Non calculable');
+    expect(s.tauxReponse, '_____');
   });
 }

@@ -10,6 +10,7 @@ import '../../sync/alerte_cartes_a_verifier.dart';
 import '../m9/assures.dart' show majCouverture;
 import '../m9/assures_couverture.dart' show ajouterCouverture, modifierCouverture;
 import '../m9/assures_regularisation.dart' show carteAVerifier, confirmerCarte, marquerCarteAVerifier, ouvrirRegularisation;
+import '../m9/grille_assure.dart' show GrilleApplicableCaisse;
 
 /// LE RÉCAPITULATIF DE L'ASSURANCE DU PATIENT À LA CAISSE (Direction, 08/12/2026) : « Nouvelle facture » (la facture à établir en cours) et « Prescriptions à encaisser ».
 ///
@@ -178,6 +179,8 @@ class RecapAssuranceCaisse extends StatelessWidget {
               ],
               const SizedBox(height: 8),
               DescListeSigh(infos),
+              // LA GRILLE APPLICABLE (11/12/2026) : convention, compagnie ou grille propre de l'assuré, ses lignes, et la saisie par la caisse quand aucune autre grille n'existe.
+              if (assure) GrilleApplicableCaisse(patient: p),
               if (parts.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 DescListeSigh(parts, key: const Key('caisse:recap-parts')),

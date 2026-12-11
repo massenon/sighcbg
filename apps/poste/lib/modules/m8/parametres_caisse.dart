@@ -270,6 +270,8 @@ class _Coupures extends StatelessWidget {
                 })
           else ...[
             BoutonSigh(key: Key('coupures:modifier:${f['id']}'), libelle: 'Modifier', taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _formulaire(context, f)),
+            // « Archiver » retiré des écrans « Encaissements & caisse » (utilisateur, 11/12/2026) ; « Restaurer » reste pour une fiche déjà archivée.
+            if (!c.archivageFerme)
             BoutonSigh(
                 key: Key('coupures:archiver:${f['id']}'),
                 libelle: 'Archiver',
@@ -369,6 +371,8 @@ class _Guichets extends StatelessWidget {
         selectionnable: false,
         actionsLigne: (context, f) => [
           if (f['statut'] != 'archive') BoutonSigh(key: Key('guichets:modifier:${f['id']}'), libelle: 'Modifier', taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _formulaire(context, f)),
+          // « Archiver » retiré des écrans « Encaissements & caisse » (utilisateur, 11/12/2026) ; « Restaurer » reste pour une fiche déjà archivée.
+          if (f['statut'] == 'archive' || !c.archivageFerme)
           BoutonSigh(
               key: Key('guichets:${f['statut'] == 'archive' ? 'restaurer' : 'archiver'}:${f['id']}'),
               libelle: f['statut'] == 'archive' ? 'Restaurer' : 'Archiver',

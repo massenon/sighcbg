@@ -593,9 +593,9 @@ class _EtatDa extends State<EcranDa> {
         final mTaux = pilMesuresDa(factures: fs, demandesAnalyses: const [], consultations: const [], filtre: dansTaux);
         final recouvrement = pilTauxRecouvrement(mTaux), rejet = pilTauxRejet(pilActives(c, 'facturesMere'), dansTaux);
         final kpisTaux = [
-          PilKpi('Taux de recouvrement', recouvrement == null ? 'Non calculable' : pourcent(recouvrement),
+          PilKpi('Taux de recouvrement', recouvrement == null ? '_____' : pourcent(recouvrement),
               indice: '${du.isNotEmpty || au.isNotEmpty ? 'Plage libre' : 'Mois courant'} : encaissé ${money(mTaux.encaisse)} sur ${money(mTaux.caFacture)}', ton: 'succes'),
-          PilKpi('Taux de rejet des compagnies', rejet == null ? 'Non calculable' : pourcent(rejet), indice: 'Montants rejetés au lettrage / réclamé', ton: 'attention'),
+          PilKpi('Taux de rejet des compagnies', rejet == null ? '_____' : pourcent(rejet), indice: 'Montants rejetés au lettrage / réclamé', ton: 'attention'),
         ];
         for (final k in [...pilKpisCaisseDuJour(jour), ...kpisTaux]) {
           sortie.ligne('Indicateur', k.libelle, k.valeur);

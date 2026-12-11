@@ -207,7 +207,7 @@ class EcranFondsDonateurs extends StatelessWidget with EcranMaquette {
                 ColonneEtat(libelle: 'Dossier', valeur: (r) => '${r['dossier'] ?? ''}'.isEmpty ? 'À compléter' : r['dossier']),
                 ColonneEtat(libelle: 'Acte / produit', valeur: (r) => r['acte']),
                 ColonneEtat(libelle: 'Quantité', valeur: (r) => r['quantite'] == null ? '—' : nombre(r['quantite']), droite: true),
-                ColonneEtat(libelle: 'Montant', valeur: (r) => r['montant'] == null ? 'non calculable' : m(r['montant']), droite: true, somme: (r) => n(r['montant'])),
+                ColonneEtat(libelle: 'Montant', valeur: (r) => r['montant'] == null ? '_____' : m(r['montant']), droite: true, somme: (r) => n(r['montant'])),
                 ColonneEtat(libelle: 'Validateur', valeur: (r) => '${r['validateur'] ?? ''}'.isEmpty ? 'À compléter' : r['validateur']),
               ], lignes: lignes),
             ],
@@ -227,7 +227,7 @@ class EcranFondsDonateurs extends StatelessWidget with EcranMaquette {
               ('Nature du don', dotLibelle(dotTypes, env['type'])),
               ('Objet', '${env['libelle'] ?? ''}'),
               if (env['type'] == dotTypeFinanciere) ('Montant', money(env['montant'])),
-              if (env['type'] != dotTypeFinanciere) ('Valeur estimée', env['valeurEstimee'] == null ? 'non calculable' : money(env['valeurEstimee'])),
+              if (env['type'] != dotTypeFinanciere) ('Valeur estimée', env['valeurEstimee'] == null ? '_____' : money(env['valeurEstimee'])),
             ],
             blocs: [
               BlocTexte('La clinique atteste avoir reçu le don décrit ci-dessus et s’engage à l’affecter à l’objet convenu. Un rapport d’utilisation est tenu à la disposition du donateur.'),

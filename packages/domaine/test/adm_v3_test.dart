@@ -49,7 +49,7 @@ void main() {
         {'enqueteId': 'AUTRE', 'date': '2026-12-02', 'reponses': {'Q1': 1}},
       ];
       expect(admScoreMoyenEnquete(enq, reps), 3.5);
-      expect(admScoreMoyenEnquete({'id': 'VIDE'}, reps), isNull, reason: 'sans note : non calculable, jamais zéro');
+      expect(admScoreMoyenEnquete({'id': 'VIDE'}, reps), isNull, reason: 'sans note : _____, jamais zéro');
       final csv = admCsvEnquete(enq, reps);
       final lignes = csv.split('\r\n');
       expect(lignes, hasLength(3), reason: 'en-tête + deux réponses de CETTE enquête');

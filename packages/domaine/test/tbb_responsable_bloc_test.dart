@@ -6,7 +6,7 @@ void main() {
   final auj = DateTime(2026, 11, 25, 9); // un mercredi : semaine du 23 au 29
   final salles = [
     {'id': 'SAL1', 'libelle': 'Salle 1', 'ouvertureDebut': '08:00', 'ouvertureFin': '16:00', 'joursOuverts': [1, 2, 3, 4, 5]},
-    {'id': 'SAL2', 'libelle': 'Salle 2'}, // sans plage d'ouverture : non calculable
+    {'id': 'SAL2', 'libelle': 'Salle 2'}, // sans plage d'ouverture : _____
   ];
   Map<String, Object?> inter(String id, String date, String heure, String etat, {String patientId = 'P1'}) =>
       {'id': id, 'statut': 'actif', 'date': date, 'heure': heure, 'dureeMinutes': 60, 'salleId': 'SAL1', 'etat': etat, 'patientId': patientId, 'patient': 'Patient $id', 'acte': 'Acte $id'};
@@ -18,7 +18,7 @@ void main() {
     expect(r.duJour, isEmpty);
     expect(r.alertes, isEmpty);
     expect([for (final k in r.releve.kpis) k.valeur], everyElement('0'));
-    expect(r.occupation.firstWhere((o) => o.salle == 'Salle 2').taux, isNull, reason: 'non calculable n’est pas zéro');
+    expect(r.occupation.firstWhere((o) => o.salle == 'Salle 2').taux, isNull, reason: '_____ n’est pas zéro');
     expect((r.semaineDu, r.semaineAu), ('2026-11-23', '2026-11-29'));
   });
 

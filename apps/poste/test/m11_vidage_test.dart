@@ -42,12 +42,12 @@ void main() {
     expect(paiCalculerTous(m.collection('personnel').actives, 2026, 9, PaiEntrees(), DateTime(2026, 10, 30)), isEmpty);
   });
 
-  cas('tableau de bord Paie : « Non calculable » partout, aucun montant, le bandeau nomme la cause', (t) async {
+  cas('tableau de bord Paie : « _____ » partout, aucun montant, le bandeau nomme la cause', (t) async {
     await ouvrir(t, vide(), 'm11-dashboard');
     final lu = kpisAffiches(t);
-    expect(lu['Masse salariale brute'], 'Non calculable');
-    expect(lu['Net à payer'], 'Non calculable');
-    expect(lu['Coût employeur total'], 'Non calculable');
+    expect(lu['Masse salariale brute'], '_____');
+    expect(lu['Net à payer'], '_____');
+    expect(lu['Coût employeur total'], '_____');
     expect(lu.values.where((v) => v.contains('FCFA')), isEmpty);
     expect(aDuTexte(t, 'Aucun salaire de base n’est renseigné'), isTrue);
   });
@@ -56,21 +56,21 @@ void main() {
     await ouvrir(t, vide(), 'm11-calcul');
     final lu = kpisAffiches(t);
     expect(lu['Agents concernés'], '0');
-    expect(lu['Masse salariale brute'], 'Non calculable');
-    expect(lu['Net à payer'], 'Non calculable');
+    expect(lu['Masse salariale brute'], '_____');
+    expect(lu['Net à payer'], '_____');
     expect(aDuTexte(t, 'Aucun salaire de base n’est renseigné'), isTrue);
   });
 
   cas('cotisations : CNSS, ITS et masse brute non calculables', (t) async {
     await ouvrir(t, vide(), 'm11-cotisations');
     final lu = kpisAffiches(t);
-    expect(lu['CNSS part ouvrière'], 'Non calculable');
-    expect(lu['ITS retenu'], 'Non calculable');
+    expect(lu['CNSS part ouvrière'], '_____');
+    expect(lu['ITS retenu'], '_____');
     // La carte « Masse salariale brute » a quitté les Cotisations (huit cartes, Direction, 01/12/2026).
     expect(lu.containsKey('Masse salariale brute'), isFalse);
   });
 
-  cas('redevance ORTB : non calculable, sans agent ni montant dû', (t) async {
+  cas('redevance ORTB : _____, sans agent ni montant dû', (t) async {
     await ouvrir(t, vide(), 'm11-ortb');
     expect(aDuTexte(t, 'Redevances ORTB non calculables'), isTrue);
     expect(libellesKpi(t), isEmpty);
@@ -93,10 +93,10 @@ void main() {
     expect(int.parse(lu['Effectif']!), greaterThan(0));
   });
 
-  cas('jeu complet : les mêmes écrans calculent (garde contre un « Non calculable » permanent)', (t) async {
+  cas('jeu complet : les mêmes écrans calculent (garde contre un « _____ » permanent)', (t) async {
     await ouvrir(t, magasin(), 'm11-calcul');
     final lu = kpisAffiches(t);
-    expect(lu['Masse salariale brute'], isNot('Non calculable'));
+    expect(lu['Masse salariale brute'], isNot('_____'));
     expect(int.parse(lu['Agents concernés']!.replaceAll(RegExp(r'\s'), '')), greaterThan(0));
   });
 }

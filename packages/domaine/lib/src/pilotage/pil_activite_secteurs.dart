@@ -35,7 +35,7 @@ const String actPrefixeFamille = 'famille:';
 const String actPrefixeCategorie = 'categorie:';
 
 /// Le motif d'un comptage impossible, dit à l'écran à la place d'un nombre.
-const String actNonCalculable = 'non calculable';
+const String actNonCalculable = '_____';
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // LA GRAINE DE CETTE INSTALLATION (secteurs génériques, actes de son propre catalogue). Proposition à valider par la Direction ; se règle par une version datée.

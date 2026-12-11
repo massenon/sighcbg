@@ -31,9 +31,9 @@ void main() {
     test('masquée : « Effectif trop faible », jamais un nombre', () {
       expect(statRhTexteValeur(const ValeurStatRh.masquee(), 'personnes'), 'Effectif trop faible');
     });
-    test('non calculable : nomme la donnée manquante, jamais zéro', () {
-      expect(statRhTexteValeur(const ValeurStatRh.nonCalculable(), 'personnes', manque: 'date de sortie'), 'Non calculable (date de sortie)');
-      expect(statRhTexteValeur(const ValeurStatRh.nonCalculable(), '%'), 'Non calculable');
+    test('_____ : nomme la donnée manquante, jamais zéro', () {
+      expect(statRhTexteValeur(const ValeurStatRh.nonCalculable(), 'personnes', manque: 'date de sortie'), '_____ (date de sortie)');
+      expect(statRhTexteValeur(const ValeurStatRh.nonCalculable(), '%'), '_____');
     });
     test('unités : pourcentage, montant, années', () {
       expect(statRhTexteValeur(const ValeurStatRh.nombre(12.5), '%'), pourcent(12.5, 1));
@@ -63,7 +63,7 @@ void main() {
       final t = {for (final x in statsRhTuiles(calcul(), droitRemuneration: false)) x.id: x};
       expect(t['effectif']!.texte, '17');
       expect(t['turnover']!.calculable, isFalse);
-      expect(t['turnover']!.texte, 'Non calculable');
+      expect(t['turnover']!.texte, '_____');
       expect(t['turnover']!.manque, 'date de sortie');
     });
   });
@@ -111,7 +111,7 @@ void main() {
       final f = statsRhFeuilles(calcul(avecDates: false), droitRemuneration: false);
       final age = f.firstWhere((x) => x.nom == 'Effectif par tranche d’âge');
       expect(age.lignes.single.last, 'date de naissance');
-      expect(age.lignes.single.first, startsWith('Non calculable'));
+      expect(age.lignes.single.first, startsWith('_____'));
     });
     test('le journal ne porte ni valeur ni agent', () {
       final s = calcul(remuneration: true);

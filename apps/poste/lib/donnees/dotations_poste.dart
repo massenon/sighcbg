@@ -278,7 +278,7 @@ ResultatDotation integrerDonEnStock(Magasin m, String id, {required List<Map<Str
     annulations.add(m.collection('mouvements').inserer(mv, prefixe: 'MVT').annuler);
   }
   annulations.add(col.mettreAJour(id, {'integreAuStock': true, 'integreLe': maintenant.toIso8601String(), 'integrePar': m.utilisateur, 'lignesNature': lignes, if (r.valeurEstimee != null) 'valeurEstimee': r.valeurEstimee}, journaliser: false));
-  m.journaliser('Dotation : don en nature entré au stock', 'M6', 'Lot', '${env['numero']}', null, {'lots': r.lots.length, 'valeurEstimee': r.valeurEstimee ?? 'non calculable', 'valorisation': valorisationDonsNature(m, maintenant)});
+  m.journaliser('Dotation : don en nature entré au stock', 'M6', 'Lot', '${env['numero']}', null, {'lots': r.lots.length, 'valeurEstimee': r.valeurEstimee ?? '_____', 'valorisation': valorisationDonsNature(m, maintenant)});
   return ResultatDotation(fiche: col.parId(id), annuler: _tout(annulations), message: '${r.lots.length} lot(s) « don » entré(s) au stock de la pharmacie.');
 }
 

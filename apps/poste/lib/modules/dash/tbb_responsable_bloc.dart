@@ -104,7 +104,7 @@ class EcranDashResponsableBloc extends StatelessWidget with EcranMaquette {
                                   Expanded(child: Text(o.salle)),
                                   Text('${nombre(o.interventions)} intervention(s)', style: const TextStyle(fontSize: 12)),
                                   const SizedBox(width: 10),
-                                  BadgeSigh(o.taux == null ? 'non calculable' : pourcent(o.taux, 0), ton: o.taux == null ? TonSigh.neutre : TonSigh.navy),
+                                  BadgeSigh(o.taux == null ? '_____' : pourcent(o.taux, 0), ton: o.taux == null ? TonSigh.neutre : TonSigh.navy),
                                 ]),
                               ),
                             const SizedBox(height: 6),

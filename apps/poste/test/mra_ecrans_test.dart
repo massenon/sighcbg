@@ -1042,7 +1042,7 @@ void main() {
       await fin(t);
     });
 
-    testWidgets('lots actifs et expirés, remise au relais et RETOUR ; un retour inconnu rend le total « non calculable »', (t) async {
+    testWidgets('lots actifs et expirés, remise au relais et RETOUR ; un retour inconnu rend le total « _____ »', (t) async {
       src.lotsListe = [
         lot('u-2', 8, _t0.add(const Duration(hours: 20)), retour: 2),
         lot('u-2', 5, _t0.subtract(const Duration(hours: 1)), retour: 1),
@@ -1058,7 +1058,7 @@ void main() {
       expect(find.text('Dr Yoro'), findsWidgets);
       src.lotsListe = [lot('u-2', 8, _t0.add(const Duration(hours: 20)))];
       await t.pump(const Duration(seconds: 6));
-      expect(kpi(t, 'Saisies remontées'), 'non calculable');
+      expect(kpi(t, 'Saisies remontées'), '_____');
       await fin(t);
     });
 

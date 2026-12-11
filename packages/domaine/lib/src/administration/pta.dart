@@ -432,7 +432,7 @@ class PtaTaux {
   /// `calcule` (réalisé ÷ cible) ou `saisi` (par l'agent).
   final String mode;
   final String explication;
-  String get texte => valeur == null ? 'Non calculable' : '$valeur %';
+  String get texte => valeur == null ? '_____' : '$valeur %';
 }
 
 /// Le mode d'avancement d'une action : celui qu'elle déclare ; à défaut, `saisi` si un pourcentage a été saisi, sinon `calcule`.
@@ -452,8 +452,8 @@ PtaTaux ptaTaux(PtaFiche a) {
   }
   final cible = _num(a['cibleValeur']), realise = _num(a['realiseValeur']);
   final unite = '${a['cibleUnite'] ?? ''}'.trim();
-  if (cible == null || cible <= 0) return const PtaTaux(null, 'calcule', 'Calculé (réalisé ÷ cible) : non calculable, la cible n’est pas fixée.');
-  if (realise == null) return const PtaTaux(null, 'calcule', 'Calculé (réalisé ÷ cible) : non calculable, aucune valeur réalisée n’est saisie.');
+  if (cible == null || cible <= 0) return const PtaTaux(null, 'calcule', 'Calculé (réalisé ÷ cible) : _____, la cible n’est pas fixée.');
+  if (realise == null) return const PtaTaux(null, 'calcule', 'Calculé (réalisé ÷ cible) : _____, aucune valeur réalisée n’est saisie.');
   final v = arrondiJs(realise / cible * 100).toInt();
   return PtaTaux(v, 'calcule', 'Calculé : réalisé ÷ cible = ${nombre(realise)} ÷ ${nombre(cible)}${unite.isEmpty ? '' : ' $unite'}.');
 }
@@ -585,7 +585,7 @@ List<AdmKpi> ptaKpis(PtaSynthese s) => [
       AdmKpi('Actions programmées', nombre(s.programmees), 'list-checks', 'navy'),
       AdmKpi('Réalisées', nombre(s.realisees), 'check-circle-2', 'success'),
       AdmKpi('En retard', nombre(s.enRetard), 'clock-alert', s.enRetard > 0 ? 'danger' : 'success', 'au-delà du seuil réglé'),
-      AdmKpi('Taux d’exécution', s.taux == null ? 'Non calculable' : '${s.taux} %', 'loader', 'info',
+      AdmKpi('Taux d’exécution', s.taux == null ? '_____' : '${s.taux} %', 'loader', 'info',
           s.abandonnees > 0 ? 'réalisées ÷ programmées, ${nombre(s.abandonnees)} exclue(s)' : 'réalisées ÷ programmées'),
       AdmKpi('Budget prévu', money(s.budgetPrevu), 'wallet', 'navy'),
       AdmKpi('Budget réalisé', s.budgetRealise == null ? 'Aucune ligne liée' : money(s.budgetRealise), 'wallet', 'info',

@@ -68,7 +68,7 @@ void main() {
     expect(find.text('Caisse'), findsOneWidget);
     expect(find.text('jamais vu (alerte)'), findsOneWidget);
     expect(find.text('jamais'), findsOneWidget, reason: 'un poste jamais vu dit « jamais », jamais un zéro');
-    expect(find.text('non calculable'), findsOneWidget, reason: 'son retard de journal n\'est pas calculable');
+    expect(find.text('_____'), findsOneWidget, reason: 'son retard de journal n\'est pas calculable');
     expect(find.text('en retard'), findsOneWidget, reason: 'le téléphone');
     expect(find.text('non mesurée'), findsWidgets, reason: 'la boîte du relais n\'est pas mesurée : ni zéro ni vert');
     expect(find.textContaining('à jour → en retard'), findsOneWidget);

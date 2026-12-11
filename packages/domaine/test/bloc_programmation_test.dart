@@ -104,7 +104,7 @@ void main() {
       expect(o.ouvertes, 5 * 480);
       expect(o.occupees, 60);
     });
-    test('sans plage d’ouverture : non calculable (null), pas zéro', () {
+    test('sans plage d’ouverture : _____ (null), pas zéro', () {
       final o = blocOccupation(salle(debut: null, fin: null), [interv('A')], du: '2026-11-23', au: '2026-11-23');
       expect(o.taux, isNull);
     });

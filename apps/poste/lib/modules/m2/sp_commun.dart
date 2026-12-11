@@ -220,7 +220,7 @@ EmissionSpec emettrePiece(ContexteEcran c, Fiche patient, List<Map<String, Objec
     mecefActif: mecefEnService(m),
     couvertures: m.collection('couverturesAssurance').actives,
     souscripteurs: m.collection('souscripteurs').actives,
-    garanties: m.collection('garanties').actives,
+    garanties: m.garantiesRepartition,
   );
   final annulations = <VoidCallback>[];
   final creees = <Fiche>[];

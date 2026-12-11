@@ -25,8 +25,8 @@ class EcranImagerieCatalogue extends StatelessWidget with EcranMaquette {
   @override
   String get description => 'Examens d’imagerie et variables de leurs comptes rendus : listes de choix, mesures, rubriques.';
   @override
-  String get regle =>
-      'Les listes pré-insérées viennent du brouillon manuscrit de l’échographiste et des cinq comptes rendus réels. Une variable se ferme sans se supprimer : les comptes rendus déjà rendus la conservent. « Annexes » et « Conclusion » ne se paramètrent pas : elles restent en texte libre — « à remplir par moi-même », écrit de sa main.';
+  // Bandeau d'information retiré de l'affichage (demande de l'utilisateur du 11/12/2026) : les règles (variable fermée sans suppression, rubriques libres) restent.
+  String get regle => '';
 
   @override
   List<Widget> actionsEntete(BuildContext context) => [...actionsImporter(context, 'catalogue-imagerie')];

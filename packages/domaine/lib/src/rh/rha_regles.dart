@@ -191,7 +191,7 @@ List<RhaFiche> rhaEvaluationsDeLaPeriode(Iterable<RhaFiche> evaluations, DateTim
 /// « Agents à évaluer » : les agents de l'effectif SANS fiche d'évaluation pour la période en cours (la maquette affichait l'effectif entier, écart C7). Sans le registre des
 /// évaluations (`evaluations` absent), la mesure n'est PAS calculable : on le dit, on n'affiche pas l'effectif à sa place.
 RhaKpi rhaKpiAgentsAEvaluer(List<RhaFiche> personnel, Iterable<RhaFiche>? evaluations, DateTime auj) {
-  if (evaluations == null) return const RhaKpi('Agents à évaluer', 'Non calculable', indice: 'Registre des évaluations non fourni', ton: 'navy');
+  if (evaluations == null) return const RhaKpi('Agents à évaluer', '_____', indice: 'Registre des évaluations non fourni', ton: 'navy');
   final faites = {for (final e in rhaEvaluationsDeLaPeriode(evaluations, auj)) '${e['employeId']}'};
   final restants = personnel.where((x) => !faites.contains('${x['id']}')).length;
   return RhaKpi('Agents à évaluer', nombre(restants), indice: 'Évaluations de ${rhaPeriodeEvaluation(auj).toLowerCase()}', ton: 'navy');

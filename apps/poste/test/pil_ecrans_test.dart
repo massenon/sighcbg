@@ -328,13 +328,13 @@ void main() {
       final k = t.widgetList<KpiSigh>(find.byType(KpiSigh)).map((k) => '${k.libelle}=${k.valeur}').toList();
       expect(k.take(4).toList(), ['Objectifs atteints=${g.atteints}', 'Sous surveillance=${g.vigilance}', 'Seuils franchis=${g.alertes}', 'Non calculables=${g.indisponibles}']);
     });
-    casM14('sans facture, les indicateurs qui en dépendent sont « Non calculable » — jamais zéro, jamais en échec', (t) async {
+    casM14('sans facture, les indicateurs qui en dépendent sont « _____ » — jamais zéro, jamais en échec', (t) async {
       final m = magasinComplet();
       archiverTout(m, 'factures');
       await ouvrirM14(t, m, 'm12-tableau-decisionnel');
-      expect(find.text('Non calculable'), findsWidgets);
+      expect(find.text('_____'), findsWidgets);
       expect(find.text('donnée manquante, jamais un zéro'), findsOneWidget);
-      expect(find.textContaining('Non calculable'), findsWidgets, reason: 'le DSO n’est pas calculable sans chiffre d’affaires : il ne devient pas un zéro');
+      expect(find.textContaining('_____'), findsWidgets, reason: 'le DSO n’est pas calculable sans chiffre d’affaires : il ne devient pas un zéro');
     });
     // Lot L1 (09/11/2026) : « enregistrer valide » pour le profil de la FAMILLE (direction, DAF, administrateur) ; tout autre profil qui corrige laisse la cible
     // « à valider ». Les deux cas sont éprouvés, sous les deux profils.

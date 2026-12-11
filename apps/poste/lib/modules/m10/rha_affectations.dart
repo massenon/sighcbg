@@ -296,7 +296,7 @@ class EcranAffectations extends StatelessWidget with EcranMaquette {
                   indice: '${nombre(vac.fold<int>(0, (a, v) => a + v.placesVacantes))} place(s) à pourvoir',
                   icone: LucideIcons.userX,
                   ton: TonSigh.attention),
-              KpiSigh(libelle: 'Taux d’occupation', valeur: taux == null ? 'Non calculable' : pourcent(taux, 0), icone: LucideIcons.gauge, ton: TonSigh.info),
+              KpiSigh(libelle: 'Taux d’occupation', valeur: taux == null ? '_____' : pourcent(taux, 0), icone: LucideIcons.gauge, ton: TonSigh.info),
               KpiSigh(libelle: 'Agents sans affectation', valeur: nombre(sans), icone: LucideIcons.userRoundSearch, ton: TonSigh.neutre),
             ]),
             const SizedBox(height: 16),
@@ -418,7 +418,7 @@ class OrganigrammePostes extends StatelessWidget {
                 'titulaires': l.titulaires.isEmpty ? '—' : l.titulaires.map(nom).join(', '),
                 'cible': l.vacance.effectifCible,
                 'vacantes': l.vacance.placesVacantes,
-                'taux': l.vacance.tauxOccupationPct == null ? 'Non calculable' : '${pourcent(l.vacance.tauxOccupationPct!, 0)}${l.vacance.sureffectif > 0 ? ' (sureffectif ${l.vacance.sureffectif})' : ''}',
+                'taux': l.vacance.tauxOccupationPct == null ? '_____' : '${pourcent(l.vacance.tauxOccupationPct!, 0)}${l.vacance.sureffectif > 0 ? ' (sureffectif ${l.vacance.sureffectif})' : ''}',
               }
           ]),
         ),
@@ -457,7 +457,7 @@ class OngletAffectationsAgent extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               DescListeSigh([
                 ('Poste', affiche.texte((x) => intitulePosteDuMagasin(m, x)) + (affiche.horsAffectation && affiche.posteDossier.isNotEmpty ? ' (hors affectation)' : '')),
-                if (ancienneteVisible) ('Ancienneté dans la clinique', clinique?.texte ?? 'Non calculable (date d’embauche absente)'),
+                if (ancienneteVisible) ('Ancienneté dans la clinique', clinique?.texte ?? '_____ (date d’embauche absente)'),
                 ('Ancienneté dans le poste', poste?.texte ?? '—'),
               ]),
               const SizedBox(height: 12),

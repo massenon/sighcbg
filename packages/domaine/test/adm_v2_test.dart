@@ -131,8 +131,8 @@ void main() {
 
   test('états de la Direction : N / N-1, non calculable n’est pas zéro', () {
     expect(const AdmComparaison('CA', 120, 100).variation, 20);
-    expect(const AdmComparaison('CA', 120, 0).variationTexte, 'non calculable');
-    expect(const AdmComparaison('CA', null, 10).formater(null), 'non calculable');
+    expect(const AdmComparaison('CA', 120, 0).variationTexte, '_____');
+    expect(const AdmComparaison('CA', null, 10).formater(null), '_____');
     expect(admRatio(1, 0), isNull);
     final s = admValeurStock([
       {'stock': 10, 'cump': 25},

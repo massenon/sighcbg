@@ -72,7 +72,8 @@ void main() {
     final ref = (jsonDecode(fichiers['referentiels.json']!) as Map).cast<String, Object?>();
     final refComplet = (jsonDecode(File('$jeu/referentiels.json').readAsStringSync()) as Map).cast<String, Object?>();
     expect(ref['analyses'], isEmpty);
-    expect(ref.containsKey('garanties'), isFalse);
+    // 11/12/2026 (utilisateur) : le barème de remboursement est livré, identique au jeu complet.
+    expect(ref['garanties'], refComplet['garanties']);
     expect(ref['typesChambre'], refComplet['typesChambre']);
     expect(ref['paramFiscal'], refComplet['paramFiscal']);
     // Les collections de données chiffrées : des fichiers `[]` (le nombre de fichiers livrés ne change pas).
@@ -113,7 +114,7 @@ void main() {
     expect(m.collection('analyses').toutes, isNotEmpty);
     expect(ref.collection('tarifs').toutes, isNotEmpty, reason: 'le jeu complet (tests, démonstration) les garde');
     expect(m.referentiel('analyses'), isEmpty);
-    expect(m.referentiels.containsKey('garanties'), isFalse);
+    expect(m.referentiels['garanties'], isNotNull, reason: 'le barème de remboursement est livré (11/12/2026)');
   });
 
   Object? sansNuls(Object? v) => v is Map ? {for (final e in v.entries) if (e.value != null) e.key: sansNuls(e.value)} : (v is List ? [for (final x in v) sansNuls(x)] : v);

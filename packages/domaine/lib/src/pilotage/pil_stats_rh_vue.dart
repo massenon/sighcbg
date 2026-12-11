@@ -12,7 +12,7 @@ import 'pil_stats_rh.dart';
 
 /// Les deux textes d'une cellule qui n'est pas un nombre (un seul endroit, écran, classeur et PDF).
 const String statRhTexteMasque = 'Effectif trop faible';
-const String statRhTexteNonCalculable = 'Non calculable';
+const String statRhTexteNonCalculable = '_____';
 
 /// Le texte d'une valeur. [unite] : `%`, `FCFA`, ou le mot de l'unité ; [avecUnite] écrit le mot (« 4,2 ans ») quand la colonne n'en porte pas l'en-tête.
 /// [manque] : la donnée manquante, nommée à la suite de « Non calculable ».

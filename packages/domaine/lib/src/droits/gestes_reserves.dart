@@ -457,6 +457,11 @@ const String gesteFactureTiersEmettre = gesteEmettreFactureTiers;
 /// CORRIGER UNE FACTURE À UN TIERS (avoir, lettrage, délettrage) : BE 1 du 23/11/2026, administrateur, comptable et Directrice Administrative. Le caissier émet, il ne corrige pas.
 const String gesteCorrigerFactureTiers = 'corriger_facture_tiers';
 
+/// CONFIRMER LA GRILLE PROPRE D'UN ASSURÉ saisie à la caisse (décision de l'utilisateur du 11/12/2026, Q8 du PRD-M8-M9-grilles-par-patient) : la marque « grille à vérifier par
+/// l'Assurance » tombe ; celui qui a saisi la grille ne confirme pas sa propre saisie (refus nommé du domaine). Origine PROPOSÉE : l'administrateur, la Directrice Administrative et le
+/// Responsable Assurance ; une fiche de rôle l'accorde ou le retire.
+const String gesteConfirmerGrilleAssure = 'confirmer_grille_assure';
+
 /// EXPORTER LA BASE COMPLÈTE en un fichier portable chiffré par la clé de la clinique (Direction de Baguidi, 17/11/2026, décision 12 : mise à jour du logiciel et changement de machine).
 /// Sur la MÈRE comme sur un FILEUL. Origine : l'administrateur et la Directrice Administrative ; une fiche de rôle l'accorde ou le retire. Le droit n'ouvre pas l'écran (« Régler écran par écran »).
 const String gesteBaseExporter = 'base_exporter';
@@ -528,7 +533,7 @@ const String gesteRhValiderRemuneration = 'rh_valider_remuneration';
 /// CONSULTER la rémunération : UN SEUL droit, réglable, pour les écrans, l'import et les statistiques de masse. Origine : RH, DAF et Direction (Direction, 24/11/2026).
 const String gesteRhConsulterRemuneration = 'rh_consulter_remuneration';
 
-/// CONSULTER la carrière d'un agent (frise des affectations, sans montants). Origine : RH, DAF et Direction.
+/// CONSULTER la carrière d'un agent (frise des affectations, sans montants ; ouvre aussi l'onglet « Sanctions disciplinaires »). Origine : RH, DAF, Direction et administrateur (11/12/2026).
 const String gesteRhConsulterCarriere = 'rh_consulter_carriere';
 
 /// OUVRIR l'écran des statistiques RH (masse salariale et salaire moyen exigent en plus la consultation de la rémunération). Origine : Direction, DAF, RH et administrateur.
@@ -1077,6 +1082,13 @@ const List<GesteReserve> gestesReserves = [
       rolesDefaut: ['admin', 'caissier', 'da', 'comptable', 'responsable_assurance'],
       aide: 'Tenir la fiche d’un tiers payeur, proposer et émettre sa facture (une ou plusieurs prestations, un ou plusieurs patients, jamais une prestation pour deux tiers), enregistrer un règlement reçu. Le caissier propose et émet : il ne décide jamais de l’AIB (geste « aib_tenir »). Par défaut : administrateur, caissier, Directrice Administrative, comptable et Responsable Assurance.'),
   GesteReserve(
+      id: gesteConfirmerGrilleAssure,
+      libelle: 'Confirmer la grille propre d’un assuré',
+      module: 'M9',
+      ecran: '',
+      rolesDefaut: ['admin', 'da', 'responsable_assurance'],
+      aide: 'Faire tomber la marque « grille à vérifier par l’Assurance » posée quand la caisse saisit la grille propre d’un assuré (« Assurés et cartes », caisse). Celui qui a saisi la grille ne confirme pas sa propre saisie. Par défaut : administrateur, Directrice Administrative et Responsable Assurance.'),
+  GesteReserve(
       id: gesteCorrigerFactureTiers,
       libelle: 'Corriger une facture à un tiers payeur (avoir, lettrage)',
       module: 'M9',
@@ -1483,7 +1495,8 @@ const List<GesteReserve> gestesReserves = [
       libelle: 'Consulter la carrière d’un agent',
       module: 'M10',
       ecran: '',
-      rolesDefaut: ['rh', 'da', 'direction'],
+      // L'administrateur système le reçoit aussi d'origine (demande de l'utilisateur du 11/12/2026 ; migration `RD-1112-ADMIN-CARRIERE` pour les postes installés).
+      rolesDefaut: ['rh', 'da', 'direction', 'admin'],
       aide: 'Lire la frise chronologique des affectations d’un agent (postes, services, types, dates), sans aucun montant.'),
   GesteReserve(
       id: gesteRhStatistiques,

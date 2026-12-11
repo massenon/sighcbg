@@ -62,7 +62,7 @@ TotauxEmission nouvellesParts(Magasin m, Fiche patient, Fiche facture) => totaux
     date: '${facture['date'] ?? ''}'.length >= 10 ? '${facture['date']}'.substring(0, 10) : '${facture['date'] ?? ''}',
     couvertures: m.collection('couverturesAssurance').actives,
     souscripteurs: m.collection('souscripteurs').actives,
-    garanties: m.collection('garanties').actives,
+    garanties: m.garantiesRepartition,
     assureurs: m.collection('assureurs').actives);
 
 /// RÉGULARISER UNE PIÈCE : la nouvelle facture se CALCULE d'abord (un refus de l'émission — bon exigé, tiers payant arrêté… — n'écrit rien), puis l'AVOIR qui annule le reste
@@ -89,7 +89,7 @@ TotauxEmission nouvellesParts(Magasin m, Fiche patient, Fiche facture) => totaux
       mecefActif: mecefEnService(m),
       couvertures: m.collection('couverturesAssurance').actives,
       souscripteurs: m.collection('souscripteurs').actives,
-      garanties: m.collection('garanties').actives,
+      garanties: m.garantiesRepartition,
       assureurs: m.collection('assureurs').actives,
       bonPriseEnCharge: '${f['bonPriseEnCharge'] ?? ''}',
     );

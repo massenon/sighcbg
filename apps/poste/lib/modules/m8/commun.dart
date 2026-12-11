@@ -265,9 +265,9 @@ PieceA4 pieceFacture(Fiche f,
           operateur: (operateur ?? '').trim().isEmpty ? utilisateur : operateur!.trim(),
           date: dateLong(DateTime.tryParse('${f['date'] ?? ''}') ?? edite),
           mecef: normalisee ? mecefFactureDe(f, i) : null,
-          avertissement: nature == NatureFactureImprimee.proFormaNonNormalisee
-              ? 'FACTURE PRO-FORMA — n’est pas une facture normalisée'
-              : (nature == NatureFactureImprimee.proFormaDevis ? 'FACTURE PRO-FORMA — estimation, non fiscale' : null),
+          // L'avertissement rouge « FACTURE PRO-FORMA — n’est pas une facture normalisée » est retiré de l'impression (utilisateur, 11/12/2026) : le titre et le filigrane
+          // disent déjà « pro-forma ». Le devis garde le sien.
+          avertissement: nature == NatureFactureImprimee.proFormaDevis ? 'FACTURE PRO-FORMA — estimation, non fiscale' : null,
           cadres: cadres),
     ],
     blocs: [
@@ -289,7 +289,9 @@ PieceA4 pieceFacture(Fiche f,
       ], flexGauche: 1, flexDroite: 1),
       // DÉCISION DE LA DIRECTION (20/11/2026, §13) : la facture (normalisée ou non) ne mentionne NI les versements NI les modes de règlement — le montant total, le libellé d'arrêté et
       // le montant en lettres seulement. Le détail des versements (mode, modalité, référence, montant) n'est que sur le REÇU DÉTAILLÉ.
-      BlocTexte(mention, italique: nature != NatureFactureImprimee.proFormaNonNormalisee, gras: nature == NatureFactureImprimee.proFormaNonNormalisee),
+      // Le paragraphe « FACTURE PRO-FORMA : ce document n’est pas une facture normalisée (…) » n'est plus imprimé sur la pièce A4 (utilisateur, 11/12/2026) ; le ticket garde
+      // sa mention courte. Les autres natures gardent leur mention.
+      if (nature != NatureFactureImprimee.proFormaNonNormalisee) BlocTexte(mention, italique: true),
       if (normalisee && f['numeroMecef'] != null && numeroMecefDeDemonstration(f))
         const BlocTexte('EXEMPLE DE DÉMONSTRATION : le numéro MECeF de cette pièce n’est pas un numéro fiscal.', gras: true),
       if (normalisee && f['numeroMecef'] != null)

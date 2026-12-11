@@ -14,8 +14,8 @@
   ],
   "clinique": [
     {"nom": "date provisoire marquée", "dateEmbauche": "2018-06-27", "provisoire": true, "reference": "2026-11-24", "ans": 8, "mois": 4, "provisoire_attendu": true},
-    {"nom": "sans date : non calculable (null), jamais zéro", "dateEmbauche": "", "reference": "2026-11-24", "nul": true},
-    {"nom": "date illisible : non calculable", "dateEmbauche": "pas une date", "reference": "2026-11-24", "nul": true}
+    {"nom": "sans date : _____ (null), jamais zéro", "dateEmbauche": "", "reference": "2026-11-24", "nul": true},
+    {"nom": "date illisible : _____", "dateEmbauche": "pas une date", "reference": "2026-11-24", "nul": true}
   ],
   "conges": [
     {"nom": "vide par défaut : aucun congé", "paliers": "", "ans": 12, "jours": 0},

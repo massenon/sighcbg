@@ -183,7 +183,7 @@ class _EtatOuverture extends State<EcranOuverture> {
           // Rien au journal pour cet exercice (11/12/2026) : on le DIT, au lieu d'un « le report s'équilibre : 0 = 0 » qui se lirait comme un bilan vérifié.
           if (s.comptes.isEmpty)
             NoteSigh(
-                'Non calculable : le journal ne porte aucun solde de bilan (classes 1 à 5) pour l’exercice $_a. Saisir et valider les écritures de l’exercice, ou importer les soldes d’ouverture (« Importer »), puis revenir ici.',
+                '_____ : le journal ne porte aucun solde de bilan (classes 1 à 5) pour l’exercice $_a. Saisir et valider les écritures de l’exercice, ou importer les soldes d’ouverture (« Importer »), puis revenir ici.',
                 key: const Key('ouverture:vide'),
                 ton: TonSigh.neutre,
                 icone: LucideIcons.info)

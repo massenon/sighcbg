@@ -112,7 +112,7 @@ class EcranDashResponsableAssurance extends StatelessWidget with EcranMaquette {
                     ColonneMini('Émises', (l) => nombre(l['emises'] as int), droite: true),
                     ColonneMini('En attente', (l) => nombre(l['brouillons'] as int), droite: true),
                     ColonneMini('Impayé', (l) => money(l['du']), droite: true),
-                    ColonneMini('Dont échu', (l) => (l['echeanceIncalculable'] as int) > 0 && (l['echu'] as int) == 0 ? 'non calculable' : money(l['echu']), droite: true),
+                    ColonneMini('Dont échu', (l) => (l['echeanceIncalculable'] as int) > 0 && (l['echu'] as int) == 0 ? '_____' : money(l['echu']), droite: true),
                   ], [
                     for (final x in r.tiers) {'nom': x.nom, 'emises': x.emises, 'brouillons': x.brouillons, 'du': x.du, 'echu': x.echu, 'echeanceIncalculable': x.echeanceIncalculable}
                   ], vide: 'Aucune facture à un tiers.')),

@@ -139,7 +139,7 @@
 <tr><td><code>rh_proposer_remuneration</code></td><td>Proposer une ligne de rémunération (exige aussi la consultation). D’un poste rattaché, le geste est déposé : la mère relit le droit paie et le geste.</td><td>RH, Direction</td></tr>
 <tr><td><code>rh_valider_remuneration</code></td><td>Valider ou refuser une ligne proposée, jamais la sienne (contrôlé aussi à la mère).</td><td>RH, Direction</td></tr>
 <tr><td><code>rh_consulter_remuneration</code></td><td>Le seul droit de lire les montants de rémunération.</td><td>RH, Direction</td></tr>
-<tr><td><code>rh_consulter_carriere</code></td><td>Lire la carrière d’un agent (sans montants).</td><td>RH, Direction</td></tr>
+<tr><td><code>rh_consulter_carriere</code></td><td>Lire la carrière d’un agent (sans montants) ; ouvre aussi l’onglet <b>Sanctions disciplinaires</b> de l’écran Sanctions.</td><td>RH, DAF, Direction, administrateur</td></tr>
 <tr><td><code>rh_statistiques</code></td><td>Ouvrir les statistiques RH du Pilotage.</td><td>Direction, RH, Administrateur système</td></tr>
 <tr><td><code>rh_regler_grille</code></td><td>Poser une nouvelle version datée de la grille salariale.</td><td>RH, Direction</td></tr>
 <tr><td><code>rh_importer_grille</code></td><td>Importer le classeur de la grille salariale, elle seule (ni le personnel ni les autres jeux). La validation d’une rémunération reste à la Direction.</td><td>RH, Administrateur système</td></tr>
@@ -459,6 +459,25 @@
 </div>
 <h2 id="param-support">C.14 Le contact de l’éditeur et la version affichée</h2>
 <p>L’écran <b>Aide &amp; À propos</b> (menu du profil) lit <b>l’identité de l’éditeur</b>, six réglages de la famille <b>Contact de l’éditeur</b> : <code>support.editeurAuteur</code>, <code>support.editeurFonction</code>, <code>support.editeurEmails</code>, <code>support.editeurTelephone</code>, <code>support.editeurHoraires</code> et <code>support.versionAffichee</code> (le libellé de version de l’écran <b>Aide &amp; À propos</b>). <b>L’identité de l’éditeur est livrée vide</b> : elle se saisit <b>à l’installation</b>, à l’étape « Coordonnées de l’éditeur du logiciel » de l’assistant « Configurations à faire avant l’utilisation » (nom, fonction, adresses, téléphone, horaires facultatifs ; la première adresse reçoit le message d’aide), ou plus tard à l’écran <b>Paramètres système</b>. Les coordonnées de l’éditeur ne figurent dans aucun manuel : <b>voir l’écran Contactez l’éditeur</b>. Tant que rien n’est saisi, les deux écrans disent « Les coordonnées de l’éditeur seront saisies à l’installation » et offrent à l’administrateur le bouton de saisie (absent sans le geste). Les <b>horaires</b> sont facultatifs : la ligne est <b>absente</b> des deux écrans (jamais « Non renseigné ») tant qu’ils ne sont pas saisis. Chaque réglage se corrige par une <b>version datée</b>, synchronisée du poste vers le relais ; la modification est réservée au geste <b>Régler les coordonnées de l’éditeur</b> (<code>reglage_editeur</code>), accordé par défaut à l’<b>administrateur système</b> seul et ajustable dans <b>Rôles et permissions</b>. Les initiales du rond de l’écran viennent du nom. Le libellé de version affiché est une valeur d’attente : il ne se met pas à jour tout seul à chaque livraison.</p>
+<h3 id="param-support-apropos">L’écran « Aide &amp; À propos »</h3>
+<p>L’écran affiche la <b>version du logiciel</b> et sa <b>date de construction</b> (posées par la construction elle-même, elles suivent chaque livraison), les <b>modules</b> installés, l’éditeur et la maîtrise d’œuvre (réglages <code>support.*</code> ci-dessus), le bouton <b>Voir les licences</b> (bibliothèques tierces) et les <b>Nouveautés de la version</b>. Le bouton <b>Contacter l’éditeur</b> mène à l’écran du même nom.</p>
+<h3 id="param-support-contact">L’écran « Contactez l’éditeur » : où partent les demandes</h3>
+<p>Un agent y envoie un message ou signale une anomalie, avec au besoin une <b>capture d’écran jointe</b> : le bouton <b>Joindre une capture d’écran</b> ouvre le sélecteur de fichiers du système ; la pièce est contrôlée avant d’être retenue (<b>PDF, JPEG ou PNG</b>, 2 Mio au plus, valeur proposée à valider ; refus nommés <code>FORMAT_NON_ADMIS</code>, <code>PIECE_TROP_LOURDE</code>). La demande suit ce chemin :</p>
+<ol>
+<li>elle est enregistrée au registre des demandes (journalisée) et écrite dans la <b>file des demandes</b> du poste, sur disque : hors ligne, elle attend et repart d’elle-même ;</li>
+<li>le poste la remet à la <b>mère</b>, qui la transmet au <b>relais web</b> (secret du poste et signature) ;</li>
+<li>le relais l’envoie par <b>sa messagerie</b> à l’adresse de l’éditeur, pièce jointe comprise, puis n’en garde rien (son journal ne note que l’identifiant, la taille et la présence d’une pièce).</li>
+</ol>
+<p>Le tableau <b>Demandes enregistrées</b> dit l’état de chacune : <b>Envoyé</b>, <b>En file</b> (avec l’heure du prochain essai) ou <b>Non parti</b> (motif affiché).</p>
+<div class="encadre param" data-titre="Régler l’adresse qui reçoit les demandes et la messagerie du relais">
+<p>L’adresse de l’éditeur <b>ne vit que dans le fichier <code>.env</code> du serveur du relais</b> : elle n’est jamais écrite dans le logiciel, dans un dépôt ni dans ce manuel, et ni la mère ni le poste ne choisissent le destinataire.</p>
+<ol>
+<li>Dans le <code>.env</code> du relais, renseigner <code>RELAIS_CONTACT_EDITEUR=</code> avec l’adresse qui doit recevoir les demandes (au besoin, <code>RELAIS_CONTACT_PIECE_OCTETS_MAX</code> pour la taille de la pièce, 2097152 par défaut).</li>
+<li>Régler la <b>messagerie du relais</b> : au panneau superadministrateur, <b>Paramètres SMTP</b> (serveur, port 587 en STARTTLS ou 465 en SSL, identifiant, mot de passe d’application, adresse d’expéditeur), puis <b>Envoyer un courriel de test</b> (voir le chapitre du relais web). À défaut, les variables <code>MAIL_*</code> du <code>.env</code> servent ; <code>MAIL_MAILER=log</code> n’envoie rien et la demande est refusée (<code>contact_non_configure</code>).</li>
+<li>Vider les caches du relais (<code>php artisan config:clear</code>, ou le bouton du panneau sur cPanel).</li>
+</ol>
+<p>Tant que l’adresse n’est pas renseignée, le relais refuse la demande en le disant ; elle reste en file sur le poste et repart dès que le réglage est fait.</p>
+</div>
 <h2 id="param-mere-reglages">C.15 Les réglages de la console du poste mère (famille mere)</h2>
 <p>Seize règles de la mère, écrites en littéraux dans le code de synchronisation, sont devenues des <b>réglages datés</b> de la famille <b>Console du poste mère</b>. La mère les <b>relit dans sa propre base à chaque usage</b> : à chaque émission de code, à chaque ouverture de la fenêtre de réinitialisation, à chaque contrôle de supervision, à la date du jour. La version datée la plus récente dont la date d’effet est passée fait foi ; une version archivée est ignorée.</p>
 

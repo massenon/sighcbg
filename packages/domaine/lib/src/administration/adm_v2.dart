@@ -584,7 +584,7 @@ class AdmComparaison {
   double? get variation => n == null || n1 == null || n1 == 0 ? null : ((n! - n1!) / n1!.abs() * 1000).round() / 10;
 
   String formater(num? v) {
-    if (v == null) return 'non calculable';
+    if (v == null) return '_____';
     return switch (unite) {
       'money' => money(v),
       'pourcent' => '${(v * 10).round() / 10} %',
@@ -595,7 +595,7 @@ class AdmComparaison {
 
   String get variationTexte {
     final v = variation;
-    if (v == null) return 'non calculable';
+    if (v == null) return '_____';
     return '${v > 0 ? '+' : ''}$v %';
   }
 }

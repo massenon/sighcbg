@@ -2223,7 +2223,7 @@
   }
  },
  {
-  "nom": "vacance sans registre des affectations : non calculable, jamais zéro",
+  "nom": "vacance sans registre des affectations : _____, jamais zéro",
   "entree": {
    "personnel": [],
    "postes": [
@@ -2807,7 +2807,7 @@
   }
  },
  {
-  "nom": "absentéisme et heures supplémentaires par service (services de moins de 5 agents masqués), congés sans donnée : non calculable",
+  "nom": "absentéisme et heures supplémentaires par service (services de moins de 5 agents masqués), congés sans donnée : _____",
   "entree": {
    "personnel": [],
    "presences": [
