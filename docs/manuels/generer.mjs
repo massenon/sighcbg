@@ -24,6 +24,9 @@
 //   4. INCLUSIONS — une ligne `<!-- INCLURE fichier.html -->` est remplacée par le contenu du fichier (chemin relatif au dossier source ; s'il est un
 //      document complet, seul le contenu de son <body>, ou de son <main>, est repris). Fichier ABSENT : la directive disparaît sans erreur (l'annexe
 //      « Catalogue de tous les écrans » n'existe pas toujours). Les captures des fichiers inclus suivent les mêmes règles que celles du manuel.
+//   5. ÉDITION ABRÉGÉE (`--abrege`, demande de l'utilisateur du 11/12/2026) : le MÊME contenu (textes, tableaux, captures, catalogue) mis en page serré pour tenir
+//      en 120 à 150 pages : texte plus petit, marges réduites, deux colonnes, chapitres enchaînés sans saut de page, captures à la largeur d'une colonne. Les sources
+//      ne changent pas ; seule une feuille de style est ajoutée au rendu (FEUILLE_ABREGEE).
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
 import { resolve, join, dirname, basename } from 'node:path';
@@ -37,9 +40,10 @@ const { chromium } = require('playwright');
 
 const [srcArg, sortieArg] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 if (!srcArg || !sortieArg) {
-  console.error('Usage : node docs/manuels/generer.mjs [--neutre] <dossier-source> <pdf-de-sortie>');
+  console.error('Usage : node docs/manuels/generer.mjs [--neutre] [--abrege] <dossier-source> <pdf-de-sortie>');
   process.exit(2);
 }
+const abrege = process.argv.includes('--abrege');
 const src = resolve(srcArg);
 const sortie = resolve(sortieArg);
 const couverture = lireCouverture(process.argv.includes('--neutre'), sortie);
@@ -81,9 +85,44 @@ const page_assemblee = join(src, `.manuel-assemble-${process.pid}.html`);
 writeFileSync(page_assemblee, html);
 process.on('exit', () => rmSync(page_assemblee, { force: true }));
 // PIED DE PAGE UNIQUE (Direction, 25/11/2026) : « SIGH-CBG — Manuel d’utilisation » sur tous les manuels (la balise `pied` des sources n'est plus lue).
-const pied = 'SIGH-CBG — Manuel d’utilisation';
+const pied = abrege ? 'SIGH-CBG — Manuel d’utilisation (édition abrégée)' : 'SIGH-CBG — Manuel d’utilisation';
+const margePied = abrege ? '8mm' : '20mm';
+// Mise en page serrée de l'édition abrégée : rien n'est retiré, tout est resserré.
+const FEUILLE_ABREGEE = `
+@page { size: A4; margin: 7mm 8mm 12mm 8mm; }
+@page couverture { margin: 0; }
+html { font-size: 6.8pt !important; line-height: 1.2 !important; }
+main { column-count: 2; column-gap: 5mm; column-fill: auto; }
+main h1 { break-before: auto !important; column-span: all; font-size: 12pt !important; margin: 0.5em 0 0.3em !important; padding-bottom: 0.15em !important; border-bottom-width: 2px !important; }
+main h1.partie { break-before: auto !important; margin: 0.8em 0 0.3em !important; font-size: 15pt !important; border-bottom: 2px solid currentColor !important; }
+main h2 { font-size: 9.5pt !important; margin: 0.7em 0 0.2em !important; }
+main h3 { font-size: 8.4pt !important; margin: 0.6em 0 0.15em !important; }
+main h4 { font-size: 7.8pt !important; margin: 0.5em 0 0.1em !important; }
+main p, main li { margin-top: 0.15em !important; margin-bottom: 0.25em !important; }
+main ul, main ol { padding-left: 1.2em !important; margin: 0.2em 0 0.3em !important; }
+main table { font-size: 6.6pt !important; margin: 0.3em 0 0.5em !important; }
+main table th, main table td { padding: 0.18em 0.3em !important; }
+main figure.capture .capture-svg { max-height: 60mm; }
+main figure.capture:not(.telephone) { width: 92%; margin-left: auto !important; margin-right: auto !important; }
+main figure.capture, main figure.schema { margin: 0.3em 0 0.5em !important; }
+main figure figcaption { font-size: 6.4pt !important; margin-top: 0.15em !important; }
+main figure.capture.telephone { width: 36mm !important; }
+main figure.capture.telephone.haut { width: 33mm !important; }
+main .encadre { font-size: 6.8pt !important; padding: 0.3em 0.5em 0.3em 2.5em !important; margin: 0.3em 0 0.5em !important; }
+main .encadre::before { left: 0.5em !important; top: 0.4em !important; width: 1.4em !important; height: 1.4em !important; }
+main .encadre .titre { font-size: 6.8pt !important; }
+main pre, main code { font-size: 6.6pt !important; }
+main .cat-fiche { margin: 0 0 0.6em !important; break-inside: avoid; }
+main .cat-fiche h4 { font-size: 8pt !important; margin: 0.3em 0 0.1em !important; }
+main .cat-chemin, main .cat-desc, main .cat-acces { font-size: 7pt !important; margin: 0 0 0.1em !important; }
+main .cat-role { font-size: 6.2pt !important; }
+main .cat-capture img { width: 78% !important; }
+main .cat-capture figcaption, main .cat-id { font-size: 6pt !important; }
+.tdm { column-count: 2; column-gap: 6mm; font-size: 7pt; }
+.tdm h1 { column-span: all; }
+`;
 
-const piedTemplate = `<div style="width:100%;font-family:'Liberation Sans',Arial,sans-serif;font-size:16px;color:#475569;padding:0 20mm;display:flex;justify-content:space-between;">
+const piedTemplate = `<div style="width:100%;font-family:'Liberation Sans',Arial,sans-serif;font-size:16px;color:#475569;padding:0 ${margePied};display:flex;justify-content:space-between;">
   <span>${textePied(pied, couverture)}</span><span>Page <span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`;
 
 /** Dans la page : annote les captures, pose les marqueurs de pagination. Rend la liste des erreurs. */
@@ -284,6 +323,7 @@ function preparer({ reperes, references }) {
 async function rendre(navigateur, numeros, masquer = false) {
   const page = await navigateur.newPage();
   await page.goto(pathToFileURL(page_assemblee).href, { waitUntil: 'load' });
+  if (abrege) await page.addStyleTag({ content: FEUILLE_ABREGEE });
   // La page de garde (éditeur, maîtrise d'œuvre, version) est insérée dans la page chargée, jamais dans le fichier assemblé écrit sur le disque.
   await page.evaluate((g) => document.querySelector('.couverture .meta')?.insertAdjacentHTML('beforebegin', g), htmlGarde(couverture));
   const erreurs = await page.evaluate(preparer, { reperes, references });

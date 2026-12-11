@@ -28,8 +28,22 @@ void main() {
   tearDown(TypesVacation.debrancher);
 
   group('sanctions (hybride) : retenues gardées, saisie disciplinaire ajoutée', () {
-    testWidgets('sans le geste de consultation de la carrière, l’onglet disciplinaire est ABSENT ; les retenues restent', (t) async {
+    testWidgets('l’administrateur détient d’origine la consultation de la carrière (11/12/2026) : les deux onglets', (t) async {
       final m = poste({'evaluations': jeu('evaluations'), 'baremeNS131': jeu('baremeNS131')});
+      await ouvrir(t, m, 'm10-sanctions');
+      expect(find.byKey(const Key('rhe:onglets-sanctions')), findsOneWidget);
+      expect(find.text('Sanctions disciplinaires'), findsWidgets);
+      await fermerToasts(t);
+    });
+
+    testWidgets('sans le geste de consultation de la carrière (retiré par la fiche de rôle), l’onglet disciplinaire est ABSENT ; les retenues restent', (t) async {
+      final m = poste({
+        'evaluations': jeu('evaluations'),
+        'baremeNS131': jeu('baremeNS131'),
+        'rbac': [
+          {'id': 'test-rbac-admin', 'role': 'admin', 'statut': 'actif', 'droitsGestes': {gesteRhConsulterCarriere: false}},
+        ],
+      });
       await ouvrir(t, m, 'm10-sanctions');
       expect(find.byKey(const Key('rhe:onglets-sanctions')), findsNothing);
       expect(find.text('Registre des sanctions'), findsWidgets);

@@ -533,7 +533,7 @@ const String gesteRhValiderRemuneration = 'rh_valider_remuneration';
 /// CONSULTER la rémunération : UN SEUL droit, réglable, pour les écrans, l'import et les statistiques de masse. Origine : RH, DAF et Direction (Direction, 24/11/2026).
 const String gesteRhConsulterRemuneration = 'rh_consulter_remuneration';
 
-/// CONSULTER la carrière d'un agent (frise des affectations, sans montants). Origine : RH, DAF et Direction.
+/// CONSULTER la carrière d'un agent (frise des affectations, sans montants ; ouvre aussi l'onglet « Sanctions disciplinaires »). Origine : RH, DAF, Direction et administrateur (11/12/2026).
 const String gesteRhConsulterCarriere = 'rh_consulter_carriere';
 
 /// OUVRIR l'écran des statistiques RH (masse salariale et salaire moyen exigent en plus la consultation de la rémunération). Origine : Direction, DAF, RH et administrateur.
@@ -1495,7 +1495,8 @@ const List<GesteReserve> gestesReserves = [
       libelle: 'Consulter la carrière d’un agent',
       module: 'M10',
       ecran: '',
-      rolesDefaut: ['rh', 'da', 'direction'],
+      // L'administrateur système le reçoit aussi d'origine (demande de l'utilisateur du 11/12/2026 ; migration `RD-1112-ADMIN-CARRIERE` pour les postes installés).
+      rolesDefaut: ['rh', 'da', 'direction', 'admin'],
       aide: 'Lire la frise chronologique des affectations d’un agent (postes, services, types, dates), sans aucun montant.'),
   GesteReserve(
       id: gesteRhStatistiques,
