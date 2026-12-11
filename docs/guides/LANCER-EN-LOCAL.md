@@ -67,7 +67,7 @@ cd apps/mobile
 flutter pub get
 flutter run                                    # vise https://relais.exemple.bj par défaut
 flutter run --dart-define=SIGH_RELAIS=<adresse du relais>
-flutter build apk --release --dart-define=SIGH_RELAIS=https://sighnbg.cliniquebaguidi.com --dart-define=SIGH_VERSION=1.0.0+1
+flutter build apk --release --dart-define=SIGH_RELAIS=https://sighcliniquebaguidi.com --dart-define=SIGH_VERSION=1.0.0+1
 ```
 
 Le build « release » exige la clé de signature de la clinique (`android/key.properties` ou variables `SIGH_KEYSTORE*`) et **échoue sans elle** : voir `docs/guides/SIGNATURE-ANDROID.md`. La permission `INTERNET` est déclarée au manifeste de production depuis la v30. Aucun build Android n'a été exécuté ici (pas de SDK Android).
